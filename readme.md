@@ -78,14 +78,14 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.14** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.15** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Windows setup wizard `install_casa.bat`: a few questions, CaSa starts with `start_casa.bat`
-- Stocks at their home exchange (e.g. NVDA, TT) with real volume, converted to EUR; the home currency in the chart
-- Plans with buy-zone, sell-zone, stop-plan and the new message "Turn up" after the buy-zone
-- Market line in every stock message: index and sector today, in line with or weaker/stronger than the market
-- Guide (API) with the long-term trend, news and customer industries; record buttons below the answer
-- Compact messages with a numbered figure list and bars; analysis times changeable in `config.ini`
+- Quality of a company in every stock message: profit, financial safety, price and growth compared with your stocks
+- Plans for 3 months and a 5-year view with the reason to own it, checked by CaSa and reviewed every 3 months
+- Guide (API) with the Lynch type of a stock and what big players did in the last weeks
+- Trading result once a week with a short profit and loss statement
+- Comparison index per stock in `assets.ini` (DAX, MDAX, S&P 500 …) and a section for ETFs
+- Clearer messages and charts: short sentences with numbers, trigger line, neckline and target in the chart
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

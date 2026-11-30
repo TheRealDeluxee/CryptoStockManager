@@ -7,6 +7,33 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [0.1.15] – 2026-11-30
+
+### Added
+- Quality of a company in every stock message, /check and the AI prompt (information only): one sentence and four lines – Profit (gross profit / total assets), Safety (Altman Z'': safe, grey, risk), Price (EV/EBITDA) and Growth (revenue of the last year), each with a bar for the position among the stocks in your `assets.ini`. From the yearly accounts at Yahoo, kept 7 days in `fundamentals_cache.json`; not for ETFs and crypto, Profit and Safety not for banks and insurers
+- Plans with two horizons: the 3-month plan (buy-zone, sell-zone, stop-plan) and a 5-year view (`thesis-5y`, `breaks-if`, `review` in `planalert.ini`) – why to own it and what would break the reason. CaSa checks `safety risk`, `growth below 0` and `profit lower third` once a day in the yearly accounts and reminds you to review the view every 3 months; the 5-year view has no price stop and stays when the 3-month plan ends
+- Guide (API): the Lynch type of a stock (slow grower, stalwart, fast grower, cyclical, turnaround, asset play) and what it means; a short check of big players (large holders, funds, insiders, central banks) of the last 4 weeks; a section "5-year view"
+- Trading result once a week (`config.ini` `[schedule]` `trading_result = Sunday 12:00`, added at the start) with a profit and loss statement below the chart: realised and unrealised before fees, fees, net result, capital (was) tied up, return, total
+- `assets.ini`: comparison index per stock as fifth field (e.g. `DAX`, `MDAX`, `S&P 500`, `MSCI World` or a Yahoo symbol), filled in with CaSa's choice; section `[etf]` for exchange-traded funds; "ETF" below the name in the tables
+- AI prompt: all-time high and its distance in the long-term trend; for crypto the Bitcoin dominance and the change of an altcoin against Bitcoin (30 and 100 days)
+- Chart: the pattern points at the day's high/low, neckline as dashed line "Neckline", target tag T with percentage, 100-day high red and low green, legend bottom right with the tags A, R1, S1, T
+
+### Changed
+- Market comparison: German companies with the index they belong to (DAX, MDAX or SDAX; e.g. Lufthansa MDAX), ETFs with the MSCI World
+- `transactions.csv` in the format of the broker statement: `type;symbol;name;action;qty;price;net amount;date;wallet` (converted at the start, backup kept); `/record` asks for price and wallet, CaSa works out the fee
+- Messages: summary in three paragraphs of short sentences with the asset name and real numbers; every message with its kind and "Trigger: …"; figure list numbered 01, 02 … from 10 lines on
+- `[alerts]` in `config.ini` with a third value per signal: `all` or `portfolio_only`; `pattern` split into `pattern_up` and `pattern_down`; `infos_for` removed (all converted at the start)
+- Plans: no "Buy zone" message any more, only "Turn up"; the current plan goes into every AI analysis ("old -> new, because …")
+- Guide (API) includes the plan (only when it has a real chance) and answers in short sections with headlines; the Plan (API) button is gone (`/ai_api_plan` still works); `/ai_api_decision3s` renamed to `/ai_api_guide`
+- Evening summary as one Telegram album, starting with your daily P&L; the trading result no longer comes every evening
+- Chart background of own positions only on the side of the buy price the price is on (green above in profit, red below in loss)
+- Telegram: shorter command menu; `/transactions` asks for all or one asset (replaces `/history`); `/analyse` removed; `/help` not in the menu (still works)
+
+### Fixed
+- The five-day sentence used the change from five days ago and could say "flat" with "+15.5 %"; it now uses the same value as the figure
+- Long AI prompts and Guide answers are no longer cut off: as many messages as needed, each AI prompt part as a copy block
+- No "Telegram bot stopped with an error" in the log when CaSa is stopped
+
 ## [0.1.14] – 2026-11-22
 
 ### Added
