@@ -40,13 +40,13 @@ MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = 8, 12, 30
 
 # The times of the analyses, the evening summary, the date reminders and the update check are in config.ini
 # [schedule] (defaults in classes.SCHEDULE_DEFAULTS: 09:30, 17:45 and 22:30 = after the close in Asia, Europe
-# and the USA; summary 19:00, reminders 08:00, update check 19:30).
+# and the USA; summary 19:00, reminders 08:00, update check 19:30, trading result chart Sunday 12:00).
 
 # Template for /ai_prompt and the AI buttons. It is the file ai_prompt.txt (created at the start, can be edited;
 # in 0.1.13 config.ini [ai_prompt]). The program fills in the placeholders in {curly brackets}.
-AI_PROMPT_TEMPLATE = """Assess {name} ({symbol}, {type}) for a three-month horizon (about {horizon}, no day trading) using my technical data and current news. My figures in A compare today with the last 100 {lookback}. {task} If data in A contradicts itself or my plan breaks my own rules (C), say so first.
+AI_PROMPT_TEMPLATE = """Assess {name} ({symbol}, {type}) for a three-month horizon (about {horizon}, no day trading), using CaSa's technical data and verified current news. My figures in A compare today with the last 100 {lookback}. {task} Check material data conflicts and the status of an existing plan before drawing conclusions. Explain the result to a beginner without stock-market knowledge.
 
-A. My program's data (daily values, {date})
+A. My program's data (daily values up to the close of {last_day}, created {date})
 EUR prices from {source}; compare levels only with this source.
 - Position: {position}
 - My current trading plan: {current_plan}
@@ -56,12 +56,13 @@ EUR prices from {source}; compare levels only with this source.
 - 250-day high/low: {high} / {low}
 - Resistance: {resistance}
 - Support: {support}
-- Risk/reward: {risk_reward}
+- Room up vs. down: {risk_reward}
 - RSI14: {rsi}
 - MACD (EMA12/26): {macd}
 - Bollinger (20,2): {bollinger}
 - Trend: {trend}
 - Short term: {short_term}
+- Volume basis: {volume_basis}
 - Bottom formation: {bottom}
 - Top formation: {top}
 - Chart pattern: {pattern}
@@ -69,11 +70,12 @@ EUR prices from {source}; compare levels only with this source.
 - Market phase {market_name}: {market}
 - Market move: {market_move}
 - Long-term trend: {long_term}
+- Quality vs. my stocks (yearly accounts): {quality}
 - Program score: {score}
 - Signals today: {signals}
 
-B. News and dates
-Web search (if unavailable, say so): news of the last 14 days, the industries the company sells to and that drive its demand (e.g. cooling for data centres depends on investment in AI), the cause of the largest one-day move in A and how the price moved in the 4 weeks after comparable moves or similar events in the company's history (e.g. the last big launch or a similar result); the market move and the long-term trend (50- and 200-week averages) are in A, do not search for them, confirmed dates of the next 4 weeks; older figures only dated.
+B. Research: verify what could change the decision
+Use CaSa's data for all technical figures, price levels, market comparisons and averages; do not replace them with web figures. Web search (if it fails, do not imply that news was checked): material news of the last 14 days; changes in the industries that drive the company's demand (e.g. cooling for data centres depends on investment in AI); a supported cause of the largest one-day move in A (check date, currency and period first - a nearby headline is not a cause); confirmed dates of the next 4 weeks (German time, estimated dates marked as estimated); a comparable past event and the price reaction after it only if reliable history exists. Prefer company releases and filings; several articles repeating one report are one source. Keep apart publication and event date, actual results and estimates, confirmed facts and reports or rumours; older figures only with their date. Put company statements in time order with the events: a forecast from before an event cannot contain its results. The market move and the 50- and 200-week averages are in A, do not search for them.
 {research}
 
 C. Rules
@@ -82,7 +84,7 @@ C. Rules
 - Price levels critically: a period low or low RSI is only a possible support or recovery.
 - My current trading plan (A) stays unless something changed. Every change to buy-zone, sell-zone, stop-plan or the position building (size and number of buys) as 'old value -> new value, because <concrete trigger>' (e.g. a daily close below a support, a news item with date, a broken trend); without such a trigger keep the old value.
 - Address the plan check in A first; if the current price already triggers a message of my plan, say whether that is intended.
-- Trading plan in the terms of my program: buy-zone (buy at or below this price; the price may still fall there), turn up (a daily close back above the buy-zone with a rising 12-day average) before a small first tranche, stop-plan (a daily close below it ends the plan, set in advance), sell-zone (partial profits, near resistance). Staggered tranches; bearish phase: small tranches, trend change only above SMA200; limit size. {tax}Max. three price zones, few numbers, no disclaimers.
+- Trading plan in the terms of my program: buy-zone (in the buy-zone I only watch the asset, the price may still fall there; only after my program reports a turn up - a daily close back above the buy-zone with a rising 12-day average - do I check a small first purchase), stop-plan (a daily close below it ends the plan, set in advance), sell-zone (partial profits, near resistance). Staggered purchases spread the entry over time; how large the whole position may be depends on my portfolio and the loss I can bear. {tax}Max. three price zones, few numbers, no disclaimers.
 - {evidence}
 
 D. Output
@@ -97,6 +99,7 @@ D. Output
 # Earlier default templates (SHA-256 of the text): an unchanged template with one of them is replaced by
 # the current one. Your own changes are never overwritten.
 OLD_AI_PROMPT_HASHES = {
+    'b701d4775ae65ad6f4078232a7ea0159cceb44c0edd0e8f83cbaadd55205947e',   # before the quality line
     'd1e2b611158317a4a773e7cb1731b04a95dc5e4d97f52dbbb17484d1a83e716e',   # 0.1.8 - 0.1.10
     'de1e14d1b2b86e561090bba6a801e5d4191da15ff68d9c23fc050db1d5dc01d6',   # 0.1.5 - 0.1.7
     '6aa0b27ab548496d7690d153bd3c6930b6b36a3042d93b414d9ec2d3c4156856',   # 0.1.0
@@ -107,6 +110,9 @@ OLD_AI_PROMPT_HASHES = {
     'c29f7cb2c9b2a117d91db6e86501617939d009e6ad72970b0e1d2092b6734d53',   # 0.1.14 (without weekly averages)
     '64007c6aec2efa37003272d8784e65ec58a7cb3487ad2c5f88d45b3bf6de0e38',   # 0.1.14 (without the current plan)
     'ce3f67a9b78deeaa580033b6ddb6f7dad16e1260d9c014468c7f2e7daa0d3844',   # test version (without plan check)
+    '91c348a9e634673bfc840db244b7f830a3fca118153b2b65f3345b97b154d458',   # before the research rules (B)
+    'f7940750f87ca3ff7f35c7444ca6fdba07a4bd1ff20e5077111f1eda844ab4fd',   # before trading day and volume basis
+    '4c496e095d50b3e3e3037f4724148164677c06b4f27cf1a2dd9ee48ae861ad83',   # "Risk/reward" instead of "Room up vs. down"
 }
 # Backtest findings for the AI (54 own assets, up to 14 years, 20 days after a signal vs. an average day)
 AI_EVIDENCE = {
@@ -130,6 +136,15 @@ def score_meaning(rank, asset_type):
             'very low: historically slight rebound' if rank <= 3 else 'middle: no clear edge')
 
 
+def volume_basis(asset_type):
+    """How the volume words in A are measured, so that the AI does not read "very low volume" as an absolute
+    level of the day."""
+    source = ("daily volume of this ticker from Yahoo Finance (for US shares all US exchanges together)"
+              if asset_type == 'stock' else "24-hour trading volume from CoinGecko (several exchanges together)")
+    return (f"{source}; 'Trend' ranks the 7-day average volume, 'Short term' the slope of the volume over the last 5 "
+            f"days, each against the last 100 values - a ranking, not the volume of a single day")
+
+
 def largest_move_text(df, native=None, currency='EUR', days=10):
     """Largest one-day change of the last `days` values, e.g. '-9.5 % on 20/11/2026 (USD)': in the currency
     of the exchange when known (the cause is in its news), otherwise in EUR."""
@@ -149,6 +164,9 @@ def plan_check_text(plan, price, resistance, support, state):
     stop-plan or ''). Reports only what stands out; 'no plan' without a plan."""
     if plan is None:
         return 'no plan', ''
+    if plan.get('status') == 'ended':   # a stop that was hit stays hit, later news does not undo it
+        return (f"the plan has ended ({plan.get('status_text', 'ended')}); it is not active any more, a new "
+                f"entry needs a new plan"), ''
     top, target, stop = cl.plan_zone_top(plan), plan['target'], plan['stop']
     euro = func.format_euro
     found = []
@@ -157,7 +175,7 @@ def plan_check_text(plan, price, resistance, support, state):
     if stop is not None and price < stop:
         found.append("price already below stop-plan (message 'Setup cancelled' / 'Exit')")
     elif top is not None and price <= top:
-        found.append("price already in the buy-zone (message 'Buy zone')")
+        found.append("price already in the buy-zone (no message until 'Turn up')")
     if target is not None and price >= target:
         found.append("price already at or above sell-zone (message 'Take partial profits' when held)")
     if target is not None and not state.watch_list and target < state.zero_line:
@@ -174,55 +192,119 @@ def plan_check_text(plan, price, resistance, support, state):
     return check, rr
 
 
-AI_API_SEARCHES = 12   # web searches per Guide/Plan answer (each about 1 cent; 5 were too few for news, trend, market, sectors)
-# /ai_api_guide and /ai_api_plan: the filled prompt template plus one of these tasks (instead of the full answer D)
+AI_API_SEARCHES = 12   # web searches per Guide answer (each about 1 cent; 5 were too few for news, trend, market, sectors)
+# /ai_api_guide (also /ai_api_plan): the filled prompt template plus this task (instead of the full answer D).
+# Part 1: the decision in three sentences; part 2: a plan only when it has a real chance, otherwise "No plan".
 AI_API_TASKS = {
-    'decision': ("\n\nE. Answer for this request (replaces D): my decision in exactly three sentences, plain text, "
-                 "no heading, no list, no sources list. I already see the figures of part A in my program "
-                 "(score, support/resistance, risk/reward, distance to the averages, RSI, chart pattern): do not "
-                 "repeat them; name at most one price level, the one that would change the decision.\n"
-                 "You have a web search tool and must use it before answering (at least one search; never write "
-                 "that no news check was done): the news of the last 14 days, the industries the company sells to and that drive its demand (e.g. cooling for data centres depends on investment in AI), the cause of the largest one-day move in A and how the price moved in the 4 weeks after comparable moves or similar events in the company's history (e.g. the last big launch or a similar result); the market move and the long-term trend (50- and 200-week averages) are in A, do not search for them.\n"
-                 "(1) First a contradiction in A or a problem from the plan check, if there is one, in a few "
-                 "words; then the decision (Buy or Wait without a position, Hold, Add or Reduce with one, see Position "
-                 "in A) and the long-term trend from the 50- and 200-week averages in A (e.g. 'above the rising 200-week average: today a pull-back "
-                 "within it' or 'a break of it') and, from Market move in A, whether the market moves the same way. (2) The main "
-                 "reason from the news, the business or its customer industries (with date and source), or that "
-                 "there is no relevant news; if there was a similar event before, how the price reacted then. (3) What would change the decision (one price level "
-                 "or one event) and your confidence (high/medium/low). If my current trading plan in A no longer fits, "
-                 "name the value to change as 'old -> new' with its concrete trigger in this sentence."),
-    'plan': ("\n\nE. Answer for this request (replaces D): a trading plan for my program. It watches three prices "
-             "and sends me these messages by itself: 'Buy zone' (price at or below buy-zone: watch, it may still "
-             "fall), 'Turn up' (after the buy-zone a daily close above it again and the 12-day average rising), "
-             "'Take partial profits' (price at or above sell-zone, only when I hold it) and 'Setup cancelled' / "
-             "'Exit' (daily close below stop-plan, the plan ends).\n"
-             "Reply with at most three short lines in plain words, one per message above that matters here, "
-             "each 'message -> my action' (e.g. 'Turn up -> buy the first third'). No table, no sources list. "
-             "Before answering use your web search tool (at least one search) for the news of the last 14 days, "
-             "the industries that drive the company's demand and similar earlier events and the price reaction "
-             "after them (the market move is in A), so that the plan and "
-             "the 'Not if' part of the note take them into account (e.g. 'Not if: AI stocks keep falling').\n"
-             "If I have a current trading plan (A): before the block one line per changed value - buy-zone, "
-             "sell-zone, stop-plan or the position building (Size in the note) - as 'buy-zone: 320.00 -> 305.00, "
-             "because <concrete trigger with date or price>'; values without such a trigger stay as they are. "
-             "Nothing changed: write 'Plan unchanged' and why in one sentence.\n"
-             "Then exactly this block:\n"
-             "```planalert\n"
-             "buy-zone = <buy at or below this price in EUR, or empty>\n"
-             "sell-zone = <take partial profits at or above this price in EUR>\n"
-             "stop-plan = <the plan fails at a daily close below this price in EUR>\n"
-             "note = <Size: ... | Buy when: ... | Not if: ...>\n"
-             "```\n"
-             "Prices in EUR from the series in A, two decimals, no currency sign. Fill in buy-zone (empty only if "
-             "I should not buy), sell-zone and stop-plan: my program checks only these fields, a price written "
-             "only in the note is never checked. stop-plan may equal buy-zone or lie below it, never above; "
-             "sell-zone above buy-zone.\n"
-             "The note is shown at the end of every message and must be clear without the rest of this answer: "
-             "one line, at most 160 characters, simple words for a beginner, no price levels, no abbreviations, "
-             "in exactly these three parts: 'Size:' how much per purchase (e.g. 'a third of the planned amount, "
-             "at most two buys'); 'Buy when:' what I check myself at 'Turn up' beyond the prices (e.g. 'volume "
-             "above average'); 'Not if:' what stops me (e.g. 'bad quarterly results or a profit warning')."),
+    'decision': """
+
+E. Answer for this request (replaces D): a short guide for a beginner without stock-market knowledge
+
+Use CaSa's data for all technical figures, price levels, market comparisons and averages; do not replace them with web figures.
+
+RESEARCH
+Use the web search before answering (see B), always including a similar earlier event of the company and the price reaction after it; never write that no news check was done. Do the full check in the background; the visible answer stays short. Stop when the main reason, the strongest counter-evidence and the next event are supported.
+Also check briefly what the big players did in the last 4 weeks: for crypto large wallet movements, exchange inflows and outflows, ETF flows and purchases or sales of large holders (e.g. Strategy, Tether, BlackRock, Fidelity); for stocks insider purchases and sales, large funds or well-known investors building up or selling (e.g. 13F filings, BlackRock, Buffett/Berkshire, Citadel, Bridgewater, ARK), share buybacks; for both, statements of central banks (Fed, ECB, Bank of Japan) or politicians that clearly moved the market. Only reported facts with date and source; a filing describes the end of the quarter, not today.
+
+READING THE DATA
+- A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable decision or plan: without holdings choose Wait, with holdings "Postpone a new decision, because ..." (not Hold, which would sound like a reasoned recommendation); do not derive exact levels from such data. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
+- The volume words are rankings against the last 100 values (see Volume basis), not the volume of one day; the data end with the close of the trading day named in A. Do not use low volume as the main argument unless the basis is clear.
+- Above or below an average is the price location; a trend direction needs a slope or a return. Keep daily and weekly results apart.
+- "Compared with 100 days" is a historical position, not a probability: a score of 8/10 is not an 80 % chance.
+- Keep the signs of returns and volume changes. Low volume weakens a move but does not prove it false.
+- Support and resistance are possible reaction areas, not guaranteed floors or ceilings. A chart pattern can be forming, confirmed, failed or expired; its target stays conditional.
+- Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
+- "Room up vs. down" divides the room to resistance by the distance to support: it is not the reward and risk of a trade, and support is no loss limit - leave it out unless it changes what I should do.
+- Analyst price targets are opinions, not proof of value.
+- The quality line comes from the last yearly accounts and is ranked against my own stocks: use it to judge whether a company is robust enough to recover from a drop, not as a timing signal (the studies behind it measure about 12 months).
+- The distance to the all-time high (in Long-term trend) is context, not a target: a price far below its peak can stay there for years. Bitcoin dominance is today's value only, so do not describe a trend in it; whether an altcoin is stronger or weaker than Bitcoin comes from its change against Bitcoin in A.
+- The backtest in my rules is short (20 days) and its sample sizes are unknown: never present it as a proven edge.
+
+POSITION AND PLAN
+Use Position, My current trading plan and Plan check as given; never invent holdings, plans or stops. An ended plan stays ended - later good news does not undo a stop; a new setup is a new plan. An active plan keeps every value unless a concrete trigger justifies a change, written as "old value -> new value, because <trigger>". A daily close below stop-plan cancels an unbought setup or means an exit for holdings. If today's price already meets a condition of an active plan, say so.
+
+DECISION
+For a stock, judge which of Peter Lynch's six types it is now - slow grower, stalwart, fast grower, cyclical, turnaround or asset play - from its business, growth, profits and debts (CaSa's quality line and your search), not from the sector name alone; companies change type. Use what the type means: a cyclical depends on where its industry is in the cycle (record profits and full order books can be a warning, not a reason to buy), a fast grower on how long the growth lasts, a stalwart is rarely worth buying after a large rise, a turnaround only works if the rescue succeeds (debts, losses), an asset play needs someone to unlock the value. Not for a cryptocurrency or an ETF.
+Without holdings: Buy or Wait; with holdings: Hold, Add, Reduce or "Postpone a new decision, because ..." (see above). Give the strongest reason and the strongest counter-evidence for three months. Base the decision on the outlook and the risks from here - never on my past gain or loss, and never on a backtest without a proven edge alone. Explain the decision first through the business and the news; technical figures only when they change what I should do. Give exactly one condition for reassessing the decision: a level from CaSa's data, why exactly this level (e.g. the resistance or support it comes from), and how it is checked (e.g. "a daily close above the resistance at ... €"). Say explicitly whether CaSa sends a message at this level with the active or the suggested plan (it only reports the plan's three prices) - if not, say that I have to check it myself. If a number of closes or another threshold has no solid basis in CaSa's data, call it a proposed rule; never present an invented threshold as the best one. A price condition is a reason to reassess, not an automatic buy; news and scheduled events are reasons to check again, not signals. Name the main remaining uncertainty instead of a confidence level.
+
+PLAN
+Only when justified, in EUR from CaSa's price series. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup. In the buy-zone I only watch the asset; only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan with my average cost from Position: a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. A daily close below stop-plan is a signal to sell, not a guaranteed sale at that price. My program watches the three prices and sends by itself: "Turn up", "Take partial profits" (price at or above sell-zone, only when I hold it) and "Setup cancelled" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
+
+FORM
+English, 300 to 400 words without the plan block, fewer when possible. Short sections, each starting with "# " and a headline of at most eight words that states the fact below it (a rumour stays a rumour in the headline, e.g. "# Reports of a possible deal may explain the rise"). One to three short sentences per section. No table, list, links or disclaimer; sources as name and date in brackets.
+The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? Order:
+1. Data warning - only for a conflict that changes the decision or the plan.
+2. Your current plan - only if there is one and it needs attention or has ended (a stop that was hit).
+3. What to do today - for a stock first its type in plain words (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower"); Buy, Wait, Hold, Add, Reduce or Postpone; the long-term trend from the 50- and 200-week averages as a clear statement (e.g. "a dip within a rising long-term trend" or "a break of it"); the market only as supported.
+4. Why - the news or business behind it, and a similar earlier event (e.g. the last big launch or a similar result) with how the price moved in the 4 weeks after it. Always search for it; show it only when reliably found, otherwise it belongs to "Not confirmed" if it could change the judgement.
+5. What speaks against it - the strongest counter-evidence.
+5a. Big players - one or two sentences on what large holders, funds or insiders did and whether it supports or contradicts the decision; "No notable moves of big players found" if nothing reliable was found. Never treat it as a buy or sell signal on its own.
+6. When to check again - the condition, why the level matters, the next confirmed date of the next 4 weeks if it can change the situation (with date), the main uncertainty.
+7. Plan - the block below for a justified new plan or a justified change; otherwise a headline starting with "No plan:" and one sentence.
+8. 5-year view - for an investment, not trading: would I want to own it for five years given its type (a cyclical rarely through a whole downturn, a turnaround only small), why (the business, not the chart), how to build up slowly (e.g. small purchases every quarter instead of one big one) and what would break the reason. If it is no long-term investment (e.g. a pure speculation or a company in danger), a headline starting with "No 5-year plan:" and one sentence. For an ETF or a cryptocurrency the reason is the market or network, not a company.
+Style: never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". No jargon or abbreviations (EPS, P/E, EMA, SMA, RSI, ATR, higher low, holds, breakout, tranche, neckline) - use plain words such as "profit per share", "200-day average", "a close above resistance", "small first purchase". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search) - one rule, instead of "not verifiable" in my rules: name it only if it could change the judgement, in one last line "Not confirmed: ..." with at most three short, concrete points; leave out everything else (e.g. an unconfirmed date beyond the next four weeks).
+
+A plan as exactly this block after its short explanation:
+```planalert
+buy-zone = <EUR price, two decimals, or empty>
+sell-zone = <EUR price, two decimals>
+stop-plan = <EUR price, two decimals>
+note = <plain English, at most 160 characters>
+thesis-5y = <plain English, at most 200 characters, or empty>
+breaks-if = <stocks only, comma-separated from: safety risk, growth below 0, profit lower third; or empty>
+```
+The block holds the 3-month plan (the three prices and the note) and the 5-year view (thesis-5y, breaks-if); either part may stay empty, but not both. A 5-year view alone (no prices) is fine when a long-term holding makes sense but there is no good 3-month setup. thesis-5y: why to own it for five years and how to build up, no prices, no forecast of a price. breaks-if: only the conditions that would really break this reason - CaSa checks them in the yearly accounts and alerts me; "safety risk" = Altman Z'' below 1.1, "growth below 0" = revenue fell last year, "profit lower third" = gross profit per assets in the lower third of my stocks (see the quality line in A).
+No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what to do now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Hold, no new buys. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.""",
 }
+
+
+def send_guide(head, text, tail, buttons):
+    """The Guide answer in full: one message when it fits Telegram's 4096 characters, otherwise several (cut
+    between sections); footer, plan preview and buttons (tail, buttons) always with the last one."""
+    message = f"{head}{guide_html(text)}{tail}"
+    if func.telegram_length(message) <= 4096:
+        func.pushover(message, html_format=True, buttons=buttons)
+        return
+    room = 4000 - func.telegram_length(head) - func.telegram_length(tail)
+    parts = prompt_parts(text, limit=max(1500, min(3800, room)))
+    for number, part in enumerate(parts):
+        first, last = number == 0, number == len(parts) - 1
+        body = (head if first else '') + guide_html(part)
+        if last and func.telegram_length(body + tail) <= 4096:
+            func.pushover(body + tail, html_format=True, buttons=buttons)
+            return
+        func.pushover(body, html_format=True)
+    func.pushover(tail.lstrip('\n'), html_format=True, buttons=buttons)   # tail did not fit any more
+
+
+def prompt_parts(text, limit=3800):
+    """Split a long prompt into parts of at most `limit` visible characters (Telegram allows 4096 per message,
+    the rest is for the heading): whole paragraphs where possible, otherwise whole lines."""
+    pieces = []
+    for paragraph in text.strip().split('\n\n'):
+        if len(paragraph) <= limit:
+            pieces.append(paragraph)
+            continue
+        block = ''
+        for line in paragraph.split('\n'):   # a very long paragraph: by lines
+            while len(line) > limit:          # a single line longer than a part (rare): hard cut
+                pieces.append(line[:limit])
+                line = line[limit:]
+            if block and len(block) + 1 + len(line) > limit:
+                pieces.append(block)
+                block = ''
+            block = f"{block}\n{line}" if block else line
+        if block:
+            pieces.append(block)
+    parts, current = [], ''
+    for piece in pieces:
+        if current and len(current) + 2 + len(piece) > limit:
+            parts.append(current)
+            current = ''
+        current = f"{current}\n\n{piece}" if current else piece
+    if current:
+        parts.append(current)
+    return parts
 
 
 def without_output_part(question, task):
@@ -233,6 +315,22 @@ def without_output_part(question, task):
         return question, task
     return question[:match.start()].rstrip(), task.replace('E. Answer for this request (replaces D)',
                                                          'D. Answer for this request')
+
+
+def guide_html(text):
+    """Claude's Guide answer as Telegram HTML: headline lines ('# ...') in bold with an empty line before
+    them, everything else escaped as plain text."""
+    lines = []
+    for line in text.strip().splitlines():
+        stripped = line.strip()
+        if stripped.startswith('#'):
+            headline = stripped.lstrip('#').strip().strip('*').strip()
+            if lines and lines[-1] != '':
+                lines.append('')
+            lines.append(f"<b>{html.escape(headline, quote=False)}</b>")
+        else:
+            lines.append(html.escape(line.rstrip(), quote=False))
+    return '\n'.join(lines)
 
 
 def split_plan_answer(answer):
@@ -259,8 +357,11 @@ def parse_plan_block(block):
         support = price('support') * (1 + cl.parse_percent(values.get('max_entry', '').strip() or '0') / 100)
     plan = {'support': support, 'target': price('sell-zone') or price('target'),
             'stop': price('stop-plan') or price('stop'), 'max_entry': 0.0,
-            'note': ' '.join(values.get('note', '').split())}
-    cl.check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'])
+            'note': ' '.join(values.get('note', '').split()),
+            # 5-year view (optional): the reason to own it and the conditions CaSa can check
+            'thesis': ' '.join(values.get('thesis-5y', '').split()),
+            'breaks': cl.parse_breaks(values.get('breaks-if', ''))}
+    cl.check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'], long_term=bool(plan['thesis']))
     return plan
 
 
@@ -353,14 +454,13 @@ class CryptoStockManager:
         self.version = VERSION   # an old [version] section in config.ini is ignored
         self.config_file_path = config_file_path
         func.alert_settings = cl.read_alert_settings(config_file_path)   # invalid values stop the start
+        func.alert_scopes = cl.read_alert_settings(config_file_path, scopes=True)   # all / portfolio_only
+        func.benchmarks = cl.read_benchmarks()   # comparison index per stock (assets.ini, fifth field)
         cl.read_schedule(config_file_path)   # a wrong time in [schedule] stops the start with a clear message
         self.test_mode = config.getint('alertsconfig', 'test_mode')
         func.seven_day_price_change = config.getfloat('alertsconfig', 'seven_day_price_change')
         func.previous_alarm_change = config.getfloat('alertsconfig', 'previous_alarm_change')
         func.total_loss_limit = config.getfloat('alertsconfig', 'total_loss_limit')
-        func.infos_for = config.get('alertsconfig', 'infos_for', fallback='all').strip().lower()
-        if func.infos_for not in ('all', 'portfolio'):
-            raise ValueError("infos_for in config.ini [alertsconfig] must be all or portfolio.")
         limits = (func.seven_day_price_change, func.previous_alarm_change, func.total_loss_limit)
         if not all(math.isfinite(value) for value in limits):
             raise ValueError('Alarm values must be finite numbers.')
@@ -464,9 +564,13 @@ class CryptoStockManager:
         from /smart_alert_config apply without a restart. On an error the previous switches stay."""
         try:
             func.alert_settings = cl.read_alert_settings(self.config_file_path)
-            func.infos_for = cl.read_infos_for(self.config_file_path)   # also switchable in /smart_alert_config
+            func.alert_scopes = cl.read_alert_settings(self.config_file_path, scopes=True)
         except (OSError, ValueError, configparser.Error) as error:
             func.log_print(f"config.ini [alerts] could not be read, previous settings stay: {error}", 'WARN')
+        try:   # comparison index per stock: a change in assets.ini applies at the next analysis
+            func.benchmarks = cl.read_benchmarks()
+        except (OSError, configparser.Error) as error:
+            func.log_print(f"assets.ini comparison indices could not be read, previous ones stay: {error}", 'WARN')
 
     def _analyse_items(self, items, data_type, label=''):
         self.load_alert_settings()
@@ -589,7 +693,8 @@ class CryptoStockManager:
         parts, problems = self._health()
         next_runs = {}
         names = {'hundred_hour_analysis': 'hourly analysis', 'hundred_day_analysis': 'daily analysis',
-                 'send_summary': 'summary', 'event_reminders': 'reminders', 'plan_alert_check': 'plan alerts'}
+                 'send_summary': 'summary', 'event_reminders': 'reminders', 'plan_alert_check': 'plan alerts',
+                 'send_trading_result': 'trading result'}
         for job in schedule.jobs:
             name = names.get(getattr(getattr(job.job_func, 'func', None), '__name__', ''))
             if name and job.next_run and (name not in next_runs or job.next_run < next_runs[name]):
@@ -610,12 +715,14 @@ class CryptoStockManager:
         func.pushover('\n'.join(lines), html_format=True)
 
     def send_portfolio(self):
-        """/portfolio: daily P&L table and 13-week chart now (from the last daily analysis)."""
+        """/portfolio: daily P&L table and 13-week chart now (from the last daily analysis), as one message."""
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover('No daily results yet. Please run /analyse daily first.')
+            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).')
             return
-        self.send_pnl()
-        self.send_pnl_chart()
+        album = []
+        self.send_pnl(album)
+        self._send_album(album)
+        self.send_pnl_chart()   # own message: the statement below the chart needs HTML
 
     def _health(self):
         """(parts, problems) for the health check and /status."""
@@ -691,11 +798,21 @@ class CryptoStockManager:
         self.df_crypto_hd = pd.DataFrame(self._analyse_items(self.crypto_items_hd, '100d', 'crypto'), columns=cols)
         self.df_stock_hd = pd.DataFrame(columns=cols)
         if self.stock_update:
+            self.update_quality()   # quality figures of all stocks (yearly accounts), once a week
             self.df_stock_hd = pd.DataFrame(self._analyse_items(self.stock_items_hd, '100d', 'stocks'), columns=cols)
         else:
             func.log_print('Analysis stocks 100d skipped: outside trading hours')
         self.last_daily_update = time.strftime('%d/%m/%Y %H:%M:%S')
         self.update_journal()
+
+    def update_quality(self):
+        """All stocks of assets.ini are the comparison group of the quality figures (func.quality); figures
+        older than 7 days are loaded again. An error never stops the analysis."""
+        try:
+            func.quality_peers = [symbol.upper() for (kind, symbol) in cl.read_assets() if kind == 'stock']
+            func.refresh_quality(func.quality_peers)
+        except Exception as error:
+            func.log_print(f"Quality figures could not be updated: {error}", 'WARN')
 
     def hundred_hour_analysis(self):
         # As before: automatic hourly analysis only for cryptocurrencies.
@@ -720,8 +837,13 @@ class CryptoStockManager:
         item.state = func.calc_state_fuctions(item.state, df)
         item.state.score_rank = func.score_rank(full)
         market = func.market_context(asset_type, symbol, full)   # stocks: compared with index and sector
-        details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market)
+        if not func.quality_peers:
+            func.quality_peers = [s.upper() for (kind, s) in entries if kind == 'stock']
+        quality_info = func.quality(symbol, name, func.quality_peers) if asset_type == 'stock' else None
+        details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
+                                        name=name, quality_info=quality_info)
         details['market'] = market
+        details['quality'] = quality_info
         return name, symbol, item, df, full, sr_zones, details
 
     def single_daily_analysis(self, symbol, asset_type, ask_ai=False, trigger=None, buttons=None, priority=0,
@@ -740,7 +862,7 @@ class CryptoStockManager:
         else:
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n"
                        f"Daily analysis (100d) – manual request without alarm\n\n" + details['message'])
-        if not item.state.watch_list:
+        if not item.state.watch_list and asset_type == 'crypto':   # tax-free after one year in Germany (crypto only)
             message += "\n\n" + html.escape(f"Amount >1 year: {item.state.amount_older_than_one_year:.2f} "
                                            f"({item.state.amount_older_than_one_year_pct:.2f} %)")
         if footer:
@@ -781,16 +903,18 @@ class CryptoStockManager:
         if state.watch_list:
             position = 'no holdings'
         else:
-            position = (f"{qty(state.amount_crypto_stock)}, avg. cost {func.format_euro(state.zero_line)} "
+            position = (f"{qty(state.amount_crypto_stock)}, avg. cost {func.format_euro(state.zero_line)}, "
                         f"value {func.format_euro(state.current_balance_eur)}, "
-                        f"P/L {func.format_euro(state.current_profit)} ({pct(state.current_profit_pct)}), "
-                        f"held >1 year: {qty(state.amount_older_than_one_year)}")
+                        f"P/L {func.format_euro(state.current_profit)} ({pct(state.current_profit_pct)})")
+            if asset_type == 'crypto':   # held longer than one year: tax-free in Germany (crypto only)
+                position += f", held >1 year: {qty(state.amount_older_than_one_year)}"
 
         # The question and the trading plan depend on whether I hold the asset
         if state.watch_list:
             task = "I have no position: buy or wait? Name the concrete signal that would change this decision."
             decision, action = 'Start with Buy or Wait', 'a buy'
-            plan = ("- Buy zone | at or below which price do I start watching? | wait, no buy yet\n"
+            plan = ("- Buy-zone | at or below which price do I start watching (no message there, the price may "
+                    "still fall)? | wait, no buy yet\n"
                     "- Turn up | which daily close above the buy-zone confirms the turn? | buy a small first tranche\n"
                     "- Stop-plan | which daily close or event ends the plan? | no buy, or sell what I bought")
         else:
@@ -885,6 +1009,7 @@ class CryptoStockManager:
 
         # Market phase: the asset itself and its leading market (Bitcoin or stock index)
         phase = func.trend_phase(full['Price'])
+        market_prices = None
         if asset_type == 'crypto' and symbol == 'bitcoin':
             market_name, market = 'overall crypto market', 'as above, Bitcoin itself is the leader'
         else:
@@ -893,11 +1018,20 @@ class CryptoStockManager:
                 market = func.trend_phase(market_prices) if market_prices is not None else 'not verifiable (no data)'
             except Exception as error:   # leading market is extra information: an error must not stop /ai
                 market_name, market = 'overall market', f'not verifiable ({str(error)[:60]})'
+        if asset_type == 'crypto':   # Bitcoin dominance and, for altcoins, the strength against Bitcoin
+            market += '; ' + func.crypto_market_text(name, None if symbol == 'bitcoin' else full['Price'],
+                                                     market_prices)
 
         # stocks: intraday high/low (as on TradingView), crypto: closing prices
         high = full['PriceHigh'].max() if 'PriceHigh' in full else full['Price'].max()
         low = full['PriceLow'].min() if 'PriceLow' in full else full['Price'].min()
-        if asset_type == 'stock':
+        etf = asset_type == 'stock' and func.is_etf(symbol)
+        if etf:   # a fund has no earnings, analyst targets or management
+            research = ("- Index and holdings: largest countries, sectors and companies of the index and changes in "
+                        "their weight; index changes.\n"
+                        "- Macro: interest rates, inflation, central bank decisions, the US dollar against the euro.\n"
+                        "- Fund: costs, large in- or outflows, replication (physical or synthetic).")
+        elif asset_type == 'stock':
             research = ("- Earnings/outlook: last revenue, guidance, consensus, next date (German time); "
                         "monthly sales if the company publishes them; "
                         "separate actuals/estimates; what would change the call.\n"
@@ -910,13 +1044,17 @@ class CryptoStockManager:
 
         values = {
             'name': name, 'symbol': symbol,
-            'type': 'cryptocurrency' if asset_type == 'crypto' else 'stock',
+            'type': 'cryptocurrency' if asset_type == 'crypto' else 'ETF (fund, no single company)' if etf else 'stock',
             'task': task, 'decision': decision, 'action': action, 'plan': plan,
             'market_move': func.market_text(details.get('market'), name) if asset_type == 'stock'
             else 'see the market phase of Bitcoin',
             'long_term': func.weekly_averages_text(asset_type, symbol),
+            'quality': details['quality']['ai'] if details.get('quality') else 'not applicable (crypto or ETF)',
             'tax': tax, 'source': source,
             'date': time.strftime('%d/%m/%Y %H:%M'),
+            # the last completed trading day of the data (a report on Saturday still has Friday's close)
+            'last_day': f"{pd.Timestamp(df['Date'].iloc[-1]):%A %d/%m/%Y}",
+            'volume_basis': volume_basis(asset_type),
             'position': position, 'current_plan': current_plan,
             # also in the currency of the exchange: news and analyst targets of US stocks are in USD
             'price': price_text, 'day': day_text, 'largest_move': largest_move, 'plan_check': plan_check,
@@ -931,7 +1069,7 @@ class CryptoStockManager:
             # facts only: a "good" ratio did not predict better results; the levels are in the two lines above
             'risk_reward': plan_rr or (
                 f"ratio {(resistance['center'] / price - 1) / (1 - support['center'] / price):.1f} : 1 "
-                "(room to resistance vs. distance to support)" if resistance and support
+                "(room to resistance vs. distance to support; support is no loss limit)" if resistance and support
                 else rr['short'].rstrip('.')),
             'rsi': f"{df['RSI14'].iloc[-1]:.0f} ({rsi_label})",
             'macd': macd, 'bollinger': bollinger,
@@ -960,26 +1098,24 @@ class CryptoStockManager:
         if func.telegram_length(message) <= 4096:
             func.pushover(message, html_format=True)
             return
-        # Too long for one Telegram message: split into two copyable blocks at a paragraph near the middle
-        breaks = [i for i in range(len(question)) if question.startswith('\n\n', i)]
-        cut = min(breaks, key=lambda i: abs(i - len(question) / 2)) if breaks else len(question) // 2
-        parts = (question[:cut].strip(), question[cut:].strip())
+        # Too long for one Telegram message: several parts, each a copyable block of its own (whole paragraphs,
+        # a paragraph that is too long by lines), so that every part looks and copies the same
+        parts = prompt_parts(question)
         for number, part in enumerate(parts, 1):
-            hint = 'Copy and paste into ChatGPT or Claude:' if number == 1 else 'Paste directly after part 1:'
-            text = f"<b>AI prompt: {html.escape(name)} (part {number}/2)</b>\n{hint}\n<pre>{html.escape(part)}</pre>"
-            if func.telegram_length(text) <= 4096:
-                func.pushover(text, html_format=True)
-            else:   # even half is too long (heavily extended template): send without formatting
-                func.pushover(part)
+            hint = 'Copy and paste into ChatGPT or Claude:' if number == 1 else f'Paste directly after part {number - 1}:'
+            func.pushover(f"<b>AI prompt: {html.escape(name)} (part {number}/{len(parts)})</b>\n{hint}\n"
+                          f"<pre>{html.escape(part)}</pre>", html_format=True)
 
-    def ai_api(self, symbol, asset_type, mode):
-        """/ai_api_guide (mode 'decision') and /ai_api_plan (mode 'plan'): the same data as /ai_prompt,
-        answered directly by the Claude API (with web search for the news). Without a key: error message."""
+    def ai_api(self, symbol, asset_type, mode='decision'):
+        """/ai_api_guide (also /ai_api_plan and old Plan buttons): the same data as /ai_prompt, answered
+        directly by the Claude API (with web search for the news): the decision in three sentences and a plan
+        only when it has a real chance ("No plan: ..." otherwise). Below: record buttons and, with a plan,
+        "Save as plan". Without a key: error message. mode: kept for old commands, the answer is the same."""
         if not func.claude_available():
             func.pushover(func.CLAUDE_NO_KEY)
             return
         name, symbol, question = self._ai_question(symbol, asset_type)
-        question, task = without_output_part(question, AI_API_TASKS[mode])
+        question, task = without_output_part(question, AI_API_TASKS['decision'])
         try:
             # up to 12 searches: news, long-term trend and customer industries need several (the market move is in A)
             answer, usage = func.claude(question + task, web_search=True, with_usage=True,
@@ -988,23 +1124,22 @@ class CryptoStockManager:
             func.pushover(f"Claude API for {name}: {error}")
             return
         footer = f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>"
-        if mode == 'decision':
-            # below the answer: record a buy right away; a sale only when you hold the asset
-            asset = {'type': asset_type, 'symbol': symbol.lower()}
-            try:
-                held = (asset_type, symbol.lower()) in cl.held_assets(cl.read_transactions())
-            except (OSError, ValueError):
-                held = False
-            buttons = self._trade_buttons(asset, 'buy', 'sell') if held else self._trade_buttons(asset, 'buy')
-            func.pushover(f"<b>🤖 Guide: {html.escape(name)}</b>\n{html.escape(answer[:3500])}\n{footer}",
-                          html_format=True, buttons=buttons)
-            return
+        # below the answer: record a buy right away; a sale only when you hold the asset
+        asset = {'type': asset_type, 'symbol': symbol.lower()}
+        try:
+            held = (asset_type, symbol.lower()) in cl.held_assets(cl.read_transactions())
+        except (OSError, ValueError):
+            held = False
+        buttons = self._trade_buttons(asset, 'buy', 'sell') if held else self._trade_buttons(asset, 'buy')
         text, block = split_plan_answer(answer)
-        message = f"<b>🤖 Trading plan: {html.escape(name)}</b>\n{html.escape(text[:2500])}\n{footer}"
+        head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
+        if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
+            send_guide(head, text, f"\n{footer}", buttons)
+            return
         try:
             plan = parse_plan_block(block)
         except ValueError as error:
-            func.pushover(message + f"\n\nNo plan to save: {html.escape(str(error))}", html_format=True)
+            send_guide(head, text, f"\n{footer}\n\nNo plan to save: {html.escape(str(error))}", buttons)
             return
         key = uuid.uuid4().hex[:10]
         self.pending_plans[key] = dict(plan, symbol=symbol, type=asset_type, name=name)
@@ -1013,17 +1148,22 @@ class CryptoStockManager:
             replaces = any(p['symbol'] == symbol.lower() for p in cl.read_plans())
         except (OSError, ValueError, configparser.Error):
             replaces = False
-        preview = '\n'.join(cl.plan_lines(shown, plan['support'], plan['max_entry'], plan['target'], plan['stop'],
-                                          plan['note'], datetime.date.today())[:6])
-        # fields that stay empty are never checked: say so before saving
+        lines = cl.plan_lines(shown, plan['support'], plan['max_entry'], plan['target'], plan['stop'],
+                              plan['note'], datetime.date.today(), thesis=plan['thesis'], breaks=plan['breaks'])
+        # fields that stay empty are never checked: say so before saving (not for a 5-year view alone)
+        three_months = any(plan[key] is not None for key in ('support', 'target', 'stop'))
+        # a 5-year view alone: without the empty price lines (they would look like an empty plan)
+        hidden = ('start', 'status') if three_months else ('start', 'status', 'buy-zone', 'sell-zone', 'stop-plan', 'note')
+        preview = '\n'.join(line for line in lines if not line.startswith(hidden))
+        title = 'Suggested plan for planalert.ini' if three_months else \
+            'Suggested 5-year view for planalert.ini (no 3-month plan, no price messages)'
         gaps = [text for key, text in (('stop', 'no stop-plan – the plan never ends by itself'),
                                        ('target', 'no sell-zone – no message for partial profits'))
-                if plan[key] is None]
+                if plan[key] is None and three_months]
         warning = f"\n⚠ {html.escape('; '.join(gaps))}." if gaps else ''
-        func.pushover(message + f"\n\n<b>For planalert.ini:</b>\n<pre>{html.escape(preview)}</pre>{warning}"
-                      + ("\nSaving replaces your current plan for this asset." if replaces else ''),
-                      html_format=True, buttons=[[('✅ Save as plan', f'aiplanok|{key}'),
-                                                  ('Discard', f'aiplanno|{key}')]])
+        send_guide(head, text, f"\n{footer}\n\n<b>{title}:</b>\n<pre>{html.escape(preview)}</pre>"
+                   f"{warning}" + ("\nSaving replaces your current plan for this asset." if replaces else ''),
+                   [[('✅ Save as plan', f'aiplanok|{key}')]] + buttons)
 
     def save_ai_plan(self, key, save):
         """Button below an /ai_api_plan answer: save the proposed plan in planalert.ini or discard it."""
@@ -1036,7 +1176,8 @@ class CryptoStockManager:
             return
         try:
             name, _, replaced = cl.add_plan(plan['symbol'], plan['support'], plan['max_entry'], plan['target'],
-                                            plan['stop'], plan['note'])
+                                            plan['stop'], plan['note'], thesis=plan['thesis'] or None,
+                                            breaks=plan['breaks'])
         except (OSError, ValueError, configparser.Error) as error:
             func.pushover(f"Plan for {plan['name']} not saved: {error}")
             return
@@ -1044,23 +1185,36 @@ class CryptoStockManager:
         self.plan_alert_check()   # zone or target may already be reached
 
     def send_summary(self):
+        """Evening summary: the daily tables (crypto, stocks), your daily P&L and the trading result chart
+        as ONE Telegram message (album) – one notification instead of several."""
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover('No daily results yet. Please run /analyse daily first.')
+            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).')
             return
+        album = []
+        # your daily P&L first: the first image of the album is shown large in Telegram
+        self.send_pnl(album)   # the trading result chart comes once a week (send_trading_result)
         for kind, frame in (('crypto', self.df_crypto_hd), ('stock', self.df_stock_hd)):
             if frame.empty:
                 continue
             frame = frame.sort_values('1d P&L [%]', ascending=False)
             image_name = f'summary_{kind}_' + uuid.uuid4().hex
             title = 'Crypto · Daily Summary' if kind == 'crypto' else 'Stocks · Daily Summary'
-            # The data timestamp is already in the Telegram message, not again in the image
+            # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title=title)
-            message = f'Data as of: {self.last_daily_update}'  # title is already in the image
-            func.pushover_image(image_name, message, delete_after_send=True)
-        self.send_pnl()
-        self.send_pnl_chart()
+            album.append((image_name, ''))
+        self._send_album(album)
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
             self.send_journal_report()
+
+
+    def _send_album(self, album):
+        """album: [(image name, note or '')] -> one Telegram message with all images; the text: the data
+        time and the notes of the single images."""
+        if not album:
+            return
+        notes = [note for _, note in album if note]
+        message = '\n'.join([f'Data as of: {self.last_daily_update}'] + notes)
+        func.pushover_album([name for name, _ in album], message)
 
     def send_journal_report(self):
         try:
@@ -1068,8 +1222,9 @@ class CryptoStockManager:
         except (OSError, ValueError) as error:
             func.log_print(f"Alarm journal report failed: {error}", 'WARN')
 
-    def send_pnl(self):
-        """Own positions (crypto and stocks together): value, 1d P&L and total P&L as a table image."""
+    def send_pnl(self, album=None):
+        """Own positions (crypto and stocks together): value, 1d P&L and total P&L as a table image.
+        album: a list – the image is added to it (sent later together with others) instead of sent now."""
         frames = [frame for frame in (self.df_crypto_hd, self.df_stock_hd) if not frame.empty]
         if not frames:
             return
@@ -1082,15 +1237,22 @@ class CryptoStockManager:
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
-        message = f'Data as of: {self.last_daily_update}'
-        if self.df_stock_hd.empty:
-            message += '\nStocks not included (no stock analysis today, e.g. weekend).'
+        note = 'Stocks not included (no stock analysis today, e.g. weekend).' if self.df_stock_hd.empty else ''
         func.log_print(f"Daily P&L: {len(frame)} positions, value {value:.2f} €, 1d {d1:+.2f} €")
+        if album is not None:
+            album.append((image_name, note))
+            return
+        message = f'Data as of: {self.last_daily_update}' + (f'\n{note}' if note else '')
         func.pushover_image(image_name, message, delete_after_send=True)
 
-    def send_pnl_chart(self, weeks=13):
+    def send_trading_result(self):
+        """Trading result chart of the last 13 weeks, once a week (config.ini [schedule] trading_result)."""
+        self.send_pnl_chart()
+
+    def send_pnl_chart(self, weeks=13, album=None):
         """Profit/loss per week over the last 13 weeks (Monday to Sunday, the current week up to today):
-        realized from the sales in transactions.csv, for the current week also the unrealized change."""
+        realized from the sales in transactions.csv, for the current week also the open positions if sold
+        today. album: a list – the image is added to it instead of sent now."""
         today = datetime.date.today()
         try:
             rows = cl.read_transactions()
@@ -1114,10 +1276,14 @@ class CryptoStockManager:
         image_name = 'pnl_chart_' + uuid.uuid4().hex
         func.create_pnl_chart(weekly, os.path.join(self.output_dir, image_name + '.png'),
                               title=f'Trading result · last {weeks} weeks')
-        message = f'Data as of: {self.last_daily_update}'   # the explanation is in the legend of the chart
-        if missing:
-            message += f"\nUnrealised without (no prices in the daily analysis): {', '.join(missing)}"
-        func.pushover_image(image_name, message, delete_after_send=True)
+        if album is not None:
+            note = f"Unrealised without (no prices in the daily analysis): {', '.join(missing)}" if missing else ''
+            album.append((image_name, note))
+            return
+        # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
+        statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today))
+        message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
+        func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
     def event_reminders(self):
         """Events from events.ini: one reminder the day before, followed by a daily analysis like /check."""
@@ -1132,22 +1298,27 @@ class CryptoStockManager:
             if event['date'] != tomorrow or key in self.events_done:
                 continue
             self.events_done.add(key)
-            text = f"\n{html.escape(event['text'])}" if event['text'] else ''
-            trigger = f"📅 <b>Event tomorrow</b>: {event['date'].strftime('%A, %d/%m/%Y')}{text}"
-            self._alert_with_analysis(event['symbol'], event['type'], event['name'], '📅 Event tomorrow', trigger)
+            text = f" – {html.escape(event['text'])}" if event['text'] else ''
+            trigger = f"Date: Event tomorrow\nTrigger: {event['date'].strftime('%A, %d/%m/%Y')}{text}"
+            self._alert_with_analysis(event['symbol'], event['type'], event['name'], 'Event tomorrow', trigger)
         self.earnings_reminders()
 
     def plan_alert_check(self):
         """Plans from planalert.ini: buy zone and target every hour with the current price (stocks only Monday
-        to Friday 08:00-22:00), the stop with the daily closes. Each message once per change of the status;
+        to Friday 08:00-22:00), the stop with the daily closes. The buy zone sends no message (only its status,
+        the message comes at the turn: _plan_turn). Each message once per change of the status;
         whether you hold the asset (transactions.csv) decides the wording. The plan ends at the stop."""
         try:
-            plans = [plan for plan in cl.read_plans() if plan['status'] != 'ended']
+            all_plans = cl.read_plans()
             held = cl.held_assets(cl.read_transactions())
         except (OSError, ValueError, configparser.Error) as error:
             func.log_print(f'planalert.ini could not be read: {error}', 'ERROR')
             func.pushover(f'planalert.ini could not be read: {error}')
             return
+        self._long_term_check(all_plans)   # 5-year views: once a day, also when the 3-month plan has ended
+        # 3-month plans: only plans with prices
+        plans = [plan for plan in all_plans if plan['status'] != 'ended'
+                 and any(plan[key] is not None for key in ('support', 'target', 'stop'))]
         if not plans:
             return
         self._is_stock_trading_hours()
@@ -1176,27 +1347,23 @@ class CryptoStockManager:
                 continue   # after "Turn up" the plan stays there until the price comes back into a zone
             cl.set_plan_value(plan['key'], 'status', status)
             now = func.format_euro(price)
-            if status == 'buy_zone':
-                title = '🟢 Add-on zone (retest)' if is_held else '🟢 Buy zone'
-                where = f"The price {now} is in your buy-zone ({cl.plan_zone_text(plan)})."
-                action = f"{where} You already hold it." if is_held else where
-                buttons = self._trade_buttons(plan, 'buy')
-            elif status == 'target' and is_held:
-                title = '💰 Take partial profits'
-                action = (f"The price {now} reached your sell-zone ({func.format_euro(plan['target'])} or higher). "
-                          "Take partial profits as planned.")
+            # buy-zone: no message, only the status is kept; the message comes at the turn ("Turn up")
+            if status == 'target' and is_held:
+                title = 'Take partial profits'
+                trigger = f"Price {now} ≥ sell-zone {func.format_euro(plan['target'])}"
+                action = 'Take partial profits as planned.'
                 buttons = self._trade_buttons(plan, 'sell')
             else:
                 func.log_print(f"Plan {plan['name']}: status {status}, price {price:.2f}")
                 continue
             sent_key = (plan['key'].lower(), status)
             if self.plan_zone_sent.get(sent_key) == datetime.date.today():
-                # at most one buy zone / target message per day and plan (price moving around the mark)
+                # at most one target message per day and plan (price moving around the mark)
                 func.log_print(f"Plan {plan['name']}: status {status} again today, no second message")
                 continue
             self.plan_zone_sent[sent_key] = datetime.date.today()
             messages += 1
-            self._plan_message(plan, title, action, buttons)
+            self._plan_message(plan, title, trigger, buttons, action=action)
         func.log_print(f"Plan alerts: {checked} of {len(plans)} checked, {messages} messages")
 
     def _plan_closes(self, plan, symbol):
@@ -1230,14 +1397,13 @@ class CryptoStockManager:
         if not (was_in_zone and close > top and ema.iloc[-1] > ema.iloc[-2]):
             return False
         cl.set_plan_value(plan['key'], 'status', 'turn_up')
-        title = '🟢 Turn up (add-on)' if is_held else '🟢 Turn up'
-        text = (f"After the buy-zone the daily close {func.format_euro(close)} on {day:%d/%m/%Y} is above it again "
-                f"and the 12-day average is rising.")
-        if is_held:
-            text += ' You already hold it.'
+        title = 'Turn up (add-on)' if is_held else 'Turn up'
+        trigger = (f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} > buy-zone {func.format_euro(top)}, "
+                   f"12-day average rising")
+        action = 'You already hold it.' if is_held else ''
         if func.claude_available():   # the AI buttons are below the message: a current second opinion
-            text += ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.'
-        self._plan_message(plan, title, text, self._trade_buttons(plan, 'buy'))
+            action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
+        self._plan_message(plan, title, trigger, self._trade_buttons(plan, 'buy'), action=action)
         return True
 
     def _plan_stop(self, plan, symbol, is_held):
@@ -1262,23 +1428,78 @@ class CryptoStockManager:
         cl.set_plan_value(plan['key'], 'status', f"ended {today:%d/%m/%Y}: {reason}")
         delete = [[('🗑 Delete plan', f"pldel|{plan['key']}")]]
         if is_held:
-            title, action = '🔴 Exit', 'Plan failed: sell as planned, do not average down.'
+            title, action = 'Exit', 'Plan failed: sell as planned, do not average down.'
             buttons = self._trade_buttons(plan, 'sell', 'sellall') + delete
         else:
-            title, action = '❌ Setup cancelled', 'Plan failed before buying: no purchase.'
+            title, action = 'Setup cancelled', 'Plan failed before buying: no purchase.'
             buttons = delete
-        self._plan_message(plan, title, f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} is below "
-                                        f"your stop-plan {func.format_euro(plan['stop'])}. {action} The plan has ended.",
-                           buttons)
+        self._plan_message(plan, title, f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} < stop-plan "
+                                        f"{func.format_euro(plan['stop'])}", buttons, action=f"{action} The plan has ended.")
         return True
 
-    def _plan_message(self, plan, title, text, buttons=None, priority=1):
-        """Plan alert as one message like the alarms: chart, score and figures, at the top the trigger
-        (plan alert, plan numbers, your note) and buttons (record the trade, delete the plan)."""
+    def _long_term_check(self, plans, today=None):
+        """5-year views (thesis-5y in planalert.ini), once a day: a reminder on the review date (then the next
+        one in 3 months) and, for stocks, a message when a breaks-if condition holds in the yearly accounts
+        (func.quality figures): once per change, the reason is kept in long-status."""
+        today = today or datetime.date.today()
+        if getattr(self, 'long_term_checked', None) == today:
+            return
+        self.long_term_checked = today
+        for plan in plans:
+            if not plan.get('thesis'):
+                continue
+            key = plan['key']
+            try:
+                if plan['review'] and plan['review'] <= today:
+                    func.pushover(f"📅 Review your 5-year plan: {plan['name']}\n{plan['thesis']}\n"
+                                  f"Does the reason still hold after the latest results? Ask the Guide for a new view; "
+                                  f"the next reminder comes in 3 months.")
+                    cl.set_plan_value(key, 'review', f"{today + datetime.timedelta(days=cl.REVIEW_DAYS):%d/%m/%Y}")
+                if plan['type'] != 'stock' or not plan['breaks']:
+                    continue
+                broken = self._broken_reasons(plan)
+                was_broken = plan['long_status'].startswith('broken')
+                if broken and not was_broken:
+                    reasons = '; '.join(broken)
+                    func.pushover(f"⚠ 5-year plan: the reason may no longer hold – {plan['name']}\n{reasons}\n"
+                                  f"Your reason: {plan['thesis']}\nCaSa only reports this; you decide whether to "
+                                  f"change your plan.")
+                    cl.set_plan_value(key, 'long-status', f"broken {today:%d/%m/%Y}: {reasons}")
+                elif not broken and was_broken:
+                    cl.set_plan_value(key, 'long-status', f"ok again {today:%d/%m/%Y}")
+            except Exception as error:   # one plan must not stop the others
+                func.log_print(f"5-year plan {plan['name']}: check failed ({error})", 'WARN')
+
+    def _broken_reasons(self, plan):
+        """The breaks-if conditions of a stock plan that hold now (from func.quality), as short texts."""
+        symbol = plan['symbol'].upper()
+        if not func.quality_peers:
+            func.quality_peers = [s.upper() for (kind, s) in cl.read_assets() if kind == 'stock']
+        quality = func.quality(symbol, plan['name'], func.quality_peers)
+        if not quality:
+            return []
+        rows = {row[0]: row for row in quality['rows']}
+        reasons = []
+        if 'safety risk' in plan['breaks'] and rows['Safety'][3] == 'risk':
+            reasons.append(f"financial safety is low (Altman Z'' {rows['Safety'][1]})")
+        figures = func.quality_figures(symbol, refresh=False) or {}
+        if 'growth below 0' in plan['breaks'] and isinstance(figures.get('growth'), (int, float)) \
+                and figures['growth'] < 0:
+            reasons.append(f"revenue is shrinking ({figures['growth']:+.0f} % last year)")
+        if 'profit lower third' in plan['breaks'] and rows['Profit'][2] is not None and rows['Profit'][2] <= 33:
+            reasons.append(f"profitability fell to the lower third of your stocks ({rows['Profit'][1]})")
+        return reasons
+
+    def _plan_message(self, plan, title, trigger, buttons=None, priority=1, action=''):
+        """Plan alert as one message like the alarms: chart, score and figures, at the top "Plan: <title>",
+        the trigger (prices that caused it), what to do (action), your plan and buttons (record the trade,
+        delete the plan)."""
         # your note (conditions of the plan) at the end of the message, below the figures
         note = f"<i>Your note: {html.escape(plan['note'])}</i>" if plan['note'] else ''
-        trigger = f"<b>{title}</b>: {html.escape(text)}\n<i>Your plan: {html.escape(cl.plan_text(plan))}</i>"
-        self._alert_with_analysis(plan['symbol'], plan['type'], plan['name'], title, trigger, buttons, priority,
+        text = (f"Plan: {html.escape(title)}\nTrigger: {html.escape(trigger)}"
+                + (f"\n{html.escape(action)}" if action else '')
+                + f"\n<i>Your plan: {html.escape(cl.plan_text(plan))}</i>")
+        self._alert_with_analysis(plan['symbol'], plan['type'], plan['name'], title, text, buttons, priority,
                                   footer=note)
 
     def _alert_with_analysis(self, symbol, asset_type, name, title, trigger, buttons=None, priority=1, footer=''):
@@ -1321,9 +1542,9 @@ class CryptoStockManager:
             if date != tomorrow or key in self.events_done or (symbol.lower(), date) in planned:
                 continue
             self.events_done.add(key)
-            trigger = (f"📅 <b>Quarterly results tomorrow</b>: {date.strftime('%A, %d/%m/%Y')} – "
-                       f"prices often move strongly on results days.")
-            self._alert_with_analysis(symbol, asset_type, name, '📅 Quarterly results tomorrow', trigger)
+            trigger = (f"Date: Quarterly results tomorrow\nTrigger: {date.strftime('%A, %d/%m/%Y')}\n"
+                       f"<i>Prices often move strongly on results days.</i>")
+            self._alert_with_analysis(symbol, asset_type, name, 'Quarterly results tomorrow', trigger)
 
     def startup_message(self):
         """Short start message: version, assets in the analysis, the computer CaSa runs on."""
@@ -1455,6 +1676,8 @@ def run_program():
                 for at in times['daily_analysis']:
                     schedule.every().day.at(at).do(manager.hundred_day_analysis)
                 schedule.every().day.at(times['evening_summary']).do(manager.send_summary)
+                day, at = times['trading_result']   # e.g. Sunday 12:00
+                getattr(schedule.every(), day).at(at).do(manager.send_trading_result)
                 # started after the second analysis time (default 17:45): the daily analysis runs at once
                 if time.strftime('%H:%M') >= times['daily_analysis'][min(1, len(times['daily_analysis']) - 1)]:
                     manager.hundred_day_analysis()

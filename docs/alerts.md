@@ -9,7 +9,8 @@
 | every hour | Crypto: 100-hour analysis (alarms and infos) and plan alerts (buy zone, target) |
 | 08:00 | Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart |
 | 09:30, 17:45 and 22:30 | Daily analysis of all assets with `1` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York |
-| 19:00 | Evening summary: ranking, daily P&L and the 13-week trading result |
+| 19:00 | Evening summary: ranking and daily P&L |
+| Sunday 12:00 | Trading result of the last 13 weeks (once a week) |
 | 19:30 | Check for a new CaSa version |
 
 The times can be changed in `config.ini` `[schedule]` (see [Configuration](configuration.md#configini)). Started after the second analysis time (17:45), the daily analysis runs at once. With `test_mode = 1` all analyses run once at the start.
@@ -18,21 +19,23 @@ The times can be changed in `config.ini` `[schedule]` (see [Configuration](confi
 
 CaSa sends two kinds of messages, and you choose for every signal – separately for stocks and crypto – whether it comes as an alarm, as an info or not at all: in `config.ini` `[alerts]` (required, created automatically) or in Telegram with `/smart_alert_config`.
 
-- **🔔 Alarm**: the asset in bold, below it "Potential buy: …" / "Potential sell: …" with the trigger, can be marked as important, recorded in the alarm journal (monthly report)
-- **ℹ️ Info**: the asset in bold, below it "ℹ️ Info: …" with the trigger, never marked as important, not part of the alarm journal
+- **🔔 Alarm**: the asset in bold, below it "Potential buy" / "Potential sell" and the line "Trigger: …" (e.g. `Trigger: Price +12.3 % > +10 % in 5 days (100d)`, `Trigger: Total P&L -8.8 % < -5 % (100d)`), can be marked as important, recorded in the alarm journal (monthly report)
+- **ℹ️ Info**: the asset in bold, below it "Info" and the line "Trigger: …" (e.g. `Trigger: 12 > 26-day average (100d)`), never marked as important, not part of the alarm journal
 
-| Signal | Switch | Default stocks; crypto | Meaning |
+| Signal | Switch | Default stocks; crypto; for | Meaning |
 |---|---|---|---|
-| Positive-5 | `positive5` | alarm; alarm | 5-period rate of change rises above `seven_day_price_change` (first value above it); only above the SMA200 |
-| Score>8 | `score8` | info; alarm | Internal score (-18 to +18) rises above 8 for the first time (daily only); only above the SMA200 |
-| Oversold, turning up | `oversold` | alarm; off | After a strong sell-off (internal score -8 or lower within the last 10 days) the 12-day average turns up (daily only, no SMA200 filter, never marked as important) |
-| Trend turns down | `cross_ema_sell` | alarm; alarm | Fast EMA (12) crosses the slow EMA (26) downwards (daily only, only for assets you own) |
-| Loss limit | `loss_limit` | alarm; alarm | The total P&L of a position you own (value vs. FIFO buy price) falls below `total_loss_limit` in `[alertsconfig]` (e.g. -5 %); on the day it crosses the limit, again after a recovery above it (daily only). A risk alarm for your own limit, not a forecast |
-| Trend turns up | `cross_ema_buy` | info; info | Fast EMA (12) crosses the slow EMA (26) upwards (daily only) |
-| Sharp drop | `negative5` | info; info | Price falls more than `seven_day_price_change` in 5 periods (first value below it) |
-| 100-day high, turning down | `high100` | info; alarm | After the highest closing price of the last 100 days (within the last 10 days) the 12-day average turns down (daily only) |
-| 100-day low, turning up | `low100` | info; info | After the lowest closing price of the last 100 days (within the last 10 days) the 12-day average turns up (daily only) |
-| Pattern breakout | `pattern` | info; info | Clear close through the neckline of a chart pattern (Double/Triple Bottom/Top, (Inverse) Head and Shoulders): at least half an average daily range (0.5 ATR) beyond it; weaker breakouts are not reported |
+| Positive-5 | `positive5` | alarm; alarm; all | 5-period rate of change rises above `seven_day_price_change` (first value above it); only above the SMA200 |
+| Score>8 | `score8` | info; alarm; all | Internal score (-18 to +18) rises above 8 for the first time (daily only); only above the SMA200 |
+| Oversold, turning up | `oversold` | alarm; off; all | After a strong sell-off (internal score -8 or lower within the last 10 days) the 12-day average turns up (daily only, no SMA200 filter, never marked as important) |
+| Trend turns down | `cross_ema_sell` | alarm; alarm; portfolio_only | Fast EMA (12) crosses the slow EMA (26) downwards (daily only, only for assets you own) |
+| Loss limit | `loss_limit` | alarm; alarm; portfolio_only | The total P&L of a position you own (value vs. FIFO buy price) falls below `total_loss_limit` in `[alertsconfig]` (e.g. -5 %); on the day it crosses the limit, again after a recovery above it (daily only). A risk alarm for your own limit, not a forecast |
+| Trend turns up | `cross_ema_buy` | info; info; all | Fast EMA (12) crosses the slow EMA (26) upwards (daily only) |
+| Sharp drop | `negative5` | info; info; portfolio_only | Price falls more than `seven_day_price_change` in 5 periods (first value below it) |
+| 100-day high, turning down | `high100` | info; alarm; portfolio_only | After the highest closing price of the last 100 days (within the last 10 days) the 12-day average turns down (daily only) |
+| 100-day low, turning up | `low100` | info; info; all | After the lowest closing price of the last 100 days (within the last 10 days) the 12-day average turns up (daily only) |
+| Pattern breakout up / down | `pattern_up` / `pattern_down` | info; info; all / info; info; portfolio_only | Clear close through the neckline of a chart pattern (Double/Triple Bottom/Top, (Inverse) Head and Shoulders): at least half an average daily range (0.5 ATR) beyond it; weaker breakouts are not reported |
+
+The third value (`for`): `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Buy-relevant signals come for all assets by default, sell-relevant ones only for your portfolio; the heading of an info stays neutral ("Info").
 
 **Since 0.1.14** Oversold, 100-day low and 100-day high wait for the turn: the message comes when the 12-day average (the fast EMA of the chart) turns, not on the day of the extreme while the price may still keep falling or rising. This turn rule is not backtested yet; the backtest figures below are for the old rule (day of the extreme), and the messages say "not backtested yet".
 
@@ -60,33 +63,36 @@ The averages come from a few large moves: for most buy alarms the median is slig
 
 **Message content**
 
-Below every alarm and info a **🤖 Prompt** button creates the `/ai_prompt` prompt for this asset; with a Claude API key there are also **🤖 Guide (API)** and **🤖 Plan (API)** (as `/ai_api_guide` and `/ai_api_plan`). The figure blocks are **collapsed** (tap the quote to open them); score and traffic lights stay visible. Wrong or incomplete input (e.g. an unknown name in `/check`, `/history` without an asset) is answered with buttons to choose from instead of only the format.
+Below every alarm and info a **🤖 Prompt** button creates the `/ai_prompt` prompt for this asset; with a Claude API key there is also **🤖 Guide (API)** (as `/ai_api_guide`): the decision and, only when it has a real chance, a plan to save. The figure blocks are **collapsed** (tap the quote to open them); the score and the short sentences stay visible. Wrong or incomplete input (e.g. an unknown name in `/check`, `/transactions` with an unknown asset) is answered with buttons to choose from instead of only the format.
 
 ![Alarm message in Telegram: score 1–10 with traffic-light lines and the numbered figure list](telegram_message.png)
 
 - **Last line** of an alarm or info: how often the signal was right in the backtest for this asset type, e.g. `Backtest: price rose in 57 % of cases (after 20 days).` The details (compared with an average day) are in the tables above
-- **Score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %), followed by one traffic-light line per analysis (🟢 good, 🔴 bad, 🟡 neutral or not yet clear) with the numbers of its figures in brackets, e.g. **7d trend (4, 5)**: **200d trend** (price above or below the average of 200 days), **Risk/Reward** (ℹ️ information only: room to resistance R1 and distance to support S1 for stop and target; in the backtest a "good" ratio did not lead to better results), **RSI** (real RSI value: below 30 oversold, above 70 overbought), **7d trend** (direction of the 7-day average price and volume), **5d mom.** (momentum) (how much price and volume changed in 5 days; "possible fake-out" when the volume does not support the move) and **Pattern**. The numbered list below shows the figures behind each line. Internally CaSa still calculates a score from -18 to +18 (used for the Score>8 alarm and the AI prompt).
-- **Pattern**: in the summary only a short information without buy or sell signal (e.g. ℹ️ Head and Shoulders forming, ℹ️ Double Bottom: price broke up, 🟡 none detected); below the figures one line "Pattern: …" with the detected chart pattern in one sentence (forming or breakout, the price that would complete it, target, invalidation level); drawn in pink in the chart
-- **Market** (stocks, ℹ️ information only): the leading index of the home country (e.g. S&P 500, DAX, FTSE 100) and the US sector ETF of the company (e.g. Industrials XLI, Semiconductors SOXX) today, and whether the stock moved "in line with", "weaker than" or "stronger than the market" (more than 1 percentage point apart). The figure **vsIndex**: 5-day change of the stock minus that of the index, the bar = relative strength vs. the index within the last 100 days. The same values go to the AI prompt ("Market move"), so Guide and Plan do not need to search for them
+- **Score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %), followed by three short paragraphs with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – long term and position, short term, market and pattern, e.g. "Take-Two's long-term trend is up, with the price 10.2% above its 200-day average (1). There is more room to resistance than to support (2). Take-Two is not overbought (RSI: 60) (3). / The price moved sideways over seven days despite very heavy trading (4, 5). Short-term momentum is now strong, with a 10.3% gain over five days. However, trading volume fell sharply, making the rally less convincing (6, 7). / Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%) (8). No chart pattern was found." Rules: the long-term sentence says whether the 200-day average is rising or falling and, only when the distance is unusual (top or bottom 10 % of the last 100 days, as the bar of figure 1), e.g. "closer to it than on 97% of the last 100 days"; room to resistance vs. support "at least twice" from a ratio of 2, "about as much" from 0.9 to 1.1; RSI ≤30 oversold, >30 to <50 not oversold, ≥50 to <70 not overbought, ≥70 overbought; lower volume against a move makes it "less convincing" (possible fake-out); the market sentence checks opposite moves first, "in line" means at most 1 percentage point apart, a sector that moved differently gets its own clause. Room to resistance and support is information only: in the backtest a "good" ratio did not lead to better results. Hourly analysis: "longer-term trend", "200-hour average", "seven hours", "five hours". The numbered list below shows the figures behind each line. Internally CaSa still calculates a score from -18 to +18 (used for the Score>8 alarm and the AI prompt).
+- **Pattern**: in the summary only one short sentence without buy or sell signal (e.g. "A head and shoulders is forming.", "The price broke up out of a double bottom.", "There is no chart pattern."); below the figures one line "Pattern: …" with the detected chart pattern in one sentence (forming or breakout, the price that would complete it, target, invalidation level); drawn in pink in the chart
+- **Market** (stocks, ℹ️ information only): the leading index of the home country (e.g. S&P 500, FTSE 100; German companies the index they belong to: DAX, MDAX or SDAX, e.g. Lufthansa MDAX; ETFs the MSCI World; or the comparison index you set in `assets.ini`) and the US sector ETF of the company (e.g. Industrials XLI, Semiconductors SOXX) today, and whether the stock moved "in line with", "weaker than" or "stronger than the market" (more than 1 percentage point apart). The figure **vsIndex**: 5-day change of the stock minus that of the index, the bar = relative strength vs. the index within the last 100 days. The same values go to the AI prompt ("Market move"), so Guide and Plan do not need to search for them
+- **Quality** (stocks, daily analysis and /check, ℹ️ information only): one sentence such as "By its accounts … is highly profitable, financially safe and growing fast" and four lines – **Profit** (gross profit / total assets), **Safety** (Altman Z'': safe above 2.6, grey 1.1–2.6, risk below), **Price** (EV/EBITDA, more bar = cheaper; "loss" with an operating loss) and **Growth** (revenue growth of the last year). Here the bar shows the position among the stocks in your `assets.ini` (e.g. `>97%` = more profitable than 97 % of them), not the last 100 days. From the yearly accounts at Yahoo, loaded again after 7 days; not for ETFs and crypto, Profit and Safety not for banks and insurers. It says whether a company is robust enough to recover from a drop – the studies behind it measure about 12 months, so it is no timing signal
 - **Figures** below the summary: one compact numbered list without headers (1 vsSMA200, 2 R1/S1, 3 RSI14, 4 SMA7, 5 VMA7, 6 ROC5, 7 VROC5; without support/resistance zones R1/S1 is left out and the numbers move up), then the line "Pattern: …"
 - **R1/S1** (Risk/Reward): the ratio of the room up to the nearest resistance R1 and the room down to the nearest support S1 (e.g. `1.3:1`); the bar shows the room up as share of the whole range S1 (0 %) to R1 (100 %), e.g. R1 +6.9 % and S1 -5.4 % → `56%↑`. The prices of R1 and S1 are drawn in the chart
 - **vsSMA200** (1, 200d trend): how far the price is above or below the 200-day average in %, with the same bar: this distance compared with the last 100 days (e.g. `>10%` = the distance was lower on only 10 % of the days)
 - **RSI14**, **SMA7**, **VMA7**, **ROC5**, **VROC5** (3–7): the real value first (RSI, 7-day average in €, average volume, 5-day change in %), then a bar with its position within the last 100 values (e.g. `█████░ >88%` = higher than on 88 % of the last 100 days). Values in the top or bottom 30 % raise or lower the score; the traffic light at the top shows the result.
-- **Amount >1 year**: holdings older than one year
+- **Amount >1 year** (crypto only): holdings older than one year – in Germany a sale of crypto held longer than one year is tax-free; not shown for stocks
 
 *Fake-out*: the price moves, but volume does not support the move.
 
 **Chart**
 - Black line: price; dotted lines: fast/slow EMA; grey band: Bollinger Bands
-- Triangles: EMA crossovers; dots: 100-day high/low of the fast EMA (hidden when a chart pattern is drawn)
-- **R1 / S1**: nearest resistance above and support below the price, as a short band at the left edge with a tag outside the chart (stronger colour = at least 2 touches; ▲/▼ = zone outside the visible range); details in the legend at the top right
-- **Chart pattern** (pink): pattern line with labels, neckline, star at the breakout and target
-- Black tag on the left: current price and its deviation in %
+- Triangles: EMA crossovers; dots: 100-day high (red) and low (green) of the fast EMA (hidden when a chart pattern is drawn)
+- **R1 / S1**: nearest resistance above and support below the price, as a short band at the left edge with a tag outside the chart (stronger colour = at least 2 touches; ▲/▼ = zone outside the visible range); left of the tag its value on the axis scale in % (like A: from your average buy price), the prices in the legend at the top right; the distance from today's price is in the sentences and the figure list
+- **Chart pattern** (pink): pattern line with labels and its name ("Possible double bottom" while it is only forming), the pattern points at the day's high/low (stocks; crypto: close), the neckline as dashed line as thick as the pattern with the label "Neckline" (the Pattern line explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond it), star at the breakout and the target line; the target as pink tag **T** on the left like R1/S1 (its percentage on the axis scale left of it, ▲/▼ when outside the chart; tags stay in the order of their values) and in the legend
+- Black tag "A" on the left: current price, left of it its deviation in % (from your average buy price, as the axis); the price itself in the legend (bottom right next to the volume bars: the same tags A, R1, S1, T with the price in € and the price in the own currency below it, smaller and in italics)
 - Grey bars on the right: volume profile of the visible range (darker bar = price level with most volume)
 - Left axis: deviation in % from your average buy price (or from the average price if you don't own the asset)
-- Background green/red: price above/below your average buy price
+- Background (own positions): in profit green above your average buy price, in loss red below it, the other side white; watched assets grey
 
 ## Evening summary (19:00)
+
+All images of the evening come as **one Telegram message** (an album: one notification, each image opens on its own): your daily P&L first, then the crypto table and the stock table, below them "Data as of …".
 
 **Daily Summary** – one table for crypto and one for stocks, all assets of the analysis:
 
@@ -98,12 +104,35 @@ Below every alarm and info a **🤖 Prompt** button creates the `/ai_prompt` pro
 - **7D**: change over the last 7 days in %
 - **Score**: score 1–10 of the asset (see above) – green from 8, red up to 3, grey in between, `–` when not available
 
-**Trading result · last 13 weeks** – your profit or loss from sales, week by week (from `transactions.csv`, FIFO):
+**Trading result · last 13 weeks** – once a week (Sunday 12:00, `config.ini` `[schedule]` `trading_result`) and with `/portfolio`: your profit or loss from sales, week by week (from `transactions.csv`, FIFO):
 
 ![Trading result of the last 13 weeks: realised profit per week as bars](trading_result.jpg)
 
-- **Big number**: realised profit or loss of all sales in the 13 weeks; the period is at the top right ("realised from sales since …")
-- **(+x | −y) € open positions if sold today = z €**: what a sale of your open positions at today's price would bring compared with what you paid (since the buy, buy fees included, FIFO): the positions in profit (+), those in loss (−) and the sum – like the return since purchase in your broker app. The fee of the sale is not included
 - **Bars**: one bar per week (Monday to Sunday, "this wk" = the current week); full colour = realised from sales (green gain, red loss), the white lines split the bar into the single sales; the number above is the sum of the week
 - **Light bars with a dashed border** (only this week): the same profit or loss of your open positions if sold today, one part per asset
-- The message below the chart only shows the time of the data ("Data as of: …"); assets without a price in the daily analysis are listed there
+- **Text below the chart**, like the profit and loss statement of a company (example):
+
+```
+REALISED (sales)
+Gains · 2 sales      +250.00
+Losses · 1 sale       −40.00
+Fees (buy + sale)     −30.00
+Net result           +180.00
+Capital was tied up    4,000
+Return                 +4.5%
+
+UNREALISED (if sold today)
+In profit · 2 assets +300.00
+In loss · 1 asset    −120.00
+Fees (buy)            −30.00
+Net result           +150.00
+Capital tied up       10,000
+Return                 +1.5%
+
+TOTAL
+Fees                  −60.00
+Net result           +330.00
+Return                 +2.4%
+```
+
+  Gains and losses are before fees (quantity × price of your statement); the fees are listed on their own and are part of the net result. A sale carries its sale fee and the buy fee of the sold units (FIFO, also of buys older than 13 weeks); open positions carry their buy fees, the fee of a later sale is not known yet. "Capital was tied up" is what you paid for the sold units, "Capital tied up" what is in your open positions now; the return is the net result on it. The total return refers to both together (money used again after a sale counts twice). Rows without a price in `transactions.csv` have an unknown fee (noted below the text), assets without a price in the daily analysis are listed there too

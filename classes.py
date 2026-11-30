@@ -9,7 +9,7 @@ import uuid
 import func
 import numpy as np
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 
@@ -201,9 +201,11 @@ class CryptoStock:
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
+        quality_info = (func.quality(self.symbol, self.search, func.quality_peers)
+                        if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
         self.state = func.calc_state_fuctions(self.state, df)
-        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market)
+        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info)
         alarms_filter = func.filter(alarms, self.state)
 
         # Return the cut data so that chart and summary use the same 100 values.
@@ -229,7 +231,8 @@ class CryptoStock:
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             'Rating': self.state.score_rank or 0,   # score 1-10 (0 = not available)
             # own position for the daily P&L message (0 = not held)
-            'Type': self.type,
+            # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
+            'Type': 'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type,
             'Value [€]': round(self.state.current_balance_eur, 2),
             '1d P&L [€]': round(self.state.current_balance_eur - self.state.yesterday_balance_eur, 2),
             'Total P&L [€]': round(self.state.current_profit, 2),
@@ -254,8 +257,29 @@ def valid_numbers(amount, qty):
     return amount, qty
 
 
+# Sections of assets.ini with Yahoo symbols: [stocks] and [etf]. Inside the program both are type 'stock' (same
+# prices, trading hours, currencies); CaSa recognises an ETF itself (func.is_etf).
+STOCK_SECTIONS = ('stocks', 'etf')
+
+
+def read_benchmarks(path="assets.ini"):
+    """Comparison index of the stocks (fifth field: symbol = Name; stock; 1; currency; index), e.g. DAX,
+    S&P 500 or a Yahoo ticker such as ^NDX: {symbol lower case: text}; stocks without it are missing."""
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(path, encoding="utf-8-sig")
+    result = {}
+    for section in STOCK_SECTIONS:
+        if not config.has_section(section):
+            continue
+        for symbol, value in config.items(section):
+            parts = [part.strip() for part in value.split(';')]
+            if len(parts) > 4 and parts[4]:
+                result[symbol.strip().lower()] = parts[4]
+    return result
+
+
 def read_assets(path="assets.ini", alarm_only=False):
-    """Format per line: symbol = Name; crypto|stock; 1; currency
+    """Format per line: symbol = Name; crypto|stock; 1; currency; comparison index (stocks, optional)
     The 1 means: evaluated in the automatic alarm analysis. Without 1 (or with 0) only available for
     /check and /ai. The currency at the end (e.g. USD) is optional and only for your overview: CaSa takes
     the currency from Yahoo and converts every price to EUR.
@@ -264,7 +288,7 @@ def read_assets(path="assets.ini", alarm_only=False):
     if not config.read(path, encoding="utf-8-sig"):
         raise FileNotFoundError(f"{path} not found.")
     entries = {}
-    for section, asset_type in (("crypto", "crypto"), ("stocks", "stock")):
+    for section, asset_type in (("crypto", "crypto"), ("stocks", "stock"), ("etf", "stock")):
         if not config.has_section(section):
             continue
         for symbol, value in config.items(section):
@@ -310,7 +334,7 @@ def take_asset(words, assets, types=('crypto', 'stock')):
                 asset_type, symbol = found[0]
                 return asset_type, symbol, assets[found[0]], list(words[count:])
     text = words[0] if words else ''
-    section = ' or '.join('[crypto]' if t == 'crypto' else '[stocks]' for t in types)
+    section = ' or '.join('[crypto]' if t == 'crypto' else '[stocks]/[etf]' for t in types)
     raise ValueError(f"'{text}' is not in assets.ini {section} (neither as symbol nor as name).")
 
 
@@ -432,24 +456,39 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 #
 # Example (prices in EUR):
 # [NVDA]               symbol as in assets.ini
-# buy-zone  = 100.00   I want to buy at 100 € or lower
+# buy-zone  = 100.00   at 100 € or lower I watch; after a "Turn up" message I decide whether to buy
 # sell-zone = 120.00   at 120 € or higher I take partial profits
 # stop-plan = 95.00    a daily close below 95 € ends the plan (may be the same as buy-zone)
-# note      = Size: a third | Buy when: volume above average | Not if: bad results
-#                      your own conditions in words, shown at the end of every message
+# note      = Only watch for now. CaSa alerts after a turn up; you decide whether to buy.
+#                      your plan in words (at most 160 characters), shown at the end of every message
 # start, status        set by CaSa, do not change
+#
+# 5-year view (optional, also alone without prices; e.g. from the Guide):
+# thesis-5y = Strong demand for chips for AI; buy in small steps every quarter.
+#                      why you want to own it for five years (at most 200 characters)
+# breaks-if = safety risk, growth below 0
+#                      stocks: when CaSa says the reason no longer holds (from the yearly accounts):
+#                      safety risk, growth below 0, profit lower third (comma-separated, may be empty)
+# review    = 28/02/2027   CaSa reminds you on this day to review the plan, then every 3 months
+# long-status          set by CaSa, do not change
 #
 # Fill in buy-zone or sell-zone, best all three: CaSa checks only the numbers, never the note.
 #
 # Messages:
-#   price at or below buy-zone   -> "Buy zone": now watch, not yet buy (you hold it already: "Add-on zone")
+#   price at or below buy-zone   -> no message yet: CaSa notes it, the price may still fall
 #   after the buy-zone: daily close above it again and the 12-day average rising -> "Turn up"
 #   price at or above sell-zone  -> "Take partial profits" (only when you hold it)
 #   daily close below stop-plan  -> "Setup cancelled" (not held) or "Exit" (held); the plan ends
-# Buy-zone and sell-zone: checked every hour (stocks Monday to Friday 08:00-22:00), at most one message a day.
+# Buy-zone and sell-zone: checked every hour (stocks Monday to Friday 08:00-22:00), at most one message a day;
+# "Turn up": checked with the daily closing prices.
 # Stop-plan: checked with the daily closing prices since the start of the plan.
 # In Telegram: /plan_alert shows, adds and deletes plans."""
-PLAN_KEYS = ('buy-zone', 'sell-zone', 'stop-plan', 'note', 'start', 'status')
+PLAN_KEYS = ('buy-zone', 'sell-zone', 'stop-plan', 'note', 'start', 'status', 'thesis-5y', 'breaks-if', 'review',
+             'long-status')
+LONG_TERM_KEYS = ('thesis-5y', 'breaks-if', 'review', 'long-status')
+# conditions of the 5-year view that CaSa can check itself (stocks, from func.quality figures)
+LONG_TERM_BREAKS = ('safety risk', 'growth below 0', 'profit lower third')
+REVIEW_DAYS = 91   # the 5-year view is reviewed about every 3 months (after the quarterly results)
 OLD_PLAN_KEYS = ('support', 'max_entry', 'target', 'stop')   # up to 0.1.13: converted at the start
 PLAN_STATUS = ('waiting', 'buy_zone', 'turn_up', 'target', 'ended')
 
@@ -490,8 +529,20 @@ def _asset_type(symbol, assets, path):
     return matches[0]
 
 
-def check_plan(support, max_entry, target, stop):
-    """Plausibility of the four plan numbers (None = not used). ValueError with the reason."""
+def parse_breaks(text):
+    """'safety risk, growth below 0' -> ['safety risk', 'growth below 0']; ValueError for an unknown one."""
+    breaks = [' '.join(part.lower().split()) for part in str(text or '').split(',') if part.strip()]
+    unknown = [part for part in breaks if part not in LONG_TERM_BREAKS]
+    if unknown:
+        raise ValueError(f"unknown breaks-if '{', '.join(unknown)}' (allowed: {', '.join(LONG_TERM_BREAKS)})")
+    return breaks
+
+
+def check_plan(support, max_entry, target, stop, long_term=False):
+    """Plausibility of the four plan numbers (None = not used). ValueError with the reason.
+    long_term: the plan has a 5-year view, prices may then be missing."""
+    if support is None and target is None and stop is None and long_term:
+        return
     if support is None and target is None:
         raise ValueError('A plan needs a buy-zone or a sell-zone.')
     if support is not None and target is not None and target <= support * (1 + max_entry / 100):
@@ -527,7 +578,11 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
                 support = support or (old_support * (1 + old_max / 100) if old_support else None)
                 target, stop = target or number('target'), stop or number('stop')
             max_entry = 0.0
-            check_plan(support, max_entry, target, stop)
+            thesis = ' '.join(values.get('thesis-5y', '').split())
+            breaks = parse_breaks(values.get('breaks-if', ''))
+            review = values.get('review', '').strip()
+            review = datetime.strptime(review, '%d/%m/%Y').date() if review else None
+            check_plan(support, max_entry, target, stop, long_term=bool(thesis))
             start = values.get('start', '').strip()
             start = datetime.strptime(start, '%d/%m/%Y').date() if start else None
             status_text = ' '.join(values.get('status', '').split()) or 'waiting'
@@ -539,7 +594,8 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
         plans.append({'key': section, 'symbol': symbol, 'type': asset_type, 'name': assets[(asset_type, symbol)],
                       'support': support, 'max_entry': max_entry, 'target': target, 'stop': stop,
                       'note': ' '.join(values.get('note', '').split()), 'start': start,
-                      'status': status, 'status_text': status_text})
+                      'status': status, 'status_text': status_text, 'thesis': thesis, 'breaks': breaks,
+                      'review': review, 'long_status': ' '.join(values.get('long-status', '').split())})
     return sorted(plans, key=lambda plan: plan['name'].lower())
 
 
@@ -566,6 +622,20 @@ def plan_text(plan):
     return ' · '.join(parts)
 
 
+def plan_long_text(plan):
+    """The 5-year view in one line, '' without it: '5 years: <thesis> · breaks if: ... · review 28/02/2027'."""
+    if not plan.get('thesis'):
+        return ''
+    parts = [f"5 years: {plan['thesis']}"]
+    if plan.get('breaks'):
+        parts.append(f"breaks if: {', '.join(plan['breaks'])}")
+    if plan.get('review'):
+        parts.append(f"review {plan['review']:%d/%m/%Y}")
+    if plan.get('long_status', '').startswith('broken'):
+        parts.append(f"⚠ {plan['long_status']}")
+    return ' · '.join(parts)
+
+
 def _plan_sections(lines):
     """{symbol lower: (line of [SYMBOL], line after the section)} for every section in the file lines."""
     starts = [(index, line.strip()[1:-1].strip().lower()) for index, line in enumerate(lines)
@@ -578,25 +648,38 @@ def _plan_number(number):
     return '' if number is None else f"{number:.2f}" if number >= 1 else f"{number:.6g}"
 
 
-def plan_lines(shown_symbol, support, max_entry, target, stop, note, start, status='waiting'):
-    """Lines of one plan in planalert.ini; support + max_entry % is written as buy-zone (its upper end)."""
+def plan_lines(shown_symbol, support, max_entry, target, stop, note, start, status='waiting', thesis='',
+               breaks=(), review=None, long_status=''):
+    """Lines of one plan in planalert.ini; support + max_entry % is written as buy-zone (its upper end).
+    With a thesis also the 5-year view (thesis-5y, breaks-if, review; review default: in 3 months)."""
     buy_zone = None if support is None else support * (1 + (max_entry or 0) / 100)
-    return [f"[{shown_symbol}]",
-            f"buy-zone  = {_plan_number(buy_zone)}",
-            f"sell-zone = {_plan_number(target)}",
-            f"stop-plan = {_plan_number(stop)}",
-            f"note      = {' '.join(note.split())}",
-            f"start     = {start:%d/%m/%Y}",
-            f"status    = {status}"]
+    lines = [f"[{shown_symbol}]",
+             f"buy-zone  = {_plan_number(buy_zone)}",
+             f"sell-zone = {_plan_number(target)}",
+             f"stop-plan = {_plan_number(stop)}",
+             f"note      = {' '.join(note.split())}",
+             f"start     = {start:%d/%m/%Y}",
+             f"status    = {status}"]
+    if thesis:
+        review = review or start + timedelta(days=REVIEW_DAYS)
+        lines += [f"thesis-5y = {' '.join(thesis.split())}",
+                  f"breaks-if = {', '.join(breaks or ())}",
+                  f"review    = {review:%d/%m/%Y}"]
+        if long_status:
+            lines.append(f"long-status = {long_status}")
+    return lines
 
 
-def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, assets_path="assets.ini", today=None):
+def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, assets_path="assets.ini", today=None,
+             thesis=None, breaks=None):
     """Save a plan (for /plan_alert); an existing plan of the same asset is replaced.
-    The file is created with explanations if missing. Returns (asset name, asset type, replaced)."""
+    thesis/breaks: the 5-year view; None keeps the 5-year view of the plan that is replaced (a new 3-month plan
+    from /plan_alert does not delete it). The file is created with explanations if missing.
+    Returns (asset name, asset type, replaced)."""
     symbol = symbol.strip().lower()
     assets = read_assets(assets_path)
     asset_type = _asset_type(symbol, assets, path)
-    check_plan(support, max_entry, target, stop)
+    check_plan(support, max_entry, target, stop, long_term=bool(thesis))
     lines = []
     if os.path.exists(path):
         with open(path, encoding='utf-8-sig') as file:
@@ -604,8 +687,18 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
     if not lines:
         lines = PLAN_HEADER.splitlines()
     shown_symbol = symbol.upper() if asset_type == 'stock' else symbol
-    new = plan_lines(shown_symbol, support, max_entry, target, stop, note, today or datetime.now().date())
     sections = _plan_sections(lines)
+    today = today or datetime.now().date()
+    review, long_status = None, ''
+    if thesis is None and symbol in sections:   # keep the 5-year view of the old plan
+        start, end = sections[symbol]
+        old = {line.split('=', 1)[0].strip().lower(): ' '.join(line.split('=', 1)[1].split())
+               for line in lines[start + 1:end] if '=' in line}
+        thesis, breaks = old.get('thesis-5y', ''), parse_breaks(old.get('breaks-if', ''))
+        review = datetime.strptime(old['review'], '%d/%m/%Y').date() if old.get('review') else None
+        long_status = old.get('long-status', '')
+    new = plan_lines(shown_symbol, support, max_entry, target, stop, note, today, thesis=thesis or '',
+                     breaks=breaks or (), review=review, long_status=long_status)
     replaced = symbol in sections
     if replaced:
         start, end = sections[symbol]
@@ -701,7 +794,8 @@ def convert_value_alerts(old_path='valuealert.ini', path=PLAN_FILE, today=None):
 def set_alarm(symbol, asset_type, active, path="assets.ini"):
     """Sets the alarm flag (1 = on, 0 = off) of an asset in assets.ini.
     The file is changed line by line so that comments and alignment are kept."""
-    section_name = 'crypto' if asset_type == 'crypto' else 'stocks'
+    sections = ('crypto',) if asset_type == 'crypto' else STOCK_SECTIONS
+    section_name = ' or '.join(sections)
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     section, found = None, False
@@ -710,7 +804,7 @@ def set_alarm(symbol, asset_type, active, path="assets.ini"):
         if stripped.startswith('[') and stripped.endswith(']'):
             section = stripped[1:-1].strip().lower()
             continue
-        if section != section_name or stripped.startswith(('#', ';')) or '=' not in line:
+        if section not in sections or stripped.startswith(('#', ';')) or '=' not in line:
             continue
         key, value = line.split('=', 1)
         if key.strip().lower() != symbol.lower():
@@ -826,6 +920,8 @@ def read_transactions(path="transactions.csv"):
             row['type'] = row['type'].strip().lower()
             row['symbol'] = row['symbol'].strip().lower()
             row['action'] = row['action'].strip().lower()
+            if row['type'] == 'etf':   # an ETF is handled like a stock (Yahoo prices)
+                row['type'] = 'stock'
             if row['type'] not in ('crypto', 'stock') or not row['symbol']:
                 raise ValueError("Invalid type or missing symbol.")
             if row['action'] not in ('buy', 'sell', 'watchlist'):
@@ -953,6 +1049,81 @@ def open_lots(rows):
     return result
 
 
+def trading_statement(rows, prices, weeks=13, today=None):
+    """The trading result as a short P&L statement (text below the chart): the sales of the last `weeks` weeks
+    (as weekly_pnl) and the open positions if sold today, each before fees, the fees and after fees, with the
+    capital that was or is tied up. Fees from quantity x price of the statement (transaction_fee); FIFO as in
+    realized_trades, the buy fee goes with the units (a sale carries the fee of its buys, also of older ones).
+    A row without a price has an unknown fee (counted as 0): fees_unknown = sales and open assets with such a
+    row. Returns a dict with the keys below; missing = held assets without a price."""
+    today = pd.Timestamp(today or datetime.now()).normalize()
+    start = today - pd.Timedelta(days=today.weekday()) - pd.Timedelta(weeks=weeks - 1)
+    result = {'start': start, 'end': today, 'gains': 0.0, 'gain_count': 0, 'losses': 0.0, 'loss_count': 0,
+              'sold_fees': 0.0, 'sold_net': 0.0, 'sold_capital': 0.0,
+              'open_gains': 0.0, 'open_gain_count': 0, 'open_losses': 0.0, 'open_loss_count': 0,
+              'open_fees': 0.0, 'open_net': 0.0, 'open_capital': 0.0, 'fees_unknown': 0, 'missing': []}
+    trades = sorted((row for row in rows if row['action'] in ('buy', 'sell')),
+                    key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
+    lots = {}   # (type, symbol) -> [[quantity, cost per unit, buy fee per unit, fee unknown], ...]
+    for row in trades:
+        key = (row['type'], row['symbol'].lower())
+        amount, qty = valid_numbers(row['amount'], row['qty'])
+        try:
+            fee = transaction_fee(row['action'], amount, qty, row.get('price'))
+        except ValueError:
+            fee = None
+        unknown = fee is None
+        fee = fee or 0.0
+        queue = lots.setdefault(key, [])
+        if row['action'] == 'buy':
+            queue.append([qty, amount / qty, fee / qty, unknown])
+            continue
+        remaining, cost, buy_fee = qty, 0.0, 0.0
+        while remaining > 1e-12 and queue:
+            used = min(remaining, queue[0][0])
+            cost += used * queue[0][1]
+            buy_fee += used * queue[0][2]
+            unknown = unknown or queue[0][3]
+            queue[0][0] -= used
+            remaining -= used
+            if queue[0][0] <= 1e-12:
+                queue.pop(0)
+        sold = qty - remaining   # a sale larger than the holdings counts only for the held part
+        date = pd.Timestamp(datetime.strptime(row['date'], '%d/%m/%Y'))
+        if sold <= 1e-12 or not start <= date <= today:
+            continue
+        net = amount * sold / qty - cost
+        fees = fee * sold / qty + buy_fee
+        before = net + fees
+        total, number = ('gains', 'gain_count') if before >= 0 else ('losses', 'loss_count')
+        result[total] += before
+        result[number] += 1
+        result['sold_fees'] += fees
+        result['sold_net'] += net
+        result['sold_capital'] += cost
+        result['fees_unknown'] += unknown
+    for key, queue in sorted(lots.items()):
+        qty = sum(lot[0] for lot in queue)
+        if qty <= 1e-12:
+            continue
+        cost = sum(lot[0] * lot[1] for lot in queue)
+        fees = sum(lot[0] * lot[2] for lot in queue)
+        series = prices.get(key)
+        known = series[series.index <= today].dropna() if series is not None else series
+        if known is None or known.empty:
+            result['missing'].append(key[1])
+            continue
+        net = qty * float(known.iloc[-1]) - cost   # as weekly_pnl: the fee of the sale is not known yet
+        total, number = ('open_gains', 'open_gain_count') if net + fees >= 0 else ('open_losses', 'open_loss_count')
+        result[total] += net + fees
+        result[number] += 1
+        result['open_fees'] += fees
+        result['open_net'] += net
+        result['open_capital'] += cost
+        result['fees_unknown'] += any(lot[3] for lot in queue)
+    return result
+
+
 def weekly_pnl(rows, prices, weeks=13, today=None):
     """Profit/loss per week (Monday to Sunday) for the last `weeks` weeks, the current week up to today:
     realized = sales of that week (FIFO, from transactions.csv); for the current week also unrealized =
@@ -995,12 +1166,15 @@ def weekly_pnl(rows, prices, weeks=13, today=None):
 # Value per entry: all | stock | crypto | off
 ALERTS = func.ALERTS
 ALERT_KINDS = func.ALERT_KINDS
+ALERT_SCOPES = func.ALERT_SCOPES
+ALERT_SCOPE_DEFAULTS = func.ALERT_SCOPE_DEFAULTS
 alert_active = func.alert_active
 
 ALERTS_SECTION_HEADER = [
     '[alerts]',
-    '# name = <stocks>; <crypto>, each alarm, info or off (explained in the README; also /smart_alert_config)',
-    '#                stocks crypto',
+    '# name = <stocks>; <crypto>; <for>: alarm, info or off for stocks and crypto; for = all (every asset) or',
+    '# portfolio_only (only assets you hold). Explained in the README; also /smart_alert_config',
+    '#                stocks crypto for',
 ]
 # The long explanation up to 0.1.13: replaced by the short line above at the start
 _OLD_ALERTS_EXPLANATION = [
@@ -1021,26 +1195,34 @@ _OLDER_ALERTS_EXPLANATION = [line.replace('counted in the alarm journal', 'count
 _OLD_KIND = {'positive5': 'alarm', 'score8': 'alarm', 'oversold': 'alarm', 'cross_ema_sell': 'alarm'}
 
 
-def alert_line(key, kinds):
-    """One line of the [alerts] section: kinds for stocks and crypto (meaning and backtest: README)."""
+def alert_line(key, kinds, scope=None):
+    """One line of the [alerts] section: kinds for stocks and crypto and who gets the signal (all or
+    portfolio_only; meaning and backtest: README)."""
     stock, crypto = kinds
-    return f"{key:<15}= {stock + ';':<6} {crypto}"
+    scope = scope or ALERT_SCOPE_DEFAULTS[key]
+    return f"{key:<15}= {stock + ';':<6} {crypto + ';':<6} {scope}"
 
 
 def parse_alert_value(key, text):
-    """'alarm; info' -> ('alarm', 'info'). Old single values (all, stock, crypto, off, 1, 0) are converted.
-    Returns (kinds, old_format)."""
+    """'alarm; info; all' -> (('alarm', 'info'), 'all'). Without the third value (0.1.14 and before) the default
+    for this signal is used. Old single values (all, stock, crypto, off, 1, 0) are converted.
+    Returns (kinds, scope, old_format) - old_format: the line must be rewritten (old value or no third value)."""
     value = text.split('#', 1)[0].strip().lower()
     parts = [part.strip() for part in value.split(';')]
-    if len(parts) == 2 and all(part in ALERT_KINDS for part in parts):
-        return (parts[0], parts[1]), False
+    if len(parts) in (2, 3) and all(part in ALERT_KINDS for part in parts[:2]):
+        if len(parts) == 3 and parts[2] not in ALERT_SCOPES:
+            raise ValueError(f"config.ini [alerts] {key} = {value}: the third value must be "
+                             f"{' or '.join(ALERT_SCOPES)}")
+        scope = parts[2] if len(parts) == 3 else ALERT_SCOPE_DEFAULTS[key]
+        return (parts[0], parts[1]), scope, len(parts) == 2
     old = {'1': 'all', 'on': 'all', '0': 'off', 'stocks': 'stock'}.get(value, value)
     kind = _OLD_KIND.get(key, 'info')
     converted = {'all': (kind, kind), 'stock': (kind, 'off'), 'crypto': ('off', kind), 'off': ('off', 'off')}
     if len(parts) == 1 and old in converted:
-        return converted[old], True
-    raise ValueError(f"config.ini [alerts] {key} = {value}: expected '<stocks>; <crypto>', "
-                     f"each one of {', '.join(ALERT_KINDS)} (e.g. 'alarm; info')")
+        return converted[old], ALERT_SCOPE_DEFAULTS[key], True
+    raise ValueError(f"config.ini [alerts] {key} = {value}: expected '<stocks>; <crypto>; <for>', "
+                     f"each one of {', '.join(ALERT_KINDS)}, for = {' or '.join(ALERT_SCOPES)} "
+                     f"(e.g. 'alarm; info; all')")
 
 
 def _alert_section(lines):
@@ -1063,47 +1245,58 @@ def _alert_section(lines):
 
 def ensure_alert_section(path='config.ini'):
     """The [alerts] section is required. Creates it with the default values and comments, adds missing lines
-    and converts lines in the old format (one value per line) without changing their effect.
-    Returns a list of what was changed (empty = nothing to do)."""
+    and converts older lines without changing their effect: one value per line (up to 0.1.10), no third value
+    "for" (up to 0.1.14: the default of the signal is added), one line "pattern" (up to 0.1.14: split into
+    pattern_up and pattern_down with the same kinds). Returns a list of what was changed (empty = nothing to do)."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     start, end, found = _alert_section(lines)
-    kinds, changes = {}, []
+    kinds, scopes, changes, rewrite = {}, {}, [], False
+    old_pattern = parse_alert_value('pattern_up', found['pattern'][1])[0] if 'pattern' in found else None
+    if old_pattern is not None and 'pattern_up' not in found and 'pattern_down' not in found:
+        changes.append('pattern split into pattern_up and pattern_down')
+        rewrite = True
     for key in ALERTS:
         if key in found:
-            kinds[key], old = parse_alert_value(key, found[key][1])
+            kinds[key], scopes[key], old = parse_alert_value(key, found[key][1])
             if old:
                 changes.append(f"{key} converted")
+                rewrite = True
+        elif old_pattern is not None and key in ('pattern_up', 'pattern_down'):
+            kinds[key], scopes[key] = old_pattern, ALERT_SCOPE_DEFAULTS[key]
         else:
-            kinds[key] = (ALERTS[key][2], ALERTS[key][3])
+            kinds[key], scopes[key] = (ALERTS[key][2], ALERTS[key][3]), ALERT_SCOPE_DEFAULTS[key]
             changes.append(f"{key} added")
     # comments behind the lines (up to 0.1.13: meaning and backtest) are removed, the values stay
     commented = [key for key in ALERTS if key in found and '#' in found[key][1]]
     for key in commented:
-        lines[found[key][0]] = alert_line(key, kinds[key])
+        lines[found[key][0]] = alert_line(key, kinds[key], scopes[key])
     if commented:
         changes.append('comments behind the lines in [alerts] removed')
+    section = [alert_line(key, kinds[key], scopes[key]) for key in ALERTS]
     if not changes:
         pass
     elif start is None:
         while lines and not lines[-1].strip():
             lines.pop()
-        lines += [''] + ALERTS_SECTION_HEADER + [alert_line(key, kinds[key]) for key in ALERTS]
-    elif any(change.endswith('converted') for change in changes):
-        # old format: write the whole section new (header with the explanation, one line per signal)
+        lines += [''] + ALERTS_SECTION_HEADER + section
+    elif rewrite:
+        # older format: write the whole section new (header with the explanation, one line per signal)
         tail = lines[end:]
-        lines = lines[:start] + ALERTS_SECTION_HEADER + [alert_line(key, kinds[key]) for key in ALERTS] \
-            + ([''] if tail else []) + tail
+        lines = lines[:start] + ALERTS_SECTION_HEADER + section + ([''] if tail else []) + tail
     else:
         insert = end   # missing lines at the end of the section (before trailing empty lines)
         while insert > start + 1 and not lines[insert - 1].strip():
             insert -= 1
-        lines[insert:insert] = [alert_line(key, kinds[key]) for key in ALERTS if key not in found]
-    # the long explanation up to 0.1.13 -> one short line (only when it is unchanged)
+        lines[insert:insert] = [alert_line(key, kinds[key], scopes[key]) for key in ALERTS if key not in found]
+    # the long explanation up to 0.1.13 -> the short header (only when it is unchanged)
     header = next((i for i, line in enumerate(lines) if line.strip().lower() == '[alerts]'), None)
     for old in (_OLD_ALERTS_EXPLANATION, _OLDER_ALERTS_EXPLANATION):
         if header is not None and [line.rstrip() for line in lines[header + 1:header + 1 + len(old)]] == old:
             lines[header + 1:header + 1 + len(old)] = ALERTS_SECTION_HEADER[1:-1]
+            after = header + len(ALERTS_SECTION_HEADER) - 1   # the column line below it (up to 0.1.14 without "for")
+            if after < len(lines) and lines[after].rstrip() == '#                stocks crypto':
+                lines[after] = ALERTS_SECTION_HEADER[-1]
             changes.append('explanation in [alerts] shortened')
             break
     if changes:
@@ -1160,15 +1353,18 @@ def take_ai_prompt_from_config(path='config.ini'):
 
 # ── Times of the day (config.ini [schedule]) ───────────────────────────────
 SCHEDULE_DEFAULTS = {'daily_analysis': '09:30, 17:45, 22:30', 'evening_summary': '19:00',
-                     'event_reminder': '08:00', 'update_check': '19:30'}
+                     'event_reminder': '08:00', 'update_check': '19:30', 'trading_result': 'Sunday 12:00'}
+TRADING_RESULT_LINE = 'trading_result  = Sunday 12:00          # trading result chart once a week (day and time)'
 SCHEDULE_SECTION = [
     '[schedule]',
     '# times of the day (24 h, time of this computer); after a change: /restart',
     'daily_analysis  = 09:30, 17:45, 22:30   # daily analysis: stocks Monday to Friday, crypto every day',
-    'evening_summary = 19:00                 # ranking, daily P&L and trading result',
+    'evening_summary = 19:00                 # ranking and daily P&L',
     "event_reminder  = 08:00                 # tomorrow's dates (events.ini) and quarterly results",
     'update_check    = 19:30                 # new CaSa version on GitHub',
+    TRADING_RESULT_LINE,
 ]
+WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
 def _clock(text, key):
@@ -1191,54 +1387,22 @@ def read_schedule(path='config.ini'):
             times[key] = sorted({_clock(part, key) for part in value.split(',') if part.strip()})
             if not times[key]:
                 raise ValueError("config.ini [schedule] daily_analysis: at least one time is needed")
+        elif key == 'trading_result':   # "Sunday 12:00" -> ('sunday', '12:00')
+            day, _, clock = value.partition(' ')
+            if day.strip().lower() not in WEEKDAYS:
+                raise ValueError(f"config.ini [schedule] trading_result: '{value}' is not a day and time "
+                                 "like Sunday 12:00")
+            times[key] = (day.strip().lower(), _clock(clock, key))
         else:
             times[key] = _clock(value, key)
     return times
 
 
-INFOS_FOR_LINE = ('infos_for = all                 # infos (not alarms) for: all = every asset in the analysis, '
-                  'portfolio = only assets you hold (fewer messages)')
-INFOS_FOR = ('all', 'portfolio')
-
-
-def read_infos_for(path='config.ini'):
-    """infos_for from config.ini [alertsconfig]: 'all' or 'portfolio' (missing or unknown: 'all')."""
-    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
-    config.read(path, encoding='utf-8-sig')
-    value = config.get('alertsconfig', 'infos_for', fallback='all').strip().lower()
-    return value if value in INFOS_FOR else 'all'
-
-
-def set_infos_for(value, path='config.ini'):
-    """Change infos_for in config.ini [alertsconfig] (for /smart_alert_config). Only this line is rewritten,
-    with its comment; a missing line is added."""
-    if value not in INFOS_FOR:
-        raise ValueError(f"infos_for must be all or portfolio, not '{value}'.")
-    with open(path, encoding='utf-8-sig') as file:
-        lines = file.read().splitlines()
-    start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[alertsconfig]'), None)
-    if start is None:
-        raise ValueError(f"{path}: section [alertsconfig] is missing.")
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
-    comment = INFOS_FOR_LINE.index('#')
-    new = f'infos_for = {value}'.ljust(comment) + INFOS_FOR_LINE[comment:]   # comment stays in its column
-    for index in range(start + 1, end):
-        if '=' in lines[index] and not lines[index].lstrip().startswith(('#', ';')) \
-                and lines[index].split('=', 1)[0].strip().lower() == 'infos_for':
-            lines[index] = new
-            break
-    else:
-        insert = end
-        while insert > start + 1 and not lines[insert - 1].strip():
-            insert -= 1
-        lines.insert(insert, new)
-    _write_lines(path, lines)
-
-
 def update_config(path='config.ini'):
     """Bring an older config.ini up to date (at the start of CaSa), line by line so that the token, the key
     and all comments stay: [alarm] is renamed to [alertsconfig], total_loss_limit is added, [alerts] is
-    created or completed, infos_for and an empty [anthropic] section are added. Returns a list of what was changed."""
+    created or completed, the old infos_for is removed and an empty [anthropic] section is added. Returns a list of
+    what was changed."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     changes = []
@@ -1264,12 +1428,16 @@ def update_config(path='config.ini'):
         lines.insert(insert, LOSS_LIMIT_LINE)
         changes.append('total_loss_limit = -5 added to [alertsconfig]')
         end += 1
-    if 'infos_for' not in keys:
-        insert = end
-        while insert > start + 1 and not lines[insert - 1].strip():
-            insert -= 1
-        lines.insert(insert, INFOS_FOR_LINE)
-        changes.append('infos_for = all added to [alertsconfig]')
+    # infos_for (0.1.11 - 0.1.14): replaced by the third value per signal in [alerts]; "portfolio" is kept as
+    # portfolio_only for the signals that are infos (after ensure_alert_section below)
+    infos_portfolio = False
+    for index in range(end - 1, start, -1):
+        line = lines[index]
+        if '=' in line and not line.lstrip().startswith(('#', ';')) \
+                and line.split('=', 1)[0].strip().lower() == 'infos_for':
+            infos_portfolio = line.split('=', 1)[1].split('#', 1)[0].strip().lower() == 'portfolio'
+            del lines[index]
+            changes.append('infos_for removed (now the third value per signal in [alerts])')
     if 'anthropic' not in headers:
         while lines and not lines[-1].strip():
             lines.pop()
@@ -1280,6 +1448,18 @@ def update_config(path='config.ini'):
             lines.pop()
         lines += [''] + SCHEDULE_SECTION
         changes.append('section [schedule] added (times of the analyses, changeable)')
+    else:
+        # up to 0.1.14 the trading result came with the evening summary every day: now once a week
+        start = next(i for i, line in enumerate(lines) if line.strip().lower() == '[schedule]')
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
+        keys = [line.split('=', 1)[0].strip().lower() for line in lines[start + 1:end] if '=' in line]
+        if 'trading_result' not in keys:
+            last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
+            lines.insert(last + 1, TRADING_RESULT_LINE)
+            for index in range(start + 1, end):
+                if lines[index].strip().startswith('evening_summary') and 'and trading result' in lines[index]:
+                    lines[index] = lines[index].replace('ranking, daily P&L and trading result', 'ranking and daily P&L')
+            changes.append('[schedule] trading_result = Sunday 12:00 added (trading result once a week)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:
@@ -1306,11 +1486,18 @@ def update_config(path='config.ini'):
     if changes:
         _write_lines(path, lines)
     changes += ensure_alert_section(path)
+    if infos_portfolio:
+        kinds = read_alert_settings(path)
+        for key in ALERTS:
+            if kinds[key] == ('info', 'info'):
+                set_alert_setting(key, 'scope', 'portfolio_only', path)
+        changes.append('infos_for = portfolio kept: infos only for assets you hold (portfolio_only)')
     return changes
 
 
-def read_alert_settings(path='config.ini'):
-    """Kinds from config.ini [alerts] (required, see ensure_alert_section): {key: (stocks, crypto)}."""
+def read_alert_settings(path='config.ini', scopes=False):
+    """Kinds from config.ini [alerts] (required, see ensure_alert_section): {key: (stocks, crypto)};
+    scopes=True: {key: 'all' or 'portfolio_only'} (who gets the signal)."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding='utf-8-sig'):
         raise FileNotFoundError(f"{path} not found.")
@@ -1320,22 +1507,31 @@ def read_alert_settings(path='config.ini'):
     for key in ALERTS:
         if not config.has_option('alerts', key):
             raise ValueError(f"{path} [alerts]: line '{key}' is missing (it is added at the start of CaSa).")
-        settings[key] = parse_alert_value(key, config.get('alerts', key))[0]
+        kinds, scope, _old = parse_alert_value(key, config.get('alerts', key))
+        settings[key] = scope if scopes else kinds
     return settings
 
 
 def set_alert_setting(key, asset_type, kind, path='config.ini'):
-    """Change one value in config.ini [alerts] (for /smart_alert_config). Only this line is rewritten, with its
-    comment; all other lines (token, key, own comments) stay exactly as they are."""
-    if key not in ALERTS or asset_type not in ('stock', 'crypto') or kind not in ALERT_KINDS:
+    """Change one value in config.ini [alerts] (for /smart_alert_config). Only this line is rewritten;
+    all other lines (token, key, own comments) stay exactly as they are.
+    asset_type 'stock' or 'crypto' with kind alarm/info/off, or asset_type 'scope' with kind all/portfolio_only."""
+    valid = ALERT_SCOPES if asset_type == 'scope' else ALERT_KINDS
+    if key not in ALERTS or asset_type not in ('stock', 'crypto', 'scope') or kind not in valid:
         raise ValueError(f"Unknown alert '{key}', asset type '{asset_type}' or kind '{kind}'.")
     ensure_alert_section(path)
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     _start, _end, found = _alert_section(lines)
     index, value = found[key]
-    stock, crypto = parse_alert_value(key, value)[0]
-    lines[index] = alert_line(key, (kind, crypto) if asset_type == 'stock' else (stock, kind))
+    (stock, crypto), scope, _old = parse_alert_value(key, value)
+    if asset_type == 'scope':
+        scope = kind
+    elif asset_type == 'stock':
+        stock = kind
+    else:
+        crypto = kind
+    lines[index] = alert_line(key, (stock, crypto), scope)
     _write_lines(path, lines)
 
 

@@ -6,7 +6,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - `main.py` `run_program()` starts the main program and `telegram_bot.run_standalone` as a separate process
   (`multiprocessing`). Two queues: `notify_q` (messages and images to send) and `command_q` (commands from
   Telegram, e.g. `{'cmd': 'reload_transactions'}`), handled in `CryptoStockManager.handle_command`.
-- Sending: `func.pushover` / `func.pushover_image` put messages into the queue (`func.set_message_queue`).
+- Sending: `func.pushover` / `func.pushover_image` / `func.pushover_album` (several images as one
+  Telegram media group) put messages into the queue (`func.set_message_queue`).
 - Scheduling with `schedule` in `run_program`: hourly crypto analysis, daily analyses at the times of
   `config.ini [schedule]`, evening summary, date reminders, hourly plan check, 6-hourly health check,
   update check.

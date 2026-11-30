@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import random
 import math
 import html
+import json
 import re
 import warnings
 
@@ -30,7 +31,6 @@ seven_day_price_change = 0.0
 output_dir = 'plots'
 previous_alarm_change = 0.0
 total_loss_limit = -5.0   # loss limit alarm: total P&L of a position in % (config.ini [alertsconfig])
-infos_for = 'all'   # infos for: all = every asset in the analysis, portfolio = only assets you hold
 coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
@@ -549,13 +549,17 @@ def chart_pattern(df, recent=60):
                     f"It may {direction} to about {format_euro(target)}. "
                     f"The signal is wrong if the price goes {'above' if f['top'] else 'below'} {format_euro(f['stop'])}.")
     else:
-        sentence = (f"{f['name']} forming ({meaning}). If the price closes "
-                    f"{'below' if f['top'] else 'above'} {format_euro(neck_now)}, it may {direction} to about {format_euro(target)}.")
+        # confirmed only with a close at least half an average daily range beyond the neckline (status)
+        sentence = (f"Possible {f['name'].lower()} ({meaning}), not confirmed yet. It counts once a closing price is "
+                    f"clearly {'below' if f['top'] else 'above'} the dashed neckline at {format_euro(neck_now)} "
+                    f"(by at least half a normal day's move). Then it may {direction} to about {format_euro(target)}.")
 
     ago = lambda i: n - 1 - i
     return {'name': f['name'], 'top': f['top'], 'status': f['status'], 'sentence': sentence,
             'target': target, 'neck_now': neck_now,
-            'points': [(ago(i), float(p[i])) for i, _, _ in f['points']],   # drawn on the closing price line
+            # drawn at the prices the pattern uses (stocks: the day's high/low, crypto: the close), so that the
+            # peak meets the neckline exactly
+            'points': [(ago(i), float(v)) for i, _, v in f['points']],
             'labels': f['labels'],
             'neck': [(ago(i), v) for i, v in f['neck']],
             'at': None if f['at'] is None else (ago(f['at']), float(p[f['at']]))}
@@ -672,21 +676,78 @@ INDUSTRY_ETFS = {'Semiconductors': ('SOXX', 'Semiconductors'),
                  'Semiconductor Equipment & Materials': ('SOXX', 'Semiconductors')}
 
 
+# DAX members (Xetra symbols, both share classes where two are listed), as of the change on 22/06/2026.
+# Update when the DAX changes (March, June, September, December; Wikipedia "DAX" has the list).
+DAX_MEMBERS = {
+    'ADS', 'AIR', 'ALV', 'BAS', 'BAYN', 'BEI', 'BMW', 'BMW3', 'BNR', 'CBK', 'CON', 'DTG', 'DBK', 'DB1', 'DTE',
+    'DHL', 'EOAN', 'FRE', 'FME', 'G1A', 'HNR1', 'HEI', 'HEN', 'HEN3', 'HOT', 'IFX', 'MBG', 'MRK', 'MTX', 'MUV2',
+    'QIA', 'RHM', 'RWE', 'SAP', 'G24', 'SIE', 'ENR', 'SHL', 'SY1', 'VOW', 'VOW3', 'VNA', 'ZAL',
+}
+MDAX_MIN_CAP = 2e9   # German companies outside the DAX: from this market value MDAX, below SDAX
+
+
+def german_index(symbol):
+    """Index a German company belongs to: DAX for the members, otherwise MDAX (market value at least
+    MDAX_MIN_CAP or unknown) or SDAX. Lufthansa is compared with the MDAX, not with the DAX."""
+    if symbol.upper().rsplit('.', 1)[0] in DAX_MEMBERS:
+        return '^GDAXI', 'DAX'
+    cap = yahoo_info(symbol).get('marketCap')
+    if cap and cap < MDAX_MIN_CAP:
+        return '^SDAXI', 'SDAX'
+    return '^MDAXI', 'MDAX'
+
+
+# Comparison index per stock from assets.ini (fifth field, e.g. "Rheinmetall; stock; 1; EUR; DAX"):
+# symbol (lower case) -> index name or Yahoo ticker; set by the main program (classes.read_benchmarks)
+benchmarks = {}
+# Index names that can be written in assets.ini (otherwise a Yahoo ticker such as ^NDX)
+INDEX_NAMES = {name.lower(): (ticker, name) for ticker, name in list(MARKET_BY_COUNTRY.values()) + [
+    ('^MDAXI', 'MDAX'), ('^SDAXI', 'SDAX'), ('^TECDAX', 'TecDAX'), ('EUNL.DE', 'MSCI World'),
+    ('^NDX', 'Nasdaq-100'), ('^STOXX50E', 'EURO STOXX 50')]}
+
+
+def index_by_name(text):
+    """(ticker, name) for an index name from assets.ini ("DAX", "S&P 500", case does not matter) or a
+    Yahoo ticker ("^NDX": the ticker is also the name)."""
+    text = text.strip()
+    return INDEX_NAMES.get(text.lower(), (text, text))
+
+
+def is_etf(symbol):
+    """True for an exchange-traded fund (Yahoo quoteType ETF), e.g. VWCE.DE."""
+    return yahoo_info(symbol).get('quoteType') == 'ETF'
+
+
 def market_index(symbol):
     """(ticker, name) of the leading index of a stock: the company's home country (Nvidia -> S&P 500),
-    if unknown the index of the exchange."""
+    for German companies the index they belong to (DAX, MDAX or SDAX), if unknown the index of the exchange.
+    ETFs: the MSCI World (iShares Core MSCI World on Xetra, in EUR) - an ETF has no home country, and the
+    exchange it is traded on says nothing about what it holds."""
+    if benchmarks.get(symbol.lower()):   # your choice in assets.ini comes first
+        return index_by_name(benchmarks[symbol.lower()])
+    return automatic_index(symbol)
+
+
+def automatic_index(symbol):
+    """market_index without the choice in assets.ini."""
+    if is_etf(symbol):
+        return 'EUNL.DE', 'MSCI World'
     country = yahoo_info(symbol).get('country')
+    if country == 'Germany':
+        return german_index(symbol)
     if country in MARKET_BY_COUNTRY:
         return MARKET_BY_COUNTRY[country]
     suffix = symbol.upper().rsplit('.', 1)[-1] if '.' in symbol else ''
-    # all German exchanges (Xetra, Frankfurt, Stuttgart, Munich, Duesseldorf, Berlin, Hamburg, Hanover): DAX
-    german = {exchange: ('^GDAXI', 'DAX') for exchange in ('DE', 'F', 'SG', 'MU', 'DU', 'BE', 'HM', 'HA')}
+    # German exchanges (Xetra, Frankfurt, Stuttgart, Munich, Duesseldorf, Berlin, Hamburg, Hanover) without a
+    # known country: DAX, MDAX or SDAX as for German companies
+    if suffix in ('DE', 'F', 'SG', 'MU', 'DU', 'BE', 'HM', 'HA'):
+        return german_index(symbol)
     others = {'MI': ('FTSEMIB.MI', 'FTSE MIB'), 'L': ('^FTSE', 'FTSE 100'), 'AS': ('^AEX', 'AEX'),
               'PA': ('^FCHI', 'CAC 40'), 'SW': ('^SSMI', 'SMI'), 'MC': ('^IBEX', 'IBEX 35'),
               'ST': ('^OMX', 'OMX Stockholm 30'), 'OL': ('OBX.OL', 'OBX'), 'T': ('^N225', 'Nikkei 225'),
               'HK': ('^HSI', 'Hang Seng'), 'TW': ('^TWII', 'TAIEX'), 'TO': ('^GSPTSE', 'S&P/TSX'),
               'CN': ('^GSPTSE', 'S&P/TSX')}
-    return {**german, **others}.get(suffix, ('^GSPC', 'S&P 500'))
+    return others.get(suffix, ('^GSPC', 'S&P 500'))
 
 
 def market_context(asset_type, symbol, full):
@@ -740,8 +801,9 @@ _weekly_cache = {}   # symbol -> (time, text), kept for one day
 
 
 def weekly_averages_text(asset_type, symbol):
-    """Long-term trend for the AI: 50-week and 200-week average of the weekly closes (5 years from Yahoo, one
-    request, kept for a day), the distance of the price in % and whether the average rises over 13 weeks.
+    """Long-term trend for the AI: 50-week and 200-week average of the weekly closes (whole history from Yahoo,
+    one request, kept for a day), the distance of the price in % and whether the average rises over 13 weeks,
+    and the all-time high (highest weekly high) with its date and the distance of the price.
     Stocks in the currency of their exchange; cryptos only those in YAHOO_CRYPTO. 'not available' otherwise."""
     ticker = symbol if asset_type == 'stock' else YAHOO_CRYPTO.get(symbol.lower())
     if not ticker:
@@ -751,11 +813,12 @@ def weekly_averages_text(asset_type, symbol):
         return cached[1]
     try:
         data = yf.Ticker(ticker)
-        hist = data.history(period='5y', interval='1wk', timeout=20, auto_adjust=False)
+        hist = data.history(period='max', interval='1wk', timeout=20, auto_adjust=False)
         closes = hist['Close'].dropna()
+        highs = hist['High'].dropna()
         currency = data.get_history_metadata().get('currency') or ''
         if currency in ('GBp', 'GBX'):
-            closes, currency = closes / 100, 'GBP'
+            closes, highs, currency = closes / 100, highs / 100, 'GBP'
         price, parts = float(closes.iloc[-1]), []
         for weeks in (50, 200):
             if len(closes) < weeks + 13:
@@ -766,12 +829,56 @@ def weekly_averages_text(asset_type, symbol):
             shown = f"{now:,.2f}" if now < 10000 else f"{now:,.0f}"
             parts.append(f"{weeks}-week average {shown} {currency} (price {(price / now - 1) * 100:+.1f} %, "
                          f"{'rising' if now > before else 'falling'})")
+        # All-time high: how far below its peak the price is and how long ago the peak was
+        if len(highs):
+            peak, peak_date = float(highs.max()), pd.Timestamp(highs.idxmax())
+            months = (pd.Timestamp(closes.index[-1]) - peak_date).days // 30
+            shown = f"{peak:,.2f}" if peak < 10000 else f"{peak:,.0f}"
+            since = 'this month' if months < 1 else f"{months} month{'s' if months > 1 else ''} ago"
+            parts.append(f"all-time high {shown} {currency} in {peak_date:%m/%Y} ({since}, "
+                         f"price {(price / peak - 1) * 100:+.1f} %; history from {pd.Timestamp(highs.index[0]):%Y})")
         text = ', '.join(parts)
     except Exception as error:   # extra information: never stops the prompt
         log_print(f"Weekly averages for {ticker} not available: {error}", 'WARN')
         return 'not available'
     _weekly_cache[ticker] = (time.time(), text)
     return text
+
+
+_dominance_cache = []   # [time, Bitcoin dominance in %]
+
+
+def bitcoin_dominance():
+    """Share of Bitcoin in the value of the whole crypto market in % (CoinGecko /global, today only, kept for
+    an hour). None if not available."""
+    if _dominance_cache and time.time() - _dominance_cache[0] < 3600:
+        return _dominance_cache[1]
+    try:
+        headers = {'x-cg-demo-api-key': coingecko_api_key} if coingecko_api_key else {}
+        response = requests.get('https://api.coingecko.com/api/v3/global', headers=headers, timeout=20)
+        response.raise_for_status()
+        value = float(response.json()['data']['market_cap_percentage']['btc'])
+    except Exception as error:   # extra information: never stops the prompt
+        log_print(f"Bitcoin dominance not available: {error}", 'WARN')
+        return None
+    _dominance_cache[:] = [time.time(), value]
+    return value
+
+
+def crypto_market_text(name, prices=None, bitcoin_prices=None):
+    """One line for the AI prompt (crypto): Bitcoin dominance today and, for altcoins, the change against
+    Bitcoin over 30 and 100 days (daily closes in EUR, above 0 = stronger than Bitcoin).
+    A falling share of Bitcoin often comes with stronger altcoins, a rising one with weaker altcoins."""
+    dominance = bitcoin_dominance()
+    parts = [f"Bitcoin dominance {dominance:.1f} % of the whole crypto market value (CoinGecko, today's value only)"
+             if dominance is not None else 'Bitcoin dominance not available']
+    if prices is not None and bitcoin_prices is not None:
+        own, btc = prices.dropna().to_numpy(float), bitcoin_prices.dropna().to_numpy(float)
+        relative = [f"{days} days {((own[-1] / own[-1 - days]) / (btc[-1] / btc[-1 - days]) - 1) * 100:+.1f} %"
+                    for days in (30, 100) if len(own) > days and len(btc) > days]
+        if relative:
+            parts.append(f"{name} vs. Bitcoin {', '.join(relative)} (above 0 = stronger than Bitcoin)")
+    return '; '.join(parts)
 
 
 def market_text(market, name='the stock'):
@@ -992,7 +1099,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
     #-----------Background
         df_min, df_max = df['Price'].min(), df['Price'].max()
         if zero_line is not None and zero_line != 0:
-            ax1.set_facecolor('#d0f0d0' if zero_line < df['Price'].iloc[-1] else '#f0d0d0')
+            ax1.set_facecolor('white')   # only the side of the buy price the price is on gets a colour (below)
             df['Percentage Deviation'] = df['Price']/zero_line * 100 - 100
             if df_min <= zero_line <= df_max:
                 ax1.axhline(y=zero_line, linewidth=1, linestyle='-', color='0.5', label=f'Buy at {round(zero_line,2)}€')
@@ -1045,6 +1152,13 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             padding = max(abs(lower) * 0.01, 0.01)
             lower, upper = lower - padding, upper + padding
         ax1.set_ylim(lower, upper)
+        if zero_line is not None and zero_line != 0:
+            # own position: in profit green above the buy price, in loss red below it, the other side white
+            if zero_line < df['Price'].iloc[-1]:
+                if zero_line < upper:
+                    ax1.axhspan(max(zero_line, lower), upper, color='#d0f0d0', linewidth=0, zorder=0)
+            elif zero_line > lower:
+                ax1.axhspan(lower, min(zero_line, upper), color='#f0d0d0', linewidth=0, zorder=0)
 
         # Keep 20% of the width free on the right so that the volume profile does not cover the price.
         vp_share = 0.2
@@ -1071,9 +1185,19 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # so that the chart keeps its width
         price_now = df['Price'].iloc[-1]
         native_now = native_text(df, price_now)   # e.g. "318.40 $" for a US stock
-        handles = [mpatches.Patch(color='black', label=f"A {format_euro(price_now)} "
-                                  f"({native_now + ' · ' if native_now else ''}{df['Percentage Deviation'].iloc[-1]:+.1f} %)")]
+        # the percentages stand left of the tags A, R1 and S1, the legend only has the prices (the price in the
+        # asset's own currency on a second line: the legend stays narrow in the space bottom right)
+        # legend entries: (tag text, tag colour, price text)
+        handles = [('A', 'black', format_euro(price_now) + (f"\n{native_now}" if native_now else ''))]
+
+        def pct_label(axis, y, value, color, tag_text):
+            # percentage left of a tag on the axis (offset by the width of the tag)
+            return axis.annotate(f"{value:+.1f}%", xy=(-0.01, y),
+                          xycoords=mtransforms.blended_transform_factory(axis.transAxes, axis.transData),
+                          xytext=(-(9 + 5 * len(tag_text)), 0), textcoords='offset points', ha='right', va='center',
+                          fontsize=7, color=color, fontweight='bold', annotation_clip=False, zorder=10)
         tag_prices = []   # prices of the R1/S1 tags: axis labels next to them are hidden
+        zone_tags = {}    # 'R1'/'S1' -> (tag text, percentage label, price of the zone): to keep T in order
         ax_width_cm = ax1.get_position().width * fig.get_figwidth() * 2.54
         stub = min(1.0 / ax_width_cm, 0.2)   # 1 cm as share of the chart width
         outside = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
@@ -1083,13 +1207,13 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                     continue
                 color = '#c0392b' if name == 'R1' else '#1e8449'
                 alpha = 0.22 if zone['touches'] >= 2 else 0.12   # weak zone (1 touch) lighter
-                pct = (zone['center'] / df['Price'].iloc[-1] - 1) * 100
                 native = native_text(df, zone['center'])
-                text = f"{name} {human_format_euro(zone['center'], None)} ({native + ' · ' if native else ''}{pct:+.1f} %)"
+                text = human_format_euro(zone['center'], None)
                 if zone['touches']:
                     text += f" · {zone['touches']}×"
                 else:
                     text += " · period high" if name == 'R1' else " · period low"
+                text += f"\n{native}" if native else ''
                 tag = dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none')
                 if zone['high'] >= lower and zone['low'] <= upper:
                     ax1.axhspan(zone['low'], zone['high'], xmax=stub, color=color, alpha=alpha + 0.15, linewidth=0, zorder=0.5)
@@ -1107,8 +1231,14 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 if abs(y - price_now) < gap:
                     y = price_now + gap if name == 'R1' else price_now - gap
                     ax1.texts[-1].set_y(y)
+                # the same scale as the axis and the tag A: deviation from your average buy price (or the
+                # reference price of a watched asset), not the distance from today's price
+                dev_now = df['Percentage Deviation'].iloc[-1]
+                axis_pct = (zone['center'] / df['Price'].iloc[-1] * (1 + dev_now / 100) - 1) * 100
+                tag_text = ax1.texts[-1]
+                zone_tags[name] = (tag_text, pct_label(ax1, y, axis_pct, color, tag_text.get_text()), zone['center'])
                 tag_prices.append(y)
-                handles.append(mpatches.Patch(color=color, alpha=alpha + 0.1, label=text))
+                handles.append((name, color, text))
 
         # Chart pattern (chart_pattern): pink, solid and thick so that it stands out from the dotted EMAs
         if pattern is not None:
@@ -1121,37 +1251,82 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 if label:
                     ax1.annotate(label, (px, py), xytext=(0, 7 if pattern['top'] else -12), textcoords='offset points',
                                  ha='center', fontsize=7, fontweight='bold', color=pink, zorder=5)
-            # Neckline from the first neck point to today
+            # Neckline from the first neck point to today: dashed, as thick as the pattern line, with a short
+            # label - the price the pattern has to break (the rule is explained in the pattern sentence)
             (ago_a, va), (ago_b, vb) = pattern['neck']
             neck_at = lambda px: va + (vb - va) * (px - (last - ago_a)) / max(1, ago_a - ago_b)
-            ax1.plot([last - ago_a, last], [va, neck_at(last)], color=pink, linewidth=3, alpha=0.9, solid_capstyle='round', zorder=4)
+            ax1.plot([last - ago_a, last], [va, neck_at(last)], color=pink, linewidth=3, linestyle='--', alpha=0.9,
+                     zorder=4)
+            if pattern['status'] != 'breakout':
+                ax1.annotate("Neckline", (last - ago_a, neck_at(last - ago_a)),
+                             xytext=(0, 4),
+                             textcoords='offset points', va='bottom',
+                             ha='left', fontsize=6.5, color=pink, fontweight='bold', zorder=5)
             # Name tag above (top) or below (bottom) the pattern, like on TradingView
-            ax1.annotate(pattern['name'], (xs[len(xs) // 2], max(ys) if pattern['top'] else min(ys)),
+            shown_name = pattern['name'] if pattern['status'] == 'breakout' else f"Possible {pattern['name'].lower()}"
+            ax1.annotate(shown_name, (xs[len(xs) // 2], max(ys) if pattern['top'] else min(ys)),
                          xytext=(0, 18 if pattern['top'] else -22), textcoords='offset points',
                          ha='center', va='center', fontsize=7, color='white', fontweight='bold', zorder=6,
                          bbox=dict(boxstyle='round,pad=0.3', facecolor=pink, edgecolor='none', alpha=0.9))
             target = pattern['target']
+            # target as tag "T" on the left like A, R1 and S1 (outside the chart: at the edge with an arrow),
+            # its percentage on the axis scale left of it
+            t_tag = dict(boxstyle='round,pad=0.25', facecolor=pink, edgecolor='none')
             if lower <= target <= upper:
                 ax1.axhline(target, xmax=1 - vp_share - 0.02, color=pink, linewidth=1.2, alpha=0.7, zorder=4)
-                ax1.text(1 - vp_share - 0.015, target, 'target', transform=ax1.get_yaxis_transform(), fontsize=7,
-                         color=pink, va='center', ha='left', fontweight='bold')
-            else:   # target outside the chart: hint at the edge like R1/S1
-                y, arrow = (0.90, '▲') if target > upper else (0.10, '▼')
-                ax1.text(1 - vp_share - 0.015, y, f'{arrow} target', transform=ax1.transAxes, fontsize=7,
-                         color=pink, va='center', ha='left', fontweight='bold')
+                y, t_name = target, 'T'
+            else:
+                y, t_name = (upper, '▲ T') if target > upper else (lower, '▼ T')
+            gap = 0.06 * (upper - lower)
+            # keep the order of the values: a target above R1 stands above the R1 tag (R1 moves down),
+            # a target below S1 below the S1 tag (S1 moves up)
+            for zone_name, sign in (('R1', 1), ('S1', -1)):
+                if zone_name not in zone_tags:
+                    continue
+                zone_text, zone_pct, zone_price = zone_tags[zone_name]
+                zone_y = zone_text.get_position()[1]
+                if sign * (target - zone_price) > 0 and sign * (y - zone_y) < gap:
+                    y = max(y, zone_y) if sign > 0 else min(y, zone_y)
+                    moved = y - sign * 1.2 * gap   # a bit more than gap: no further collision
+                    zone_text.set_y(moved)
+                    zone_pct.xy = (zone_pct.xy[0], moved)
+                    tag_prices[:] = [moved if abs(p - zone_y) < 1e-9 else p for p in tag_prices]
+            # not on top of another tag (A, R1, S1): move it towards the price until there is room
+            taken = tag_prices + [df['Price'].iloc[-1]]
+            step = -gap if y >= df['Price'].iloc[-1] else gap
+            for _ in range(6):
+                if not any(abs(y - other) < gap for other in taken):
+                    break
+                y += step
+            ax1.text(-0.01, y, t_name, transform=outside, fontsize=7, color='white', fontweight='bold',
+                     va='center', ha='right', zorder=10, clip_on=False, bbox=t_tag)
+            dev_now = df['Percentage Deviation'].iloc[-1]
+            pct_label(ax1, y, (target / df['Price'].iloc[-1] * (1 + dev_now / 100) - 1) * 100, pink, t_name)
+            tag_prices.append(y)
             if pattern['at'] is not None:   # star at the breakout
                 ago, price = pattern['at']
                 ax1.plot(last - ago, price, marker='*', markersize=12, color=pink, zorder=6)
-            state = 'breakout' if pattern['status'] == 'breakout' else 'forming'
-            handles.append(plt.Line2D([], [], color=pink, linewidth=1.2,
-                                      label=f"{pattern['name']} ({state}) · target {format_euro(target)}"))
+            native_target = native_text(df, target)
+            handles.append(('T', pink, human_format_euro(target, None) + (f"\n{native_target}" if native_target else '')))
 
-        if handles:
-            # Legend above the chart: covers neither price nor volume profile.
-            # One column when the pattern is added, otherwise R1/S1 next to each other.
-            ax1.legend(handles=handles, loc='lower right', bbox_to_anchor=(1, 1),
-                       ncol=2 if len(handles) > 2 else len(handles),   # two blocks side by side: less height above the chart
-                       fontsize=7, frameon=False, handlelength=1, borderaxespad=0.2)
+        # Legend in the free space bottom right (next to the volume bars, below the volume profile): the same tags
+        # as left of the chart, the price next to it (own currency below): no extra height above the chart
+        step = 64 / max(len(handles), 4)   # points per entry, the four entries fill the height of the volume chart
+        for number, (name, color, text) in enumerate(handles):
+            y_offset = -step * (number + 0.5)
+            # the price in the asset's own currency (second line) smaller and italic: the euro price stands out;
+            # the tags left-aligned and in line with the euro price
+            euro, _, native = text.partition('\n')
+            y_euro = y_offset + (3.2 if native else 0)
+            ax3.annotate(name, (1, 1), xycoords='axes fraction', xytext=(-57, y_euro), textcoords='offset points',
+                         ha='left', va='center', fontsize=6, color='white', fontweight='bold', annotation_clip=False,
+                         bbox=dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none'))
+            ax3.annotate(euro, (1, 1), xycoords='axes fraction', xytext=(-44, y_euro),
+                         textcoords='offset points', ha='left', va='center', fontsize=6, annotation_clip=False)
+            if native:
+                ax3.annotate(native, (1, 1), xycoords='axes fraction', xytext=(-44, y_offset - 3.6),
+                             textcoords='offset points', ha='left', va='center', fontsize=5, fontstyle='italic',
+                             color='#555555', annotation_clip=False)
 
         min_remap = linear_remap(
             lower,
@@ -1179,18 +1354,19 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         if pattern is None:   # with a chart pattern: no turning points and max/min, the pattern is easier to see
             ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=10, color='green', label='Buy')
             ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=10, color='red', label='Sell')
-            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=7, label='Max')
-            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=7, label='Min')
+            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=7, color='red', label='Max')   # 100-value maximum
+            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=7, color='green', label='Min')   # 100-value minimum
 
         ax2.plot(x, df['Percentage Deviation'], color='k', linewidth=1.0, label='Deviation (%)')
 
         # Current price as a short tag "A" on the percentage axis (like TradingView), values in the legend
         current_pct = df['Percentage Deviation'].iloc[-1]
         ax2.axhline(current_pct, color='black', linewidth=0.7, linestyle=(0, (2, 2)), alpha=0.6, zorder=1)
-        ax2.text(-0.01, current_pct, 'A',   # A = actual price; its values are in the legend
+        ax2.text(-0.01, current_pct, 'A',   # A = actual price; its prices are in the legend
                  transform=mtransforms.blended_transform_factory(ax2.transAxes, ax2.transData),
                  ha='right', va='center', fontsize=7.5, color='white', fontweight='bold', zorder=10, clip_on=False,
                  bbox=dict(boxstyle='round,pad=0.3', facecolor='black', edgecolor='none'))
+        pct_label(ax2, current_pct, current_pct, 'black', 'A')
         # hide axis labels right next to the tags (price, R1, S1) so that they do not overlap
         percent = mticker.PercentFormatter()
         percent.set_axis(ax2.yaxis)
@@ -1257,6 +1433,23 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
                             'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons})
     else:
         log_print("No queue – image discarded.", 'WARN')
+
+
+
+def pushover_album(images, message: str):
+    """Several images (names of PNG files in the plots folder) as ONE Telegram message (album): one
+    notification, each image can still be opened on its own. The text below the first image; the files are
+    deleted after sending. One image: a normal image message."""
+    images = [name for name in images if name]
+    if len(images) == 1:
+        pushover_image(images[0], message, delete_after_send=True)
+        return
+    log_message('album', message)
+    if _message_queue:
+        _message_queue.put({'type': 'album', 'symbols': images[:10], 'message': message, 'priority': 0,
+                            'output_dir': output_dir, 'delete_after_send': True, 'html': False})
+    else:
+        log_print("No queue – album discarded.", 'WARN')
 
 def google_trends(search):
     # currently not used by CaSa: pytrends is imported only here, so it is no longer a required package
@@ -1455,28 +1648,210 @@ PERCENTILE_EMPTY = '░'
 # smaller or wider than letters, block characters have exactly the width of a letter (aligned bars).
 
 
+# ── Quality of a company (yearly accounts from Yahoo, kept for 7 days in fundamentals_cache.json) ──────────
+# Four figures, each ranked against the stocks of assets.ini: Profit = gross profit / total assets (Novy-Marx
+# 2013, the best documented quality figure, also for growth stocks), Safety = Altman Z'' (book values, all
+# industries; > 2.6 safe, 1.1-2.6 grey, < 1.1 risk), Price = EV/EBITDA (lower = cheaper), Growth = revenue
+# growth of the last year. Not for ETFs; Profit and Safety not for banks and insurers. Information only: the
+# studies measure about 12 months, not 3 (docs/dev/decisions.md).
+QUALITY_FILE = 'fundamentals_cache.json'
+QUALITY_DAYS = 7
+QUALITY_MIN_PEERS = 10   # fewer stocks with a figure: no bar (a rank among few says little)
+quality_peers = []      # stocks of assets.ini (comparison group), set by main.update_quality
+_quality = None          # symbol -> figures, loaded from QUALITY_FILE on first use
+
+
+def _quality_store():
+    global _quality
+    if _quality is None:
+        try:
+            with open(QUALITY_FILE, encoding='utf-8') as file:
+                _quality = json.load(file)
+        except (OSError, ValueError):
+            _quality = {}
+    return _quality
+
+
+def _save_quality():
+    try:
+        with open(QUALITY_FILE + '.tmp', 'w', encoding='utf-8') as file:
+            json.dump(_quality_store(), file)
+        os.replace(QUALITY_FILE + '.tmp', QUALITY_FILE)
+    except OSError as error:
+        log_print(f"{QUALITY_FILE} could not be written: {error}", 'WARN')
+
+
+def _statement(frame, rows, column=0):
+    """A value of a Yahoo statement (column 0 = latest year); None when missing."""
+    for row in rows:
+        if frame is not None and not frame.empty and row in frame.index and frame.shape[1] > column:
+            value = frame.loc[row].iloc[column]
+            if pd.notna(value):
+                return float(value)
+    return None
+
+
+def _eur_rate(currency):
+    """1 unit of currency in EUR (GBp/GBX: pence)."""
+    factor = 0.01 if currency in ('GBp', 'GBX') else 1.0
+    currency = 'GBP' if currency in ('GBp', 'GBX') else currency
+    if currency == 'EUR':
+        return factor
+    return factor * float(_fx_rates(currency, '5d')['Rate'].iloc[-1])
+
+
+def fetch_quality(symbol):
+    """The four figures of a stock from Yahoo (info, income statement, balance sheet). None for an ETF.
+    Market values are converted into the currency of the statements (TSMC: USD price, TWD accounts)."""
+    ticker = yf.Ticker(symbol)
+    info = ticker.info or {}
+    if info.get('quoteType') == 'ETF':
+        return {'time': time.time(), 'etf': True}
+    inc, bal = ticker.income_stmt, ticker.balance_sheet
+    financial = info.get('sector') == 'Financial Services'
+    assets = _statement(bal, ('Total Assets',))
+    liabilities = _statement(bal, ('Total Liabilities Net Minority Interest', 'Total Liabilities'))
+    equity = _statement(bal, ('Stockholders Equity', 'Total Equity Gross Minority Interest'))
+    gross = _statement(inc, ('Gross Profit',))
+    profit = gross / assets * 100 if gross is not None and assets and not financial else None
+    safety = None
+    parts = (_statement(bal, ('Working Capital',)), _statement(bal, ('Retained Earnings',)),
+             _statement(inc, ('EBIT', 'Operating Income')), equity)
+    if not financial and assets and liabilities and None not in parts:
+        working, retained, ebit, equity = parts
+        safety = 6.56 * working / assets + 3.26 * retained / assets + 6.72 * ebit / assets + 1.05 * equity / liabilities
+    price = None
+    ebitda, cap = info.get('ebitda'), info.get('marketCap')
+    trade, books = info.get('currency') or '', info.get('financialCurrency') or ''
+    if ebitda and cap and trade and books:
+        if ebitda <= 0:
+            price = 'loss'
+        else:
+            try:   # marketCap is in the main unit (GBP for London, not pence)
+                cap_books = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) / _eur_rate(books)
+                price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
+            except (ValueError, IndexError, KeyError):
+                price = None
+    revenue, before = _statement(inc, ('Total Revenue',), 0), _statement(inc, ('Total Revenue',), 1)
+    growth = (revenue / before - 1) * 100 if revenue is not None and before else None
+    return {'time': time.time(), 'financial': financial, 'profit': profit, 'safety': safety, 'price': price,
+            'growth': growth}
+
+
+def quality_figures(symbol, refresh=True):
+    """The cached figures of a stock; older than QUALITY_DAYS (or missing) loaded again when refresh=True.
+    An error keeps the old figures (or None)."""
+    store = _quality_store()
+    entry = store.get(symbol.upper())
+    if refresh and (entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400):
+        try:
+            entry = fetch_quality(symbol.upper())
+            store[symbol.upper()] = entry
+            _save_quality()
+        except Exception as error:   # extra information: never stops an analysis
+            log_print(f"Quality figures of {symbol} not available: {error}", 'WARN')
+    return entry
+
+
+def refresh_quality(symbols):
+    """Load the figures of all stocks that are older than QUALITY_DAYS (before the daily stock analysis: the
+    ranking needs all of them; about once a week, a few seconds per stock)."""
+    for symbol in symbols:
+        quality_figures(symbol)
+
+
+def quality(symbol, name, peers):
+    """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count'}.
+    share = position among the stocks in `peers` (symbols) in %, the bar shows "better" (for Price: cheaper).
+    None for an ETF, crypto or without data."""
+    own = quality_figures(symbol)
+    if not own or own.get('etf'):
+        return None
+    others = [quality_figures(peer, refresh=False) for peer in peers]
+    others = [entry for entry in others if entry and not entry.get('etf')]
+
+    def share(key, value, lower_is_better=False):
+        values = [entry[key] for entry in others if isinstance(entry.get(key), (int, float))]
+        if not isinstance(value, (int, float)) or len(values) < QUALITY_MIN_PEERS:
+            return None
+        better = sum(1 for v in values if (v > value if lower_is_better else v < value))
+        return better / len(values) * 100
+
+    profit, safety, price, growth = own.get('profit'), own.get('safety'), own.get('price'), own.get('growth')
+    zone = None if safety is None else 'safe' if safety > 2.6 else 'grey' if safety > 1.1 else 'risk'
+    shares = {'profit': share('profit', profit), 'safety': share('safety', safety),
+              'price': share('price', price if isinstance(price, (int, float)) else None, lower_is_better=True),
+              'growth': share('growth', growth)}
+    financial = own.get('financial')
+    def label(key, text='>{:.0f}%'):   # without a position (bank, no data, too few stocks): "–"
+        return text if shares[key] is not None else '–'
+
+    rows = [('Profit', 'bank' if financial else 'no data' if profit is None else f"{profit:.0f}%", shares['profit'], label('profit')),
+            ('Safety', 'bank' if financial else 'no data' if safety is None else f"{safety:.1f}", shares['safety'],
+             zone or '–'),
+            ('Price', 'loss' if price == 'loss' else 'no data' if price is None else f"{price:.0f}x", shares['price'], label('price')),
+            ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'))]
+    # one short sentence from the clear cases only
+    good, bad = [], []
+    if shares['profit'] is not None:
+        (good if shares['profit'] >= 67 else bad if shares['profit'] <= 33 else []).append(
+            'highly profitable' if shares['profit'] >= 67 else 'less profitable than most of your stocks')
+    if zone == 'safe':
+        good.append('financially safe')
+    elif zone == 'risk':
+        bad.append('financially weak')
+    if growth is not None and growth < 0:
+        bad.append('shrinking')
+    elif shares['growth'] is not None and shares['growth'] >= 67:
+        good.append('growing fast')
+    if price == 'loss':
+        bad.append('making an operating loss')
+    elif shares['price'] is not None:
+        (good if shares['price'] >= 67 else bad if shares['price'] <= 33 else []).append(
+            'cheaper than most of your stocks' if shares['price'] >= 67 else 'more expensive than most of your stocks')
+
+    def joined(words):
+        return words[0] if len(words) == 1 else ', '.join(words[:-1]) + ' and ' + words[-1]
+
+    if good and bad:
+        sentence = f"By its accounts {name} is {joined(good)}, but {joined(bad)}"
+    elif good or bad:
+        sentence = f"By its accounts {name} is {joined(good or bad)}"
+    else:
+        sentence = f"By its accounts {name} is about average among your stocks"
+    ai = '; '.join(part for part in (
+        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of my stocks)" if shares['profit'] is not None else '') if profit is not None else None,
+        None if financial else f"Altman Z'' {safety:.1f} ({zone})" if safety is not None else None,
+        'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} %)" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
+        f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
+        'bank or insurer: profit and safety figures not applicable' if financial else None) if part)
+    return {'rows': rows, 'sentence': sentence, 'ai': ai or 'not available', 'count': len(others)}
+
+
+
 def percentile_bar(percent, label='>{:.0f}%'):
     """Bar for 'higher than on x % of the last 100 values', e.g. '███░░░░░ >40%'; label: text after the bar."""
     filled = min(PERCENTILE_STEPS, max(0, round(percent / 100 * PERCENTILE_STEPS)))
     return f"{'█' * filled}{PERCENTILE_EMPTY * (PERCENTILE_STEPS - filled)} {label.format(percent)}"
 
 
-def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None):
-    """Shared figures for alarms and /check; this function sends nothing.
+def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None):
+    """Shared figures for alarms and /check; this function sends nothing. name: the asset in the sentences.
+    quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
     signals, quantiles = score_signals(df)
     # Score parts: each assessment sentence raises (🟢) or lowers (🔴) the score
     text1, part_rsi = tech_analyse1(signals['RSI14'], 0)
     text2, score = tech_analyse2(signals['ROC5'], signals['VROC5'], part_rsi)
-    part_short = score - part_rsi + signals['ROC5']
     text3, score = tech_analyse3(signals['SMA7'], signals['VMA7'], score)
-    part_trend = score - part_rsi - (part_short - signals['ROC5'])
     score += signals['ROC5']
 
     def row(name, shown, higher=None, label='>{:.0f}%'):
         # one line of the figure list: name, real value, bar with the position within the last 100 values
-        bar = percentile_bar(higher, label) if higher is not None else f"{PERCENTILE_EMPTY * PERCENTILE_STEPS} neutral"
+        # without a position: the text of the label when it is a word (e.g. "bank"), otherwise "neutral"
+        bar = (percentile_bar(higher, label) if higher is not None else
+               f"{PERCENTILE_EMPTY * PERCENTILE_STEPS} {label if label and '{' not in label else 'neutral'}")
         # fixed width, about 30 characters: values aligned, one line also on a phone (no line break)
         return f"{name:<8}{shown:>8} {bar}"
 
@@ -1498,21 +1873,14 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         # Telegram HTML: header bold, values in monospace (the assessment sentence is in the summary above)
         return f"<b>{html.escape(label)}</b>\n<pre>{html.escape(chr(10).join(lines))}</pre>"
 
-    def mark(part):
-        return '🟢' if part > 0 else '🔴' if part < 0 else '🟡'
-
-    # Summary: score 1-10, then one traffic-light line per block below, in the same order
+    # Summary: score 1-10, then one text block of short sentences (one per figure group below)
     price = float(df['Price'].iloc[-1])
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else float('nan')
-    period = '200-day' if unit == 'days' else '200-hour'
     # One line: how far the price is above/below the SMA200 in %, with a bar like the indicators:
     # this distance is higher than on x % of the last 100 values (price / SMA200 of each of these days)
     if not math.isfinite(sma200):
-        long_mark, long_text = '🟡', 'Unknown (under 200 values).'
         long_line = row('vsSMA200', 'no data')
     else:
-        long_mark, long_text = (('🟢', "Uptrend (above average).") if price > sma200 else
-                                ('🔴', "Downtrend (below average)."))
         distance = (df['Price'] / df['SMA200']).iloc[-101:]
         previous = distance.iloc[:-1].dropna()
         higher = float((previous < distance.iloc[-1]).mean() * 100) if len(previous) else None
@@ -1520,65 +1888,195 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     # Room to resistance vs. distance to support: is an entry still worth it?
     rr = risk_reward(price, sr_zones) if sr_zones is not None else None
 
-    # RSI from the real value (30/70 limits); the comparison with the last 100 values only in brackets
+    # RSI text for the AI prompt (real value, 30/70 limits; the comparison with the last 100 values in brackets)
     rsi_now = float(df['RSI14'].iloc[-1])
     relative = (f" (low vs. 100 {unit})" if signals['RSI14'] >= 2 else
                 f" (high vs. 100 {unit})" if signals['RSI14'] <= -2 else '')
     if rsi_now >= 70:
-        rsi_mark, rsi_text = '🔴', f"Overbought, pullback risk{relative}."
+        rsi_text = f"Overbought, pullback risk{relative}."
     elif rsi_now <= 30:
-        rsi_mark, rsi_text = '🟢', f"Oversold, rebound possible{relative}."
+        rsi_text = f"Oversold, rebound possible{relative}."
     else:
-        rsi_mark, rsi_text = '🟡', f"Neutral{relative}."
+        rsi_text = f"Neutral{relative}."
 
-    # Pattern only as a short status here, as information without buy/sell signal (ℹ️ name and state, 🟡 none);
-    # the full description follows in the Pattern block.
+    # Pattern: the full description follows below the figures; in the summary only one short sentence
     pattern_text = pattern['sentence'] if pattern else 'No chart pattern detected.'
     if not pattern:
-        pattern_mark, pattern_short = '🟡', 'None detected.'
-    elif pattern['status'] != 'breakout':
-        pattern_mark, pattern_short = 'ℹ️', f"{pattern['name']} forming."
+        pattern_sentence = 'No chart pattern was found.'
     else:
-        pattern_mark, pattern_short = 'ℹ️', f"{pattern['name']}: price broke {'down' if pattern['top'] else 'up'}."
-    # The figures as one numbered list without headers; the summary at the top names their numbers.
-    # Each entry: (traffic light, name, short sentence at the top, its lines in the list)
-    step = 'd' if unit == 'days' else 'h'   # names with the period, e.g. 200d trend (hourly: 200h trend)
-    groups = [(long_mark, f'200{step} trend', long_text, [long_line])]
+        kind = pattern['name'].lower()
+        article = 'an' if kind[:1] in 'aeiou' else 'a'
+        pattern_sentence = (f"A possible {kind} is forming, not confirmed yet." if pattern['status'] != 'breakout' else
+                            f"The price broke {'down' if pattern['top'] else 'up'} out of {article} {kind}.")
+    # The summary: three short paragraphs (long term and position, short term, market and pattern) with the
+    # asset name and real numbers; each sentence ends with the numbers of its figures in the list below.
+    # Each entry: (paragraph 0-2, sentence without the numbers, its lines in the numbered figure list)
+    who = name or 'The asset'
+    hourly = unit != 'days'
+    span = 'hours' if hourly else 'days'
+    average = '200-hour average' if hourly else '200-day average'
+    term = 'longer-term' if hourly else 'long-term'
+
+    def pct_text(value):   # "9.8%" (as in the messages), sign only where asked for
+        return f"{abs(value):.1f}%"
+
+    def signed(value):
+        return f"{'+' if value >= 0 else '−'}{abs(value):.1f}%"
+
+    if not math.isfinite(sma200):
+        long_sentence = f"There is too little history for a {average.replace(' average', '')} trend"
+    else:
+        gap = (price / sma200 - 1) * 100
+        if abs(gap) <= 1.0:
+            long_sentence = (f"{who} is trading right at its {average} ({signed(gap)}), so the {term} trend "
+                             f"is unclear")
+        else:
+            # rising or falling average (over 20 values) and, only when unusual, how the distance compares
+            # with the last 100 values (the bar of figure 1: higher = share of values with a smaller ratio)
+            before = df['SMA200'].iloc[-21] if len(df) > 21 else float('nan')
+            slope = '' if not math.isfinite(before) else 'rising ' if sma200 > before else 'falling '
+            long_sentence = (f"{who}'s {term} trend is {'up' if gap > 0 else 'down'}, with the price "
+                             f"{pct_text(gap)} {'above' if gap > 0 else 'below'} its {slope}{average}")
+            if higher is not None and (higher >= 90 or higher <= 10):
+                far = higher >= 90 if gap > 0 else higher <= 10
+                share = higher if higher >= 90 else 100 - higher
+                where = 'above' if gap > 0 else 'below'
+                if share >= 99.5:   # "than on 100 %" reads oddly: the extreme of the period
+                    long_sentence += (f", the furthest {where} it in the last 100 {span}" if far
+                                      else f", the closest to it in the last 100 {span}")
+                else:
+                    long_sentence += (f", {'further ' + where + ' it' if far else 'closer to it'}"
+                                      f" than on {share:.0f}% of the last 100 {span}")
+    groups = [(0, long_sentence, [long_line])]
     if rr:
         # R1/S1: ratio room up : room down, the bar = share of the room up to R1 within the range S1 (0 %) .. R1 (100 %)
-        rr_short = rr['short']
+        if rr['resistance'] is None and rr['support'] is None:
+            rr_sentence = 'No resistance or support was found'
+        elif rr['resistance'] is None:
+            rr_sentence = 'No resistance was found above the current price'
+        elif rr['support'] is None:
+            rr_sentence = 'No support was found below the current price'
+        else:
+            ratio = rr['up'] / rr['down'] if rr['down'] else float('inf')
+            rr_sentence = ('There is at least twice as much room to resistance as to support' if ratio >= 2 else
+                           'There is more room to resistance than to support' if ratio > 1.1 else
+                           'There is about as much room to resistance as to support' if ratio >= 0.9 else
+                           'There is less room to resistance than to support')
         rr_line = (row('R1/S1', f"{rr['ratio']:.1f}:1", rr['room'], '{:.0f}%↑') if rr['room'] is not None
                    else row('R1/S1', 'no R1' if rr['resistance'] is None else 'no S1'))
-        groups.append((rr['mark'], 'Risk/Reward', rr_short, [rr_line]))
+        groups.append((0, rr_sentence, [rr_line]))
+    # RSI: ranges on the exact value (≤30, >30 to <50, ≥50 to <70, ≥70), the shown value rounded afterwards;
+    # the comparison with the last 100 values as an addition
+    level = (f", low for the last 100 {span}" if signals['RSI14'] >= 2 else
+             f", high for the last 100 {span}" if signals['RSI14'] <= -2 else '')
+    shown = f"RSI: {rsi_now:.0f}{level}"
+    if rsi_now >= 70:
+        rsi_sentence = f"{who} is overbought ({shown}), so a pullback is possible"
+    elif rsi_now >= 50:
+        rsi_sentence = f"{who} is not overbought ({shown})"
+    elif rsi_now > 30:
+        rsi_sentence = f"{who} is not oversold ({shown})"
+    else:
+        rsi_sentence = f"{who} is oversold ({shown}), so a rebound is possible"
+    # Seven periods: direction and volume (-3..+3 from the last 100 values); lower volume against a move:
+    # less convincing (possible fake-out, as in tech_analyse3)
+    trend = {-3: 'fell sharply', -2: 'fell', -1: 'fell slightly', 0: 'moved sideways', 1: 'rose slightly',
+             2: 'rose', 3: 'rose sharply'}
+    heavy = {-3: 'very light', -2: 'light', -1: 'lighter', 0: 'normal', 1: 'heavier', 2: 'heavy', 3: 'very heavy'}
+    direction, volume = signals['SMA7'], signals['VMA7']
+    seven = f"The price {trend.get(direction, 'moved')} over seven {span}"
+    if direction == 0 and volume > 0:
+        trend_sentence = f"{seven} despite {heavy[volume]} trading"
+    elif direction == 0 and volume == 0:
+        trend_sentence = f"{seven} on normal trading volume"
+    elif direction == 0:
+        trend_sentence = f"{seven} on {heavy.get(volume, 'light')} trading"
+    elif volume < 0:
+        trend_sentence = f"{seven}, but on {heavy.get(volume, 'light')} trading, which makes the move less convincing"
+    else:
+        trend_sentence = f"{seven} on {'normal trading volume' if volume == 0 else heavy.get(volume, 'heavy') + ' trading'}"
+    # Five periods: momentum (-3..+3) with the real change of the price, then the change of the volume;
+    # falling volume against the momentum: less convincing (possible fake-out, as in tech_analyse2)
+    # the same five values as figure 6 (ROC5: trend of the last five values), so sentence and figure agree
+    change5 = float(df['ROC5'].iloc[-1]) if 'ROC5' in df and math.isfinite(df['ROC5'].iloc[-1]) else 0.0
+    strength = {3: 'strong', 2: 'positive', 1: 'slightly positive', 0: 'flat', -1: 'slightly negative',
+                -2: 'negative', -3: 'strongly negative'}
+    push, flow = signals['ROC5'], signals['VROC5']
+    if push == 0:
+        momentum_sentence = f"Short-term momentum is flat, with a {signed(change5)} change over five {span}."
+    else:
+        momentum_sentence = (f"Short-term momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}, "
+                             f"with a {pct_text(change5)} {'gain' if change5 >= 0 else 'loss'} over five {span}.")
+    move = 'rally' if push > 0 else 'drop'
+    how = {1: 'slightly', 2: '', 3: 'sharply', -1: 'slightly', -2: '', -3: 'sharply'}.get(flow, '')
+    how = f" {how}" if how else ''
+    if flow > 0:
+        volume_sentence = (f"Trading volume rose{how}, supporting the {move}" if push != 0
+                           else f"Trading volume rose{how}")
+    elif flow == 0:
+        volume_sentence = "Trading volume was normal"
+    elif push != 0:
+        volume_sentence = f"However, trading volume fell{how}, making the {move} less convincing"
+    else:
+        volume_sentence = f"Trading volume fell{how}"
     groups += [
-        (rsi_mark, 'RSI', rsi_text, [line('RSI14')]),
-        (mark(part_trend), f'7{step} trend', text3.split(': ', 1)[-1], [line('SMA7'), line('VMA7')]),
-        (mark(part_short), f'5{step} mom.', text2.split(': ', 1)[-1], [line('ROC5'), line('VROC5')]),
+        (0, rsi_sentence, [line('RSI14')]),
+        (1, trend_sentence, [line('SMA7'), line('VMA7')]),
+        (1, f"{momentum_sentence} {volume_sentence}", [line('ROC5'), line('VROC5')]),
     ]
-    if market and unit == 'days':
-        # Market (information only): today's move of the index and the sector; figure: 5 days vs. the index
-        sector = f", {market['sector'].split(' (')[0]} {market['sector_1d']:+.1f} %" if market['sector'] else ''
-        text = f"{market['index']} {market['index_1d']:+.1f} %{sector}; today {market['verdict']}."
-        groups.append(('ℹ️', 'Market', text, [row('vsIndex', f"{market['relative_5d']:+.1f}%", market['higher'])]))
-    numbered, sections = [], []
-    for light, name, sentence, rows in groups:
+    if market and not hourly:
+        # Market (information only): today's move of the stock vs. the index and the sector; the figure:
+        # 5 days vs. the index. Opposite moves first, then "in line" (at most 1 percentage point apart).
+        def compare(other):
+            mine, theirs = market['asset_1d'], other
+            if (mine >= 0) != (theirs >= 0):
+                return 'rose while' if mine >= 0 else 'fell while'
+            if abs(mine - theirs) <= 1.0:
+                return 'moved in line with'
+            stronger = mine > theirs
+            return (('rose more than' if stronger else 'rose less than') if mine >= 0 else
+                    ('fell less than' if stronger else 'fell more than'))
+
+        def other_text(label, value, verdict):
+            if verdict.endswith('while'):
+                return f"the {label} {'rose' if value >= 0 else 'fell'} ({signed(value)})"
+            return f"the {label} ({signed(value)})"
+
+        verdict = compare(market['index_1d'])
+        market_sentence = f"{who} {verdict} {other_text(market['index'], market['index_1d'], verdict)}"
+        if market['sector']:
+            sector = f"{market['sector'].split(' (')[0]} sector"
+            sector_verdict = compare(market['sector_1d'])
+            if sector_verdict == verdict:
+                market_sentence += ' and ' + other_text(sector, market['sector_1d'], verdict)
+            else:   # the sector moved differently: its own clause, so the sentence stays true
+                market_sentence += (f"; the {sector} {'rose' if market['sector_1d'] >= 0 else 'fell'} "
+                                    f"{pct_text(market['sector_1d'])}")
+        groups.append((2, market_sentence, [row('vsIndex', f"{market['relative_5d']:+.1f}%", market['higher'])]))
+    if quality_info and not hourly:
+        # Quality (yearly accounts): its own paragraph, the bars = position among your stocks in assets.ini
+        groups.append((3, quality_info['sentence'], [row(*line) for line in quality_info['rows']]))
+    numbered, paragraphs = [], [[], [], [], []]
+    # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
+    digits = len(str(sum(len(rows) for _, _, rows in groups)))
+    for part, sentence, rows in groups:
         numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
-        numbered += [f"{number} {text}" for number, text in zip(numbers, rows)]
-        sections.append((light, f"{name} ({', '.join(map(str, numbers))})", sentence, ''))
-    # One entry per summary line: (traffic light, name with the numbers of its figures, short sentence, block below)
-    sections[0] = sections[0][:3] + (f"<pre>{html.escape(chr(10).join(numbered))}</pre>",)
-    sections.append((pattern_mark, 'Pattern', pattern_short,
-                     f"<b>Pattern:</b> {html.escape(pattern_text)}" if pattern else ''))
+        numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
+        paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
+    paragraphs[2].append(pattern_sentence)
+    blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
+    if pattern:
+        blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
     if rank is None:
         head = f"<b>Score: {score}</b>"
     elif rank == 1:
         head = f"<b>Score {rank}/10</b> – weakest 10 % of 100 {unit}"
     else:
         head = f"<b>Score {rank}/10</b> – above {(rank - 1) * 10} % of 100 {unit}"
-    summary = head + "\n" + "\n".join(f"{light} <b>{name}:</b> {html.escape(sentence)}"
-                                      for light, name, sentence, _ in sections)
+    summary = head + "\n" + "\n\n".join(html.escape(' '.join(sentences), quote=False)
+                                              for sentences in paragraphs if sentences)
     # Figure blocks collapsed (Telegram "expandable blockquote", tap to open): the message stays short on the phone
-    details = "\n\n".join(content for *_, content in sections if content)
+    details = "\n\n".join(blocks)
     message = summary + "\n\n<blockquote expandable>" + details + "</blockquote>"
     # assessments without header (e.g. for the /ai prompt)
     texts = {'rsi': rsi_text, 'trend': text3.split(': ', 1)[-1], 'short': text2.split(': ', 1)[-1],
@@ -1615,9 +2113,22 @@ ALERTS = {
     'low100':         (('362',), '100-day low', 'info', 'info',
                        'after a new 100-day low the 12-day average turns up',
                        'turn rule since 0.1.14, not backtested yet'),
-    'pattern':        (('331', '332'), 'Pattern breakout', 'info', 'info', 'chart pattern breaks out',
+    # chart pattern: up (bottom patterns, buy-relevant) and down (top patterns, sell-relevant) set on their own
+    'pattern_up':     (('331',), 'Pattern up', 'info', 'info', 'chart pattern breaks up (double/triple bottom, '
+                       'inverse head and shoulders)',
+                       'in breakout direction: stocks 51 % (normal 51 %), crypto 56 % (normal 50 %)'),
+    'pattern_down':   (('332',), 'Pattern down', 'info', 'info', 'chart pattern breaks down (double/triple top, '
+                       'head and shoulders)',
                        'in breakout direction: stocks 51 % (normal 51 %), crypto 56 % (normal 50 %)'),
 }
+# Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
+# only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
+# Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
+ALERT_SCOPES = ('all', 'portfolio_only')
+ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 'cross_ema_sell': 'portfolio_only',
+                        'loss_limit': 'portfolio_only', 'cross_ema_buy': 'all', 'negative5': 'portfolio_only',
+                        'high100': 'portfolio_only', 'low100': 'all', 'pattern_up': 'all',
+                        'pattern_down': 'portfolio_only'}
 ALERT_KINDS = ('alarm', 'info', 'off')
 TURN_DAYS = 10   # Oversold / 100-day low / 100-day high: the extreme within the last 10 days, then the turn
 TURN_NOTE = 'New rule since 0.1.14 (message at the turn): not backtested yet.'
@@ -1644,16 +2155,19 @@ def alert_active(settings, key, asset_type=None):
 
 
 alert_settings = {}   # set by main.py from config.ini
+alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfolio_only'}
 
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, rank=None, sr_zones=None, asset_type=None,
-          yesterday_profit_pct=None, market=None):
+          yesterday_profit_pct=None, market=None, quality_info=None):
 
     alarms = {}
     tech_indicators = None  
     score = 0
 
-    details = analysis_details(df, pattern, rank, 'days' if data_type == '100d' else 'hours', sr_zones, market)
+    details = analysis_details(df, pattern, rank, 'days' if data_type == '100d' else 'hours', sr_zones, market,
+                               quality_info=quality_info,
+                               name=symbol)
     score = details['score']
     tech_indicators = details['quantiles']
     current_EMA_diff_pct = (df['Fast EMA'].iloc[-1] - df['Slow EMA'].iloc[-1]) / df['Slow EMA'].iloc[-1] * 100
@@ -1665,14 +2179,14 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         # Telegram HTML (bold/italic/monospace), therefore escape texts with html.escape
         message = (
             # "Potential": a signal, not a recommendation (most alarms are right in about 60 % of cases)
-            # header: the asset, below it one line with the kind of alarm and what triggered it
+            # header: the asset, then the kind of alarm, then what triggered it
             f"<b>{html.escape(symbol)}</b>\n"
-            f"Potential {buy_sell.lower()}: {html.escape(indicator)} ({data_type})\n\n"
+            f"Potential {buy_sell.lower()}\nTrigger: {html.escape(indicator)} ({data_type})\n\n"
             + details['message']
         )
         if watch_list:
             message += "\n\n<i>Watched asset – not in your portfolio.</i>"
-        else:
+        elif asset_type == 'crypto':   # held longer than one year: tax-free in Germany (only for crypto)
             message += "\n\n" + html.escape(f"Amount >1 year: {amount_older_than_one_year:.2f} ({amount_older_than_one_year_pct:.2f} %)")
         alarms[code] = {"value": value, "priority": priority, "msg": message, "kind": "alarm"}
 
@@ -1681,9 +2195,9 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     def create_info(code, title, value, note):
         # Info: a notable event (no buy/sell wording, never important, not counted in the alarm journal)
-        # header: the asset, below it one line with what triggered the info (no second "Trigger:" line)
+        # header: the asset, then "Info", then what triggered it (as the alarms)
         message = (f"<b>{html.escape(symbol)}</b>\n"
-                   f"ℹ️ Info: {html.escape(title)} ({data_type})\n\n" + details['message']
+                   f"Info\nTrigger: {html.escape(title)} ({data_type})\n\n" + details['message']
                    + f"\n\n<i>{html.escape(note)}</i>")
         if watch_list:
             message += "\n<i>Watched asset – not in your portfolio.</i>"
@@ -1694,14 +2208,16 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         # note None: one short line with the backtest result of this signal for stocks or crypto
         kind = alert_active(alert_settings, key, asset_type)
         note = note or backtest_note(key, asset_type)
+        if watch_list and alert_scopes.get(key, ALERT_SCOPE_DEFAULTS[key]) == 'portfolio_only':
+            return   # watched asset you do not hold: this signal only for your portfolio (config.ini [alerts])
         if kind == 'alarm':
             create_alarm(code, buy_sell, title, value, important)
             alarms[code]["msg"] += f"\n\n<i>{html.escape(note)}</i>"
-        elif kind == 'info' and not (watch_list and infos_for == 'portfolio'):
-            # infos_for = portfolio (config.ini [alertsconfig]): no infos for watched assets you do not hold
+        elif kind == 'info':
             create_info(code, title, value, note)
 
-    # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own).
+    # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
+    # see emit).
     # Trend filter: Positive-5 and Score>8 only above the SMA200 (uptrend); without 200 values it does not block.
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else np.nan
     uptrend = not df['Price'].iloc[-1] <= sma200
@@ -1716,12 +2232,12 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Positive-5: only on the first value above the threshold, not on every following value
     if uptrend and roc_now > seven_day_price_change and not roc_before > seven_day_price_change:
-        emit('positive5', "121", "Buy", "Positive-5", value_ts,
+        emit('positive5', "121", "Buy", f"Price {roc_now:+.1f} % > +{seven_day_price_change:g} % in 5 days", value_ts,
              None)
 
     # Score>8: first daily value above 8 (crypto: +7.6 % vs. an average day after 20 days; stocks: no advantage)
     if daily and uptrend and score > 8 and score_before() <= 8:
-        emit('score8', "141", "Buy", "Score>8", value_ts,
+        emit('score8', "141", "Buy", "Score > 8", value_ts,
              None)
 
     # Turning points (since 0.1.14): Oversold, 100-day low and 100-day high are reported only when the price
@@ -1737,38 +2253,38 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     if daily and turned_up and len(df) > TURN_DAYS + 30:
         worst = min(score_only(df.iloc[:len(df) - back]) for back in range(1, TURN_DAYS + 1))
         if worst <= -8:
-            emit('oversold', "151", "Buy", "Oversold, turning up (strong sell-off, the average turns up)",
+            emit('oversold', "151", "Buy", "Strong sell-off, the 12-day average turns up",
                  value_ts, TURN_NOTE, important=False)
 
     # Trend turns down: only for assets in your portfolio; the most stable signal since 2020
     if daily and not watch_list and yesterday_EMA_diff_pct > 0 and current_EMA_diff_pct < 0:
-        emit('cross_ema_sell', "201", "Sell", "Cross-EMA", value_ts,
+        emit('cross_ema_sell', "201", "Sell", "12 < 26-day average", value_ts,
              None)
 
     # Loss limit: the total P&L of an own position (value vs. FIFO buy price) falls below your limit
     # (config.ini [alertsconfig] total_loss_limit) - on the day it crosses the limit, again after a recovery above it
     if daily and not watch_list and yesterday_profit_pct is not None \
             and current_profit_pct < total_loss_limit <= yesterday_profit_pct:
-        emit('loss_limit', "211", "Sell", f"Total P&L {current_profit_pct:+.1f} % (your limit {total_loss_limit:g} %)",
+        emit('loss_limit', "211", "Sell", f"Total P&L {current_profit_pct:+.1f} % < {total_loss_limit:g} %",
              value_ts, f"Your position is now more than {abs(total_loss_limit):g} % below your buy price (FIFO). "
              "Check your plan: stop loss, hold or buy more? Risk alarm for your own limit, not a forecast.")
 
     if daily and yesterday_EMA_diff_pct < 0 and current_EMA_diff_pct > 0:
-        emit('cross_ema_buy', "301", "Buy", "Trend turns up (Cross-EMA)", value_ts,
+        emit('cross_ema_buy', "301", "Buy", "12 > 26-day average", value_ts,
              None, important=False)
 
     if roc_now < -seven_day_price_change and not roc_before < -seven_day_price_change:
-        emit('negative5', "321", "Sell", f"Sharp drop ({roc_now:+.1f} % in 5 days)", value_ts,
+        emit('negative5', "321", "Sell", f"Price {roc_now:+.1f} % < -{seven_day_price_change:g} % in 5 days", value_ts,
              None, important=False)
 
     if daily and len(df) >= 100:
         prices = df['Price']
         recent = range(len(prices) - 1 - TURN_DAYS, len(prices) - 1)   # the last days before today
         if turned_down and int(np.argmax(prices.to_numpy())) in recent:
-            emit('high100', "361", "Sell", "100-day high, turning down (the average turns down)", value_ts,
+            emit('high100', "361", "Sell", "100-day high, the 12-day average turns down", value_ts,
                  TURN_NOTE, important=False)
         if turned_up and int(np.argmin(prices.to_numpy())) in recent:
-            emit('low100', "362", "Buy", "100-day low, turning up (the average turns up)", value_ts,
+            emit('low100', "362", "Buy", "100-day low, the 12-day average turns up", value_ts,
                  TURN_NOTE, important=False)
 
     # Chart pattern: fresh breakout through the neckline (today or the value before); value = date of the
@@ -1776,8 +2292,10 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     if pattern is not None and pattern['status'] == 'breakout' and pattern['at'][0] <= 1:
         breakout_ts = int(pd.Timestamp(df['Date'].iloc[-1 - pattern['at'][0]]).normalize().timestamp())
         direction = 'down' if pattern['top'] else 'up'
-        emit('pattern', "332" if pattern['top'] else "331", "Sell" if pattern['top'] else "Buy",
-             f"{pattern['name']} breakout {direction}", breakout_ts,
+        emit('pattern_down' if pattern['top'] else 'pattern_up', "332" if pattern['top'] else "331",
+             "Sell" if pattern['top'] else "Buy",
+             f"Price broke {direction} out of {'an' if pattern['name'][:1].lower() in 'aeiou' else 'a'} "
+             f"{pattern['name'].lower()}", breakout_ts,
              None, important=False)
 
     return alarms, tech_indicators, score
@@ -2045,7 +2563,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
         ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
         name_text = ax.text(col['name'][0], y - 0.13, str(row['Name']), fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
-        ax.text(col['name'][0], y + 0.22, 'Crypto' if row['Type'] == 'crypto' else 'Stock', fontsize=6.5,
+        ax.text(col['name'][0], y + 0.22, {'crypto': 'Crypto', 'etf': 'ETF'}.get(row['Type'], 'Stock'), fontsize=6.5,
                 color=GREY, ha='left', va='center')
         value_text = ax.text(col['value'][0], y, format_euro(row['Value [€]']), fontsize=8.5, color=DARK,
                              ha='right', va='center')
@@ -2078,6 +2596,57 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
     plt.close(fig)
 
 
+def trading_statement_text(st):
+    """The trading result (classes.trading_statement) as a short P&L statement in Telegram HTML: monospace
+    lines "label  amount", realised, unrealised, total. Fits below the chart (at most 1024 characters)."""
+    def money(value):
+        if abs(value) < 0.005:
+            return '±0.00'
+        return ('+' if value > 0 else '−') + f"{abs(value):,.2f}"
+
+    def pct(value, capital):
+        return f"{value / capital * 100:+.1f}%".replace('-', '−') if capital > 0.005 else '–'
+
+    def count(number, word):
+        return f"{number} {word}{'' if number == 1 else 's'}"
+
+    def line(label, value):
+        # at most 28 characters: a phone (iPhone) shows about 29 in a monospace block without wrapping;
+        # amounts in € without the sign (in the heading), capital in whole euros
+        return f"{label:<19}{value:>9}"
+
+    lines = ["<b>Trading result in €</b>", '<pre>',   # the period is in the title of the chart
+             'REALISED (sales)']
+    if st['gain_count'] + st['loss_count']:
+        lines += [line(f"Gains · {count(st['gain_count'], 'sale')}", money(st['gains'])),
+                  line(f"Losses · {count(st['loss_count'], 'sale')}", money(st['losses'])),
+                  line('Fees (buy + sale)', money(-st['sold_fees'])),
+                  line('Net result', money(st['sold_net'])),
+                  line('Capital was tied up', f"{st['sold_capital']:,.0f}"),
+                  line('Return', pct(st['sold_net'], st['sold_capital']))]
+    else:
+        lines.append('No sales in these weeks')
+    lines += ['', 'UNREALISED (if sold today)']
+    if st['open_gain_count'] + st['open_loss_count']:
+        lines += [line(f"In profit · {count(st['open_gain_count'], 'asset')}", money(st['open_gains'])),
+                  line(f"In loss · {count(st['open_loss_count'], 'asset')}", money(st['open_losses'])),
+                  line('Fees (buy)', money(-st['open_fees'])),
+                  line('Net result', money(st['open_net'])),
+                  line('Capital tied up', f"{st['open_capital']:,.0f}"),
+                  line('Return', pct(st['open_net'], st['open_capital']))]
+    else:
+        lines.append('No open positions')
+    net = st['sold_net'] + st['open_net']
+    lines += ['', 'TOTAL', line('Fees', money(-(st['sold_fees'] + st['open_fees']))), line('Net result', money(net)),
+              line('Return', pct(net, st['sold_capital'] + st['open_capital'])), '</pre>']
+    notes = []
+    if st['fees_unknown']:
+        notes.append(f"Fees partly unknown ({st['fees_unknown']}× without price in transactions.csv)")
+    if st['missing']:
+        notes.append(f"Unrealised without (no price): {html.escape(', '.join(st['missing']))}")
+    return '\n'.join(lines + notes)
+
+
 def create_pnl_chart(weekly, output_path, title='', dpi=200):
     """Profit/loss per week as bars: realized (sales of the week, from transactions.csv) in full colour,
     for the current week also the unrealized price change of the open positions in light colour on top.
@@ -2088,10 +2657,7 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
     GREEN, RED, GREY = '#1e8449', '#c0392b', '#8a8a8a'
     realized = weekly['realized'].to_numpy(float)
     unrealized = weekly['unrealized'].to_numpy(float)
-    total_realized, open_change = realized.sum(), unrealized[-1]
-
-    def euro_signed(value):
-        return ('+' if value > 0.005 else '−' if value < -0.005 else '') + format_euro(abs(value))
+    open_change = unrealized[-1]
 
     def color(value):
         return GREEN if value >= 0 else RED
@@ -2099,27 +2665,13 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     fig.patch.set_facecolor('white')
     ax.set_facecolor('white')
-    # header: realized in the period large; below it in brackets the gains | losses of the open positions if
-    # they were sold today, and their sum
-    open_values = weekly.attrs.get('open') or ([open_change] if abs(open_change) > 0.005 else [])
-    open_up = sum(v for v in open_values if v > 0)
-    open_down = sum(v for v in open_values if v < 0)
-
+    # header: only the title and the legend; the figures are in the text below the chart
+    # (trading_statement_text), so that the bars get the height
     fig.text(0.02, 0.97, title, fontsize=9, color=GREY, fontweight='bold', va='top')
-    fig.text(0.02, 0.90, euro_signed(total_realized), fontsize=16, color=color(total_realized),
-             fontweight='bold', va='top')
-    bracket = fig.text(0.02, 0.78, "(", fontsize=9, color=GREY, va='top')
-    parts = [(f"+{open_up:,.2f}", GREEN), (" | ", GREY), (f"−{abs(open_down):,.2f}", RED),
-             (f") € open positions if sold today = {euro_signed(open_up + open_down)}", GREY)]
-    renderer = fig.canvas.get_renderer()
-    left = bracket.get_window_extent(renderer).x1
-    for text, colour in parts:   # coloured pieces one after the other
-        piece = fig.text(left / fig.bbox.width, 0.78, text, fontsize=9, color=colour, va='top',
-                         alpha=0.6 if colour != GREY else 1)
-        left = piece.get_window_extent(renderer).x1
-    # right side of the header: period and legend, so that the chart itself gets the full height
-    fig.text(0.98, 0.97, f"realised from sales since {weekly.index[0]:%d/%m/%Y}", fontsize=7.5, color=GREY,
-             va='top', ha='right')
+    handles = [mpatches.Patch(color=GREY, alpha=0.9, label='realised'),
+               mpatches.Patch(facecolor=GREY, alpha=0.3, edgecolor=GREY, linestyle='--', label='unrealised')]
+    fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(0.985, 0.995), ncol=2, fontsize=7,
+               frameon=False, handlelength=1.2, labelcolor=GREY)
 
     x = np.arange(len(weekly))
     sales_by_week = weekly.attrs.get('sales', {})
@@ -2186,12 +2738,7 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
     ax.tick_params(colors=GREY, labelsize=7, length=0)
     ax.grid(axis='y', color='#eeeeee', linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
-    handles = [mpatches.Patch(color=GREY, alpha=0.9, label='realised (sales of the week)'),
-               mpatches.Patch(facecolor=GREY, alpha=0.3, edgecolor=GREY, linestyle='--',
-                              label='unrealised (open positions if sold today)')]
-    fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(0.985, 0.90), ncol=1, fontsize=6.5,
-               frameon=False, handlelength=1.6, labelcolor=GREY)
-    fig.subplots_adjust(top=0.74, left=0.13, right=0.98, bottom=0.1)
+    fig.subplots_adjust(top=0.88, left=0.13, right=0.98, bottom=0.1)
     plt.savefig(output_path, dpi=dpi, facecolor='white')
     plt.close(fig)
 
@@ -2334,11 +2881,11 @@ def claude_usage_text(usage):
 
 def ai_buttons(asset_type, symbol):
     """Buttons below alarms, infos and /check: 🤖 Prompt (as /ai_prompt); with a Claude API key also
-    🤖 Guide (API) and 🤖 Plan (API) (as /ai_api_guide and /ai_api_plan)."""
+    🤖 Guide (API) (as /ai_api_guide: decision and, when sensible, a plan to save)."""
     asset = f"{asset_type}|{symbol.lower()}"
     row = [('🤖 Prompt', f"aibtn|{asset}")]
     if claude_available():
-        row += [('🤖 Guide (API)', f"aidbtn|{asset}"), ('🤖 Plan (API)', f"aipbtn|{asset}")]
+        row.append(('🤖 Guide (API)', f"aidbtn|{asset}"))
     return [row]
 
 

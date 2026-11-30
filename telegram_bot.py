@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /analyse /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /event /plan_alert /record /history /restart)
+- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /event /plan_alert /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -16,6 +16,7 @@ import html
 import logging
 import os
 import tempfile
+import signal
 import traceback
 import types
 from queue import Empty
@@ -25,7 +26,8 @@ from datetime import datetime, timedelta
 from multiprocessing import Queue
 from typing import Dict
 
-from telegram import Update, BotCommand, BotCommandScopeChat, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
+from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardButton, InlineKeyboardMarkup,
+                      InputMediaPhoto, LinkPreviewOptions)
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 from telegram.error import BadRequest, Conflict, NetworkError
 
@@ -131,7 +133,7 @@ def _asset_name(symbol, asset_type):
     entries = cl.read_assets()
     key = (asset_type, symbol.lower())
     if key not in entries:
-        section = 'crypto' if asset_type == 'crypto' else 'stocks'
+        section = 'crypto' if asset_type == 'crypto' else 'stocks or etf'
         raise ValueError(f"Symbol {symbol} is not in assets.ini in section [{section}].")
     return entries[key]
 
@@ -212,6 +214,32 @@ async def _send_text(app, chat_id, text, parse_mode, markup=None):
                 await app.bot.send_message(text=plain, **options)
 
 
+async def _send_album(app, chat_id, item, text):
+    """Several images as one Telegram message (media group, at most 10): one notification, each image can
+    still be opened on its own. The text is the caption of the first image (longer than 1024 characters: as
+    its own message after the album). The files are deleted afterwards, also when sending failed."""
+    paths = [os.path.join(item.get('output_dir', 'plots'), name + '.png') for name in item.get('symbols', [])]
+    files = []
+    try:
+        existing = [path for path in paths if os.path.exists(path)]
+        if not existing:
+            raise FileNotFoundError(f"Images missing: {', '.join(paths)}")
+        caption_fits = func.telegram_length(text, False) <= 1024
+        files = [open(path, 'rb') for path in existing]
+        media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None)
+                 for number, file in enumerate(files)]
+        await app.bot.send_media_group(chat_id=chat_id, media=media)
+        if not caption_fits:
+            await _send_text(app, chat_id, text, None, None)
+    finally:
+        for file in files:
+            file.close()
+        if item.get('delete_after_send'):
+            for path in paths:
+                if os.path.exists(path):
+                    os.remove(path)
+
+
 async def _notify_worker(app: Application) -> None:
     notify_q = app.bot_data['notify_q']
     chat_id = app.bot_data['chat_id']
@@ -264,6 +292,8 @@ async def _notify_worker(app: Application) -> None:
                     # also when sending failed: otherwise the plots folder slowly fills up
                     if item.get('delete_after_send') and os.path.exists(path):
                         os.remove(path)
+            elif item.get('type') == 'album':
+                await _send_album(app, chat_id, item, text)
             elif item.get('type') == 'text':
                 await _send_text(app, chat_id, text, parse_mode, markup)
         except Exception as error:
@@ -283,9 +313,9 @@ def _cmdq(app: Application) -> Queue:
 HELP_TEXT = (
         "<b>Analysis</b>\n"
         "/check – daily analysis of one asset (choose via buttons)\n"
-        "🤖 Prompt, Guide (API), Plan (API) – AI buttons below every alarm, info and /check "
-        "(Guide and Plan with a Claude API key)\n"
-        "/analyse – start daily, hourly or summary now\n"
+        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /check; the Guide suggests a plan "
+        "only when it has a real chance "
+        "(Guide with a Claude API key)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
         "/smart_alert – switch assets on/off for the alarm analysis\n"
@@ -294,10 +324,9 @@ HELP_TEXT = (
         "/plan_alert – trading plans (buy zone, target, stop): show (with 🗑 to delete) or add one\n"
         "\n"
         "<b>Portfolio</b>\n"
-        "/portfolio – daily P&amp;L table and 13-week chart now\n"
+        "/portfolio – daily P&amp;L table and the 13-week trading result now\n"
         "/record – record a buy, sell or sale of the full position (buttons, or in one line)\n"
-        "/history – transactions of one asset\n"
-        "/transactions – all transactions\n"
+        "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
         "/status – analyses, next runs, problems\n"
@@ -313,7 +342,7 @@ HELP_TEXT = (
         "<code>/smart_alert goog on</code>\n"
         "<code>/event Nvidia 17/11/2026 Q3 earnings</code>\n"
         "<code>/plan_alert TSMC 312.15 2 358.93 312.15 1/4 after a rebound</code>\n"
-        "<code>/analyse daily</code>"
+        "<code>/transactions Rheinmetall</code>"
 )
 
 
@@ -364,7 +393,7 @@ async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         # unknown asset: offer the assets as buttons instead of only the format
         await _reply_asset_buttons(update, 'check', f'{error}\nWhich daily analysis (without alarm)?')
         return
-    # Like /analyse: the main program does the calculation.
+    # The main program does the calculation.
     _cmdq(app).put({'cmd': 'check', 'symbol': symbol, 'type': asset_type})
     await update.message.reply_text(_BUTTON_REPLIES['check'].format(name=name))
 
@@ -385,7 +414,8 @@ async def _reply_asset_buttons(update, cmd, question):
 
 _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
                    'ai': 'Creating AI prompt for {name} …',
-                   'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend … (about 1 minute)',
+                   'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
+                                  'if it has a real chance … (about 1 minute)',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
 _AI_QUESTIONS = {'ai': 'AI prompt for which asset?', 'ai_decision': 'Guide for which asset?',
                  'ai_plan': 'Plan for which asset?'}
@@ -420,11 +450,12 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await query.edit_message_text(_BUTTON_REPLIES[cmd].format(name=name))
 
 
-_AI_BUTTONS = {'aibtn': 'ai', 'aidbtn': 'ai_decision', 'aipbtn': 'ai_plan'}
+# aipbtn: the Plan (API) button of messages before the Guide included the plan - now the same as the Guide
+_AI_BUTTONS = {'aibtn': 'ai', 'aidbtn': 'ai_decision', 'aipbtn': 'ai_decision'}
 
 
 async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "🤖 Prompt", "🤖 Guide (API)", "🤖 Plan (API)" below an alarm or info: the alarm message itself stays unchanged
+    # "🤖 Prompt", "🤖 Guide (API)" below an alarm or info: the alarm message itself stays unchanged
     query = update.callback_query
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
@@ -483,11 +514,13 @@ async def _cmd_ai_decision(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 async def _cmd_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await _run_ai(update, context, 'ai_plan')
+    # /ai_api_plan: the Guide now includes the plan (only when it has a real chance)
+    await _run_ai(update, context, 'ai_decision')
 
 
 async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "✅ Save as plan" / "Discard" below an /ai_api_plan answer: the main program keeps the proposal
+    # "✅ Save as plan" below a Guide answer (and "Discard" of older messages): the main program keeps the proposal.
+    # Not tapping has the same effect as discarding: nothing is saved.
     query = update.callback_query
     app = context.application
     await query.answer()
@@ -495,7 +528,11 @@ async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     action, _, key = query.data.partition('|')
     _cmdq(app).put({'cmd': 'ai_plan_save', 'key': key, 'save': action == 'aiplanok'})
-    await query.edit_message_reply_markup(reply_markup=None)   # no second tap
+    # only the save row disappears (no second tap); Record buy / Record sell stay usable
+    markup = getattr(query.message, 'reply_markup', None) if getattr(query, 'message', None) else None
+    rows = [list(row) for row in (markup.inline_keyboard if markup else [])
+            if not any(str(button.callback_data).startswith('aiplan') for button in row)]
+    await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows) if rows else None)
 
 
 def _alarm_keyboard():
@@ -569,29 +606,32 @@ _ALERT_CONFIG_TEXT = (
     "– <b>off</b>: no message\n\n"
     "Tap a button to switch: alarm → info → off. Saved in config.ini [alerts], "
     "used from the next analysis on.\n"
-    "The last button: infos for all assets or only for the assets you hold (config.ini infos_for).")
+    "Third button per signal: 👁 for all assets or 💼 only for assets you hold (default: buy-relevant signals "
+    "for all, sell-relevant ones only for your portfolio).")
 
 
 def _alert_config_keyboard():
     # One row per signal: button for stocks and button for crypto
     settings = cl.read_alert_settings()
+    scopes = cl.read_alert_settings(scopes=True)
     rows = []
     for key, (_codes, label, *_rest) in cl.ALERTS.items():
         stock, crypto = settings[key]
         rows.append([InlineKeyboardButton(f"📈 {label}: {_KIND_ICON[stock]} {stock}", callback_data=f"acfg|{key}|stock"),
-                     InlineKeyboardButton(f"🪙 {_KIND_ICON[crypto]} {crypto}", callback_data=f"acfg|{key}|crypto")])
-    # infos for all assets or only for your portfolio (config.ini [alertsconfig] infos_for)
-    scope = 'all assets' if cl.read_infos_for() == 'all' else 'only assets you hold'
-    rows.append([InlineKeyboardButton(f"ℹ️ Infos for: {scope}", callback_data='acfg|infos_for|toggle')])
+                     InlineKeyboardButton(f"🪙 {_KIND_ICON[crypto]} {crypto}", callback_data=f"acfg|{key}|crypto"),
+                     InlineKeyboardButton('👁 all' if scopes[key] == 'all' else '💼 portfolio',
+                                          callback_data=f"acfg|{key}|scope")])
     return InlineKeyboardMarkup(rows)
 
 
 def _alert_config_lines():
     settings = cl.read_alert_settings()
+    scopes = cl.read_alert_settings(scopes=True)
     lines = []
     for key, (_codes, label, _ds, _dc, desc, odds) in cl.ALERTS.items():
         stock, crypto = settings[key]
-        lines.append(f"\n<b>{html.escape(label)}</b>: 📈 {stock}, 🪙 {crypto}\n"
+        who = 'all assets' if scopes[key] == 'all' else 'only assets you hold'
+        lines.append(f"\n<b>{html.escape(label)}</b>: 📈 {stock}, 🪙 {crypto}, {who}\n"
                      f"<i>{html.escape(desc)} – {html.escape(odds)}</i>")
     return '\n'.join(lines)
 
@@ -625,14 +665,14 @@ async def _cb_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         return
     _, key, asset_type = query.data.split('|', 2)
     try:
-        if key == 'infos_for':   # all assets <-> only assets you hold
-            cl.set_infos_for('portfolio' if cl.read_infos_for() == 'all' else 'all')
-            await query.edit_message_reply_markup(reply_markup=_alert_config_keyboard())
-            return
-        stock, crypto = cl.read_alert_settings()[key]
-        current = stock if asset_type == 'stock' else crypto
-        kinds = cl.ALERT_KINDS
-        cl.set_alert_setting(key, asset_type, kinds[(kinds.index(current) + 1) % len(kinds)])
+        if asset_type == 'scope':   # all assets <-> only assets you hold
+            scope = cl.read_alert_settings(scopes=True)[key]
+            cl.set_alert_setting(key, 'scope', 'portfolio_only' if scope == 'all' else 'all')
+        else:
+            stock, crypto = cl.read_alert_settings()[key]
+            current = stock if asset_type == 'stock' else crypto
+            kinds = cl.ALERT_KINDS
+            cl.set_alert_setting(key, asset_type, kinds[(kinds.index(current) + 1) % len(kinds)])
         keyboard = _alert_config_keyboard()
     except (OSError, ValueError, KeyError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {error}\nNot changed.')
@@ -726,7 +766,10 @@ def _plan_line(plan):
     if plan['status'] == 'ended':
         status += plan['status_text'][len('ended'):]
     note = f"\n   {plan['note']}" if plan['note'] else ''
-    return f"• {plan['name']} – {status}\n   {cl.plan_text(plan)}{note}"
+    prices = cl.plan_text(plan) or 'no 3-month plan'
+    long_term = cl.plan_long_text(plan)
+    long_term = f"\n   {long_term}" if long_term else ''
+    return f"• {plan['name']} – {status}\n   {prices}{note}{long_term}"
 
 
 async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -938,19 +981,6 @@ async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         return
     await _show(query, f"Plan deleted: {plan['name'] if plan else key}")
 
-
-async def _cmd_analyse(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    app = context.application
-    if not _authorized(update, app.bot_data["chat_id"]):  # type: ignore[index]
-        return
-
-    arg = context.args[0].lower() if context.args else "hourly"
-    if arg not in ("hourly", "daily", "summary"):
-        await update.message.reply_text("Unknown argument. Use: /analyse hourly|daily|summary")
-        return
-
-    _cmdq(app).put({"cmd": "analyse", "mode": arg})
-    await update.message.reply_text(f"Analysis queued: {arg}")
 
 
 async def _cmd_restart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1377,20 +1407,32 @@ async def _cb_sellall(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/transactions: buttons "All" or one asset; /transactions all or /transactions <asset> directly
+    (up to 0.1.14 /history <asset>)."""
     app = context.application
     if not _authorized(update, app.bot_data["chat_id"]):
         return
 
+    if not context.args:
+        await _reply_traded_buttons(update.message, 'Which transactions?')
+        return
+    symbol = ' '.join(context.args).strip()
     try:
-        rows = cl.read_transactions(_TRANSACTIONS_PATH)
+        rows = (cl.read_transactions(_TRANSACTIONS_PATH) if symbol.lower() == 'all'
+                else _get_history(symbol))
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
         await _reply_long(update, f'Transactions could not be read: {error}')
         return
-
-    if not rows:
-        await update.message.reply_text("No transactions saved yet.")
+    if symbol.lower() == 'all':
+        if not rows:
+            await update.message.reply_text("No transactions saved yet.")
+            return
+        await _reply_transactions_table(update, rows, 'Transactions')
         return
-    await _reply_transactions_table(update, rows, 'Transactions')
+    if not rows:
+        await _reply_traded_buttons(update.message, f'No transactions found for {symbol}. Which transactions?')
+        return
+    await _reply_transactions_table(update, rows, f"Transactions · {rows[0].get('name') or symbol.upper()}")
 
 
 _TABLE_ROWS_PER_IMAGE = 40   # Telegram limits the image size: more rows are sent as several images
@@ -1427,27 +1469,6 @@ async def _reply_transactions_table(update, rows, title):
                 os.remove(path)
 
 
-async def _cmd_history(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    app = context.application
-    if not _authorized(update, app.bot_data["chat_id"]):  # type: ignore[index]
-        return
-
-    if not context.args:
-        await _reply_traded_buttons(update.message, 'History of which asset?')
-        return
-
-    symbol = ' '.join(context.args).strip()
-    try:
-        rows = _get_history(symbol)
-    except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await _reply_long(update, f'History could not be read: {error}')
-        return
-    if not rows:
-        await _reply_traded_buttons(update.message, f'No transactions found for {symbol}. History of which asset?')
-        return
-    await _reply_transactions_table(update, rows, f"History · {rows[0].get('name') or symbol.upper()}")
-
-
 def _traded_assets():
     """All assets with transactions (also ones no longer in assets.ini): {(type, symbol): name}."""
     names = {}
@@ -1466,7 +1487,9 @@ async def _reply_traded_buttons(message, question):
     if not entries:
         await message.reply_text('No transactions saved yet.')
         return
-    await message.reply_text(question, reply_markup=_asset_keyboard(entries, 'hist', cancel=False))
+    keyboard = _asset_keyboard(entries, 'hist', cancel=False)
+    all_row = [InlineKeyboardButton('📋 All transactions', callback_data='hist|all|all')]
+    await message.reply_text(question, reply_markup=InlineKeyboardMarkup([all_row] + list(keyboard.inline_keyboard)))
 
 
 async def _reply_held_buttons(message, prefix, question):
@@ -1482,14 +1505,14 @@ async def _reply_held_buttons(message, prefix, question):
 
 
 async def _cb_pick(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Asset chosen with a button: /history (hist|type|symbol) or /sellall (sapick|type|symbol)
+    # Asset chosen with a button: /transactions (hist|type|symbol, hist|all|all) or /sellall (sapick|type|symbol)
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     prefix, asset_type, symbol = query.data.split('|', 2)
     await query.edit_message_reply_markup(reply_markup=None)   # the choice is made: remove the buttons
-    command = _cmd_history if prefix == 'hist' else _cmd_sellall
+    command = _cmd_transactions if prefix == 'hist' else _cmd_sellall
     await _run_command(command, update, context, [symbol])
 
 
@@ -1512,20 +1535,18 @@ async def _post_init(app: Application) -> None:
 
     # Register the menu only for the configured chat.
     commands = [
-        BotCommand("help", "Show all commands and their parameters"),
-        BotCommand("status", "Analyses, next runs, problems"),
-        BotCommand("check", "Daily analysis without alarm: choose asset via buttons"),
-        BotCommand("smart_alert", "Add assets to or remove them from the alarm analysis"),
-        BotCommand("smart_alert_config", "Alarm, info or off per signal (stocks, crypto)"),
-        BotCommand("event", "Show or add dates: symbol date text"),
-        BotCommand("plan_alert", "Trading plans: show, or add: asset support max% target stop note"),
-        BotCommand("analyse", "Start analysis: hourly, daily or summary"),
-        BotCommand("portfolio", "Daily P&L table and chart now"),
-        BotCommand("record", "Record a buy, sell or sale of the full position"),
-        BotCommand("history", "Transactions of one asset (choose via buttons)"),
-        BotCommand("transactions", "Show all saved transactions"),
-        BotCommand("update", "Look for a new CaSa version and install it"),
-        BotCommand("restart", "Restart the program"),
+        # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
+        BotCommand("status", "State, next runs, problems"),
+        BotCommand("check", "Analyse one asset now"),
+        BotCommand("smart_alert", "Assets in the alarm analysis"),
+        BotCommand("smart_alert_config", "Alarm, info or off per signal"),
+        BotCommand("event", "Show or add dates"),
+        BotCommand("plan_alert", "Show or add trading plans"),
+        BotCommand("portfolio", "Daily P&L and trading result"),
+        BotCommand("record", "Record a buy or sale"),
+        BotCommand("transactions", "All or one asset's transactions"),
+        BotCommand("update", "Install a new CaSa version"),
+        BotCommand("restart", "Restart CaSa"),
     ]
     try:
         await app.bot.set_my_commands(
@@ -1575,8 +1596,21 @@ async def _on_error(update, context):
 
 def run_standalone(notify_q: Queue, command_q: Queue) -> None:
     """Bot process. An error that stops the bot is written to logfile.txt (otherwise it is only in the console)."""
+    # Ctrl+C or the stop of the service reaches all processes: the bot ignores it and stops when the main
+    # program says so (None in notify_q), otherwise polling is cut off in the middle
+    try:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+    except (ValueError, OSError):   # not possible outside the main thread (tests)
+        pass
     try:
         _run_bot(notify_q, command_q)
+    except KeyboardInterrupt:
+        return   # stopped together with the main program: "Program stopped." is already in the log
+    except RuntimeError as error:
+        if 'Event loop stopped before Future completed' in str(error):
+            return   # the same while stopping: polling was still waiting for Telegram, nothing is lost
+        func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'ERROR')
+        raise
     except BaseException:
         func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'ERROR')
         raise
@@ -1600,7 +1634,6 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("help", _cmd_help))
     app.add_handler(CommandHandler("portfolio", _cmd_portfolio))
     app.add_handler(CommandHandler("status", _cmd_status))
-    app.add_handler(CommandHandler("analyse", _cmd_analyse))
     app.add_handler(CommandHandler("check", _cmd_check))
     app.add_handler(CommandHandler(["ai_prompt", "ai"], _cmd_ai))   # /ai: old name
     app.add_handler(CommandHandler(["ai_api_guide", "ai_api_decision3s"], _cmd_ai_decision))   # /ai_api_decision3s: old name
@@ -1628,7 +1661,6 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("sellall", _cmd_sellall))
     app.add_handler(CallbackQueryHandler(_cb_sellall, pattern=r"^sellall\|"))
     app.add_handler(CallbackQueryHandler(_cb_pick, pattern=r"^(hist|sapick)\|"))
-    app.add_handler(CommandHandler("history", _cmd_history))
     app.add_handler(CommandHandler("transactions", _cmd_transactions))
     app.add_handler(CommandHandler("update", _cmd_update))
     app.add_handler(CommandHandler("restart", _cmd_restart))
