@@ -19,8 +19,6 @@ Update this file when a task ends or the plan changes. Last update: 26/11/2026.
   cause of the largest move and monthly sales, backtest marked "20 days – shorter than my horizon";
   Guide/Plan API without part D.
 - Developer notes in `docs/dev/`; `CLAUDE.md` is local only (in `.gitignore`).
-
-## Not committed yet
 - Messages: summary as one block of short sentences without symbols (figure numbers in brackets);
   every alarm, info, plan and date message with the kind in one line and "Trigger: ..." below
   (e.g. "Trigger: Price +12.3 % > +10 % in 5 days (100d)", "Plan: Turn up / Trigger: Daily close ... > buy-zone ...").
@@ -58,6 +56,9 @@ Update this file when a task ends or the plan changes. Last update: 26/11/2026.
 - `.gitignore`: `/.serena/`.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
 - `docs/trading_result.jpg` still shows the old header with the big number (new screenshot needed).
+
+## Not committed yet
+- nothing
 
 ## Open points / ideas
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
