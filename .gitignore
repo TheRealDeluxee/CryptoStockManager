@@ -35,3 +35,7 @@ Thumbs.db
 /transactions.csv.bak
 # notes for Claude Code: only local
 /CLAUDE.md
+# Serena (code tools for Claude Code): only local
+/.serena/
+fundamentals_cache.json
+fundamentals_cache.json.tmp
