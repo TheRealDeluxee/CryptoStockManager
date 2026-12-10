@@ -1,8 +1,8 @@
 # Model comparison for the Guide (Sonnet vs. Opus)
 
 Which Claude model should answer `/ai_api_guide`? Written on 10/12/2026 **before** the run; the result is
-added at the end. Script: `evals/model_compare.py`; the case list and all answers are private
-(`evals/results/`, never committed: they contain holdings and the strategy).
+added at the end. The script, the case list and all answers are only on the user's PC
+(`evals/`, never committed: the answers contain holdings and the strategy).
 
 ## Method
 

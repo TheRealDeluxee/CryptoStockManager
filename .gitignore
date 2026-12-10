@@ -43,4 +43,5 @@ Thumbs.db
 fundamentals_cache.json
 fundamentals_cache.json.tmp
 /backtests/results/
-/evals/results/
+# comparison of the AI models: only local, not on GitHub
+/evals/
