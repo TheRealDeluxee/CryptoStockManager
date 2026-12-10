@@ -45,7 +45,7 @@ the repo is public. Last update: 10/12/2026 (evening).
 - `backtests/common.py`: `MIN_CLUSTERS_HALF = 30`, `read_trials` / `trials_total` with `backtests/trials.csv`
   (13 tests, 125 trials), `best_of_random` / `trade_pools` / `event_pools` / `print_best_of_random`, `release(...,
   random_p)`, `judge(..., random_test=True)`; `dip_vs_trend.py` prints the random test as information only.
-- `evals/model_compare.py` and `evals/results/` (private: grades, blind files, key, report).
+- `evals/` (only local, not on GitHub): `model_compare.py` and `results/` (grades, blind files, key, report).
 
 ## 4. What changed (since 0.1.15, not released)
 
