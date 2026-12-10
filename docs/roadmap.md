@@ -21,7 +21,7 @@
 - [ ] **Sideways market detection (ADX)**: Today only up- and downtrends are detected (SMA50/SMA200). ADX adds a sideways phase, in which many trend signals fail.
 
 ## Indicators & charts
-- [ ] **ATR-based stop-loss suggestion**, e.g. "Stop around 142 € (2× ATR)". Adapts the stop to how much the asset usually moves.
+- [ ] **ATR-based stop-loss suggestion**, e.g. "Stop around 142 € (2× ATR)". Adapts the stop to how much the asset usually moves. (Since 0.1.16 the AI gets the ATR14 and compares the stop distance with it.)
 - [x] **Relative strength vs. index**: every stock message has a line "Market" (leading index and sector ETF today) and the figure vsIndex (5 days vs. the index, bar = position within the last 100 days); the same values go to the AI.
 - [x] **Long-term trend for the AI**: 50- and 200-week averages (whole history of weekly closes from Yahoo, one request only when an AI button is used, kept for a day) in part A of the AI prompt, with the distance of the price and the direction; stocks and the cryptos Bitcoin, Ethereum, Solana, XRP, Chainlink, NEAR. Guide and Plan read the long-term trend from them instead of searching. Also the all-time high (highest weekly high) with month and distance of the price; for cryptos the Bitcoin dominance (CoinGecko, today only) and the change of an altcoin against Bitcoin (30 and 100 days).
 - [ ] **Market overview in the evening summary**: the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei 225, MSCI World) with 1 and 7 days, plus 1–2 theme ETFs (e.g. AI, data centres).
@@ -41,7 +41,7 @@
 - [x] **Delete dates directly in Telegram**: Remove entries from `events.ini` via chat.
 
 ## Data & sentiment
-- [ ] **Fear & Greed index** as a sentiment line in the daily summary. Free for crypto (alternative.me), for stocks only via an unofficial CNN source.
+- [x] **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed index of Alternative.me (with the source). Not for other cryptos (it describes the whole crypto market) and not for stocks (only an unofficial CNN source).
 - [ ] **Google Trends**: Search interest as a sentiment indicator, especially for crypto. A `google_trends` function already exists but is not used yet; `pytrends` is no longer installed by default (`python -m pip install pytrends`).
 - [ ] **Alarm for unusual news volume**: Triggers when an asset gets far more news than usual (source: yfinance `Ticker.news`). It shows that something is happening, not in which direction.
 - [ ] **Insider trades**: Purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US stocks, Directors' Dealings for German stocks. Large insider purchases are a documented signal.

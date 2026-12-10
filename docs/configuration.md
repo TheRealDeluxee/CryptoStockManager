@@ -57,7 +57,7 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 
 **Fewer messages:** the third value per signal in `[alerts]` decides who gets it: `all` = every asset of the analysis, `portfolio_only` = only assets you hold (watched assets: "Watched asset – not in your portfolio"). Set the infos you do not want for watched assets to `portfolio_only`, also in Telegram with the third button of `/smart_alert_config`. Up to 0.1.14 this was the line `infos_for` in `[alertsconfig]`: CaSa removes it at the start; `infos_for = portfolio` becomes `portfolio_only` for every signal that is an info for stocks and crypto, so nothing changes.
 
-**Alarms and infos:** the `[alerts]` section is required. Each line is `name = <stocks>; <crypto>; <for>`. The third value says who gets the signal: `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Default: buy-relevant signals `all`, sell-relevant ones `portfolio_only` (`cross_ema_sell` and `loss_limit` need your position and only come for assets you hold anyway). Lines without the third value (0.1.14 and before) get the default at the start, the old line `pattern` is split into `pattern_up` and `pattern_down` with the same kinds. The first two values: each one of `alarm` (message "Potential buy/sell", can be marked important, counted in the alarm journal), `info` (message "Info: …", never important, not in the journal) or `off` (no message); how often each signal was right in the backtest: [Understanding alerts and charts](alerts.md). The explanation and the comments behind the lines of earlier versions are removed at the start (the values stay). If the section or a line is missing, CaSa adds it at the start with the defaults; lines in the earlier format (one value: all, stock, crypto, off) are converted without changing their effect. `/smart_alert_config` in Telegram shows two buttons per signal (📈 stocks, 🪙 crypto); each tap switches alarm → info → off and rewrites only that line; it also shows what each signal means. The change applies from the next analysis on, without `/restart`.
+**Alarms and infos:** the `[alerts]` section is required. Each line is `name = <stocks>; <crypto>; <for>`. The third value says who gets the signal: `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Default: buy-relevant signals `all`, sell-relevant ones `portfolio_only` (`cross_ema_sell` and `loss_limit` need your position and only come for assets you hold anyway). Lines without the third value (0.1.14 and before) get the default at the start, the old line `pattern` is split into `pattern_up` and `pattern_down` with the same kinds. The first two values: each one of `alarm` (trigger line ending in "– potential buy/sell", can be marked important, counted in the alarm journal), `info` (trigger line without buy/sell, never important, not in the journal) or `off` (no message); the backtest: [Understanding alerts and charts](alerts.md). The explanation and the comments behind the lines of earlier versions are removed at the start (the values stay). If the section or a line is missing, CaSa adds it at the start with the defaults; lines in the earlier format (one value: all, stock, crypto, off) are converted without changing their effect. `/smart_alert_config` in Telegram explains each signal in one line and has one button per signal; a tap opens it with all choices at once (📈 / 🪙 alarm, info, off; 👁 all assets or 💼 only yours), a choice rewrites only that line. The change applies from the next analysis on, without `/restart`.
 
 | Name | Meaning |
 |---|---|
@@ -75,45 +75,71 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 
 **CoinGecko key (optional):** if `api_key` is set, CaSa uses it; otherwise the free public access. With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet connection – useful for more cryptos or several CaSa instances on one network.
 
-**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` and `/ai_api_plan` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
+**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` and `/ai_api_plan` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
 
 ## assets.ini
 
-All assets known to the program. Crypto symbols are CoinGecko IDs, stock symbols are Yahoo Finance symbols. Names should have at most about 15 characters; longer names are shortened with "…" in the daily summary.
+All assets known to the program. Crypto symbols are CoinGecko IDs, stock symbols are Yahoo Finance symbols. Names should have at most about 15 characters; longer names are shortened with "…" in the daily screening.
 
 ```ini
-# Format: symbol = Name; crypto|stock|etf; 1; currency; comparison index (stocks, ETFs)
-# 1            = watch with alarms, also when you don't hold it (0 or empty: only /check and the AI prompt)
-# assets you hold (transactions.csv) are always analysed, with 1 or 0
-# currency     = optional, only for your overview; CaSa converts every price to EUR
-# comparison index = optional, stocks only (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
-# # at the start hides the entry completely
+# Format: symbol = Name; on|off; comparison index
+#   on   = in the alarm analysis, also when you don't hold it
+#   off  = only /check and the AI prompt; assets you hold (transactions.csv) are analysed anyway
+#   comparison index = stocks and ETFs, optional (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
+#   # at the start hides the entry completely
 
 [crypto]
-bitcoin        = Bitcoin; crypto; 1
-cardano        = Cardano; crypto
+bitcoin        = Bitcoin; on
+cardano        = Cardano; off
 
 [stocks]
-RHM.DE         = Rheinmetall; stock; 1; EUR; DAX
-NVDA           = Nvidia; stock; 1; USD; Nasdaq-100
-BA.L           = BAE Systems; stock; 0; GBP
+RHM.DE         = Rheinmetall; on; DAX
+NVDA           = Nvidia; on; Nasdaq-100
+BA.L           = BAE Systems; off
 
 [etf]
-VWCE.DE        = Vanguard; etf; 1; EUR; MSCI World
+VWCE.DE        = Vanguard; on; MSCI World
 ```
+
+The section decides the type: `[crypto]`, `[stocks]` or `[etf]`. Target weights and your own strategy for the AI are in [strategy.txt](#strategytxt).
+
+**Older format (up to 0.1.15):** `symbol = Name; stock; 1; currency; index; target weight`. CaSa converts it by itself at the start (also hidden lines with `#`): `1` and `2` become `on`, `0` or empty becomes `off`, the type and the currency are dropped (the section says the type, the currency comes from Yahoo), and the target weights of lines with `2` move to `strategy.txt`. The old file is kept as `assets.ini.bak`; the long explanation at the top is replaced by the short one above.
 
 **ETFs** go into their own section `[etf]` (Yahoo symbols like stocks). Inside CaSa they are handled like stocks (prices, trading hours, euro conversion); CaSa recognises an ETF itself and shows "ETF" below its name, compares it with the MSCI World and asks the AI about index, rates and fund instead of company figures. In `transactions.csv` an ETF can be written as `stock` or `etf`.
 
-**Comparison index** (fifth field, stocks and ETFs, optional): the market a stock is compared with in the line "Market" and in the AI prompt. Names CaSa knows: S&P 500, Nasdaq-100, DAX, MDAX, SDAX, TecDAX, EURO STOXX 50, MSCI World, FTSE 100, FTSE MIB, CAC 40, AEX, SMI, IBEX 35, OMX Stockholm 30, OBX, Nikkei 225, TAIEX, Hang Seng, S&P/TSX; anything else is used as a Yahoo symbol (e.g. `^NDX`). Empty: CaSa chooses – the index of the home country, for German companies DAX, MDAX or SDAX by membership, for ETFs the MSCI World. A change applies at the next analysis.
+**Comparison index** (last field, stocks and ETFs, optional): the market a stock is compared with in the line "Market" and in the AI prompt. Names CaSa knows: S&P 500, Nasdaq-100, DAX, MDAX, SDAX, TecDAX, EURO STOXX 50, MSCI World, FTSE 100, FTSE MIB, CAC 40, AEX, SMI, IBEX 35, OMX Stockholm 30, OBX, Nikkei 225, TAIEX, Hang Seng, S&P/TSX; anything else is used as a Yahoo symbol (e.g. `^NDX`). Empty: CaSa chooses – the index of the home country, for German companies DAX, MDAX or SDAX by membership, for ETFs the MSCI World. A change applies at the next analysis.
 
-The `1` can also be switched in Telegram with `/smart_alert`.
+`on`/`off` can also be switched in Telegram with `/smart_alert`.
 
-**Assets you hold are always analysed:** everything you hold according to `transactions.csv` (bought minus sold above zero) is part of the analysis even without `1` – so it is in the daily P&L, gets the loss limit alarm and Cross-EMA Sell. The symbol in `transactions.csv` must be the same as in `assets.ini` (e.g. `TSM`, not `TSFA.F`). If a held asset is missing in `assets.ini`, CaSa sends one Telegram message "Positions without prices" with the symbols.
+**Assets you hold are always analysed:** everything you hold according to `transactions.csv` (bought minus sold above zero) is part of the analysis even with `off` – so it is in the daily P&L, gets the loss limit alarm and Cross-EMA Sell. The symbol in `transactions.csv` must be the same as in `assets.ini` (e.g. `TSM`, not `TSFA.F`). If a held asset is missing in `assets.ini`, CaSa sends one Telegram message "Positions without prices" with the symbols.
 
-**How many assets with `1`?** The free APIs limit the requests:
+**How many assets with `on`?** The free APIs limit the requests:
 - **Crypto (CoinGecko): at most about 8, with own key about 12.** Each coin needs about 26 requests a day (hourly analysis); more coins cause "too many requests" errors.
 - **Stocks (Yahoo): 30–40 are fine.** About 3 requests per stock and day – the real limit is the number of alarms.
 - Prefer the **home exchange** of each company, where most of it is traded: e.g. `NVDA` for Nvidia, `ASML.AS` for ASML, `RHM.DE` for Rheinmetall. Small German listings of foreign companies (e.g. `.F`, `.MU`) often have days without trading and wrong single prices. CaSa converts USD, GBP, CAD, HKD, JPY, NOK, SEK and other currencies to EUR with the daily exchange rate. The daily analysis at 22:30 has the US closing prices of the same day.
+
+## strategy.txt
+
+Your buying strategy (private file, never uploaded). CaSa creates it with a short explanation when it is missing.
+
+```ini
+[targets]
+# share of my stocks and ETFs in %, at most 100 together
+VWCE.DE    = 60
+MSFT       = 5
+
+[strategy]
+A world ETF is the base, single stocks are additions.
+I buy quality companies after a clear fall, when the price has turned up again.
+Holding period: at least one year. No leverage.
+Loss budget per new position in EUR: 100
+```
+
+**[strategy]**: your own rules in plain words. CaSa adds the text to every AI prompt (`/ai_prompt`, Guide) under "My strategy"; the AI uses it for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first buy (loss budget / (entry − stop)); without one it gives no euro amount. Lines starting with `#` are comments and are not sent. Empty = "none given".
+
+**[targets]** – the target weight in % (stocks and ETFs only): for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are independent: a target does not switch the alarms on or off. Each alarm and info of it ends with the line `Share / Target: 3.0 % / 5 % (about 420 € below the target)`, or without the amount when the target is reached (the amount is what you would have to buy so that it has exactly its target weight). Above the target it names the excess and how many of your shares that is, e.g. `Share / Target: 9.0 % / 5 % (about 840 € above the target: 4 of 9 shares)` – what you would have to sell to be exactly at the target if the money leaves your stocks and ETFs; less than one share is not shown. The share counts only what is recorded in `transactions.csv`: positions missing there make it too high. The AI prompt and the Guide get the same in the line "Position"; the Guide (`/ai_api_guide`) then ends its 5-year view with a clear sentence: buy the missing amount now, a first part now (amount in EUR) and the rest later, or nothing yet, and why; above the target the same for the excess (sell all, a part with the number of shares and the reason for it, or keep it for now). The daily P&L has a column "Share / Target" with the share of each stock and ETF in your stocks, with a target also the target (e.g. `3.0 % / 5 %`, orange while below it); assets with a target appear there also before the first buy (value 0). The share is counted against the value of all stocks and ETFs you hold, crypto not counted, so stocks without a target count in the base too. The weights should add up to at most 100. In each analysis CaSa first analyses all assets and then sends the alarms, so the share comes from the values of the same run, also right after a start; only if a stock you hold could not be analysed, the share shows `–`. Not a buy or sell signal: whether it is a good moment is up to you.
+
+The target weights are easiest to set with `/strategy` in Telegram (all stocks and ETFs as buttons, it shows how much of the 100 % is still free and rejects more); a single one also with `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write `strategy.txt` and keep its comments and your strategy text. Only for stocks and ETFs, a number above 0 and below 100.
 - The start message shows how many are in use, e.g. `6/12 crypto, 12/30 stocks`, and warns when there are more than recommended.
 
 ## events.ini (optional)
@@ -124,7 +150,7 @@ The `1` can also be switched in Telegram with `/smart_alert`.
 nvda_20261117  = NVD.DE; 17/11/2026; Q3 earnings after US market close
 ```
 
-Entries can also be added with `/event` and deleted via the 🗑 buttons in the `/event` list. The reminder comes at 08:00 one day before. Past dates are ignored.
+Entries can also be added with `/event` (typed or with **➕ Add event**) and deleted with **🗑 Delete event** in the `/event` list. The reminder comes at 08:00 one day before. Past dates are ignored.
 
 ## planalert.ini (optional)
 
@@ -146,7 +172,7 @@ review    = 28/02/2027
 | Setting | Meaning |
 |---|---|
 | `buy-zone` | Buy at or below this price |
-| `sell-zone` | Take partial profits at or above this price |
+| `sell-zone` | Take partial profits at or above this price (below your average cost it is a partial sale at a loss) |
 | `stop-plan` | A daily close below this price ends the plan (may be the same as `buy-zone`) |
 | `note` | Your own conditions in words – CaSa does not check them |
 | `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, target or ended |
@@ -163,12 +189,26 @@ review    = 28/02/2027
 |---|---|---|---|
 | Price at or below the buy-zone | every hour | no message: CaSa notes it, the price may still fall | no message |
 | After the buy-zone: daily close above it again and the 12-day average rising (like the turning point of the 100-day low) | once a day | Plan: Turn up – `Trigger: Daily close 103.50 € on 20/11/2026 > buy-zone 102.00 €, 12-day average rising` | Plan: Turn up (add-on) |
-| Price at or above the sell-zone | every hour | – | Plan: Take partial profits |
+| Price at or above the sell-zone | every hour | – | Plan: Take partial profits; below your average cost Plan: Partial sale, with the note that this sale is a loss |
 | Daily close below the stop-plan | with the daily closes | Plan: Setup cancelled | Plan: Exit – sell, do not average down |
 
 **Up to 0.1.13** the settings were called `support`, `max_entry`, `target` and `stop`. At the start CaSa converts them: `support` + `max_entry` % becomes `buy-zone` (its upper end, so the messages come exactly as before), `target` becomes `sell-zone`, `stop` becomes `stop-plan`.
 
-Each message comes once and again only after the price has left the zone, at most once per day and plan (a price moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**, target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended **🗑 Delete plan** (when you hold the asset also Record sell and Sell all). Date reminders from `events.ini` and the quarterly results come the same way with "📅 Event tomorrow". At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it. Stocks are checked Monday to Friday, 08:00–22:00. The file is created with explanations by the first `/plan_alert`.
+Each message comes once and again only after the price has left the zone, at most once per day and plan (a price moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**, target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended **🗑 Delete plan** (when you hold the asset also Record sell and Sell all). Date reminders from `events.ini` and the quarterly results come the same way with "Trigger: Event tomorrow, <date>" or "Trigger: Quarterly results tomorrow". At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it. Stocks are checked Monday to Friday, 08:00–22:00. The file is created with explanations by the first `/plan_alert`.
+
+**As a block in Telegram:** the answer to the 🤖 Prompt file gives a plan as this block; copy it as a whole and send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
+
+```
+/plan_alert TSM
+buy-zone = 312.15
+sell-zone = 358.93
+stop-plan = 305.00
+note = Only watch for now. CaSa alerts after a turn up above the buy zone.
+thesis-5y = Leading chip maker; build up slowly after a valid entry pattern.
+breaks-if = growth below 0, profit lower third
+```
+
+An existing plan of the asset is replaced; with an empty `thesis-5y` its 5-year view stays. A block with an error (e.g. stop-plan above the sell-zone) is not saved, the answer names the reason.
 
 **From valuealert.ini (up to 0.1.11):** at the first start CaSa converts the price alerts into plans – `below` becomes `buy-zone`, `above` becomes `sell-zone`, notes are kept. The old file is kept as `valuealert.old.ini`. Converted plans have no stop-plan yet: add it in the file or save the plan again with `/plan_alert`.
 
@@ -194,7 +234,7 @@ Older files are converted at the start: up to 0.1.13 the column `amount` became 
 
 ## ai_prompt.txt (created automatically)
 
-Template for the `/ai_prompt` prompt (also the data for `/ai_api_guide`, which adds its own answer format at the end). CaSa creates the file at the start if it is missing; it can be edited freely:
+Template with the data and rules for the AI, used by the `/ai_prompt` file and by `/ai_api_guide`. Both send the same text: the Guide's task and answer format replace the part "D. Output" of the template (changes there have no effect), an own template without this part is sent in full with the Guide's task at the end. CaSa creates the file at the start if it is missing; it can be edited freely:
 
 ```
 Assess {name} ({symbol}, {type}) for a three-month horizon ...
@@ -207,7 +247,26 @@ In 0.1.13 the template was the section `[ai_prompt]` in `config.ini`: at the sta
 
 ## alarm_journal.csv (created automatically)
 
-Every sent alarm is recorded with date, asset, alarm, price and score. After 20 trading days (crypto: 20 days) CaSa fills in the price, the change in % and whether the price moved in the alarm direction (buy: up, sell: down). This shows over time whether the alarms also work on new data and not only in the backtest. On the 1st of each month the statistics come with the evening summary. Alarms are not recorded in test mode (`test_mode = 1`), because all analyses run at every start there. The file is private and not part of the repository.
+Every sent alarm is recorded with date, asset, alarm, price and score. After 20 and after 60 trading days (crypto: days) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_20`, `excess_60`; stocks: their leading index as in the analysis, crypto: Bitcoin, both in euro; Bitcoin itself has no market to compare with, `index` = `-`). This shows over time whether the alarms also work on new data and not only in the backtest. On the 1st of each month the report comes with the evening summary:
+
+```text
+Alarm            n  weeks    20d    60d  test
+Oversold        17    2/3   +1.4   +2.0  +1.2
+```
+
+`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. A file of 0.1.15 and before gets the new columns at the start (old file kept as `alarm_journal.csv.bak`); the results of earlier alarms are filled in as usual. Alarms are not recorded in test mode (`test_mode = 1`), because all analyses run at every start there. The file is private and not part of the repository.
+
+## guide_journal.csv (created automatically)
+
+Every answer of the 🤖 Guide (API) is recorded with its verdict (the first word of the short verdict: Buy, Wait, Hold, Add, Reduce or Postpone), whether you held the asset, the last close CaSa has for it (date and price) and the Claude model that answered. A second answer for the same asset and the same close replaces the first, so asking twice on one day counts once. 4 and 13 weeks later (the first close on or after that day) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_4w`, `excess_13w`; as in the alarm journal: stocks their leading index, crypto Bitcoin, both in euro). On the 1st of each month the report follows the alarm journal:
+
+```text
+Verdict      n  weeks     4w    13w
+Buy          3    1/2   +2.1   +4.0
+Wait        11    4/7   -0.8   -1.5
+```
+
+`n` = Guide answers, `weeks` = weeks with a 13-week result / weeks with answers (answers of one calendar week count once, as their mean), `4w` / `13w` = average change compared with the market in percentage points. Useful calls show Buy and Add above Wait, and Reduce below Hold. Conclusions only from about 30 weeks with a result per verdict. Answers are not recorded in test mode, and not when the asset has no prices yet (right after the start, before its first analysis). The file is private and not part of the repository.
 
 ## logfile.txt
 

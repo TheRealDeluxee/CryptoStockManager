@@ -16,9 +16,12 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Start (`__init__`): bring files up to date (`cl.update_config`, `update_ai_prompt`,
   `cl.update_transactions_header`, `cl.update_plan_header`, `cl.update_plan_keys`, `cl.convert_value_alerts`),
   then `load_config_items`.
-- Analyses: `hundred_day_analysis`, `hundred_hour_analysis` → `_analyse_items`; one asset:
+- Analyses: `hundred_day_analysis`, `hundred_hour_analysis` → `_analyse_items` (first `process_data` of all
+  assets, then `plot_send`, journal and summary: target weights need all `cl.position_values`); one asset:
   `single_daily_analysis` / `_daily_analysis`.
-- AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`); `ai_prompt` (copy text), `ai_api`
+- AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`); `guide_request` adds the Guide task (one text for
+  both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
+  read by `cl.split_plan_command` and `cl.parse_plan_block`), `ai_api`
   (Claude API with `AI_API_TASKS['decision'|'plan']`), `save_ai_plan`.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
@@ -29,7 +32,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Indicators and score: `score_signals`, `calc_stat_limits`, `analysis_details` (score 1–10, traffic
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
-- Alarms: `ALERTS` (switches, backtest values), `alarm()`, `backtest_note`.
+- Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
 
@@ -46,8 +49,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`.
 
 ## User files (all private, in the program folder)
-`config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`
-(`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `ai_prompt.txt`,
+`config.ini`, `assets.ini` (`symbol = Name; on|off; index`), `strategy.txt` (`[targets]`, `[strategy]`),
+`events.ini`, `planalert.ini`, `transactions.csv`
+(`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `guide_journal.csv`, `ai_prompt.txt`,
 `logfile.txt`. Formats: [configuration.md](../configuration.md).
 
 ## Tests

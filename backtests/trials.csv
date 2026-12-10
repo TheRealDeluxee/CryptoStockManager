@@ -1,0 +1,14 @@
+date;test;trials;counted;script
+0.1.5;Six alarms;6;one per alarm (script lost);-
+0.1.11;All alarms and infos, 20 days;11;estimate: one per alarm or info of func.ALERTS (script lost);-
+28/11/2026;Chart pattern breakouts;10;estimate: CaSa's patterns, stocks and crypto;patterns.py
+28/11/2026;Pull-back to the rising 200-day / 200-week average;4;estimate: daily and weekly average, rising and falling;sma200_pullback.py
+28/11/2026;Sideways filter for Cross-EMA;10;estimate: about 5 filters x buy and sell;cross_ema_filter.py
+28/11/2026;Patterns from closing prices;10;estimate: as the pattern test;patterns_close.py
+30/11/2026;Momentum 12-1 and 6-1 months;4;estimate: 2 rankings x 2 holding periods;momentum.py
+30/11/2026;Alarms for cyclical vs. other stocks;4;estimate: 2 groups x buy and sell;cyclical_alarms.py
+01/12/2026;52-week high and momentum rankings;8;planned (rule 9);rank_52w_momentum.py
+01/12/2026;Earnings drift;6;planned (rule 9);earnings_drift.py
+01/12/2026;Base at support, break of resistance;12;planned (rule 9);base_breakout.py
+01/12/2026;All alarms and infos again;24;planned (rule 9);all_alerts.py
+09/12/2026;Buying the dip vs. the trend turn;16;frozen (rule 9);dip_vs_trend.py
