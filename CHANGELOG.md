@@ -7,6 +7,35 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [0.1.16] – 2026-12-10
+
+### Added
+- `strategy.txt` (private, created at the start): target weights of your stocks and ETFs (`[targets]`) and your own rules in plain words (`[strategy]`), which go to every AI request. `/strategy` in Telegram sets the targets with buttons and shows how much of the 100 % is still free; a single one with `/smart_alert <asset> target <%>`
+- Line "Share / Target" in the alarms and infos of an asset with a target, in the daily P&L and in the AI request: the share now, the target and the missing amount in euro, above the target the excess in euro and shares
+- 🤖 Prompt (`/ai_prompt`) sends one text file for an AI app such as Claude or ChatGPT instead of several messages to copy: exactly the request of the 🤖 Guide (API), without API costs. A plan in the answer comes as a block for `/plan_alert`, to paste into the chat with the bot; it saves the 5-year view too
+- Guide journal (`guide_journal.csv`): every verdict of the Guide (API) is compared with the market after 4 and 13 weeks, shown in the monthly report
+- Guide and prompt: the last 10 closes, the usual daily move (ATR14), interest rates and the dollar, your strategy, and dates of the next weeks; the stop distance is compared with the usual daily move
+- Crypto Fear & Greed index (Alternative.me) below alarms, `/check` and plan messages of Bitcoin and in its AI request
+- Rough Lynch type (e.g. "cyclical") below the name of a stock
+- Backtest scripts with rules and all results: `backtests/` and [docs/dev/backtesting.md](docs/dev/backtesting.md)
+
+### Changed
+- `assets.ini` is simpler: `symbol = Name; on|off; comparison index`; the section `[crypto]`, `[stocks]` or `[etf]` gives the type, target weights are in `strategy.txt`. Converted at the start, the old file is kept as `assets.ini.bak`
+- Alarms and infos end with one short line: a signal is no buy or sell decision, no signal had a proven edge in the backtest of 12/2026, the AI request gives more information, you decide. The old hit rates are gone
+- Every message starts with "Name (TICKER)" and one line "Trigger: …", for alarms with "potential buy" or "potential sell"; shorter sentences about trend and momentum, the quality in two sentences
+- Guide: made for the phone (short verdict, then Why / What speaks against it / 3-month plan / 5-year plan), up to 20 instead of 12 web searches, one action per price level, holding and adding judged separately, a sale below your average cost is named as a loss. The AI gets measured values instead of CaSa's own verdicts. Unchanged older AI prompt templates are replaced
+- Plans: the sell-zone message is "Partial sale" when the price is below your average cost, with a note about the loss
+- Alarm journal: results after 20 and 60 days compared with the market in euro, after costs and counted by week (old file converted at the start)
+- `/smart_alert_config`: one button per signal, a tap shows all its choices; `/event` and `/plan_alert`: every entry in its own box, buttons to add and delete
+- Evening summary: one table "Daily Screening" for crypto and stocks; the daily P&L with the column "Share / Target", sorted by share
+- Installer and Raspberry Pi setup: new `assets.ini` format, real costs of the Claude models per answer
+
+### Fixed
+- Crypto: the daily values of CoinGecko were dated one day too late (largest move, volume peak, highs and lows in the AI request, chart)
+- Market comparison: when Yahoo has no index value for the last day yet (e.g. the Nikkei in the European evening), the message names the day it compares
+- Daily P&L: an asset you sold disappears at once, not only after the next analysis
+- Guide: no big gap where the plan was taken out of the answer
+
 ## [0.1.15] – 2026-11-30
 
 ### Added

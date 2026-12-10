@@ -78,14 +78,14 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.15** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.16** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Quality of a company in every stock message: profit, financial safety, price and growth compared with your stocks
-- Plans for 3 months and a 5-year view with the reason to own it, checked by CaSa and reviewed every 3 months
-- Guide (API) with the Lynch type of a stock and what big players did in the last weeks
-- Trading result once a week with a short profit and loss statement
-- Comparison index per stock in `assets.ini` (DAX, MDAX, S&P 500 …) and a section for ETFs
-- Clearer messages and charts: short sentences with numbers, trigger line, neckline and target in the chart
+- Your buying strategy in `strategy.txt`: target weights per stock and ETF (`/strategy`) and your own rules for the AI
+- Alarms and the daily P&L show your share against the target, with the missing or excess amount
+- 🤖 Prompt as one text file for an AI app such as Claude or ChatGPT: the full Guide request without API costs
+- Guide made for the phone, with interest rates, your strategy and a journal that checks its verdicts against the market
+- Honest alarms: no signal had a proven edge in the new backtest, so every message says that you decide
+- Simpler `assets.ini` (name, on or off, comparison index), converted by itself
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

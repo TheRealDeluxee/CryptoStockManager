@@ -199,12 +199,12 @@ Each message comes once and again only after the price has left the zone, at mos
 **As a block in Telegram:** the answer to the 🤖 Prompt file gives a plan as this block; copy it as a whole and send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
 
 ```
-/plan_alert TSM
-buy-zone = 312.15
-sell-zone = 358.93
-stop-plan = 305.00
-note = Only watch for now. CaSa alerts after a turn up above the buy zone.
-thesis-5y = Leading chip maker; build up slowly after a valid entry pattern.
+/plan_alert MSFT
+buy-zone = 380.00
+sell-zone = 450.00
+stop-plan = 365.00
+note = Small first part after a turn up above the buy-zone.
+thesis-5y = Leading software company; build up slowly after falls.
 breaks-if = growth below 0, profit lower third
 ```
 
