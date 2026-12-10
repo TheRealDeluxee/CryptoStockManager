@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /event /plan_alert /record /transactions /restart)
+- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event /plan_alert /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -240,6 +240,23 @@ async def _send_album(app, chat_id, item, text):
                     os.remove(path)
 
 
+async def _send_document(app, chat_id, item, text, parse_mode):
+    """A text as a file (e.g. the AI prompt) with the message as its caption. UTF-8 with a byte order mark:
+    without it some phone previews show € and umlauts wrongly."""
+    options = dict(chat_id=chat_id, document=item['content'].encode('utf-8-sig'), filename=item['file_name'])
+    if func.telegram_length(text, parse_mode == 'HTML') > 1024:   # too long for a caption: its own message
+        await app.bot.send_document(**options)
+        await _send_text(app, chat_id, text, parse_mode)
+        return
+    try:
+        await app.bot.send_document(caption=text, parse_mode=parse_mode, **options)
+    except BadRequest as error:
+        if parse_mode != 'HTML':
+            raise
+        func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
+        await app.bot.send_document(caption=func._strip_telegram_html(text), **options)
+
+
 async def _notify_worker(app: Application) -> None:
     notify_q = app.bot_data['notify_q']
     chat_id = app.bot_data['chat_id']
@@ -294,6 +311,8 @@ async def _notify_worker(app: Application) -> None:
                         os.remove(path)
             elif item.get('type') == 'album':
                 await _send_album(app, chat_id, item, text)
+            elif item.get('type') == 'document':
+                await _send_document(app, chat_id, item, text, parse_mode)
             elif item.get('type') == 'text':
                 await _send_text(app, chat_id, text, parse_mode, markup)
         except Exception as error:
@@ -313,13 +332,14 @@ def _cmdq(app: Application) -> Queue:
 HELP_TEXT = (
         "<b>Analysis</b>\n"
         "/check – daily analysis of one asset (choose via buttons)\n"
-        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /check; the Guide suggests a plan "
-        "only when it has a real chance "
-        "(Guide with a Claude API key)\n"
+        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /check: the same request once as a file "
+        "for an AI app such as Claude or ChatGPT (no API costs), once answered here (Claude API key); a plan is suggested only when it "
+        "has a real chance\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/smart_alert – switch assets on/off for the alarm analysis\n"
+        "/smart_alert – switch assets on/off for the alarm analysis; target weight of a stock or ETF\n"
         "/smart_alert_config – alarm, info or off per signal (stocks, crypto)\n"
+        "/strategy – target weights of your stocks and ETFs: tap an asset, type the %, see what is still free\n"
         "/event – show upcoming dates (with 🗑 to delete) or add a new one\n"
         "/plan_alert – trading plans (buy zone, target, stop): show (with 🗑 to delete) or add one\n"
         "\n"
@@ -340,6 +360,7 @@ HELP_TEXT = (
         "<code>/check Rheinmetall</code>\n"
 
         "<code>/smart_alert goog on</code>\n"
+        "<code>/smart_alert visa target 3</code>\n"
         "<code>/event Nvidia 17/11/2026 Q3 earnings</code>\n"
         "<code>/plan_alert TSMC 312.15 2 358.93 312.15 1/4 after a rebound</code>\n"
         "<code>/transactions Rheinmetall</code>"
@@ -485,7 +506,7 @@ async def _cb_noai(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> None:
-    # /ai_prompt (cmd 'ai'): prompt to copy, no API; /ai_api_guide and /ai_api_plan: answer from the Claude API
+    # /ai_prompt (cmd 'ai'): prompt as a file, no API; /ai_api_guide and /ai_api_plan: answer from the Claude API
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -539,14 +560,20 @@ def _alarm_keyboard():
     # All assets from assets.ini with their current alarm state; tapping toggles
     entries = cl.read_assets()
     active = cl.read_assets(alarm_only=True)
-    buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}",
+    try:
+        targets = cl.read_targets()
+    except (OSError, ValueError) as error:   # a mistake in strategy.txt must not block the alarm switches
+        func.log_print(f"{cl.STRATEGY_FILE}: {error}", 'WARN')
+        targets = {}
+    buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}"
+                                    + (f" · target {targets[key]:g} %" if key in targets else ''),
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in entries.items()]
     return InlineKeyboardMarkup([buttons[i:i + 2] for i in range(0, len(buttons), 2)]), len(active)
 
 
 async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /smart_alert: add an asset to the automatic alarm analysis (1) or remove it (0)
+    # /smart_alert: add an asset to the automatic alarm analysis (on) or remove it (off)
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -555,6 +582,9 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             keyboard, count = _alarm_keyboard()
             await update.message.reply_text(f'Alarm analysis: {count} assets on. Tap to toggle.',
                                             reply_markup=keyboard)
+            return
+        if len(context.args) >= 3 and context.args[-2].lower() in ('target', 'ziel'):
+            await _set_target(update, app, context.args)
             return
         switch = {'on': True, '1': True, 'an': True, 'off': False, '0': False, 'aus': False}
         try:
@@ -574,6 +604,25 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
     await update.message.reply_text(f"{name}: alarm {'on' if active else 'off'}. The main program reloads.")
+
+
+async def _set_target(update, app, args):
+    # /smart_alert <asset> target <%>: target weight of a stock or ETF (strategy.txt), 0 or off removes it
+    text = args[-1].lower().replace(',', '.').rstrip('%')
+    try:
+        weight = 0.0 if text in ('off', 'aus', 'none') else float(text)
+        asset_type, symbol, name, _ = _find_asset(*_split_type(list(args[:-2])))
+        cl.set_target(symbol, asset_type, weight)
+    except (OSError, ValueError, configparser.Error) as error:
+        await _reply_long(update, f"Error: {error}\nNot changed. Format: /smart_alert <symbol or name> target <%>, "
+                                  f"e.g. /smart_alert visa target 3 (0 removes the target).")
+        return
+    _cmdq(app).put({'cmd': 'reload_assets'})
+    if weight:
+        await update.message.reply_text(f"{name}: target {weight:g} % of your stocks and ETFs. "
+                                        f"The share is shown from the next analysis on.")
+    else:
+        await update.message.reply_text(f"{name}: target removed.")
 
 
 async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -598,42 +647,158 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                   reply_markup=keyboard)
 
 
+# ── /strategy: target weights of all stocks and ETFs; tap an asset, type the %, see what is still free ──
+_STRATEGY_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='strat|cancel')]
+
+
+def _strategy_view():
+    """Text (HTML) and buttons of /strategy: the targets, assigned and free %, one button per stock and ETF."""
+    stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
+    targets = cl.read_targets()
+    assigned = round(sum(targets.values()), 2)
+    lines = [html.escape(f"{stocks.get(key, key[1])[:24]:<24} {weight:>5g} %")   # pad first, then escape
+             for key, weight in sorted(targets.items(), key=lambda item: -item[1])]
+    text = ("<b>Your strategy</b> – target share of your stocks and ETFs\n"
+            + (f"<pre>{chr(10).join(lines)}</pre>\n" if lines else "No targets yet.\n")
+            + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
+            "Tap an asset to set its target (0 removes it).\n"
+            f"Your own rules for the AI prompt: {cl.STRATEGY_FILE}, section [strategy].")
+    buttons = [InlineKeyboardButton(f"{name} · {targets[key]:g} %" if key in targets else f"{name} · –",
+                                    callback_data=f"strat|{key[1]}")
+               for key, name in stocks.items() if len(f"strat|{key[1]}".encode()) <= 64]
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done')])
+    return text, InlineKeyboardMarkup(rows)
+
+
+def _strategy_free(symbol):
+    """% still free for this asset: 100 minus the targets of all other assets."""
+    targets = cl.read_targets()
+    return round(100 - sum(weight for key, weight in targets.items() if key != ('stock', symbol)), 2)
+
+
+async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /strategy: overview of the targets with buttons
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    for other in ('trade', 'event', 'plan', 'strategy'):   # only one guided input at a time
+        context.user_data.pop(other, None)
+    try:
+        text, keyboard = _strategy_view()
+    except (OSError, ValueError, configparser.Error) as error:
+        await _reply_long(update, f'Error: {error}')
+        return
+    await update.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
+
+
+async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Tap in /strategy: an asset (then the % is asked), Done or Cancel
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    choice = query.data.split('|', 1)[1]
+    if choice in ('done', 'cancel'):
+        context.user_data.pop('strategy', None)
+        await query.edit_message_text('Strategy saved. The shares are shown from the next analysis on.'
+                                      if choice == 'done' else 'Cancelled. Nothing changed.')
+        return
+    for other in ('trade', 'event', 'plan'):
+        context.user_data.pop(other, None)
+    try:
+        name = cl.read_assets().get(('stock', choice), choice)
+        now = cl.read_targets().get(('stock', choice))
+        free = _strategy_free(choice)
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.message.reply_text(f'Error: {error}')
+        return
+    context.user_data['strategy'] = {'symbol': choice, 'name': name}
+    await query.message.reply_text(
+        f"How many % for {name}? Free: {free:g} %"
+        + (f" (now {now:g} %)" if now else '') + ". 0 removes the target. Send it as a message.",
+        reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
+
+
+async def _on_strategy_text(update, context, strategy):
+    """Typed % in /strategy: checked against the free %, saved, then the overview again."""
+    text = update.message.text.strip().lower().replace(',', '.').rstrip('%').strip()
+    keyboard = InlineKeyboardMarkup([_STRATEGY_CANCEL])
+    try:
+        weight = 0.0 if text in ('off', 'aus', '-', '–') else float(text)
+        if not 0 <= weight < 100:
+            raise ValueError
+    except ValueError:
+        await update.message.reply_text(f"'{update.message.text.strip()}' is not a valid %. "
+                                         f"Please send a number from 0 to below 100, e.g. 3.", reply_markup=keyboard)
+        return
+    try:
+        free = _strategy_free(strategy['symbol'])
+        if weight > free + 1e-9:
+            await update.message.reply_text(f"Only {free:g} % free. Please send a smaller number "
+                                             f"(or lower another target first).", reply_markup=keyboard)
+            return
+        cl.set_target(strategy['symbol'], 'stock', weight)
+        text, overview = _strategy_view()
+    except (OSError, ValueError, configparser.Error) as error:
+        context.user_data.pop('strategy', None)
+        await _reply_long(update, f'Error: {error}\nNot changed.')
+        return
+    context.user_data.pop('strategy', None)
+    _cmdq(context.application).put({'cmd': 'reload_assets'})
+    done = f"{strategy['name']}: target {weight:g} %." if weight else f"{strategy['name']}: target removed."
+    await update.message.reply_text(f"{html.escape(done)}\n\n{text}", parse_mode='HTML', reply_markup=overview)
+
+
 _KIND_ICON = {'alarm': '🔔', 'info': 'ℹ️', 'off': '–'}
+_KIND_NAME = {'alarm': 'Alarm', 'info': 'Info', 'off': 'Off'}
 _ALERT_CONFIG_TEXT = (
-    "<b>Alarm and info settings</b> (📈 stocks, 🪙 crypto)\n"
-    "🔔 <b>alarm</b>: \"Potential buy/sell\", can be important, counted in the alarm journal\n"
-    "ℹ️ <b>info</b>: \"Info: …\", never important, not in the alarm journal\n"
-    "– <b>off</b>: no message\n\n"
-    "Tap a button to switch: alarm → info → off. Saved in config.ini [alerts], "
-    "used from the next analysis on.\n"
-    "Third button per signal: 👁 for all assets or 💼 only for assets you hold (default: buy-relevant signals "
-    "for all, sell-relevant ones only for your portfolio).")
+    "<b>Alarm settings</b>\n"
+    "🔔 alarm = message marked as possible buy/sell\n"
+    "ℹ️ info = short message only\n"
+    "– off = no message\n"
+    "📈 stocks · 🪙 crypto · 👁 all assets · 💼 only assets you hold\n"
+    "Tap a signal to change it.\n"
+    "<i>In my backtest no signal could predict the price: they show what happened, not what will happen.</i>")
 
 
 def _alert_config_keyboard():
-    # One row per signal: button for stocks and button for crypto
+    # One button per signal with its settings in short; a tap opens the signal (_alert_detail)
     settings = cl.read_alert_settings()
     scopes = cl.read_alert_settings(scopes=True)
     rows = []
     for key, (_codes, label, *_rest) in cl.ALERTS.items():
         stock, crypto = settings[key]
-        rows.append([InlineKeyboardButton(f"📈 {label}: {_KIND_ICON[stock]} {stock}", callback_data=f"acfg|{key}|stock"),
-                     InlineKeyboardButton(f"🪙 {_KIND_ICON[crypto]} {crypto}", callback_data=f"acfg|{key}|crypto"),
-                     InlineKeyboardButton('👁 all' if scopes[key] == 'all' else '💼 portfolio',
-                                          callback_data=f"acfg|{key}|scope")])
+        rows.append([InlineKeyboardButton(
+            f"{label}   📈{_KIND_ICON[stock]} 🪙{_KIND_ICON[crypto]} {'👁' if scopes[key] == 'all' else '💼'}",
+            callback_data=f"acfg|{key}|open")])
     return InlineKeyboardMarkup(rows)
 
 
 def _alert_config_lines():
-    settings = cl.read_alert_settings()
-    scopes = cl.read_alert_settings(scopes=True)
-    lines = []
-    for key, (_codes, label, _ds, _dc, desc, odds) in cl.ALERTS.items():
-        stock, crypto = settings[key]
-        who = 'all assets' if scopes[key] == 'all' else 'only assets you hold'
-        lines.append(f"\n<b>{html.escape(label)}</b>: 📈 {stock}, 🪙 {crypto}, {who}\n"
-                     f"<i>{html.escape(desc)} – {html.escape(odds)}</i>")
-    return '\n'.join(lines)
+    # what each signal means, in plain words
+    return '\n'.join(f"<b>{html.escape(label)}</b> – {html.escape(plain)}"
+                      for _codes, label, _ds, _dc, _rule, plain in cl.ALERTS.values())
+
+
+def _alert_detail(key):
+    """Text and buttons of one signal: all choices at once, the current one with ✓."""
+    _codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
+    stock, crypto = cl.read_alert_settings()[key]
+    scope = cl.read_alert_settings(scopes=True)[key]
+
+    def kind_row(asset_type, current):
+        icon = '📈' if asset_type == 'stock' else '🪙'
+        return [InlineKeyboardButton(f"{icon} {_KIND_NAME[kind]}{' ✓' if kind == current else ''}",
+                                     callback_data=f"acfg|{key}|{asset_type}|{kind}") for kind in cl.ALERT_KINDS]
+    text = (f"<b>{html.escape(label)}</b> – {html.escape(plain)}\n\n"
+            "📈 stocks · 🪙 crypto: alarm, info or off? Then: for all assets or only the ones you hold?")
+    rows = [kind_row('stock', stock), kind_row('crypto', crypto),
+            [InlineKeyboardButton(f"👁 All assets{' ✓' if scope == 'all' else ''}",
+                                  callback_data=f"acfg|{key}|scope|all"),
+             InlineKeyboardButton(f"💼 Only mine{' ✓' if scope == 'portfolio_only' else ''}",
+                                  callback_data=f"acfg|{key}|scope|portfolio_only")],
+            [InlineKeyboardButton('⬅ Back', callback_data='acfg|back')]]
+    return text, InlineKeyboardMarkup(rows)
 
 
 async def _cmd_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -642,7 +807,7 @@ async def _cmd_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         return
     try:
         cl.ensure_alert_section()   # normally done at the start of CaSa
-        text, keyboard = _ALERT_CONFIG_TEXT + '\n' + _alert_config_lines(), _alert_config_keyboard()
+        text, keyboard = _ALERT_CONFIG_TEXT + '\n\n' + _alert_config_lines(), _alert_config_keyboard()
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error in config.ini [alerts]: {error}')
         return
@@ -658,27 +823,36 @@ async def _reply_long_markup(update, text, keyboard):
 
 
 async def _cb_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Tap in /smart_alert_config: next kind alarm -> info -> off -> alarm for stocks or crypto
+    # Tap in /smart_alert_config: a signal opens its page; there a choice is saved at once; Back = the overview
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
-    _, key, asset_type = query.data.split('|', 2)
+    parts = query.data.split('|')
     try:
-        if asset_type == 'scope':   # all assets <-> only assets you hold
-            scope = cl.read_alert_settings(scopes=True)[key]
-            cl.set_alert_setting(key, 'scope', 'portfolio_only' if scope == 'all' else 'all')
-        else:
-            stock, crypto = cl.read_alert_settings()[key]
-            current = stock if asset_type == 'stock' else crypto
-            kinds = cl.ALERT_KINDS
-            cl.set_alert_setting(key, asset_type, kinds[(kinds.index(current) + 1) % len(kinds)])
-        keyboard = _alert_config_keyboard()
-    except (OSError, ValueError, KeyError, configparser.Error) as error:
+        if parts[1] == 'back':
+            await query.edit_message_text(_ALERT_CONFIG_TEXT + '\n\n' + _alert_config_lines(), parse_mode='HTML',
+                                          reply_markup=_alert_config_keyboard())
+            return
+        key, what = parts[1], parts[2]
+        if len(parts) == 4 and what == 'scope' and parts[3] in cl.ALERT_SCOPES:
+            cl.set_alert_setting(key, 'scope', parts[3])
+        elif len(parts) == 4 and what in ('stock', 'crypto') and parts[3] in cl.ALERT_KINDS:
+            cl.set_alert_setting(key, what, parts[3])
+        elif len(parts) == 3 and what in ('stock', 'crypto', 'scope'):   # buttons of older messages: next value
+            if what == 'scope':
+                scope = cl.read_alert_settings(scopes=True)[key]
+                cl.set_alert_setting(key, 'scope', 'portfolio_only' if scope == 'all' else 'all')
+            else:
+                stock, crypto = cl.read_alert_settings()[key]
+                kinds = cl.ALERT_KINDS
+                current = stock if what == 'stock' else crypto
+                cl.set_alert_setting(key, what, kinds[(kinds.index(current) + 1) % len(kinds)])
+        text, keyboard = _alert_detail(key)
+    except (OSError, ValueError, KeyError, IndexError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {error}\nNot changed.')
         return
-    # Only the buttons change (the text above them stays the same)
-    await query.edit_message_reply_markup(reply_markup=keyboard)
+    await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
 async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -688,20 +862,25 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     try:
         if not context.args:
+            # like /plan_alert: every event in its own box, the buttons below the last message
             today = datetime.now().date()
             upcoming = [event for event in cl.read_events() if event['date'] >= today]
-            lines = ['Upcoming events:'] if upcoming else ['No upcoming events.']
-            lines += [f"{event['date']:%d/%m/%Y}  {event['name']}" + (f" – {event['text']}" if event['text'] else '')
-                      for event in upcoming]
-            lines.append('\nAdd: /event <symbol> <DD/MM/YYYY> <description>')
+            row = [InlineKeyboardButton('➕ Add event', callback_data='evg|add')]
             if upcoming:
-                lines.append('Delete: tap 🗑 below')
-            # One delete button per event (Telegram allows at most 64 bytes of button data)
-            buttons = [[InlineKeyboardButton(f"🗑 {event['date']:%d/%m} {event['name']}",
-                                             callback_data=f"evdel|{event['key']}")]
-                       for event in upcoming if len(f"evdelok|{event['key']}".encode()) <= 64]
-            await update.message.reply_text('\n'.join(lines)[:4000],
-                                            reply_markup=InlineKeyboardMarkup(buttons) if buttons else None)
+                row.append(InlineKeyboardButton('🗑 Delete event', callback_data='evg|del'))
+            messages, current = [], '<b>Events</b>' if upcoming else 'No upcoming events.'
+            for event in upcoming:
+                box = _event_box(event, today)
+                if func.telegram_length(current + '\n\n' + box) > 4000:
+                    messages.append(current)
+                    current = box
+                else:
+                    current += '\n\n' + box
+            messages.append(current)
+            for number, text in enumerate(messages):
+                last = number == len(messages) - 1
+                await update.message.reply_text(text, parse_mode='HTML',
+                                                reply_markup=InlineKeyboardMarkup([row]) if last else None)
             return
         _, symbol, _, rest = _find_asset(list(context.args), allow_rest=True)
         if not rest:
@@ -712,6 +891,23 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {error}\nNot saved.')
         return
+    await update.message.reply_text(_event_saved(app, name, date))
+
+
+def _event_when(date, today):
+    days = (date - today).days
+    return 'today' if days == 0 else 'tomorrow' if days == 1 else f"in {days} days"
+
+
+def _event_box(event, today):
+    """One event for the /event list, like a plan in /plan_alert: name and when in bold, the values in a box."""
+    lines = [f"date  = {event['date']:%A, %d/%m/%Y}"] + ([f"event = {event['text']}"] if event['text'] else [])
+    return (f"<b>{html.escape(event['name'])}</b> – {_event_when(event['date'], today)}\n"
+            f"<pre>{html.escape(chr(10).join(lines))}</pre>")
+
+
+def _event_saved(app, name, date):
+    """Answer after saving an event (typed /event or the guided ➕ Add event)."""
     days_left = (date - datetime.now().date()).days
     if days_left == 1:
         _cmdq(app).put({'cmd': 'events'})   # event tomorrow: reminder and analysis immediately
@@ -720,7 +916,77 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         when = 'The event is today: no reminder (reminders come one day before).'
     else:
         when = 'Reminder with daily analysis one day before the event at 08:00.'
-    await update.message.reply_text(f"Event saved: {date:%d/%m/%Y} {name}\n{when}")
+    return f"Event saved: {date:%d/%m/%Y} {name}\n{when}"
+
+
+# ── Guided event: asset -> date -> description -> save (state in context.user_data['event']) ──
+_EVENT_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='evg|cancel')]
+_EVENT_QUESTIONS = {'date': 'Date of the event (DD/MM/YYYY, e.g. 17/12/2026)? Send it as a message.',
+                    'text': 'Description (e.g. "Q3 earnings after market close")? Send it as a message.'}
+
+
+async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Buttons of /event: ➕ Add event (guided), 🗑 Delete event, cancel
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    parts = query.data.split('|')
+    action = parts[1]
+    try:
+        if action == 'add':
+            context.user_data.pop('trade', None)   # only one guided input at a time
+            context.user_data.pop('plan', None)
+            await query.edit_message_text('New event: for which asset?',
+                                          reply_markup=_asset_keyboard(cl.read_assets(), 'evg|asset', cancel=False))
+            await query.message.reply_text('Or cancel:', reply_markup=InlineKeyboardMarkup([_EVENT_CANCEL]))
+        elif action == 'del':
+            today = datetime.now().date()
+            upcoming = [event for event in cl.read_events() if event['date'] >= today]
+            # one button per event (Telegram allows at most 64 bytes of button data)
+            buttons = [[InlineKeyboardButton(f"🗑 {event['date']:%d/%m} {event['name']}",
+                                             callback_data=f"evdel|{event['key']}")]
+                       for event in upcoming if len(f"evdelok|{event['key']}".encode()) <= 64]
+            await query.edit_message_text('Delete which event?' if buttons else 'No events to delete.',
+                                          reply_markup=InlineKeyboardMarkup(buttons) if buttons else None)
+        elif action == 'cancel':
+            context.user_data.pop('event', None)
+            await query.edit_message_text('Cancelled. No event saved.')
+        elif action == 'asset':
+            asset_type, symbol = parts[2], parts[3]
+            name = cl.read_assets().get((asset_type, symbol), symbol)
+            context.user_data['event'] = {'symbol': symbol, 'name': name, 'step': 'date'}
+            await query.edit_message_text(f"New event: {name}")
+            await query.message.reply_text(_EVENT_QUESTIONS['date'],
+                                           reply_markup=InlineKeyboardMarkup([_EVENT_CANCEL]))
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.message.reply_text(f'Error: {error}')
+
+
+async def _on_event_text(update, context, event):
+    """Typed answers during the guided event: date, then description (then saved)."""
+    text = ' '.join(update.message.text.split())
+    keyboard = InlineKeyboardMarkup([_EVENT_CANCEL])
+    if event['step'] == 'date':
+        try:
+            date = datetime.strptime(text.replace('.', '/'), '%d/%m/%Y').date()
+            if date < datetime.now().date():
+                raise ValueError('The date is in the past.')
+        except ValueError as error:
+            message = str(error) if 'past' in str(error) else f"Invalid date '{text}' (format DD/MM/YYYY)."
+            await update.message.reply_text(f'{message}\nPlease try again.', reply_markup=keyboard)
+            return
+        event.update(date=f"{date:%d/%m/%Y}", step='text')
+        await update.message.reply_text(_EVENT_QUESTIONS['text'], reply_markup=keyboard)
+        return
+    try:
+        _, name, date = cl.add_event(event['symbol'], event['date'], text)
+    except (OSError, ValueError, configparser.Error) as error:
+        context.user_data.pop('event', None)
+        await update.message.reply_text(f'Error: {error}\nNot saved.')
+        return
+    context.user_data.pop('event', None)
+    await update.message.reply_text(_event_saved(context.application, name, date))
 
 
 async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -755,7 +1021,8 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 PLAN_FORMAT = ('Format: /plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>\n'
                '- for a value you do not use, e.g. no stop-plan: ... 312.15 358.93 - note\n'
-               'Example: /plan_alert TSMC 312.15 358.93 305 1/4 of the position after a rebound')
+               'Example: /plan_alert TSMC 312.15 358.93 305 1/4 of the position after a rebound\n'
+               'Or send the whole /plan_alert block of an AI answer (🤖 Prompt), also with the 5-year view.')
 _PLAN_STATUS_TEXT = {'waiting': '⏳ waiting', 'buy_zone': '🟢 in the buy-zone', 'turn_up': '🔼 turned up after the buy-zone',
                      'target': '💰 at the sell-zone',
                      'ended': '⛔ ended'}
@@ -772,8 +1039,29 @@ def _plan_line(plan):
     return f"• {plan['name']} – {status}\n   {prices}{note}{long_term}"
 
 
+def _plan_box(plan):
+    """One plan for the /plan_alert list: name and status in bold, the values in a box like in planalert.ini
+    (only the fields that are filled in)."""
+    status = _PLAN_STATUS_TEXT[plan['status']]
+    if plan['status'] == 'ended':
+        status += plan['status_text'][len('ended'):]
+    zone_top = cl.plan_zone_top(plan)
+    fields = [('buy-zone', None if zone_top is None else f"{zone_top:.2f}"),
+              ('sell-zone', None if plan['target'] is None else f"{plan['target']:.2f}"),
+              ('stop-plan', None if plan['stop'] is None else f"{plan['stop']:.2f} (daily close)"),
+              ('note', plan['note'] or None),
+              ('thesis-5y', plan.get('thesis') or None),
+              ('breaks-if', ', '.join(plan.get('breaks') or []) or None),
+              ('review', f"{plan['review']:%d/%m/%Y}" if plan.get('review') else None),
+              ('long-status', plan.get('long_status') or None)]
+    lines = [f"{key:<9} = {value}" for key, value in fields if value]
+    return (f"<b>{html.escape(plan['name'])}</b> – {html.escape(status)}\n"
+            f"<pre>{html.escape(chr(10).join(lines) or 'no values')}</pre>")
+
+
 async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /plan_alert: show plans (with 🗑 to delete); /plan_alert <asset> <buy-zone> <sell-zone> <stop-plan> <note>: save one
+    # /plan_alert: show plans (with 🗑 to delete); /plan_alert <asset> <buy-zone> <sell-zone> <stop-plan> <note>: save one;
+    # also the block of an AI answer to 🤖 Prompt: "/plan_alert <asset>", then "buy-zone = ..." with the 5-year view
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -781,33 +1069,55 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     try:
         if not args:
             plans = cl.read_plans()
-            lines = ['<b>Plan alerts</b>'] if plans else ['No plan alerts yet.']
-            lines += [html.escape(_plan_line(plan)) for plan in plans]
             row = [InlineKeyboardButton('➕ Add plan', callback_data='plg|add')]
             if plans:
                 row.append(InlineKeyboardButton('🗑 Delete plan', callback_data='plg|del'))
-            await update.message.reply_text('\n'.join(lines)[:4000], parse_mode='HTML',
-                                            reply_markup=InlineKeyboardMarkup([row]))
+            # every plan in its own box; several messages when they do not fit into one (4096 characters),
+            # the buttons below the last one
+            messages, current = [], '<b>Plan alerts</b>' if plans else 'No plan alerts yet.'
+            for plan in plans:
+                box = _plan_box(plan)
+                if func.telegram_length(current + '\n\n' + box) > 4000:
+                    messages.append(current)
+                    current = box
+                else:
+                    current += '\n\n' + box
+            messages.append(current)
+            for number, text in enumerate(messages):
+                last = number == len(messages) - 1
+                await update.message.reply_text(text, parse_mode='HTML',
+                                                reply_markup=InlineKeyboardMarkup([row]) if last else None)
             return
-        asset_type, symbol, _, rest = _find_asset(list(args), allow_rest=True)
-        if len(rest) < 3:
-            await update.message.reply_text(PLAN_FORMAT)
-            return
-        value = lambda text: None if text.strip() in ('-', '') else cl.parse_price(text)
-        support, target, stop = value(rest[0]), value(rest[1]), value(rest[2])
-        name, _, replaced = cl.add_plan(symbol, support, 0, target, stop, ' '.join(rest[3:]))
+        block = cl.split_plan_command(update.message.text or '')
+        if block:
+            asset_type, symbol, _, _ = _find_asset(block[0])
+            values = cl.parse_plan_block(block[1])
+            name, _, replaced = cl.add_plan(symbol, values['support'], 0, values['target'], values['stop'],
+                                            values['note'], thesis=values['thesis'] or None, breaks=values['breaks'])
+        else:
+            asset_type, symbol, _, rest = _find_asset(list(args), allow_rest=True)
+            if len(rest) < 3:
+                await update.message.reply_text(PLAN_FORMAT)
+                return
+            value = lambda text: None if text.strip() in ('-', '') else cl.parse_price(text)
+            support, target, stop = value(rest[0]), value(rest[1]), value(rest[2])
+            name, _, replaced = cl.add_plan(symbol, support, 0, target, stop, ' '.join(rest[3:]))
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {error}\nNot saved.\n\n{PLAN_FORMAT}')
         return
     plan = next(p for p in cl.read_plans() if p['symbol'] == symbol.lower())
-    text = f"Plan {'replaced' if replaced else 'saved'}: {name}\n{cl.plan_text(plan)}"
+    prices = cl.plan_text(plan)
+    text = '\n'.join(part for part in (f"Plan {'replaced' if replaced else 'saved'}: {name}",
+                                       prices or 'no 3-month plan', cl.plan_long_text(plan)) if part)
     try:
         now = await asyncio.to_thread(func.current_price, symbol.upper() if asset_type == 'stock' else symbol,
                                       asset_type)
         text += f"\nCurrent price {func.format_euro(now)}."
     except Exception:
         pass
-    text += '\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri 08:00–22:00), the stop-plan with the daily close.'
+    if prices:
+        text += ('\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri 08:00–22:00), '
+                 'the stop-plan with the daily close.')
     _cmdq(app).put({'cmd': 'plan_alerts'})   # zone or target may already be reached: check right away
     await update.message.reply_text(text)
 
@@ -883,6 +1193,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     try:
         if action == 'add':
             context.user_data.pop('trade', None)   # only one guided input at a time
+            context.user_data.pop('event', None)
             await query.edit_message_text('New plan: for which asset?',
                                           reply_markup=_asset_keyboard(cl.read_assets(), 'plg|asset', cancel=False))
             await query.message.reply_text('Or cancel:', reply_markup=InlineKeyboardMarkup([_PLAN_CANCEL]))
@@ -1086,6 +1397,7 @@ async def _start_trade_for_asset(message, context, action, asset_type, symbol):
         name = cl.read_assets().get((asset_type, symbol)) or _held_assets().get((asset_type, symbol), symbol)
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError):
         name = symbol
+    context.user_data.pop('event', None)
     context.user_data.pop('plan', None)
     context.user_data['trade'] = {'action': action, 'step': 'amount', 'type': asset_type, 'name': name,
                                   'symbol': symbol if asset_type == 'crypto' else symbol.upper()}
@@ -1131,6 +1443,7 @@ async def _start_guided_trade(message, context, action, note=''):
     if not entries:
         await message.reply_text('No holdings to sell.' if action == 'sell' else 'No assets in assets.ini.')
         return
+    context.user_data.pop('event', None)
     context.user_data.pop('plan', None)   # only one guided input at a time
     context.user_data['trade'] = {'action': action, 'step': 'asset'}
     question = 'Which asset did you buy?' if action == 'buy' else 'Which asset did you sell?'
@@ -1258,6 +1571,20 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Typed answers during the guided /buy or /sell (amount, quantity, other date) or the guided plan;
     # other texts are ignored
+    if update.message is not None and (update.message.text or '').lstrip('` \n').startswith('/plan_alert'):
+        # a plan block pasted with its formatting (code): Telegram does not see a command in it
+        context.args = update.message.text.strip('` \n').split()[1:]
+        await _cmd_plan(update, context)
+        return
+    strategy = context.user_data.get('strategy')   # the other guided inputs end it when they start
+    if (strategy and update.message is not None and _authorized(update, context.application.bot_data['chat_id'])
+            and not any(context.user_data.get(other) for other in ('event', 'plan', 'trade'))):
+        await _on_strategy_text(update, context, strategy)
+        return
+    event = context.user_data.get('event')
+    if event and update.message is not None and _authorized(update, context.application.bot_data['chat_id']):
+        await _on_event_text(update, context, event)
+        return
     plan = context.user_data.get('plan')
     if plan and update.message is not None and _authorized(update, context.application.bot_data['chat_id']):
         await _on_plan_text(update, context, plan)
@@ -1439,7 +1766,7 @@ _TABLE_ROWS_PER_IMAGE = 40   # Telegram limits the image size: more rows are sen
 
 
 async def _reply_transactions_table(update, rows, title):
-    """Transactions as a table image (style of the daily summary), newest first."""
+    """Transactions as a table image (style of the daily screening), newest first."""
     table = []
     for row in rows:
         amount, qty = cl.valid_numbers(row['amount'], row['qty'])
@@ -1540,6 +1867,7 @@ async def _post_init(app: Application) -> None:
         BotCommand("check", "Analyse one asset now"),
         BotCommand("smart_alert", "Assets in the alarm analysis"),
         BotCommand("smart_alert_config", "Alarm, info or off per signal"),
+        BotCommand("strategy", "Target weights of your stocks"),
         BotCommand("event", "Show or add dates"),
         BotCommand("plan_alert", "Show or add trading plans"),
         BotCommand("portfolio", "Daily P&L and trading result"),
@@ -1643,12 +1971,15 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler(["plan_alert", "price_alert"], _cmd_plan))   # /price_alert: old name
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
     app.add_handler(CommandHandler("smart_alert_config", _cmd_alert_config))
+    app.add_handler(CommandHandler(["strategy", "strategie"], _cmd_strategy))
+    app.add_handler(CallbackQueryHandler(_cb_strategy, pattern=r"^strat\|"))
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^aiplan(ok|no)\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))
+    app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_guided, pattern=r"^plg\|"))
     app.add_handler(CallbackQueryHandler(_cb_update, pattern=r"^upd(no)?\|"))

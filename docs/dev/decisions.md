@@ -50,8 +50,8 @@ Why things are the way they are. Newest first; add an entry when a choice is not
 - **Pattern backtest again** (28/11/2026, 48 stocks + 6 cryptos from Yahoo, up to 10 years, walk forward with
   250 values as live, 663 clear breakouts): stocks 50.6 % in breakout direction after 20 days vs. 50.4 % on an
   average day (60 days 49.1 % vs. 50.4 %) – no edge; crypto 58.6 % vs. 50.0 % after 20 days but 48.9 % after
-  60 days (133 cases, 6 coins). So the pattern stays an info. Script only in the scratchpad, charts in
-  `plots/pattern_backtest/` (local).
+  60 days (133 cases, 6 coins). So the pattern stays an info. Script `backtests/patterns.py`, charts in
+  `backtests/results/` (local).
 - **Patterns of stocks stay on the day's high/low** (28/11/2026, same 48 stocks, walk forward): with closing prices
   instead of high/low 515 clear breakouts, 49.7 % in breakout direction after 20 days vs. 50.0 % on an average day
   (60 days 50.5 % vs. 50.1 %); with high/low 530, 50.6 % vs. 50.4 % (60 days 49.1 % vs. 50.4 %). Only 202 breakouts on
@@ -119,3 +119,137 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   better than normal in either group. Overlapping days, a strong period for chips and defence, the sector rule is
   broad (Amazon, McDonald's count as cyclical) – no separate settings per type yet. A Lynch type from Yahoo
   data was unreliable (Google, Spotify as slow growers).
+- **AI prompt: measured values, no CaSa verdicts** (03/12/2026): the user wants the AI to interpret, not CaSa.
+  Part A gives figures (positions among the last 100 values, swing lows/highs with RSI, volume peak, score with
+  its range) instead of words like "Strong down" or a checklist count "3/4", which the AI could misread
+  ("Strong down" was a level, not a direction; "3/4" no probability). Raw price series are not sent: language
+  models calculate badly, CaSa calculates. Facts the AI cannot find itself stay (data source, backtest result).
+- **CoinGecko daily values belong to the day before** (09/12/2026): the value at 00:00 UTC is the close of the
+  previous UTC day, its volume the 24 hours before. CaSa now dates it that way, so the largest move and the
+  volume peak match the news (a Guide could not link the Bitcoin drop of 04/12 to the news of 03-04/12).
+  Hourly data and Yahoo data are not shifted; crypto prices are not stored, so nothing has to be converted.
+- **Targets and own strategy in strategy.txt, simpler assets.ini** (09/12/2026): the user wanted the target
+  weights next to the strategy text and a clearer assets.ini. assets.ini now only says which assets exist and
+  whether they have alarms (`on|off`, index); targets and alarms are independent (before, a target switched the
+  alarms on). The type field was doubled by the section, the currency field was never used (Yahoo gives it).
+  Old files are converted at the start, so the Pi needs no manual change. The strategy text goes to every AI
+  prompt, because ChatGPT's review showed the AI judged buys without knowing the user's entry pattern.
+- **Fear & Greed only for Bitcoin** (09/12/2026, user decision): the Crypto Fear & Greed index of Alternative.me
+  describes the whole crypto market and is closest to Bitcoin; for altcoins it would add noise, for stocks there
+  is only an unofficial CNN source. Always shown with the source "Alternative.me" (user decision); in the prompt
+  as context only (it is partly built from price and volume, so no independent confirmation).
+- **5-year view follows the entry rules** (09/12/2026): the Guide suggested quarterly buys right after saying
+  that without a retest no buy fits the strategy (found by ChatGPT). The fixed-quarter example came from CaSa's
+  own task text; now a long horizon never replaces the entry rules of `strategy.txt`. Personal entry and stop
+  rules (e.g. the stop below the retest low) belong in `strategy.txt`, not in the general template.
+- **Rates and dollar measured by CaSa, not searched** (09/12/2026): yields and the dollar from the web are easy
+  to copy wrongly and cost searches that are needed for company news; Yahoo has them as daily series, so CaSa
+  sends them as measured values like the market comparison. Only the market's expectations for the central banks
+  stay a search task. Macro is background: 1-3 sentences only when it changes the decision, never a signal.
+- **Guide: short verdict, then four open sections** (09/12/2026): the decision first (the notification shows the
+  start); every former check keeps a fixed place, so nothing drops out when the sections are merged. The first
+  version folded the sections in Telegram's expandable quotes - awkward to open on the phone, so the same day the
+  sections became open with fixed headlines (Why, What speaks against it, 3-month plan, 5-year plan; only the
+  verdict headline states the fact) and one or two paragraphs each. The two plans got their own headlines because
+  they answer different questions; the dates of the next 4 weeks are one line under the counter-evidence (risks
+  with a date) instead of a list inside the plan.
+- **Quality backtest with SEC data and two fixed groups** (09/12/2026): today's figures would pick today's
+  winners, and Yahoo has only about 4 years of accounts, so the figures come from the SEC with their filing date
+  (US companies only). Thresholds are ranks at each month end, not fixed numbers (valuations and growth change
+  with the years); only V1 (the strategy's figures) and V2 (the best documented quality) are tested, with a
+  counter-check that must do worse, so that a good result is not one lucky pick among many.
+- **Two hurdles for pattern tests: statistics and depot** (09/12/2026): a single depot path over 10 years can
+  be decided by a few lucky trades, so the statistical test (rule 10, DSR, PBO, hold-out) shows whether an edge is
+  real; the depot rule (at least the ETF's return, or a third less largest fall with at most 1 point less a year)
+  shows whether it is worth it. The breakout level is stored on the breakout day, because daily recomputed zones
+  can move during a pattern; both stop types count as trials while it is open which one is really used.
+- **Binding test rules in the code, not only in the text** (09/12/2026, after an external review): a preliminary
+  result (more than 5 % missing asset-months or a failed split check) blocks a release inside `common.release`,
+  computed from the counts of the data report - a flag or a new run cannot lift it, only better data. An entry at
+  or below the stop is not bought (a stop that is ignored would turn a stop trade into a trade without a stop, and
+  the position size would divide by zero). The control uses only ATR values known before its purchase, and its 20
+  days are one comparison value per trade (otherwise one trade would count 20 times). The variants are frozen
+  (16 and 12 trials), and a test runs only after the function tests with hand-made price paths have passed - a
+  mistake in the rules would otherwise only show up after the result was seen.
+- **Dip vs. trend turn: no new alarm** (09/12/2026, `docs/dev/backtesting.md`): with a stop, none of the four
+  entries beat random entry days of the same assets with the same stop distance, exit and costs, and no variant
+  passed the release rules or the depot hurdle against the MSCI World ETF. The retest pattern of the strategy came
+  about twice a year in the own stocks - too rare for a verdict, and without a sign of an advantage there; the simple
+  trend turn after a fall was not better either. The strategy may keep the retest as a rule of caution, but CaSa
+  presents it as unproven; the ETF savings plan stays the benchmark.
+- **Hold needs its own reason** (10/12/2026, after an external review of a Bitcoin answer): the Guide justified
+  "Hold" only with the missing entry pattern, which says nothing about keeping a position. Holding and adding are
+  now judged apart; a long-term reason is checked by the AI itself, because the user's strategy does not name one
+  for every asset. A rise back to a broken support is named as a test from below (weakness), so it is never read as
+  the bullish retest of the strategy. The plan format stays: CaSa watches one stop per asset, so a stop for a later
+  add is explained in the text, not saved.
+
+**Guide: 20 web searches** (10/12/2026). 12 searches were too few: a quarter of the Guides in the logs used all
+12, and the research for the model comparison hit the limit in all 16 cases. With dynamic filtering
+(`web_search_20260209`) Claude runs several searches at once from code; a batch that goes over `max_uses` fails as
+a whole (Anthropic docs), so even searches that worked are lost and the answer says "not checked". The research
+texts showed that the model did not plan for the limit, so the prompt now names the budget: combine topics, the
+most important first, never more at once than are left. A search costs about 1 cent, so 8 more cost at most
+8 cents per Guide; the stop rule (main reason, strongest counter-evidence and next event supported) still ends
+the research early.
+
+**Backtests: total trials, random test, 30 weeks per half** (10/12/2026, after reading Aronson, Evidence-Based
+Technical Analysis, ch. 6 and 9). His case study tested 6,402 simple rules on the S&P 500: the best one looked
+highly significant in a normal test, but the best of 6,402 useless rules does about as well, so nothing passed.
+Four changes follow: (1) a trial ledger of every test run so far; a new test counts all of them for the DSR,
+because the same ten years of prices are reused and ideas from books were already selected; the hurdle grows
+only with the logarithm of N, so many cases can still pass. (2) The best variant is shown next to the mean of
+all variants; its true value is probably in between. (3) A random test of the best variant (Monte Carlo
+permutation over the matched control or baseline days) in addition to the DSR, which assumes a distribution;
+p <= 0.05 for a release. (4) 30 independent weeks in each half instead of 15: the number of observations is the
+strongest factor against luck. Frozen tests keep their trial numbers; the random test is information there.
+
+**Guide journal** (10/12/2026). The model comparison judges how the Guide writes, not whether its calls are
+right. Like the alarm journal, every Guide verdict is now stored with the last close and compared with the
+market 4 and 13 weeks later (a 3-month plan is the Guide's shortest horizon). The verdict is the first word of
+the first headline; a second answer for the same asset and close replaces the first, so repeated questions on
+one day count once. The report shows the change per verdict, not a hit rate: a useful Guide has Buy and Add
+above Wait and Reduce below Hold. The model is stored too, so Sonnet and Opus can be told apart later. Few
+answers per month: conclusions only after about 30 weeks with a result per verdict, as for the alarms.
+
+**Guide model after the comparison** (10/12/2026). Opus won 13.5 of 16 blind cases and meets the rule fixed
+before the run, mainly through more precise use of the retest strategy and plainer words; each model made one
+clear fact error in part B. A Guide answer costs about 1.4 USD with Opus and 0.3 USD with Sonnet. The rule says
+the switch is justified; whether it is worth the price is the user's choice, so the default stays as it is
+until the user decides.
+
+**Prompt as one file with the Guide's text** (10/12/2026). The user wants Opus without API costs and without
+pasting several messages. `/ai_prompt` now sends one text file to share with the Claude app; its text is built by
+the same function as the API request (`main.guide_request`), so data, rules and layout are identical. Before, the
+prompt had the shorter answer format D of the template. What the app adds itself (its own system text, memory,
+thinking setting) is outside CaSa, so answers can differ a little. Rejected: Telegram's copy button (at most 256
+characters); Claude Code on the Pi with the user's subscription (`claude -p`: no copying, "Save as plan" possible,
+but a bigger change, needs 4 GB RAM, a login on the Pi, and the subscription rule for it is only "for now").
+
+**Share above the target weight** (10/12/2026). Two answers to the same request (ChatGPT and Claude, a holding far
+above its target) showed a gap: the task only said what to do below the target. One answer gave no number of shares,
+the other one named a number without a reason. CaSa now works out the excess in euro and in shares (the same formula
+as for the missing amount, the money leaves the stocks and ETFs), and the task asks whether, when and in which steps
+to sell, with a reason for every partial number; a share above the target alone is no reason to sell at any price.
+Less than one share is not shown. The share rests on `transactions.csv` only: positions missing there make it too
+high, so the AI says so once.
+
+**Plan of the app answer as a command** (10/12/2026). The answer of the Claude or ChatGPT app has no button "Save as
+plan", so the file asks for the plan as a code block that starts with `/plan_alert <symbol>`: copy it, send it to
+the bot, done. `/plan_alert` reads the whole block (also the 5-year view, which the short form with prices only
+cannot carry) with the same `classes.parse_plan_block` as the API answer. Lost line breaks and text pasted as code
+are accepted, because phones do both. The API request stays as it was (block ```` ```planalert ````, button). Only the
+head of the block differs between file and API; data, rules and layout stay one text (`main.guide_request`).
+
+**One action per price level, "Partial sale"** (10/12/2026). In a real answer the same level was "sell down to the
+target" at the top and "check again" further down, and a sell-zone below the average cost was presented without
+saying that it is a loss. The task now asks for exactly one action per price level in the whole answer and for one
+sentence when a sale is below the average cost (a fact, no reason for or against selling: decisions never rest on
+the past gain or loss). CaSa's own message follows: at the sell-zone with a price below the average cost of the
+remaining shares (`classes.open_lots`) it says "Partial sale" and names the loss instead of "Take partial profits".
+
+**Alarms choose, the AI checks, the user decides** (10/12/2026). No signal had a proven edge in the backtest of
+12/2026, so the idea came up to turn the buy alarms into infos. The user keeps them as alarms: "potential buy" is a
+reason to look at the asset, then 🤖 Prompt or Guide (API) judges it with news, levels and the strategy. The last line
+of every alarm says exactly this, short: no buy decision, where to get more information, the decision is the user's.
+Whether the AI chooses better than the alarm alone is not proven; the Guide journal measures it (API answers only).

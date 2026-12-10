@@ -14,11 +14,14 @@ Thumbs.db
 *.lnk
 /transactions.csv
 /assets.ini
+/assets.ini.bak
+/strategy.txt
 /events.ini
 /valuealert.ini
 /valuealert.old.ini
 /planalert.ini
 /alarm_journal.csv
+/guide_journal.csv
 # automatic tests: only local, not on GitHub
 /tests/
 /pytest.ini
@@ -39,3 +42,5 @@ Thumbs.db
 /.serena/
 fundamentals_cache.json
 fundamentals_cache.json.tmp
+/backtests/results/
+/evals/results/

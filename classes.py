@@ -1,5 +1,6 @@
 import configparser
 import csv
+import html
 import math
 import os
 import re
@@ -205,7 +206,9 @@ class CryptoStock:
                         if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
         self.state = func.calc_state_fuctions(self.state, df)
-        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info)
+        position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
+        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
+                                                                            ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower())
         alarms_filter = func.filter(alarms, self.state)
 
         # Return the cut data so that chart and summary use the same 100 values.
@@ -214,14 +217,33 @@ class CryptoStock:
     def plot_send(self, df, data_type, alarms_filter):
         if not alarms_filter:
             return
+        last_line = self.target_line()   # stocks and ETFs: share / target weight
+        if self.type == 'crypto' and self.symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
+            last_line = func.fear_greed_line()
         # A separate image per message prevents it from being overwritten later.
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
             func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern)
             # one tap below the alarm/info: 🤖 Prompt, with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
-            func.pushover_image(image_name, info['msg'], info['priority'], delete_after_send=True, html_format=True,
-                                buttons=button)
+            func.pushover_image(image_name, with_last_line(info['msg'], last_line), info['priority'],
+                                delete_after_send=True, html_format=True, buttons=button)
+
+    def target_line(self):
+        """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise."""
+        if self.type != 'stock':
+            return ''
+        key = (self.type, self.symbol.lower())
+        try:
+            targets = read_targets()
+            if key not in targets:
+                return ''
+            held = held_assets(read_transactions())
+        except (OSError, ValueError) as error:
+            func.log_print(f"Target weight of {self.symbol} not shown: {error}", 'WARN')
+            return ''
+        return target_text(target_status(key, targets, position_values, held),
+                           qty=self.state.amount_crypto_stock, value=position_values.get(key, 0.0))
 
     def get_summary(self, df):
         return {
@@ -238,6 +260,13 @@ class CryptoStock:
             'Total P&L [€]': round(self.state.current_profit, 2),
             'Total P&L [%]': round(self.state.current_profit_pct, 2),
         }
+
+
+def with_last_line(message, line):
+    """The message with one more paragraph at the very end (unchanged if line is empty)."""
+    if not line:
+        return message
+    return message.rstrip('\n') + '\n\n' + html.escape(line)
 
 
 # Shared file checks: the same rules apply when entering and when loading.
@@ -262,9 +291,36 @@ def valid_numbers(amount, qty):
 STOCK_SECTIONS = ('stocks', 'etf')
 
 
+ASSET_TYPE_WORDS = ('crypto', 'stock', 'etf')   # second field of the old format (up to 0.1.15)
+
+
+def asset_fields(symbol, value):
+    """Fields of one entry in assets.ini: (name, alarms on, comparison index, old target text or None).
+    Format since 0.1.16: Name; on|off; comparison index (stocks and ETFs, optional), e.g. "Visa; on; S&P 500".
+    The old format Name; crypto|stock|etf; 0|1|2; currency; index; target (up to 0.1.15) is still read; CaSa
+    converts it at the start (update_assets_format). ValueError for an invalid switch."""
+    parts = [part.strip() for part in value.split(';')]
+    name = parts[0]
+    if len(parts) > 1 and parts[1].lower() in ASSET_TYPE_WORDS:   # old format
+        flag = parts[2] if len(parts) > 2 else ''
+        if flag not in ('', '0', '1', '2'):
+            raise ValueError(f"Invalid alarm flag for {symbol}: '{flag}' (allowed: on or off)")
+        target = (parts[5] if len(parts) > 5 else '') if flag == '2' else None
+        return name, flag in ('1', '2'), parts[4] if len(parts) > 4 else '', target
+    switch = parts[1].lower() if len(parts) > 1 else ''
+    if switch not in ('on', 'off', '1', '0', ''):
+        raise ValueError(f"Invalid alarm switch for {symbol}: '{parts[1]}' (allowed: on or off)")
+    return name, switch in ('on', '1'), parts[2] if len(parts) > 2 else '', None
+
+
+def asset_value(name, alarms, index=''):
+    """Text of an entry in assets.ini, e.g. 'Visa; on; S&P 500'."""
+    return f"{name}; {'on' if alarms else 'off'}" + (f"; {index}" if index else '')
+
+
 def read_benchmarks(path="assets.ini"):
-    """Comparison index of the stocks (fifth field: symbol = Name; stock; 1; currency; index), e.g. DAX,
-    S&P 500 or a Yahoo ticker such as ^NDX: {symbol lower case: text}; stocks without it are missing."""
+    """Comparison index of the stocks and ETFs (last field, e.g. "V = Visa; on; S&P 500"): DAX, S&P 500 or a
+    Yahoo ticker such as ^NDX: {symbol lower case: text}; stocks without it are missing."""
     config = configparser.ConfigParser(interpolation=None)
     config.read(path, encoding="utf-8-sig")
     result = {}
@@ -272,18 +328,166 @@ def read_benchmarks(path="assets.ini"):
         if not config.has_section(section):
             continue
         for symbol, value in config.items(section):
-            parts = [part.strip() for part in value.split(';')]
-            if len(parts) > 4 and parts[4]:
-                result[symbol.strip().lower()] = parts[4]
+            try:
+                index = asset_fields(symbol, value)[2]
+            except ValueError:   # read_assets reports it
+                continue
+            if index:
+                result[symbol.strip().lower()] = index
     return result
 
 
+# strategy.txt (private): target weights of stocks and ETFs and your own rules for the AI prompt
+STRATEGY_FILE = 'strategy.txt'
+STRATEGY_TEMPLATE = """# My strategy for CaSa (private file).
+# [targets]: target weight in % of my stocks and ETFs (crypto not counted), at most 100 together, e.g. VWCE.DE = 70.
+#   CaSa shows "Share / Target" in alarms, the daily P&L and the AI prompt. Also with /strategy in Telegram.
+# [strategy]: my own rules in plain words, e.g. how I like to buy, my holding period, a loss budget per position.
+#   CaSa adds this text to every AI prompt (/ai_prompt and Guide). Empty = nothing is added.
+
+[targets]
+
+[strategy]
+"""
+
+
+def ensure_strategy_file(path=STRATEGY_FILE):
+    """Creates strategy.txt with the explanation when it is missing. True if created."""
+    if os.path.exists(path):
+        return False
+    with open(path, 'w', encoding='utf-8') as file:
+        file.write(STRATEGY_TEMPLATE)
+    return True
+
+
+def _target_weight(symbol, text):
+    """Target weight in %, e.g. '3', '3,5 %'; ValueError if it is not between 0 and 100."""
+    text = str(text).replace(',', '.').rstrip('%').strip()
+    try:
+        weight = float(text)
+    except ValueError:
+        weight = None
+    if weight is None or not 0 < weight < 100:
+        raise ValueError(f"Invalid target weight for {symbol}: '{text}' (a number above 0 and below 100, "
+                         f"e.g. 3 for 3 %)")
+    return weight
+
+
+def read_strategy(path=STRATEGY_FILE):
+    """strategy.txt -> (target weights {('stock', symbol lower case): %}, your strategy text for the AI).
+    A missing file is ({}, ''); ValueError for an invalid target line. Lines starting with # are comments."""
+    if not os.path.exists(path):
+        return {}, ''
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    section, targets, text = None, {}, []
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.lower() in ('[targets]', '[strategy]'):
+            section = stripped[1:-1].lower()
+            continue
+        if not stripped.startswith(('#', ';')) and section == 'strategy':
+            text.append(line.rstrip())
+        elif stripped and not stripped.startswith(('#', ';')) and section == 'targets':
+            symbol, separator, value = stripped.partition('=')
+            if not separator or not symbol.strip():
+                raise ValueError(f"{path}, line {number}: '{stripped}' is not 'symbol = target in %'")
+            targets[('stock', symbol.strip().lower())] = _target_weight(symbol.strip(), value)
+    return targets, '\n'.join(text).strip()
+
+
+def read_targets(path=STRATEGY_FILE):
+    """Target weights of the stocks and ETFs (strategy.txt [targets]): {('stock', symbol lower case): %}."""
+    return read_strategy(path)[0]
+
+
+def set_target(symbol, asset_type, weight, path=STRATEGY_FILE):
+    """Sets the target weight in % of a stock or ETF in strategy.txt [targets]; 0 or None removes it.
+    The alarms in assets.ini are not touched. Comments and the strategy text stay."""
+    if asset_type == 'crypto':
+        raise ValueError("A target weight is only for stocks and ETFs, not for crypto.")
+    if weight:
+        _target_weight(symbol, f"{weight:g}")
+    ensure_strategy_file(path)
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    new = f"{symbol.upper():<10} = {weight:g}" if weight else None
+    section, last, found = None, None, None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            section = stripped[1:-1].strip().lower()
+            if section == 'targets':
+                last = index
+            continue
+        if section == 'targets' and stripped:
+            last = index
+            if not stripped.startswith(('#', ';')) and stripped.partition('=')[0].strip().lower() == symbol.lower():
+                found = index
+    if found is not None:
+        if new:
+            lines[found] = new
+        else:
+            del lines[found]
+    elif new and last is None:
+        lines += ['', '[targets]', new]
+    elif new:
+        lines.insert(last + 1, new)
+    _write_lines(path, lines)
+
+
+# Value in EUR of your own positions from the last analysis of each asset: {(type, symbol lower case): €}
+position_values = {}
+
+
+def target_status(key, targets, values, held):
+    """(target %, now %, gap in €) of an asset with a target weight, None without one. Gap: above 0 = € to buy
+    to reach the target, below 0 = € to sell (the money leaves the stocks and ETFs, as it comes in for a buy).
+    now and gap are None while not every stock you hold has been analysed yet (e.g. just after the start).
+    The base is the value of all stocks and ETFs you hold (crypto not counted)."""
+    if key not in targets:
+        return None
+    target = targets[key]
+    stocks = {asset for asset in held if asset[0] == 'stock'}
+    if not stocks <= set(values):
+        return target, None, None
+    base = sum(values[asset] for asset in stocks)
+    value = values.get(key, 0.0) if key in held else 0.0
+    if base <= 0:
+        return target, None, None
+    # buying x € more: (value + x) / (base + x) = target -> x = (target * base - value) / (1 - target);
+    # x below 0: selling. Targets are below 100 %.
+    share = target / 100
+    return target, value / base * 100, (share * base - value) / (1 - share)
+
+
+def target_text(status, qty=0.0, value=0.0):
+    """Last line of alarms and infos: share of your stocks / target weight, how far below or above the target
+    ('–' as share while it is not known, e.g. a stock you hold could not be analysed). With the quantity and
+    value of the position also the number of shares above the target; less than one share is left out."""
+    if status is None:
+        return ''
+    target, now, gap = status
+    text = f"Share / Target: {'–' if now is None else f'{now:.1f} %'} / {target:g} %"
+    if now is not None and gap >= 1:
+        text += f" (about {gap:,.0f} € below the target)"
+    elif now is not None and gap <= -1:
+        shares = ''
+        if qty > 0 and value > 0:
+            digits = 0 if float(qty).is_integer() else 1   # savings plans: parts of a share
+            number = round(-gap / value * qty, digits)
+            if number <= 0:
+                return text
+            shares = f": {number:.{digits}f} of {qty:.8g} shares"
+        text += f" (about {-gap:,.0f} € above the target{shares})"
+    return text
+
+
 def read_assets(path="assets.ini", alarm_only=False):
-    """Format per line: symbol = Name; crypto|stock; 1; currency; comparison index (stocks, optional)
-    The 1 means: evaluated in the automatic alarm analysis. Without 1 (or with 0) only available for
-    /check and /ai. The currency at the end (e.g. USD) is optional and only for your overview: CaSa takes
-    the currency from Yahoo and converts every price to EUR.
-    alarm_only=True returns only the assets with 1."""
+    """All assets of assets.ini: {(type, symbol lower case): name}; [stocks] and [etf] are both type 'stock'.
+    Format per line: symbol = Name; on|off; comparison index (stocks and ETFs, optional), see asset_fields.
+    on: part of the automatic alarm analysis; off or empty: only /check and /ai.
+    alarm_only=True returns only the assets with on."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding="utf-8-sig"):
         raise FileNotFoundError(f"{path} not found.")
@@ -295,16 +499,10 @@ def read_assets(path="assets.ini", alarm_only=False):
             symbol = symbol.strip().lower()
             if not symbol or any(char in symbol for char in '/\\:*?"<>|'):
                 raise ValueError(f"Invalid symbol in [{section}]: {symbol}")
-            parts = [part.strip() for part in value.split(';')]
-            alarm = parts[2] if len(parts) > 2 else ''
-            if alarm not in ('', '0', '1'):
-                raise ValueError(f"Invalid alarm flag for {symbol}: '{alarm}' (allowed: 1, 0 or empty)")
-            currency = parts[3] if len(parts) > 3 else ''
-            if currency and not (len(currency) == 3 and currency.isalpha()):
-                raise ValueError(f"Invalid currency for {symbol}: '{currency}' (three letters such as USD, or empty)")
-            if alarm_only and alarm != '1':
+            name, alarms, _index, _target = asset_fields(symbol, value)
+            if alarm_only and not alarms:
                 continue
-            entries[(asset_type, symbol)] = parts[0] or symbol
+            entries[(asset_type, symbol)] = name or symbol
     if not entries and not alarm_only:
         raise ValueError(f"{path} contains no active symbols.")
     return entries
@@ -477,7 +675,8 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 # Messages:
 #   price at or below buy-zone   -> no message yet: CaSa notes it, the price may still fall
 #   after the buy-zone: daily close above it again and the 12-day average rising -> "Turn up"
-#   price at or above sell-zone  -> "Take partial profits" (only when you hold it)
+#   price at or above sell-zone  -> "Take partial profits" (only when you hold it); below your average
+#                                   cost "Partial sale", because it would be a loss
 #   daily close below stop-plan  -> "Setup cancelled" (not held) or "Exit" (held); the plan ends
 # Buy-zone and sell-zone: checked every hour (stocks Monday to Friday 08:00-22:00), at most one message a day;
 # "Turn up": checked with the daily closing prices.
@@ -713,6 +912,45 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
     return assets[(asset_type, symbol)], asset_type, replaced
 
 
+def parse_plan_block(block):
+    """'support = 312.15' ... lines of a planalert block -> dict for add_plan. ValueError if unusable."""
+    if not block.strip():
+        raise ValueError('the answer contains no planalert block.')
+    values = {}
+    for line in block.splitlines():
+        if '=' in line:
+            key, value = line.split('=', 1)
+            values[key.strip().lower()] = value.strip()
+    price = lambda key: parse_price(values[key]) if values.get(key, '').strip('<>- ') else None
+    # buy-zone/sell-zone/stop-plan; the old names (support + max_entry %, target, stop) are still understood
+    support = price('buy-zone')
+    if support is None and price('support') is not None:
+        support = price('support') * (1 + parse_percent(values.get('max_entry', '').strip() or '0') / 100)
+    plan = {'support': support, 'target': price('sell-zone') or price('target'),
+            'stop': price('stop-plan') or price('stop'), 'max_entry': 0.0,
+            'note': ' '.join(values.get('note', '').split()),
+            # 5-year view (optional): the reason to own it and the conditions CaSa can check
+            'thesis': ' '.join(values.get('thesis-5y', '').split()),
+            'breaks': parse_breaks(values.get('breaks-if', ''))}
+    check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'], long_term=bool(plan['thesis']))
+    return plan
+
+
+_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if)\s*=', re.IGNORECASE)
+
+
+def split_plan_command(text):
+    """'/plan_alert TT' followed by the lines of a plan block (copied from an AI answer) -> (words of the asset,
+    block for parse_plan_block); None for the short form with prices only. Line breaks that got lost when
+    copying do not matter: every value starts at its name."""
+    if not re.search(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|thesis-5y)\s*=', text, re.IGNORECASE):
+        return None
+    text = ' '.join(text.replace('```', ' ').split())
+    start = _PLAN_BLOCK_KEY.search(text).start()
+    block = _PLAN_BLOCK_KEY.sub(lambda match: f"\n{match.group(1).lower()} =", text[start:])
+    return text[:start].split()[1:], block.strip()
+
+
 def delete_plan(symbol, path=PLAN_FILE):
     """Remove the plan of one asset (whole section). Returns the removed lines."""
     if not os.path.exists(path):
@@ -792,13 +1030,12 @@ def convert_value_alerts(old_path='valuealert.ini', path=PLAN_FILE, today=None):
 
 
 def set_alarm(symbol, asset_type, active, path="assets.ini"):
-    """Sets the alarm flag (1 = on, 0 = off) of an asset in assets.ini.
-    The file is changed line by line so that comments and alignment are kept."""
+    """Switches the alarms of an asset in assets.ini on or off. Only this line is rewritten (in the current
+    format); comments, alignment and the other lines stay."""
     sections = ('crypto',) if asset_type == 'crypto' else STOCK_SECTIONS
-    section_name = ' or '.join(sections)
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
-    section, found = None, False
+    section = None
     for index, line in enumerate(lines):
         stripped = line.strip()
         if stripped.startswith('[') and stripped.endswith(']'):
@@ -809,26 +1046,90 @@ def set_alarm(symbol, asset_type, active, path="assets.ini"):
         key, value = line.split('=', 1)
         if key.strip().lower() != symbol.lower():
             continue
-        parts = [part.strip() for part in value.split(';')]
-        while len(parts) < 3:
-            parts.append(asset_type if len(parts) == 1 else '')
-        parts[2] = '1' if active else '0'
-        lines[index] = f"{key}= {'; '.join(parts)}"
-        found = True
-        break
-    if not found:
-        raise ValueError(f"{symbol} is not in {path} in section [{section_name}].")
-    # Write a complete new file first, then replace it (as for transactions.csv)
-    directory = os.path.dirname(os.path.abspath(path))
-    temp_path = None
-    try:
-        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=directory, suffix='.tmp', delete=False) as file:
-            temp_path = file.name
-            file.write('\n'.join(lines) + '\n')
-        os.replace(temp_path, path)
-    finally:
-        if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
+        name, _alarms, benchmark, target = asset_fields(symbol, value)
+        if target and asset_type != 'crypto':   # an old line with a target weight: it moves to strategy.txt
+            set_target(symbol, asset_type, _target_weight(symbol, target))
+        lines[index] = f"{key}= {asset_value(name or key.strip(), active, '' if asset_type == 'crypto' else benchmark)}"
+        _write_lines(path, lines)
+        return
+    raise ValueError(f"{symbol} is not in {path} in section [{' or '.join(sections)}].")
+
+
+ASSETS_HEADER = [
+    '# CaSa assets: all stocks, ETFs and cryptocurrencies known to the program (transactions: transactions.csv)',
+    '#',
+    '# Format: symbol = Name; on|off; comparison index',
+    '#   on   = in the alarm analysis (hourly/daily), also when you do not hold it (also /smart_alert in Telegram)',
+    '#   off  = only /check and the AI prompt; assets you hold are analysed anyway',
+    '#   comparison index = stocks and ETFs, optional: the market it is compared with (e.g. DAX, MDAX, S&P 500,',
+    '#          MSCI World or a Yahoo symbol such as ^NDX); empty: CaSa chooses',
+    '#   # at the start of a line hides the asset completely. Names up to 15 characters fit the tables.',
+    '# Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram).',
+    '#',
+    '# How many with "on"? The free data sources limit the requests:',
+    '# - Crypto (CoinGecko): about 8, with your own key in config.ini about 12 (about 26 requests per coin a day).',
+    '# - Stocks and ETFs (Yahoo): 30-40; the real limit is the number of messages.',
+    '# - Stocks: preferably the home exchange with the most trading (e.g. NVDA, RHM.DE); EUR listings need no',
+    '#   exchange rate.',
+]
+OLD_ASSETS_FORMAT_WORD = 'crypto|stock'   # in the explanation at the top of assets.ini up to 0.1.15
+
+
+def update_assets_format(path="assets.ini", strategy_path=STRATEGY_FILE):
+    """Up to 0.1.15 a line was 'symbol = Name; stock; 0|1|2; currency; index; target'. It becomes
+    'symbol = Name; on|off; index' (the type is the section, the currency came from Yahoo anyway); target
+    weights (2) move to strategy.txt [targets]; the long explanation at the top becomes the short one. Hidden
+    lines (# at the start) are converted too. The old file is kept as assets.ini.bak. Returns the changes."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    first = next((i for i, line in enumerate(lines) if line.strip().startswith('[')), len(lines))
+    old_head = any(OLD_ASSETS_FORMAT_WORD in line for line in lines[:first] if line.lstrip().startswith('#'))
+    out, targets, notes, converted, section = [], {}, [], 0, None
+    for line in lines[first:]:
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            section = stripped[1:-1].strip().lower()
+            out.append(line)
+            continue
+        hidden = re.match(r'(\s*[#;]\s*)(.*)', line)
+        prefix, body = (hidden.group(1), hidden.group(2)) if hidden else ('', line)
+        key, separator, value = body.partition('=')
+        old = (separator and section in ('crypto',) + STOCK_SECTIONS and len(value.split(';')) > 1
+               and value.split(';')[1].strip().lower() in ASSET_TYPE_WORDS)
+        if not old:
+            out.append(line)
+            continue
+        try:
+            name, alarms, benchmark, target = asset_fields(key.strip(), value)
+        except ValueError:   # an invalid old flag: the line stays, read_assets reports it
+            out.append(line)
+            continue
+        out.append(f"{prefix}{key}= {asset_value(name, alarms, '' if section == 'crypto' else benchmark)}")
+        converted += 1
+        if target is not None and not hidden:
+            if section == 'crypto':
+                notes.append(f"assets.ini: target weight of {key.strip()} dropped (only for stocks and ETFs)")
+                continue
+            try:
+                targets[key.strip()] = _target_weight(key.strip(), target)
+            except ValueError as error:
+                notes.append(f"assets.ini: {error} - not moved to {strategy_path}")
+    if not converted and not old_head:
+        return []
+    with open(path, 'rb') as source, open(path + '.bak', 'wb') as backup:   # an exact copy
+        backup.write(source.read())
+    head = ASSETS_HEADER + [''] if old_head else lines[:first]
+    _write_lines(path, head + out)
+    for symbol, weight in targets.items():
+        set_target(symbol, 'stock', weight, strategy_path)
+    changes = [f"assets.ini: simpler format 'symbol = Name; on|off; comparison index' ({converted} lines), "
+               f"the old file is kept as assets.ini.bak"]
+    if targets:
+        changes.append(f"target weights moved to {strategy_path}: "
+                       + ', '.join(f"{symbol} {weight:g} %" for symbol, weight in targets.items()))
+    return changes + notes
 
 
 def transaction_file_rows(rows):
@@ -1161,7 +1462,7 @@ def weekly_pnl(rows, prices, weeks=13, today=None):
 
 
 # ── Alarm and info switches (config.ini [alerts]) ──────────────────────────
-# Alarms: signals with an advantage in the backtest ("Potential buy/sell", recorded in the alarm journal).
+# Alarms: signals with an advantage in the backtest ("Trigger: ... – potential buy/sell", recorded in the alarm journal).
 # Infos: notable events without a proven forecast ("Info", for your overview).
 # Value per entry: all | stock | crypto | off
 ALERTS = func.ALERTS
@@ -1536,18 +1837,25 @@ def set_alert_setting(key, asset_type, kind, path='config.ini'):
 
 
 # ── Alarm journal (alarm_journal.csv) ──────────────────────────────────────
-# Every sent alarm with its price; 20 values (trading days for stocks, days for crypto) later the result is
-# filled in. This shows over time whether the alarms also work on new data, not only in the backtest.
+# Every sent alarm with its price; 20 and 60 values (trading days for stocks, days for crypto) later the
+# result is filled in, also compared with the market. This shows over time whether the alarms also work on new data, not only in the backtest.
 JOURNAL_PATH = 'alarm_journal.csv'
-JOURNAL_HEADER = ['date', 'time', 'type', 'symbol', 'name', 'code', 'alarm', 'direction', 'period', 'price',
-                  'score', 'watched', 'price_20', 'return_20', 'hit']
-JOURNAL_HORIZON = 20
+# 0.1.15 and before: only the result after 20 values (converted at the start by update_journal_header)
+JOURNAL_HEADER_0115 = ['date', 'time', 'type', 'symbol', 'name', 'code', 'alarm', 'direction', 'period', 'price',
+                       'score', 'watched', 'price_20', 'return_20', 'hit']
+# since then also after 60 values and compared with the market (index: ticker of the benchmark, '-' = none)
+JOURNAL_HEADER = JOURNAL_HEADER_0115 + ['index', 'excess_20', 'price_60', 'return_60', 'excess_60']
+JOURNAL_HORIZONS = (20, 60)   # trading days (crypto: days), as in the backtest; 60 decides
+JOURNAL_COSTS = 0.2           # % for buying and selling together, as in the backtest (backtests/common.COSTS)
+JOURNAL_MIN_WEEKS = 30        # independent weeks with a result before drawing conclusions (backtest rule 6)
+NO_INDEX = '-'                # Bitcoin: no market to compare with, its own change counts
 ALARM_NAMES = {'121': 'Positive-5', '141': 'Score>8', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
-# Backtest 0.1.11 (54 assets, 20 days): share of alarms in the right direction
-ALARM_BACKTEST_HITS = {'121': 54, '141': 55, '151': 58, '201': 46}
+# Backtest (backtests/all_alerts.py): excess over a normal day of the same asset after 60 days, after costs,
+# in the alarm direction (percentage points). Filled in from the run with the method of 01/12/2026.
+ALARM_BACKTEST_EXCESS = {}
 
 
 def read_journal(path=JOURNAL_PATH):
@@ -1567,55 +1875,116 @@ def _write_journal(rows, path):
     _write_lines(path, lines)
 
 
+def update_journal_header(path=JOURNAL_PATH):
+    """alarm_journal.csv of 0.1.15 and before -> the columns for the market comparison and the 60-day result
+    (empty, filled in by journal_update). The old file is kept as alarm_journal.csv.bak.
+    Returns True when the file was converted."""
+    try:
+        with open(path, encoding='utf-8-sig', newline='') as file:
+            text = file.read()
+    except FileNotFoundError:
+        return False
+    if text.partition('\n')[0].rstrip('\r') != ';'.join(JOURNAL_HEADER_0115):
+        return False
+    rows = list(csv.DictReader(text.splitlines(), delimiter=';'))
+    _write_text(path + '.bak', text)
+    _write_journal(rows, path)
+    return True
+
+
 def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH):
-    """Record one sent alarm."""
+    """Record one sent alarm (the market to compare with is looked up with the first result)."""
     rows = read_journal(path)
     rows.append({'date': pd.Timestamp(date).strftime('%d/%m/%Y'), 'time': datetime.now().strftime('%H:%M'),
                  'type': asset_type, 'symbol': symbol.lower(), 'name': ' '.join(str(name).replace(';', ',').split()),
                  'code': code, 'alarm': ALARM_NAMES.get(code, code), 'direction': 'buy' if code.startswith('1') else 'sell',
-                 'period': period, 'price': f"{float(price):.6g}", 'score': score, 'watched': int(bool(watched)),
-                 'price_20': '', 'return_20': '', 'hit': ''})
+                 'period': period, 'price': f"{float(price):.6g}", 'score': score, 'watched': int(bool(watched))})
     _write_journal(rows, path)
 
 
-def journal_update(prices, path=JOURNAL_PATH, horizon=JOURNAL_HORIZON):
-    """Fill in the result of open alarms once `horizon` later prices exist.
-    prices: {(type, symbol lower): daily price series}. Returns the number of alarms evaluated now."""
+def _journal_excess(row, start, end_day, change, benchmark):
+    """Change of the asset minus the change of its market over the same days (both in euro), '' if unknown."""
+    if row['index'] == NO_INDEX:
+        return f"{change:.2f}"
+    if not row['index']:
+        return ''
+    try:
+        closes = benchmark(row['index'])
+        before, after = closes[closes.index <= start], closes[closes.index <= end_day]
+        if before.empty or after.empty:
+            return ''
+        return f"{change - (float(after.iloc[-1]) / float(before.iloc[-1]) - 1) * 100:.2f}"
+    except Exception as error:   # market data missing: tried again at the next update
+        func.log_print(f"Alarm journal: no market comparison for {row['symbol']} ({error})", 'WARN')
+        return ''
+
+
+def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None):
+    """Fill in the results of open alarms once 20 and 60 later prices exist: the change and the change
+    compared with the market. prices: {(type, symbol lower): daily price series}; benchmark(ticker): daily
+    closes of the market in euro; index_of(type, symbol): ticker of the market ('-' for none).
+    Returns the number of results filled in now."""
+    benchmark = benchmark or func.benchmark_eur_closes
+    index_of = index_of or func.journal_index
     rows = read_journal(path)
     done = 0
+    changed = False
     for row in rows:
-        if row['return_20'] or (row['type'], row['symbol']) not in prices:
-            continue
-        series = prices[(row['type'], row['symbol'])]
-        later = series[series.index > pd.to_datetime(row['date'], format='%d/%m/%Y')]
-        if len(later) < horizon:
-            continue
-        end = float(later.iloc[horizon - 1])
-        change = (end / float(row['price']) - 1) * 100
-        row['price_20'], row['return_20'] = f"{end:.6g}", f"{change:.2f}"
-        row['hit'] = int(change > 0 if row['direction'] == 'buy' else change < 0)
-        done += 1
-    if done:
+        series = prices.get((row['type'], row['symbol']))
+        start = pd.to_datetime(row['date'], format='%d/%m/%Y')
+        if series is None or series.empty or series.index[0] > start:
+            continue   # the series must reach back to the alarm day, otherwise the later values are not the next ones
+        later = series[series.index > start]
+        for horizon in JOURNAL_HORIZONS:
+            if len(later) < horizon:
+                continue
+            if row[f'return_{horizon}'] and row[f'excess_{horizon}']:
+                continue
+            if not row['index']:
+                try:
+                    row['index'] = index_of(row['type'], row['symbol']) or NO_INDEX
+                except Exception as error:   # tried again at the next update
+                    func.log_print(f"Alarm journal: no market for {row['symbol']} ({error})", 'WARN')
+            end_day, end = later.index[horizon - 1], float(later.iloc[horizon - 1])
+            change = (end / float(row['price']) - 1) * 100
+            if not row[f'return_{horizon}']:
+                row[f'price_{horizon}'], row[f'return_{horizon}'] = f"{end:.6g}", f"{change:.2f}"
+                if horizon == 20:
+                    row['hit'] = int(change > 0 if row['direction'] == 'buy' else change < 0)
+                done += 1
+            row[f'excess_{horizon}'] = _journal_excess(row, start, end_day, change, benchmark)
+            changed = True
+    if changed:
         _write_journal(rows, path)
     return done
 
 
 def journal_stats(path=JOURNAL_PATH):
-    """Per alarm: count, evaluated, hits in %, average change after 20 values, backtest hits."""
+    """Per alarm: count, weeks with alarms, and per horizon the weeks with a result and the average excess
+    over the market in the alarm direction after costs. Alarms of one calendar week count once (mean of the
+    week): they often come from the same market move (backtest rule 6)."""
     rows = read_journal(path)
     stats = {}
     for row in rows:
-        entry = stats.setdefault(row['code'], {'alarm': row['alarm'], 'count': 0, 'evaluated': 0, 'hits': 0, 'returns': []})
+        entry = stats.setdefault(row['code'], {'alarm': row['alarm'], 'count': 0, 'weeks': set(), 'waiting': 0,
+                                               'cases': {h: {} for h in JOURNAL_HORIZONS}})
         entry['count'] += 1
-        if row['return_20']:
-            entry['evaluated'] += 1
-            entry['hits'] += int(row['hit'])
-            entry['returns'].append(float(row['return_20']))
+        week = pd.to_datetime(row['date'], format='%d/%m/%Y').isocalendar()[:2]
+        entry['weeks'].add(week)
+        if not row[f'return_{max(JOURNAL_HORIZONS)}']:
+            entry['waiting'] += 1
+        sign = 1 if row['direction'] == 'buy' else -1   # sell: falling more than the market is good
+        for horizon in JOURNAL_HORIZONS:
+            if row[f'excess_{horizon}']:
+                entry['cases'][horizon].setdefault(week, []).append(sign * float(row[f'excess_{horizon}']) - JOURNAL_COSTS)
     for code, entry in stats.items():
-        n = entry['evaluated']
-        entry['hit_pct'] = 100 * entry['hits'] / n if n else None
-        entry['avg_return'] = sum(entry['returns']) / n if n else None
-        entry['backtest_hit_pct'] = ALARM_BACKTEST_HITS.get(code)
+        entry['weeks'] = len(entry['weeks'])
+        for horizon in JOURNAL_HORIZONS:
+            weekly = [sum(values) / len(values) for values in entry['cases'][horizon].values()]
+            entry[f'done_{horizon}'] = len(weekly)
+            entry[f'excess_{horizon}'] = sum(weekly) / len(weekly) if weekly else None
+        del entry['cases']
+        entry['backtest'] = ALARM_BACKTEST_EXCESS.get(code)
     first = min((pd.to_datetime(row['date'], format='%d/%m/%Y') for row in rows), default=None)
     return stats, first
 
@@ -1625,22 +1994,168 @@ def journal_report(path=JOURNAL_PATH):
     stats, first = journal_stats(path)
     if not stats:
         return '<b>Alarm journal</b>\nNo alarms recorded yet.'
+    final = max(JOURNAL_HORIZONS)
     order = [code for code in ALARM_NAMES if code in stats] + sorted(set(stats) - set(ALARM_NAMES))
-    lines = [f"{'Alarm':<15}{'n':>3}{'done':>5}{'hits':>6}{'avg':>8}{'test':>6}"]
+    number = lambda value: f"{value:+.1f}" if value is not None else '–'
+    lines = [f"{'Alarm':<15}{'n':>3}{'weeks':>7}{'20d':>7}{'60d':>7}{'test':>6}"]
     for code in order:
         e = stats[code]
-        hit = f"{e['hit_pct']:.0f}%" if e['hit_pct'] is not None else '–'
-        avg = f"{e['avg_return']:+.1f}%" if e['avg_return'] is not None else '–'
-        test = f"{e['backtest_hit_pct']}%" if e['backtest_hit_pct'] else '–'
-        lines.append(f"{e['alarm'][:15]:<15}{e['count']:>3}{e['evaluated']:>5}{hit:>6}{avg:>8}{test:>6}")
-    waiting = sum(e['count'] - e['evaluated'] for e in stats.values())
-    evaluated = sum(e['evaluated'] for e in stats.values())
+        weeks = f"{e[f'done_{final}']}/{e['weeks']}"
+        lines.append(f"{e['alarm'][:15]:<15}{e['count']:>3}{weeks:>7}{number(e['excess_20']):>7}"
+                     f"{number(e['excess_60']):>7}{number(e['backtest']):>6}")
+    waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Alarm journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
-            f"done = result after {JOURNAL_HORIZON} trading days (crypto: days) known, hits = price moved in the "
-            f"alarm direction, avg = average change (sell: falling is good), test = hits in the backtest.\n"
-            f"{waiting} alarms still waiting for their result.")
-    if evaluated < 30:
-        text += "\n<i>Still few results: wait for about 30 per alarm before drawing conclusions.</i>"
+            f"n = alarms. weeks = weeks with a {final}-day result / weeks with alarms (alarms of one week count "
+            f"once: they often come from the same market move). 20d / 60d = average change after 20 and 60 "
+            f"trading days (crypto: days) compared with the market (stocks: their index, crypto: Bitcoin, both "
+            f"in euro), after {JOURNAL_COSTS:g} % costs, in percentage points: + = better than the market (sell "
+            f"alarms: + = fell more than the market). test = the same after 60 days in the backtest, compared "
+            f"with a normal day of the asset.\n"
+            f"{waiting} alarms still waiting for their {final}-day result.")
+    if min(e[f'done_{final}'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
+        text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
+                 f"before drawing conclusions.</i>")
+    return text
+
+
+# ── Guide journal (guide_journal.csv) ──────────────────────────────────────
+# Every Guide verdict (/ai_api_guide) with the last close of its asset; 4 and 13 weeks later the change of the
+# asset and of its market is filled in. This shows over time whether the Guide's calls (Buy, Wait, ...) tell
+# good and bad moments apart - like the alarm journal for the alarms.
+GUIDE_JOURNAL_PATH = 'guide_journal.csv'
+GUIDE_JOURNAL_HEADER = ['date', 'time', 'type', 'symbol', 'name', 'verdict', 'held', 'price', 'model', 'index',
+                        'price_4w', 'return_4w', 'excess_4w', 'price_13w', 'return_13w', 'excess_13w']
+GUIDE_WEEKS = (4, 13)   # calendar weeks after the verdict: the first close on or after that day counts
+GUIDE_VERDICTS = ('Buy', 'Add', 'Wait', 'Hold', 'Reduce', 'Postpone')   # the decision words of the Guide task
+
+
+def guide_verdict(text):
+    """The decision of a Guide answer: the first word of its first headline ('# Wait: no retest yet' -> 'Wait'),
+    None when it is not one of GUIDE_VERDICTS."""
+    for line in text.splitlines():
+        if line.lstrip().startswith('#'):
+            words = line.strip().lstrip('#').strip().split()
+            word = words[0].strip('*,.:').capitalize() if words else ''
+            return word if word in GUIDE_VERDICTS else None
+    return None
+
+
+def read_guide_journal(path=GUIDE_JOURNAL_PATH):
+    """All Guide journal rows (missing file = empty journal)."""
+    try:
+        with open(path, newline='', encoding='utf-8-sig') as file:
+            reader = csv.DictReader(file, delimiter=';')
+            if reader.fieldnames != GUIDE_JOURNAL_HEADER:
+                raise ValueError(f"{path} has a wrong or missing header.")
+            return list(reader)
+    except FileNotFoundError:
+        return []
+
+
+def _write_guide_journal(rows, path):
+    _write_lines(path, [';'.join(GUIDE_JOURNAL_HEADER)] +
+                 [';'.join(str(row.get(column, '')) for column in GUIDE_JOURNAL_HEADER) for row in rows])
+
+
+def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, model, path=GUIDE_JOURNAL_PATH):
+    """Record one Guide verdict with the last close CaSa has for the asset (date and price of that close).
+    A second verdict for the same asset and close replaces the first: only the latest decision counts."""
+    day = pd.Timestamp(date).strftime('%d/%m/%Y')
+    rows = [row for row in read_guide_journal(path)
+            if (row['date'], row['type'], row['symbol']) != (day, asset_type, symbol.lower())]
+    rows.append({'date': day, 'time': datetime.now().strftime('%H:%M'), 'type': asset_type, 'symbol': symbol.lower(),
+                 'name': ' '.join(str(name).replace(';', ',').split()), 'verdict': verdict, 'held': int(bool(held)),
+                 'price': f"{float(price):.6g}", 'model': str(model).replace(';', ',')})
+    _write_guide_journal(rows, path)
+
+
+def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_of=None):
+    """Fill in the results of Guide verdicts once a close 4 and 13 weeks later exists: the change and the
+    change compared with the market (as journal_update). prices: {(type, symbol lower): daily price series}.
+    Returns the number of results filled in now."""
+    benchmark = benchmark or func.benchmark_eur_closes
+    index_of = index_of or func.journal_index
+    rows = read_guide_journal(path)
+    done, changed = 0, False
+    for row in rows:
+        series = prices.get((row['type'], row['symbol']))
+        start = pd.to_datetime(row['date'], format='%d/%m/%Y')
+        for weeks in GUIDE_WEEKS:
+            due = start + pd.Timedelta(weeks=weeks)
+            # the series must reach back to the due day, otherwise its first later close is not the next one
+            if series is None or series.empty or series.index[0] > due:
+                continue
+            later = series[series.index >= due]
+            if later.empty or (row[f'return_{weeks}w'] and row[f'excess_{weeks}w']):
+                continue
+            if not row['index']:
+                try:
+                    row['index'] = index_of(row['type'], row['symbol']) or NO_INDEX
+                except Exception as error:   # tried again at the next update
+                    func.log_print(f"Guide journal: no market for {row['symbol']} ({error})", 'WARN')
+            end_day, end = later.index[0], float(later.iloc[0])
+            change = (end / float(row['price']) - 1) * 100
+            if not row[f'return_{weeks}w']:
+                row[f'price_{weeks}w'], row[f'return_{weeks}w'] = f"{end:.6g}", f"{change:.2f}"
+                done += 1
+            row[f'excess_{weeks}w'] = _journal_excess(row, start, end_day, change, benchmark)
+            changed = True
+    if changed:
+        _write_guide_journal(rows, path)
+    return done
+
+
+def guide_journal_stats(path=GUIDE_JOURNAL_PATH):
+    """Per verdict: count, weeks with verdicts, verdicts still waiting for the 13-week result, and per horizon
+    the weeks with a result and the average change compared with the market. Verdicts of one calendar week count
+    once (mean of the week): they often follow the same market move (backtest rule 6)."""
+    rows = read_guide_journal(path)
+    stats = {}
+    final = max(GUIDE_WEEKS)
+    for row in rows:
+        entry = stats.setdefault(row['verdict'], {'count': 0, 'weeks': set(), 'waiting': 0,
+                                                  'cases': {w: {} for w in GUIDE_WEEKS}})
+        entry['count'] += 1
+        week = pd.to_datetime(row['date'], format='%d/%m/%Y').isocalendar()[:2]
+        entry['weeks'].add(week)
+        entry['waiting'] += not row[f'return_{final}w']
+        for weeks in GUIDE_WEEKS:
+            if row[f'excess_{weeks}w']:
+                entry['cases'][weeks].setdefault(week, []).append(float(row[f'excess_{weeks}w']))
+    for entry in stats.values():
+        entry['weeks'] = len(entry['weeks'])
+        for weeks in GUIDE_WEEKS:
+            weekly = [sum(values) / len(values) for values in entry['cases'][weeks].values()]
+            entry[f'done_{weeks}w'] = len(weekly)
+            entry[f'excess_{weeks}w'] = sum(weekly) / len(weekly) if weekly else None
+        del entry['cases']
+    first = min((pd.to_datetime(row['date'], format='%d/%m/%Y') for row in rows), default=None)
+    return stats, first
+
+
+def guide_journal_report(path=GUIDE_JOURNAL_PATH):
+    """Telegram text (HTML) with the Guide journal statistics, '' while no verdict is recorded."""
+    stats, first = guide_journal_stats(path)
+    if not stats:
+        return ''
+    final = max(GUIDE_WEEKS)
+    number = lambda value: f"{value:+.1f}" if value is not None else '–'
+    lines = [f"{'Verdict':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}"]
+    for verdict in [v for v in GUIDE_VERDICTS if v in stats] + sorted(set(stats) - set(GUIDE_VERDICTS)):
+        e = stats[verdict]
+        weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
+        lines.append(f"{verdict[:10]:<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
+                     f"{number(e['excess_13w']):>7}")
+    waiting = sum(e['waiting'] for e in stats.values())
+    text = (f"<b>Guide journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
+            f"n = Guide answers (a second answer for the same asset and close replaces the first). weeks = weeks "
+            f"with a {final}-week result / weeks with answers (answers of one week count once). 4w / 13w = "
+            f"average change of the asset 4 and 13 weeks after the answer compared with its market (stocks: "
+            f"their index, crypto: Bitcoin, both in euro), in percentage points. Useful calls show Buy and Add "
+            f"above Wait, and Reduce below Hold.\n{waiting} answers still waiting for their {final}-week result.")
+    if min(e[f'done_{final}w'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
+        text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per verdict "
+                 f"before drawing conclusions.</i>")
     return text
 
 

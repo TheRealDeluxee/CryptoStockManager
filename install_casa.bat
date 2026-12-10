@@ -75,9 +75,9 @@ import zipfile
 REPO = 'TheRealDeluxee/CryptoStockManager'
 # your own files: never overwritten by a download
 PRIVATE = {'config.ini', 'assets.ini', 'events.ini', 'planalert.ini', 'valuealert.ini', 'transactions.csv',
-           'alarm_journal.csv', 'logfile.txt'}
+           'alarm_journal.csv', 'guide_journal.csv', 'logfile.txt', 'strategy.txt', 'ai_prompt.txt'}
 MODELS = (('claude-sonnet-5-5', 'recommended: good and affordable'),
-          ('claude-opus-5-5', 'strongest, about twice the price'),
+          ('claude-opus-5-5', 'strongest, about 3-5 times the cost per answer'),
           ('claude-haiku-5-5', 'fastest and cheapest'))
 LINE = '-' * 72
 
@@ -102,16 +102,19 @@ api_key =
 model = claude-sonnet-5-5
 """
 
-ASSETS_EXAMPLE = """# CaSa assets. Format: symbol = Name; crypto|stock; 1; currency
-# 1 = watch with alarms, also when you don't hold it; 0 or empty = only for /check; currency only for your overview
+ASSETS_EXAMPLE = """# CaSa assets. Format: symbol = Name; on|off; comparison index (stocks, optional)
+# on = watch with alarms, also when you don't hold it; off = only for /check and the AI prompt
 # Crypto: CoinGecko IDs (e.g. bitcoin), stocks: Yahoo Finance symbols at the home exchange (e.g. RHM.DE, NVDA)
+# Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram)
 
 [crypto]
-bitcoin        = Bitcoin; crypto; 1
-ethereum       = Ethereum; crypto; 1
+bitcoin        = Bitcoin; on
+ethereum       = Ethereum; on
 
 [stocks]
-RHM.DE         = Rheinmetall; stock; 1; EUR
+RHM.DE         = Rheinmetall; on; DAX
+
+[etf]
 """
 
 START_BAT = """@echo off

@@ -51,7 +51,7 @@ CaSa checks your chosen stocks and cryptocurrencies at scheduled times and sends
 - **Choose what reaches you.** Set each signal to an alarm, an informational update or off, separately for stocks and crypto.
 - **Run it yourself.** CaSa runs on your Windows or Linux PC or a Raspberry Pi, with free market data from Yahoo Finance and CoinGecko. No CaSa account, no subscription.
 
-Messages include historical backtest results where available. Rules without a matching backtest are marked accordingly. An alarm journal records every alarm and reports monthly how the price moved afterwards. See [alerts and backtests](docs/alerts.md) for results and limitations.
+In the latest backtest no signal had a proven edge, and every message says so: a signal is a reason to look closer, the AI request gives more information, and the decision is always yours. An alarm journal records every alarm and reports monthly how the price moved afterwards compared with the market. See [alerts and backtests](docs/alerts.md) for results and limitations.
 
 ## What does CaSa do?
 
@@ -97,7 +97,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Installation](docs/installation.md) | Option A: manual installation (2–5 minutes on Windows), to try CaSa out or run it on a computer you already have · Option B: CaSa image for the Raspberry Pi (about 20 minutes; hardware, step by step, daily use) |
 | [Telegram commands](docs/commands.md) | Every command with its options |
 | [Understanding alerts and charts](docs/alerts.md) | When CaSa sends what, score 1–10, the short sentences, figure list, chart, alarms and infos with their backtest results, evening summary and trading result |
-| [Configuration](docs/configuration.md) | `config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `logfile.txt` |
+| [Configuration](docs/configuration.md) | `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
 
@@ -105,7 +105,6 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
 - The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only. It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
 - The hourly analysis is only scheduled for crypto; stocks are analysed daily.
-- Oversold, 100-day low and 100-day high report at the turn since 0.1.14; this rule is not backtested yet and the messages say so.
 - `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
 - The program remembers sent alarms and date reminders only while it is running; after a full restart (not `/restart`), an alarm or reminder of the same day can be sent again.
 - Quarterly results dates come from Yahoo. Right after a report Yahoo often does not know the next date yet; it is picked up automatically as soon as it is announced. Some stocks (e.g. BAE Systems) have no date on Yahoo.

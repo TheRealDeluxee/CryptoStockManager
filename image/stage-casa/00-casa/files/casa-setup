@@ -135,11 +135,11 @@ if [ "$ASK_KEYS" = yes ]; then
     COINGECKO=$(whiptail --title "$TITLE – API keys (4/4)" --passwordbox \
         "CoinGecko demo key (optional, coingecko.com/en/developers/dashboard)\n\nWith a key CaSa can watch more cryptos. Leave empty for none." 12 $W 3>&1 1>&2 2>&3) || cancelled
     CLAUDE=$(whiptail --title "$TITLE – API keys (4/4)" --passwordbox \
-        "Claude API key (optional, console.anthropic.com)\n\nFor the buttons AI decision (API) and AI plan (API); each request costs a few cents. Leave empty for none." 12 $W 3>&1 1>&2 2>&3) || cancelled
+        "Claude API key (optional, console.anthropic.com)\n\nFor the Guide (API) button; a Guide answer costs about 0.30 USD with Sonnet. Leave empty for none." 12 $W 3>&1 1>&2 2>&3) || cancelled
     MODEL=$(whiptail --title "$TITLE – API keys (4/4)" --default-item claude-sonnet-5-5 --menu \
         "Which Claude model should answer?" 14 $W 3 \
         claude-sonnet-5-5 "recommended: good and affordable" \
-        claude-opus-5-5 "strongest, about twice the price" \
+        claude-opus-5-5 "strongest, about 3-5 times the cost per answer" \
         claude-haiku-5-5 "fastest and cheapest" 3>&1 1>&2 2>&3) || cancelled
 fi
 
@@ -200,11 +200,12 @@ if [ "$ASK_KEYS" = yes ]; then
         | python3 "$HELPER" "$PROG/config.ini" >>"$LOG" 2>&1
 fi
 if [ ! -f "$PROG/assets.ini" ]; then
-    printf '%s\n' "# CaSa assets. Format: symbol = Name; crypto|stock; 1; currency" \
-        "# 1 = watch with alarms, also when you don't hold it; 0 or empty = only for /check" \
-        "# Crypto: CoinGecko IDs (e.g. bitcoin), stocks: Yahoo Finance symbols at the home exchange (e.g. RHM.DE, NVDA)" "" \
-        "[crypto]" "bitcoin        = Bitcoin; crypto; 1" "ethereum       = Ethereum; crypto; 1" "" \
-        "[stocks]" "RHM.DE         = Rheinmetall; stock; 1; EUR" > "$PROG/assets.ini"
+    printf '%s\n' "# CaSa assets. Format: symbol = Name; on|off; comparison index (stocks, optional)" \
+        "# on = watch with alarms, also when you don't hold it; off = only for /check and the AI prompt" \
+        "# Crypto: CoinGecko IDs (e.g. bitcoin), stocks: Yahoo Finance symbols at the home exchange (e.g. RHM.DE, NVDA)" \
+        "# Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram)" "" \
+        "[crypto]" "bitcoin        = Bitcoin; on" "ethereum       = Ethereum; on" "" \
+        "[stocks]" "RHM.DE         = Rheinmetall; on; DAX" "" "[etf]" > "$PROG/assets.ini"
 fi
 
 echo "XXX"; echo 60; echo "Network drive ..."; echo "XXX"

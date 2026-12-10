@@ -109,6 +109,7 @@ def get_stock(symbol, period):
     factor = df['Price'] / df['Close']
     df['PriceHigh'] = df['High'] * factor
     df['PriceLow'] = df['Low'] * factor
+    df['PriceOpen'] = df['Open'] * factor   # opening price in EUR (used by the backtests: buy at the next open)
     # Price in the currency of the exchange (e.g. USD for NVDA): shown in brackets next to the EUR values
     currency = stock.get_history_metadata().get('currency') or 'EUR'
     df['PriceNative'] = df['Close'] / 100 if currency in ('GBp', 'GBX') else df['Close']
@@ -219,6 +220,17 @@ def stock_prices_in_eur(stock, df, period):
     return prices * rate
 
 
+def coingecko_days(dates):
+    """CoinGecko daily values are taken at 00:00 UTC: the value of 05/12 00:00 is the close of 04/12 (and its
+    24-hour volume is that of 04/12). Daily data: such midnight values get the date of the day they close;
+    the live value at the end (not at midnight) keeps its time. Hourly data stays as it is."""
+    dates = pd.Series(dates)
+    if len(dates) < 3 or dates.diff().median() < pd.Timedelta(hours=20):
+        return dates
+    midnight = dates == dates.dt.normalize()
+    return dates.where(~midnight, dates - pd.Timedelta(days=1))
+
+
 def get_crypto(symbol, params_historical):
     url_historical = f'https://api.coingecko.com/api/v3/coins/{symbol}/market_chart'
     # Optional free CoinGecko demo key (config.ini [coingecko] api_key): the limit then applies per key
@@ -269,7 +281,7 @@ def get_crypto(symbol, params_historical):
     prices = pd.DataFrame(data['prices'], columns=['Timestamp', 'Price'])
     volumes = pd.DataFrame(data.get('total_volumes', []), columns=['Timestamp', 'Volume'])
     df = prices.merge(volumes, on='Timestamp', how='left')
-    df['Date'] = pd.to_datetime(df.pop('Timestamp'), unit='ms', utc=True).dt.tz_localize(None)
+    df['Date'] = coingecko_days(pd.to_datetime(df.pop('Timestamp'), unit='ms', utc=True).dt.tz_localize(None))
     df['Volume'] = df['Volume'].fillna(0)
     df = df.sort_values('Date').drop_duplicates('Date', keep='last')  # cut_to_window() cuts it later
     return df[['Date', 'Price', 'Volume']].reset_index(drop=True)
@@ -425,6 +437,70 @@ def formation_signals(df, order=5, recent=30):
         return result
 
     return check(lows, True), check(highs, False)
+
+
+def formation_facts(df, order=5, recent=30):
+    """Measured facts behind the bottom/top signs, without a verdict (for the /ai prompt: the AI judges).
+    Returns (bottom text, top text): the last two swing lows/highs of the last `recent` values with date, price
+    and RSI, the day with the highest volume of the last 20 values and its distance to the 20-day low/high."""
+    p = df['Price'].to_numpy(float)
+    rsi = df['RSI14'].to_numpy(float)
+    v = df['Volume'].to_numpy(float)
+    n = len(p)
+    dates = pd.to_datetime(df['Date']).to_numpy() if 'Date' in df else None
+    volume_median = float(np.nanmedian(v[-100:])) if n else 0.0
+
+    def day(i):
+        return f" on {pd.Timestamp(dates[i]):%d/%m/%Y}" if dates is not None else f" {n - 1 - i} days ago"
+
+    low20 = n - 20 + int(np.argmin(p[-20:]))
+    high20 = n - 20 + int(np.argmax(p[-20:]))
+
+    def text(bottom):
+        # same pivots as formation_signals: lowest/highest value within `order` values on each side
+        pick = min if bottom else max
+        points = [i for i in range(order, n - 2) if p[i] == pick(p[i - order:i + order + 1])]
+        points = [i for i in points if i >= n - recent][-2:]
+        word = 'low' if bottom else 'high'
+
+        def point(i):
+            # a fresh point counts with 2 values after it; it is only confirmed with `order` values after it
+            after = n - 1 - i
+            status = '' if after >= order else f", provisional: only {after} values after it"
+            return f"{format_euro(p[i])}{day(i)} (RSI {rsi[i]:.0f}{status})"
+        if points:
+            parts = [f"swing {word}s of the last {recent} days ({word}est value within {order} days on each side; "
+                     f"provisional while fewer than {order} values follow): " + ', '.join(point(i) for i in points)]
+        else:
+            parts = [f"no swing {word} in the last {recent} days"]
+        extreme = low20 if bottom else high20
+        parts.append(f"20-day {word} {format_euro(p[extreme])}{day(extreme)}")
+        return '; '.join(parts)
+
+    # the volume peak once (bottom line), with its distance to both extremes
+    k = n - 20 + int(np.nanargmax(v[-20:])) if np.isfinite(v[-20:]).any() else None
+    if k is not None and volume_median > 0:
+        volume = (f"highest volume of the last 20 days {v[k] / volume_median:.1f}x the 100-day median{day(k)} "
+                  f"(price {(p[k] / p[k - 1] - 1) * 100:+.1f} % that day; {k - low20:+d} days from the 20-day low, "
+                  f"{k - high20:+d} from the 20-day high)")
+    else:
+        volume = 'no volume data'
+    return text(True) + '; ' + volume, text(False) + '; volume peak: see bottom formation'
+
+def atr14(df):
+    """Average true range of the last 14 days -> (value in EUR or None, True if from daily high/low).
+    Stocks from daily high and low, crypto from closing prices only (then it is the average daily move)."""
+    p = df['Price'].to_numpy(float)
+    if len(p) < 15:
+        return None, False
+    has_wicks = bool('PriceHigh' in df and 'PriceLow' in df
+                     and df[['PriceHigh', 'PriceLow']].tail(15).notna().all().all())
+    hi = df['PriceHigh'].to_numpy(float) if has_wicks else p
+    lo = df['PriceLow'].to_numpy(float) if has_wicks else p
+    true_range = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - p[:-1]), np.abs(lo[1:] - p[:-1])))
+    value = float(np.mean(true_range[-14:]))
+    return (value if np.isfinite(value) else None), has_wicks
+
 
 def zigzag(df, order=5):
     """Alternating highs (H) and lows (L) as [index, 'H'/'L', price].
@@ -664,6 +740,40 @@ def index_closes(ticker):
     return closes
 
 
+_index_currency = {}   # ticker -> currency of an index or ETF (Yahoo), kept while CaSa runs
+
+
+def benchmark_eur_closes(ticker):
+    """Daily closes of an index or ETF in euro (alarm journal: the market as a euro investor sees it,
+    e.g. the S&P 500 including the dollar move)."""
+    closes = index_closes(ticker)
+    if closes is None:
+        raise ValueError(f"no prices for {ticker}")
+    if ticker not in _index_currency:
+        _index_currency[ticker] = yf.Ticker(ticker).fast_info['currency'] or 'EUR'
+    currency = _index_currency[ticker]
+    factor = 0.01 if currency in ('GBp', 'GBX') else 1.0
+    currency = 'GBP' if currency in ('GBp', 'GBX') else currency
+    if currency == 'EUR':
+        return closes * factor
+    rates = _fx_rates(currency, '2y')
+    rate = pd.Series(rates['Rate'].to_numpy(float), index=pd.DatetimeIndex(rates['Date']))
+    if len(rate) < len(closes) / 2:   # some pairs have no history at Yahoo (TWDEUR=X): the inverse EURTWD=X
+        inverse = yf.Ticker(f"EUR{currency}=X").history(period='2y', interval='1d', timeout=20)
+        if not inverse.empty:
+            rate = pd.Series(1 / inverse['Close'].to_numpy(float), index=local_days(inverse.index))
+            rate = rate[~rate.index.duplicated(keep='last')].sort_index()
+    return (closes * rate.reindex(closes.index, method='ffill') * factor).dropna()
+
+
+def journal_index(asset_type, symbol):
+    """Market an alarm is compared with in the alarm journal: stocks their leading index (as in the
+    analysis), crypto Bitcoin in euro; Bitcoin itself none ('-')."""
+    if asset_type == 'crypto':
+        return '-' if symbol.lower() == 'bitcoin' else 'BTC-EUR'
+    return market_index(symbol.upper())[0]
+
+
 # Sector of the company (Yahoo "sector"/"industry") -> US sector ETF: how the industry moves
 SECTOR_ETFS = {
     'Technology': ('XLK', 'Technology'), 'Industrials': ('XLI', 'Industrials'), 'Healthcare': ('XLV', 'Health care'),
@@ -697,7 +807,7 @@ def german_index(symbol):
     return '^MDAXI', 'MDAX'
 
 
-# Comparison index per stock from assets.ini (fifth field, e.g. "Rheinmetall; stock; 1; EUR; DAX"):
+# Comparison index per stock from assets.ini (last field, e.g. "RHM.DE = Rheinmetall; on; DAX"):
 # symbol (lower case) -> index name or Yahoo ticker; set by the main program (classes.read_benchmarks)
 benchmarks = {}
 # Index names that can be written in assets.ini (otherwise a Yahoo ticker such as ^NDX)
@@ -755,7 +865,9 @@ def market_context(asset_type, symbol, full):
     days, the stock in the currency of its exchange). None for crypto or without data.
     Returns a dict: index, index_1d, index_5d, sector, sector_1d, sector_5d, asset_1d, asset_5d,
     relative_5d (percentage points vs. the index), higher (relative strength higher than on x % of the last
-    100 days), verdict ('in line with the market', 'weaker than the market', 'stronger than the market')."""
+    100 days), verdict ('in line with the market', 'weaker than the market', 'stronger than the market'),
+    day (the compared day), stale (True when the stock has newer days than the index: Yahoo sends some indices
+    a day late, e.g. the Nikkei in the European evening - then the comparison is for an earlier day)."""
     if asset_type != 'stock' or full is None or len(full) < 30:
         return None
     try:
@@ -771,7 +883,9 @@ def market_context(asset_type, symbol, full):
         a, i = both.iloc[:, 0], both.iloc[:, 1]
         change = lambda series, days: (series.iloc[-1] / series.iloc[-1 - days] - 1) * 100
         ratio = (a / i).tail(101)
+        day = pd.Timestamp(both.index[-1])   # the last day with a value of the stock and of the index
         result = {'index': name, 'index_1d': change(i, 1), 'index_5d': change(i, 5),
+                  'day': day, 'stale': bool(pd.Timestamp(asset.index[-1]) > day),
                   'asset_1d': change(a, 1), 'asset_5d': change(a, 5),
                   'relative_5d': change(a, 5) - change(i, 5),
                   'higher': float((ratio.iloc[:-1] < ratio.iloc[-1]).mean() * 100),
@@ -845,6 +959,55 @@ def weekly_averages_text(asset_type, symbol):
     return text
 
 
+# Rates and dollar for the AI (Yahoo daily closes): label, Yahoo ticker, kind (yield: in %, change in points;
+# level: index or exchange rate, change in %)
+MACRO_SERIES = (('US 10-year yield', '^TNX', 'yield'), ('US 2-year yield (futures)', '2YY=F', 'yield'),
+                ('dollar index', 'DX-Y.NYB', 'level'), ('EUR/USD', 'EURUSD=X', 'level'))
+_macro_cache = []   # [time, text], kept for 4 hours
+
+
+def macro_series_text(label, closes, kind):
+    """One measured value: today, change over 5 and 20 values, rank among the last 100 values, e.g.
+    'US 10-year yield 4.94 % (5 days +0.08 points, 20 days +0.21 points; at or above 85 % of the last 100 days)'."""
+    closes = closes.dropna().astype(float)
+    if len(closes) < 21:
+        return f"{label} not available (too few values)"
+    last = float(closes.iloc[-1])
+    if kind == 'yield':
+        shown = f"{last:.2f} %"
+        change = lambda days: f"{days} days {last - float(closes.iloc[-1 - days]):+.2f} points"  # noqa: E731
+    else:
+        shown = f"{last:.4f}" if last < 10 else f"{last:.1f}"
+        change = lambda days: f"{days} days {(last / float(closes.iloc[-1 - days]) - 1) * 100:+.1f} %"  # noqa: E731
+    window = closes.tail(100)
+    rank = f"; at or above {(window <= last).mean() * 100:.0f} % of the last {len(window)} days"
+    return f"{label} {shown} ({change(5)}, {change(20)}{rank})"
+
+
+def macro_text():
+    """Line for the AI prompt (all asset types): US yields over 10 and 2 years, the dollar index and EUR/USD
+    from Yahoo (one request per series, kept for 4 hours). Measured values only - what the market expects from
+    the central banks is left to the web search. 'not available' when Yahoo gives nothing."""
+    if _macro_cache and time.time() - _macro_cache[0] < 4 * 3600:
+        return _macro_cache[1]
+    parts, newest = [], None
+    for label, ticker, kind in MACRO_SERIES:
+        try:
+            closes = yf.Ticker(ticker).history(period='1y', interval='1d', timeout=20)['Close']
+            parts.append(macro_series_text(label, closes, kind))
+            day = pd.Timestamp(closes.dropna().index[-1])
+            newest = day if newest is None or day > newest else newest
+        except Exception as error:   # extra information: never stops the prompt
+            log_print(f"{label} ({ticker}) not available: {error}", 'WARN')
+            parts.append(f"{label} not available")
+    if newest is None:
+        return 'not available'
+    text = ('; '.join(parts) + f" (Yahoo, latest values of {newest:%d/%m/%Y}; a higher EUR/USD means a weaker dollar, "
+            f"so dollar assets are worth less in euro)")
+    _macro_cache[:] = [time.time(), text]
+    return text
+
+
 _dominance_cache = []   # [time, Bitcoin dominance in %]
 
 
@@ -863,6 +1026,50 @@ def bitcoin_dominance():
         return None
     _dominance_cache[:] = [time.time(), value]
     return value
+
+
+_fear_greed_cache = []   # [time, (value, classification, day)]
+
+
+def crypto_fear_greed():
+    """Crypto Fear & Greed index of Alternative.me (api.alternative.me/fng, free, no key): one value a day from
+    0 = extreme fear to 100 = extreme greed for the whole crypto market, built from volatility, momentum and
+    volume, social media, Bitcoin dominance and search trends. (value, classification, day) or None; kept for
+    an hour. CaSa shows it only for Bitcoin, always with the source."""
+    if _fear_greed_cache and time.time() - _fear_greed_cache[0] < 3600:
+        return _fear_greed_cache[1]
+    try:
+        response = requests.get('https://api.alternative.me/fng/?limit=1', timeout=10)
+        response.raise_for_status()
+        data = response.json()['data'][0]
+        day = (datetime(1970, 1, 1) + timedelta(seconds=int(data['timestamp']))).date()   # UTC day
+        index = (int(data['value']), str(data['value_classification']), day)
+    except Exception as error:   # extra information: never stops an alarm or the prompt
+        log_print(f"Crypto Fear & Greed index not available: {error}", 'WARN')
+        return None
+    _fear_greed_cache[:] = [time.time(), index]
+    return index
+
+
+def fear_greed_line():
+    """Last line of a Bitcoin alarm, e.g. 'Crypto Fear & Greed: 25 (Extreme Fear, 09/12/2026) · Source:
+    Alternative.me'; '' if not available."""
+    index = crypto_fear_greed()
+    if index is None:
+        return ''
+    value, label, day = index
+    return f"Crypto Fear & Greed: {value} ({label}, {day:%d/%m/%Y}) · Source: Alternative.me"
+
+
+def fear_greed_prompt_text():
+    """The index for the AI prompt (Bitcoin only), with source, date and how to use it."""
+    index = crypto_fear_greed()
+    if index is None:
+        return 'Crypto Fear & Greed index (source: Alternative.me): not available'
+    value, label, day = index
+    return (f"Crypto Fear & Greed index (source: Alternative.me, value of {day:%d/%m/%Y}): {value} = {label} "
+            f"(0 = extreme fear, 100 = extreme greed); the mood of the whole crypto market, partly built from price, "
+            f"volatility and volume - context only, not an independent confirmation and no buy or sell signal")
 
 
 def crypto_market_text(name, prices=None, bitcoin_prices=None):
@@ -889,8 +1096,11 @@ def market_text(market, name='the stock'):
     if market['sector']:
         parts.append(f"sector {market['sector']} 1 day {market['sector_1d']:+.1f} %, 5 days {market['sector_5d']:+.1f} %")
     parts.append(f"{name} 1 day {market['asset_1d']:+.1f} %, 5 days {market['asset_5d']:+.1f} %")
-    return ('; '.join(parts) + f" – today {market['verdict']}; relative strength vs. the index higher than on "
-            f"{market['higher']:.0f} % of the last 100 days")
+    stale = market.get('stale')   # the index is a day behind: say which day is compared
+    head = (f"compared on {market['day']:%d/%m/%Y}, the latest day with a value of the index (later days of {name} "
+            f"are not in this comparison): " if stale else '')
+    return (head + '; '.join(parts) + f" – {'that day' if stale else 'today'} {market['verdict']}; relative strength "
+            f"vs. the index higher than on {market['higher']:.0f} % of the last 100 days")
 
 
 def market_prices(asset_type, symbol):
@@ -1424,6 +1634,15 @@ def pushover_photo(path: str, message: str, html_format=False):
     else:
         log_print("No queue – image discarded.", 'WARN')
 
+def pushover_file(file_name: str, content: str, message: str, html_format=False):
+    """Send a text as a file (e.g. the AI prompt, too long for a message) with the message as caption."""
+    log_message('file', message)
+    if _message_queue:
+        _message_queue.put({'type': 'document', 'file_name': file_name, 'content': content, 'message': message,
+                            'priority': 0, 'html': html_format})
+    else:
+        log_print("No queue – file discarded.", 'WARN')
+
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None):
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
@@ -1734,8 +1953,54 @@ def fetch_quality(symbol):
                 price = None
     revenue, before = _statement(inc, ('Total Revenue',), 0), _statement(inc, ('Total Revenue',), 1)
     growth = (revenue / before - 1) * 100 if revenue is not None and before else None
+    try:   # for the Lynch type: size in EUR
+        cap_eur = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) if cap and trade else None
+    except (ValueError, IndexError, KeyError):
+        cap_eur = None
     return {'time': time.time(), 'financial': financial, 'profit': profit, 'safety': safety, 'price': price,
-            'growth': growth}
+            'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
+            'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
+            'book_ratio': info.get('priceToBook')}
+
+
+# Peter Lynch, "One Up on Wall Street": six kinds of stocks. Rough type from the yearly accounts and Yahoo:
+# the AI Guide judges it more exactly from the business.
+LYNCH_CYCLICAL_SECTORS = {'Basic Materials', 'Energy'}
+LYNCH_CYCLICAL_INDUSTRIES = ('Semiconductor', 'Auto', 'Airline', 'Travel', 'Lodging', 'Resort', 'Building',
+                             'Construction', 'Machinery', 'Steel', 'Chemical', 'Shipping', 'Trucking', 'Residential')
+LYNCH_TYPES = {
+    'turnaround': 'loss now, profit expected',
+    'cyclical': 'sales and profits rise and fall with the economy',
+    'asset play': 'priced below its book value',
+    'fast grower': 'revenue grows 20 % or more a year',
+    'stalwart': 'large company with steady growth',
+    'slow grower': 'revenue grows less than 5 % a year',
+}
+
+
+def lynch_type(figures):
+    """Rough Lynch type of a stock from its cached figures (fetch_quality); None when unclear."""
+    if not figures or figures.get('etf'):
+        return None
+    eps, eps_next = figures.get('eps'), figures.get('eps_next')
+    if eps is not None and eps < 0 and eps_next is not None and eps_next > 0:
+        return 'turnaround'
+    industry = figures.get('industry') or ''
+    if figures.get('sector') in LYNCH_CYCLICAL_SECTORS or any(word in industry for word in LYNCH_CYCLICAL_INDUSTRIES):
+        return 'cyclical'
+    book_ratio = figures.get('book_ratio')
+    if book_ratio is not None and 0 < book_ratio < 1:
+        return 'asset play'
+    growth = figures.get('growth')
+    if growth is None:
+        return None
+    if growth >= 20:
+        return 'fast grower'
+    if (figures.get('cap_eur') or 0) >= 50e9 and growth >= 5:
+        return 'stalwart'
+    if growth < 5:
+        return 'slow grower'
+    return None
 
 
 def quality_figures(symbol, refresh=True):
@@ -1743,7 +2008,9 @@ def quality_figures(symbol, refresh=True):
     An error keeps the old figures (or None)."""
     store = _quality_store()
     entry = store.get(symbol.upper())
-    if refresh and (entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400):
+    # figures saved before the Lynch type (no 'sector') are loaded again once
+    if refresh and (entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
+                    or not (entry.get('etf') or 'sector' in entry)):
         try:
             entry = fetch_quality(symbol.upper())
             store[symbol.upper()] = entry
@@ -1791,41 +2058,67 @@ def quality(symbol, name, peers):
              zone or '–'),
             ('Price', 'loss' if price == 'loss' else 'no data' if price is None else f"{price:.0f}x", shares['price'], label('price')),
             ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'))]
-    # one short sentence from the clear cases only
-    good, bad = [], []
-    if shares['profit'] is not None:
-        (good if shares['profit'] >= 67 else bad if shares['profit'] <= 33 else []).append(
-            'highly profitable' if shares['profit'] >= 67 else 'less profitable than most of your stocks')
-    if zone == 'safe':
-        good.append('financially safe')
-    elif zone == 'risk':
-        bad.append('financially weak')
-    if growth is not None and growth < 0:
-        bad.append('shrinking')
-    elif shares['growth'] is not None and shares['growth'] >= 67:
-        good.append('growing fast')
-    if price == 'loss':
-        bad.append('making an operating loss')
-    elif shares['price'] is not None:
-        (good if shares['price'] >= 67 else bad if shares['price'] <= 33 else []).append(
-            'cheaper than most of your stocks' if shares['price'] >= 67 else 'more expensive than most of your stocks')
+    # two plain sentences, each about two of the four lines: (1) Profit and Safety, (2) Price and Growth
+    def level(share, high, low, middle):
+        return middle if share is None else high if share >= 67 else low if share <= 33 else middle
 
-    def joined(words):
-        return words[0] if len(words) == 1 else ', '.join(words[:-1]) + ' and ' + words[-1]
-
-    if good and bad:
-        sentence = f"By its accounts {name} is {joined(good)}, but {joined(bad)}"
-    elif good or bad:
-        sentence = f"By its accounts {name} is {joined(good or bad)}"
+    if financial:
+        first = f"{name} is a bank or insurer, so profitability and insolvency risk are not compared [[0]] [[1]]"
     else:
-        sentence = f"By its accounts {name} is about average among your stocks"
+        # common financial terms, kept short: profitability = gross profit per total assets,
+        # insolvency risk = Altman Z'' (risk of being unable to pay its debts)
+        profit_level = None if profit is None else level(shares['profit'], 'high', 'low', 'average')
+        earns = {'high': 'is highly profitable for its asset base', 'low': 'has low profitability for its asset base',
+                 'average': 'has average profitability for its asset base'}.get(profit_level,
+                                                                                 'has no reported profitability figure')
+        safe = {'safe': 'has a low insolvency risk', 'grey': 'has a moderate insolvency risk',
+                'risk': 'has a high insolvency risk'}.get(zone, 'has no reported insolvency risk figure')
+        # "but" when the two point in different directions (makes a lot but risky, makes little but safe)
+        mixed = (profit_level == 'high' and zone in ('grey', 'risk')) or (profit_level == 'low' and zone == 'safe')
+        if earns.startswith('has ') and safe.startswith('has ') and not mixed:   # "has … and a …", not "has … and has …"
+            safe = safe[len('has '):]
+        first = f"{name} {earns} [[0]] {'but' if mixed else 'and'} {safe} [[1]]"
+    if price == 'loss':
+        cost = 'its valuation cannot be assessed because of an operating loss'
+    elif price is None:
+        cost = 'its valuation has no reported figure'
+    else:
+        cost = level(shares['price'], 'it is valued lower than most of your stocks',
+                     'it is valued higher than most of your stocks', 'its valuation is in line with your stocks')
+    if growth is None:
+        grew = 'its revenue growth is not reported'
+    elif growth < 0:
+        grew = f"its revenue declined by {abs(growth):.0f}% last year"
+    elif growth < 3:
+        grew = f"its revenue was nearly flat last year ({growth:+.0f}%)"
+    else:
+        grew = (f"its revenue grew strongly last year ({growth:+.0f}%)" if (shares['growth'] or 0) >= 67 else
+                f"its revenue grew {growth:.0f}% last year")
+    # "relative to its earnings" only where a valuation figure exists
+    second = (f"Relative to its earnings, {cost} [[0]], and {grew} [[1]]" if isinstance(price, (int, float))
+              else f"{cost} [[0]], and {grew} [[1]]")
+    second = second[0].upper() + second[1:]
+    kind = lynch_type(own)   # shown below the name in the header (lynch_line)
+    sentences = [(first, [0, 1]), (second, [2, 3])]
+    sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
         None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of my stocks)" if shares['profit'] is not None else '') if profit is not None else None,
         None if financial else f"Altman Z'' {safety:.1f} ({zone})" if safety is not None else None,
         'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} %)" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
         f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
-        'bank or insurer: profit and safety figures not applicable' if financial else None) if part)
-    return {'rows': rows, 'sentence': sentence, 'ai': ai or 'not available', 'count': len(others)}
+        'bank or insurer: profit and safety figures not applicable' if financial else None,
+        f"rough Lynch type from the figures: {kind}" if kind else None) if part)
+    return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'ai': ai or 'not available',
+            'count': len(others), 'lynch': kind}
+
+
+def lynch_line(quality_info):
+    """Line below the name in the header: '<i>Lynch type: cyclical</i>' + newline; '' without a type
+    (the meaning of the types: docs/alerts.md)."""
+    kind = (quality_info or {}).get('lynch')
+    if not kind:
+        return ''
+    return f"<i>Lynch type: {html.escape(kind)}</i>\n"
 
 
 
@@ -1915,7 +2208,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     hourly = unit != 'days'
     span = 'hours' if hourly else 'days'
     average = '200-hour average' if hourly else '200-day average'
-    term = 'longer-term' if hourly else 'long-term'
+    # no "long-term" / "short-term": the 200-day average and "five days" already say the time span
 
     def pct_text(value):   # "9.8%" (as in the messages), sign only where asked for
         return f"{abs(value):.1f}%"
@@ -1928,14 +2221,14 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     else:
         gap = (price / sma200 - 1) * 100
         if abs(gap) <= 1.0:
-            long_sentence = (f"{who} is trading right at its {average} ({signed(gap)}), so the {term} trend "
+            long_sentence = (f"{who} is trading right at its {average} ({signed(gap)}), so the trend "
                              f"is unclear")
         else:
             # rising or falling average (over 20 values) and, only when unusual, how the distance compares
             # with the last 100 values (the bar of figure 1: higher = share of values with a smaller ratio)
             before = df['SMA200'].iloc[-21] if len(df) > 21 else float('nan')
             slope = '' if not math.isfinite(before) else 'rising ' if sma200 > before else 'falling '
-            long_sentence = (f"{who}'s {term} trend is {'up' if gap > 0 else 'down'}, with the price "
+            long_sentence = (f"{who}'s trend is {'up' if gap > 0 else 'down'}, with the price "
                              f"{pct_text(gap)} {'above' if gap > 0 else 'below'} its {slope}{average}")
             if higher is not None and (higher >= 90 or higher <= 10):
                 far = higher >= 90 if gap > 0 else higher <= 10
@@ -2003,9 +2296,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                 -2: 'negative', -3: 'strongly negative'}
     push, flow = signals['ROC5'], signals['VROC5']
     if push == 0:
-        momentum_sentence = f"Short-term momentum is flat, with a {signed(change5)} change over five {span}."
+        momentum_sentence = f"Momentum is flat, with a {signed(change5)} change over five {span}."
     else:
-        momentum_sentence = (f"Short-term momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}, "
+        momentum_sentence = (f"Momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}, "
                              f"with a {pct_text(change5)} {'gain' if change5 >= 0 else 'loss'} over five {span}.")
     move = 'rally' if push > 0 else 'drop'
     how = {1: 'slightly', 2: '', 3: 'sharply', -1: 'slightly', -2: '', -3: 'sharply'}.get(flow, '')
@@ -2043,7 +2336,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             return f"the {label} ({signed(value)})"
 
         verdict = compare(market['index_1d'])
-        market_sentence = f"{who} {verdict} {other_text(market['index'], market['index_1d'], verdict)}"
+        when = f"On {market['day']:%d/%m} " if market.get('stale') else ''   # the index is a day behind
+        subject = 'the asset' if when and who == 'The asset' else who
+        market_sentence = f"{when}{subject} {verdict} {other_text(market['index'], market['index_1d'], verdict)}"
         if market['sector']:
             sector = f"{market['sector'].split(' (')[0]} sector"
             sector_verdict = compare(market['sector_1d'])
@@ -2055,14 +2350,21 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         groups.append((2, market_sentence, [row('vsIndex', f"{market['relative_5d']:+.1f}%", market['higher'])]))
     if quality_info and not hourly:
         # Quality (yearly accounts): its own paragraph, the bars = position among your stocks in assets.ini
-        groups.append((3, quality_info['sentence'], [row(*line) for line in quality_info['rows']]))
+        for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
+            groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
     numbered, paragraphs = [], [[], [], [], []]
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
     digits = len(str(sum(len(rows) for _, _, rows in groups)))
     for part, sentence, rows in groups:
         numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
         numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
-        paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
+        if '[[0]]' in sentence:   # numbers inside the sentence, right after the statement they belong to
+            for index, number in enumerate(numbers):
+                sentence = sentence.replace(f"[[{index}]]", f"({number})")   # as in the other sentences: (9)
+            sentence = re.sub(r'\((\d+)\) \((\d+)\)', r'(\1, \2)', sentence)   # two in a row: (9, 10)
+            paragraphs[part].append(f"{sentence}.")
+        else:
+            paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
     paragraphs[2].append(pattern_sentence)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
     if pattern:
@@ -2085,41 +2387,42 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
 
 
 # Alarm and info switches (config.ini [alerts], see classes.read_alert_settings)
-# Alarms: signals with an advantage in the backtest; infos: notable events without a proven forecast.
+# Alarms: messages marked as possible buy/sell; infos: short messages. In the backtest of 12/2026 no signal had
+# a proven edge: both describe what happened, they do not forecast it.
 # Per line in config.ini: name = <stocks>; <crypto>, each one of alarm | info | off
 ALERTS = {
-    # key: (codes, label, default for stocks, default for crypto, short description, probability from the
-    #       backtest 0.1.11: 54 assets, share of signals with the price moving in the expected direction
-    #       after 20 days, "normal" = the same for an average day)
+    # key: (codes, label, default for stocks, default for crypto, exact rule (for the AI prompt),
+    #       plain description (for /smart_alert_config))
     'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', 'price +10 % in 5 days (uptrend)',
-                       'rises: stocks 54 % (normal 52 %), crypto 54 % (normal 49 %)'),
+                       'the price rose more than 10 % in 5 days'),
     'score8':         (('141',), 'Score>8', 'info', 'alarm', 'score above 8 for the first time (uptrend)',
-                       'rises: stocks 55 % (normal 52 %, no average gain), crypto 56 % (normal 49 %)'),
+                       'the overall rating is very high for the first time'),
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
                        'after a strong sell-off (score -8 or lower) the 12-day average turns up',
-                       'turn rule since 0.1.14, not backtested yet'),
-    'cross_ema_sell': (('201',), 'Cross-EMA Sell', 'alarm', 'alarm', 'trend turns down (only own positions)',
-                       'falls: stocks 45 % (normal 48 %, but -0.9 % on average), crypto 55 % (normal 51 %)'),
+                       'after a strong fall the price turns up again'),
+    'cross_ema_sell': (('201',), 'Cross-EMA Sell', 'alarm', 'alarm',
+                       'the 12-day average falls below the 26-day average (only own positions)',
+                       'the short-term trend turns down'),
     'loss_limit':     (('211',), 'Loss limit', 'alarm', 'alarm',
                        'total P&L of an own position falls below total_loss_limit in [alertsconfig]',
-                       'risk alarm for your own limit, no backtest'),
-    'cross_ema_buy':  (('301',), 'Cross-EMA Buy', 'info', 'info', 'trend turns up',
-                       'rises: stocks 57 % (normal 52 %), crypto 53 % (normal 49 %)'),
+                       'your position fell below your loss limit'),
+    'cross_ema_buy':  (('301',), 'Cross-EMA Buy', 'info', 'info', 'the 12-day average rises above the 26-day average',
+                       'the short-term trend turns up'),
     'negative5':      (('321',), 'Negative-5', 'info', 'info', 'price -10 % in 5 days',
-                       'rises: stocks 53 % (normal 52 %), crypto 48 % (normal 49 %)'),
+                       'the price fell more than 10 % in 5 days'),
     'high100':        (('361',), '100-day high', 'info', 'alarm',
                        'after a new 100-day high the 12-day average turns down',
-                       'turn rule since 0.1.14, not backtested yet'),
+                       'after a 100-day high the price turns down'),
     'low100':         (('362',), '100-day low', 'info', 'info',
                        'after a new 100-day low the 12-day average turns up',
-                       'turn rule since 0.1.14, not backtested yet'),
+                       'after a 100-day low the price turns up'),
     # chart pattern: up (bottom patterns, buy-relevant) and down (top patterns, sell-relevant) set on their own
     'pattern_up':     (('331',), 'Pattern up', 'info', 'info', 'chart pattern breaks up (double/triple bottom, '
                        'inverse head and shoulders)',
-                       'in breakout direction: stocks 51 % (normal 51 %), crypto 56 % (normal 50 %)'),
+                       'a chart pattern breaks up'),
     'pattern_down':   (('332',), 'Pattern down', 'info', 'info', 'chart pattern breaks down (double/triple top, '
                        'head and shoulders)',
-                       'in breakout direction: stocks 51 % (normal 51 %), crypto 56 % (normal 50 %)'),
+                       'a chart pattern breaks down'),
 }
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
@@ -2131,19 +2434,15 @@ ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 
                         'pattern_down': 'portfolio_only'}
 ALERT_KINDS = ('alarm', 'info', 'off')
 TURN_DAYS = 10   # Oversold / 100-day low / 100-day high: the extreme within the last 10 days, then the turn
-TURN_NOTE = 'New rule since 0.1.14 (message at the turn): not backtested yet.'
 
 
-def backtest_note(key, asset_type):
-    """Short backtest line for an alarm or info, e.g. 'Backtest: price rose in 57 % of cases (after 20 days).'
-    From the probability in ALERTS for stocks or crypto; '' if the signal has no backtest."""
-    odds = ALERTS[key][5]
-    found = re.search(rf"{'crypto' if asset_type == 'crypto' else 'stocks'} (\d+) %", odds)
-    if not found:
-        return ''
-    what = ('price rose' if odds.startswith('rises') else 'price fell' if odds.startswith('falls')
-            else 'price moved in the breakout direction')
-    return f"Backtest: {what} in {found.group(1)} % of cases (after 20 days)."
+def decision_note(kind, buy_sell):
+    """Short last line below an alarm or info: a signal is no decision, the AI buttons give more information, the
+    user decides. Backtest of 12/2026 (backtests/all_alerts.py): no signal had a proven edge for stocks or crypto,
+    so the line is the same for all. Infos stay neutral (no buy/sell); Guide (API) only with a Claude API key."""
+    start = f'Not a {buy_sell.lower()} decision: no' if kind == 'alarm' else 'No'
+    ai = '🤖 Prompt or Guide (API)' if claude_available() else '🤖 Prompt'
+    return f'{start} proven edge in the backtest. More information: {ai}. You decide.'
 
 
 def alert_active(settings, key, asset_type=None):
@@ -2159,7 +2458,7 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, rank=None, sr_zones=None, asset_type=None,
-          yesterday_profit_pct=None, market=None, quality_info=None):
+          yesterday_profit_pct=None, market=None, quality_info=None, ticker=None):
 
     alarms = {}
     tech_indicators = None  
@@ -2173,15 +2472,19 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     current_EMA_diff_pct = (df['Fast EMA'].iloc[-1] - df['Slow EMA'].iloc[-1]) / df['Slow EMA'].iloc[-1] * 100
     yesterday_EMA_diff_pct = (df['Fast EMA'].iloc[-2] - df['Slow EMA'].iloc[-2]) / df['Slow EMA'].iloc[-2] * 100
 
+    # header line 1 as in all messages with a chart: "Name (TICKER)" (ticker missing: only the name)
+    heading = f"<b>{html.escape(f'{symbol} ({ticker})' if ticker else symbol)}</b>\n"
+
     def create_alarm(code, buy_sell, indicator, value, important=True):
         # important=False: never high priority (signal without proven advantage in the backtest)
         priority = 1 if important and ((score > 5 and buy_sell == "Buy") or (score < -5 and buy_sell == "Sell")) else 0
         # Telegram HTML (bold/italic/monospace), therefore escape texts with html.escape
         message = (
-            # "Potential": a signal, not a recommendation (most alarms are right in about 60 % of cases)
+            # "potential": a signal to look at the asset, not a recommendation (see decision_note);
+            # no separate kind line: the direction is part of the trigger line
             # header: the asset, then the kind of alarm, then what triggered it
-            f"<b>{html.escape(symbol)}</b>\n"
-            f"Potential {buy_sell.lower()}\nTrigger: {html.escape(indicator)} ({data_type})\n\n"
+            heading + lynch_line(quality_info) +
+            f"Trigger: {html.escape(indicator)} ({data_type}) – potential {buy_sell.lower()}\n\n"
             + details['message']
         )
         if watch_list:
@@ -2196,8 +2499,8 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     def create_info(code, title, value, note):
         # Info: a notable event (no buy/sell wording, never important, not counted in the alarm journal)
         # header: the asset, then "Info", then what triggered it (as the alarms)
-        message = (f"<b>{html.escape(symbol)}</b>\n"
-                   f"Info\nTrigger: {html.escape(title)} ({data_type})\n\n" + details['message']
+        message = (heading + lynch_line(quality_info) +
+                   f"Trigger: {html.escape(title)} ({data_type})\n\n" + details['message']
                    + f"\n\n<i>{html.escape(note)}</i>")
         if watch_list:
             message += "\n<i>Watched asset – not in your portfolio.</i>"
@@ -2205,9 +2508,9 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     def emit(key, code, buy_sell, title, value, note, important=True):
         # Alarm or info, as chosen in config.ini [alerts] (or nothing when switched off for this asset type).
-        # note None: one short line with the backtest result of this signal for stocks or crypto
+        # note None: the usual last line (decision_note)
         kind = alert_active(alert_settings, key, asset_type)
-        note = note or backtest_note(key, asset_type)
+        note = note or decision_note(kind, buy_sell)
         if watch_list and alert_scopes.get(key, ALERT_SCOPE_DEFAULTS[key]) == 'portfolio_only':
             return   # watched asset you do not hold: this signal only for your portfolio (config.ini [alerts])
         if kind == 'alarm':
@@ -2254,7 +2557,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         worst = min(score_only(df.iloc[:len(df) - back]) for back in range(1, TURN_DAYS + 1))
         if worst <= -8:
             emit('oversold', "151", "Buy", "Strong sell-off, the 12-day average turns up",
-                 value_ts, TURN_NOTE, important=False)
+                 value_ts, None, important=False)
 
     # Trend turns down: only for assets in your portfolio; the most stable signal since 2020
     if daily and not watch_list and yesterday_EMA_diff_pct > 0 and current_EMA_diff_pct < 0:
@@ -2282,10 +2585,10 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         recent = range(len(prices) - 1 - TURN_DAYS, len(prices) - 1)   # the last days before today
         if turned_down and int(np.argmax(prices.to_numpy())) in recent:
             emit('high100', "361", "Sell", "100-day high, the 12-day average turns down", value_ts,
-                 TURN_NOTE, important=False)
+                 None, important=False)
         if turned_up and int(np.argmin(prices.to_numpy())) in recent:
             emit('low100', "362", "Buy", "100-day low, the 12-day average turns up", value_ts,
-                 TURN_NOTE, important=False)
+                 None, important=False)
 
     # Chart pattern: fresh breakout through the neckline (today or the value before); value = date of the
     # breakout, so the same breakout is reported only once.
@@ -2433,8 +2736,9 @@ def format_euro(value):
     return f"{value:,.2f} €"
 
 def create_table_image(df, output_path, title='', subtitle='', dpi=200):
-    """Daily summary as a modern ranking: sorted by 1d P&L, best row highlighted,
-    1d P&L also shown as a bar (green to the right, red to the left)."""
+    """Daily screening as a modern ranking: sorted by 1d P&L, best row highlighted,
+    1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
+    (Stock, ETF, Crypto; column Type)."""
     GREEN, RED, GREY, DARK = '#1e8449', '#c0392b', '#8a8a8a', '#222222'
 
     def pct_color(value):
@@ -2442,14 +2746,14 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
     df = df.sort_values('1d P&L [%]', ascending=False).reset_index(drop=True)
     rows = len(df)
-    fig, ax = plt.subplots(figsize=(6.4, 0.95 + rows * 0.42))
+    fig, ax = plt.subplots(figsize=(7.2, 0.95 + rows * 0.42))
     ax.set_xlim(0, 1)
     ax.set_ylim(rows + 1.6, -0.2)   # y downwards: title on top, then header, then rows
     ax.axis('off')
 
     # columns (x position, alignment)
-    col = {'rank': (0.03, 'center'), 'name': (0.07, 'left'), 'price': (0.43, 'right'),
-           'bar': (0.47, 0.71), 'd1': (0.81, 'right'), 'd7': (0.91, 'right'), 'rating': (0.965, 'center')}
+    col = {'rank': (0.025, 'center'), 'name': (0.06, 'left'), 'price': (0.45, 'right'),
+           'bar': (0.49, 0.71), 'd1': (0.82, 'right'), 'd7': (0.91, 'right'), 'rating': (0.965, 'center')}
 
     # title
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
@@ -2481,7 +2785,10 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
                                              facecolor=background, edgecolor='none', zorder=0))
 
         ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
-        name_text = ax.text(col['name'][0], y, row['Name'], fontsize=9, color=DARK, fontweight='bold', ha='left', va='center')
+        name_text = ax.text(col['name'][0], y - 0.13, row['Name'], fontsize=9, color=DARK, fontweight='bold',
+                            ha='left', va='center')
+        ax.text(col['name'][0], y + 0.22, {'crypto': 'Crypto', 'etf': 'ETF'}.get(row.get('Type'), 'Stock'),
+                fontsize=6.5, color=GREY, ha='left', va='center')
         price_text = ax.text(col['price'][0], y, format_euro(row['Piece [€]']), fontsize=8.5, color=DARK, ha='right', va='center')
         # Long names (e.g. "Trane Technologies") must not run into the price: shorten with "…" until they fit
         renderer = fig.canvas.get_renderer()
@@ -2512,9 +2819,10 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
 
 def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
-    """Daily P&L of the own positions (crypto and stocks together) in the style of the daily summary:
-    sorted by 1d P&L in €, bar for the 1d P&L, total row at the bottom.
-    df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]."""
+    """Daily P&L of the own positions (crypto and stocks together) in the style of the daily screening:
+    sorted by the share of your stocks (then crypto by value), bar for the 1d P&L, total row at the bottom.
+    df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
+    Weight [%] (share of your stocks) and Target [%] (target weight), shown in their own column."""
     GREEN, RED, GREY, DARK = '#1e8449', '#c0392b', '#8a8a8a', '#222222'
 
     def pct_color(value):
@@ -2523,31 +2831,50 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
     def euro_signed(value):
         return ('+' if value > 0 else '−' if value < 0 else '') + format_euro(abs(value))
 
-    df = df.sort_values('1d P&L [€]', ascending=False).reset_index(drop=True)
+    # own column "share / target" on the left when the stocks have a share (wider image)
+    shares = 'Weight [%]' in df and df['Weight [%]'].notna().any()
+    # largest share first, then the rest (crypto) by value; 1d P&L empty (NaN): stocks with values of an
+    # earlier day (weekend), shown as '–'
+    order = df['Weight [%]'].fillna(-1) if shares else pd.Series(0, index=df.index)
+    df = (df.assign(_order=order).sort_values(['_order', 'Value [€]'], ascending=False)
+          .drop(columns='_order').reset_index(drop=True))
     rows = len(df)
-    fig, ax = plt.subplots(figsize=(6.4, 1.4 + (rows + 1) * 0.42))
+    fig, ax = plt.subplots(figsize=(8.6 if shares else 6.4, 1.4 + (rows + 1) * 0.42))
     ax.set_xlim(0, 1)
     ax.set_ylim(rows + 2.7, -0.2)   # y downwards: title, header, rows, total row
     ax.axis('off')
 
-    col = {'rank': (0.03, 'center'), 'name': (0.07, 'left'), 'value': (0.42, 'right'),
-           'bar': (0.45, 0.63), 'd1': (0.79, 'right'), 'total': (1.0, 'right')}
+    if shares:
+        col = {'share': (0.115, 'right'), 'name': (0.14, 'left'), 'value': (0.49, 'right'),
+               'bar': (0.53, 0.66), 'd1': (0.84, 'right'), 'total': (1.0, 'right')}
+    else:
+        col = {'name': (0.01, 'left'), 'value': (0.40, 'right'),
+               'bar': (0.44, 0.62), 'd1': (0.79, 'right'), 'total': (1.0, 'right')}
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
     ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
     header_y = 1.0
-    for key, label in (('rank', '#'), ('name', 'NAME'), ('value', 'VALUE'), ('d1', '1D P&L'), ('total', 'TOTAL P&L')):
+    for key, label in (('share', 'SHARE / TARGET'), ('name', 'NAME'), ('value', 'VALUE'),
+                       ('d1', '1D P&L'), ('total', 'TOTAL P&L')):
+        if key not in col:
+            continue
         x, align = col[key]
         ax.text(x, header_y, label, fontsize=6.5, color=GREY, fontweight='bold', ha=align, va='center')
+    # the bars: each position's share of today's change in €
+    ax.text(sum(col['bar']) / 2, header_y, '1D CONTRIBUTION', fontsize=6, color=GREY, fontweight='bold',
+            ha='center', va='center')
     ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
 
     bar_left, bar_right = col['bar']
     bar_mid = (bar_left + bar_right) / 2
-    max_abs = max(df['1d P&L [€]'].abs().max(), 0.01)
+    max_abs = max(df['1d P&L [€]'].abs().fillna(0).max(), 0.01)
     renderer = fig.canvas.get_renderer()
 
     def money_cells(y, euro, pct, weight='bold'):
         # € value on top, % below in small print (1D and total)
         for key, value, percent in (('d1', euro[0], pct[0]), ('total', euro[1], pct[1])):
+            if pd.isna(value):   # no 1d P&L for this row
+                ax.text(col[key][0], y, '–', fontsize=8.5, color=GREY, ha='right', va='center')
+                continue
             ax.text(col[key][0], y - 0.13, euro_signed(value), fontsize=8.5, color=pct_color(value),
                     fontweight=weight, ha='right', va='center')
             sign = '+' if percent > 0 else '−' if percent < 0 else ''
@@ -2557,16 +2884,23 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
     for i, row in df.iterrows():
         y = header_y + 1 + i
         d1 = row['1d P&L [€]']
-        background = '#e9f6ec' if i == 0 and d1 > 0 else '#f7f7f7' if i % 2 else 'white'
+        background = '#f7f7f7' if i % 2 else 'white'
         ax.add_patch(mpatches.FancyBboxPatch((0, y - 0.42), 1, 0.84, boxstyle='round,pad=0,rounding_size=0.01',
                                              facecolor=background, edgecolor='none', zorder=0))
-        ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
         name_text = ax.text(col['name'][0], y - 0.13, str(row['Name']), fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
         ax.text(col['name'][0], y + 0.22, {'crypto': 'Crypto', 'etf': 'ETF'}.get(row['Type'], 'Stock'), fontsize=6.5,
                 color=GREY, ha='left', va='center')
         value_text = ax.text(col['value'][0], y, format_euro(row['Value [€]']), fontsize=8.5, color=DARK,
                              ha='right', va='center')
+        if shares:   # share of your stocks / target weight, '–' if none (orange: below the target)
+            weight, target = row.get('Weight [%]', float('nan')), row.get('Target [%]', float('nan'))
+            weight = 0.0 if pd.isna(weight) and pd.notna(target) else weight
+            text = (f"{'–' if pd.isna(weight) else f'{weight:.1f} %'} / "
+                    f"{'–' if pd.isna(target) else f'{target:g} %'}")
+            below = pd.notna(target) and weight < target - 0.05
+            ax.text(col['share'][0], y, text, fontsize=8, color='#ca6f1e' if below else DARK if pd.notna(target)
+                    else GREY, ha='right', va='center')
         # Long names must not run into the value: shorten with "…" until they fit
         gap = value_text.get_window_extent(renderer).x0 - 6
         name = str(row['Name'])
@@ -2574,7 +2908,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
             name = name[:-1]
             name_text.set_text(name.rstrip() + '…')
 
-        length = d1 / max_abs * (bar_right - bar_left) / 2
+        length = 0.0 if pd.isna(d1) else d1 / max_abs * (bar_right - bar_left) / 2
         ax.add_patch(mpatches.Rectangle((min(bar_mid, bar_mid + length), y - 0.15), abs(length), 0.3,
                                         facecolor=pct_color(d1), edgecolor='none', alpha=0.85, zorder=1))
         ax.plot([bar_mid, bar_mid], [y - 0.3, y + 0.3], color='#cccccc', linewidth=0.8, zorder=2)
@@ -2744,7 +3078,7 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
 
 
 def create_transactions_image(rows, output_path, title='', subtitle='', dpi=200):
-    """Transactions (/transactions, /history) as a table in the style of the daily summary.
+    """Transactions (/transactions, /history) as a table in the style of the daily screening.
     rows: dicts with date (datetime), name, type ('crypto'/'stock'), action ('buy'/'sell'), amount (€), qty,
     optional price (per unit from the statement; without it amount / qty, fee included), fee (€, included in
     the amount) and wallet: wallet and fee shown small below the name."""
