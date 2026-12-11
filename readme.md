@@ -78,14 +78,13 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.16** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.17** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Your buying strategy in `strategy.txt`: target weights per stock and ETF (`/strategy`) and your own rules for the AI
-- Alarms and the daily P&L show your share against the target, with the missing or excess amount
-- 🤖 Prompt as one text file for an AI app such as Claude or ChatGPT: the full Guide request without API costs
-- Guide made for the phone, with interest rates, your strategy and a journal that checks its verdicts against the market
-- Honest alarms: no signal had a proven edge in the new backtest, so every message says that you decide
-- Simpler `assets.ini` (name, on or off, comparison index), converted by itself
+- `/alert`: assets, signal settings, dates and trading plans behind one menu item; `/event` is now `/event_alert`
+- Clearer settings: `/smart_alert` only on or off, `/smart_alert_config` in words
+- Guide with more about the company: cash, past valuation, the growth the price assumes, the year before
+- Guide checks the 5-year reason of your plan against the news and the figures
+- The growth figure of stocks works again; the test mode is gone
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

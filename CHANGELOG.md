@@ -7,6 +7,24 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [0.1.17] – 2026-12-11
+
+### Added
+- `/alert`: one item in the Telegram command menu for the four alert settings, as buttons: assets on/off (`/smart_alert`), signal settings (`/smart_alert_config`), dates (`/event_alert`) and trading plans (`/plan_alert`). The four commands still work when typed
+- Guide and 🤖 Prompt: more about the quality of a company – free cash flow against net income over the last years, EV/EBITDA at past year-ends, the growth the price assumes compared with how often companies of that size reached it, and profit and safety of the year before
+- Guide: says whether a move comes from a change in the business or only from a smaller or larger risk, and what would bring that risk back; checks the saved 5-year reason of your plan against the news and the figures
+
+### Changed
+- `/event` is now `/event_alert` (like `/plan_alert`); `/event` and `/termin` still work
+- `/smart_alert`: the buttons show only on or off; target weights are only in `/strategy` (the typed `/smart_alert <asset> target <%>` still works)
+- `/smart_alert_config` in words instead of symbols: one button per signal with its setting (e.g. `Positive-5: Alarm`), a tap opens a page with what the signal means and all choices
+- 5-year view: `profit lower third` breaks the reason only when gross profit / assets also fell against the year before
+- The test mode is gone: the analyses always run at their times. An old `test_mode` line in `config.ini` is removed at the start
+
+### Fixed
+- The growth of a company was missing for almost all stocks (Yahoo renamed the revenue row): the Growth line, the Lynch type and the plan condition `growth below 0` work again
+- A failed download of the yearly accounts keeps the old figures and is tried again after a day, not at every analysis
+
 ## [0.1.16] – 2026-12-10
 
 ### Added
