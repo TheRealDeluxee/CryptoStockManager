@@ -146,7 +146,9 @@ described on all signals: `n`, `avg all %`; validated on the independent cases: 
 
 ## Sources of the method
 
-- Bailey, Borwein, López de Prado, Zhu: "The Probability of Backtest Overfitting" (CSCV, PBO)
+- Bailey, Borwein, López de Prado, Zhu: "The Probability of Backtest Overfitting" (CSCV, PBO) – read 11/12/2026:
+  `common.pbo` follows its Algorithm 2.3 (16 blocks, half of them in sample, rank out of sample / (N + 1), logit
+  at most 0 counts, PBO above 0.05 rejected); it picks the best variant by its mean (the paper allows any measure)
 - Bailey, López de Prado: "The Deflated Sharpe Ratio" (expected maximum Sharpe ratio of N trials, DSR ≥ 0.95)
 - alphalens (Quantopian, now stefan-jansen/alphalens-reloaded, Apache-2.0): IC, quantile returns, turnover
 - Aronson: "Evidence-Based Technical Analysis" (2006), chapter 6 data-mining bias – not read yet (only legal copies)

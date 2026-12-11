@@ -66,7 +66,6 @@ class CryptoStock:
         self.search = search
         self.type = crypto_or_stock
         self.params_crypto_stock = ''
-        self.test_mode = False
 
         # Grouped state container for many related attributes
         self.state = GroupedState()
@@ -162,9 +161,6 @@ class CryptoStock:
         self.state.seven_day_alarms.clear()
         self.state.alarm_prev.clear() 
 
-    def activate_test_mode(self):
-        self.test_mode = True
-
     def get_API_data(self, data_type):
         if data_type not in ('100d', '100h') or self.type not in ('crypto', 'stock'):
             raise ValueError('Unknown asset type or analysis period.')
@@ -202,7 +198,7 @@ class CryptoStock:
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
-        quality_info = (func.quality(self.symbol, self.search, func.quality_peers)
+        quality_info = (func.quality(self.symbol, self.search, func.quality_peers, prices=df)
                         if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
         self.state = func.calc_state_fuctions(self.state, df)
@@ -563,7 +559,7 @@ def read_events(path="events.ini", assets_path="assets.ini"):
 
 
 def add_event(symbol, date_text, text, path="events.ini", assets_path="assets.ini"):
-    """Append a new event at the end of events.ini (for /event). Returns (key, asset name, date)."""
+    """Append a new event at the end of events.ini (for /event_alert). Returns (key, asset name, date)."""
     symbol = symbol.strip().lower()
     assets = read_assets(assets_path)
     matches = [asset_type for asset_type in ('crypto', 'stock') if (asset_type, symbol) in assets]
@@ -644,7 +640,7 @@ def _delete_ini_entry(path, section_name, key, what):
 
 
 def delete_event(key, path="events.ini"):
-    """Remove one event from events.ini (for /event). Returns the removed line."""
+    """Remove one event from events.ini (for /event_alert). Returns the removed line."""
     return _delete_ini_entry(path, 'events', key, 'Event')
 
 
@@ -1702,8 +1698,8 @@ def read_schedule(path='config.ini'):
 def update_config(path='config.ini'):
     """Bring an older config.ini up to date (at the start of CaSa), line by line so that the token, the key
     and all comments stay: [alarm] is renamed to [alertsconfig], total_loss_limit is added, [alerts] is
-    created or completed, the old infos_for is removed and an empty [anthropic] section is added. Returns a list of
-    what was changed."""
+    created or completed, the old infos_for and test_mode are removed and an empty [anthropic] section is added.
+    Returns a list of what was changed."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     changes = []
@@ -1730,15 +1726,21 @@ def update_config(path='config.ini'):
         changes.append('total_loss_limit = -5 added to [alertsconfig]')
         end += 1
     # infos_for (0.1.11 - 0.1.14): replaced by the third value per signal in [alerts]; "portfolio" is kept as
-    # portfolio_only for the signals that are infos (after ensure_alert_section below)
+    # portfolio_only for the signals that are infos (after ensure_alert_section below).
+    # test_mode (up to 0.1.16): there is no test mode any more, the analyses always run at their times
     infos_portfolio = False
     for index in range(end - 1, start, -1):
         line = lines[index]
-        if '=' in line and not line.lstrip().startswith(('#', ';')) \
-                and line.split('=', 1)[0].strip().lower() == 'infos_for':
+        if '=' not in line or line.lstrip().startswith(('#', ';')):
+            continue
+        key = line.split('=', 1)[0].strip().lower()
+        if key == 'infos_for':
             infos_portfolio = line.split('=', 1)[1].split('#', 1)[0].strip().lower() == 'portfolio'
             del lines[index]
             changes.append('infos_for removed (now the third value per signal in [alerts])')
+        elif key == 'test_mode':
+            del lines[index]
+            changes.append('test_mode removed (no test mode any more: the analyses run at their times)')
     if 'anthropic' not in headers:
         while lines and not lines[-1].strip():
             lines.pop()

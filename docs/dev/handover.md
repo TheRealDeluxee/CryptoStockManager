@@ -4,7 +4,7 @@ Read this first in a new session; overwrite it at the end of every session (six 
 stay in the other files: [status.md](status.md) (log of all changes), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 10/12/2026 (evening).
+the repo is public. Last update: 11/12/2026.
 
 ## 1. Goal
 
@@ -16,9 +16,20 @@ the repo is public. Last update: 10/12/2026 (evening).
 
 ## 2. Current state
 
-- All 442 tests pass (`python -m pytest -q`, local only). Everything is committed and pushed, **released as 0.1.16**
-  (10/12/2026); commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
+- All 457 tests pass (`python -m pytest -q`, local only). **0.1.16** is committed, pushed and released (10/12/2026);
+  the changes after it are committed and pushed to `main` (11/12/2026), not released (a release only on "Yes,
+  0.1.17"). Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
 - CaSa stays English only: a German/English setting was started and taken back at the user's wish (10/12/2026).
+- After 0.1.16 (on `main`, not released): the Guide says whether a move comes from the business or only from a smaller risk
+  and what would bring the risk back (`AI_API_TASKS["decision"]`); the AI quality line has free cash flow / net
+  income and EV/EBITDA at past year-ends (`func.cash_conversion`, `func.past_valuation`); fix of the revenue row
+  (`Operating Revenue`: growth was missing for almost all stocks, so `growth below 0` never held); the growth the
+  price assumes against the base rate of sales growth (`func.implied_growth`, `func.base_rate`) and a figure behind
+  the 5-year reason (Damodaran); after four more papers (decisions.md) Profit and Safety of the year before
+  (`func._strength`), the saved 5-year view in the Guide's plan line (news checked against it) and a sentence on
+  EV/EBITDA across different businesses. None of it seen in a real Guide answer yet.
+- Framing test run (4.97 USD, `docs/dev/framing-test.md`): wording the figures from the good or the bad side
+  changed none of the 96 Sonnet verdicts; nothing changed in CaSa. No case was close to a buy.
 - Model comparison done (13.43 USD): Opus won 13.5 of 16 blind cases and meets the fixed rule; a Guide answer
   costs about 1.4 USD with Opus and 0.3 USD with Sonnet. **The user has not chosen yet**; the model is
   `config.ini [anthropic] model` (private file, on the PC and on the Pi).
@@ -80,3 +91,9 @@ Waiting for the user - ask, do not assume:
 4. `strategy.txt`: some lines are still empty (asked, not answered).
 5. Quality test stage 1 needs a contact for the SEC User-Agent (user's OK, environment variable `SEC_USER_AGENT`).
 6. Which stop the user really uses (CaSa's evening message or a stop order at the broker).
+7. The changes after 0.1.16 are pushed to `main` but not released (business or risk, cash conversion, past
+   EV/EBITDA, revenue row, growth the price assumes, figure behind the 5-year reason, year before, 5-year view for
+   the Guide, alarm buttons without targets, `/smart_alert_config` in words, `/alert` menu, `/event_alert`, review
+   fixes, test mode removed). After the next start: check the `/alert` menu in Telegram and that the log says
+   "config.ini: test_mode removed".
+8. Ideas not chosen yet (status.md, open points): balance-sheet warning signs, hit rate in the journals.

@@ -1873,6 +1873,10 @@ PERCENTILE_EMPTY = '░'
 # industries; > 2.6 safe, 1.1-2.6 grey, < 1.1 risk), Price = EV/EBITDA (lower = cheaper), Growth = revenue
 # growth of the last year. Not for ETFs; Profit and Safety not for banks and insurers. Information only: the
 # studies measure about 12 months, not 3 (docs/dev/decisions.md).
+# For the AI only (not ranked, not in the message): cash conversion (free cash flow / net income over the years
+# Yahoo has, about 4), EV/EBITDA at the past year-ends (is it cheap against its own past, not only against
+# your stocks?) and the growth the price assumes, compared with how often companies of that size reached it
+# (what is priced in already? Expectations Investing and the Base Rate Book, docs/dev/decisions.md).
 QUALITY_FILE = 'fundamentals_cache.json'
 QUALITY_DAYS = 7
 QUALITY_MIN_PEERS = 10   # fewer stocks with a figure: no bar (a rank among few says little)
@@ -1919,6 +1923,178 @@ def _eur_rate(currency):
     return factor * float(_fx_rates(currency, '5d')['Rate'].iloc[-1])
 
 
+def _yearly(frame, rows):
+    """One row of a Yahoo statement as {year-end date: value} without empty years; {} when missing."""
+    for row in rows:
+        if frame is not None and not frame.empty and row in frame.index:
+            values = frame.loc[row]
+            return {pd.Timestamp(day).normalize(): float(value) for day, value in values.items() if pd.notna(value)}
+    return {}
+
+
+def cash_conversion(cash_flow, income):
+    """Free cash flow / net income over the years both statements have, as (ratio, years). About 1 or more:
+    the profit arrives as money; far below 1: much of it goes into investment or stays on paper. ('loss', years)
+    when the net income of these years is a loss together, None without data."""
+    free = _yearly(cash_flow, ('Free Cash Flow',))
+    net = _yearly(income, ('Net Income', 'Net Income Common Stockholders'))
+    years = sorted(set(free) & set(net))
+    if not years:
+        return None
+    total = sum(net[day] for day in years)
+    if total <= 0:
+        return 'loss', len(years)
+    return sum(free[day] for day in years) / total, len(years)
+
+
+def past_valuation(closes, income, balance, cap_now):
+    """EV/EBITDA at the past year-ends as [(year, value)], oldest first. Rough: the market value then is the
+    market value now (in the currency of the accounts) times close then / close now (split-adjusted closes,
+    share buybacks and exchange rates of then ignored), plus debt minus cash of that year-end."""
+    if closes is None or closes.empty or not cap_now:
+        return []
+    closes = closes.dropna()
+    if closes.index.tz is not None:
+        closes.index = closes.index.tz_localize(None)
+    ebitda = _yearly(income, ('EBITDA', 'Normalized EBITDA'))
+    debt = _yearly(balance, ('Total Debt',))
+    cash = _yearly(balance, ('Cash Cash Equivalents And Short Term Investments', 'Cash And Cash Equivalents'))
+    now = closes.iloc[-1]
+    values = []
+    for day in sorted(ebitda):
+        before = closes[closes.index <= day]   # the last close on or before the year-end
+        if ebitda[day] <= 0 or day not in debt or day not in cash or before.empty or day < closes.index[0]:
+            continue
+        values.append((day.year, (cap_now * before.iloc[-1] / now + debt[day] - cash[day]) / ebitda[day]))
+    return values
+
+
+# Growth the price assumes (Mauboussin & Rappaport, "Expectations Investing": read the expectations in the price
+# instead of forecasting): free cash flow grows IMPLIED_YEARS years at the rate searched, then IMPLIED_FINAL % a
+# year forever, discounted at IMPLIED_RETURN %. Rough on purpose: one free cash flow (last year), one return.
+IMPLIED_RETURN = 8.0      # % a year a buyer expects (about the long-run return of stock markets)
+IMPLIED_FINAL = 2.5       # % a year after the first years (about inflation plus a little)
+IMPLIED_YEARS = 10
+IMPLIED_RANGE = (-30.0, 60.0)   # searched growth in % a year; beyond it the text says "more than" / "less than"
+BASE_RATE_INFLATION = 2.0  # % a year: the base rates are after inflation, the implied growth is not
+USD_2015 = 1.4            # US consumer prices of today / 2015 (about): the size classes are in dollars of 2015
+# Mauboussin, Callahan & Majd, "The Base Rate Book" (Credit Suisse, 2016), exhibit 4: sales growth over 10 years
+# (a year, after inflation) of the 1,000 largest listed companies 1950-2015, by size. Per class: sales from (million
+# dollars of 2015), median growth in %, share of companies in % per group of BASE_RATE_EDGES (below -25 and above
+# 45 taken as 5 points wide). The class from 325 million adds up to 89 % in the book: shares are scaled to 100 %.
+BASE_RATE_EDGES = (-30, -25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50)
+BASE_RATES = (
+    (0, 9.8, (0.0, 0.0, 0.2, 0.5, 0.7, 3.5, 16.7, 29.3, 20.4, 10.5, 6.2, 4.2, 2.7, 1.8, 1.1, 2.1)),
+    (325, 6.7, (0.0, 0.0, 0.1, 0.5, 1.6, 5.8, 24.3, 32.1, 14.9, 5.2, 2.5, 1.1, 0.7, 0.2, 0.1, 0.1)),
+    (700, 5.7, (0.2, 0.1, 0.2, 0.8, 2.2, 9.2, 31.9, 32.1, 14.8, 4.9, 2.0, 1.1, 0.3, 0.1, 0.0, 0.0)),
+    (1250, 5.1, (0.0, 0.1, 0.4, 0.7, 1.8, 9.8, 36.8, 31.2, 12.3, 4.0, 1.6, 0.7, 0.3, 0.1, 0.2, 0.1)),
+    (2000, 4.5, (0.0, 0.1, 0.1, 0.4, 2.6, 12.1, 40.0, 28.8, 9.8, 4.1, 1.1, 0.8, 0.1, 0.1, 0.1, 0.0)),
+    (3000, 4.1, (0.0, 0.0, 0.0, 0.8, 2.6, 15.0, 40.1, 28.1, 8.7, 3.2, 0.8, 0.4, 0.0, 0.0, 0.0, 0.0)),
+    (4500, 3.7, (0.0, 0.1, 0.1, 1.0, 4.1, 15.5, 40.8, 26.5, 7.7, 2.7, 0.8, 0.5, 0.2, 0.0, 0.0, 0.0)),
+    (7000, 3.2, (0.0, 0.1, 0.6, 1.0, 4.4, 18.5, 40.8, 25.1, 6.3, 2.1, 0.7, 0.3, 0.1, 0.0, 0.0, 0.0)),
+    (12000, 2.7, (0.0, 0.1, 0.5, 1.4, 5.7, 20.2, 41.7, 20.8, 6.3, 2.5, 0.6, 0.1, 0.1, 0.0, 0.0, 0.1)),
+    (25000, 1.8, (0.1, 0.2, 0.8, 2.5, 9.0, 22.9, 37.1, 20.2, 5.8, 1.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0)),
+    (50000, 1.1, (0.0, 0.3, 1.0, 3.1, 9.8, 26.9, 37.8, 17.2, 3.0, 0.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
+)
+
+
+def implied_growth(cap, fcf, rate=IMPLIED_RETURN, final=IMPLIED_FINAL, years=IMPLIED_YEARS):
+    """Yearly growth of free cash flow in % for `years` years (then `final` % forever) at which the cash flows,
+    discounted at `rate` %, are worth the market value `cap` (both in the currency of the accounts). inf / -inf
+    beyond IMPLIED_RANGE; None when the market value or the free cash flow is missing or not positive."""
+    if not cap or not fcf or cap <= 0 or fcf <= 0:
+        return None
+    discount, after = rate / 100, final / 100
+
+    def value(growth):
+        flow, total = fcf, 0.0
+        for year in range(1, years + 1):
+            flow *= 1 + growth / 100
+            total += flow / (1 + discount) ** year
+        return total + flow * (1 + after) / (discount - after) / (1 + discount) ** years
+
+    low, high = IMPLIED_RANGE
+    if value(high) < cap:
+        return float('inf')
+    if value(low) > cap:
+        return float('-inf')
+    for _ in range(60):   # the value rises with the growth: halve the range until it is exact enough
+        middle = (low + high) / 2
+        low, high = (middle, high) if value(middle) < cap else (low, middle)
+    return (low + high) / 2
+
+
+def base_rate(sales_usd, growth):
+    """(share, median): the share in % of companies with sales like `sales_usd` (dollars of today) whose sales grew
+    at least `growth` % a year after inflation over 10 years, and the median growth of that size class (Base Rate
+    Book). None without sales."""
+    if not sales_usd or sales_usd <= 0:
+        return None
+    millions = sales_usd / USD_2015 / 1e6
+    _, median, shares = [row for row in BASE_RATES if millions >= row[0]][-1]
+    reached = sum(share * min(1.0, max(0.0, (high - growth) / (high - low)))   # a group counts by the part above
+                  for low, high, share in zip(BASE_RATE_EDGES, BASE_RATE_EDGES[1:], shares))
+    return reached / sum(shares) * 100, median
+
+
+def _change_since(prices, moment):
+    """Last price / price on the day of `moment` (epoch seconds) from CaSa's price table (columns Date and
+    PriceNative): moves the market value of the cached figures to today. None when it cannot be compared."""
+    if prices is None or len(prices) == 0 or 'Date' not in prices or 'PriceNative' not in prices:
+        return None
+    native = prices['PriceNative'].to_numpy(dtype=float)
+    then = native[local_days(prices['Date']) <= pd.Timestamp.fromtimestamp(moment).normalize()]
+    if len(then) == 0 or not then[-1] > 0 or not native[-1] > 0:
+        return None
+    return float(native[-1] / then[-1])
+
+
+def implied_text(figures, prices=None):
+    """'growth the price assumes (...): free cash flow +12 % a year for 10 years; base rate: ...' for the AI.
+    The market value of the cached figures is moved to the last price of `prices` (CaSa's price table). None
+    without data (ETF, bank, no free cash flow, old cache entry)."""
+    fcf, cap = figures.get('fcf'), figures.get('cap_books')
+    if fcf is None or not cap:
+        return None
+    if fcf <= 0:
+        return "growth the price assumes: not computable, free cash flow was negative last year"
+    growth = implied_growth(cap * (_change_since(prices, figures.get('time', 0)) or 1.0), fcf)
+    head = (f"growth the price assumes (rough: last year's free cash flow, an expected return of {IMPLIED_RETURN:.0f} % "
+            f"a year, {IMPLIED_FINAL} % a year after year {IMPLIED_YEARS}): ")
+    if growth == float('inf'):
+        return head + (f"free cash flow more than {IMPLIED_RANGE[1]:+.0f} % a year for {IMPLIED_YEARS} years - "
+                       f"more than almost any company of its size reached")
+    if growth == float('-inf'):
+        return head + f"free cash flow shrinking by more than {-IMPLIED_RANGE[0]:.0f} % a year"
+    text = head + f"free cash flow {growth:+.0f} % a year for {IMPLIED_YEARS} years"
+    real = ((1 + growth / 100) / (1 + BASE_RATE_INFLATION / 100) - 1) * 100
+    rate = base_rate(figures.get('sales_usd'), real)
+    if rate:
+        share, median = rate
+        shown = 'under 1' if share < 1 else f"{share:.0f}"
+        text += (f"; base rate: {shown} % of companies with similar sales reached sales growth of at least "
+                 f"{real:+.0f} % a year after inflation over 10 years (median {median:+.1f} %; Base Rate Book, "
+                 f"1950-2015)")
+    return text
+
+
+def _strength(inc, bal, column=0):
+    """Profit (gross profit / total assets in %) and safety (Altman Z'') of one year of the accounts
+    (column 0 = latest year, 1 = the year before); None where a row is missing."""
+    assets = _statement(bal, ('Total Assets',), column)
+    liabilities = _statement(bal, ('Total Liabilities Net Minority Interest', 'Total Liabilities'), column)
+    gross = _statement(inc, ('Gross Profit',), column)
+    profit = gross / assets * 100 if gross is not None and assets else None
+    parts = (_statement(bal, ('Working Capital',), column), _statement(bal, ('Retained Earnings',), column),
+             _statement(inc, ('EBIT', 'Operating Income'), column),
+             _statement(bal, ('Stockholders Equity', 'Total Equity Gross Minority Interest'), column))
+    safety = None
+    if assets and liabilities and None not in parts:
+        working, retained, ebit, equity = parts
+        safety = 6.56 * working / assets + 3.26 * retained / assets + 6.72 * ebit / assets + 1.05 * equity / liabilities
+    return profit, safety
+
+
 def fetch_quality(symbol):
     """The four figures of a stock from Yahoo (info, income statement, balance sheet). None for an ETF.
     Market values are converted into the currency of the statements (TSMC: USD price, TWD accounts)."""
@@ -1928,39 +2104,51 @@ def fetch_quality(symbol):
         return {'time': time.time(), 'etf': True}
     inc, bal = ticker.income_stmt, ticker.balance_sheet
     financial = info.get('sector') == 'Financial Services'
-    assets = _statement(bal, ('Total Assets',))
-    liabilities = _statement(bal, ('Total Liabilities Net Minority Interest', 'Total Liabilities'))
-    equity = _statement(bal, ('Stockholders Equity', 'Total Equity Gross Minority Interest'))
-    gross = _statement(inc, ('Gross Profit',))
-    profit = gross / assets * 100 if gross is not None and assets and not financial else None
-    safety = None
-    parts = (_statement(bal, ('Working Capital',)), _statement(bal, ('Retained Earnings',)),
-             _statement(inc, ('EBIT', 'Operating Income')), equity)
-    if not financial and assets and liabilities and None not in parts:
-        working, retained, ebit, equity = parts
-        safety = 6.56 * working / assets + 3.26 * retained / assets + 6.72 * ebit / assets + 1.05 * equity / liabilities
-    price = None
+    # not for banks and insurers; the year before shows whether the company gets stronger or weaker (Piotroski 2000:
+    # changes, not only levels - an edge mainly for small companies, here only information for the AI)
+    profit, safety = (None, None) if financial else _strength(inc, bal)
+    profit_before, safety_before = (None, None) if financial else _strength(inc, bal, 1)
+    price = cap_books = None
     ebitda, cap = info.get('ebitda'), info.get('marketCap')
     trade, books = info.get('currency') or '', info.get('financialCurrency') or ''
+    if cap and trade and books:
+        try:   # marketCap is in the main unit (GBP for London, not pence)
+            cap_books = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) / _eur_rate(books)
+        except (ValueError, IndexError, KeyError):
+            cap_books = None
     if ebitda and cap and trade and books:
         if ebitda <= 0:
             price = 'loss'
-        else:
-            try:   # marketCap is in the main unit (GBP for London, not pence)
-                cap_books = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) / _eur_rate(books)
-                price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
-            except (ValueError, IndexError, KeyError):
-                price = None
-    revenue, before = _statement(inc, ('Total Revenue',), 0), _statement(inc, ('Total Revenue',), 1)
+        elif cap_books is not None:
+            price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
+    cash = past = fcf = None
+    if not financial:   # free cash flow and EV/EBITDA say little for banks and insurers
+        try:   # two more requests; an error keeps the other figures
+            flows = ticker.cashflow
+            cash = cash_conversion(flows, inc)
+            fcf = _statement(flows, ('Free Cash Flow',))   # last year: the base of the growth the price assumes
+            past = past_valuation(ticker.history(period='5y', auto_adjust=False)['Close'], inc, bal, cap_books)
+        except Exception as error:
+            log_print(f"Cash flow or past valuation of {symbol} not available: {error}", 'WARN')
+    # Yahoo's row is 'Operating Revenue' since 2026 ('Total Revenue' before)
+    revenue = _statement(inc, ('Total Revenue', 'Operating Revenue'), 0)
+    before = _statement(inc, ('Total Revenue', 'Operating Revenue'), 1)
     growth = (revenue / before - 1) * 100 if revenue is not None and before else None
+    sales_usd = None
+    if fcf is not None and revenue and books:   # size class of the base rate
+        try:
+            sales_usd = revenue * _eur_rate(books) / _eur_rate('USD')
+        except (ValueError, IndexError, KeyError):
+            sales_usd = None
     try:   # for the Lynch type: size in EUR
         cap_eur = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) if cap and trade else None
     except (ValueError, IndexError, KeyError):
         cap_eur = None
     return {'time': time.time(), 'financial': financial, 'profit': profit, 'safety': safety, 'price': price,
-            'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
+            'profit_before': profit_before, 'safety_before': safety_before, 'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
             'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
-            'book_ratio': info.get('priceToBook')}
+            'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'fcf': fcf, 'cap_books': cap_books,
+            'sales_usd': sales_usd}
 
 
 # Peter Lynch, "One Up on Wall Street": six kinds of stocks. Rough type from the yearly accounts and Yahoo:
@@ -2008,15 +2196,20 @@ def quality_figures(symbol, refresh=True):
     An error keeps the old figures (or None)."""
     store = _quality_store()
     entry = store.get(symbol.upper())
-    # figures saved before the Lynch type (no 'sector') are loaded again once
+    # figures saved before the year before was added (no 'safety_before') are loaded again once;
+    # after a failed load the old figures stay for a day ('tried'), not loaded again in every analysis
     if refresh and (entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
-                    or not (entry.get('etf') or 'sector' in entry)):
+                    or not (entry.get('etf') or 'safety_before' in entry)) \
+            and time.time() - (entry or {}).get('tried', 0) > 86400:
         try:
             entry = fetch_quality(symbol.upper())
             store[symbol.upper()] = entry
             _save_quality()
         except Exception as error:   # extra information: never stops an analysis
             log_print(f"Quality figures of {symbol} not available: {error}", 'WARN')
+            if entry is not None:
+                entry['tried'] = time.time()
+                _save_quality()
     return entry
 
 
@@ -2027,9 +2220,10 @@ def refresh_quality(symbols):
         quality_figures(symbol)
 
 
-def quality(symbol, name, peers):
+def quality(symbol, name, peers, prices=None):
     """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count'}.
     share = position among the stocks in `peers` (symbols) in %, the bar shows "better" (for Price: cheaper).
+    prices: CaSa's price table of the stock (Date, PriceNative) for the growth the price assumes at today's price.
     None for an ETF, crypto or without data."""
     own = quality_figures(symbol)
     if not own or own.get('etf'):
@@ -2099,17 +2293,43 @@ def quality(symbol, name, peers):
               else f"{cost} [[0]], and {grew} [[1]]")
     second = second[0].upper() + second[1:]
     kind = lynch_type(own)   # shown below the name in the header (lynch_line)
+
+    def before(key, text):   # the same figure a year before (AI only): getting stronger or weaker
+        value = own.get(key)
+        return f", a year before {text.format(value)}" if isinstance(value, (int, float)) else ''
+
     sentences = [(first, [0, 1]), (second, [2, 3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
-        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of my stocks)" if shares['profit'] is not None else '') if profit is not None else None,
-        None if financial else f"Altman Z'' {safety:.1f} ({zone})" if safety is not None else None,
+        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of my stocks)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
+        None if financial else f"Altman Z'' {safety:.1f} ({zone})" + before('safety_before', '{:.1f}') if safety is not None else None,
         'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} %)" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
+        past_text(own.get('past')),
         f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
+        cash_text(own.get('cash')),
+        None if financial else implied_text(own, prices),
         'bank or insurer: profit and safety figures not applicable' if financial else None,
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
     return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'ai': ai or 'not available',
             'count': len(others), 'lynch': kind}
+
+
+def past_text(past):
+    """'EV/EBITDA at past year-ends (rough): 2022 14.1, ... (median 16.0)' for the AI; None without values."""
+    if not past:
+        return None
+    values = ', '.join(f"{year} {value:.1f}" for year, value in past)
+    return f"EV/EBITDA at past year-ends (rough, from year-end prices): {values} (median {np.median([v for _, v in past]):.1f})"
+
+
+def cash_text(cash):
+    """'free cash flow / net income 0.9 over 4 years' for the AI; None without data."""
+    if not cash:
+        return None
+    ratio, years = cash
+    if ratio == 'loss':
+        return f"free cash flow / net income: net loss over the last {years} years together"
+    return f"free cash flow / net income {ratio:.2f} over the last {years} years together"
 
 
 def lynch_line(quality_info):

@@ -89,7 +89,6 @@ chat_id =
 [alertsconfig]
 seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), 10 recommended by the backtest
 previous_alarm_change = 3       # minimum change before the same alarm is sent again
-test_mode = 0                   # 0 = scheduled analyses, 1 = run all analyses once at start
 total_loss_limit = -5           # loss limit alarm: total P&L of an own position in % (e.g. -5 = alarm when it falls below -5 %)
 
 [coingecko]

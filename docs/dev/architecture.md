@@ -19,8 +19,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Analyses: `hundred_day_analysis`, `hundred_hour_analysis` → `_analyse_items` (first `process_data` of all
   assets, then `plot_send`, journal and summary: target weights need all `cl.position_values`); one asset:
   `single_daily_analysis` / `_daily_analysis`.
-- AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`); `guide_request` adds the Guide task (one text for
-  both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
+- AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`; the plan line has the 5-year view from
+  `cl.plan_long_text`); `guide_request` adds the Guide task (one text for both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
   read by `cl.split_plan_command` and `cl.parse_plan_block`), `ai_api`
   (Claude API with `AI_API_TASKS['decision'|'plan']`), `save_ai_plan`.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`.
@@ -33,20 +33,28 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
+- Quality figures of stocks: `fetch_quality` (Yahoo accounts; `_strength` = profit and Altman Z'' of one year,
+  also the year before; `cash_conversion`, `past_valuation`) cached by `quality_figures` in
+  `fundamentals_cache.json` (7 days); `quality` builds the rows, the sentence and the AI line (with
+  `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
 
 ## Files and portfolio (`classes.py`)
 - `CryptoStock` (data, FIFO buys/sells, state), `apply_transactions`.
 - Readers/writers with checks: `read_assets`, `read_events`, `read_plans`/`add_plan`, `read_transactions`,
-  `read_schedule`, `read_alert_settings`, alarm journal (`journal_*`).
+  `read_schedule`, `read_alert_settings`, alarm journal (`journal_*`), Guide journal (`guide_journal_*`),
+  target weights (`read_targets`, `set_target`, `target_text`).
 - Portfolio maths: `realized_trades`, `open_lots`, `pnl_history`, `weekly_pnl`, `transaction_fee`.
 - Migrations at the start: `update_*`, `ensure_alert_section`, `take_ai_prompt_from_config`.
 
 ## Telegram (`telegram_bot.py`)
 - Commands registered at the end of the file (`app.add_handler(CommandHandler(...))`); old names stay as aliases.
 - Guided inputs keep their state in `context.user_data` (`trade`, `plan`); typed answers go to `_on_text`.
-- Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`.
+- Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `alarm|` (`/smart_alert`,
+  only on/off), `acfg|` (`/smart_alert_config`: `_alert_config_keyboard`, `_alert_detail`; `acfg|label` names a
+  row and does nothing), `alrt|` (`/alert`: one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
+  `/event_alert`, `/plan_alert` through `_run_command`). Target weights only in `/strategy`.
 
 ## User files (all private, in the program folder)
 `config.ini`, `assets.ini` (`symbol = Name; on|off; index`), `strategy.txt` (`[targets]`, `[strategy]`),

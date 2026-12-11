@@ -105,6 +105,54 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   against the stocks of assets.ini (bars like the other figures, at least 10 stocks). Information only, no
   alarm: the studies measure about 12 months, and Yahoo has only about 4 years of accounts, too few for an
   own backtest. Cache `fundamentals_cache.json`, 7 days; refreshed before the daily stock analysis.
+  Added 11/12/2026, for the AI only (after an article with AI prompts for stock analysis): free cash flow / net
+  income over the years Yahoo has (profit that arrives as money; accruals) and EV/EBITDA at the past year-ends
+  (cheap against its own past). Not ranked and not in the message: 4 years and rough market values (market value
+  now times close then / close now, buybacks and old exchange rates ignored) are enough as context, not for a bar.
+  Not for banks and insurers. Not tested whether it improves decisions.
+- **What the price assumes, and a figure behind the 5-year reason** (11/12/2026): after Expectations Investing
+  (Mauboussin & Rappaport; the authors' tutorials, not the book), the Base Rate Book (Mauboussin, Callahan & Majd,
+  2016) and Damodaran's Narrative and Numbers (slides). A fall alone says little; the question is what the price
+  still expects. CaSa reads it like a reverse DCF: the yearly growth of free cash flow for 10 years (then 2.5 %)
+  at which the cash flows, discounted at 8 %, equal today's market value. The AI compares it with the share of
+  the 1,000 largest companies of the same size (sales in dollars of 2015) whose sales grew that fast after
+  inflation over 10 years (1950-2015; above 25 billion dollars of sales the median was 1.8 % a year), because the
+  book finds the base rate should get most of the weight from 3 years on. Rough on purpose, and the prompt says
+  so: last year's free cash flow (the figure is too high after heavy investment, at a cyclical low or with a
+  financing arm), one return for all, free cash flow growth taken as sales growth. With today's price (the cached
+  market value moved by the price change since loading), for the AI only, not for banks and insurers.
+  Damodaran: a story that moves no value driver (sales growth, margin, investment, risk) cannot move the value,
+  so the 5-year reason and `thesis-5y` name their figure and the break is a figure where possible.
+  Read at the same time, nothing built: the CFA report on LLM bias (Tait & Pisaneschi, 2026: framing changed the
+  scores, a definition of the bias in the prompt did not help, both views side by side helped most; CaSa's prompt
+  has no "avoid bias" sentence; own framing test on 11/12/2026, see framing-test.md: all 96 verdicts the same
+  in both wordings, so no change) and Bailey et al. on PBO
+  (see backtesting.md). Not tested whether it improves decisions.
+- **Four more papers** (11/12/2026, the user's summaries checked against the texts): Piotroski 2000 and Tetlock,
+  Saar-Tsechansky & Macskassy 2006 (working paper) read in full, Mauboussin & Callahan "Valuation Multiples" (2024)
+  in full from a mirror of the PDF, their "Probabilities and Payoffs" (2025) only from two summaries (the original
+  refuses automated reading). Built, all for the AI only:
+  - Piotroski: changes in financial strength, not only levels; the gain sat in small and medium firms without
+    analysts, hardly among the largest. So Profit and Safety of the year before go into the AI quality line
+    (getting stronger or weaker, telling for a turnaround or a cyclical), not into the message and not as a
+    signal; no F-Score (decided on 30/11/2026, still valid).
+  - Valuation Multiples: a multiple misses return on capital and the investment a business needs; a firm with
+    much depreciation has a lower EV/EBITDA at the same value, and research or marketing booked as costs makes a
+    firm look dearer (Microsoft 2023: 24.2 reported, 16.9 adjusted). CaSa ranks EV/EBITDA across different
+    businesses, so READING THE DATA says a low multiple is cheap only with similar profit and growth. No new
+    figure (EBITDA/EBIT, return on capital): the AI knows the business, and the growth the price assumes already
+    starts from free cash flow after investment.
+  - Tetlock: negative words in the news predict lower earnings, but prices take it in within one or two days,
+    and costs of 0.1 % per round trip ate the gain. CaSa already treats news as a reason to check, not as a signal.
+    The user's point "which assumption did the news change" had a gap: the Guide did not see the saved 5-year
+    reason. Now the plan line has it (`plan_long_text`) and the Guide names which assumption news or figures
+    changed, or that none did.
+  - Probabilities and Payoffs: nothing built. The Guide gives no probabilities, a first buy follows from the
+    loss budget (no Kelly bet), the decision is never based on the past gain or loss, and the journals measure
+    the average result (hit rate times win minus misses times loss), which is what counts.
+  - The user's idea of four separate questions (robust, improving, priced in, entry pattern) was not built as
+    a new display: the message has Profit and Safety, the Guide answers the other three in Why and the 3-month
+    plan.
 - **3-month plan and 5-year view** (30/11/2026): the user wants a medium and a long horizon, no trading. 5 years
   instead of 3: "long-term" usually means at least 5 years (holding period of equity funds, Lynch: a story needs
   3-5 years); over 3 years a healthy company can still be in the red. The 5-year view is a reason with break
@@ -253,3 +301,10 @@ remaining shares (`classes.open_lots`) it says "Partial sale" and names the loss
 reason to look at the asset, then 🤖 Prompt or Guide (API) judges it with news, levels and the strategy. The last line
 of every alarm says exactly this, short: no buy decision, where to get more information, the decision is the user's.
 Whether the AI chooses better than the alarm alone is not proven; the Guide journal measures it (API answers only).
+
+**Business or only a smaller risk?** (11/12/2026). A price can rise because a risk got smaller (rates, tariffs, a
+lawsuit, a conflict) while the business has not improved yet; such a rise lasts only while the risk stays small.
+The alarm cannot tell this (it sees price, volume and score; the line "Market" only shows whether index and
+sector moved too), and a new signal for it would first need a backtest. So the Guide task (API and file) asks
+for it inside the existing sentence on business and news, and "What speaks against it" names what would bring
+the risk back. Task text only, no template change; not tested whether it improves decisions.
