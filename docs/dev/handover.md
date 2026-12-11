@@ -16,11 +16,10 @@ the repo is public. Last update: 11/12/2026.
 
 ## 2. Current state
 
-- All 457 tests pass (`python -m pytest -q`, local only). **0.1.16** is committed, pushed and released (10/12/2026);
-  the changes after it are committed and pushed to `main` (11/12/2026), not released (a release only on "Yes,
-  0.1.17"). Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
+- All 457 tests pass (`python -m pytest -q`, local only). Everything is committed and pushed, **released as 0.1.17**
+  (11/12/2026); commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
 - CaSa stays English only: a German/English setting was started and taken back at the user's wish (10/12/2026).
-- After 0.1.16 (on `main`, not released): the Guide says whether a move comes from the business or only from a smaller risk
+- In 0.1.17: the Guide says whether a move comes from the business or only from a smaller risk
   and what would bring the risk back (`AI_API_TASKS["decision"]`); the AI quality line has free cash flow / net
   income and EV/EBITDA at past year-ends (`func.cash_conversion`, `func.past_valuation`); fix of the revenue row
   (`Operating Revenue`: growth was missing for almost all stocks, so `growth below 0` never held); the growth the
@@ -58,13 +57,14 @@ the repo is public. Last update: 11/12/2026.
   random_p)`, `judge(..., random_test=True)`; `dip_vs_trend.py` prints the random test as information only.
 - `evals/` (only local, not on GitHub): `model_compare.py` and `results/` (grades, blind files, key, report).
 
-## 4. What changed (in 0.1.16, all of it in `CHANGELOG.md`)
+## 4. What changed (in 0.1.17, all of it in `CHANGELOG.md`)
 
-- This session: Guide 20 searches; backtest rules after Aronson (trial ledger, best next to the mean, random
-  test, 30 weeks per half) in code, tests and `backtesting.md`; model comparison run and graded blind; Guide
-  journal; installer and Pi image name Opus "about 3-5 times the cost per answer"; prompt as one file.
-- Earlier: `assets.ini` format, `strategy.txt` targets, Guide layout for the phone, binding backtest rules, dip
-  vs. trend test (nothing released).
+- This session: more quality figures for the Guide (cash conversion, past EV/EBITDA, the growth the price assumes,
+  the year before), business or risk, the 5-year view checked against news, revenue row fix, review fixes;
+  framing test (no effect); Telegram: `/alert` menu, `/event_alert`, `/smart_alert` only on/off,
+  `/smart_alert_config` in words; test mode removed.
+- 0.1.16 (10/12/2026): `strategy.txt` targets, Guide journal, prompt as one file, Guide for the phone, honest
+  backtests.
 
 ## 5. What failed and why (do not repeat)
 
@@ -87,13 +87,9 @@ Waiting for the user - ask, do not assume:
 1. Are all stocks and ETFs in `transactions.csv`? Asked, not answered; otherwise the shares are too high. Guide
    model of the API: Sonnet or Opus, not answered either (Opus works in the app).
 2. The 350-word limit is ignored by both models: raise it to what is needed or shorten the task (prompt change).
-3. After the update on the Pi: check that `assets.ini` was converted and that the alarms show the new last line.
+3. After the update on the Pi: the `/alert` menu in Telegram (appears after the restart), the log line
+   "config.ini: test_mode removed"; from 0.1.16 still: `assets.ini` converted, the new last line of the alarms.
 4. `strategy.txt`: some lines are still empty (asked, not answered).
 5. Quality test stage 1 needs a contact for the SEC User-Agent (user's OK, environment variable `SEC_USER_AGENT`).
 6. Which stop the user really uses (CaSa's evening message or a stop order at the broker).
-7. The changes after 0.1.16 are pushed to `main` but not released (business or risk, cash conversion, past
-   EV/EBITDA, revenue row, growth the price assumes, figure behind the 5-year reason, year before, 5-year view for
-   the Guide, alarm buttons without targets, `/smart_alert_config` in words, `/alert` menu, `/event_alert`, review
-   fixes, test mode removed). After the next start: check the `/alert` menu in Telegram and that the log says
-   "config.ini: test_mode removed".
-8. Ideas not chosen yet (status.md, open points): balance-sheet warning signs, hit rate in the journals.
+7. Ideas not chosen yet (status.md, open points): balance-sheet warning signs, hit rate in the journals.
