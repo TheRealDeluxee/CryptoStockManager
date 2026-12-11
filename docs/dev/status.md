@@ -11,6 +11,12 @@ Update this file when a task ends or the plan changes. Last update: 11/12/2026.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
 - `docs/trading_result.jpg` still shows the old header with the big number (new screenshot needed).
 - CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish.
+- The user rewrote `strategy.txt` (private) on 11/12/2026: the retest is welcome but no longer required (the
+  backtest of 09/12 found no edge for it, nor for the breakout or the trend turn), stop only below a confirmed swing
+  low (not "provisional" in A), a loss budget per position, the ETF savings plan outside the entry, stop and size
+  rules. Guide task: the two examples no longer assume a required retest ("# Wait: no clear move up from the bottom
+  yet"; `AI_API_TASKS`, no hash). Left as it is: the template sentence "My retest is a fall back to a zone the price
+  broke upwards ..." (still true for a welcome retest; a change would replace every unchanged `ai_prompt.txt`).
 
 ## Open points / ideas
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
