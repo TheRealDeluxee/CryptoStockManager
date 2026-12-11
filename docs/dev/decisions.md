@@ -225,6 +225,11 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   about twice a year in the own stocks - too rare for a verdict, and without a sign of an advantage there; the simple
   trend turn after a fall was not better either. The strategy may keep the retest as a rule of caution, but CaSa
   presents it as unproven; the ETF savings plan stays the benchmark.
+- **Retest no longer required** (11/12/2026): after the dip vs. trend test the user dropped the retest as a
+  condition for a buy in `strategy.txt`; it stays welcome. The breakout that replaces it as the preferred
+  confirmation had no edge either (chart pattern breakouts, 28/11/2026), so no entry rule is presented as a
+  forecast; the stop rests only on a confirmed swing low, and the size follows the user's loss budget. CaSa's Guide
+  examples were made neutral; personal rules stay in `strategy.txt`, not in the template.
 - **Hold needs its own reason** (10/12/2026, after an external review of a Bitcoin answer): the Guide justified
   "Hold" only with the missing entry pattern, which says nothing about keeping a position. Holding and adding are
   now judged apart; a long-term reason is checked by the AI itself, because the user's strategy does not name one

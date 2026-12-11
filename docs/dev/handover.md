@@ -19,6 +19,9 @@ the repo is public. Last update: 11/12/2026.
 - All 457 tests pass (`python -m pytest -q`, local only). Everything is committed and pushed, **released as 0.1.17**
   (11/12/2026); commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
 - CaSa stays English only: a German/English setting was started and taken back at the user's wish (10/12/2026).
+- `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`): retest welcome but not required,
+  stop below a confirmed low, loss budget filled in, ETF savings plan outside the rules. Guide examples neutral
+  (on `main` after 0.1.17, not released). Not seen in a real Guide answer yet.
 - In 0.1.17: the Guide says whether a move comes from the business or only from a smaller risk
   and what would bring the risk back (`AI_API_TASKS["decision"]`); the AI quality line has free cash flow / net
   income and EV/EBITDA at past year-ends (`func.cash_conversion`, `func.past_valuation`); fix of the revenue row
