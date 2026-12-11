@@ -18,6 +18,25 @@ Update this file when a task ends or the plan changes. Last update: 11/12/2026.
   yet"; `AI_API_TASKS`, no hash). Left as it is: the template sentence "My retest is a fall back to a zone the price
   broke upwards ..." (still true for a welcome retest; a change would replace every unchanged `ai_prompt.txt`).
 
+- Dates block (11/12/2026): the Guide task asks for the confirmed dates of the next 4 weeks as a block
+  (```events, one `DD/MM/YYYY text` per line) instead of the "Dates:" line; the prompt file gets `/event_alert TT`
+  as its first line (`EVENT_BLOCK_HEAD` / `EVENT_COMMAND_HEAD`, like the plan block), the API answer shows a
+  "Dates: ..." line in its place and the button "📅 Save dates" (`split_event_answer`, `pending_events`,
+  `save_ai_events`, callback `aievok|`). `/event_alert` takes several dates (`cl.split_event_lines`: each event
+  starts at its date, so lost line breaks do not matter; `cl.add_events` skips a day the asset already has).
+  `AI_API_TASKS` only, no hash. Not seen in a real answer yet.
+- Guide journal: assets off in `assets.ini` had no prices, so their verdicts were never recorded (seen with
+  such an asset in the Pi log); `_load_daily_prices` loads them for the verdict and in `update_journal`.
+- `/status` as a small health check (the user wanted only real tests in the checklist, facts below): head of the
+  start message (`_send_with_logo`), `_status_checks` -> (checks, facts): bot, analyses, files readable, disk, CPU
+  temperature (`cpu_temperature`, Linux), live price Yahoo/CoinGecko (`func.current_price`), Claude key and model
+  (`func.claude_check`: `models.retrieve`, free). Info: transactions, active plans, upcoming dates; memory of the
+  total (`system_memory_total`), CPU load (`cpu_load`), minutes in the running time (also in the log line). Button
+  "📄 Log file" (`logfile|send`, `telegram_bot._cb_logfile` sends the file itself). Not tried on the Pi yet.
+- `/check` is now `/analyse`; `/check`, `/event` and `/termin` are no longer accepted (user's wish). Docs checked
+  against the code: help example of `/plan_alert` fixed, Guide example headline, guide journal note, roadmap
+  (backtests in the repo done, sideways filter not planned), installers write Sonnet while the code default is Opus.
+
 ## Open points / ideas
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
 - Max. risk per position: would need a new setting in `config.ini`.

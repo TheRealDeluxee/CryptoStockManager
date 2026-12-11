@@ -59,7 +59,7 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 - **Plans and limits:** alerts for buy zones, sell zones, stop levels and position loss limits. CaSa never places trades.
 - **Portfolio tracking:** record purchases and sales in Telegram and receive evening summaries of your holdings and profit or loss.
 - **Dates and reminders:** upcoming earnings where dates are available, plus your own events.
-- **Optional AI research:** create prompts for ChatGPT or Claude. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan with one tap. Each API answer shows its usage cost.
+- **Optional AI research:** create prompts for ChatGPT or Claude. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
 
 Prices are displayed in EUR. Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
 

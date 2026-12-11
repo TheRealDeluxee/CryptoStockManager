@@ -74,7 +74,7 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 
 **CoinGecko key (optional):** if `api_key` is set, CaSa uses it; otherwise the free public access. With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet connection – useful for more cryptos or several CaSa instances on one network.
 
-**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` and `/ai_api_plan` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
+**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. Without a `model` line CaSa uses `claude-opus-5-5`; the installers write `claude-sonnet-5-5`. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
 
 ## assets.ini
 
@@ -83,7 +83,7 @@ All assets known to the program. Crypto symbols are CoinGecko IDs, stock symbols
 ```ini
 # Format: symbol = Name; on|off; comparison index
 #   on   = in the alarm analysis, also when you don't hold it
-#   off  = only /check and the AI prompt; assets you hold (transactions.csv) are analysed anyway
+#   off  = only /analyse and the AI prompt; assets you hold (transactions.csv) are analysed anyway
 #   comparison index = stocks and ETFs, optional (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
 #   # at the start hides the entry completely
 
@@ -149,7 +149,7 @@ The target weights are easiest to set with `/strategy` in Telegram (all stocks a
 nvda_20261117  = NVD.DE; 17/11/2026; Q3 earnings after US market close
 ```
 
-Entries can also be added with `/event_alert` (typed or with **➕ Add event**) and deleted with **🗑 Delete event** in the `/event_alert` list. The reminder comes at 08:00 one day before. Past dates are ignored.
+Entries can also be added with `/event_alert` (typed, with **➕ Add event**, as a dates block copied from a Guide answer or with **📅 Save dates** below it) and deleted with **🗑 Delete event** in the `/event_alert` list. The reminder comes at 08:00 one day before. Past dates are ignored.
 
 ## planalert.ini (optional)
 
@@ -265,7 +265,7 @@ Buy          3    1/2   +2.1   +4.0
 Wait        11    4/7   -0.8   -1.5
 ```
 
-`n` = Guide answers, `weeks` = weeks with a 13-week result / weeks with answers (answers of one calendar week count once, as their mean), `4w` / `13w` = average change compared with the market in percentage points. Useful calls show Buy and Add above Wait, and Reduce below Hold. Conclusions only from about 30 weeks with a result per verdict. Answers are not recorded when the asset has no prices yet (right after the start, before its first analysis). The file is private and not part of the repository.
+`n` = Guide answers, `weeks` = weeks with a 13-week result / weeks with answers (answers of one calendar week count once, as their mean), `4w` / `13w` = average change compared with the market in percentage points. Useful calls show Buy and Add above Wait, and Reduce below Hold. Conclusions only from about 30 weeks with a result per verdict. Assets outside the alarm analysis (off in `assets.ini`) are recorded too: CaSa loads their prices for the answer and for the results. An answer is not recorded when its short verdict has no decision word or no prices can be loaded. The file is private and not part of the repository.
 
 ## logfile.txt
 
