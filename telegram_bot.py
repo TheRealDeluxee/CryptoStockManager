@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event /plan_alert /record /transactions /restart)
+- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event_alert /plan_alert /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -337,11 +337,12 @@ HELP_TEXT = (
         "has a real chance\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/smart_alert – switch assets on/off for the alarm analysis; target weight of a stock or ETF\n"
-        "/smart_alert_config – alarm, info or off per signal (stocks, crypto)\n"
+        "/alert – one menu with four buttons:\n"
+        "  Assets on/off (/smart_alert) – which assets the alarm analysis watches\n"
+        "  Signal settings (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
+        "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add a new one\n"
+        "  Trading plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
         "/strategy – target weights of your stocks and ETFs: tap an asset, type the %, see what is still free\n"
-        "/event – show upcoming dates (with 🗑 to delete) or add a new one\n"
-        "/plan_alert – trading plans (buy zone, target, stop): show (with 🗑 to delete) or add one\n"
         "\n"
         "<b>Portfolio</b>\n"
         "/portfolio – daily P&amp;L table and the 13-week trading result now\n"
@@ -360,8 +361,7 @@ HELP_TEXT = (
         "<code>/check Rheinmetall</code>\n"
 
         "<code>/smart_alert goog on</code>\n"
-        "<code>/smart_alert visa target 3</code>\n"
-        "<code>/event Nvidia 17/11/2026 Q3 earnings</code>\n"
+        "<code>/event_alert Nvidia 17/11/2026 Q3 earnings</code>\n"
         "<code>/plan_alert TSMC 312.15 2 358.93 312.15 1/4 after a rebound</code>\n"
         "<code>/transactions Rheinmetall</code>"
 )
@@ -557,16 +557,11 @@ async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 def _alarm_keyboard():
-    # All assets from assets.ini with their current alarm state; tapping toggles
+    # All assets from assets.ini with their current alarm state; tapping toggles. Only on/off: the target weights
+    # are shown and set in /strategy (clearer, the names stay readable on the phone)
     entries = cl.read_assets()
     active = cl.read_assets(alarm_only=True)
-    try:
-        targets = cl.read_targets()
-    except (OSError, ValueError) as error:   # a mistake in strategy.txt must not block the alarm switches
-        func.log_print(f"{cl.STRATEGY_FILE}: {error}", 'WARN')
-        targets = {}
-    buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}"
-                                    + (f" · target {targets[key]:g} %" if key in targets else ''),
+    buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}",
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in entries.items()]
     return InlineKeyboardMarkup([buttons[i:i + 2] for i in range(0, len(buttons), 2)]), len(active)
@@ -749,53 +744,47 @@ async def _on_strategy_text(update, context, strategy):
     await update.message.reply_text(f"{html.escape(done)}\n\n{text}", parse_mode='HTML', reply_markup=overview)
 
 
-_KIND_ICON = {'alarm': '🔔', 'info': 'ℹ️', 'off': '–'}
 _KIND_NAME = {'alarm': 'Alarm', 'info': 'Info', 'off': 'Off'}
+# Words, no symbols: the overview is one button per signal, the explanation is on the signal's page
 _ALERT_CONFIG_TEXT = (
-    "<b>Alarm settings</b>\n"
-    "🔔 alarm = message marked as possible buy/sell\n"
-    "ℹ️ info = short message only\n"
-    "– off = no message\n"
-    "📈 stocks · 🪙 crypto · 👁 all assets · 💼 only assets you hold\n"
-    "Tap a signal to change it.\n"
+    "<b>Alarm settings</b> – tap a signal to change it.\n"
     "<i>In my backtest no signal could predict the price: they show what happened, not what will happen.</i>")
 
 
+def _alert_status(stock, crypto):
+    """'Alarm' when stocks and crypto are the same, else 'Stocks Info · Crypto Alarm'."""
+    if stock == crypto:
+        return _KIND_NAME[stock]
+    return f"Stocks {_KIND_NAME[stock]} · Crypto {_KIND_NAME[crypto]}"
+
+
 def _alert_config_keyboard():
-    # One button per signal with its settings in short; a tap opens the signal (_alert_detail)
+    # One button per signal with its setting in words (who gets it: on the signal's page); a tap opens it
     settings = cl.read_alert_settings()
-    scopes = cl.read_alert_settings(scopes=True)
-    rows = []
-    for key, (_codes, label, *_rest) in cl.ALERTS.items():
-        stock, crypto = settings[key]
-        rows.append([InlineKeyboardButton(
-            f"{label}   📈{_KIND_ICON[stock]} 🪙{_KIND_ICON[crypto]} {'👁' if scopes[key] == 'all' else '💼'}",
-            callback_data=f"acfg|{key}|open")])
-    return InlineKeyboardMarkup(rows)
-
-
-def _alert_config_lines():
-    # what each signal means, in plain words
-    return '\n'.join(f"<b>{html.escape(label)}</b> – {html.escape(plain)}"
-                      for _codes, label, _ds, _dc, _rule, plain in cl.ALERTS.values())
+    return InlineKeyboardMarkup([[InlineKeyboardButton(f"{label}: {_alert_status(*settings[key])}",
+                                                       callback_data=f"acfg|{key}|open")]
+                                 for key, (_codes, label, *_rest) in cl.ALERTS.items()])
 
 
 def _alert_detail(key):
-    """Text and buttons of one signal: all choices at once, the current one with ✓."""
+    """Text and buttons of one signal: all choices at once, the current one with ✓. The first button of the
+    stock and crypto rows only names the row (a tap does nothing)."""
     _codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
     stock, crypto = cl.read_alert_settings()[key]
     scope = cl.read_alert_settings(scopes=True)[key]
 
     def kind_row(asset_type, current):
-        icon = '📈' if asset_type == 'stock' else '🪙'
-        return [InlineKeyboardButton(f"{icon} {_KIND_NAME[kind]}{' ✓' if kind == current else ''}",
-                                     callback_data=f"acfg|{key}|{asset_type}|{kind}") for kind in cl.ALERT_KINDS]
-    text = (f"<b>{html.escape(label)}</b> – {html.escape(plain)}\n\n"
-            "📈 stocks · 🪙 crypto: alarm, info or off? Then: for all assets or only the ones you hold?")
+        name = InlineKeyboardButton('Stocks' if asset_type == 'stock' else 'Crypto', callback_data='acfg|label')
+        return [name] + [InlineKeyboardButton(f"{_KIND_NAME[kind]}{' ✓' if kind == current else ''}",
+                                              callback_data=f"acfg|{key}|{asset_type}|{kind}")
+                         for kind in cl.ALERT_KINDS]
+    text = (f"<b>{html.escape(label)}</b> – {html.escape(plain)}.\n\n"
+            "Alarm = message marked as possible buy or sell · Info = short message only · Off = no message.\n"
+            "Last row: for all assets or only the ones you hold.")
     rows = [kind_row('stock', stock), kind_row('crypto', crypto),
-            [InlineKeyboardButton(f"👁 All assets{' ✓' if scope == 'all' else ''}",
+            [InlineKeyboardButton(f"All assets{' ✓' if scope == 'all' else ''}",
                                   callback_data=f"acfg|{key}|scope|all"),
-             InlineKeyboardButton(f"💼 Only mine{' ✓' if scope == 'portfolio_only' else ''}",
+             InlineKeyboardButton(f"Only mine{' ✓' if scope == 'portfolio_only' else ''}",
                                   callback_data=f"acfg|{key}|scope|portfolio_only")],
             [InlineKeyboardButton('⬅ Back', callback_data='acfg|back')]]
     return text, InlineKeyboardMarkup(rows)
@@ -807,7 +796,7 @@ async def _cmd_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         return
     try:
         cl.ensure_alert_section()   # normally done at the start of CaSa
-        text, keyboard = _ALERT_CONFIG_TEXT + '\n\n' + _alert_config_lines(), _alert_config_keyboard()
+        text, keyboard = _ALERT_CONFIG_TEXT, _alert_config_keyboard()
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error in config.ini [alerts]: {error}')
         return
@@ -829,10 +818,11 @@ async def _cb_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     parts = query.data.split('|')
+    if parts[1] == 'label':   # 'Stocks' / 'Crypto' only names the row
+        return
     try:
         if parts[1] == 'back':
-            await query.edit_message_text(_ALERT_CONFIG_TEXT + '\n\n' + _alert_config_lines(), parse_mode='HTML',
-                                          reply_markup=_alert_config_keyboard())
+            await query.edit_message_text(_ALERT_CONFIG_TEXT, parse_mode='HTML', reply_markup=_alert_config_keyboard())
             return
         key, what = parts[1], parts[2]
         if len(parts) == 4 and what == 'scope' and parts[3] in cl.ALERT_SCOPES:
@@ -856,7 +846,7 @@ async def _cb_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /event: show upcoming dates; /event <symbol> <DD/MM/YYYY> <description>: add a date
+    # /event_alert: show upcoming dates; /event_alert <symbol> <DD/MM/YYYY> <description>: add a date
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -884,8 +874,8 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             return
         _, symbol, _, rest = _find_asset(list(context.args), allow_rest=True)
         if not rest:
-            await update.message.reply_text('Format: /event <symbol or name> <DD/MM/YYYY> <description>\n'
-                                            'Example: /event Nvidia 17/11/2026 Q3 earnings after market close')
+            await update.message.reply_text('Format: /event_alert <symbol or name> <DD/MM/YYYY> <description>\n'
+                                            'Example: /event_alert Nvidia 17/11/2026 Q3 earnings after market close')
             return
         key, name, date = cl.add_event(symbol, rest[0], ' '.join(rest[1:]))
     except (OSError, ValueError, configparser.Error) as error:
@@ -900,14 +890,14 @@ def _event_when(date, today):
 
 
 def _event_box(event, today):
-    """One event for the /event list, like a plan in /plan_alert: name and when in bold, the values in a box."""
+    """One event for the /event_alert list, like a plan in /plan_alert: name and when in bold, the values in a box."""
     lines = [f"date  = {event['date']:%A, %d/%m/%Y}"] + ([f"event = {event['text']}"] if event['text'] else [])
     return (f"<b>{html.escape(event['name'])}</b> – {_event_when(event['date'], today)}\n"
             f"<pre>{html.escape(chr(10).join(lines))}</pre>")
 
 
 def _event_saved(app, name, date):
-    """Answer after saving an event (typed /event or the guided ➕ Add event)."""
+    """Answer after saving an event (typed /event_alert or the guided ➕ Add event)."""
     days_left = (date - datetime.now().date()).days
     if days_left == 1:
         _cmdq(app).put({'cmd': 'events'})   # event tomorrow: reminder and analysis immediately
@@ -926,7 +916,7 @@ _EVENT_QUESTIONS = {'date': 'Date of the event (DD/MM/YYYY, e.g. 17/12/2026)? Se
 
 
 async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Buttons of /event: ➕ Add event (guided), 🗑 Delete event, cancel
+    # Buttons of /event_alert: ➕ Add event (guided), 🗑 Delete event, cancel
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
@@ -990,7 +980,7 @@ async def _on_event_text(update, context, event):
 
 
 async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # 🗑 in the /event list: first ask, then delete (protects against an accidental tap)
+    # 🗑 in the /event_alert list: first ask, then delete (protects against an accidental tap)
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
@@ -1389,6 +1379,34 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await query.edit_message_text({'buy': 'Record a buy', 'sell': 'Record a sell',
                                    'sellall': 'Sell the full position'}[action])
     await _run_command(_RECORD[action], update, context)
+
+
+# /alert: the four alert settings behind one menu item; each button runs its command (which still works typed)
+_ALERT_MENU = {'assets': ('Assets on/off', '_cmd_alarm'), 'signals': ('Signal settings', '_cmd_alert_config'),
+               'dates': ('Dates', '_cmd_event'), 'plans': ('Trading plans', '_cmd_plan')}
+
+
+async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    buttons = [InlineKeyboardButton(label, callback_data=f'alrt|{key}') for key, (label, _) in _ALERT_MENU.items()]
+    await update.message.reply_text('Alerts – what do you want to see or change?',
+                                    reply_markup=InlineKeyboardMarkup([buttons[:2], buttons[2:]]))
+
+
+async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Button from /alert: the menu message names the choice, then the command answers below it
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    choice = _ALERT_MENU.get(query.data.split('|', 1)[1])
+    if choice is None:
+        await query.edit_message_text('Unknown choice.')
+        return
+    label, command = choice
+    await query.edit_message_text(f'Alerts: {label}')
+    await _run_command(globals()[command], update, context)
 
 
 async def _start_trade_for_asset(message, context, action, asset_type, symbol):
@@ -1865,11 +1883,8 @@ async def _post_init(app: Application) -> None:
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("status", "State, next runs, problems"),
         BotCommand("check", "Analyse one asset now"),
-        BotCommand("smart_alert", "Assets in the alarm analysis"),
-        BotCommand("smart_alert_config", "Alarm, info or off per signal"),
+        BotCommand("alert", "Assets, signals, dates, plans"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("strategy", "Target weights of your stocks"),
-        BotCommand("event", "Show or add dates"),
-        BotCommand("plan_alert", "Show or add trading plans"),
         BotCommand("portfolio", "Daily P&L and trading result"),
         BotCommand("record", "Record a buy or sale"),
         BotCommand("transactions", "All or one asset's transactions"),
@@ -1967,9 +1982,11 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler(["ai_api_guide", "ai_api_decision3s"], _cmd_ai_decision))   # /ai_api_decision3s: old name
     app.add_handler(CommandHandler("ai_api_plan", _cmd_ai_plan))
     app.add_handler(CommandHandler(["smart_alert", "alarm"], _cmd_alarm))   # /alarm still works as before
-    app.add_handler(CommandHandler(["event", "termin"], _cmd_event))   # /termin still works as before
+    app.add_handler(CommandHandler(["event_alert", "event", "termin"], _cmd_event))   # /event, /termin: old names
     app.add_handler(CommandHandler(["plan_alert", "price_alert"], _cmd_plan))   # /price_alert: old name
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
+    app.add_handler(CommandHandler(["alert", "alerts"], _cmd_alerts))   # menu: the four alert commands as buttons
+    app.add_handler(CallbackQueryHandler(_cb_alerts, pattern=r"^alrt\|"))
     app.add_handler(CommandHandler("smart_alert_config", _cmd_alert_config))
     app.add_handler(CommandHandler(["strategy", "strategie"], _cmd_strategy))
     app.add_handler(CallbackQueryHandler(_cb_strategy, pattern=r"^strat\|"))

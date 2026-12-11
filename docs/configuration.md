@@ -14,7 +14,6 @@ chat_id = YOUR_CHAT_ID
 [alertsconfig]
 seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), 10 recommended by the backtest
 previous_alarm_change = 3       # minimum change before the same alarm is sent again
-test_mode = 0                   # 0 = scheduled analyses, 1 = run all analyses once at start
 total_loss_limit = -5           # loss limit alarm: total P&L of an own position in % (e.g. -5 = alarm when it falls below -5 %)
 
 [coingecko]
@@ -55,7 +54,7 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 
 **Section names:** `[alertsconfig]` holds the thresholds (it was called `[alarm]` up to 0.1.10 and is renamed automatically at the start; a missing `total_loss_limit` is added with -5). `one_day_price_change`, `one_day_profit_limit` and the section `[version]` from older versions are no longer used; CaSa removes them at the start.
 
-**Fewer messages:** the third value per signal in `[alerts]` decides who gets it: `all` = every asset of the analysis, `portfolio_only` = only assets you hold (watched assets: "Watched asset – not in your portfolio"). Set the infos you do not want for watched assets to `portfolio_only`, also in Telegram with the third button of `/smart_alert_config`. Up to 0.1.14 this was the line `infos_for` in `[alertsconfig]`: CaSa removes it at the start; `infos_for = portfolio` becomes `portfolio_only` for every signal that is an info for stocks and crypto, so nothing changes.
+**Fewer messages:** the third value per signal in `[alerts]` decides who gets it: `all` = every asset of the analysis, `portfolio_only` = only assets you hold (watched assets: "Watched asset – not in your portfolio"). Set the infos you do not want for watched assets to `portfolio_only`, also in Telegram on the signal's page in `/smart_alert_config` (All assets / Only mine). Up to 0.1.14 this was the line `infos_for` in `[alertsconfig]`: CaSa removes it at the start; `infos_for = portfolio` becomes `portfolio_only` for every signal that is an info for stocks and crypto, so nothing changes.
 
 **Alarms and infos:** the `[alerts]` section is required. Each line is `name = <stocks>; <crypto>; <for>`. The third value says who gets the signal: `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Default: buy-relevant signals `all`, sell-relevant ones `portfolio_only` (`cross_ema_sell` and `loss_limit` need your position and only come for assets you hold anyway). Lines without the third value (0.1.14 and before) get the default at the start, the old line `pattern` is split into `pattern_up` and `pattern_down` with the same kinds. The first two values: each one of `alarm` (trigger line ending in "– potential buy/sell", can be marked important, counted in the alarm journal), `info` (trigger line without buy/sell, never important, not in the journal) or `off` (no message); the backtest: [Understanding alerts and charts](alerts.md). The explanation and the comments behind the lines of earlier versions are removed at the start (the values stay). If the section or a line is missing, CaSa adds it at the start with the defaults; lines in the earlier format (one value: all, stock, crypto, off) are converted without changing their effect. `/smart_alert_config` in Telegram explains each signal in one line and has one button per signal; a tap opens it with all choices at once (📈 / 🪙 alarm, info, off; 👁 all assets or 💼 only yours), a choice rewrites only that line. The change applies from the next analysis on, without `/restart`.
 
@@ -139,7 +138,7 @@ Loss budget per new position in EUR: 100
 
 **[targets]** – the target weight in % (stocks and ETFs only): for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are independent: a target does not switch the alarms on or off. Each alarm and info of it ends with the line `Share / Target: 3.0 % / 5 % (about 420 € below the target)`, or without the amount when the target is reached (the amount is what you would have to buy so that it has exactly its target weight). Above the target it names the excess and how many of your shares that is, e.g. `Share / Target: 9.0 % / 5 % (about 840 € above the target: 4 of 9 shares)` – what you would have to sell to be exactly at the target if the money leaves your stocks and ETFs; less than one share is not shown. The share counts only what is recorded in `transactions.csv`: positions missing there make it too high. The AI prompt and the Guide get the same in the line "Position"; the Guide (`/ai_api_guide`) then ends its 5-year view with a clear sentence: buy the missing amount now, a first part now (amount in EUR) and the rest later, or nothing yet, and why; above the target the same for the excess (sell all, a part with the number of shares and the reason for it, or keep it for now). The daily P&L has a column "Share / Target" with the share of each stock and ETF in your stocks, with a target also the target (e.g. `3.0 % / 5 %`, orange while below it); assets with a target appear there also before the first buy (value 0). The share is counted against the value of all stocks and ETFs you hold, crypto not counted, so stocks without a target count in the base too. The weights should add up to at most 100. In each analysis CaSa first analyses all assets and then sends the alarms, so the share comes from the values of the same run, also right after a start; only if a stock you hold could not be analysed, the share shows `–`. Not a buy or sell signal: whether it is a good moment is up to you.
 
-The target weights are easiest to set with `/strategy` in Telegram (all stocks and ETFs as buttons, it shows how much of the 100 % is still free and rejects more); a single one also with `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write `strategy.txt` and keep its comments and your strategy text. Only for stocks and ETFs, a number above 0 and below 100.
+The target weights are easiest to set with `/strategy` in Telegram (all stocks and ETFs as buttons, it shows how much of the 100 % is still free and rejects more); a single one also with the older `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write `strategy.txt` and keep its comments and your strategy text. Only for stocks and ETFs, a number above 0 and below 100.
 - The start message shows how many are in use, e.g. `6/12 crypto, 12/30 stocks`, and warns when there are more than recommended.
 
 ## events.ini (optional)
@@ -150,7 +149,7 @@ The target weights are easiest to set with `/strategy` in Telegram (all stocks a
 nvda_20261117  = NVD.DE; 17/11/2026; Q3 earnings after US market close
 ```
 
-Entries can also be added with `/event` (typed or with **➕ Add event**) and deleted with **🗑 Delete event** in the `/event` list. The reminder comes at 08:00 one day before. Past dates are ignored.
+Entries can also be added with `/event_alert` (typed or with **➕ Add event**) and deleted with **🗑 Delete event** in the `/event_alert` list. The reminder comes at 08:00 one day before. Past dates are ignored.
 
 ## planalert.ini (optional)
 
@@ -177,7 +176,7 @@ review    = 28/02/2027
 | `note` | Your own conditions in words – CaSa does not check them |
 | `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, target or ended |
 | `thesis-5y` | 5-year view (optional, also alone without prices): why you want to own it for five years and how to build up – an investment, not trading |
-| `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures) – `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of your stocks); comma-separated or empty |
+| `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures) – `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of your stocks and lower than the year before); comma-separated or empty |
 | `review` | Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results) |
 | `long-status` | Set by CaSa: "broken …" with the reason when a `breaks-if` condition holds, "ok again …" when it no longer holds |
 
@@ -254,7 +253,7 @@ Alarm            n  weeks    20d    60d  test
 Oversold        17    2/3   +1.4   +2.0  +1.2
 ```
 
-`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. A file of 0.1.15 and before gets the new columns at the start (old file kept as `alarm_journal.csv.bak`); the results of earlier alarms are filled in as usual. Alarms are not recorded in test mode (`test_mode = 1`), because all analyses run at every start there. The file is private and not part of the repository.
+`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. A file of 0.1.15 and before gets the new columns at the start (old file kept as `alarm_journal.csv.bak`); the results of earlier alarms are filled in as usual. The file is private and not part of the repository.
 
 ## guide_journal.csv (created automatically)
 
@@ -266,14 +265,14 @@ Buy          3    1/2   +2.1   +4.0
 Wait        11    4/7   -0.8   -1.5
 ```
 
-`n` = Guide answers, `weeks` = weeks with a 13-week result / weeks with answers (answers of one calendar week count once, as their mean), `4w` / `13w` = average change compared with the market in percentage points. Useful calls show Buy and Add above Wait, and Reduce below Hold. Conclusions only from about 30 weeks with a result per verdict. Answers are not recorded in test mode, and not when the asset has no prices yet (right after the start, before its first analysis). The file is private and not part of the repository.
+`n` = Guide answers, `weeks` = weeks with a 13-week result / weeks with answers (answers of one calendar week count once, as their mean), `4w` / `13w` = average change compared with the market in percentage points. Useful calls show Buy and Add above Wait, and Reduce below Hold. Conclusions only from about 30 weeks with a result per verdict. Answers are not recorded when the asset has no prices yet (right after the start, before its first analysis). The file is private and not part of the repository.
 
 ## logfile.txt
 
 Written by the program for error analysis and monitoring – one line per event:
 
 ```text
-2026-11-15 16:39:00  INFO   CaSa 0.1.10 started on raspberrypi (Linux 6.12, Python 3.13.5), test mode off, CoinGecko key yes
+2026-11-15 16:39:00  INFO   CaSa 0.1.10 started on raspberrypi (Linux 6.12, Python 3.13.5), CoinGecko key yes
 2026-11-15 16:39:59  WARN   CoinGecko ripple: too many requests (attempt 1/5), waiting 60 s
 2026-11-15 16:40:12  INFO   Analysis crypto 100d done: 6/6 ok, 1 alarms, 0 failed, 23 s
 2026-11-15 16:41:02  ERROR  Analysis NVD.DE (100d) failed: no data received after 5 attempts
