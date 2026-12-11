@@ -16,9 +16,8 @@
 - [ ] **Disclaimer in the start message** as well.
 
 ## Backtesting
-- [ ] **Backtest script in the repo**: The backtest currently lives in a temporary folder. In the repo, every rule change can be checked against historical data.
+- [x] **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule change can be checked against historical data.
 - [x] **Hit rate in alarm messages**: every alarm and info ends with e.g. "Backtest: price rose in 57 % of cases (after 20 days)". Helps users judge how reliable a signal is.
-- [ ] **Sideways market detection (ADX)**: Today only up- and downtrends are detected (SMA50/SMA200). ADX adds a sideways phase, in which many trend signals fail.
 
 ## Indicators & charts
 - [ ] **ATR-based stop-loss suggestion**, e.g. "Stop around 142 € (2× ATR)". Adapts the stop to how much the asset usually moves. (Since 0.1.16 the AI gets the ATR14 and compares the stop distance with it.)
@@ -37,7 +36,7 @@
 - [ ] **Plan conditions**: higher low, close above the first rebound high, above EMA12/SMA200; the AI prompt writes a ready plan line.
 - [ ] **Options expiry and market holidays**: The major expiry date (third Friday of March, June, September and December) is calculated automatically. Exchange holidays come from a fixed list.
 - [ ] **Crypto events**: Known dates such as Bitcoin halvings in `events.ini`.
-- [ ] **Automatic import of economic dates**: Fed, CPI and ECB dates without manual entry. Needs a calendar source.
+- [ ] **Automatic import of economic dates**: Fed, CPI and ECB dates without manual entry. Needs a calendar source. (Since the dates block of the Guide they can be saved with one tap after a Guide answer.)
 - [x] **Delete dates directly in Telegram**: Remove entries from `events.ini` via chat.
 
 ## Data & sentiment
@@ -59,3 +58,4 @@
 ## Not planned
 - **Opening/closing volatility**: Needs minute data, while CaSa works with daily data.
 - **X/Twitter tracking**: The API is expensive and the posts are hard to evaluate.
+- **Sideways market filter**: tested in the backtest without an edge (see `docs/dev/backtesting.md`).

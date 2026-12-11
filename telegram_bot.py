@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /check /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event_alert /plan_alert /record /transactions /restart)
+- Accepts commands (/help /status /analyse /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event_alert /plan_alert /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -277,7 +277,7 @@ async def _notify_worker(app: Application) -> None:
         try:
             text = _priority_prefix(item.get('priority', 0)) + str(item.get('message', ''))
             parse_mode = 'HTML' if item.get('html') else None  # analysis messages with bold/italic/monospace
-            # optional buttons (e.g. "AI prompt?" after /check, "🤖 AI prompt" under alarms) below the message
+            # optional buttons (e.g. "AI prompt?" after /analyse, "🤖 AI prompt" under alarms) below the message
             markup = None
             if item.get('buttons'):
                 markup = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row]
@@ -331,16 +331,16 @@ def _cmdq(app: Application) -> Queue:
 # Telegram HTML: commands as plain text are tappable, examples in monospace.
 HELP_TEXT = (
         "<b>Analysis</b>\n"
-        "/check – daily analysis of one asset (choose via buttons)\n"
-        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /check: the same request once as a file "
+        "/analyse – daily analysis of one asset (choose via buttons)\n"
+        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /analyse: the same request once as a file "
         "for an AI app such as Claude or ChatGPT (no API costs), once answered here (Claude API key); a plan is suggested only when it "
-        "has a real chance\n"
+        "has a real chance, the dates of the next weeks can be saved as reminders\n"
         "\n"
         "<b>Alarms and dates</b>\n"
         "/alert – one menu with four buttons:\n"
         "  Assets on/off (/smart_alert) – which assets the alarm analysis watches\n"
         "  Signal settings (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
-        "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add a new one\n"
+        "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
         "  Trading plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
         "/strategy – target weights of your stocks and ETFs: tap an asset, type the %, see what is still free\n"
         "\n"
@@ -350,7 +350,7 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/status – analyses, next runs, problems\n"
+        "/status – checklist of CaSa's functions, next runs\n"
         "/update – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
         "/restart – restart the program\n"
         "\n"
@@ -358,13 +358,29 @@ HELP_TEXT = (
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
         "<code>/record sell bitcoin 650 0.01</code>\n"
         "<code>/record sellall Qualcomm 312</code>\n"
-        "<code>/check Rheinmetall</code>\n"
+        "<code>/analyse Rheinmetall</code>\n"
 
         "<code>/smart_alert goog on</code>\n"
         "<code>/event_alert Nvidia 17/11/2026 Q3 earnings</code>\n"
-        "<code>/plan_alert TSMC 312.15 2 358.93 312.15 1/4 after a rebound</code>\n"
+        "<code>/plan_alert TSMC 312.15 358.93 305.00 1/4 after a rebound</code>\n"
         "<code>/transactions Rheinmetall</code>"
 )
+
+
+async def _cb_logfile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "📄 Log file" below /status: the bot sends logfile.txt itself (also while the main program is busy)
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    if not os.path.exists(func.LOG_FILE):
+        await query.message.reply_text('No log file yet.')
+        return
+    size = os.path.getsize(func.LOG_FILE) / 1024
+    with open(func.LOG_FILE, 'rb') as file:
+        await query.message.reply_document(file, filename=os.path.basename(func.LOG_FILE),
+                                           caption=f'Log file ({size:,.0f} KB): for an error analysis, pass it on '
+                                                   'or attach it to a question.')
 
 
 async def _cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -420,7 +436,7 @@ async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 
 async def _reply_asset_buttons(update, cmd, question):
-    # Assets from assets.ini as buttons; callback_data = "<cmd>|<type>|<symbol>" (for /check and /ai)
+    # Assets from assets.ini as buttons; callback_data = "<cmd>|<type>|<symbol>" (for /analyse and /ai)
     try:
         entries = cl.read_assets()
     except (OSError, ValueError, configparser.Error) as error:
@@ -450,7 +466,7 @@ def _claude_key_set():
 
 
 async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Tap on a button from /check or /ai
+    # Tap on a button from /analyse or /ai
     query = update.callback_query
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
@@ -498,7 +514,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cb_noai(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "No" on the AI question after /check in messages from before 0.1.12: only remove the buttons
+    # "No" on the AI question after /analyse in messages from before 0.1.12: only remove the buttons
     query = update.callback_query
     await query.answer()
     if _authorized(update, context.application.bot_data['chat_id']):
@@ -540,7 +556,8 @@ async def _cmd_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "✅ Save as plan" below a Guide answer (and "Discard" of older messages): the main program keeps the proposal.
+    # "✅ Save as plan" and "📅 Save dates" below a Guide answer (and "Discard" of older messages): the main
+    # program keeps the proposal.
     # Not tapping has the same effect as discarding: nothing is saved.
     query = update.callback_query
     app = context.application
@@ -548,11 +565,13 @@ async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not _authorized(update, app.bot_data['chat_id']):
         return
     action, _, key = query.data.partition('|')
-    _cmdq(app).put({'cmd': 'ai_plan_save', 'key': key, 'save': action == 'aiplanok'})
-    # only the save row disappears (no second tap); Record buy / Record sell stay usable
+    prefix = action[:-2]   # 'aiplan' (Save as plan) or 'aiev' (Save dates)
+    _cmdq(app).put({'cmd': 'ai_plan_save' if prefix == 'aiplan' else 'ai_events_save', 'key': key,
+                    'save': action.endswith('ok')})
+    # only the tapped save row disappears (no second tap); the other buttons stay usable
     markup = getattr(query.message, 'reply_markup', None) if getattr(query, 'message', None) else None
     rows = [list(row) for row in (markup.inline_keyboard if markup else [])
-            if not any(str(button.callback_data).startswith('aiplan') for button in row)]
+            if not any(str(button.callback_data).startswith(prefix) for button in row)]
     await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows) if rows else None)
 
 
@@ -872,16 +891,33 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
                 await update.message.reply_text(text, parse_mode='HTML',
                                                 reply_markup=InlineKeyboardMarkup([row]) if last else None)
             return
-        _, symbol, _, rest = _find_asset(list(context.args), allow_rest=True)
-        if not rest:
-            await update.message.reply_text('Format: /event_alert <symbol or name> <DD/MM/YYYY> <description>\n'
-                                            'Example: /event_alert Nvidia 17/11/2026 Q3 earnings after market close')
+        # also a dates block copied from a Guide answer: the asset, then one date per line
+        words = [word for word in context.args if word.strip('`')]
+        _, symbol, name, rest = _find_asset(words, allow_rest=True)
+        try:
+            items = cl.split_event_lines(' '.join(rest))
+        except ValueError:
+            await update.message.reply_text(EVENT_FORMAT)
             return
-        key, name, date = cl.add_event(symbol, rest[0], ' '.join(rest[1:]))
+        if len(items) == 1:
+            _, name, date = cl.add_event(symbol, *items[0])
+        else:
+            results = cl.add_events(symbol, items)
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {error}\nNot saved.')
         return
-    await update.message.reply_text(_event_saved(app, name, date))
+    if len(items) == 1:
+        await update.message.reply_text(_event_saved(app, name, date))
+        return
+    if any(result == 'saved' and date == f"{datetime.now().date() + timedelta(days=1):%d/%m/%Y}"
+           for date, _, result in results):
+        _cmdq(app).put({'cmd': 'events'})   # a date tomorrow: reminder and analysis immediately
+    await update.message.reply_text(cl.events_saved_text(name, results))
+
+
+EVENT_FORMAT = ('Format: /event_alert <symbol or name> <DD/MM/YYYY> <description>\n'
+                'Example: /event_alert Nvidia 17/11/2026 Q3 earnings after market close\n'
+                'Several dates: one per line after the asset (as in the dates block of a Guide answer).')
 
 
 def _event_when(date, today):
@@ -1881,8 +1917,8 @@ async def _post_init(app: Application) -> None:
     # Register the menu only for the configured chat.
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
-        BotCommand("status", "State, next runs, problems"),
-        BotCommand("check", "Analyse one asset now"),
+        BotCommand("status", "Checklist of CaSa's functions"),
+        BotCommand("analyse", "Analyse one asset now"),
         BotCommand("alert", "Assets, signals, dates, plans"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("strategy", "Target weights of your stocks"),
         BotCommand("portfolio", "Daily P&L and trading result"),
@@ -1977,12 +2013,12 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("help", _cmd_help))
     app.add_handler(CommandHandler("portfolio", _cmd_portfolio))
     app.add_handler(CommandHandler("status", _cmd_status))
-    app.add_handler(CommandHandler("check", _cmd_check))
+    app.add_handler(CommandHandler("analyse", _cmd_check))
     app.add_handler(CommandHandler(["ai_prompt", "ai"], _cmd_ai))   # /ai: old name
     app.add_handler(CommandHandler(["ai_api_guide", "ai_api_decision3s"], _cmd_ai_decision))   # /ai_api_decision3s: old name
     app.add_handler(CommandHandler("ai_api_plan", _cmd_ai_plan))
     app.add_handler(CommandHandler(["smart_alert", "alarm"], _cmd_alarm))   # /alarm still works as before
-    app.add_handler(CommandHandler(["event_alert", "event", "termin"], _cmd_event))   # /event, /termin: old names
+    app.add_handler(CommandHandler("event_alert", _cmd_event))
     app.add_handler(CommandHandler(["plan_alert", "price_alert"], _cmd_plan))   # /price_alert: old name
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
     app.add_handler(CommandHandler(["alert", "alerts"], _cmd_alerts))   # menu: the four alert commands as buttons
@@ -1992,7 +2028,8 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_strategy, pattern=r"^strat\|"))
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
-    app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^aiplan(ok|no)\|"))
+    app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))
+    app.add_handler(CallbackQueryHandler(_cb_logfile, pattern=r"^logfile\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))

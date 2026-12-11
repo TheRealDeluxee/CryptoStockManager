@@ -270,7 +270,7 @@ English, at most 350 words without the plan block, fewer when possible; the shor
 The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? Layout - five sections, nothing folded (I read it on the phone); every check stays, only its place changes:
 1. Short verdict - the first section, understandable on its own: a headline with the decision and its main reason (e.g. "# Wait: no clear move up from the bottom yet"; the name of the asset is already above it), then two or three short sentences: what I do today (Buy, Wait, Hold, Add, Reduce or Postpone), the main reason and what would have to change for a new decision. A data conflict that changes the decision or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
 2. "# Why", at most two paragraphs. First: with holdings why to keep the position (apart from adding); for a stock its type in plain words (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower") and in one sentence what its price already assumes (the growth the price assumes against the base rate); the long-term trend from the 50- and 200-week averages as a clear statement (e.g. "a dip within a rising long-term trend" or "a break of it"); the news or business behind it (for an ETF or a cryptocurrency the market or network) and the findings from CaSa's data, the market only as supported. Second: a similar earlier event (e.g. the last big launch or a similar result) with how the price moved in the 4 weeks after it - always search for it, show it only when reliably found; big players: what large holders, funds or insiders did in the last 4 weeks and whether it supports or contradicts the decision, never a buy or sell signal on its own ("No notable moves of big players found" if nothing reliable was found); rates and dollar in one or two sentences, only when they change the decision.
-3. "# What speaks against it", one paragraph: the strongest counter-evidence and the main remaining uncertainty (e.g. what would bring back a risk the rise rests on); with holdings what would change the decision. Then, if there are any, one line with the confirmed dates of the next 4 weeks that can change the situation, in German time, e.g. "Dates: US inflation 10/12, 14:30; ECB decision 17/12, 14:15." - one line, no list, no sources. As the last line "Still open: ..." when needed (see Style).
+3. "# What speaks against it", one paragraph: the strongest counter-evidence and the main remaining uncertainty (e.g. what would bring back a risk the rise rests on); with holdings what would change the decision. Then, if there are any, the confirmed dates of the next 4 weeks that can change the situation as the dates block below. As the last line "Still open: ..." when needed (see Style).
 4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks: which part CaSa's data already shows (with dates and prices) and which confirmation is still missing; keep "not there" (CaSa's data shows the opposite, e.g. no zone has been broken) apart from "not shown by CaSa's data" (the data cannot show it), e.g. "Your entry pattern is not complete: the lows at ... € and ... € suggest a possible base, but CaSa's data does not yet show a clear rise from it (no daily close above the resistance at ... €)." Then in a second paragraph the condition for checking again and why the level matters, with holdings when an add would be allowed, the stop and its distance, what CaSa watches for me (buy-zone, sell-zone and stop-plan on the daily close, the turn up after the buy-zone) and what I have to check myself; then the block below for a justified new plan or a justified change, otherwise one sentence starting with "No plan:".
 5. "# 5-year plan" - for an investment, not trading: would I want to own it for five years given its type (a cyclical rarely through a whole downturn, a turnaround only small), why (the business, not the chart: the figure the reason moves - sales growth, profit margin, the investment it needs or its risk - and whether the price already assumes it; a reason that moves none of them is no reason), how to build up slowly and what would break the reason, as a figure where possible. A long horizon does not replace the entry rules of my strategy: the first buy waits for them and each further buy needs its own condition - no fixed buys every quarter that ignore them. If it is no long-term investment (e.g. a pure speculation or a company in danger), one sentence starting with "No 5-year plan:". Check the long-term reason yourself also when my strategy gives none; limits only I can set (e.g. a maximum crypto share or a loss budget) are named once as missing, never as the only reason for no plan. For an ETF or a cryptocurrency the reason is the market or network, not a company. With a buying strategy in Position, end this section with one clear sentence on the missing amount: buy all of it now, buy a first part now (amount in EUR) and the rest later (when or after which event), or buy nothing yet (why, and what has to change first); above the target the same for the excess: sell all of it, sell a part (number of shares) and the rest later, or keep it for now. Base it on the 5-year reason and today's risk; a share below the target alone does not justify buying at any price, a share above it alone does not justify selling at any price. If this differs from What to do today, explain the difference in one sentence (e.g. small long-term purchases while the 3-month plan says Wait).
 Style: never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". No jargon or abbreviations (EPS, P/E, EMA, SMA, RSI, ATR, higher low, holds, breakout, tranche, neckline) - use plain words such as "profit per share", "200-day average", "a close above resistance", "small first purchase". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search) - one rule, instead of the words in my rules: name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
@@ -285,7 +285,13 @@ thesis-5y = <plain English, at most 200 characters, or empty>
 breaks-if = <stocks only, comma-separated from: safety risk, growth below 0, profit lower third; or empty>
 ```
 The block holds the 3-month plan (the three prices and the note) and the 5-year plan (thesis-5y, breaks-if); either part may stay empty, but not both. A 5-year plan alone (no prices) is fine when a long-term holding makes sense but there is no good 3-month setup. thesis-5y: why to own it for five years with the figure the reason rests on (e.g. sales growth or margin) and how to build up, no prices, no forecast of a price. breaks-if: only the conditions that would really break this reason - CaSa checks them in the yearly accounts and alerts me; "safety risk" = Altman Z'' below 1.1, "growth below 0" = revenue fell last year, "profit lower third" = gross profit per assets in the lower third of my stocks and lower than the year before (see the quality line in A).
-No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what to do now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Hold, no new buys. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.""",
+No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what to do now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Hold, no new buys. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.
+
+Dates as exactly this block inside "What speaks against it", before "Still open":
+```events
+DD/MM/YYYY <event in plain English>, <German time>
+```
+One line per confirmed date of the next 4 weeks (at most four, e.g. "17/12/2026 ECB rate decision, 14:15"): the full date with the year first, no other date in the line, no sources, nothing else in the block. Estimates stay out of it; without confirmed dates there is no block.""",
 }
 
 
@@ -355,16 +361,25 @@ PLAN_COMMAND_HEAD = """A plan as exactly this code block after its short explana
 ```
 {command}
 """
+EVENT_BLOCK_HEAD = """Dates as exactly this block inside "What speaks against it", before "Still open":
+```events
+"""
+EVENT_COMMAND_HEAD = """Dates as exactly this code block inside "What speaks against it", before "Still open". I copy the whole block and send it to CaSa's Telegram bot: keep the first line exactly as it is.
+```
+{command}
+"""
 
 
-def guide_request(question, plan_command=None):
+def guide_request(question, plan_command=None, event_command=None):
     """The complete Guide request: the filled template plus the Guide task. The Claude API and the prompt file
     for an AI app (Claude, ChatGPT ...) get this same text, so both answers rest on the same data, rules and layout.
-    plan_command (file only): the plan block starts with this command ('/plan_alert TT') to send it to the bot;
-    the API answer has the button "Save as plan" instead."""
+    plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
+    '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates"."""
     question, task = without_output_part(question, AI_API_TASKS['decision'])
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
+    if event_command:
+        task = task.replace(EVENT_BLOCK_HEAD, EVENT_COMMAND_HEAD.format(command=event_command))
     return question + task
 
 
@@ -403,6 +418,21 @@ def split_plan_answer(answer):
 parse_plan_block = cl.parse_plan_block   # in classes.py: /plan_alert in Telegram uses it too
 
 
+def split_event_answer(answer):
+    """Claude's Guide answer -> (text with a readable "Dates: ..." line in place of the ```events block,
+    [(date text, description)] for the button "Save dates"; empty without a block or without readable dates)."""
+    match = re.search(r"```events\s*\n(.*?)```", answer, re.DOTALL)
+    if not match:
+        return answer, []
+    lines = [line.strip(' -*•') for line in match.group(1).splitlines() if line.strip(' -*•')]
+    try:
+        items = cl.split_event_lines('\n'.join(lines)) if lines else []
+    except ValueError:
+        items = []
+    line = f"Dates: {'; '.join(lines)}." if lines else ''
+    return answer[:match.start()] + line + answer[match.end():], items
+
+
 GITHUB_REPO = "TheRealDeluxee/CryptoStockManager"
 UPDATE_DONE_FILE = "update_done.txt"   # written before the restart of an update, read and removed at the start
 
@@ -428,6 +458,41 @@ def can_update_itself():
     folder = os.path.dirname(os.path.abspath(__file__))
     return (os.path.isdir(os.path.join(folder, '.git')) and shutil.which('git') is not None
             and bool(os.environ.get('INVOCATION_ID')))   # set by systemd for a service
+
+
+def system_memory_total():
+    """Memory of the computer in MB (Linux /proc/meminfo, otherwise psutil if installed); None if unknown."""
+    try:
+        with open('/proc/meminfo') as file:
+            return next(int(line.split()[1]) / 1024 for line in file if line.startswith('MemTotal'))
+    except (OSError, StopIteration, ValueError):
+        try:
+            import psutil
+            return psutil.virtual_memory().total / 1024 / 1024
+        except Exception:
+            return None
+
+
+def cpu_load():
+    """CPU load of the whole computer in % (Linux: average of the last minute over all cores; otherwise psutil
+    if installed); None if unknown."""
+    try:
+        return min(100.0, os.getloadavg()[0] / (os.cpu_count() or 1) * 100)
+    except (AttributeError, OSError):
+        try:
+            import psutil
+            return psutil.cpu_percent(interval=0.5)
+        except Exception:
+            return None
+
+
+def cpu_temperature():
+    """CPU temperature in °C (Raspberry Pi and other Linux computers); None if unknown (e.g. Windows)."""
+    try:
+        with open('/sys/class/thermal/thermal_zone0/temp') as file:
+            return int(file.read().strip()) / 1000
+    except (OSError, ValueError):
+        return None
 
 
 def system_name():
@@ -551,6 +616,7 @@ class CryptoStockManager:
         self.plan_turn_checked = {}   # plan -> day the turn up after the buy-zone was last checked
         self.plan_zone_sent = {}   # (plan, buy_zone/target) -> day of the last message: at most one per day
         self.pending_plans = {}   # /ai_api_plan proposals waiting for the save button (in memory only)
+        self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
 
     def load_config_items(self):
         """Build the new lists completely first, then replace the old ones."""
@@ -747,8 +813,80 @@ class CryptoStockManager:
         func.log_print("Health check: " + ", ".join(parts) + (f" | PROBLEMS: {'; '.join(problems)}" if problems else ''),
                        'WARN' if problems else 'INFO')
 
+    RUN_NAMES = {'crypto 100h': 'Hourly analysis crypto', 'crypto 100d': 'Daily analysis crypto',
+                 'stocks 100d': 'Daily analysis stocks'}
+
+    def _status_checks(self):
+        """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
+        now: the bot, each analysis, the asset limits, the files, the disk, one live price from Yahoo and from
+        CoinGecko and the Claude key (free request); state 'ok', 'warn' or 'off' (not run yet, no problem).
+        facts = short figures without a test (transactions, plans, dates)."""
+        checks, facts, now = [], [], time.time()
+        checks.append(('ok', 'Telegram bot running') if self.bot_alive() else ('warn', 'Telegram bot stopped'))
+        limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
+        expected = {'crypto 100h': self.crypto_items_hh, 'crypto 100d': self.crypto_items_hd,
+                    'stocks 100d': self.stock_items_hd}
+        for key, name in self.RUN_NAMES.items():
+            if key not in self.last_runs:
+                if expected[key]:
+                    checks.append(('off', f"{name}: not run since the start"))
+                continue
+            when, ok, total = self.last_runs[key]
+            text = f"{name}: {time.strftime('%d/%m %H:%M', time.localtime(when))}, {ok} of {total} ok"
+            overdue = key in limits and now - when > limits[key] * 3600
+            checks.append(('warn', text + (', overdue' if overdue else '')) if ok < total or overdue else ('ok', text))
+        max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
+        crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
+        if crypto > max_crypto or stock > MAX_STOCKS:   # the counts are in the head, as in the start message
+            checks.append(('warn', f"More assets than recommended: {crypto}/{max_crypto} crypto, "
+                                   f"{stock}/{MAX_STOCKS} stocks (analyses may fail)"))
+        readable, values = [], {}
+        for name, read in (('assets.ini', cl.read_assets), ('transactions.csv', cl.read_transactions),
+                           ('planalert.ini', cl.read_plans), ('events.ini', cl.read_events),
+                           ('strategy.txt', cl.read_targets)):
+            try:
+                values[name] = read()
+                readable.append(name)
+            except (OSError, UnicodeError, ValueError, configparser.Error) as error:
+                checks.append(('warn', f"{name} not readable: {error}"))
+        if readable:
+            checks.append(('ok', 'Files readable: ' + ', '.join(readable)))
+        free = shutil.disk_usage('.').free / 1e9
+        checks.append(('warn' if free < 1 else 'ok', f"Disk space: {free:.1f} GB free (at least 1 GB)"))
+        temperature = cpu_temperature()
+        if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
+            checks.append(('warn' if temperature >= 80 else 'ok',
+                           f"CPU temperature: {temperature:.0f} °C (below 80 °C)"))
+        # small live tests: one current price from each data source, the Claude key (free request, no tokens)
+        for source, items, asset_type in (('Yahoo Finance', self.stock_items_hd, 'stock'),
+                                          ('CoinGecko', self.crypto_items_hd, 'crypto')):
+            if not items:
+                continue
+            symbol = items[0].symbol.upper() if asset_type == 'stock' else items[0].symbol.lower()
+            try:
+                price = func.current_price(symbol, asset_type)
+                checks.append(('ok', f"{source} answers: {symbol} {func.format_euro(price)}"))
+            except Exception as error:   # any failure of the source is the result of the test
+                checks.append(('warn', f"{source} does not answer ({symbol}): {str(error)[:80]}"))
+        if func.claude_available():
+            try:
+                func.claude_check()
+                checks.append(('ok', f"Claude API accepts the key and the model {func.anthropic_model}"))
+            except (PermissionError, RuntimeError) as error:
+                checks.append(('warn', f"Claude API: {error}"))
+        if 'transactions.csv' in values:
+            facts.append(f"{len(values['transactions.csv'])} transactions")
+        if 'planalert.ini' in values:
+            facts.append(f"{sum(plan['status'] != 'ended' for plan in values['planalert.ini'])} active plans")
+        if 'events.ini' in values:
+            facts.append(f"{sum(e['date'] >= datetime.date.today() for e in values['events.ini'])} upcoming dates")
+        if not func.claude_available():
+            facts.append('no Claude API key')
+        return checks, facts
+
     def send_status(self):
-        """/status: the health check plus version, device and the next scheduled runs, sent to Telegram."""
+        """/status like the start message (logo, version, device), below it a checklist of CaSa's functions,
+        some figures and the next scheduled runs."""
         parts, problems = self._health()
         next_runs = {}
         names = {'hundred_hour_analysis': 'hourly analysis', 'hundred_day_analysis': 'daily analysis',
@@ -758,19 +896,35 @@ class CryptoStockManager:
             name = names.get(getattr(getattr(job.job_func, 'func', None), '__name__', ''))
             if name and job.next_run and (name not in next_runs or job.next_run < next_runs[name]):
                 next_runs[name] = job.next_run
-        try:
-            transactions = len(cl.read_transactions())
-        except (OSError, UnicodeError, ValueError) as error:
-            transactions = f'not readable ({error})'
-        lines = [f"<b>CaSa status</b> · version {html.escape(str(self.version))} on {html.escape(socket.gethostname())}",
-                 f"{len(self.crypto_items_hd) + len(self.stock_items_hd)} assets in the alarm analysis · "
-                 f"{transactions} transactions",
-                 '', html.escape(', '.join(parts))]
+        host, system = system_name()   # the head as in the start message
+        max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
+        lines = [f"<b>CaSa status</b> · version {html.escape(str(self.version))}",
+                 f"{len(self.crypto_items_hd)}/{max_crypto} crypto, {len(self.stock_items_hd)}/{MAX_STOCKS} stocks",
+                 f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}", '', '<b>Checklist</b>']
+        marks = {'ok': '✅', 'warn': '⚠', 'off': '➖'}
+        checks, facts = self._status_checks()
+        lines += [f"{marks[state]} {html.escape(text)}" for state, text in checks]
+        figures = [part for part in parts if part.startswith(('up ', 'alarms since', 'memory', 'CPU ', 'log '))]
+        lines += ['', '<b>Info</b>', html.escape(' · '.join(facts))]
+        if figures:
+            lines.append(html.escape(' · '.join(figures)).replace('up ', 'Running ', 1))
         if next_runs:
-            lines += ['', 'Next: ' + ', '.join(f"{name} {when:%d/%m %H:%M}" for name, when in
-                                               sorted(next_runs.items(), key=lambda item: item[1]))]
-        lines += ['', ('⚠ Problems: ' + html.escape('; '.join(problems))) if problems else '✅ No problems found.']
-        func.pushover('\n'.join(lines), html_format=True)
+            lines += ['', '<b>Next</b>'] + [f"{when:%d/%m %H:%M} {name}" for name, when in
+                                            sorted(next_runs.items(), key=lambda item: item[1])]
+        warnings = sum(state == 'warn' for state, _ in checks)
+        lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
+                  else '✅ No problems found.']
+        # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis)
+        self._send_with_logo('\n'.join(lines), buttons=[[('📄 Log file', 'logfile|send')]])
+
+    def _send_with_logo(self, text, buttons=None):
+        """With the logo as image, the text below it; without the logo file as a plain message.
+        Name compared without case: Linux (Raspberry Pi) distinguishes logo.png and logo.PNG, Windows does not."""
+        logo = next((name for name in os.listdir('.') if name.lower() == LOGO_FILE.lower()), None)
+        if logo:
+            func.pushover_photo(logo, text, html_format=True, buttons=buttons)
+        else:
+            func.pushover(text, html_format=True, buttons=buttons)
 
     def send_portfolio(self):
         """/portfolio: daily P&L table and 13-week chart now (from the last daily analysis), as one message."""
@@ -786,7 +940,7 @@ class CryptoStockManager:
         """(parts, problems) for the health check and /status."""
         now, problems = time.time(), []
         hours = (now - self.started) / 3600
-        parts = [f"up {int(hours // 24)} d {int(hours % 24)} h"]
+        parts = [f"up {int(hours // 24)} d {int(hours % 24)} h {int(hours * 60 % 60)} min"]
         alive = self.bot_alive()
         parts.append('bot ok' if alive else 'bot stopped')
         if not alive:
@@ -818,7 +972,11 @@ class CryptoStockManager:
             except Exception:
                 pass
         if memory:
-            parts.append(f"memory {memory:.0f} MB")
+            total = system_memory_total()
+            parts.append(f"memory {memory:.0f} of {total:,.0f} MB" if total else f"memory {memory:.0f} MB")
+        load = cpu_load()
+        if load is not None:
+            parts.append(f"CPU {load:.0f} %")
         free = shutil.disk_usage('.').free / 1e9
         parts.append(f"disk free {free:.1f} GB")
         if free < 1:
@@ -840,9 +998,31 @@ class CryptoStockManager:
             except (OSError, ValueError) as error:
                 func.log_print(f"Alarm journal: {item.symbol} {code} not recorded: {error}", 'WARN')
 
+    def _load_daily_prices(self, asset_type, symbol, name):
+        """Daily closes of an asset without prices from the analysis (e.g. off in assets.ini): load them now and
+        keep them in daily_prices. Returns the series or None."""
+        key = (asset_type, symbol.lower())
+        if key not in self.daily_prices:
+            try:
+                shown = symbol.upper() if asset_type == 'stock' else symbol.lower()
+                df = cl.CryptoStock(shown, name, asset_type).get_API_data('100d')
+                if df is not None:
+                    self.daily_prices[key] = cl.daily_prices(df)
+            except Exception as error:   # a missing price must not stop the caller
+                func.log_print(f"Prices of {symbol} could not be loaded: {error}", 'WARN')
+        return self.daily_prices.get(key)
+
     def update_journal(self):
         """Fill in the results of alarms that are 20 and 60 trading days (crypto: days) old and of Guide
-        verdicts that are 4 and 13 weeks old."""
+        verdicts that are 4 and 13 weeks old. Guide verdicts of assets outside the analysis get their prices
+        loaded here."""
+        try:
+            open_rows = [row for row in cl.read_guide_journal()
+                         if not all(row[f'return_{weeks}w'] for weeks in cl.GUIDE_WEEKS)]
+        except (OSError, ValueError):
+            open_rows = []
+        for row in open_rows:
+            self._load_daily_prices(row['type'], row['symbol'], row['name'])
         for label, update in (('Alarm journal', cl.journal_update), ('Guide journal', cl.guide_journal_update)):
             try:
                 done = update(self.daily_prices)
@@ -854,9 +1034,9 @@ class CryptoStockManager:
 
     def _journal_guide(self, asset_type, symbol, name, text, held, usage):
         """Record the Guide's verdict with the last close of the asset in guide_journal.csv. Without a verdict
-        word or prices (asset not analysed yet) nothing is recorded."""
+        word or prices nothing is recorded; an asset outside the analysis gets its prices loaded now."""
         verdict = cl.guide_verdict(text)
-        series = self.daily_prices.get((asset_type, symbol.lower()))
+        series = self._load_daily_prices(asset_type, symbol, name) if verdict is not None else None
         if verdict is None or series is None or series.empty:
             func.log_print(f"Guide journal: {symbol} not recorded "
                            f"({'no verdict word' if verdict is None else 'no prices yet'})", 'WARN')
@@ -895,7 +1075,7 @@ class CryptoStockManager:
         self.df_crypto_hh = pd.DataFrame(self._analyse_items(self.crypto_items_hh, '100h', 'crypto'), columns=cols)
 
     def _daily_analysis(self, symbol, asset_type):
-        """Daily analysis of an asset from assets.ini for /check and /ai (without alarm)."""
+        """Daily analysis of an asset from assets.ini for /analyse and /ai (without alarm)."""
         entries = cl.read_assets()
         key = (asset_type, symbol.lower())
         if key not in entries:
@@ -923,7 +1103,7 @@ class CryptoStockManager:
 
     def single_daily_analysis(self, symbol, asset_type, ask_ai=False, trigger=None, buttons=None, priority=0,
                               footer=''):
-        """Daily analysis as chart with figures. ask_ai=True (/check): the AI buttons below the chart.
+        """Daily analysis as chart with figures. ask_ai=True (/analyse): the AI buttons below the chart.
         trigger=(title, HTML text): a plan or date alert – one message like the alarms, with the trigger at
         the top, its buttons (rows of (label, data)) and the AI buttons. footer: HTML at the end of the message
         (e.g. the conditions of a plan)."""
@@ -1190,13 +1370,15 @@ class CryptoStockManager:
         with an AI app (Claude, ChatGPT ...): no API costs, and no splitting (about 30,000 characters, Telegram allows 4096)."""
         name, symbol, question = self._ai_question(symbol, asset_type)
         file_name = re.sub(r'\W+', '_', f"CaSa {name}").strip('_') + time.strftime('_%Y-%m-%d.txt')
-        func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}"),
+        func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}",
+                                                    event_command=f"/event_alert {symbol}"),
                            f"<b>🤖 AI prompt: {html.escape(name)}</b> – the full Guide request as one file, no API costs\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT (or save it and attach it there)\n"
                            "2. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search\n"
                            "3. Send it with this text (tap to copy):\n"
                            "<code>Follow the instructions in the attached file.</code>\n"
-                           "4. With a plan in the answer: copy its whole /plan_alert block and send it here to save it",
+                           "4. With a plan or dates in the answer: copy the whole /plan_alert or /event_alert block "
+                           "and send it here to save it",
                            html_format=True)
 
     def ai_api(self, symbol, asset_type, mode='decision'):
@@ -1225,6 +1407,11 @@ class CryptoStockManager:
             held = False
         buttons = self._trade_buttons(asset, 'buy', 'sell') if held else self._trade_buttons(asset, 'buy')
         text, block = split_plan_answer(answer)
+        text, dates = split_event_answer(text)
+        if dates:   # confirmed dates of the next weeks: save them as events with one tap
+            date_key = uuid.uuid4().hex[:10]
+            self.pending_events[date_key] = {'symbol': symbol, 'name': name, 'items': dates}
+            buttons = [[('📅 Save dates', f'aievok|{date_key}')]] + buttons
         self._journal_guide(asset_type, symbol, name, text, held, usage)
         head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
@@ -1277,6 +1464,25 @@ class CryptoStockManager:
             return
         func.pushover(f"Plan {'replaced' if replaced else 'saved'} in planalert.ini: {name}. Show it with /plan_alert.")
         self.plan_alert_check()   # zone or target may already be reached
+
+    def save_ai_events(self, key, save):
+        """Button "Save dates" below a Guide answer: save its dates in events.ini (a day the asset already has
+        an event is skipped)."""
+        proposal = self.pending_events.pop(key, None)
+        if proposal is None:
+            func.pushover('These dates are no longer available (already handled or CaSa was restarted).')
+            return
+        if not save:
+            return
+        try:
+            results = cl.add_events(proposal['symbol'], proposal['items'])
+        except (OSError, ValueError, configparser.Error) as error:
+            func.pushover(f"Dates for {proposal['name']} not saved: {error}")
+            return
+        func.pushover(cl.events_saved_text(proposal['name'], results))
+        tomorrow = f"{datetime.date.today() + datetime.timedelta(days=1):%d/%m/%Y}"
+        if any(result == 'saved' and date == tomorrow for date, _, result in results):
+            self.event_reminders()   # a date tomorrow: reminder and analysis right away
 
     def send_summary(self):
         """Evening summary: the daily tables (crypto, stocks), your daily P&L and the trading result chart
@@ -1421,7 +1627,7 @@ class CryptoStockManager:
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
     def event_reminders(self):
-        """Events from events.ini: one reminder the day before, followed by a daily analysis like /check."""
+        """Events from events.ini: one reminder the day before, followed by a daily analysis like /analyse."""
         try:
             events = cl.read_events()
         except (OSError, ValueError, configparser.Error) as error:
@@ -1672,7 +1878,7 @@ class CryptoStockManager:
 
     def earnings_reminders(self):
         """Stocks in the alarm analysis (on in assets.ini): reminder one day before the quarterly results
-        (date from Yahoo), then a daily analysis like /check. On results days prices often jump strongly."""
+        (date from Yahoo), then a daily analysis like /analyse. On results days prices often jump strongly."""
         try:
             entries = cl.read_assets(alarm_only=True)
         except (OSError, ValueError, configparser.Error) as error:
@@ -1714,13 +1920,7 @@ class CryptoStockManager:
             lines.append(f"events.ini faulty: {html.escape(str(error))}")
         lines.append("All commands: /help")
         lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a>')
-        # With the logo as image, the text below it; without logo file as plain message as before.
-        # Name compared without case: Linux (Raspberry Pi) distinguishes logo.png and logo.PNG, Windows does not.
-        logo = next((name for name in os.listdir('.') if name.lower() == LOGO_FILE.lower()), None)
-        if logo:
-            func.pushover_photo(logo, '\n'.join(lines), html_format=True)
-        else:
-            func.pushover('\n'.join(lines), html_format=True)
+        self._send_with_logo('\n'.join(lines))
 
     def handle_command(self, command):
         """True means: the main loop should perform a clean restart."""
@@ -1743,6 +1943,8 @@ class CryptoStockManager:
             self.ai_api(command['symbol'], command['type'], action[3:])
         elif action == 'ai_plan_save':
             self.save_ai_plan(command['key'], command['save'])
+        elif action == 'ai_events_save':
+            self.save_ai_events(command['key'], command['save'])
         elif action == 'reload_transactions':
             self.load_config_items()
             func.pushover('Transactions were reloaded in the main program.')

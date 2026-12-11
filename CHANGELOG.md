@@ -7,6 +7,20 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Added
+- Guide: the confirmed dates of the next 4 weeks come as a block – in the 🤖 Prompt file it starts with `/event_alert <symbol>` to paste into the bot, the Guide (API) answer has the button **📅 Save dates**; a day the asset already has an event is skipped
+- `/event_alert` takes several dates at once: the asset, then one date per line
+
+### Changed
+- `/check` is now `/analyse`; the old names `/check`, `/event` and `/termin` are no longer accepted (use `/analyse` and `/event_alert`)
+- `/status` is a small health check: the head of the start message, then a checklist of real tests (bot, each analysis, files readable, disk, CPU temperature on the Pi, a live price from Yahoo and CoinGecko, Claude key and model with a free request), memory of the total, CPU load, running time with minutes, and the button **📄 Log file**
+
+### Fixed
+- Help text: the one-line `/plan_alert` example had an old fourth number and would have been rejected
+- Guide journal: verdicts on assets that are off in `assets.ini` were never recorded (no prices); their prices are now loaded for the verdict and for the results
+
 ## [0.1.17] – 2026-12-11
 
 ### Added

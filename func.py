@@ -1625,12 +1625,13 @@ def pushover(message: str, priority: int = 0, html_format=False, buttons=None):
     else:
         log_print("No queue – message discarded.", 'WARN')
 
-def pushover_photo(path: str, message: str, html_format=False):
-    """Send a fixed image file (e.g. the logo) with the message as caption; the file is never deleted."""
+def pushover_photo(path: str, message: str, html_format=False, buttons=None):
+    """Send a fixed image file (e.g. the logo) with the message as caption; the file is never deleted.
+    buttons: optional Telegram buttons below it, as rows of (label, callback_data)."""
     log_message('photo', message)
     if _message_queue:
         _message_queue.put({'type': 'image', 'path': path, 'message': message, 'priority': 0,
-                            'delete_after_send': False, 'html': html_format})
+                            'delete_after_send': False, 'html': html_format, 'buttons': buttons})
     else:
         log_print("No queue – image discarded.", 'WARN')
 
@@ -2349,7 +2350,7 @@ def percentile_bar(percent, label='>{:.0f}%'):
 
 
 def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None):
-    """Shared figures for alarms and /check; this function sends nothing. name: the asset in the sentences.
+    """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
@@ -3434,7 +3435,7 @@ def claude_usage_text(usage):
 
 
 def ai_buttons(asset_type, symbol):
-    """Buttons below alarms, infos and /check: 🤖 Prompt (as /ai_prompt); with a Claude API key also
+    """Buttons below alarms, infos and /analyse: 🤖 Prompt (as /ai_prompt); with a Claude API key also
     🤖 Guide (API) (as /ai_api_guide: decision and, when sensible, a plan to save)."""
     asset = f"{asset_type}|{symbol.lower()}"
     row = [('🤖 Prompt', f"aibtn|{asset}")]
@@ -3446,6 +3447,25 @@ def ai_buttons(asset_type, symbol):
 def claude_available():
     """True when a Claude API key is set in config.ini [anthropic] api_key."""
     return bool(anthropic_api_key)
+
+
+def claude_check():
+    """Free test for /status: asks the API for the model in config.ini (no tokens, no cost). Returns None when
+    key and model are accepted; PermissionError (key wrong) or RuntimeError (everything else) otherwise."""
+    if not anthropic_api_key:
+        raise RuntimeError("no api_key in config.ini [anthropic]")
+    try:
+        import anthropic
+    except ImportError:
+        raise RuntimeError("Python package 'anthropic' missing")
+    try:
+        anthropic.Anthropic(api_key=anthropic_api_key, timeout=20, max_retries=1).models.retrieve(anthropic_model)
+    except anthropic.AuthenticationError as error:
+        raise PermissionError(f"key not accepted ({error.status_code})") from None
+    except anthropic.NotFoundError:
+        raise RuntimeError(f"model {anthropic_model} unknown") from None
+    except anthropic.APIError as error:
+        raise RuntimeError(type(error).__name__) from None
 
 
 def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=False, with_usage=False, max_searches=5):

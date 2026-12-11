@@ -482,7 +482,7 @@ def target_text(status, qty=0.0, value=0.0):
 def read_assets(path="assets.ini", alarm_only=False):
     """All assets of assets.ini: {(type, symbol lower case): name}; [stocks] and [etf] are both type 'stock'.
     Format per line: symbol = Name; on|off; comparison index (stocks and ETFs, optional), see asset_fields.
-    on: part of the automatic alarm analysis; off or empty: only /check and /ai.
+    on: part of the automatic alarm analysis; off or empty: only /analyse and /ai.
     alarm_only=True returns only the assets with on."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding="utf-8-sig"):
@@ -600,6 +600,75 @@ def add_event(symbol, date_text, text, path="events.ini", assets_path="assets.in
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
     return key, assets[(matches[0], symbol)], date
+
+
+_EVENT_DATE = re.compile(r'(?<![\d/.])(\d{1,2}[./]\d{1,2}[./]\d{4})(?![\d/.])')
+
+
+def split_event_lines(text):
+    """Text after the asset of /event_alert -> [(date text, description)]: one date or several (a dates block
+    copied from a Guide answer). Every event starts at its date DD/MM/YYYY, so line breaks that got lost when
+    copying do not matter; a description must not contain another full date."""
+    text = ' '.join(text.replace('```', ' ').split())
+    matches = list(_EVENT_DATE.finditer(text))
+    if not matches or text[:matches[0].start()].strip(' -*•'):
+        raise ValueError('Every event starts with its date DD/MM/YYYY.')
+    events = []
+    for number, match in enumerate(matches):
+        end = matches[number + 1].start() if number + 1 < len(matches) else len(text)
+        events.append((match.group(1), text[match.end():end].strip(' ;,-–*•')))
+    return events
+
+
+def _event_days(path):
+    """(symbol, date) of every event in events.ini; lines that cannot be read are left out."""
+    config = configparser.ConfigParser(interpolation=None)
+    try:
+        if not config.read(path, encoding="utf-8-sig") or not config.has_section('events'):
+            return set()
+    except configparser.Error:
+        return set()
+    days = set()
+    for value in dict(config.items('events')).values():
+        parts = [part.strip() for part in value.split(';', 2)]
+        try:
+            days.add((parts[0].lower(), datetime.strptime(parts[1].replace('.', '/'), '%d/%m/%Y').date()))
+        except (IndexError, ValueError):
+            continue
+    return days
+
+
+def add_events(symbol, items, path="events.ini", assets_path="assets.ini"):
+    """Several events of one asset (from split_event_lines), each saved with add_event. A day that already has
+    an event of this asset is skipped: one reminder with analysis per asset and day is enough.
+    Returns [(date text, description, result)], result 'saved', 'already saved' or the error."""
+    days = _event_days(path)
+    results = []
+    for date_text, text in items:
+        try:
+            date = datetime.strptime(date_text.replace('.', '/'), '%d/%m/%Y').date()
+        except ValueError:
+            results.append((date_text, text, "invalid date (format DD/MM/YYYY)"))
+            continue
+        if (symbol.lower(), date) in days:
+            results.append((f"{date:%d/%m/%Y}", text, 'already saved'))
+            continue
+        try:
+            add_event(symbol, date_text, text, path, assets_path)
+        except ValueError as error:
+            results.append((f"{date:%d/%m/%Y}", text, str(error).rstrip('.').lower()))
+            continue
+        days.add((symbol.lower(), date))
+        results.append((f"{date:%d/%m/%Y}", text, 'saved'))
+    return results
+
+
+def events_saved_text(name, results):
+    """Answer after saving several dates: one line per date with its result, then when the reminder comes."""
+    lines = [f"Dates for {name}:"] + [f"{date} {text}: {result}".replace(' :', ':') for date, text, result in results]
+    if any(result == 'saved' for _, _, result in results):
+        lines.append('Reminder with daily analysis one day before each date at 08:00.')
+    return '\n'.join(lines)
 
 
 def _write_lines(path, lines):
@@ -1056,7 +1125,7 @@ ASSETS_HEADER = [
     '#',
     '# Format: symbol = Name; on|off; comparison index',
     '#   on   = in the alarm analysis (hourly/daily), also when you do not hold it (also /smart_alert in Telegram)',
-    '#   off  = only /check and the AI prompt; assets you hold are analysed anyway',
+    '#   off  = only /analyse and the AI prompt; assets you hold are analysed anyway',
     '#   comparison index = stocks and ETFs, optional: the market it is compared with (e.g. DAX, MDAX, S&P 500,',
     '#          MSCI World or a Yahoo symbol such as ^NDX); empty: CaSa chooses',
     '#   # at the start of a line hides the asset completely. Names up to 15 characters fit the tables.',

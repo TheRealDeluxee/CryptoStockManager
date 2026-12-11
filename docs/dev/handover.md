@@ -4,7 +4,7 @@ Read this first in a new session; overwrite it at the end of every session (six 
 stay in the other files: [status.md](status.md) (log of all changes), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 11/12/2026.
+the repo is public. Last update: 11/12/2026 (late).
 
 ## 1. Goal
 
@@ -16,8 +16,9 @@ the repo is public. Last update: 11/12/2026.
 
 ## 2. Current state
 
-- All 457 tests pass (`python -m pytest -q`, local only). Everything is committed and pushed, **released as 0.1.17**
-  (11/12/2026); commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
+- All 465 tests pass (`python -m pytest -q`, local only). **Released as 0.1.17** (11/12/2026); on `main` after it,
+  committed and pushed, not released: Guide examples, dates block, Guide journal fix, `/status` health check,
+  `/analyse`, doc fixes (below and in status.md). Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
 - CaSa stays English only: a German/English setting was started and taken back at the user's wish (10/12/2026).
 - `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`): retest welcome but not required,
   stop below a confirmed low, loss budget filled in, ETF savings plan outside the rules. Guide examples neutral
@@ -41,6 +42,14 @@ the repo is public. Last update: 11/12/2026.
   costs). The file arrives in Telegram; the user got answers from ChatGPT and Claude with it (10/12/2026).
 - Share above the target weight: excess in euro and shares in the line "Share / Target", rule in the Guide task
   (`classes.target_text`, `AI_API_TASKS`); not seen in a real answer yet.
+- Dates block: the Guide writes the confirmed dates of the next 4 weeks as a block; file:
+  `/event_alert <symbol>` + one date per line to paste, API: button "📅 Save dates"; `/event_alert` takes several
+  dates, a day the asset already has is skipped. Not seen in a real answer yet.
+- Guide journal fix: verdicts on assets off in `assets.ini` were never recorded;
+  prices are now loaded (`_load_daily_prices`).
+- `/status`: a small health check with only real tests in the checklist (live prices, free Claude
+  check, CPU temperature), facts below, button "📄 Log file". `/check` renamed `/analyse`; `/check`, `/event`,
+  `/termin` no longer accepted. Docs checked against the code (details in status.md).
 - The plan of the file answer is a block starting with `/plan_alert <symbol>` to paste into the bot (with the 5-year
   view); the API keeps its button. Not tried with a real answer yet.
 - New in the Guide task (API and file): one action per price level, a sale below the average cost is named as a loss;
@@ -50,6 +59,9 @@ the repo is public. Last update: 11/12/2026.
 
 ## 3. Files involved
 
+- This session: `main.py` (`EVENT_*_HEAD`, `split_event_answer`, `save_ai_events`, `_load_daily_prices`,
+  `_status_checks`, `_send_with_logo`), `classes.py` (`split_event_lines`, `add_events`, `events_saved_text`),
+  `telegram_bot.py` (`_cmd_event`, `_cb_ai_plan` for both save buttons), `tests/test_event_block.py`.
 - `main.py` (CRLF): `AI_API_SEARCHES`, `AI_API_TASKS['decision']`, `ai_api` -> `_journal_guide`,
   `update_journal` and `send_journal_report` (both journals); `guide_request` (one text for API and file),
   `ai_prompt` -> `func.pushover_file` -> `telegram_bot._send_document` (CRLF).
@@ -86,6 +98,10 @@ the repo is public. Last update: 11/12/2026.
 ## 6. Next step
 
 Waiting for the user - ask, do not assume:
+
+0. On the Pi after the update: check `/status` (temperature, CPU load, the Claude check with the real key, 📄 Log
+   file) and a Guide answer with dates (button and pasted block). Model for new users: the installers write Sonnet,
+   the code default is Opus (user to decide with point 1).
 
 1. Are all stocks and ETFs in `transactions.csv`? Asked, not answered; otherwise the shares are too high. Guide
    model of the API: Sonnet or Opus, not answered either (Opus works in the app).
