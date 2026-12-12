@@ -22,6 +22,7 @@ Thumbs.db
 /planalert.ini
 /alarm_journal.csv
 /guide_journal.csv
+/daily_results.pkl
 # automatic tests: only local, not on GitHub
 /tests/
 /pytest.ini

@@ -72,7 +72,7 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 | `pattern_up` | chart pattern breaks up (double/triple bottom, inverse head and shoulders) |
 | `pattern_down` | chart pattern breaks down (double/triple top, head and shoulders) |
 
-**CoinGecko key (optional):** if `api_key` is set, CaSa uses it; otherwise the free public access. With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet connection – useful for more cryptos or several CaSa instances on one network.
+**CoinGecko key (optional):** if `api_key` is set, CaSa uses it; otherwise the free public access. With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet connection – useful for more cryptos or several CaSa instances on one network. `/status` checks the key with a free request (the price requests ignore a wrong key).
 
 **Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. Without a `model` line CaSa uses `claude-opus-5-5`; the installers write `claude-sonnet-5-5`. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
 
@@ -195,7 +195,7 @@ review    = 28/02/2027
 
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**, target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended **🗑 Delete plan** (when you hold the asset also Record sell and Sell all). Date reminders from `events.ini` and the quarterly results come the same way with "Trigger: Event tomorrow, <date>" or "Trigger: Quarterly results tomorrow". At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it. Stocks are checked Monday to Friday, 08:00–22:00. The file is created with explanations by the first `/plan_alert`.
 
-**As a block in Telegram:** the answer to the 🤖 Prompt file gives a plan as this block; copy it as a whole and send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
+**As a block in Telegram:** the answer to the 🤖 Guide (File) gives a plan as this block; copy it as a whole and send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
 
 ```
 /plan_alert MSFT
@@ -272,20 +272,20 @@ Wait        11    4/7   -0.8   -1.5
 Written by the program for error analysis and monitoring – one line per event:
 
 ```text
-2026-11-15 16:39:00  INFO   CaSa 0.1.10 started on raspberrypi (Linux 6.12, Python 3.13.5), CoinGecko key yes
-2026-11-15 16:39:59  WARN   CoinGecko ripple: too many requests (attempt 1/5), waiting 60 s
-2026-11-15 16:40:12  INFO   Analysis crypto 100d done: 6/6 ok, 1 alarms, 0 failed, 23 s
-2026-11-15 16:41:02  ERROR  Analysis NVD.DE (100d) failed: no data received after 5 attempts
+2026-11-15 16:39:00  INFO      CaSa 0.1.10 started on raspberrypi (Linux 6.12, Python 3.13.5), CoinGecko key yes
+2026-11-15 16:39:59  WARNING   CoinGecko ripple: too many requests (attempt 1/5), waiting 60 s
+2026-11-15 16:40:12  INFO      Analysis crypto 100d done: 6/6 ok, 1 alarms, 0 failed, 23 s
+2026-11-15 16:41:02  ERROR     Analysis NVD.DE (100d) failed: no data received after 5 attempts
 ```
 
-`ERROR` = something failed, `WARN` = problem, the program continues, `INFO` = status (start with version and device, analyses, sent messages as one line). Errors include the full details below the line. Short Telegram connection problems are only one `WARN` line (the bot retries on its own); two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `ERROR` line. Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
+Every line: date, time, level, message. The levels (Python's names): `CRITICAL` = CaSa or a part of it does not work until you act (program or bot stopped, two instances with the same bot, update failed, `planalert.ini` not readable, Claude key or model rejected); `ERROR` = one task failed, the rest runs (one asset, one message, one command); `WARNING` = a problem CaSa gets over by itself (a busy server, a retry); `INFO` = status (start with version and device, analyses, sent messages as one line); `DEBUG` is not used. Errors that a library (e.g. yfinance) only shows in the console are written as well, with the library's name. Lines written before 12/12/2026 say `WARN` instead of `WARNING` and have no `CRITICAL`. Errors include the full details below the line. Short Telegram connection problems are only one `WARNING` line (the bot retries on its own); two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line. Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
 
-Every 6 hours a **health check** is written to the log (not sent to Telegram): uptime, Telegram bot, last run of each analysis, alarms since the start, price alerts, memory, free disk space and log size. If something looks wrong (bot stopped, hourly analysis older than 2 h, analyses failing, less than 1 GB disk space), the line is a `WARN` with the problems at the end:
+Every 6 hours a **health check** is written to the log (not sent to Telegram): uptime, Telegram bot, last run of each analysis, alarms since the start, price alerts, memory, free disk space and log size. If something looks wrong (bot stopped, hourly analysis older than 2 h, analyses failing, less than 1 GB disk space), the line is a `WARNING` with the problems at the end:
 
 ```text
-2026-11-19 12:00:00  INFO   Health check: up 3 d 5 h, bot ok, crypto 100h 19/11 11:43 6/6 ok, stocks 100d 19/11 09:30 14/14 ok, alarms since start 2, price alerts 1, memory 172 MB, disk free 21.4 GB, log 42 KB
+2026-11-19 12:00:00  INFO      Health check: up 3 d 5 h, bot ok, crypto 100h 19/11 11:43 6/6 ok, stocks 100d 19/11 09:30 14/14 ok, alarms since start 2, price alerts 1, memory 172 MB, disk free 21.4 GB, log 42 KB
 ```
 
-Useful searches, e.g. on a Raspberry Pi: `grep -a "CaSa 0" logfile.txt | tail` (starts and versions), `grep -a "Health check" logfile.txt | tail` (state), `grep -a ERROR logfile.txt | tail` (errors).
+Useful searches, e.g. on a Raspberry Pi: `grep -a "CaSa 0" logfile.txt | tail` (starts and versions), `grep -a "Health check" logfile.txt | tail` (state), `grep -a -E "CRITICAL|ERROR" logfile.txt | tail` (errors).
 
-`config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv` and the log files contain personal data and are excluded from Git via `.gitignore`.
+`config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files and `daily_results.pkl` (the last daily analysis, so that `/portfolio` works right after a restart) contain personal data and are excluded from Git via `.gitignore`.

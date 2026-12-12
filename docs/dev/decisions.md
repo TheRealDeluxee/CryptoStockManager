@@ -313,3 +313,18 @@ The alarm cannot tell this (it sees price, volume and score; the line "Market" o
 sector moved too), and a new signal for it would first need a backtest. So the Guide task (API and file) asks
 for it inside the existing sentence on business and news, and "What speaks against it" names what would bring
 the risk back. Task text only, no template change; not tested whether it improves decisions.
+
+**Power in /status: measured, not a fixed figure** (12/12/2026). The Raspberry Pi 5 has a power chip that reports
+voltage and current of the supply rails on the board; CaSa reads it every 5 minutes and sums it up to watt-hours.
+A fixed figure (e.g. "3 W" times the running time) would only repeat an assumption and not show when the Pi works
+harder. The value stays an estimate ("about"): USB devices, the fan and the losses of the power supply are not
+included, and no correction factor is invented. Older Pis and Windows have no such chip: no line there.
+
+**Log levels and /status** (12/12/2026). Counting all ERROR lines of the log mixed one lost message with a
+stopped bot. The log now uses Python's level names, so each line says how serious it is: CRITICAL (CaSa or a
+part of it does not work until you act: program or bot stopped, a second CaSa with the same bot, a failed update,
+an unreadable planalert.ini, a rejected Claude key or model), ERROR (one task failed, the rest runs), WARNING (a
+problem CaSa gets over by itself), INFO; DEBUG is not used (the details of an error are already below its line).
+The level is set where the error happens, not guessed from the text afterwards. /status counts the three levels
+for the last 3 weeks and warns only for CRITICAL. Lines written before this change keep their old level (ERROR,
+WARN) until they leave the 3 weeks.

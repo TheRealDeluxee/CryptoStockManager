@@ -59,7 +59,7 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 - **Plans and limits:** alerts for buy zones, sell zones, stop levels and position loss limits. CaSa never places trades.
 - **Portfolio tracking:** record purchases and sales in Telegram and receive evening summaries of your holdings and profit or loss.
 - **Dates and reminders:** upcoming earnings where dates are available, plus your own events.
-- **Optional AI research:** create prompts for ChatGPT or Claude. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
+- **Optional AI research:** the Guide request as one file for ChatGPT or Claude (🤖 Guide (File)). With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
 
 Prices are displayed in EUR. Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
 
@@ -119,7 +119,7 @@ This project is licensed under the MIT License, see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-This application generates alerts based on technical indicators and market data analysis. All alerts are purely informational and require independent user evaluation. Users are solely responsible for their own investment decisions. CaSa does not recommend buying or selling any assets, nor does it provide personalized investment advice. Answers of AI tools to the 🤖 Prompt (`/ai_prompt`), 🤖 Guide (API) (`/ai_api_guide`, with its plan suggestion) are not investment advice either.
+This application generates alerts based on technical indicators and market data analysis. All alerts are purely informational and require independent user evaluation. Users are solely responsible for their own investment decisions. CaSa does not recommend buying or selling any assets, nor does it provide personalized investment advice. Answers of AI tools to the 🤖 Guide (File) (`/ai_prompt`), 🤖 Guide (API) (`/ai_api_guide`, with its plan suggestion) are not investment advice either.
 
 ## Links
 

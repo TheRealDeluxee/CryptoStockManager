@@ -31,10 +31,10 @@ from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardBut
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 from telegram.error import BadRequest, Conflict, NetworkError
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [BOT] %(message)s",
-)
+# console lines like those of logfile.txt (time, INFO/WARN/ERROR, a library's name); main program and bot
+_console = logging.StreamHandler()
+_console.setFormatter(func.ConsoleFormat())
+logging.basicConfig(level=logging.INFO, handlers=[_console])
 
 _TRANSACTIONS_PATH = "transactions.csv"
 CSV_HEADER = cl.CSV_HEADER   # qty, price, net amount, ...
@@ -332,16 +332,16 @@ def _cmdq(app: Application) -> Queue:
 HELP_TEXT = (
         "<b>Analysis</b>\n"
         "/analyse – daily analysis of one asset (choose via buttons)\n"
-        "🤖 Prompt, Guide (API) – AI buttons below every alarm, info and /analyse: the same request once as a file "
+        "🤖 Guide (File), Guide (API) – AI buttons below every alarm, info and /analyse: the same request once as a file "
         "for an AI app such as Claude or ChatGPT (no API costs), once answered here (Claude API key); a plan is suggested only when it "
         "has a real chance, the dates of the next weeks can be saved as reminders\n"
         "\n"
         "<b>Alarms and dates</b>\n"
         "/alert – one menu with four buttons:\n"
-        "  Assets on/off (/smart_alert) – which assets the alarm analysis watches\n"
-        "  Signal settings (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
+        "  Assets (/smart_alert) – which assets the alarm analysis watches\n"
+        "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
-        "  Trading plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
+        "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
         "/strategy – target weights of your stocks and ETFs: tap an asset, type the %, see what is still free\n"
         "\n"
         "<b>Portfolio</b>\n"
@@ -450,11 +450,11 @@ async def _reply_asset_buttons(update, cmd, question):
 
 
 _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
-                   'ai': 'Creating AI prompt for {name} …',
+                   'ai': 'Creating the Guide file for {name} …',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
                                   'if it has a real chance … (about 1 minute)',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
-_AI_QUESTIONS = {'ai': 'AI prompt for which asset?', 'ai_decision': 'Guide for which asset?',
+_AI_QUESTIONS = {'ai': 'Guide (File) for which asset?', 'ai_decision': 'Guide for which asset?',
                  'ai_plan': 'Plan for which asset?'}
 
 
@@ -492,7 +492,7 @@ _AI_BUTTONS = {'aibtn': 'ai', 'aidbtn': 'ai_decision', 'aipbtn': 'ai_decision'}
 
 
 async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "🤖 Prompt", "🤖 Guide (API)" below an alarm or info: the alarm message itself stays unchanged
+    # "🤖 Guide (File)", "🤖 Guide (API)" below an alarm or info: the alarm message itself stays unchanged
     query = update.callback_query
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
@@ -508,7 +508,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     except (OSError, ValueError, configparser.Error) as error:
         await query.answer(f'Error: {error}'[:200], show_alert=True)
         return
-    await query.answer('Creating AI prompt …' if cmd == 'ai' else 'Asking Claude …')
+    await query.answer('Creating the Guide file …' if cmd == 'ai' else 'Asking Claude …')
     _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
     await query.message.reply_text(_BUTTON_REPLIES[cmd].format(name=name))
 
@@ -518,7 +518,7 @@ async def _cb_noai(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
     if _authorized(update, context.application.bot_data['chat_id']):
-        await query.edit_message_text('No AI prompt.')
+        await query.edit_message_text('No Guide file.')
 
 
 async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> None:
@@ -676,10 +676,12 @@ def _strategy_view():
             + (f"<pre>{chr(10).join(lines)}</pre>\n" if lines else "No targets yet.\n")
             + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
             "Tap an asset to set its target (0 removes it).\n"
-            f"Your own rules for the AI prompt: {cl.STRATEGY_FILE}, section [strategy].")
+            f"Your own rules for the Guide: {cl.STRATEGY_FILE}, section [strategy].")
+    # highest target first; assets without a target after them, in the order of assets.ini
+    ordered = sorted(stocks.items(), key=lambda item: -targets.get(item[0], 0))
     buttons = [InlineKeyboardButton(f"{name} · {targets[key]:g} %" if key in targets else f"{name} · –",
                                     callback_data=f"strat|{key[1]}")
-               for key, name in stocks.items() if len(f"strat|{key[1]}".encode()) <= 64]
+               for key, name in ordered if len(f"strat|{key[1]}".encode()) <= 64]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done')])
     return text, InlineKeyboardMarkup(rows)
@@ -1048,7 +1050,7 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 PLAN_FORMAT = ('Format: /plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>\n'
                '- for a value you do not use, e.g. no stop-plan: ... 312.15 358.93 - note\n'
                'Example: /plan_alert TSMC 312.15 358.93 305 1/4 of the position after a rebound\n'
-               'Or send the whole /plan_alert block of an AI answer (🤖 Prompt), also with the 5-year view.')
+               'Or send the whole /plan_alert block of an AI answer (🤖 Guide (File)), also with the 5-year view.')
 _PLAN_STATUS_TEXT = {'waiting': '⏳ waiting', 'buy_zone': '🟢 in the buy-zone', 'turn_up': '🔼 turned up after the buy-zone',
                      'target': '💰 at the sell-zone',
                      'ended': '⛔ ended'}
@@ -1087,7 +1089,7 @@ def _plan_box(plan):
 
 async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # /plan_alert: show plans (with 🗑 to delete); /plan_alert <asset> <buy-zone> <sell-zone> <stop-plan> <note>: save one;
-    # also the block of an AI answer to 🤖 Prompt: "/plan_alert <asset>", then "buy-zone = ..." with the 5-year view
+    # also the block of an AI answer to 🤖 Guide (File): "/plan_alert <asset>", then "buy-zone = ..." with the 5-year view
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -1418,15 +1420,20 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 
 # /alert: the four alert settings behind one menu item; each button runs its command (which still works typed)
-_ALERT_MENU = {'assets': ('Assets on/off', '_cmd_alarm'), 'signals': ('Signal settings', '_cmd_alert_config'),
-               'dates': ('Dates', '_cmd_event'), 'plans': ('Trading plans', '_cmd_plan')}
+# (button, the line that explains it: the user's wording; it may wrap on a phone)
+_ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
+               'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
+               'dates': ('Dates', 'Which events do you want a reminder for?', '_cmd_event'),
+               'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan')}
 
 
 async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
-    buttons = [InlineKeyboardButton(label, callback_data=f'alrt|{key}') for key, (label, _) in _ALERT_MENU.items()]
-    await update.message.reply_text('Alerts – what do you want to see or change?',
+    buttons = [InlineKeyboardButton(label, callback_data=f'alrt|{key}') for key, (label, _, _) in _ALERT_MENU.items()]
+    text = '\n'.join(['Alerts – what do you want to change?']
+                     + [f'{label}: {line}' for label, line, _ in _ALERT_MENU.values()])
+    await update.message.reply_text(text,
                                     reply_markup=InlineKeyboardMarkup([buttons[:2], buttons[2:]]))
 
 
@@ -1440,7 +1447,7 @@ async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if choice is None:
         await query.edit_message_text('Unknown choice.')
         return
-    label, command = choice
+    label, _, command = choice
     await query.edit_message_text(f'Alerts: {label}')
     await _run_command(globals()[command], update, context)
 
@@ -1952,7 +1959,7 @@ async def _on_error(update, context):
     # Two CaSa instances with the same bot (e.g. PC and Raspberry Pi): one clear line instead of a traceback
     if isinstance(error, Conflict):
         func.log_print("Telegram: another CaSa instance is running with the same bot (Conflict). "
-                       "Stop one of them (e.g. PC or Raspberry Pi).", 'ERROR')
+                       "Stop one of them (e.g. PC or Raspberry Pi).", 'CRITICAL')
         return
     # Short connection problems while asking Telegram for new commands: the bot retries on its own
     if isinstance(error, NetworkError) and not (isinstance(update, Update) and update.effective_message):
@@ -1981,6 +1988,7 @@ def run_standalone(notify_q: Queue, command_q: Queue) -> None:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
     except (ValueError, OSError):   # not possible outside the main thread (tests)
         pass
+    func.log_library_errors()   # errors of python-telegram-bot, httpx ... also in logfile.txt
     try:
         _run_bot(notify_q, command_q)
     except KeyboardInterrupt:
@@ -1988,10 +1996,10 @@ def run_standalone(notify_q: Queue, command_q: Queue) -> None:
     except RuntimeError as error:
         if 'Event loop stopped before Future completed' in str(error):
             return   # the same while stopping: polling was still waiting for Telegram, nothing is lost
-        func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'ERROR')
+        func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'CRITICAL')
         raise
     except BaseException:
-        func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'ERROR')
+        func.log_print(f"Telegram bot stopped with an error:\n{traceback.format_exc()}", 'CRITICAL')
         raise
 
 

@@ -460,6 +460,20 @@ def can_update_itself():
             and bool(os.environ.get('INVOCATION_ID')))   # set by systemd for a service
 
 
+def process_memory():
+    """Memory used by the main program in MB (Linux/Raspberry Pi; on Windows only if psutil is installed);
+    None if unknown."""
+    try:
+        with open('/proc/self/status') as file:
+            return next(int(line.split()[1]) / 1024 for line in file if line.startswith('VmRSS'))
+    except (OSError, StopIteration, ValueError):
+        try:
+            import psutil
+            return psutil.Process().memory_info().rss / 1024 / 1024
+        except Exception:
+            return None
+
+
 def system_memory_total():
     """Memory of the computer in MB (Linux /proc/meminfo, otherwise psutil if installed); None if unknown."""
     try:
@@ -493,6 +507,47 @@ def cpu_temperature():
             return int(file.read().strip()) / 1000
     except (OSError, ValueError):
         return None
+
+
+def log_errors(days=21, files=('logfile.old.txt', func.LOG_FILE)):
+    """Entries of the last `days` days in the log per level: (critical, errors, warnings, since). since = the first
+    day counted: the start of the period, or the first day in the log when it is shorter (from 1 MB the log
+    becomes logfile.old.txt and the older one is deleted); since is None without a log."""
+    start = datetime.date.today() - datetime.timedelta(days=days)
+    counts, first = {'CRITICAL': 0, 'ERROR': 0, 'WARNING': 0}, None
+    for name in files:
+        try:
+            with open(name, encoding='utf-8', errors='replace') as file:
+                for line in file:
+                    try:   # "2026-12-11 23:00:00  ERROR     ..."; further lines of an entry are indented
+                        day = datetime.date.fromisoformat(line[:10])
+                    except ValueError:
+                        continue
+                    first = first or day
+                    level = (line.split(None, 3) + ['', ''])[2]
+                    level = 'WARNING' if level == 'WARN' else level   # WARN: lines written before 12/12/2026
+                    if day >= start and level in counts:
+                        counts[level] += 1
+        except OSError:
+            continue
+    return counts['CRITICAL'], counts['ERROR'], counts['WARNING'], (max(start, first) if first else None)
+
+
+def board_power():
+    """Power of a Raspberry Pi 5 board in watts from its power chip (vcgencmd pmic_read_adc: voltage and current
+    of each supply rail on the board, summed up); None elsewhere (Windows, older Pi, no access). An estimate:
+    without USB devices, the fan and the losses of the power supply, so a meter at the plug shows a bit more."""
+    if not shutil.which('vcgencmd'):
+        return None
+    try:
+        output = subprocess.run(['vcgencmd', 'pmic_read_adc'], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    current, volt = {}, {}   # e.g. "VDD_CORE_A current(7)=0.71A" and "VDD_CORE_V volt(15)=0.72V"
+    for rail, kind, value in re.findall(r'(\w+)_([AV]) (?:current|volt)\(\d+\)=([\d.]+)', output):
+        (current if kind == 'A' else volt)[rail] = float(value)
+    rails = current.keys() & volt.keys()   # only rails with both values
+    return sum(current[rail] * volt[rail] for rail in rails) if rails else None
 
 
 def system_name():
@@ -531,6 +586,9 @@ def update_ai_prompt(config_path='config.ini', path=cl.AI_PROMPT_FILE):
         func.log_print('ai_prompt.txt: unchanged earlier template replaced by the current one')
     cl.write_ai_prompt(AI_PROMPT_TEMPLATE, path)
     return AI_PROMPT_TEMPLATE.strip()
+
+
+DAILY_RESULTS_FILE = 'daily_results.pkl'   # last daily analysis: /portfolio works right after a restart
 
 
 def stocks_old(manager):
@@ -592,6 +650,7 @@ class CryptoStockManager:
         self.started = time.time()
         self.last_runs = {}   # "crypto 100h" -> (time, ok, total)
         self.alarms_sent = 0
+        self.energy_wh, self.power_last = 0.0, None   # Raspberry Pi 5: energy since the start, last (time, watts)
         self.bot_alive = lambda: True   # replaced by the bot process check in run_program()
         self.crypto_items_hh = []
         self.crypto_items_hd = []
@@ -617,6 +676,33 @@ class CryptoStockManager:
         self.plan_zone_sent = {}   # (plan, buy_zone/target) -> day of the last message: at most one per day
         self.pending_plans = {}   # /ai_api_plan proposals waiting for the save button (in memory only)
         self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
+        self.load_daily_results()   # the last daily analysis before the start, until the next one
+
+    def save_daily_results(self):
+        """The results of the daily analysis to daily_results.pkl, for the time after a restart."""
+        try:
+            pd.to_pickle({'crypto': self.df_crypto_hd, 'stocks': self.df_stock_hd, 'stocks_date': self.stocks_date,
+                          'updated': self.last_daily_update}, DAILY_RESULTS_FILE)
+        except Exception as error:   # never stops the analysis
+            func.log_print(f"Daily results not saved: {error}", 'WARN')
+
+    def load_daily_results(self):
+        """The results of the last daily analysis before the start (daily_results.pkl): /portfolio and the evening
+        summary work right away ("Data as of" shows their time). Not loaded if the columns changed (other version)."""
+        if not os.path.exists(DAILY_RESULTS_FILE):
+            return
+        try:
+            saved = pd.read_pickle(DAILY_RESULTS_FILE)
+            crypto, stocks = saved['crypto'], saved['stocks']
+            if list(crypto.columns) != list(self.df_crypto_hd.columns) or \
+                    list(stocks.columns) != list(self.df_stock_hd.columns):
+                func.log_print('Daily results of an older version not loaded: they come with the next daily analysis')
+                return
+            self.df_crypto_hd, self.df_stock_hd = crypto, stocks
+            self.stocks_date, self.last_daily_update = saved['stocks_date'], saved['updated']
+            func.log_print(f"Daily results of {self.last_daily_update} loaded (until the next daily analysis)")
+        except Exception as error:   # damaged file: wait for the next daily analysis
+            func.log_print(f"Daily results not loaded: {error}", 'WARN')
 
     def load_config_items(self):
         """Build the new lists completely first, then replace the old ones."""
@@ -793,7 +879,7 @@ class CryptoStockManager:
                 result = types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout).strip()[-300:]
-                func.log_print(f"Update to {version} failed at {' '.join(step[:3])}: {detail}", 'ERROR')
+                func.log_print(f"Update to {version} failed at {' '.join(step[:3])}: {detail}", 'CRITICAL')
                 func.pushover(f"Update to {version} failed: {detail}\nCaSa keeps running with {VERSION}.")
                 return False
         try:   # the new version reports "Update complete" after its start
@@ -813,14 +899,24 @@ class CryptoStockManager:
         func.log_print("Health check: " + ", ".join(parts) + (f" | PROBLEMS: {'; '.join(problems)}" if problems else ''),
                        'WARN' if problems else 'INFO')
 
-    RUN_NAMES = {'crypto 100h': 'Hourly analysis crypto', 'crypto 100d': 'Daily analysis crypto',
-                 'stocks 100d': 'Daily analysis stocks'}
+    def power_sample(self):
+        """Every 5 minutes on a Raspberry Pi 5: add the energy since the last reading (mean of the two readings
+        times the time between them) to the watt-hours since the start. A failed reading leaves a gap."""
+        watts, now = board_power(), time.time()
+        if watts is not None and self.power_last:
+            when, before = self.power_last
+            self.energy_wh += (before + watts) / 2 * (now - when) / 3600
+        self.power_last = (now, watts) if watts is not None else None
+
+    # short: every line of /status should fit on a phone without a line break (about 32 characters)
+    RUN_NAMES = {'crypto 100h': 'Crypto hourly', 'crypto 100d': 'Crypto daily', 'stocks 100d': 'Stocks daily'}
 
     def _status_checks(self):
         """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
-        now: the bot, each analysis, the asset limits, the files, the disk, one live price from Yahoo and from
-        CoinGecko and the Claude key (free request); state 'ok', 'warn' or 'off' (not run yet, no problem).
-        facts = short figures without a test (transactions, plans, dates)."""
+        now: the bot, each analysis, the asset limits, the files, the disk, memory, CPU load and temperature, errors
+        in the log, one live price from Yahoo and from CoinGecko, the CoinGecko and Claude keys (free requests);
+        state 'ok', 'warn' or 'off' (not run yet, no problem). facts = short figures without a test (transactions,
+        plans, dates, a missing key)."""
         checks, facts, now = [], [], time.time()
         checks.append(('ok', 'Telegram bot running') if self.bot_alive() else ('warn', 'Telegram bot stopped'))
         limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
@@ -829,59 +925,88 @@ class CryptoStockManager:
         for key, name in self.RUN_NAMES.items():
             if key not in self.last_runs:
                 if expected[key]:
-                    checks.append(('off', f"{name}: not run since the start"))
+                    checks.append(('off', f"{name}: not run yet"))
                 continue
             when, ok, total = self.last_runs[key]
-            text = f"{name}: {time.strftime('%d/%m %H:%M', time.localtime(when))}, {ok} of {total} ok"
+            stamp = time.localtime(when)   # the time alone for today, otherwise with the day
+            today = time.strftime('%d/%m', stamp) == time.strftime('%d/%m')
+            text = f"{name} {time.strftime('%H:%M' if today else '%d/%m %H:%M', stamp)}, {ok}/{total} ok"
             overdue = key in limits and now - when > limits[key] * 3600
             checks.append(('warn', text + (', overdue' if overdue else '')) if ok < total or overdue else ('ok', text))
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
         crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
         if crypto > max_crypto or stock > MAX_STOCKS:   # the counts are in the head, as in the start message
-            checks.append(('warn', f"More assets than recommended: {crypto}/{max_crypto} crypto, "
-                                   f"{stock}/{MAX_STOCKS} stocks (analyses may fail)"))
+            checks.append(('warn', f"Too many assets: {crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"))
         readable, values = [], {}
-        for name, read in (('assets.ini', cl.read_assets), ('transactions.csv', cl.read_transactions),
-                           ('planalert.ini', cl.read_plans), ('events.ini', cl.read_events),
-                           ('strategy.txt', cl.read_targets)):
+        files = (('assets.ini', cl.read_assets), ('transactions.csv', cl.read_transactions),
+                 ('planalert.ini', cl.read_plans), ('events.ini', cl.read_events), ('strategy.txt', cl.read_targets))
+        for name, read in files:
             try:
                 values[name] = read()
                 readable.append(name)
             except (OSError, UnicodeError, ValueError, configparser.Error) as error:
                 checks.append(('warn', f"{name} not readable: {error}"))
-        if readable:
-            checks.append(('ok', 'Files readable: ' + ', '.join(readable)))
-        free = shutil.disk_usage('.').free / 1e9
-        checks.append(('warn' if free < 1 else 'ok', f"Disk space: {free:.1f} GB free (at least 1 GB)"))
+        if readable:   # the names only of a file that cannot be read (line above)
+            checks.append(('ok', f"All {len(files)} files readable" if len(readable) == len(files)
+                           else f"{len(readable)} of {len(files)} files readable"))
+        disk = shutil.disk_usage('.')
+        free = disk.free / 1e9
+        checks.append(('warn' if free < 1 else 'ok', f"Disk: {free:.1f} of {disk.total / 1e9:.0f} GB free"
+                                                      + (' (below 1 GB)' if free < 1 else '')))
+        memory, total = process_memory(), system_memory_total()   # memory of CaSa: much more = probably a leak
+        if memory:
+            text = f"Memory: {memory:,.0f} of {total:,.0f} MB" if total else f"Memory: {memory:,.0f} MB"
+            checks.append(('warn', text + ' (1 GB or more)') if memory >= 1024 else ('ok', text))
+        load = cpu_load()
+        if load is not None:
+            checks.append(('warn', f"CPU load: {load:.0f} % (90 % or more)") if load >= 90
+                          else ('ok', f"CPU load: {load:.0f} %"))
         temperature = cpu_temperature()
         if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
-            checks.append(('warn' if temperature >= 80 else 'ok',
-                           f"CPU temperature: {temperature:.0f} °C (below 80 °C)"))
-        # small live tests: one current price from each data source, the Claude key (free request, no tokens)
-        for source, items, asset_type in (('Yahoo Finance', self.stock_items_hd, 'stock'),
+            checks.append(('warn', f"CPU temperature: {temperature:.0f} °C (80 °C or more)") if temperature >= 80
+                          else ('ok', f"CPU temperature: {temperature:.0f} °C"))
+        critical, errors, warnings, since = log_errors()   # the last 3 weeks; 📄 Log file below /status shows them
+        if since:   # only critical errors need you; the rest runs on, warnings CaSa gets over by itself
+            checks.append(('warn' if critical else 'ok', f"Critical errors from {since:%d/%m}: {critical}"))
+            checks.append(('ok', f"Errors from {since:%d/%m}: {errors}"))
+            checks.append(('ok', f"Warnings from {since:%d/%m}: {warnings}"))
+        # small live tests: one current price from each data source, the keys (free requests, no tokens)
+        for source, items, asset_type in (('Yahoo', self.stock_items_hd, 'stock'),
                                           ('CoinGecko', self.crypto_items_hd, 'crypto')):
             if not items:
                 continue
             symbol = items[0].symbol.upper() if asset_type == 'stock' else items[0].symbol.lower()
             try:
                 price = func.current_price(symbol, asset_type)
-                checks.append(('ok', f"{source} answers: {symbol} {func.format_euro(price)}"))
+                checks.append(('ok', f"{source}: {symbol} {func.format_euro(price)}"))
             except Exception as error:   # any failure of the source is the result of the test
-                checks.append(('warn', f"{source} does not answer ({symbol}): {str(error)[:80]}"))
+                checks.append(('warn', f"{source} does not answer ({symbol}): {str(error)[:60]}"))
+        if func.coingecko_api_key:
+            try:
+                func.coingecko_check()
+                checks.append(('ok', 'CoinGecko API key accepted'))
+            except PermissionError as error:
+                checks.append(('warn', f"CoinGecko API key {error}"))
+            except Exception as error:   # no answer: the key could not be tested
+                checks.append(('warn', f"CoinGecko key not checked: {str(error)[:60]}"))
         if func.claude_available():
             try:
                 func.claude_check()
-                checks.append(('ok', f"Claude API accepts the key and the model {func.anthropic_model}"))
+                checks.append(('ok', f"Claude API: {func.anthropic_model}"))   # key and model accepted
             except (PermissionError, RuntimeError) as error:
                 checks.append(('warn', f"Claude API: {error}"))
+        counts = []
         if 'transactions.csv' in values:
-            facts.append(f"{len(values['transactions.csv'])} transactions")
+            counts.append((len(values['transactions.csv']), 'transaction'))
         if 'planalert.ini' in values:
-            facts.append(f"{sum(plan['status'] != 'ended' for plan in values['planalert.ini'])} active plans")
+            counts.append((sum(plan['status'] != 'ended' for plan in values['planalert.ini']), 'active plan'))
         if 'events.ini' in values:
-            facts.append(f"{sum(e['date'] >= datetime.date.today() for e in values['events.ini'])} upcoming dates")
+            counts.append((sum(e['date'] >= datetime.date.today() for e in values['events.ini']), 'upcoming date'))
+        facts += [f"{number} {word}{'' if number == 1 else 's'}" for number, word in counts]
         if not func.claude_available():
             facts.append('no Claude API key')
+        if not func.coingecko_api_key:
+            facts.append('no CoinGecko API key')
         return checks, facts
 
     def send_status(self):
@@ -904,10 +1029,13 @@ class CryptoStockManager:
         marks = {'ok': '✅', 'warn': '⚠', 'off': '➖'}
         checks, facts = self._status_checks()
         lines += [f"{marks[state]} {html.escape(text)}" for state, text in checks]
-        figures = [part for part in parts if part.startswith(('up ', 'alarms since', 'memory', 'CPU ', 'log '))]
-        lines += ['', '<b>Info</b>', html.escape(' · '.join(facts))]
-        if figures:
-            lines.append(html.escape(' · '.join(figures)).replace('up ', 'Running ', 1))
+        # one fact per line (short on the phone); the parts of the log line get a readable label
+        # (memory, CPU load and the log are checks above)
+        labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
+                  ('power ', 'Power about '), ('energy ', 'Energy about '))
+        figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
+                   for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
+        lines += ['', '<b>Info</b>'] + [html.escape(line) for line in facts + figures]
         if next_runs:
             lines += ['', '<b>Next</b>'] + [f"{when:%d/%m %H:%M} {name}" for name, when in
                                             sorted(next_runs.items(), key=lambda item: item[1])]
@@ -960,23 +1088,19 @@ class CryptoStockManager:
             parts.append(f"plan alerts {sum(plan['status'] != 'ended' for plan in cl.read_plans())}")
         except (OSError, ValueError, configparser.Error) as error:
             problems.append(f"planalert.ini: {error}")
-        # Memory of the main program (Linux/Raspberry Pi; on Windows only if psutil is installed)
-        memory = None
-        try:
-            with open('/proc/self/status') as file:
-                memory = next(int(line.split()[1]) / 1024 for line in file if line.startswith('VmRSS'))
-        except (OSError, StopIteration, ValueError):
-            try:
-                import psutil
-                memory = psutil.Process().memory_info().rss / 1024 / 1024
-            except Exception:
-                pass
+        memory = process_memory()   # of the main program
         if memory:
             total = system_memory_total()
             parts.append(f"memory {memory:.0f} of {total:,.0f} MB" if total else f"memory {memory:.0f} MB")
         load = cpu_load()
         if load is not None:
             parts.append(f"CPU {load:.0f} %")
+        watts = board_power()
+        if watts is not None:   # Raspberry Pi 5 only
+            parts.append(f"power {watts:.1f} W")
+            if self.power_last:
+                parts.append(f"energy {self.energy_wh:.1f} Wh since start" if self.energy_wh < 10
+                             else f"energy {self.energy_wh:,.0f} Wh since start")
         free = shutil.disk_usage('.').free / 1e9
         parts.append(f"disk free {free:.1f} GB")
         if free < 1:
@@ -1058,6 +1182,7 @@ class CryptoStockManager:
         else:   # the stocks of the last analysis stay (daily P&L on the weekend: values without the 1d P&L)
             func.log_print('Analysis stocks 100d skipped: outside trading hours')
         self.last_daily_update = time.strftime('%d/%m/%Y %H:%M:%S')
+        self.save_daily_results()
         self.update_journal()
 
     def update_quality(self):
@@ -1372,7 +1497,7 @@ class CryptoStockManager:
         file_name = re.sub(r'\W+', '_', f"CaSa {name}").strip('_') + time.strftime('_%Y-%m-%d.txt')
         func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}",
                                                     event_command=f"/event_alert {symbol}"),
-                           f"<b>🤖 AI prompt: {html.escape(name)}</b> – the full Guide request as one file, no API costs\n"
+                           f"<b>🤖 Guide (File): {html.escape(name)}</b> – the full Guide request as one file, no API costs\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT (or save it and attach it there)\n"
                            "2. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search\n"
                            "3. Send it with this text (tap to copy):\n"
@@ -1654,7 +1779,7 @@ class CryptoStockManager:
             transactions = cl.read_transactions()
             held = cl.held_assets(transactions)
         except (OSError, ValueError, configparser.Error) as error:
-            func.log_print(f'planalert.ini could not be read: {error}', 'ERROR')
+            func.log_print(f'planalert.ini could not be read: {error}', 'CRITICAL')
             func.pushover(f'planalert.ini could not be read: {error}')
             return
         self._long_term_check(all_plans)   # 5-year views: once a day, also when the 3-month plan has ended
@@ -1977,6 +2102,7 @@ class CryptoStockManager:
 def run_program():
     # Relative paths should also work when started from another folder.
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    func.log_library_errors()   # errors of yfinance, requests ... also in logfile.txt, not only in the console
     old_manager = None
     while True:
         bot_process = None
@@ -2035,6 +2161,10 @@ def run_program():
             # Health check every 6 hours, only in logfile.txt (not sent to Telegram)
             manager.bot_alive = bot_process.is_alive
             schedule.every(6).hours.do(manager.health_check)
+            # Raspberry Pi 5: power of the board every 5 minutes, summed up to watt-hours for /status
+            if board_power() is not None:
+                manager.power_sample()
+                schedule.every(5).minutes.do(manager.power_sample)
             schedule.every().day.at(times['update_check']).do(manager.check_for_update)
             while not restart:
                 if not bot_process.is_alive():
@@ -2059,7 +2189,7 @@ def run_program():
         except KeyboardInterrupt:
             func.log_print('Program stopped.')
         except Exception as error:
-            func.log_print(f'Program error: {error}\n{traceback.format_exc()}', 'ERROR')
+            func.log_print(f'Program error: {error}\n{traceback.format_exc()}', 'CRITICAL')
         finally:
             schedule.clear()
             if bot_process is not None and bot_process.is_alive():

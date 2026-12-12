@@ -10,7 +10,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   Telegram media group) put messages into the queue (`func.set_message_queue`).
 - Scheduling with `schedule` in `run_program`: hourly crypto analysis, daily analyses at the times of
   `config.ini [schedule]`, evening summary, date reminders, hourly plan check, 6-hourly health check,
-  update check.
+  update check; on a Raspberry Pi 5 the board power every 5 minutes (`board_power`, `power_sample`: watt-hours
+  since the start for /status).
 
 ## Main program (`main.py`, class `CryptoStockManager`)
 - Start (`__init__`): bring files up to date (`cl.update_config`, `update_ai_prompt`,
@@ -60,7 +61,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 `config.ini`, `assets.ini` (`symbol = Name; on|off; index`), `strategy.txt` (`[targets]`, `[strategy]`),
 `events.ini`, `planalert.ini`, `transactions.csv`
 (`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `guide_journal.csv`, `ai_prompt.txt`,
-`logfile.txt`. Formats: [configuration.md](../configuration.md).
+`logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
+`func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
+(`save_daily_results` / `load_daily_results`). Formats: [configuration.md](../configuration.md).
 
 ## Tests
 `tests/` (local only): `conftest.py` with the `sandbox` fixture (own folder, sample `assets.ini` and
