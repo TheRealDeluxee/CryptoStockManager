@@ -11,7 +11,7 @@
 1. **Create your Telegram bot**: in Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token
 2. **Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat)** (right-click the link → *Save link as*; or on the GitHub start page *Code* → *Download ZIP*, unpack it and use the file in it), put it into an empty folder and **double-click** it. The wizard always installs the newest CaSa version. If Windows warns "Windows protected your PC": *More info* → *Run anyway*
 3. **Answer the questions** in the window
-4. **Your assets**: enter them in `assets.ini` (see [assets.ini](configuration.md#assetsini))
+4. **Your assets**: enter them in `assets.ini` in the folder `data` (the wizard names the folder at the end; see [assets.ini](configuration.md#assetsini))
 5. **Start CaSa**: double-click `start_casa.bat` in your CaSa folder. Your bot sends "CaSa started" within a minute; closing the window stops CaSa. CaSa never starts by itself (not after the setup, not with Windows, not as a service)
 
 Later: after changes to `assets.ini` send `/restart` to the bot. To change the keys or get a new CaSa version, start `install_casa.bat` in your CaSa folder again – your files stay.
@@ -23,7 +23,7 @@ Later: after changes to `assets.ini` send `/restart` to the bot. To change the k
 3. **Create a Telegram bot**
    - Send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token
    - Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` – the number at `"chat":{"id":...}` is your chat id
-4. **Create `config.ini` and `assets.ini`** in the program folder (see [Configuration](configuration.md#configuration))
+4. **Create `config.ini` and `assets.ini`** in the folder `data` of the program folder, or next to `main.py`: CaSa moves them to `data` at the start (see [Configuration](configuration.md#configuration))
 5. **Start CaSa**: `.venv/bin/python main.py`
 
 After the start, the bot sends the CaSa logo with a short message: the version, the number of monitored assets and the computer CaSa runs on (network name and operating system in two lines, e.g. `casa-pi` and `Debian GNU/Linux 13 (trixie)`). Send `/help` for all commands.
@@ -79,7 +79,7 @@ After the password the **CaSa setup wizard** starts by itself (keys: arrow keys 
 |---|---|
 | Welcome | **Start** |
 | Keyboard (1/4) | Your keyboard layout, e.g. **de** German (for a keyboard connected to the Pi) |
-| Network drive (2/4) | Optional: **Set up** the drive `\\casa-pi\Python` (then a password, twice) or **No drive** – then you edit your files on the Pi (e.g. `nano ~/Python/assets.ini`). Later again with `casa-setup`: keep, new password or remove |
+| Network drive (2/4) | Optional: **Set up** the drive `\\casa-pi\Python` (then a password, twice) or **No drive** – then you edit your files on the Pi (e.g. `nano ~/Python/data/assets.ini`). Later again with `casa-setup`: keep, new password or remove |
 | Telegram (3/4) | Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. Then send your bot any message: the chat id is found automatically |
 | API keys (4/4) | CoinGecko and Claude key (both optional, leave empty for none) and the Claude model |
 | Summary | **Apply** – downloads the newest CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes) |
@@ -94,21 +94,23 @@ Your bot sends "CaSa started" within a minute. Keys and passwords appear neither
 3. Tick **Connect using different credentials** → **Finish**
 4. User `casa-user`, the password from the wizard (step 2/4), tick **Remember my credentials**
 
-The drive shows your CaSa folder (`/home/casa-user/Python` on the Pi): `config.ini`, `assets.ini`, `transactions.csv`, `logfile.txt`, `plots` …
+The drive shows your CaSa folder (`/home/casa-user/Python` on the Pi); your files are in its folder `data`: `config.ini`, `assets.ini`, `transactions.csv`, `logfile.txt`, `plots` …
 
 ### Step 4: Your assets
 
-Open `assets.ini` on the drive (an example with Bitcoin, Ethereum and Rheinmetall is there), enter your assets (see [assets.ini](configuration.md#assetsini)), save and send `/restart` to the bot. Moving from an earlier installation: copy your `config.ini`, `assets.ini`, `transactions.csv`, `events.ini`, `planalert.ini` and `alarm_journal.csv` onto the drive and send `/restart` – stop CaSa on the old device first (only one CaSa per Telegram bot).
+Open `data\assets.ini` on the drive (an example with Bitcoin, Ethereum and Rheinmetall is there), enter your assets (see [assets.ini](configuration.md#assetsini)), save and send `/restart` to the bot. Moving from an earlier installation: copy your `config.ini`, `assets.ini`, `transactions.csv`, `events.ini`, `planalert.ini` and `alarm_journal.csv` into the folder `data` on the drive and send `/restart` – stop CaSa on the old device first (only one CaSa per Telegram bot).
 
 ### Daily use on the Pi
 
 | What | Command (after `ssh casa-user@casa-pi`) |
 |---|---|
 | Status | `systemctl status casa` |
-| Log | `logfile.txt` in your CaSa folder `~/Python` (also on the network drive) |
+| Log | `logfile.txt` in the folder `~/Python/data` (also on the network drive) |
 | Stop / start / restart | `sudo systemctl stop casa` / `start casa` / `restart casa` – or `/restart` in Telegram |
 | Update to the newest CaSa release | `/update` in Telegram, or the button **⬆ Update now** of the daily message (see below), or `casa-update` on the Pi (a certain version, also back: `casa-update v0.1.12`) |
 | Keyboard, drive password, keys | `casa-setup` |
+
+**An image built for CaSa 0.1.18 or older** (`cat /etc/casa-image`): its `casa-setup` looks for your keys next to `main.py`, not in `data`, and its login text names the old log path. After CaSa has been updated to a version with the folder `data`, install the new wizard and login text from the CaSa folder: `sudo install -m 755 ~/Python/image/stage-casa/00-casa/files/casa-setup /usr/local/bin/casa-setup` and `sudo install -m 644 ~/Python/image/stage-casa/00-casa/files/motd /etc/motd` – or flash a new image.
 
 **Updates:** CaSa checks for a new release every day at 19:30, or at once with `/update`. If there is one, tap **⬆ Update now**: CaSa updates itself in about a minute, your files stay, and the bot confirms with "✅ Update complete". If something goes wrong, the old version keeps running. This works with the CaSa image; elsewhere the message shows how to update by hand.
 

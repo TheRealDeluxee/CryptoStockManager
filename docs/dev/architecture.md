@@ -10,7 +10,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   Telegram media group) put messages into the queue (`func.set_message_queue`).
 - Scheduling with `schedule` in `run_program`: hourly crypto analysis, daily analyses at the times of
   `config.ini [schedule]`, evening summary, date reminders, hourly plan check, 6-hourly health check,
-  update check; on a Raspberry Pi 5 the board power every 5 minutes (`board_power`, `power_sample`: watt-hours
+  update check, the figures of the comparison list at night (`update_quality_list`); on a Raspberry Pi 5 the board power every 5 minutes (`board_power`, `power_sample`: watt-hours
   since the start for /status).
 
 ## Main program (`main.py`, class `CryptoStockManager`)
@@ -36,7 +36,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
 - Quality figures of stocks: `fetch_quality` (Yahoo accounts; `_strength` = profit and Altman Z'' of one year,
   also the year before; `cash_conversion`, `past_valuation`) cached by `quality_figures` in
-  `fundamentals_cache.json` (7 days); `quality` builds the rows, the sentence and the AI line (with
+  `fundamentals_cache.json` (7 days); the comparison group is `quality_list.txt` (`read_quality_list`,
+  loaded at night by `refresh_quality_list`); `quality` builds the rows, the sentence and the AI line (with
   `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
@@ -57,7 +58,14 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   row and does nothing), `alrt|` (`/alert`: one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
   `/event_alert`, `/plan_alert` through `_run_command`). Target weights only in `/strategy`.
 
-## User files (all private, in the program folder)
+## User files (all private, in the folder `data`)
+`main.run_program` first moves them from the program folder (where they were up to 0.1.18, and where an old setup
+wizard or the user may still put them) to `data` (`cl.move_to_data_folder`: never replaces a file in `data`,
+copies one that cannot be moved), then makes `data` the working folder: every relative path (`config.ini`,
+`logfile.txt`, `plots` ...) means `data`, in the bot process too (`telegram_bot._run_bot`). Program files by
+`func.PROGRAM_DIR` (`logo.png`, `quality_list.txt`). An old copy next to `main.py`: `cl.doubled_user_files`, named
+in the start message and `/status`. `install_casa.bat` and `casa-setup` write a new file to `data` only when the
+downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be older), otherwise next to it.
 `config.ini`, `assets.ini` (`symbol = Name; on|off; index`), `strategy.txt` (`[targets]`, `[strategy]`),
 `events.ini`, `planalert.ini`, `transactions.csv`
 (`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `guide_journal.csv`, `ai_prompt.txt`,

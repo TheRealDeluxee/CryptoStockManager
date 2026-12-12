@@ -4,6 +4,7 @@
 
 | File | Purpose |
 |---|---|
+| `data/` | Your own files: settings, assets, transactions, plans, journals, the log and the charts. Never on GitHub, never touched by an update; CaSa works in this folder (formats in [Configuration](configuration.md)) |
 | `main.py` | Main program: loads the files, schedules analyses, handles commands from the bot |
 | `classes.py` | `CryptoStock` class (data, transactions, analysis per asset), reading and writing `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv` and the two journals |
 | `func.py` | Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image |
@@ -13,3 +14,4 @@
 | `image/` | Building the CaSa image for the Raspberry Pi (pi-gen) |
 | `docs/` | Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting) |
 | `requirements.txt` | Python packages |
+| `quality_list.txt` | Comparison list of the quality figures: 99 large companies from all sectors in the USA and Europe (chosen by `backtests/quality_list.py`; changed only by an update) |

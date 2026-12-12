@@ -1,48 +1,52 @@
 /.idea
 /.pytest_cache
 /.vscode
-/config.ini
-/config.ini.bak*
-/start_casa.bat
-/logfile.txt
-/logfile.old.txt
-/plots
 __pycache__/
 /test.csv
 desktop.ini
 Thumbs.db
 *.lnk
-/transactions.csv
+# your own files (settings, assets, transactions, journals, log, charts ...): never on GitHub
+/data/
+/start_casa.bat
+# the same files in the CaSa folder up to 0.1.18: CaSa moves them to data at the start, an old copy stays private
+/config.ini
+/config.ini.bak*
 /assets.ini
 /assets.ini.bak
 /strategy.txt
 /events.ini
+/planalert.ini
 /valuealert.ini
 /valuealert.old.ini
-/planalert.ini
+/transactions.csv
+/transactions.csv.bak
 /alarm_journal.csv
+/alarm_journal.csv.bak
 /guide_journal.csv
+/ai_prompt.txt
+/ai_prompt.old.txt
+/logfile.txt
+/logfile.old.txt
+/update_done.txt
 /daily_results.pkl
+/plots
+fundamentals_cache.json
+fundamentals_cache.json.tmp
+/backup_symbols_*
+/backup/
 # automatic tests: only local, not on GitHub
 /tests/
 /pytest.ini
 /_archiv
-/ai_prompt.txt
-/ai_prompt.old.txt
 /image/deploy
 /image/build
 /image/stage-casa/00-casa/files/requirements.txt
 /image/stage-casa/00-casa/files/casa-image
-/update_done.txt
-/backup_symbols_*
-/backup/
-/transactions.csv.bak
 # notes for Claude Code: only local
 /CLAUDE.md
 # Serena (code tools for Claude Code): only local
 /.serena/
-fundamentals_cache.json
-fundamentals_cache.json.tmp
 /backtests/results/
 # comparison of the AI models: only local, not on GitHub
 /evals/

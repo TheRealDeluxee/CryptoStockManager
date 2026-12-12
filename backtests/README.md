@@ -7,7 +7,7 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 |---|---|
 | `common.py` | shared parts: universes (`assets`, `neutral`, `crypto`), prices with cache, baseline, independent cases, two halves, costs, success rule; for the pattern tests (09/12/2026): the retest pattern with stored level and ATR (`retest_entries`), the stop types `close_alert` and `stop_market` and the discard of entries at or below the stop (`simulate_trade`), the matched random control (`control_stop`, `matched_control`, `matched_table`), the data report with split check (`data_report`, `KNOWN_SPLITS`), the release lock (`release`, `data_ok`), the depot with 1 % risk per buy (`portfolio`), the depot hurdle (`depot_hurdle`), split-adjusted SEC share counts (`split_adjusted_shares`, `split_jumps`) |
 | `patterns.py` | breakouts of chart patterns (double/triple top/bottom, head and shoulders) |
-| `patterns_close.py` | patterns from closing prices instead of the day's high/low |
+| `patterns_close.py` | patterns from closing prices instead of the day's high/low (needs `func.zigzag` of v0.1.18; since 12/12/2026 CaSa's patterns use closing prices anyway) |
 | `sma200_pullback.py` | pull-back to the rising 200-day / 200-week average |
 | `cross_ema_filter.py` | sideways filters for Cross-EMA |
 | `momentum.py` | momentum ranking 12-1 and 6-1 months |
@@ -17,6 +17,10 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `earnings_drift.py` | planned: drift after a positive or negative earnings surprise |
 | `quality_data.py`, `quality_filter.py`, `quality_retest.py` | planned: quality figures as known at the time (SEC data, US companies), the filter alone, then with the retest pattern, stop and depot |
 | `dip_vs_trend.py` | buying after a clear fall vs. at the trend turn (Cross-EMA Buy), both with a stop; exits Cross-EMA Sell or 60 days; 16 trials; runs the function tests and the data check first |
+| `rsi_method.py` | the RSI with Wilder's smoothing vs. simple 14-day means for Score>8 and Oversold (check before the switch on 12/12/2026); 4 trials |
+| `pattern_compare.py` | CaSa's chart patterns vs. [stock-pattern](https://github.com/BennyThadikaran/stock-pattern) (double bottom/top, head and shoulders), detected and at the breakout; 4 trials. stock-pattern (GPL-3) is not included: download it and pass the path of its `src/utils.py`; `strict_run`, `strict`, `strict_blind`: the stricter CaSa patterns of 12/12/2026 against the old ones; 2 more trials |
+| `pattern_exit.py` | CaSa's clear breakouts of the up patterns with the user's exit: sold at the turn (Cross-EMA Sell) or at a close below the pattern's low, against matched random days with the same stop distance and exit; 1 trial |
+| `quality_list.py` | not a test: builds `quality_list.txt`, the comparison list of the quality figures (per Yahoo sector the 5 largest US and 4 largest European companies of about 280 candidates by market value in euro); run again to renew the list (no trial) |
 | `trials.csv` | the trial ledger (rule 9): every test run so far with its number of trials; a new test adds a line and uses the total for the deflated Sharpe ratio (`common.trials_total`) |
 
 Run from the CaSa folder, e.g. `python backtests/momentum.py` (Windows with € in the output:

@@ -10,6 +10,7 @@ import logging
 import re
 import traceback
 import warnings
+import xml.etree.ElementTree as ElementTree
 
 # --- External Packages ---
 import requests #instal
@@ -29,6 +30,9 @@ import matplotlib.transforms as mtransforms
 import multiprocessing as mp
 
 _message_queue = None
+# Program files (quality_list.txt, logo.png). The user's files are in its folder data (classes.DATA_DIR), the
+# working folder while CaSa runs: relative paths (config.ini, assets.ini, logfile.txt, plots ...) mean data.
+PROGRAM_DIR = os.path.dirname(os.path.abspath(__file__))
 seven_day_price_change = 0.0
 output_dir = 'plots'
 previous_alarm_change = 0.0
@@ -160,19 +164,46 @@ def local_days(index):
     stamps = pd.DatetimeIndex(pd.to_datetime(index))
     if stamps.tz is not None:
         stamps = stamps.tz_localize(None)   # keeps the local date and time, only drops the zone
-    return stamps.normalize()
+    # one unit for all days: with pandas 3 Yahoo's daily bars have seconds, hourly bars microseconds, and
+    # merge_asof/reindex of the two failed ("incompatible merge keys", 12/12/2026)
+    return stamps.normalize().as_unit('ns')
+
+
+def fx_day_closes(ticker, period):
+    """Daily closes of a Yahoo exchange rate (e.g. USDEUR=X) by local day: the rate at the end of each day.
+    Yahoo's daily bar of day D holds the rate at midnight London at its start (open and close almost equal), i.e.
+    about the close of the day before - checked on 12/12/2026 against Yahoo's hourly bars (5 pairs, 6 months) and
+    TradingView. So the end of a day is the value of the next bar; the weekdays of the last 5 days take their last
+    hourly rate (today the latest one); without hourly data the newest day keeps its own value."""
+    fx = yf.Ticker(ticker)
+    daily = fx.history(period=period, interval='1d', timeout=20)
+    closes = pd.Series(dtype=float)
+    if not daily.empty:
+        closes = pd.Series(daily['Close'].to_numpy(float), index=local_days(daily.index)).dropna()
+        closes = closes[~closes.index.duplicated(keep='last')].sort_index()
+    if len(closes):
+        closes = pd.Series(np.append(closes.to_numpy()[1:], closes.iloc[-1]), index=closes.index)
+    try:
+        hourly = fx.history(period='5d', interval='1h', timeout=20)
+    except Exception as error:   # the daily values are still usable
+        log_print(f"Yahoo {ticker}: hourly rates not available ({error})", 'WARN')
+        hourly = pd.DataFrame()
+    if not hourly.empty and 'Close' in hourly:
+        last = pd.Series(hourly['Close'].to_numpy(float), index=local_days(hourly.index)).dropna()
+        last = last.groupby(level=0).last()
+        closes = last[last.index.dayofweek < 5].combine_first(closes)   # Sunday evening: no stock day
+    return closes.sort_index()
 
 
 def _fx_rates(currency, period):
-    """Daily exchange rates currency -> EUR as DataFrame (Date, Rate), kept for one hour."""
+    """Daily exchange rates currency -> EUR at the end of each day as DataFrame (Date, Rate), kept for one hour."""
     cached = _fx_cache.get((currency, period))
     if cached and time.time() - cached[0] < 3600:
         return cached[1]
-    fx = yf.Ticker(f"{currency}EUR=X").history(period=period, interval='1d', timeout=20)
-    if fx.empty:
+    closes = fx_day_closes(f"{currency}EUR=X", period)
+    if closes.empty:
         raise ValueError(f"No exchange rate available for {currency}/EUR.")
-    rates = pd.DataFrame({'Date': local_days(fx.index), 'Rate': fx['Close'].to_numpy()})
-    rates = rates.dropna().sort_values('Date').drop_duplicates('Date', keep='last')
+    rates = pd.DataFrame({'Date': closes.index, 'Rate': closes.to_numpy()})
     _fx_cache[(currency, period)] = (time.time(), rates)
     return rates
 
@@ -209,8 +240,9 @@ def stock_prices_in_eur(stock, df, period):
     if len(currency) != 3 or not currency.isalpha():
         raise ValueError(f"Unsupported price currency: {currency}")
     rates = _fx_rates(currency.upper(), period)
-    # Exchange rate of the same calendar day (local day of the exchange), otherwise the latest one before.
+    # Exchange rate at the end of the same calendar day (local day of the exchange), otherwise the latest one before.
     days = pd.DataFrame({'Date': local_days(df.index), 'Row': range(len(df))}).sort_values('Date', kind='stable')
+    rates = rates.assign(Date=pd.DatetimeIndex(rates['Date']).as_unit('ns'))   # same unit as the days (local_days)
     joined = pd.merge_asof(days, rates, on='Date', direction='backward', tolerance=pd.Timedelta(days=7))
     # first day of the period without an earlier rate (e.g. a holiday of the currency market):
     # the nearest rate, at most 7 days away
@@ -504,71 +536,102 @@ def atr14(df):
     return (value if np.isfinite(value) else None), has_wicks
 
 
-def zigzag(df, order=5):
-    """Alternating highs (H) and lows (L) as [index, 'H'/'L', price].
-    Stocks: from wicks (high/low), crypto: from closing prices."""
-    p = df['Price'].to_numpy(float)
-    has_wicks = 'PriceHigh' in df and 'PriceLow' in df and df[['PriceHigh', 'PriceLow']].notna().all().all()
-    hi = df['PriceHigh'].to_numpy(float) if has_wicks else p
-    lo = df['PriceLow'].to_numpy(float) if has_wicks else p
-    raw = []
-    for i in range(order, len(p) - 2):   # the latest points need only 2 values after them
-        if hi[i] == hi[i - order:i + order + 1].max():
-            raw.append([i, 'H', hi[i]])
-        if lo[i] == lo[i - order:i + order + 1].min():
-            raw.append([i, 'L', lo[i]])
-    points = []
-    for point in sorted(raw):
-        if points and points[-1][1] == point[1]:   # two of the same kind in a row: keep the more extreme one
-            if (point[1] == 'H' and point[2] > points[-1][2]) or (point[1] == 'L' and point[2] < points[-1][2]):
-                points[-1] = point
+# Chart patterns (stricter rules of 12/12/2026, docs/dev/backtesting.md "Stricter chart patterns"): the 3 % and
+# the month between two peaks are StockCharts ChartSchool's, the ATR multiples were set without looking at returns.
+PATTERN_SWING_ATR = 2.0     # a high (low) counts once the close moved back this many average daily ranges
+PATTERN_LEVEL = 0.03        # "same level": peaks (troughs) within 3 %, shoulders within 1.5 times that
+PATTERN_HEIGHT_ATR = 3.0    # peak to neckline at least 3 average daily ranges
+PATTERN_APART = 20          # the two peaks of a double (first and last of a triple) at least 20 values apart
+PATTERN_PRIOR = 60          # prior trend: a close beyond the neckline on the other side within 60 values before
+PATTERN_BREAK_WITHIN = 20   # breakout within 20 values after the last point, otherwise the pattern expires
+
+
+def swing_points(p, atr):
+    """Alternating turning points [index, 'H'/'L', price] of the closing prices p. A high (low) counts only once
+    the close has fallen (risen) PATTERN_SWING_ATR average daily ranges (atr of that day) from it, so small swings
+    and one-day spikes make no pattern. The last turning point counts as soon as that move back is reached."""
+    n = len(p)
+    usable = atr[np.isfinite(atr)]
+    fallback = float(np.median(usable)) if len(usable) else float(np.median(np.abs(np.diff(p)))) if n > 1 else 0.0
+
+    def needed(i):
+        return PATTERN_SWING_ATR * (atr[i] if np.isfinite(atr[i]) else fallback)
+
+    points, direction, high, low = [], 0, 0, 0   # direction 1: rising (following a high), -1: falling
+    for i in range(1, n):
+        if direction == 0:
+            high = i if p[i] > p[high] else high
+            low = i if p[i] < p[low] else low
+            fell, rose = p[high] - p[i] >= needed(high), p[i] - p[low] >= needed(low)
+            if fell and (not rose or high < low):
+                points.append([high, 'H', p[high]])
+                direction, low = -1, i
+            elif rose:
+                points.append([low, 'L', p[low]])
+                direction, high = 1, i
+        elif direction == 1:
+            if p[i] > p[high]:
+                high = i
+            elif p[high] - p[i] >= needed(high):
+                points.append([high, 'H', p[high]])
+                direction, low = -1, i
         else:
-            points.append(point)
+            if p[i] < p[low]:
+                low = i
+            elif p[i] - p[low] >= needed(low):
+                points.append([low, 'L', p[low]])
+                direction, high = 1, i
     return points
 
 def chart_pattern(df, recent=60):
-    """Classic chart patterns like TradingView "Auto Chart Patterns" (stage 1):
-    Double/Triple Top/Bottom and (Inverse) Head and Shoulders.
-    df is the long history. Returns the youngest valid pattern (forming or fresh breakout) or None.
-    Positions are stored as "values ago" so that the chart can use the 100-value window."""
+    """Classic chart patterns like TradingView "Auto Chart Patterns": Double/Triple Top/Bottom and (Inverse) Head
+    and Shoulders, from closing prices (no one-day wicks). df is the long history (250 values live). Returns the
+    youngest pattern that is forming (all rules met, the price near its neckline) or broke out in the last 10
+    values, or None. Positions are stored as "values ago" so that the chart can use the 100-value window.
+    The rules (12/12/2026) make patterns rarer and clearer: a blind check found many unclear ones before."""
     p = df['Price'].to_numpy(float)
     n = len(p)
     if n < 30:
         return None
-    tol = max(2 * float(np.median(np.abs(np.diff(p) / p[:-1]))), 0.015)   # "same level"
-    pts = zigzag(df)
-    same = lambda a, b: abs(b / a - 1) <= tol
-    found = []
     # Average true range (14 values): stocks from daily high/low, crypto from closing prices only
     has_wicks = 'PriceHigh' in df and 'PriceLow' in df and df[['PriceHigh', 'PriceLow']].notna().all().all()
     hi = df['PriceHigh'].to_numpy(float) if has_wicks else p
     lo = df['PriceLow'].to_numpy(float) if has_wicks else p
     true_range = np.maximum(hi[1:] - lo[1:], np.maximum(np.abs(hi[1:] - p[:-1]), np.abs(lo[1:] - p[:-1])))
     atr = pd.Series(np.r_[np.nan, true_range]).rolling(14).mean().to_numpy()
+    usable = atr[np.isfinite(atr)]
+    fallback = float(np.median(usable)) if len(usable) else 0.0
+    day_range = lambda i: atr[i] if np.isfinite(atr[i]) else fallback   # a normal day's move at value i
+    pts = swing_points(p, atr)
+    same = lambda a, b, limit=PATTERN_LEVEL: abs(b / a - 1) <= limit
+    found = []
 
     def neck_at(neck, i):   # neckline through two points, value at index i
         (ia, va), (ib, vb) = neck
         return va + (vb - va) * (i - ia) / (ib - ia) if ib != ia else va
 
+    def came_from(top, first, level):
+        """Prior trend: within PATTERN_PRIOR values before the first point a close on the other side of the
+        neckline (below it before a top, above it before a bottom)."""
+        before = p[max(0, first - PATTERN_PRIOR):first]
+        return len(before) > 0 and (before.min() < level if top else before.max() > level)
+
     def status(top, neck, extreme, last_point):
-        """Breakout = first close beyond the neckline after the last pattern point.
-        It counts only as a clear breakout: at least half an average daily range (0.5 ATR) beyond the
-        neckline, otherwise 'weak' (not reported). Backtest 54 assets: clear breakouts did better,
-        crypto +3.1 % vs. an average day after 20 days (all periods positive), weak ones did not.
-        Invalid if the price runs above the high (top) / below the low (bottom) of the pattern.
-        Old if the breakout is more than 10 values ago (no fresh signal any more)."""
-        breakout = None
-        for i in range(last_point + 1, n):
-            if (top and p[i] > extreme * (1 + tol)) or (not top and p[i] < extreme * (1 - tol)):
+        """Breakout = the first close at least half an average daily range (0.5 ATR) beyond the neckline, within
+        PATTERN_BREAK_WITHIN values after the last pattern point. Invalid at the first close beyond the peak (top) /
+        bottom of the pattern; expired without a breakout in time; old if the breakout is more than 10 values ago
+        (no fresh signal any more). Without a breakout yet: forming only when the last close is within one average
+        daily range of the neckline, otherwise waiting (not reported)."""
+        for i in range(last_point + 1, min(n, last_point + PATTERN_BREAK_WITHIN + 1)):
+            if (top and p[i] > extreme) or (not top and p[i] < extreme):
                 return 'invalid', None
-            if breakout is None and ((top and p[i] < neck_at(neck, i)) or (not top and p[i] > neck_at(neck, i))):
-                breakout = i
-        if breakout is None:
-            return 'forming', None
-        margin = (neck_at(neck, breakout) - p[breakout]) if top else (p[breakout] - neck_at(neck, breakout))
-        if np.isfinite(atr[breakout]) and margin < 0.5 * atr[breakout]:
-            return 'weak', breakout
-        return ('breakout', breakout) if breakout >= n - 10 else ('old', breakout)
+            margin = (neck_at(neck, i) - p[i]) if top else (p[i] - neck_at(neck, i))
+            if margin >= 0.5 * day_range(i):
+                return ('breakout', i) if i >= n - 10 else ('old', i)
+        if n - 1 - last_point >= PATTERN_BREAK_WITHIN:
+            return 'expired', None
+        distance = (p[-1] - neck_at(neck, n - 1)) if top else (neck_at(neck, n - 1) - p[-1])
+        return ('forming', None) if distance <= day_range(n - 1) else ('waiting', None)
 
     def add(name, top, points, labels, neck, extreme, rank):
         st, at = status(top, neck, extreme, points[-1][0])
@@ -580,25 +643,33 @@ def chart_pattern(df, recent=60):
         seq = pts[k:]
         top = seq[0][1] == 'H'
         if len(seq) >= 5 and seq[4][0] >= n - recent:
-            # Head and Shoulders: shoulder, x, head, x, shoulder
+            # Head and Shoulders: shoulder, x, head, x, shoulder; the head clearly beyond both shoulders
             s1, t1, head, t2, s2 = seq[:5]
-            higher = head[2] > max(s1[2], s2[2]) * (1 + tol) if top else head[2] < min(s1[2], s2[2]) * (1 - tol)
-            if higher and abs(s2[2] / s1[2] - 1) <= 1.5 * tol:
+            room = day_range(s2[0])
+            neck = ((t1[0], t1[2]), (t2[0], t2[2]))
+            shoulder = max(s1[2], s2[2]) if top else min(s1[2], s2[2])
+            beyond = (head[2] > shoulder * (1 + PATTERN_LEVEL) and head[2] - shoulder >= room if top else
+                      head[2] < shoulder * (1 - PATTERN_LEVEL) and shoulder - head[2] >= room)
+            height = abs(head[2] - neck_at(neck, head[0]))
+            if (beyond and same(s1[2], s2[2], 1.5 * PATTERN_LEVEL) and height >= PATTERN_HEIGHT_ATR * room
+                    and abs(t2[2] - t1[2]) <= 0.5 * height and came_from(top, s1[0], neck_at(neck, s1[0]))):
                 add('Head and Shoulders' if top else 'Inverse Head and Shoulders', top, [s1, t1, head, t2, s2],
-                    ['LS', '', 'H', '', 'RS'], ((t1[0], t1[2]), (t2[0], t2[2])), head[2], 3)
+                    ['LS', '', 'H', '', 'RS'], neck, head[2], 3)
             # Triple: three equal peaks AND two similar troughs between them (otherwise it is a double top)
             a, t1, b, t2, c = seq[:5]
-            if same(a[2], b[2]) and same(a[2], c[2]) and same(b[2], c[2]) and abs(t2[2] / t1[2] - 1) <= 2 * tol:
+            if (same(a[2], b[2]) and same(a[2], c[2]) and same(b[2], c[2]) and same(t1[2], t2[2], 2 * PATTERN_LEVEL)
+                    and c[0] - a[0] >= PATTERN_APART):
                 level = min(t1[2], t2[2]) if top else max(t1[2], t2[2])
                 extreme = max(a[2], b[2], c[2]) if top else min(a[2], b[2], c[2])
-                if abs(extreme / level - 1) > 2 * tol:
+                if abs(extreme - level) >= PATTERN_HEIGHT_ATR * day_range(c[0]) and came_from(top, a[0], level):
                     add('Triple Top' if top else 'Triple Bottom', top, [a, t1, b, t2, c], ['1', '', '2', '', '3'],
                         ((t1[0], level), (c[0], level)), extreme, 2)
         if len(seq) >= 3 and seq[2][0] >= n - recent:
-            # Double: peak, x, peak with at least 10 values between the peaks
+            # Double: peak, x, peak; at least PATTERN_APART values between the peaks
             a, t, b = seq[:3]
-            if same(a[2], b[2]) and abs(t[2] / max(a[2], b[2]) - 1) > 2 * tol and b[0] - a[0] >= 10:
-                extreme = max(a[2], b[2]) if top else min(a[2], b[2])
+            extreme = max(a[2], b[2]) if top else min(a[2], b[2])
+            if (same(a[2], b[2]) and b[0] - a[0] >= PATTERN_APART
+                    and abs(extreme - t[2]) >= PATTERN_HEIGHT_ATR * day_range(b[0]) and came_from(top, a[0], t[2])):
                 add('Double Top' if top else 'Double Bottom', top, [a, t, b], ['1', '', '2'],
                     ((t[0], t[2]), (b[0], t[2])), extreme, 1)
 
@@ -620,23 +691,24 @@ def chart_pattern(df, recent=60):
         'Triple Bottom': 'the price held three times at the same low',
         'Inverse Head and Shoulders': 'the last drop was weaker than the one before',
     }[f['name']]
-    direction = 'fall' if f['top'] else 'rise'
+    # No price target in the text or the chart: in the backtests of 12/2026 chart patterns had no edge (also the
+    # stricter ones), so the message describes the pattern and says so instead of promising a move
+    # (outside review of an alarm message, docs/dev/decisions.md). 'target' stays in the result for the backtests.
+    caveat = "In CaSa's backtests chart patterns gave no reliable advantage."
     if f['status'] == 'breakout':
         sentence = (f"{f['name']} ({meaning}). On {dates.iloc[f['at']]:%d/%m} the price broke "
-                    f"{'down' if f['top'] else 'up'}. "
-                    f"It may {direction} to about {format_euro(target)}. "
-                    f"The signal is wrong if the price goes {'above' if f['top'] else 'below'} {format_euro(f['stop'])}.")
+                    f"{'down' if f['top'] else 'up'}. It no longer counts if the price closes "
+                    f"{'above' if f['top'] else 'below'} {format_euro(f['stop'])}. {caveat}")
     else:
         # confirmed only with a close at least half an average daily range beyond the neckline (status)
         sentence = (f"Possible {f['name'].lower()} ({meaning}), not confirmed yet. It counts once a closing price is "
                     f"clearly {'below' if f['top'] else 'above'} the dashed neckline at {format_euro(neck_now)} "
-                    f"(by at least half a normal day's move). Then it may {direction} to about {format_euro(target)}.")
+                    f"(by at least half a normal day's move). {caveat}")
 
     ago = lambda i: n - 1 - i
     return {'name': f['name'], 'top': f['top'], 'status': f['status'], 'sentence': sentence,
-            'target': target, 'neck_now': neck_now,
-            # drawn at the prices the pattern uses (stocks: the day's high/low, crypto: the close), so that the
-            # peak meets the neckline exactly
+            'target': target, 'neck_now': neck_now, 'stop': float(f['stop']),
+            # drawn at the closing prices the pattern uses, so that the peak meets the neckline exactly
             'points': [(ago(i), float(v)) for i, _, v in f['points']],
             'labels': f['labels'],
             'neck': [(ago(i), v) for i, v in f['neck']],
@@ -657,8 +729,8 @@ def current_price(symbol, asset_type):
     price, currency = float(info['last_price']), info['currency']
     if currency in ('GBp', 'GBX'):   # London partly quotes in pence
         price, currency = price / 100, 'GBP'
-    if currency != 'EUR':
-        price *= float(yf.Ticker(f"{currency.upper()}EUR=X").fast_info['last_price'])
+    if currency != 'EUR':   # Yahoo's live FX price (fast_info) is the midnight value too: the latest hourly rate
+        price *= _eur_rate(currency.upper())
     if not math.isfinite(price) or price <= 0:
         raise ValueError(f'No valid price for {symbol}.')
     return price
@@ -673,6 +745,25 @@ def coingecko_check():
     if response.status_code in (401, 403):
         raise PermissionError(f"not accepted ({response.status_code})")
     response.raise_for_status()
+
+
+PYPI_CACHE_HOURS = 6   # /status asks PyPI for the newest package versions again after this time
+_pypi_cache = {}       # package -> (time, release versions)
+
+
+def pypi_releases(name):
+    """Version numbers of the last releases of a package on PyPI, newest upload first, pre-releases included.
+    From PyPI's release feed (about 10 KB, the last 40 releases; the JSON page of numpy has about 4 MB), kept for
+    PYPI_CACHE_HOURS. Raises when PyPI does not answer."""
+    key = name.lower()
+    cached = _pypi_cache.get(key)
+    if cached and time.time() - cached[0] < PYPI_CACHE_HOURS * 3600:
+        return cached[1]
+    response = requests.get(f"https://pypi.org/rss/project/{key}/releases.xml", timeout=10)
+    response.raise_for_status()
+    versions = [item.findtext('title', '').strip() for item in ElementTree.fromstring(response.content).iter('item')]
+    _pypi_cache[key] = (time.time(), versions)
+    return versions
 
 
 def next_earnings_date(symbol):
@@ -776,10 +867,9 @@ def benchmark_eur_closes(ticker):
     rates = _fx_rates(currency, '2y')
     rate = pd.Series(rates['Rate'].to_numpy(float), index=pd.DatetimeIndex(rates['Date']))
     if len(rate) < len(closes) / 2:   # some pairs have no history at Yahoo (TWDEUR=X): the inverse EURTWD=X
-        inverse = yf.Ticker(f"EUR{currency}=X").history(period='2y', interval='1d', timeout=20)
-        if not inverse.empty:
-            rate = pd.Series(1 / inverse['Close'].to_numpy(float), index=local_days(inverse.index))
-            rate = rate[~rate.index.duplicated(keep='last')].sort_index()
+        inverse = fx_day_closes(f"EUR{currency}=X", '2y')
+        if len(inverse):
+            rate = 1 / inverse
     return (closes * rate.reindex(closes.index, method='ffill') * factor).dropna()
 
 
@@ -933,7 +1023,8 @@ _weekly_cache = {}   # symbol -> (time, text), kept for one day
 
 def weekly_averages_text(asset_type, symbol):
     """Long-term trend for the AI: 50-week and 200-week average of the weekly closes (whole history from Yahoo,
-    one request, kept for a day), the distance of the price in % and whether the average rises over 13 weeks,
+    one request, kept for a day), the distance of the price in % and the change of the average over 13 and 4 weeks
+    (a turn shows: an AI review found "rising" for an average that had fallen for 4 weeks),
     and the all-time high (highest weekly high) with its date and the distance of the price.
     Stocks in the currency of their exchange; cryptos only those in YAHOO_CRYPTO. 'not available' otherwise."""
     ticker = symbol if asset_type == 'stock' else YAHOO_CRYPTO.get(symbol.lower())
@@ -956,10 +1047,13 @@ def weekly_averages_text(asset_type, symbol):
                 parts.append(f"{weeks}-week average not available (history too short)")
                 continue
             average = closes.rolling(weeks).mean()
-            now, before = float(average.iloc[-1]), float(average.iloc[-14])
+            now = float(average.iloc[-1])
+            long, short = (now / float(average.iloc[-14]) - 1) * 100, (now / float(average.iloc[-5]) - 1) * 100
+            words = ['rising' if change > 0 else 'falling' if change < 0 else 'flat' for change in (long, short)]
+            slope = (f"{words[0]}: {long:+.1f} % in 13 weeks, {short:+.1f} % in 4 weeks" if words[0] == words[1] else
+                     f"{words[0]} over 13 weeks: {long:+.1f} %, {words[1]} over the last 4 weeks: {short:+.1f} %")
             shown = f"{now:,.2f}" if now < 10000 else f"{now:,.0f}"
-            parts.append(f"{weeks}-week average {shown} {currency} (price {(price / now - 1) * 100:+.1f} %, "
-                         f"{'rising' if now > before else 'falling'})")
+            parts.append(f"{weeks}-week average {shown} {currency} (price {(price / now - 1) * 100:+.1f} %; {slope})")
         # All-time high: how far below its peak the price is and how long ago the peak was
         if len(highs):
             peak, peak_date = float(highs.max()), pd.Timestamp(highs.idxmax())
@@ -1010,9 +1104,10 @@ def macro_text():
     parts, newest = [], None
     for label, ticker, kind in MACRO_SERIES:
         try:
-            closes = yf.Ticker(ticker).history(period='1y', interval='1d', timeout=20)['Close']
+            closes = (fx_day_closes(ticker, '1y') if ticker.endswith('=X') else   # rate at the end of the day
+                      yf.Ticker(ticker).history(period='1y', interval='1d', timeout=20)['Close'])
             parts.append(macro_series_text(label, closes, kind))
-            day = pd.Timestamp(closes.dropna().index[-1])
+            day = local_days(closes.dropna().index[-1:])[0]
             newest = day if newest is None or day > newest else newest
         except Exception as error:   # extra information: never stops the prompt
             log_print(f"{label} ({ticker}) not available: {error}", 'WARN')
@@ -1272,22 +1367,32 @@ def calculate_ma(df, column, window=20):
         return pd.Series(index=df.index, dtype=float)
     return df[column].rolling(window=window).mean()
 
+def wilder_average(values, window):
+    """Wilder's running average (RMA, as TradingView's ta.rma): the simple mean of the first `window` values,
+    then each new value with weight 1/window."""
+    seed = values.rolling(window, min_periods=window).mean()
+    valid = seed.notna().to_numpy()
+    if not valid.any():
+        return seed
+    first = int(np.argmax(valid))
+    start = values.astype(float).copy()
+    start.iloc[:first] = np.nan
+    start.iloc[first] = seed.iloc[first]
+    return start.ewm(alpha=1 / window, adjust=False).mean()
+
+
 def calculate_rsi(df, window=14):
-    delta = df['Price'].diff()  # Calculate price changes
-    gain = delta.where(delta > 0, 0)  # Gains (positive changes)
-    loss = -delta.where(delta < 0, 0)  # Losses (negative changes)
-
-    # Moving average for gains and losses
-    avg_gain = gain.rolling(window=window, min_periods=window).mean()
-    avg_loss = loss.rolling(window=window, min_periods=window).mean()
-
-    # RSI calculation
-    rs = avg_gain / avg_loss
-    rsi = 100 - (100 / (1 + rs))
-
+    """RSI as Wilder (1978) and TradingView: running averages of gains and losses (wilder_average). Until
+    12/12/2026 CaSa used simple 14-day means (Cutler): a big day dropped out of the window after 14 days and the RSI
+    jumped (Porsche 11/12: 67, 58, 64 against 55, 49, 50), and it differed from TradingView (64 against 50).
+    Backtest before the switch: docs/dev/backtesting.md "RSI method"."""
+    delta = df['Price'].diff()
+    gain = delta.clip(lower=0)      # gains (positive changes)
+    loss = -delta.clip(upper=0)     # losses (negative changes)
+    avg_gain, avg_loss = wilder_average(gain, window), wilder_average(loss, window)
+    rsi = 100 - (100 / (1 + avg_gain / avg_loss))
     # An unchanged price has a neutral RSI instead of 0/0 (= NaN).
-    rsi = rsi.mask((avg_gain == 0) & (avg_loss == 0), 50.0)
-    return rsi
+    return rsi.mask((avg_gain == 0) & (avg_loss == 0), 50.0)
 
 
 def calculate_momentum(df, column, window=10):
@@ -1495,46 +1600,10 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                          xytext=(0, 18 if pattern['top'] else -22), textcoords='offset points',
                          ha='center', va='center', fontsize=7, color='white', fontweight='bold', zorder=6,
                          bbox=dict(boxstyle='round,pad=0.3', facecolor=pink, edgecolor='none', alpha=0.9))
-            target = pattern['target']
-            # target as tag "T" on the left like A, R1 and S1 (outside the chart: at the edge with an arrow),
-            # its percentage on the axis scale left of it
-            t_tag = dict(boxstyle='round,pad=0.25', facecolor=pink, edgecolor='none')
-            if lower <= target <= upper:
-                ax1.axhline(target, xmax=1 - vp_share - 0.02, color=pink, linewidth=1.2, alpha=0.7, zorder=4)
-                y, t_name = target, 'T'
-            else:
-                y, t_name = (upper, '▲ T') if target > upper else (lower, '▼ T')
-            gap = 0.06 * (upper - lower)
-            # keep the order of the values: a target above R1 stands above the R1 tag (R1 moves down),
-            # a target below S1 below the S1 tag (S1 moves up)
-            for zone_name, sign in (('R1', 1), ('S1', -1)):
-                if zone_name not in zone_tags:
-                    continue
-                zone_text, zone_pct, zone_price = zone_tags[zone_name]
-                zone_y = zone_text.get_position()[1]
-                if sign * (target - zone_price) > 0 and sign * (y - zone_y) < gap:
-                    y = max(y, zone_y) if sign > 0 else min(y, zone_y)
-                    moved = y - sign * 1.2 * gap   # a bit more than gap: no further collision
-                    zone_text.set_y(moved)
-                    zone_pct.xy = (zone_pct.xy[0], moved)
-                    tag_prices[:] = [moved if abs(p - zone_y) < 1e-9 else p for p in tag_prices]
-            # not on top of another tag (A, R1, S1): move it towards the price until there is room
-            taken = tag_prices + [df['Price'].iloc[-1]]
-            step = -gap if y >= df['Price'].iloc[-1] else gap
-            for _ in range(6):
-                if not any(abs(y - other) < gap for other in taken):
-                    break
-                y += step
-            ax1.text(-0.01, y, t_name, transform=outside, fontsize=7, color='white', fontweight='bold',
-                     va='center', ha='right', zorder=10, clip_on=False, bbox=t_tag)
-            dev_now = df['Percentage Deviation'].iloc[-1]
-            pct_label(ax1, y, (target / df['Price'].iloc[-1] * (1 + dev_now / 100) - 1) * 100, pink, t_name)
-            tag_prices.append(y)
+            # no target line or "T" tag: chart patterns had no edge in the backtests (see chart_pattern)
             if pattern['at'] is not None:   # star at the breakout
                 ago, price = pattern['at']
                 ax1.plot(last - ago, price, marker='*', markersize=12, color=pink, zorder=6)
-            native_target = native_text(df, target)
-            handles.append(('T', pink, human_format_euro(target, None) + (f"\n{native_target}" if native_target else '')))
 
         # Legend in the free space bottom right (next to the volume bars, below the volume profile): the same tags
         # as left of the chart, the price next to it (own currency below): no extra height above the chart
@@ -1879,8 +1948,10 @@ def score_only(df):
     return score + signals['ROC5']
 
 
-PERCENTILE_STEPS = 6          # characters per bar (one character = about 17 %); short: one line on the phone
-PERCENTILE_EMPTY = '░'
+PERCENTILE_STEPS = 5          # squares per bar (one square = 20 %); an emoji is about two characters wide on
+PERCENTILE_EMPTY = '⬜'        # the phone: 5 keep a line at about 36 characters, one line on the phone
+# colour of the filled squares: 1 = good for the asset (raises the score), 0 = neutral, -1 = bad (lowers it)
+PERCENTILE_COLOURS = {1: '🟩', 0: '🟨', -1: '🟥'}
 # Block characters instead of coloured emoji squares: in the monospace block of Telegram emoji are drawn
 # smaller or wider than letters, block characters have exactly the width of a letter (aligned bars).
 
@@ -1893,12 +1964,18 @@ PERCENTILE_EMPTY = '░'
 # studies measure about 12 months, not 3 (docs/dev/decisions.md).
 # For the AI only (not ranked, not in the message): cash conversion (free cash flow / net income over the years
 # Yahoo has, about 4), EV/EBITDA at the past year-ends (is it cheap against its own past, not only against
-# your stocks?) and the growth the price assumes, compared with how often companies of that size reached it
+# other companies?) and the growth the price assumes, compared with how often companies of that size reached it
 # (what is priced in already? Expectations Investing and the Base Rate Book, docs/dev/decisions.md).
 QUALITY_FILE = 'fundamentals_cache.json'
 QUALITY_DAYS = 7
 QUALITY_MIN_PEERS = 10   # fewer stocks with a figure: no bar (a rank among few says little)
-quality_peers = []      # stocks of assets.ini (comparison group), set by main.update_quality
+# The comparison group is a fixed list that comes with CaSa (12/12/2026; before: the stocks of assets.ini, a
+# one-sided group, mostly industry and technology): per sector the largest companies listed in the USA and in
+# Europe (backtests/quality_list.py, docs/dev/decisions.md). Their figures are loaded at night, each once a week.
+QUALITY_LIST_FILE = 'quality_list.txt'   # in the program folder (it comes with CaSa), not in data
+QUALITY_LIST_PAUSE = 2      # seconds between two stocks of the night job (Yahoo slows down fast requests)
+QUALITY_LIST_FAILURES = 5   # failures in a row: the night job stops, the rest follows the next night
+quality_peers = []      # symbols of the comparison list, set by main.update_quality
 _quality = None          # symbol -> figures, loaded from QUALITY_FILE on first use
 
 
@@ -2214,11 +2291,7 @@ def quality_figures(symbol, refresh=True):
     An error keeps the old figures (or None)."""
     store = _quality_store()
     entry = store.get(symbol.upper())
-    # figures saved before the year before was added (no 'safety_before') are loaded again once;
-    # after a failed load the old figures stay for a day ('tried'), not loaded again in every analysis
-    if refresh and (entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
-                    or not (entry.get('etf') or 'safety_before' in entry)) \
-            and time.time() - (entry or {}).get('tried', 0) > 86400:
+    if refresh and _quality_due(entry):
         try:
             entry = fetch_quality(symbol.upper())
             store[symbol.upper()] = entry
@@ -2231,22 +2304,65 @@ def quality_figures(symbol, refresh=True):
     return entry
 
 
-def refresh_quality(symbols):
-    """Load the figures of all stocks that are older than QUALITY_DAYS (before the daily stock analysis: the
-    ranking needs all of them; about once a week, a few seconds per stock)."""
-    for symbol in symbols:
-        quality_figures(symbol)
+def _quality_due(entry):
+    """True when the figures are missing or older than QUALITY_DAYS. Figures saved before the year before was
+    added (no 'safety_before') are loaded again once; after a failed load the old figures stay for a day
+    ('tried'), not loaded again in every analysis."""
+    return ((entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
+             or not (entry.get('etf') or 'safety_before' in entry))
+            and time.time() - (entry or {}).get('tried', 0) > 86400)
+
+
+def read_quality_list(path=None):
+    """Symbols of the comparison list (one Yahoo ticker per line, '#' starts a comment); [] without the file."""
+    path = path or os.path.join(PROGRAM_DIR, QUALITY_LIST_FILE)
+    try:
+        with open(path, encoding='utf-8') as file:
+            lines = file.read().splitlines()
+    except OSError as error:
+        log_print(f"Comparison list {path} could not be read: {error}", 'WARN')
+        return []
+    symbols = (line.split('#', 1)[0].strip().upper() for line in lines)
+    return list(dict.fromkeys(symbol for symbol in symbols if symbol))
+
+
+def refresh_quality_list(symbols, pause=QUALITY_LIST_PAUSE, max_failures=QUALITY_LIST_FAILURES):
+    """Night job: load the figures of the comparison list that are due (each about once a week), with a pause
+    between the stocks so that Yahoo does not slow CaSa down. Stops after max_failures failures in a row
+    (Yahoo blocks or is down): the rest follows the next night. Returns (loaded, failed)."""
+    store = _quality_store()
+    due = [symbol for symbol in symbols if _quality_due(store.get(symbol.upper()))]
+    loaded = failed = in_a_row = 0
+    start = time.time()
+    for number, symbol in enumerate(due):
+        if number:
+            time.sleep(pause)
+        before = store.get(symbol.upper())
+        entry = quality_figures(symbol)
+        if entry is not None and entry is not before:   # new figures (a failure keeps the old entry)
+            loaded, in_a_row = loaded + 1, 0
+        else:
+            failed, in_a_row = failed + 1, in_a_row + 1
+            if in_a_row >= max_failures:
+                log_print(f"Comparison list: stopped after {in_a_row} failures in a row, "
+                          f"{len(due) - number - 1} stocks follow the next night", 'WARN')
+                break
+    if due:
+        log_print(f"Comparison list: figures of {loaded} stocks loaded"
+                  + (f", {failed} failed" if failed else '') + f" ({(time.time() - start) / 60:.0f} min)")
+    return loaded, failed
 
 
 def quality(symbol, name, peers, prices=None):
     """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count'}.
-    share = position among the stocks in `peers` (symbols) in %, the bar shows "better" (for Price: cheaper).
+    share = position among the stocks in `peers` (symbols, the comparison list; the stock itself is left out)
+    in %, the bar shows "better" (for Price: cheaper).
     prices: CaSa's price table of the stock (Date, PriceNative) for the growth the price assumes at today's price.
     None for an ETF, crypto or without data."""
     own = quality_figures(symbol)
     if not own or own.get('etf'):
         return None
-    others = [quality_figures(peer, refresh=False) for peer in peers]
+    others = [quality_figures(peer, refresh=False) for peer in peers if peer.upper() != symbol.upper()]
     others = [entry for entry in others if entry and not entry.get('etf')]
 
     def share(key, value, lower_is_better=False):
@@ -2265,11 +2381,17 @@ def quality(symbol, name, peers, prices=None):
     def label(key, text='>{:.0f}%'):   # without a position (bank, no data, too few stocks): "–"
         return text if shares[key] is not None else '–'
 
-    rows = [('Profit', 'bank' if financial else 'no data' if profit is None else f"{profit:.0f}%", shares['profit'], label('profit')),
+    def tone(key):   # colour of the bar: top third of the comparison list green, bottom third red (as the sentences)
+        value = shares[key]
+        return 0 if value is None else 1 if value >= 67 else -1 if value <= 33 else 0
+
+    rows = [('Profit', 'bank' if financial else 'no data' if profit is None else f"{profit:.0f}%", shares['profit'], label('profit'),
+             tone('profit')),
             ('Safety', 'bank' if financial else 'no data' if safety is None else f"{safety:.1f}", shares['safety'],
-             zone or '–'),
-            ('Price', 'loss' if price == 'loss' else 'no data' if price is None else f"{price:.0f}x", shares['price'], label('price')),
-            ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'))]
+             zone or '–', {'safe': 1, 'risk': -1}.get(zone, 0)),
+            ('Price', 'loss' if price == 'loss' else 'no data' if price is None else f"{price:.0f}x", shares['price'], label('price'),
+             tone('price')),
+            ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth'))]
     # two plain sentences, each about two of the four lines: (1) Profit and Safety, (2) Price and Growth
     def level(share, high, low, middle):
         return middle if share is None else high if share >= 67 else low if share <= 33 else middle
@@ -2295,8 +2417,8 @@ def quality(symbol, name, peers, prices=None):
     elif price is None:
         cost = 'its valuation has no reported figure'
     else:
-        cost = level(shares['price'], 'it is valued lower than most of your stocks',
-                     'it is valued higher than most of your stocks', 'its valuation is in line with your stocks')
+        cost = level(shares['price'], 'it is valued lower than most large companies',
+                     'it is valued higher than most large companies', 'its valuation is in line with large companies')
     if growth is None:
         grew = 'its revenue growth is not reported'
     elif growth < 0:
@@ -2306,9 +2428,17 @@ def quality(symbol, name, peers, prices=None):
     else:
         grew = (f"its revenue grew strongly last year ({growth:+.0f}%)" if (shares['growth'] or 0) >= 67 else
                 f"its revenue grew {growth:.0f}% last year")
-    # "relative to its earnings" only where a valuation figure exists
-    second = (f"Relative to its earnings, {cost} [[0]], and {grew} [[1]]" if isinstance(price, (int, float))
-              else f"{cost} [[0]], and {grew} [[1]]")
+    # the figure is EV/EBITDA (operating profit), named so only where it exists; then its own past year-ends
+    # (median, rough: past_valuation) - against its own past it says more than against other businesses
+    past = [value for _, value in own.get('past') or [] if isinstance(value, (int, float)) and value > 0]
+    if isinstance(price, (int, float)) and past:
+        median = float(np.median(past))
+        ratio = price / median
+        cost += (f" and lower than at its past year-ends (median {median:.0f}x)" if ratio < 0.9 else
+                 f" and higher than at its past year-ends (median {median:.0f}x)" if ratio > 1.1 else
+                 f" and close to its past year-ends (median {median:.0f}x)")
+    second = (f"Relative to its operating profit (EV/EBITDA), {cost} [[0]], and {grew} [[1]]"
+              if isinstance(price, (int, float)) else f"{cost} [[0]], and {grew} [[1]]")
     second = second[0].upper() + second[1:]
     kind = lynch_type(own)   # shown below the name in the header (lynch_line)
 
@@ -2319,7 +2449,7 @@ def quality(symbol, name, peers, prices=None):
     sentences = [(first, [0, 1]), (second, [2, 3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
-        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of my stocks)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
+        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
         None if financial else f"Altman Z'' {safety:.1f} ({zone})" + before('safety_before', '{:.1f}') if safety is not None else None,
         'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} %)" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
         past_text(own.get('past')),
@@ -2360,10 +2490,12 @@ def lynch_line(quality_info):
 
 
 
-def percentile_bar(percent, label='>{:.0f}%'):
-    """Bar for 'higher than on x % of the last 100 values', e.g. '███░░░░░ >40%'; label: text after the bar."""
-    filled = min(PERCENTILE_STEPS, max(0, round(percent / 100 * PERCENTILE_STEPS)))
-    return f"{'█' * filled}{PERCENTILE_EMPTY * (PERCENTILE_STEPS - filled)} {label.format(percent)}"
+def percentile_bar(percent, label='>{:.0f}%', tone=0):
+    """Bar for 'higher than on x % of the last 100 values', e.g. '🟩🟩⬜⬜⬜ >40%'; label: text after the bar.
+    tone: colour of the filled squares (PERCENTILE_COLOURS); at least one square, so the colour always shows."""
+    filled = min(PERCENTILE_STEPS, max(1, round(percent / 100 * PERCENTILE_STEPS)))
+    square = PERCENTILE_COLOURS.get(tone, PERCENTILE_COLOURS[0])
+    return f"{square * filled}{PERCENTILE_EMPTY * (PERCENTILE_STEPS - filled)} {label.format(percent)}"
 
 
 def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None):
@@ -2378,15 +2510,24 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     text3, score = tech_analyse3(signals['SMA7'], signals['VMA7'], score)
     score += signals['ROC5']
 
-    def row(name, shown, higher=None, label='>{:.0f}%'):
+    def row(name, shown, higher=None, label='>{:.0f}%', tone=0):
         # one line of the figure list: name, real value, bar with the position within the last 100 values
         # without a position: the text of the label when it is a word (e.g. "bank"), otherwise "neutral"
-        bar = (percentile_bar(higher, label) if higher is not None else
+        # tone: colour of the bar, 1 green = good for the asset, 0 yellow = neutral, -1 red = bad
+        bar = (percentile_bar(higher, label, tone) if higher is not None else
                f"{PERCENTILE_EMPTY * PERCENTILE_STEPS} {label if label and '{' not in label else 'neutral'}")
-        # fixed width, about 30 characters: values aligned, one line also on a phone (no line break)
+        # fixed width, about 36 characters: values aligned, one line also on a phone (no line break)
         return f"{name:<8}{shown:>8} {bar}"
 
-    def line(column):
+    def sign(value):
+        return (value > 0) - (value < 0)
+
+    def volume_tone(price, volume):
+        # the effect of the volume on the score (tech_analyse2/3): more volume strengthens the move of the price,
+        # less volume takes the points of the move away (a rise loses them: red; a fall loses them: green)
+        return (-1 if price < 0 else 1) if volume > 0 else -sign(price) if volume < 0 else 0
+
+    def line(column, tone=0):
         # real value first, then a bar with its position within the last 100 values
         quantile = quantiles[column]
         current = df[column].iloc[-1] if column in df else float('nan')
@@ -2398,7 +2539,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         # inverted (high RSI = overbought); here the real position is shown, as for all other lines.
         # No +/- signal marks: the traffic light at the top already shows the effect on the score.
         higher = 100 - quantile if column == 'RSI14' else quantile
-        return row(column, shown, higher)
+        return row(column, shown, higher, tone=tone)
 
     def block(lines, label):
         # Telegram HTML: header bold, values in monospace (the assessment sentence is in the summary above)
@@ -2409,13 +2550,11 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else float('nan')
     # One line: how far the price is above/below the SMA200 in %, with a bar like the indicators:
     # this distance is higher than on x % of the last 100 values (price / SMA200 of each of these days)
-    if not math.isfinite(sma200):
-        long_line = row('vsSMA200', 'no data')
-    else:
+    higher = None
+    if math.isfinite(sma200):
         distance = (df['Price'] / df['SMA200']).iloc[-101:]
         previous = distance.iloc[:-1].dropna()
         higher = float((previous < distance.iloc[-1]).mean() * 100) if len(previous) else None
-        long_line = row('vsSMA200', f"{(price / sma200 - 1) * 100:+.1f}%", higher)
     # Room to resistance vs. distance to support: is an entry still worth it?
     rr = risk_reward(price, sr_zones) if sr_zones is not None else None
 
@@ -2454,8 +2593,10 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     def signed(value):
         return f"{'+' if value >= 0 else '−'}{abs(value):.1f}%"
 
+    trend_tone = 0   # colour of figure 1: green = trend up, red = trend down, yellow = unclear or mixed
     if not math.isfinite(sma200):
         long_sentence = f"There is too little history for a {average.replace(' average', '')} trend"
+        long_line = row('vsSMA200', 'no data')
     else:
         gap = (price / sma200 - 1) * 100
         if abs(gap) <= 1.0:
@@ -2463,11 +2604,19 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                              f"is unclear")
         else:
             # rising or falling average (over 20 values) and, only when unusual, how the distance compares
-            # with the last 100 values (the bar of figure 1: higher = share of values with a smaller ratio)
+            # with the last 100 values (the bar of figure 1: higher = share of values with a smaller ratio).
+            # The position alone is no direction: "up" only above a rising average, "down" only below a falling
+            # one (an AI review found "trend is up" above a falling average)
             before = df['SMA200'].iloc[-21] if len(df) > 21 else float('nan')
-            slope = '' if not math.isfinite(before) else 'rising ' if sma200 > before else 'falling '
-            long_sentence = (f"{who}'s trend is {'up' if gap > 0 else 'down'}, with the price "
-                             f"{pct_text(gap)} {'above' if gap > 0 else 'below'} its {slope}{average}")
+            rising = None if not math.isfinite(before) else bool(sma200 > before)
+            slope = '' if rising is None else 'rising ' if rising else 'falling '
+            mixed = rising is not None and rising != (gap > 0)
+            if mixed:
+                long_sentence = f"{who} is {pct_text(gap)} {'above' if gap > 0 else 'below'} its {average}"
+            else:
+                long_sentence = (f"{who}'s trend is {'up' if gap > 0 else 'down'}, with the price "
+                                 f"{pct_text(gap)} {'above' if gap > 0 else 'below'} its {slope}{average}")
+                trend_tone = 1 if gap > 0 else -1
             if higher is not None and (higher >= 90 or higher <= 10):
                 far = higher >= 90 if gap > 0 else higher <= 10
                 share = higher if higher >= 90 else 100 - higher
@@ -2478,6 +2627,10 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                 else:
                     long_sentence += (f", {'further ' + where + ' it' if far else 'closer to it'}"
                                       f" than on {share:.0f}% of the last 100 {span}")
+            if mixed:
+                long_sentence += (f", but the average is still {'falling' if gap > 0 else 'rising'}, so the trend "
+                                  f"is not clearly {'up' if gap > 0 else 'down'}")
+        long_line = row('vsSMA200', f"{gap:+.1f}%", higher, tone=trend_tone)
     groups = [(0, long_sentence, [long_line])]
     if rr:
         # R1/S1: ratio room up : room down, the bar = share of the room up to R1 within the range S1 (0 %) .. R1 (100 %)
@@ -2493,77 +2646,99 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                            'There is more room to resistance than to support' if ratio > 1.1 else
                            'There is about as much room to resistance as to support' if ratio >= 0.9 else
                            'There is less room to resistance than to support')
-        rr_line = (row('R1/S1', f"{rr['ratio']:.1f}:1", rr['room'], '{:.0f}%↑') if rr['room'] is not None
+        # the colour fits the ratio as shown (1.96 is shown as 2.0:1); no ratio without both zones
+        shown_ratio = round(rr['ratio'], 1) if rr['room'] is not None and rr['ratio'] is not None else None
+        rr_tone = 0 if shown_ratio is None else 1 if shown_ratio >= 2 else -1 if shown_ratio < 0.9 else 0
+        rr_line = (row('R1/S1', f"{rr['ratio']:.1f}:1", rr['room'], '{:.0f}%↑', rr_tone) if shown_ratio is not None
                    else row('R1/S1', 'no R1' if rr['resistance'] is None else 'no S1'))
         groups.append((0, rr_sentence, [rr_line]))
     # RSI: ranges on the exact value (≤30, >30 to <50, ≥50 to <70, ≥70), the shown value rounded afterwards;
     # the comparison with the last 100 values as an addition
-    level = (f", low for the last 100 {span}" if signals['RSI14'] >= 2 else
-             f", high for the last 100 {span}" if signals['RSI14'] <= -2 else '')
-    shown = f"RSI: {rsi_now:.0f}{level}"
+    # quantiles['RSI14'] is inverted: the share of the last 100 values above today's value
+    rsi_rank = quantiles['RSI14']
+    low, high = signals['RSI14'] >= 2, signals['RSI14'] <= -2
+    shown = f"{rsi_now:.0f}"
     if rsi_now >= 70:
-        rsi_sentence = f"{who} is overbought ({shown}), so a pullback is possible"
+        level = f", higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else ''
+        rsi_sentence = f"{who} is overbought (RSI {shown}, above the usual limit of 70{level}), so a pullback is possible"
     elif rsi_now >= 50:
-        rsi_sentence = f"{who} is not overbought ({shown})"
+        level = (f", but higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else
+                 f", lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else '')
+        rsi_sentence = f"{who}'s RSI is {shown}, below the usual overbought limit of 70{level}"
     elif rsi_now > 30:
-        rsi_sentence = f"{who} is not oversold ({shown})"
+        level = (f", but lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else
+                 f", higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else '')
+        rsi_sentence = f"{who}'s RSI is {shown}, above the usual oversold limit of 30{level}"
     else:
-        rsi_sentence = f"{who} is oversold ({shown}), so a rebound is possible"
-    # Seven periods: direction and volume (-3..+3 from the last 100 values); lower volume against a move:
-    # less convincing (possible fake-out, as in tech_analyse3)
-    trend = {-3: 'fell sharply', -2: 'fell', -1: 'fell slightly', 0: 'moved sideways', 1: 'rose slightly',
-             2: 'rose', 3: 'rose sharply'}
+        level = f", lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else ''
+        rsi_sentence = f"{who} is oversold (RSI {shown}, below the usual limit of 30{level}), so a rebound is possible"
+    # Seven periods: where the 7-day average stands within the last 100 values (figure 4 is a level, not a move:
+    # an AI review found "fell over seven days" for a low level) and the volume (-3..+3 from the last 100 values);
+    # lower volume against the level: less convincing (possible fake-out, as in tech_analyse3)
     heavy = {-3: 'very light', -2: 'light', -1: 'lighter', 0: 'normal', 1: 'heavier', 2: 'heavy', 3: 'very heavy'}
     direction, volume = signals['SMA7'], signals['VMA7']
-    seven = f"The price {trend.get(direction, 'moved')} over seven {span}"
-    if direction == 0 and volume > 0:
-        trend_sentence = f"{seven} despite {heavy[volume]} trading"
-    elif direction == 0 and volume == 0:
-        trend_sentence = f"{seven} on normal trading volume"
+    place = quantiles['SMA7']   # share of the last 100 values at or below today's 7-day average
+    seven = (f"The 7-{span[:-1]} average price is lower than on {100 - place:.0f}% of the last 100 {span}"
+             if direction < 0 else
+             f"The 7-{span[:-1]} average price is higher than on {place:.0f}% of the last 100 {span}"
+             if direction > 0 else f"The 7-{span[:-1]} average price is in the middle of the last 100 {span}")
+    if volume == 0:
+        trend_sentence = f"{seven}, on normal trading volume"
+    elif volume > 0:
+        trend_sentence = f"{seven}, {'despite' if direction == 0 else 'on'} {heavy[volume]} trading"
     elif direction == 0:
-        trend_sentence = f"{seven} on {heavy.get(volume, 'light')} trading"
-    elif volume < 0:
-        trend_sentence = f"{seven}, but on {heavy.get(volume, 'light')} trading, which makes the move less convincing"
+        trend_sentence = f"{seven}, on {heavy.get(volume, 'light')} trading"
     else:
-        trend_sentence = f"{seven} on {'normal trading volume' if volume == 0 else heavy.get(volume, 'heavy') + ' trading'}"
+        trend_sentence = f"{seven}, but on {heavy.get(volume, 'light')} trading, which makes it less convincing"
     # Five periods: momentum (-3..+3) with the real change of the price, then the change of the volume;
     # falling volume against the momentum: less convincing (possible fake-out, as in tech_analyse2)
     # the same five values as figure 6 (ROC5: trend of the last five values), so sentence and figure agree
+    # ROC5 is the change of a regression line, not of the price (MSFT 11/12: line -5.3 %, price -2.0 %): name it
+    # so and give the real change of the price over five values next to it
     change5 = float(df['ROC5'].iloc[-1]) if 'ROC5' in df and math.isfinite(df['ROC5'].iloc[-1]) else 0.0
+    prices = df['Price'].to_numpy(float)
+    price5 = (prices[-1] / prices[-6] - 1) * 100 if len(prices) > 5 and prices[-6] > 0 else float('nan')
+    real = f" (price {signed(price5)})" if math.isfinite(price5) else ''
     strength = {3: 'strong', 2: 'positive', 1: 'slightly positive', 0: 'flat', -1: 'slightly negative',
                 -2: 'negative', -3: 'strongly negative'}
     push, flow = signals['ROC5'], signals['VROC5']
     if push == 0:
-        momentum_sentence = f"Momentum is flat, with a {signed(change5)} change over five {span}."
+        momentum_sentence = f"Momentum is flat: the trend line of the last five {span} changed {signed(change5)}{real}."
     else:
-        momentum_sentence = (f"Momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}, "
-                             f"with a {pct_text(change5)} {'gain' if change5 >= 0 else 'loss'} over five {span}.")
+        momentum_sentence = (f"Momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}: the trend line "
+                             f"of the last five {span} points {pct_text(change5)} {'up' if change5 >= 0 else 'down'}"
+                             f"{real}.")
     move = 'rally' if push > 0 else 'drop'
     how = {1: 'slightly', 2: '', 3: 'sharply', -1: 'slightly', -2: '', -3: 'sharply'}.get(flow, '')
     how = f" {how}" if how else ''
+    # the change of the volume line (figure 7) in words: "normal" alone hid a rise of 13.8 % (AI review 12/12)
+    vchange = float(df['VROC5'].iloc[-1]) if 'VROC5' in df and math.isfinite(df['VROC5'].iloc[-1]) else float('nan')
+    vline = f" (trend line {signed(vchange)})" if math.isfinite(vchange) else ''
     if flow > 0:
-        volume_sentence = (f"Trading volume rose{how}, supporting the {move}" if push != 0
-                           else f"Trading volume rose{how}")
+        volume_sentence = (f"Trading volume rose{how}{vline}, supporting the {move}" if push != 0
+                           else f"Trading volume rose{how}{vline}")
     elif flow == 0:
-        volume_sentence = "Trading volume was normal"
+        volume_sentence = f"Trading volume changed within its usual range{vline}"
     elif push != 0:
-        volume_sentence = f"However, trading volume fell{how}, making the {move} less convincing"
+        volume_sentence = f"However, trading volume fell{how}{vline}, making the {move} less convincing"
     else:
-        volume_sentence = f"Trading volume fell{how}"
+        volume_sentence = f"Trading volume fell{how}{vline}"
     groups += [
-        (0, rsi_sentence, [line('RSI14')]),
-        (1, trend_sentence, [line('SMA7'), line('VMA7')]),
-        (1, f"{momentum_sentence} {volume_sentence}", [line('ROC5'), line('VROC5')]),
+        # colours: the effect of each figure on the score (RSI inverted: low = green)
+        (0, rsi_sentence, [line('RSI14', sign(signals['RSI14']))]),
+        (1, trend_sentence, [line('SMA7', sign(direction)), line('VMA7', volume_tone(direction, volume))]),
+        (1, f"{momentum_sentence} {volume_sentence}", [line('ROC5', sign(push)), line('VROC5', volume_tone(push, flow))]),
     ]
     if market and not hourly:
         # Market (information only): today's move of the stock vs. the index and the sector; the figure:
-        # 5 days vs. the index. Opposite moves first, then "in line" (at most 1 percentage point apart).
+        # 5 days vs. the index. "In line" first (at most 1 percentage point apart, as the verdict for the Guide),
+        # then opposite moves (an AI review found "fell while the S&P 500 rose" next to "in line" in the prompt).
         def compare(other):
             mine, theirs = market['asset_1d'], other
-            if (mine >= 0) != (theirs >= 0):
-                return 'rose while' if mine >= 0 else 'fell while'
             if abs(mine - theirs) <= 1.0:
                 return 'moved in line with'
+            if (mine >= 0) != (theirs >= 0):
+                return 'rose while' if mine >= 0 else 'fell while'
             stronger = mine > theirs
             return (('rose more than' if stronger else 'rose less than') if mine >= 0 else
                     ('fell less than' if stronger else 'fell more than'))
@@ -2585,17 +2760,26 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             else:   # the sector moved differently: its own clause, so the sentence stays true
                 market_sentence += (f"; the {sector} {'rose' if market['sector_1d'] >= 0 else 'fell'} "
                                     f"{pct_text(market['sector_1d'])}")
-        groups.append((2, market_sentence, [row('vsIndex', f"{market['relative_5d']:+.1f}%", market['higher'])]))
+        relative = market['relative_5d']   # the figure vsIndex in words: five days, stock minus index
+        actor = 'the asset' if subject.lower() == 'the asset' else subject   # inside the sentence
+        market_sentence += (f". Over five days {actor} moved the same as the {market['index']}" if abs(relative) < 0.05
+                            else f". Over five days {actor} did {abs(relative):.1f} points "
+                                 f"{'better' if relative > 0 else 'worse'} than the {market['index']}")
+        market_tone = 1 if relative > 1 else -1 if relative < -1 else 0
+        groups.append((2, market_sentence, [row('vsIndex', f"{relative:+.1f}%", market['higher'], tone=market_tone)]))
     if quality_info and not hourly:
-        # Quality (yearly accounts): its own paragraph, the bars = position among your stocks in assets.ini
+        # Quality (yearly accounts): its own paragraph, the bars = position in the comparison list
         for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
             groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
     numbered, paragraphs = [], [[], [], [], []]
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
     digits = len(str(sum(len(rows) for _, _, rows in groups)))
+    room, peers = [], []   # lines whose bar is not the position within the last 100 values (for the legend)
     for part, sentence, rows in groups:
         numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
         numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
+        room += [number for number, text in zip(numbers, rows) if text.startswith('R1/S1')]
+        peers += numbers if part == 3 else []   # quality: position in the comparison list
         if '[[0]]' in sentence:   # numbers inside the sentence, right after the statement they belong to
             for index, number in enumerate(numbers):
                 sentence = sentence.replace(f"[[{index}]]", f"({number})")   # as in the other sentences: (9)
@@ -2605,16 +2789,44 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
     paragraphs[2].append(pattern_sentence)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
+    # one line that explains the bars below the list (outside review 12/12/2026: the colours were explained nowhere)
+    notes = ([f"{room[0]}: room up to resistance"] if room else []) + \
+            ([f"{peers[0]}–{peers[-1]}: among about 100 large companies" if len(peers) > 1
+              else f"{peers[0]}: among about 100 large companies"]
+             if peers else [])
+    blocks.append(html.escape(f"Bars: where today's value stands in the last 100 {span}"
+                              + (f" ({'; '.join(notes)})" if notes else '') + ". Green good, yellow neutral, red bad.",
+                              quote=False))
     if pattern:
         blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
+    # "Price score": it rates the chart against the last 100 values, not the company (outside review 12/12/2026:
+    # "Score 1/10" read like a bad company next to the sentences about high profits)
     if rank is None:
-        head = f"<b>Score: {score}</b>"
-    elif rank == 1:
-        head = f"<b>Score {rank}/10</b> – weakest 10 % of 100 {unit}"
+        head = f"<b>Price score: {score}</b> (rates the chart, not the company)"
     else:
-        head = f"<b>Score {rank}/10</b> – above {(rank - 1) * 10} % of 100 {unit}"
-    summary = head + "\n" + "\n\n".join(html.escape(' '.join(sentences), quote=False)
-                                              for sentences in paragraphs if sentences)
+        head = f"<b>Price score {rank}/10</b> – rates today's chart against the last 100 {unit}, not the company"
+    # In short: one plain first sentence from the figures below (trend of figure 1, the price over five values,
+    # five days against the index): what happened, no forecast (outside review 12/12/2026: no core statement)
+    short = None
+    if math.isfinite(price5):
+        moved = 0 if abs(price5) < 0.5 else 1 if price5 > 0 else -1
+        verb = {1: 'rose', -1: 'fell', 0: 'moved little'}[moved]
+        if not math.isfinite(sma200):
+            short = f"{who} {verb}"
+        elif trend_tone == 0:
+            short = f"{who} has no clear trend and {verb}"
+        else:
+            short = (f"{who} is in {'an uptrend' if trend_tone > 0 else 'a downtrend'} "
+                     + ('and moved little' if moved == 0 else f"and {verb} further" if moved == trend_tone
+                        else f"but {verb}"))
+        short += f" over the last five {span} ({signed(price5)})"
+        if market and not hourly and not market.get('stale'):   # a day behind: the market paragraph names the day
+            relative = market['relative_5d']
+            short += (f", in line with the {market['index']}" if abs(relative) <= 1.0 else
+                      f", {abs(relative):.1f} points {'better' if relative > 0 else 'worse'} than the {market['index']}")
+        short = f"In short: {short}."
+    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head + "\n"
+               + "\n\n".join(html.escape(' '.join(sentences), quote=False) for sentences in paragraphs if sentences))
     # Figure blocks collapsed (Telegram "expandable blockquote", tap to open): the message stays short on the phone
     details = "\n\n".join(blocks)
     message = summary + "\n\n<blockquote expandable>" + details + "</blockquote>"
@@ -2631,8 +2843,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
 ALERTS = {
     # key: (codes, label, default for stocks, default for crypto, exact rule (for the AI prompt),
     #       plain description (for /smart_alert_config))
-    'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', 'price +10 % in 5 days (uptrend)',
-                       'the price rose more than 10 % in 5 days'),
+    'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', '5-day trend line +10 % (uptrend)',
+                       'the trend line of the last 5 days rose more than 10 %'),
     'score8':         (('141',), 'Score>8', 'info', 'alarm', 'score above 8 for the first time (uptrend)',
                        'the overall rating is very high for the first time'),
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
@@ -2646,8 +2858,8 @@ ALERTS = {
                        'your position fell below your loss limit'),
     'cross_ema_buy':  (('301',), 'Cross-EMA Buy', 'info', 'info', 'the 12-day average rises above the 26-day average',
                        'the short-term trend turns up'),
-    'negative5':      (('321',), 'Negative-5', 'info', 'info', 'price -10 % in 5 days',
-                       'the price fell more than 10 % in 5 days'),
+    'negative5':      (('321',), 'Negative-5', 'info', 'info', '5-day trend line -10 %',
+                       'the trend line of the last 5 days fell more than 10 %'),
     'high100':        (('361',), '100-day high', 'info', 'alarm',
                        'after a new 100-day high the 12-day average turns down',
                        'after a 100-day high the price turns down'),
@@ -2773,7 +2985,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Positive-5: only on the first value above the threshold, not on every following value
     if uptrend and roc_now > seven_day_price_change and not roc_before > seven_day_price_change:
-        emit('positive5', "121", "Buy", f"Price {roc_now:+.1f} % > +{seven_day_price_change:g} % in 5 days", value_ts,
+        emit('positive5', "121", "Buy", f"5-day trend line {roc_now:+.1f} % > +{seven_day_price_change:g} %", value_ts,
              None)
 
     # Score>8: first daily value above 8 (crypto: +7.6 % vs. an average day after 20 days; stocks: no advantage)
@@ -2815,7 +3027,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
              None, important=False)
 
     if roc_now < -seven_day_price_change and not roc_before < -seven_day_price_change:
-        emit('negative5', "321", "Sell", f"Price {roc_now:+.1f} % < -{seven_day_price_change:g} % in 5 days", value_ts,
+        emit('negative5', "321", "Sell", f"5-day trend line {roc_now:+.1f} % < -{seven_day_price_change:g} %", value_ts,
              None, important=False)
 
     if daily and len(df) >= 100:
@@ -3386,6 +3598,7 @@ def create_transactions_image(rows, output_path, title='', subtitle='', dpi=200)
 
 
 LOG_FILE = 'logfile.txt'
+LOG_OLD_FILE = 'logfile.old.txt'
 LOG_MAX_BYTES = 1_000_000   # larger: renamed to logfile.old.txt, a new log starts
 
 def log_print(message, level='INFO', console=True):
@@ -3403,11 +3616,21 @@ def log_print(message, level='INFO', console=True):
         print(entry, end='')
     try:
         if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > LOG_MAX_BYTES:
-            os.replace(LOG_FILE, 'logfile.old.txt')
+            os.replace(LOG_FILE, LOG_OLD_FILE)
         with open(LOG_FILE, 'a', encoding='utf-8') as file:
             file.write(entry)
     except OSError:
         pass   # the log must never stop the program
+
+
+def clear_log():
+    """🗑 Clear log file below /status (after a question): logfile.old.txt is removed and logfile.txt emptied; the new
+    log starts with one line that says so, so /status counts errors from now on. OSError if a file cannot be changed."""
+    if os.path.exists(LOG_OLD_FILE):
+        os.remove(LOG_OLD_FILE)
+    with open(LOG_FILE, 'w', encoding='utf-8'):
+        pass
+    log_print('Log file cleared with the button below /status.')
 
 
 TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request

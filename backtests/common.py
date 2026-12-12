@@ -29,8 +29,10 @@ US_LARGE = ['AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'NVDA', 'BRK-B', 'JPM', 'V'
 
 
 def setup():
-    """Work in the CaSa folder, quiet logging; returns the modules func and classes."""
-    os.chdir(ROOT)
+    """Work in the folder of the user's files (data, before CaSa 0.1.19 the CaSa folder) as CaSa does, quiet
+    logging; returns the modules func and classes."""
+    data = os.path.join(ROOT, 'data')
+    os.chdir(data if os.path.isdir(data) else ROOT)
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
     os.makedirs(RESULTS, exist_ok=True)

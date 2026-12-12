@@ -229,6 +229,24 @@ def download(tag, folder):
                 shutil.copyfileobj(source, file)
 
 
+# ── your files ───────────────────────────────────────────────────────────────
+def uses_data_folder(folder):
+    """Does the CaSa in the folder keep your files in its folder data (since 0.1.19; its main.py names the
+    move)? The newest release may still be an older CaSa."""
+    try:
+        with open(os.path.join(folder, 'main.py'), encoding='utf-8') as file:
+            return 'move_to_data_folder' in file.read()
+    except OSError:
+        return False
+
+
+def user_file(folder, name):
+    """Path of one of your files: where it is, otherwise where this CaSa expects it. CaSa moves older files
+    from the CaSa folder to data at its start."""
+    new, old = os.path.join(folder, 'data', name), os.path.join(folder, name)
+    return new if os.path.exists(new) or (not os.path.exists(old) and uses_data_folder(folder)) else old
+
+
 # ── config.ini ───────────────────────────────────────────────────────────────
 def config_value(path, section, key):
     current = None
@@ -268,6 +286,7 @@ def set_value(lines, section, key, value):
 
 
 def write_config(path, values):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         shutil.copy2(path, path + '.bak')          # backup of the old config.ini
         with open(path, encoding='utf-8-sig') as file:
@@ -291,7 +310,8 @@ def choose_folder(here):
         folder = here
         print(f'CaSa is in this folder: {folder}')
     else:
-        print('CaSa and your files (config.ini, assets.ini, transactions.csv ...) go into this folder.')
+        print('CaSa goes into this folder, your files (config.ini, assets.ini, transactions.csv ...) into its '
+              'folder data.')
         folder = os.path.abspath(os.path.expandvars(ask('Folder (Enter = the folder of install_casa.bat)', here)))
     if not os.path.exists(os.path.join(folder, 'main.py')):
         return folder, 'download'
@@ -394,7 +414,7 @@ def main():
         except Exception:
             raise SetupError('GitHub cannot be reached. Please check the internet connection.')
         print(f'Newest CaSa release: {tag}')
-    config = os.path.join(folder, 'config.ini')
+    config = user_file(folder, 'config.ini')
     bot = ask_telegram(config)
     keys = ask_keys(config, bot is None)
 
@@ -434,17 +454,19 @@ def main():
         values[('coingecko', 'api_key')] = keys['coingecko']
         values[('anthropic', 'api_key')] = keys['claude']
         values[('anthropic', 'model')] = keys['model']
+    config = user_file(folder, 'config.ini')   # again: the downloaded CaSa may keep it in data
     if values or not os.path.exists(config):
         write_config(config, values)
-    assets = os.path.join(folder, 'assets.ini')
+    assets = user_file(folder, 'assets.ini')
     if not os.path.exists(assets):
+        os.makedirs(os.path.dirname(assets), exist_ok=True)
         with open(assets, 'w', encoding='utf-8') as file:
             file.write(ASSETS_EXAMPLE)
     print('[4/4] Start file start_casa.bat ...')
     write_start_file(folder)
 
     header('Done - CaSa is set up!')
-    print(f'Your files are in {folder}')
+    print(f'Your files are in {os.path.dirname(assets)}')
     print('  1. Enter your assets in assets.ini (an example with Bitcoin, Ethereum and Rheinmetall is there).')
     print('  2. Start CaSa: double-click start_casa.bat in this folder. Your bot sends "CaSa started"')
     print('     within a minute; closing that window stops CaSa. CaSa never starts by itself.')

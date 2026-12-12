@@ -9,6 +9,8 @@ VENV=/opt/casa-venv           # Python environment with the packages, prepared i
 REPO="https://github.com/TheRealDeluxee/CryptoStockManager.git"
 ERR=/tmp/casa-setup-error
 PROG="$HOME/Python"           # your CaSa folder (like before: /home/<user>/Python)
+# Your files (config.ini, assets.ini, logfile.txt ...): in $PROG/data since CaSa 0.1.19, before in $PROG.
+# CaSa moves older ones to data at its start; the newest release may still be an older CaSa.
 LOG="$HOME/casa-setup.log"
 HELPER=/usr/local/lib/casa/casa_config.py
 TITLE="CaSa setup"
@@ -39,9 +41,20 @@ try:
 except Exception:
     pass"
 }
+uses_data_folder() {   # the downloaded CaSa keeps your files in data (its main.py names the move)
+    grep -q move_to_data_folder "$PROG/main.py" 2>/dev/null
+}
+user_file() {   # path of one of your files: where it is, otherwise where this CaSa expects it
+    if [ -f "$PROG/data/$1" ] || { [ ! -f "$PROG/$1" ] && uses_data_folder; }; then
+        echo "$PROG/data/$1"
+    else
+        echo "$PROG/$1"
+    fi
+}
 config_has_keys() {
-    [ -f "$PROG/config.ini" ] && grep -Eq '^token *= *[^ ]' "$PROG/config.ini" \
-        && grep -Eq '^chat_id *= *[^ ]' "$PROG/config.ini"
+    local config
+    config=$(user_file config.ini)
+    [ -f "$config" ] && grep -Eq '^token *= *[^ ]' "$config" && grep -Eq '^chat_id *= *[^ ]' "$config"
 }
 
 echo "CaSa setup $(date)" >"$LOG"
@@ -82,7 +95,7 @@ if [ "$HAS_SHARE" = yes ]; then
         new "keep it, new password" \
         off "remove it (no network drive)" 3>&1 1>&2 2>&3) || cancelled
 elif whiptail --title "$TITLE – network drive (2/4)" --yes-button "Set up" --no-button "No drive" --yesno \
-    "Set up the network drive \\\\\\\\$(hostname)\\\\Python?\n\nWith it you open and edit your CaSa files (assets.ini, transactions.csv, logfile.txt ...) directly in the Windows Explorer.\n\nWithout it you edit them on the Pi (e.g. nano ~/Python/assets.ini). You can add it later with casa-setup." 15 $W; then
+    "Set up the network drive \\\\\\\\$(hostname)\\\\Python?\n\nWith it you open and edit your CaSa files (assets.ini, transactions.csv, logfile.txt ... in the folder data) directly in the Windows Explorer.\n\nWithout it you edit them on the Pi (e.g. nano ~/Python/data/assets.ini). You can add it later with casa-setup." 15 $W; then
     SHARE=new
 else
     SHARE=off
@@ -195,17 +208,21 @@ sudo chown -R "$USER:$(id -gn)" "$PROG" >>"$LOG" 2>&1
 
 echo "XXX"; echo 40; echo "Saving your keys ..."; echo "XXX"
 if [ "$ASK_KEYS" = yes ]; then
-    step "config.ini"
+    CONFIG=$(user_file config.ini)
+    step "$CONFIG"
+    mkdir -p "$(dirname "$CONFIG")"
     printf 'token=%s\nchat_id=%s\ncoingecko=%s\nclaude=%s\nmodel=%s\n' "$TOKEN" "$CHAT_ID" "$COINGECKO" "$CLAUDE" "$MODEL" \
-        | python3 "$HELPER" "$PROG/config.ini" >>"$LOG" 2>&1
+        | python3 "$HELPER" "$CONFIG" >>"$LOG" 2>&1
 fi
-if [ ! -f "$PROG/assets.ini" ]; then
+ASSETS=$(user_file assets.ini)
+if [ ! -f "$ASSETS" ]; then
+    mkdir -p "$(dirname "$ASSETS")"
     printf '%s\n' "# CaSa assets. Format: symbol = Name; on|off; comparison index (stocks, optional)" \
         "# on = watch with alarms, also when you don't hold it; off = only for /check and the AI prompt" \
         "# Crypto: CoinGecko IDs (e.g. bitcoin), stocks: Yahoo Finance symbols at the home exchange (e.g. RHM.DE, NVDA)" \
         "# Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram)" "" \
         "[crypto]" "bitcoin        = Bitcoin; on" "ethereum       = Ethereum; on" "" \
-        "[stocks]" "RHM.DE         = Rheinmetall; on; DAX" "" "[etf]" > "$PROG/assets.ini"
+        "[stocks]" "RHM.DE         = Rheinmetall; on; DAX" "" "[etf]" > "$ASSETS"
 fi
 
 echo "XXX"; echo 60; echo "Network drive ..."; echo "XXX"
@@ -285,18 +302,20 @@ unset TOKEN COINGECKO CLAUDE PW
 
 [ "$KB" = other ] && sudo dpkg-reconfigure keyboard-configuration && sudo setupcon -k --force
 
+FILES="~/Python"
+uses_data_folder && FILES="~/Python/data"   # as shown to you (CaSa moves older files there at its start)
 sleep 3
 if ! systemctl is-active --quiet casa; then
-    fail "CaSa does not run. Details: journalctl -u casa -n 50   and   ~/Python/logfile.txt"
+    fail "CaSa does not run. Details: journalctl -u casa -n 50   and   $FILES/logfile.txt"
 fi
 
 IP=$(hostname -I 2>/dev/null | cut -d' ' -f1)
 if [ "$SHARE" = off ]; then
-    DRIVE_DONE="Your files: ~/Python on the Pi (e.g. nano ~/Python/assets.ini).\nNetwork drive later: casa-setup\n"
+    DRIVE_DONE="Your files: $FILES on the Pi (e.g. nano $FILES/assets.ini).\nNetwork drive later: casa-setup\n"
 else
-    DRIVE_DONE="Network drive in Windows (Explorer > This PC > Map network drive):\n  \\\\\\\\$(hostname)\\\\Python   or   \\\\\\\\$IP\\\\Python\n  user: $USER, password: from step 2\n"
+    DRIVE_DONE="Network drive in Windows (Explorer > This PC > Map network drive):\n  \\\\\\\\$(hostname)\\\\Python   or   \\\\\\\\$IP\\\\Python\n  user: $USER, password: from step 2\n  your files: $FILES\n"
 fi
 VERSION=$(git -C "$PROG" describe --tags --always 2>/dev/null)
-whiptail --title "$TITLE – done" --msgbox "CaSa $VERSION is running and starts by itself from now on!\n\nYour bot sends \"CaSa started\" within a minute.\n\n$DRIVE_DONE\nNext: enter your assets in assets.ini, then send /restart to the bot.\n\nStatus: systemctl status casa      Log: ~/Python/logfile.txt\nAgain:  casa-setup      Update:  casa-update" $H $W
+whiptail --title "$TITLE – done" --msgbox "CaSa $VERSION is running and starts by itself from now on!\n\nYour bot sends \"CaSa started\" within a minute.\n\n$DRIVE_DONE\nNext: enter your assets in assets.ini, then send /restart to the bot.\n\nStatus: systemctl status casa      Log: $FILES/logfile.txt\nAgain:  casa-setup      Update:  casa-update" $H $W
 clear
-echo "CaSa is running. Status: systemctl status casa   Log: tail -f ~/Python/logfile.txt"
+echo "CaSa is running. Status: systemctl status casa   Log: tail -f $FILES/logfile.txt"

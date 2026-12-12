@@ -15,7 +15,7 @@ import time
 
 # the CaSa folder (this script is in backtests/); output into backtests/results/ (local, .gitignore)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT)
+os.chdir(os.path.join(ROOT, 'data') if os.path.isdir(os.path.join(ROOT, 'data')) else ROOT)   # assets.ini
 RESULTS = os.path.join(ROOT, 'backtests', 'results')
 os.makedirs(RESULTS, exist_ok=True)
 sys.path.insert(0, os.getcwd())

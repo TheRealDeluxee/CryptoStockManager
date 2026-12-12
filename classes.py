@@ -4,6 +4,7 @@ import html
 import math
 import os
 import re
+import shutil
 import tempfile
 import uuid
 
@@ -1137,6 +1138,53 @@ ASSETS_HEADER = [
     '# - Stocks: preferably the home exchange with the most trading (e.g. NVDA, RHM.DE); EUR listings need no',
     '#   exchange rate.',
 ]
+# ── Folder of the user's files ───────────────────────────────────────────────
+DATA_DIR = 'data'   # the user's files, apart from the program files (an update never touches this folder)
+# Up to 0.1.18 in the program folder. Also their copies (.bak) and the charts (plots) move.
+USER_FILES = ('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'valuealert.ini',
+              'valuealert.old.ini', 'transactions.csv', 'alarm_journal.csv', 'guide_journal.csv',
+              'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
+              'fundamentals_cache.json', 'daily_results.pkl', 'plots')
+
+
+def _user_files(folder):
+    """Names of the user's files in folder, with their copies (e.g. assets.ini.bak). Without case: Windows
+    opens Assets.ini for assets.ini."""
+    return [name for name in sorted(os.listdir(folder))
+            if any(name.lower() == base or name.lower().startswith(base + '.bak') for base in USER_FILES)]
+
+
+def move_to_data_folder(folder):
+    """Up to 0.1.18 the user's files were in the program folder: they move unchanged to its folder data
+    (created if missing). Also later: a file put there by hand or by an old setup wizard moves at the start.
+    A file that is already in data is not replaced: both stay, CaSa uses the one in data (the start message and
+    /status name the other one, doubled_user_files). A file that cannot be moved (e.g. open in Excel on Windows)
+    is copied, the old one stays. Returns the names moved or copied."""
+    data = os.path.join(folder, DATA_DIR)
+    os.makedirs(data, exist_ok=True)
+    moved = []
+    for name in _user_files(folder):
+        source, target = os.path.join(folder, name), os.path.join(data, name)
+        if os.path.exists(target):
+            continue
+        try:
+            os.replace(source, target)
+        except OSError:
+            if os.path.isdir(source):
+                continue
+            try:
+                shutil.copy2(source, target)
+            except OSError:
+                continue
+        moved.append(name)
+    return moved
+
+
+def doubled_user_files(folder):
+    """The user's files that are in the program folder and in data: CaSa uses the one in data."""
+    return [name for name in _user_files(folder) if os.path.exists(os.path.join(folder, DATA_DIR, name))]
+
+
 OLD_ASSETS_FORMAT_WORD = 'crypto|stock'   # in the explanation at the top of assets.ini up to 0.1.15
 
 
@@ -1719,8 +1767,11 @@ def take_ai_prompt_from_config(path='config.ini'):
 
 # ── Times of the day (config.ini [schedule]) ───────────────────────────────
 SCHEDULE_DEFAULTS = {'daily_analysis': '09:30, 17:45, 22:30', 'evening_summary': '19:00',
-                     'event_reminder': '08:00', 'update_check': '19:30', 'trading_result': 'Sunday 12:00'}
+                     'event_reminder': '08:00', 'update_check': '19:30', 'trading_result': 'Sunday 12:00',
+                     'quality_list': '03:00'}
 TRADING_RESULT_LINE = 'trading_result  = Sunday 12:00          # trading result chart once a week (day and time)'
+QUALITY_LIST_LINE = ('quality_list    = 03:00                 # figures of the comparison list (Profit, Safety, '
+                     'Price, Growth), each once a week')
 SCHEDULE_SECTION = [
     '[schedule]',
     '# times of the day (24 h, time of this computer); after a change: /restart',
@@ -1729,6 +1780,7 @@ SCHEDULE_SECTION = [
     "event_reminder  = 08:00                 # tomorrow's dates (events.ini) and quarterly results",
     'update_check    = 19:30                 # new CaSa version on GitHub',
     TRADING_RESULT_LINE,
+    QUALITY_LIST_LINE,
 ]
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
@@ -1832,6 +1884,11 @@ def update_config(path='config.ini'):
                 if lines[index].strip().startswith('evening_summary') and 'and trading result' in lines[index]:
                     lines[index] = lines[index].replace('ranking, daily P&L and trading result', 'ranking and daily P&L')
             changes.append('[schedule] trading_result = Sunday 12:00 added (trading result once a week)')
+        if 'quality_list' not in keys:   # 12/12/2026: the comparison list of the quality figures at night
+            end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
+            last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
+            lines.insert(last + 1, QUALITY_LIST_LINE)
+            changes.append('[schedule] quality_list = 03:00 added (figures of the comparison list at night)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:

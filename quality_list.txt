@@ -1,0 +1,128 @@
+# Comparison list of the quality figures (Profit, Safety, Price and Growth in the messages): CaSa ranks a
+# stock against these companies, not against your own stocks. It comes with CaSa and is changed only by an
+# update: do not edit it (an update needs the file unchanged).
+# Chosen on 12/12/2026 by backtests/quality_list.py: per Yahoo sector the 5 largest companies listed in the USA
+# and the 4 largest listed in Europe, by market value in euro on that day, from about 280 large companies.
+# CaSa loads their yearly figures at night (config.ini [schedule] quality_list), each once a week.
+# One Yahoo ticker per line; name, sector and region after "#" are only for reading.
+
+# Technology
+AAPL        # Apple Inc. · USA
+MSFT        # Microsoft Corporation · USA
+NVDA        # NVIDIA Corporation · USA
+AVGO        # Broadcom Inc. · USA
+AMD         # Advanced Micro Devices, Inc. · USA
+ASML.AS     # ASML Holding N.V. · Europe
+SAP.DE      # SAP SE · Europe
+IFX.DE      # Infineon Technologies AG · Europe
+NOKIA.HE    # Nokia Oyj · Europe
+
+# Communication Services
+GOOGL       # Alphabet Inc. · USA
+META        # Meta Platforms, Inc. · USA
+NFLX        # Netflix, Inc. · USA
+DIS         # The Walt Disney Company · USA
+VZ          # Verizon Communications Inc. · USA
+DTE.DE      # Deutsche Telekom AG · Europe
+ORA.PA      # Orange S.A. · Europe
+SCMN.SW     # Swisscom AG · Europe
+VOD.L       # Vodafone Group Public Limited Company · Europe
+
+# Consumer Cyclical
+AMZN        # Amazon.com, Inc. · USA
+TSLA        # Tesla, Inc. · USA
+HD          # The Home Depot, Inc. · USA
+MCD         # McDonald's Corporation · USA
+TJX         # The TJX Companies, Inc. · USA
+MC.PA       # LVMH Moët Hennessy - Louis Vuitton, Société Européenne · Europe
+ITX.MC      # Industria de Diseño Textil, S.A. · Europe
+RMS.PA      # Hermès International Société en commandite par actions · Europe
+CFR.SW      # Compagnie Financière Richemont SA · Europe
+
+# Consumer Defensive
+WMT         # Walmart Inc. · USA
+COST        # Costco Wholesale Corporation · USA
+KO          # The Coca-Cola Company · USA
+PG          # The Procter & Gamble Company · USA
+PM          # Philip Morris International Inc. · USA
+OR.PA       # L'Oréal S.A. · Europe
+NESN.SW     # Nestlé S.A. · Europe
+ABI.BR      # Anheuser-Busch InBev SA/NV · Europe
+ULVR.L      # Unilever PLC · Europe
+
+# Healthcare
+LLY         # Eli Lilly and Company · USA
+JNJ         # Johnson & Johnson · USA
+ABBV        # AbbVie Inc. · USA
+MRK         # Merck & Co., Inc. · USA
+UNH         # UnitedHealth Group Incorporated · USA
+RO.SW       # Roche Holding AG · Europe
+AZN.L       # AstraZeneca PLC · Europe
+NOVN.SW     # Novartis AG · Europe
+NOVO-B.CO   # Novo Nordisk A/S · Europe
+
+# Financial Services
+BRK-B       # Berkshire Hathaway Inc. · USA
+JPM         # JPMorgan Chase & Co. · USA
+V           # Visa Inc. · USA
+MA          # Mastercard Incorporated · USA
+BAC         # Bank of America Corporation · USA
+HSBA.L      # HSBC Holdings plc · Europe
+ALV.DE      # Allianz SE · Europe
+SAN.MC      # Banco Santander, S.A. · Europe
+UBSG.SW     # UBS Group AG · Europe
+
+# Industrials
+GE          # GE Aerospace · USA
+RTX         # RTX Corporation · USA
+CAT         # Caterpillar Inc. · USA
+UNP         # Union Pacific Corporation · USA
+DE          # Deere & Company · USA
+SIE.DE      # Siemens Aktiengesellschaft · Europe
+AIR.PA      # Airbus SE · Europe
+RR.L        # Rolls-Royce Holdings plc · Europe
+SAF.PA      # Safran SA · Europe
+
+# Energy
+XOM         # ExxonMobil Holdings Corporation · USA
+CVX         # Chevron Corporation · USA
+COP         # ConocoPhillips · USA
+MPC         # Marathon Petroleum Corporation · USA
+PSX         # Phillips 66 · USA
+SHEL.L      # Shell plc · Europe
+TTE.PA      # TotalEnergies SE · Europe
+BP.L        # BP p.l.c. · Europe
+EQNR.OL     # Equinor ASA · Europe
+
+# Basic Materials
+LIN         # Linde plc · USA
+NEM         # Newmont Corporation · USA
+SHW         # The Sherwin-Williams Company · USA
+ECL         # Ecolab Inc. · USA
+FCX         # Freeport-McMoRan Inc. · USA
+RIO.L       # Rio Tinto Group · Europe
+AI.PA       # L'Air Liquide S.A. · Europe
+GLEN.L      # Glencore plc · Europe
+HOLN.SW     # Holcim AG · Europe
+
+# Utilities
+NEE         # NextEra Energy, Inc. · USA
+SO          # The Southern Company · USA
+DUK         # Duke Energy Corporation · USA
+CEG         # Constellation Energy Corporation · USA
+AEP         # American Electric Power Company, Inc. · USA
+IBE.MC      # Iberdrola, S.A. · Europe
+ENEL.MI     # Enel SpA · Europe
+NG.L        # National Grid plc · Europe
+ENGI.PA     # Engie SA · Europe
+
+# Real Estate
+WELL        # Welltower Inc. · USA
+PLD         # Prologis, Inc. · USA
+EQIX        # Equinix, Inc. · USA
+AMT         # American Tower Corporation · USA
+SPG         # Simon Property Group, Inc. · USA
+CLNX.MC     # Cellnex Telecom, S.A. · Europe
+VNA.DE      # Vonovia SE · Europe
+SGRO.L      # SEGRO Plc · Europe
+URW.PA      # Unibail-Rodamco-Westfield SE · Europe

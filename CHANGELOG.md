@@ -7,6 +7,28 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Added
+- `/status`: the button **🗑 Clear log file** (asks first) empties the log, so the error counts start again; **📄 Log file** is now **📄 Show log file**
+- `/status`: one line each for Python and the packages of `requirements.txt` (`Python version ok`, `Libs version ok`); ⚠ with the package names when one is missing or too old, or a newer version is out (newest versions from PyPI, at most every 6 hours)
+
+### Fixed
+- Stocks in another currency (USD, GBP ...) were converted to euro with the exchange rate of the evening before: Yahoo's daily exchange rate of a day is the rate at midnight at its start. Now each day gets the rate at its end, the last days the latest hourly rate; this changes euro prices, daily changes and the figures computed from them a little (e.g. a day of −0.6 % instead of +0.8 % when the euro moved strongly). The live price for the trading plans and the EUR/USD line of the Guide had the same delay
+- Guide: the 50- and 200-week averages show their change over 13 and 4 weeks, so a turn is visible (before: "rising" for an average that had fallen for 4 weeks)
+
+### Changed
+- Your files (`config.ini`, `assets.ini`, `transactions.csv`, plans, journals, `ai_prompt.txt`, the log and the charts) are now in the folder `data` of the CaSa folder, apart from the program files. CaSa moves them there at its first start and never replaces a file that is already in `data`: an old copy is named in the start message and in `/status`. The Windows setup wizard, the CaSa image and its setup wizard use the folder too. Going back to 0.1.18 or older: move the files of `data` back next to `main.py` first
+- Quality figures (Profit, Safety, Price, Growth) are ranked against a fixed list of 99 large companies from all sectors in the USA and Europe (`quality_list.txt`, comes with CaSa) instead of your own stocks: a rank no longer depends on which stocks you watch, and the texts say "large companies". CaSa loads their figures at night, each about once a week (new line `quality_list = 03:00` in `config.ini [schedule]`, added at the start); the bars show a position from the first night after the update
+- Messages easier for beginners: a plain first sentence ("In short: Alphabet is in a downtrend and fell further over the last five days (−5.5%), 2.6 points worse than the S&P 500."), "Price score 1/10 – rates today's chart against the last 100 days, not the company" instead of "Score 1/10 – weakest 10 % of 100 days", and one line below the figures that explains the bars
+- Chart patterns without a price target, in the text and the chart (no "T" tag): in the backtests the patterns gave no reliable advantage, and the Pattern line now says so
+- Chart patterns only when they are clearly visible: closing prices instead of single-day highs/lows, larger swings, peaks within 3 % and about a month apart, a trend before the pattern, a breakout only soon after it, "forming" only near the neckline. In a blind check 12 of 16 new patterns were clear and none wrong (before: most were unclear); a forming pattern now comes about once per stock and year instead of eight times
+- RSI as on TradingView (Wilder's smoothing) instead of simple 14-day means: the same number as in other apps and no jumps when an old day leaves the window (Porsche: 50 instead of 64). Checked first in a backtest: the Score>8 and Oversold alarms do not get worse
+- Messages: the figure bars are coloured – green good for the asset, yellow neutral, red bad (for RSI, 7-day and 5-day figures: their effect on the score); five squares per bar
+- Messages say what the figures measure: momentum is the trend line of five days with the real price change next to it (Microsoft: line −5.3 %, price −2.0 %); the 7-day sentence describes where the 7-day average stands, not a move; "trend is up" only above a rising 200-day average; the RSI sentence names the usual limit (30/70) and the rank of the last 100 days; "in line with the market" (1 point) wins over "fell while", and the 5-day figure vsIndex gets its own sentence; the volume sentence gives the change of the volume line; the valuation names EV/EBITDA and compares it with the median of its own past year-ends
+- Alarm Positive-5 / Sharp drop: the trigger says "5-day trend line" instead of "Price … in 5 days"
+- Guide: no plan without prices – without a good 3-month setup it writes "No plan:" and keeps the 5-year view in its section (a plan with only a 5-year view could never send a price alert); the **Save as plan** button refuses such a block
+
 ## [0.1.18] – 2026-12-12
 
 ### Added

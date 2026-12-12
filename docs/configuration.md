@@ -2,6 +2,13 @@
 
 [← back to the README](../readme.md)
 
+Your files are in the folder `data` of your CaSa folder (on the Raspberry Pi `~/Python/data`, on the network
+drive `\\casa-pi\Python\data`), apart from the program files: an update never touches them, and for a backup
+you copy this one folder. Up to version 0.1.18 they were next to `main.py`; CaSa moves them to `data` at its
+start. A file that is already in `data` is never replaced: the start message and `/status` name the old copy
+("Not used"), delete it or move your changes into `data`. Going back to 0.1.18 or older (`casa-update v0.1.18`):
+move the files of `data` back next to `main.py` first.
+
 All files are plain text and can be edited with any editor. After changes, send `/restart`.
 
 ## config.ini
@@ -48,9 +55,10 @@ evening_summary = 19:00                 # ranking and daily P&L
 event_reminder  = 08:00                 # tomorrow's dates (events.ini) and quarterly results
 update_check    = 19:30                 # new CaSa version on GitHub
 trading_result  = Sunday 12:00          # trading result chart once a week (day and time)
+quality_list    = 03:00                 # figures of the comparison list (Profit, Safety, Price, Growth), each once a week
 ```
 
-**Times (`[schedule]`):** `daily_analysis` takes one or more times, separated by commas; the defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30). `trading_result` takes a weekday in English and a time (e.g. `Saturday 18:00`); CaSa adds the line at the start if it is missing. CaSa adds the section at the start if it is missing; a wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply after `/restart`.
+**Times (`[schedule]`):** `daily_analysis` takes one or more times, separated by commas; the defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30). `trading_result` takes a weekday in English and a time (e.g. `Saturday 18:00`); CaSa adds the line at the start if it is missing. `quality_list`: at this time CaSa loads the yearly figures of its comparison list (99 large companies, `quality_list.txt`) that are older than 7 days – each company about once a week, about 10 minutes with a short pause between the companies so that Yahoo does not slow CaSa down; after 5 failures in a row the rest follows the next night. CaSa adds the line at the start if it is missing. On a PC that is switched off at night, set a time when it is on. CaSa adds the section at the start if it is missing; a wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply after `/restart`.
 
 **Section names:** `[alertsconfig]` holds the thresholds (it was called `[alarm]` up to 0.1.10 and is renamed automatically at the start; a missing `total_loss_limit` is added with -5). `one_day_price_change`, `one_day_profit_limit` and the section `[version]` from older versions are no longer used; CaSa removes them at the start.
 
@@ -60,13 +68,13 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 
 | Name | Meaning |
 |---|---|
-| `positive5` | price +10 % in 5 days (uptrend) |
+| `positive5` | 5-day trend line +10 % (uptrend) |
 | `score8` | score above 8 for the first time (uptrend) |
 | `oversold` | score -8 or lower: strong sell-off |
 | `cross_ema_sell` | trend turns down (only own positions) |
 | `loss_limit` | total P&L of an own position falls below total_loss_limit in [alertsconfig] |
 | `cross_ema_buy` | trend turns up |
-| `negative5` | price -10 % in 5 days |
+| `negative5` | 5-day trend line -10 % |
 | `high100` | new highest price of 100 days |
 | `low100` | new lowest price of 100 days |
 | `pattern_up` | chart pattern breaks up (double/triple bottom, inverse head and shoulders) |
@@ -115,7 +123,7 @@ The section decides the type: `[crypto]`, `[stocks]` or `[etf]`. Target weights 
 **How many assets with `on`?** The free APIs limit the requests:
 - **Crypto (CoinGecko): at most about 8, with own key about 12.** Each coin needs about 26 requests a day (hourly analysis); more coins cause "too many requests" errors.
 - **Stocks (Yahoo): 30–40 are fine.** About 3 requests per stock and day – the real limit is the number of alarms.
-- Prefer the **home exchange** of each company, where most of it is traded: e.g. `NVDA` for Nvidia, `ASML.AS` for ASML, `RHM.DE` for Rheinmetall. Small German listings of foreign companies (e.g. `.F`, `.MU`) often have days without trading and wrong single prices. CaSa converts USD, GBP, CAD, HKD, JPY, NOK, SEK and other currencies to EUR with the daily exchange rate. The daily analysis at 22:30 has the US closing prices of the same day.
+- Prefer the **home exchange** of each company, where most of it is traded: e.g. `NVDA` for Nvidia, `ASML.AS` for ASML, `RHM.DE` for Rheinmetall. Small German listings of foreign companies (e.g. `.F`, `.MU`) often have days without trading and wrong single prices. CaSa converts USD, GBP, CAD, HKD, JPY, NOK, SEK and other currencies to EUR with the exchange rate at the end of each day. The daily analysis at 22:30 has the US closing prices of the same day.
 
 ## strategy.txt
 
@@ -176,13 +184,13 @@ review    = 28/02/2027
 | `note` | Your own conditions in words – CaSa does not check them |
 | `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, target or ended |
 | `thesis-5y` | 5-year view (optional, also alone without prices): why you want to own it for five years and how to build up – an investment, not trading |
-| `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures) – `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of your stocks and lower than the year before); comma-separated or empty |
+| `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures) – `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of CaSa's comparison list of large companies and lower than the year before); comma-separated or empty |
 | `review` | Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results) |
 | `long-status` | Set by CaSa: "broken …" with the reason when a `breaks-if` condition holds, "ok again …" when it no longer holds |
 
 **Two horizons:** the three prices are the 3-month plan (when to buy, when to take profits, when the setup has failed); `thesis-5y` is the 5-year view (why you own it at all). The 5-year view has no price stop: it ends when its reason breaks, not when the price falls. When the 3-month plan has ended (stop-plan), the 5-year view stays and is still checked. A new 3-month plan from `/plan_alert` keeps the 5-year view; the Guide replaces both. Messages of the 5-year view: "📅 Review your 5-year plan" on the review date and "⚠ 5-year plan: the reason may no longer hold" once per change.
 
-`buy-zone` or `sell-zone` is required (not for a 5-year view alone); best fill in all three. Whether you hold the asset according to `transactions.csv` decides the message:
+`buy-zone` or `sell-zone` is required (not for a 5-year view alone, which you can only enter yourself: the Guide suggests no plan without prices, because CaSa could not send a price alert for it); best fill in all three. Whether you hold the asset according to `transactions.csv` decides the message:
 
 | Event | Checked | Not held | Held |
 |---|---|---|---|
@@ -287,5 +295,7 @@ Every 6 hours a **health check** is written to the log (not sent to Telegram): u
 ```
 
 Useful searches, e.g. on a Raspberry Pi: `grep -a "CaSa 0" logfile.txt | tail` (starts and versions), `grep -a "Health check" logfile.txt | tail` (state), `grep -a -E "CRITICAL|ERROR" logfile.txt | tail` (errors).
+
+The button **🗑 Clear log file** below `/status` empties `logfile.txt` and removes `logfile.old.txt` after a question (it cannot be undone; tap **📄 Show log file** first to keep a copy). The new log starts with the line "Log file cleared with the button below /status.", and `/status` counts errors from then on.
 
 `config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files and `daily_results.pkl` (the last daily analysis, so that `/portfolio` works right after a restart) contain personal data and are excluded from Git via `.gitignore`.
