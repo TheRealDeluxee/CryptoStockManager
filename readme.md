@@ -78,13 +78,13 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.17** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.18** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- `/alert`: assets, signal settings, dates and trading plans behind one menu item; `/event` is now `/event_alert`
-- Clearer settings: `/smart_alert` only on or off, `/smart_alert_config` in words
-- Guide with more about the company: cash, past valuation, the growth the price assumes, the year before
-- Guide checks the 5-year reason of your plan against the news and the figures
-- The growth figure of stocks works again; the test mode is gone
+- `/status` as a health check: a checklist of real tests, the errors of the last 3 weeks, power on a Pi 5
+- Log file with clear levels: INFO, WARNING, ERROR, CRITICAL
+- Guide: the dates of the next weeks saved with one tap or one paste; "🤖 Prompt" is now "🤖 Guide (File)"
+- `/portfolio` right after a restart; `/check` is now `/analyse`
+- `/strategy` sorted by target weight; shorter figures in the alarms
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
