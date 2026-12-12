@@ -8,6 +8,7 @@ import copy
 import datetime
 import hashlib
 import html
+import importlib.metadata
 import math
 import multiprocessing as mp
 import os
@@ -40,7 +41,8 @@ MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = 8, 12, 30
 
 # The times of the analyses, the evening summary, the date reminders and the update check are in config.ini
 # [schedule] (defaults in classes.SCHEDULE_DEFAULTS: 09:30, 17:45 and 22:30 = after the close in Asia, Europe
-# and the USA; summary 19:00, reminders 08:00, update check 19:30, trading result chart Sunday 12:00).
+# and the USA; summary 19:00, reminders 08:00, update check 19:30, trading result chart Sunday 12:00,
+# figures of the comparison list 03:00).
 
 # Template for /ai_prompt and the AI buttons. It is the file ai_prompt.txt (created at the start, can be edited;
 # in 0.1.13 config.ini [ai_prompt]). The program fills in the placeholders in {curly brackets}.
@@ -73,7 +75,7 @@ EUR prices from {source}; compare levels only with this source.
 - Market move: {market_move}
 - Rates and dollar: {macro}
 - Long-term trend: {long_term}
-- Quality vs. my stocks (yearly accounts): {quality}
+- Quality vs. about 100 large US and European companies (yearly accounts): {quality}
 - Program score: {score}
 - Signals today: {signals}
 
@@ -128,6 +130,7 @@ OLD_AI_PROMPT_HASHES = {
     'af028c843922ed2fc7b9ff0a5fc2c8a9afca1d26e7f6a1e0b3b486995e9768af',   # test version without the retest/macro rules
     'dd5a3a02c993d4637b702cdc2c9ddde51c06c13ed60c25c5249e7f4d23b388a2',   # test version without rates and dollar
     'aec6e90b97fb7ca461855c7fcb463034307e943fd0467d4754a1592249256dc5',   # test version without "not checked"
+    '759d679a0e3b5cd73f8c36a3ba8db5d47f04680c6423d5ec8b14d0e07abd9838',   # quality vs. my stocks (0.1.18)
 }
 # Backtest findings for the AI (54 own assets, up to 14 years, 20 days after a signal vs. an average day)
 AI_EVIDENCE = {
@@ -250,7 +253,7 @@ READING THE DATA
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
 - "Room up vs. down" divides the room to resistance by the distance to support: it is not the reward and risk of a trade, and support is no loss limit - leave it out unless it changes what I should do.
 - Analyst price targets are opinions, not proof of value.
-- The quality line comes from the last yearly accounts (profit and safety also from the year before) and is ranked against my own stocks: use it to judge whether a company is robust enough to recover from a drop and whether it is getting stronger or weaker (for a turnaround the improvement is the point; for a cyclical rising figures can also mean a late cycle), not as a timing signal (the studies behind it measure about 12 months; the change helped mainly with small companies). Free cash flow far below the net income over the years means much of the profit does not arrive as money (heavy investment or profits on paper - say which, if known). EV/EBITDA against my stocks compares different businesses: one that needs much capital (high depreciation) or earns little on it deserves a lower multiple, one that books its research or marketing as costs looks dearer than it is - so a low EV/EBITDA is cheap only with similar profit and growth; EV/EBITDA at past year-ends shows whether the stock is cheap against its own past. The growth the price assumes shows what is priced in already: where few companies of that size ever grew so fast (base rate), the price needs strong evidence (orders, results, a lasting advantage) and a disappointment costs much; where it assumes little growth, a solid business can be cheap. It is rough: with a steady margin free cash flow grows about as fast as sales (a rising margin needs less), and it overstates what is needed when last year's free cash flow was unusually low (heavy investment, a cyclical low, a financing arm - see free cash flow / net income).
+- The quality line comes from the last yearly accounts (profit and safety also from the year before) and is ranked against about 100 large US and European companies (a fixed list, not my stocks): use it to judge whether a company is robust enough to recover from a drop and whether it is getting stronger or weaker (for a turnaround the improvement is the point; for a cyclical rising figures can also mean a late cycle), not as a timing signal (the studies behind it measure about 12 months; the change helped mainly with small companies). Free cash flow far below the net income over the years means much of the profit does not arrive as money (heavy investment or profits on paper - say which, if known). EV/EBITDA against these companies compares different businesses: one that needs much capital (high depreciation) or earns little on it deserves a lower multiple, one that books its research or marketing as costs looks dearer than it is - so a low EV/EBITDA is cheap only with similar profit and growth; EV/EBITDA at past year-ends shows whether the stock is cheap against its own past. The growth the price assumes shows what is priced in already: where few companies of that size ever grew so fast (base rate), the price needs strong evidence (orders, results, a lasting advantage) and a disappointment costs much; where it assumes little growth, a solid business can be cheap. It is rough: with a steady margin free cash flow grows about as fast as sales (a rising margin needs less), and it overstates what is needed when last year's free cash flow was unusually low (heavy investment, a cyclical low, a financing arm - see free cash flow / net income).
 - The distance to the all-time high (in Long-term trend) is context, not a target: a price far below its peak can stay there for years. Bitcoin dominance is today's value only, so do not describe a trend in it; whether an altcoin is stronger or weaker than Bitcoin comes from its change against Bitcoin in A.
 - My backtest found no proven edge for any CaSa signal or the score: never present one as a forecast.
 
@@ -284,7 +287,7 @@ note = <plain English, at most 160 characters>
 thesis-5y = <plain English, at most 200 characters, or empty>
 breaks-if = <stocks only, comma-separated from: safety risk, growth below 0, profit lower third; or empty>
 ```
-The block holds the 3-month plan (the three prices and the note) and the 5-year plan (thesis-5y, breaks-if); either part may stay empty, but not both. A 5-year plan alone (no prices) is fine when a long-term holding makes sense but there is no good 3-month setup. thesis-5y: why to own it for five years with the figure the reason rests on (e.g. sales growth or margin) and how to build up, no prices, no forecast of a price. breaks-if: only the conditions that would really break this reason - CaSa checks them in the yearly accounts and alerts me; "safety risk" = Altman Z'' below 1.1, "growth below 0" = revenue fell last year, "profit lower third" = gross profit per assets in the lower third of my stocks and lower than the year before (see the quality line in A).
+The block holds the 3-month plan (the three prices and the note) and the 5-year plan (thesis-5y, breaks-if; empty when there is none). No block without prices: CaSa alerts only on them, so without a good 3-month setup write "No plan: ..." and give the 5-year view only in its section. thesis-5y: why to own it for five years with the figure the reason rests on (e.g. sales growth or margin) and how to build up, no prices, no forecast of a price. breaks-if: only the conditions that would really break this reason - CaSa checks them in the yearly accounts and alerts me; "safety risk" = Altman Z'' below 1.1, "growth below 0" = revenue fell last year, "profit lower third" = gross profit per assets in the lower third of the large companies of the quality line and lower than the year before (see the quality line in A).
 No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what to do now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Hold, no new buys. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.
 
 Dates as exactly this block inside "What speaks against it", before "Still open":
@@ -509,7 +512,54 @@ def cpu_temperature():
         return None
 
 
-def log_errors(days=21, files=('logfile.old.txt', func.LOG_FILE)):
+REQUIREMENTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'requirements.txt')
+
+
+def version_checks(path=REQUIREMENTS_FILE):
+    """/status, two lines (state, text) in the user's words: Python and the packages of requirements.txt.
+    Python: 3.10 or newer. Packages: ⚠ with the names when one is missing (optional ones, marked "optional" in their
+    comment, do not count), does not fit requirements.txt, or when PyPI has a newer release that requirements.txt
+    allows (no pre-release, python-telegram-bot not 23): the installer, casa-update and the update button install it.
+    When PyPI does not answer, only requirements.txt is checked (a note in the log)."""
+    python = (('ok', 'Python version ok') if sys.version_info >= (3, 10)
+              else ('warn', f"Python {platform.python_version()}, needs 3.10 or newer"))
+    try:
+        from packaging.requirements import Requirement   # comes with matplotlib
+        from packaging.version import Version
+        with open(path, encoding='utf-8') as file:
+            lines = [(line.split('#')[0].strip(), 'optional' in line) for line in file]
+    except (ImportError, OSError) as error:
+        func.log_print(f"Packages not checked: {error}", 'WARN')
+        return [python, ('warn', 'Libs not checked')]
+    problems, newer, unknown = [], [], False
+    for text, optional in lines:
+        if not text:
+            continue
+        requirement = Requirement(text)
+        name = requirement.name
+        try:
+            installed = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            if not optional:
+                problems.append(f"{name} missing")
+            continue
+        if not requirement.specifier.contains(installed, prereleases=True):
+            problems.append(f"{name} {installed} (needs {requirement.specifier})")
+            continue
+        try:
+            allowed = list(requirement.specifier.filter(func.pypi_releases(name)))   # without pre-releases
+            if allowed and Version(max(allowed, key=Version)) > Version(installed):
+                newer.append(name)
+        except Exception:   # PyPI does not answer or sends something else
+            unknown = True
+    if unknown:
+        func.log_print('PyPI not reached: /status checked the packages against requirements.txt only')
+    if newer:
+        problems.append('update ' + ', '.join(newer))
+    return [python, ('warn', 'Libs: ' + ', '.join(problems)) if problems else ('ok', 'Libs version ok')]
+
+
+def log_errors(days=21, files=(func.LOG_OLD_FILE, func.LOG_FILE)):
     """Entries of the last `days` days in the log per level: (critical, errors, warnings, since). since = the first
     day counted: the start of the period, or the first day in the log when it is shorter (from 1 MB the log
     becomes logfile.old.txt and the older one is deleted); since is None without a log."""
@@ -602,8 +652,9 @@ class CryptoStockManager:
         self.output_dir = output_dir
         func.output_dir = output_dir
         os.makedirs(output_dir, exist_ok=True)
+        self.moved_files = []   # files moved to the folder data at this start (run_program), named once
         if not os.path.exists(config_file_path):
-            raise FileNotFoundError(f"{config_file_path} not found.")
+            raise FileNotFoundError(f"{os.path.abspath(config_file_path)} not found.")
         # Bring config.ini up to date first (old section name, new settings), then read it
         for change in cl.update_config(config_file_path):
             func.log_print(f"config.ini: {change}")
@@ -914,9 +965,9 @@ class CryptoStockManager:
     def _status_checks(self):
         """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
         now: the bot, each analysis, the asset limits, the files, the disk, memory, CPU load and temperature, errors
-        in the log, one live price from Yahoo and from CoinGecko, the CoinGecko and Claude keys (free requests);
-        state 'ok', 'warn' or 'off' (not run yet, no problem). facts = short figures without a test (transactions,
-        plans, dates, a missing key)."""
+        in the log, one live price from Yahoo and from CoinGecko, the CoinGecko and Claude keys (free requests),
+        Python and the packages (version_checks); state 'ok', 'warn' or 'off' (not run yet, no problem).
+        facts = short figures without a test (transactions, plans, dates, a missing key)."""
         checks, facts, now = [], [], time.time()
         checks.append(('ok', 'Telegram bot running') if self.bot_alive() else ('warn', 'Telegram bot stopped'))
         limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
@@ -946,6 +997,9 @@ class CryptoStockManager:
                 readable.append(name)
             except (OSError, UnicodeError, ValueError, configparser.Error) as error:
                 checks.append(('warn', f"{name} not readable: {error}"))
+        doubled = cl.doubled_user_files(func.PROGRAM_DIR)
+        if doubled:   # an old copy next to the one in data (e.g. from an old setup wizard)
+            checks.append(('warn', f"Not used, in the CaSa folder instead of {cl.DATA_DIR}: {', '.join(doubled)}"))
         if readable:   # the names only of a file that cannot be read (line above)
             checks.append(('ok', f"All {len(files)} files readable" if len(readable) == len(files)
                            else f"{len(readable)} of {len(files)} files readable"))
@@ -965,7 +1019,7 @@ class CryptoStockManager:
         if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
             checks.append(('warn', f"CPU temperature: {temperature:.0f} °C (80 °C or more)") if temperature >= 80
                           else ('ok', f"CPU temperature: {temperature:.0f} °C"))
-        critical, errors, warnings, since = log_errors()   # the last 3 weeks; 📄 Log file below /status shows them
+        critical, errors, warnings, since = log_errors()   # the last 3 weeks; 📄 Show log file below /status shows them
         if since:   # only critical errors need you; the rest runs on, warnings CaSa gets over by itself
             checks.append(('warn' if critical else 'ok', f"Critical errors from {since:%d/%m}: {critical}"))
             checks.append(('ok', f"Errors from {since:%d/%m}: {errors}"))
@@ -995,6 +1049,7 @@ class CryptoStockManager:
                 checks.append(('ok', f"Claude API: {func.anthropic_model}"))   # key and model accepted
             except (PermissionError, RuntimeError) as error:
                 checks.append(('warn', f"Claude API: {error}"))
+        checks += version_checks()
         counts = []
         if 'transactions.csv' in values:
             counts.append((len(values['transactions.csv']), 'transaction'))
@@ -1042,15 +1097,16 @@ class CryptoStockManager:
         warnings = sum(state == 'warn' for state, _ in checks)
         lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
                   else '✅ No problems found.']
-        # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis)
-        self._send_with_logo('\n'.join(lines), buttons=[[('📄 Log file', 'logfile|send')]])
+        # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
+        self._send_with_logo('\n'.join(lines), buttons=[[('📄 Show log file', 'logfile|send'),
+                                                           ('🗑 Clear log file', 'logfile|clear')]])
 
     def _send_with_logo(self, text, buttons=None):
         """With the logo as image, the text below it; without the logo file as a plain message.
         Name compared without case: Linux (Raspberry Pi) distinguishes logo.png and logo.PNG, Windows does not."""
-        logo = next((name for name in os.listdir('.') if name.lower() == LOGO_FILE.lower()), None)
+        logo = next((name for name in os.listdir(func.PROGRAM_DIR) if name.lower() == LOGO_FILE.lower()), None)
         if logo:
-            func.pushover_photo(logo, text, html_format=True, buttons=buttons)
+            func.pushover_photo(os.path.join(func.PROGRAM_DIR, logo), text, html_format=True, buttons=buttons)
         else:
             func.pushover(text, html_format=True, buttons=buttons)
 
@@ -1176,7 +1232,7 @@ class CryptoStockManager:
         cols = list(self.df_crypto_hd.columns)
         self.df_crypto_hd = pd.DataFrame(self._analyse_items(self.crypto_items_hd, '100d', 'crypto'), columns=cols)
         if self.stock_update:
-            self.update_quality()   # quality figures of all stocks (yearly accounts), once a week
+            self.update_quality()   # comparison list of the quality figures (yearly accounts)
             self.df_stock_hd = pd.DataFrame(self._analyse_items(self.stock_items_hd, '100d', 'stocks'), columns=cols)
             self.stocks_date = datetime.date.today()
         else:   # the stocks of the last analysis stay (daily P&L on the weekend: values without the 1d P&L)
@@ -1186,13 +1242,18 @@ class CryptoStockManager:
         self.update_journal()
 
     def update_quality(self):
-        """All stocks of assets.ini are the comparison group of the quality figures (func.quality); figures
-        older than 7 days are loaded again. An error never stops the analysis."""
+        """The quality figures (func.quality) rank a stock against the comparison list quality_list.txt; its
+        figures are loaded at night (update_quality_list), those of the analysed stock in func.quality."""
+        func.quality_peers = func.read_quality_list()
+
+    def update_quality_list(self):
+        """Night job (config.ini [schedule] quality_list): the figures of the comparison list that are older
+        than 7 days, each stock about once a week. An error never stops CaSa."""
         try:
-            func.quality_peers = [symbol.upper() for (kind, symbol) in cl.read_assets() if kind == 'stock']
-            func.refresh_quality(func.quality_peers)
+            func.quality_peers = func.read_quality_list()
+            func.refresh_quality_list(func.quality_peers)
         except Exception as error:
-            func.log_print(f"Quality figures could not be updated: {error}", 'WARN')
+            func.log_print(f"Comparison list could not be updated: {error}", 'WARN')
 
     def hundred_hour_analysis(self):
         # As before: automatic hourly analysis only for cryptocurrencies.
@@ -1218,7 +1279,7 @@ class CryptoStockManager:
         item.state.score_rank = func.score_rank(full)
         market = func.market_context(asset_type, symbol, full)   # stocks: compared with index and sector
         if not func.quality_peers:
-            func.quality_peers = [s.upper() for (kind, s) in entries if kind == 'stock']
+            func.quality_peers = func.read_quality_list()
         quality_info = func.quality(symbol, name, func.quality_peers, prices=full) if asset_type == 'stock' else None
         details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
                                         name=name, quality_info=quality_info)
@@ -1547,6 +1608,10 @@ class CryptoStockManager:
         except ValueError as error:
             send_guide(head, text, f"\n{footer}\n\nNo plan to save: {html.escape(str(error))}", buttons)
             return
+        if all(plan[field] is None for field in ('support', 'target', 'stop')):   # user's decision, 12/12/2026
+            send_guide(head, text, f"\n{footer}\n\nNo plan to save: it has no price, so CaSa could never send an "
+                                   f"alert.", buttons)
+            return
         key = uuid.uuid4().hex[:10]
         self.pending_plans[key] = dict(plan, symbol=symbol, type=asset_type, name=name)
         shown = symbol.upper() if asset_type == 'stock' else symbol
@@ -1556,16 +1621,12 @@ class CryptoStockManager:
             replaces = False
         lines = cl.plan_lines(shown, plan['support'], plan['max_entry'], plan['target'], plan['stop'],
                               plan['note'], datetime.date.today(), thesis=plan['thesis'], breaks=plan['breaks'])
-        # fields that stay empty are never checked: say so before saving (not for a 5-year view alone)
-        three_months = any(plan[key] is not None for key in ('support', 'target', 'stop'))
-        # a 5-year view alone: without the empty price lines (they would look like an empty plan)
-        hidden = ('start', 'status') if three_months else ('start', 'status', 'buy-zone', 'sell-zone', 'stop-plan', 'note')
-        preview = '\n'.join(line for line in lines if not line.startswith(hidden))
-        title = 'Suggested plan for planalert.ini' if three_months else \
-            'Suggested 5-year view for planalert.ini (no 3-month plan, no price messages)'
+        # fields that stay empty are never checked: say so before saving
+        preview = '\n'.join(line for line in lines if not line.startswith(('start', 'status')))
+        title = 'Suggested plan for planalert.ini'
         gaps = [text for key, text in (('stop', 'no stop-plan – the plan never ends by itself'),
                                        ('target', 'no sell-zone – no message for partial profits'))
-                if plan[key] is None and three_months]
+                if plan[key] is None]
         warning = f"\n⚠ {html.escape('; '.join(gaps))}." if gaps else ''
         send_guide(head, text, f"\n{footer}\n\n<b>{title}:</b>\n<pre>{html.escape(preview)}</pre>"
                    f"{warning}" + ("\nSaving replaces your current plan for this asset." if replaces else ''),
@@ -1948,7 +2009,7 @@ class CryptoStockManager:
         """The breaks-if conditions of a stock plan that hold now (from func.quality), as short texts."""
         symbol = plan['symbol'].upper()
         if not func.quality_peers:
-            func.quality_peers = [s.upper() for (kind, s) in cl.read_assets() if kind == 'stock']
+            func.quality_peers = func.read_quality_list()
         quality = func.quality(symbol, plan['name'], func.quality_peers)
         if not quality:
             return []
@@ -1960,14 +2021,14 @@ class CryptoStockManager:
         if 'growth below 0' in plan['breaks'] and isinstance(figures.get('growth'), (int, float)) \
                 and figures['growth'] < 0:
             reasons.append(f"revenue is shrinking ({figures['growth']:+.0f} % last year)")
-        # lower third of my stocks and below the year before: a new, more profitable stock in assets.ini alone
+        # lower third of the comparison list and below the year before: new figures of the other companies alone
         # must not break the reason (without the year before: the rank alone, as before)
         before, now = figures.get('profit_before'), figures.get('profit')
         fell = not isinstance(before, (int, float)) or not isinstance(now, (int, float)) or now < before
         if 'profit lower third' in plan['breaks'] and rows['Profit'][2] is not None and rows['Profit'][2] <= 33 \
                 and fell:
             was = f", a year before {before:.0f}%" if isinstance(before, (int, float)) else ''
-            reasons.append(f"profitability fell to the lower third of your stocks ({rows['Profit'][1]}{was})")
+            reasons.append(f"profitability fell to the lower third of large companies ({rows['Profit'][1]}{was})")
         return reasons
 
     def _plan_message(self, plan, title, trigger, buttons=None, priority=1, action=''):
@@ -2043,6 +2104,12 @@ class CryptoStockManager:
             cl.read_events()
         except (OSError, ValueError, configparser.Error) as error:
             lines.append(f"events.ini faulty: {html.escape(str(error))}")
+        if self.moved_files:   # only at the first start after 0.1.18
+            lines.append(f"📁 Your files (assets.ini, transactions.csv …) are now in the folder {cl.DATA_DIR}")
+        doubled = cl.doubled_user_files(func.PROGRAM_DIR)
+        if doubled:
+            lines.append(f"⚠ Not used: {html.escape(', '.join(doubled))} in the CaSa folder. CaSa uses the files "
+                         f"in the folder {cl.DATA_DIR}: delete the old ones or move your changes there")
         lines.append("All commands: /help")
         lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a>')
         self._send_with_logo('\n'.join(lines))
@@ -2100,9 +2167,15 @@ class CryptoStockManager:
 
 
 def run_program():
-    # Relative paths should also work when started from another folder.
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    # The user's files (config.ini, assets.ini, logfile.txt ...) are in the folder data, the working folder:
+    # relative paths mean data, also when CaSa is started from another folder. Up to 0.1.18 they were in the
+    # program folder: they move at the first start, before anything is read or logged. (The setup wizards look
+    # for the name move_to_data_folder in main.py: is the downloaded CaSa one with the folder data?)
+    moved = cl.move_to_data_folder(func.PROGRAM_DIR)
+    os.chdir(os.path.join(func.PROGRAM_DIR, cl.DATA_DIR))
     func.log_library_errors()   # errors of yfinance, requests ... also in logfile.txt, not only in the console
+    if moved:
+        func.log_print(f"Your files moved to the folder {cl.DATA_DIR}: {', '.join(moved)}")
     old_manager = None
     while True:
         bot_process = None
@@ -2138,6 +2211,7 @@ def run_program():
             bot_process = mp.Process(target=telegram_bot.run_standalone,
                                      args=(notify_q, command_q), daemon=True)
             bot_process.start()
+            manager.moved_files, moved = moved, []   # named once in the start message
             manager.startup_message()
             manager.report_update()   # only after an update: "Update complete"
             schedule.clear()
@@ -2166,6 +2240,8 @@ def run_program():
                 manager.power_sample()
                 schedule.every(5).minutes.do(manager.power_sample)
             schedule.every().day.at(times['update_check']).do(manager.check_for_update)
+            # figures of the comparison list (quality figures): at night, each stock about once a week
+            schedule.every().day.at(times['quality_list']).do(manager.update_quality_list)
             while not restart:
                 if not bot_process.is_alive():
                     raise RuntimeError(f'Telegram bot has stopped (exit code {bot_process.exitcode}). '

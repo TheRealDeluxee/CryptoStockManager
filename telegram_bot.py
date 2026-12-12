@@ -368,10 +368,31 @@ HELP_TEXT = (
 
 
 async def _cb_logfile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "📄 Log file" below /status: the bot sends logfile.txt itself (also while the main program is busy)
+    # "📄 Show log file" below /status: the bot sends logfile.txt itself (also while the main program is busy);
+    # "🗑 Clear log file": first a question (it cannot be undone), then logfile.txt and logfile.old.txt are emptied
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    action = query.data.partition('|')[2]
+    if action == 'clear':
+        size = sum(os.path.getsize(name) for name in (func.LOG_FILE, func.LOG_OLD_FILE) if os.path.exists(name))
+        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, clear', callback_data='logfile|clearok'),
+                                          InlineKeyboardButton('Cancel', callback_data='logfile|clearno')]])
+        await query.message.reply_text(f"Clear the log file ({size / 1024:,.0f} KB with its older part)? This cannot "
+                                       f"be undone; /status then counts errors from now on. To keep a copy, tap "
+                                       f"📄 Show log file first.", reply_markup=keyboard)
+        return
+    if action == 'clearno':
+        await query.edit_message_text('Log file kept.')
+        return
+    if action == 'clearok':
+        try:
+            func.clear_log()
+        except OSError as error:
+            await query.edit_message_text(f'Error: {error}\nLog file not cleared.')
+            return
+        await query.edit_message_text('Log file cleared. /status counts errors from now on.')
         return
     if not os.path.exists(func.LOG_FILE):
         await query.message.reply_text('No log file yet.')
@@ -2004,7 +2025,7 @@ def run_standalone(notify_q: Queue, command_q: Queue) -> None:
 
 
 def _run_bot(notify_q: Queue, command_q: Queue) -> None:
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(os.path.join(func.PROGRAM_DIR, cl.DATA_DIR))   # the user's files, as in main.run_program
     cfg = _load_config()
     token = cfg["token"]
     chat_id = cfg["chat_id"]

@@ -1,6 +1,6 @@
 """CaSa image: writes the keys from the setup wizard into config.ini.
 
-    printf 'token=...\\nchat_id=...\\ncoingecko=...\\nclaude=...\\nmodel=...\\n' | python3 casa_config.py ~/Python/config.ini
+    printf 'token=...\\nchat_id=...\\ncoingecko=...\\nclaude=...\\nmodel=...\\n' | python3 casa_config.py ~/Python/data/config.ini
 
 The keys come via stdin (never as arguments: not visible in the process list). A new config.ini gets all
 settings with comments; in an existing one only these values change, comments and other lines stay.

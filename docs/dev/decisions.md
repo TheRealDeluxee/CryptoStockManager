@@ -102,7 +102,8 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   stocks; quality stocks fall less in crises (Asness/Frazzini/Pedersen, Quality minus Junk); Rule of 40 only
   explains valuations, not returns. So four simple lines: Profit (gross profit / assets), Safety (Z''), Price
   (EV/EBITDA with the market value converted into the currency of the accounts), Growth (revenue), each ranked
-  against the stocks of assets.ini (bars like the other figures, at least 10 stocks). Information only, no
+  against the stocks of assets.ini (bars like the other figures, at least 10 stocks; since 12/12/2026 against a
+  fixed list, see "Quality figures against a fixed list"). Information only, no
   alarm: the studies measure about 12 months, and Yahoo has only about 4 years of accounts, too few for an
   own backtest. Cache `fundamentals_cache.json`, 7 days; refreshed before the daily stock analysis.
   Added 11/12/2026, for the AI only (after an article with AI prompts for stock analysis): free cash flow / net
@@ -328,3 +329,138 @@ problem CaSa gets over by itself), INFO; DEBUG is not used (the details of an er
 The level is set where the error happens, not guessed from the text afterwards. /status counts the three levels
 for the last 3 weeks and warns only for CRITICAL. Lines written before this change keep their old level (ERROR,
 WARN) until they leave the 3 weeks.
+
+**Exchange rate at the end of the day** (12/12/2026, after an AI review of a Guide answer). Yahoo's daily FX bar of
+day D holds the rate at midnight London at its start, not the close of D (checked with Yahoo's hourly bars, 5 pairs
+over 6 months, and TradingView). A stock close of day D is converted with the rate at the end of D: the next daily
+bar, for the last 5 days the last hourly rate of the day. The rate at midnight is up to 3 hours after the US close
+and 7.5 hours after the European close; exact hourly rates for all days would need hourly data for the whole history
+(Yahoo keeps it for about 2 years), so the next bar is used for older days. Backtests before this date used the old
+conversion: for non-euro stocks a daily noise of about 0.2 % that favours no signal; they were not run again.
+
+**No Guide plan without prices** (12/12/2026, user's decision). The Guide suggested a block with only a 5-year view
+("No 3-month setup yet, only watch") for a stock. Such a plan sends no price alert; its only messages are the review
+every 3 months and a break of a yearly-accounts condition, which changes about once a year. The user found a plan
+that sends no alert illogical: the Guide now writes "No plan:" and keeps the 5-year view in its answer. Entering a
+5-year view alone by hand still works.
+
+**RSI with Wilder's smoothing** (12/12/2026, AI review of a Porsche message, user's decision after a backtest).
+CaSa's RSI used simple 14-day means (Cutler); TradingView, broker apps and Wilder (1978), for whom the limits 30/70
+were made, use running averages. Porsche on 11/12: 64 in CaSa, 50 on TradingView; over three days 67, 58, 64
+against 55, 49, 50, because a big day jumped out of the 14-day window. Now `func.calculate_rsi` = Wilder (the first
+average the simple mean of 14 changes, then weight 1/14, as `ta.rma`; checked: P911.DE 50.0, MSFT in USD 31.8 as
+TradingView). The score uses the RSI rank, so the switch was tested first (backtesting.md "RSI method", rule written
+down before): Score>8 and Oversold not clearly worse in any universe, neither has an edge with either method. The
+reason is the same number as elsewhere and fewer jumps, not a better forecast. Split by today's Lynch type (user's
+question): no type with enough cases clearly worse; different quantile limits per type were not built (the quantiles
+already compare each stock with its own last 100 days, the types change over the years, and many variants on few
+stocks would find chance).
+
+**Alarm message for beginners** (12/12/2026, an outside review of an Alphabet message that the user pasted; the
+user chose all four changes). (1) A plain first sentence "In short: …" from figures already in the message (trend
+of figure 1, the price over five days, five days against the index; no index comparison when the index is a day
+behind). (2) "Price score 1/10 – rates today's chart against the last 100 days, not the company": "Score 1/10" read
+like a bad company next to the sentences about high profits. (3) One line below the figure list explains the bars.
+(4) No price target for chart patterns, in the text and in the chart: the patterns had no edge (the stricter ones
+did slightly worse than an average day), so the line names the price that ends the pattern and says that patterns
+gave no reliable advantage in CaSa's backtests. Not taken from the review: "the price keeps falling – recovery not
+confirmed" (a forecast; CaSa describes what happened), a sentence on the user's entry strategy in every alarm (that
+is the Guide's job and would need an AI call per alarm), the double top as a warning sign (no edge). The first
+sentence is not in the AI prompt: the Guide gets the figures themselves.
+
+**Stricter chart patterns** (12/12/2026, user's wish after looking at the blind charts: "not all patterns are
+clearly visible"). `func.chart_pattern` now works on closing prices, counts a turning point only after a move back
+of 2 average daily ranges, needs peaks (troughs) within 3 % and about a month apart (StockCharts ChartSchool), a
+height of 3 average daily ranges, a head more than 3 % beyond the shoulders, a prior trend from the other side of
+the neckline and a gently sloping neckline; a breakout counts only within 20 values after the pattern, a close
+beyond its peak (bottom) ends it, and "forming" is shown only near the neckline. In a blind check the new patterns
+were 12 of 16 clear and none wrong (old rules in the same check: none clear, 13 wrong); CaSa shows a forming pattern
+about once per stock and year instead of eight times. The returns did not get better: the clear breakouts did
+slightly worse than an average day (about −1.5 points after 60 days, not proven). So the patterns are kept as
+description, not as a signal, and the message should not promise a target. Also with the user's exit (sell at the
+turn, Cross-EMA Sell, or at a close below the pattern's low; user's remark "60 days is not good") the up breakouts
+were not better than random days with the same stop distance and exit (+1.4 % vs. +1.6 % per trade, 507 trades).
+
+**Chart patterns: CaSa's own recognition stays** (12/12/2026, user's question "which is better?"). Compared
+with stock-pattern (github.com/BennyThadikaran/stock-pattern, a well-known open-source scanner) on 126 stocks and
+ETFs over nine years, each as it runs live (docs/dev/backtesting.md). Neither tool's patterns had an edge after 20
+or 60 days. CaSa's forming patterns were about neutral, stock-pattern's slightly worse than an average day; at the
+breakout no clear difference. The two find mostly different patterns, and a blind check by eye found clear,
+borderline and wrong patterns in about the same share for both (about one in five wrong). Switching would bring a
+GPL-3 dependency and no better signal, so nothing changed. The check showed where CaSa's recognition is weak
+(points on one-day wicks, small swings, a breakout long after the pattern); fixing that would make the messages
+more convincing to read but, after this test, not more profitable, and each variant would count as a new trial.
+
+**Two free papers read: nothing to change** (12/12/2026, user's question for books on indicators).
+- Park & Irwin, "The Profitability of Technical Analysis: A Review" (AgMAS 2004-04, 92 modern studies): simple
+  rules earned money in US stocks until the late 1980s, not after; in currencies and emerging markets longer. Most
+  positive studies are open to data snooping, rules chosen after the fact, and costs or risk set too low. Their
+  RSI definition is Wilder's (first average the simple mean, then weight 1/n), as CaSa uses now. What they ask of a
+  test, CaSa's backtests already do: rules written down first, every variant counted, entry at the next open, costs
+  0.2 %, two halves.
+- Lo, Mamaysky & Wang, "Foundations of Technical Analysis" (Journal of Finance 2000; the journal version with the
+  discussion read in full on 12/12/2026 from a course copy, NBER refuses automated reading): ten patterns (head and
+  shoulders, double tops/bottoms, rectangles, triangles, broadenings) found automatically in smoothed prices, five
+  turning points within 38 days, in 350 random NYSE/AMEX and 350 Nasdaq stocks 1962-1996. Their test: is the return
+  of one day, three days after the pattern, distributed differently from all days (standardised returns, deciles
+  and Kolmogorov-Smirnov)? NYSE/AMEX: 7 of 10 patterns differ in one test, 5 in the other, double bottoms in
+  neither; Nasdaq: all 10. The difference is mostly a narrower spread; the means move by a few hundredths of a
+  day's standard deviation. Simulated random prices give as many triangles and broadenings, but far fewer head and
+  shoulders, rectangles and double tops/bottoms. The authors say themselves that this does not show a trading
+  profit; volume added little. This fits CaSa's tests (20 and 60 days, and the user's exit at the turn: no edge),
+  so patterns stay a description; nothing to change. (An earlier note here named a UK study of 2003 as cited in
+  the paper; a paper of 2000 cannot cite it, so it was removed.)
+
+**Coloured bars and exact sentences** (12/12/2026, user's wish and AI reviews of a Microsoft and a Porsche
+message). Telegram cannot colour text, so the bars are emoji squares: green = good for the asset, yellow = neutral,
+red = bad; for the score figures their effect on the score (a low RSI is green), for the others the same limits as
+their sentences. Five squares instead of six characters: an emoji is about two characters wide, a line stays at
+about 36 characters. The sentences without symbols stay (see "Messages as sentences"). In the same change the
+sentences say what the figures measure: ROC5 and VROC5 are trend lines (regression over five values; MSFT: line
+-5.3 %, price -2.0 %), SMA7 is a level within 100 days, "trend is up" needs a rising average, the RSI sentence names
+the usual limit and the rank, "in line" (1 point) is checked before opposite moves, and the valuation names
+EV/EBITDA with the median of its own past year-ends.
+
+**Quality figures against a fixed list** (12/12/2026, user's question about the Growth bar of Alphabet: "is this
+based on my stocks? Doesn't that distort the result?"). Up to now Profit, Safety, Price and Growth ranked a stock
+against the stocks of assets.ini: a small, one-sided group (mostly industry and technology), and a rank changed when
+the user added or removed another stock. Now against `quality_list.txt`, a fixed list that comes with CaSa: per
+Yahoo sector (11) the 5 largest companies listed in the USA and the 4 largest listed in Europe by market value in
+euro on 12/12/2026, chosen by `backtests/quality_list.py` from about 280 candidates (a hand-made list of large
+companies per sector, so "largest" means largest of these). The stock itself is left out of its ranking. The
+figures are loaded at night (`[schedule] quality_list`, default 03:00), each about once a week, 2 seconds between
+two stocks and a stop after 5 failures in a row (Yahoo slows down many fast requests); about 5 requests per stock,
+about 10 minutes once a week. A file, not a setting: the user wanted the assets in a separate file; it changes only
+with an update (run the script again, e.g. once a year). Limits: large companies are usually more profitable and
+safer than small ones, so a small company often ranks low; the sectors count equally, not as in an index; until
+the first night after the update the bars show no position (fewer than 10 figures). Test run on the PC (12/12): 97
+companies in 5 minutes, no failure. Against the list the user's stocks moved by 9 points on average (3 of 103 bars
+by more than 20): they look more profitable, dearer and faster growing than against each other, which was the
+distortion the user suspected. Not weighted like a World ETF (user's question): the 99 largest candidates by value
+would be 69 US and 30 European companies with 2 utilities and 1 real-estate company; a rank counts each company
+once, so equal sectors describe "typical large companies" better. Whether a stock beats the ETF is a question of
+returns, which the trading result already compares. Fixed comparison values shipped with CaSa (no Yahoo requests)
+were offered as the alternative; the user kept the night job, so EV/EBITDA stays current.
+
+**Edwards & Magee, Technical Analysis of Stock Trends** (11th edition 2019, read 12/12/2026 from the user's PDF:
+head and shoulders, double and triple tops, support and resistance, stop orders, Basing Points and the editor's
+Basing Points study). CaSa already works as the book asks: a reversal pattern needs a trend before it, it counts
+only after the break, the target is not promised, volume is judged against the stock's own recent average. The
+book's double tops are larger than CaSa's: peaks more than a month (mostly two to three months) apart, a valley about
+15-20 % below them, a close about 3 % beyond the valley, rising volume on an upward break; it calls true ones rare
+and clear only afterwards. Not changed: CaSa's patterns had no edge (Lo/Mamaysky/Wang: double bottoms not
+informative on NYSE/AMEX either), and each variant is one more trial. The book's own evidence is one index (Dow)
+without costs, so it does not count as a test. One new idea worth a test, offered to the user: Magee's Basing
+Points stop as an exit (a low counts once three days trade entirely above that day's high; the stop goes a
+volatility-dependent distance below it and only moves up) against CaSa's Cross-EMA Sell.
+
+**The user's files in the folder `data`** (12/12/2026, the user's wish): the program folder held about 20 private
+files next to the code. Now one folder to open, copy for a backup and share; Git and updates never touch it.
+CaSa works in `data` (working folder) instead of building every path: the file functions, the tests and the
+backtests stay as they were, only the program files (`logo.png`, `quality_list.txt`) need `func.PROGRAM_DIR`. The
+move runs at every start, so a file put next to `main.py` (by hand or by an old setup wizard) still arrives; it
+never replaces a file in `data`, because a silent choice between two versions of `config.ini` or
+`transactions.csv` could lose data: both stay and CaSa names the unused one. A file that cannot be moved (open in
+Excel on Windows) is copied, so CaSa starts with the user's data. The setup wizards take the newest release, which
+may not know `data` yet: they write next to `main.py` then and CaSa moves the file later. Going back to 0.1.18
+or older needs the files moved back by hand (documented in configuration.md and CHANGELOG.md).

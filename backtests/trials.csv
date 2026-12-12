@@ -12,3 +12,8 @@ date;test;trials;counted;script
 01/12/2026;Base at support, break of resistance;12;planned (rule 9);base_breakout.py
 01/12/2026;All alarms and infos again;24;planned (rule 9);all_alerts.py
 09/12/2026;Buying the dip vs. the trend turn;16;frozen (rule 9);dip_vs_trend.py
+12/12/2026;RSI method (Wilder vs. simple means);4;planned: 2 methods x 2 alarms (Score>8, Oversold);rsi_method.py
+12/12/2026;RSI method by Lynch type;28;planned: 2 methods x 2 alarms x 7 groups (6 types, unclear);rsi_method.py lynch
+12/12/2026;Pattern recognition: CaSa vs. stock-pattern;4;planned: 2 tools x 2 events (detected, breakout);pattern_compare.py
+12/12/2026;Stricter chart patterns;2;planned: 2 events (forming, breakout) of the new rules;pattern_compare.py strict
+12/12/2026;Chart patterns with the user's exit;1;planned: up breakouts, exit Cross-EMA Sell, stop at the pattern low (close_alert);pattern_exit.py

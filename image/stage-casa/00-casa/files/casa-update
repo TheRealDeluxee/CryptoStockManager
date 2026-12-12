@@ -1,6 +1,6 @@
 #!/bin/bash
 # CaSa update: newest CaSa release from GitHub, Python packages, restart.
-# Your files (config.ini, assets.ini, transactions.csv, ...) stay: Git does not touch them.
+# Your files (config.ini, assets.ini, transactions.csv, ... in ~/Python/data) stay: Git does not touch them.
 #
 #   casa-update            newest release (e.g. v0.1.13)
 #   casa-update v0.1.12    a certain version (also back to an older one)

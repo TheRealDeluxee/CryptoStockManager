@@ -36,7 +36,7 @@ apt-get install -y -qq --no-install-recommends $(sed "s/^[^:]*://" depends) >/de
 # arm64 emulation of Docker Desktop (binfmt_misc) also visible in this container
 grep -q binfmt_misc /proc/mounts || mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc
 # our stage and settings, with Linux line endings and executable scripts
-rm -rf /casa-image && cp -r /casa-src /casa-image
+rm -rf /casa-image && mkdir /casa-image && cp -r /casa-src/config /casa-src/stage-casa /casa-image/   # not deploy
 find /casa-image -type f ! -name "*.png" -exec sed -i "s/\r$//" {} +
 chmod +x /casa-image/stage-casa/prerun.sh /casa-image/stage-casa/00-casa/01-run.sh
 touch stage2/SKIP_IMAGES          # only the CaSa image, not the plain Lite image
