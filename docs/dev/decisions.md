@@ -360,7 +360,8 @@ stocks would find chance).
 user chose all four changes). (1) A plain first sentence "In short: …" from figures already in the message (trend
 of figure 1, the price over five days, five days against the index; no index comparison when the index is a day
 behind). (2) "Price score 1/10 – rates today's chart against the last 100 days, not the company": "Score 1/10" read
-like a bad company next to the sentences about high profits. (3) One line below the figure list explains the bars.
+like a bad company next to the sentences about high profits. (3) One line below the figure list explains the bars (taken out again the same evening at the user's
+wish: "can be deleted").
 (4) No price target for chart patterns, in the text and in the chart: the patterns had no edge (the stricter ones
 did slightly worse than an average day), so the line names the price that ends the pattern and says that patterns
 gave no reliable advantage in CaSa's backtests. Not taken from the review: "the price keeps falling – recovery not

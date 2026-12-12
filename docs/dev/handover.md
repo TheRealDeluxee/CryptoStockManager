@@ -27,6 +27,10 @@ the repo is public. Last update: 12/12/2026.
   `assets.ini`, the volume profile and the squares line in a real alarm, the empty square in Telegram for Windows.
   The TradingView connector had reached its daily limit: the profile was compared with hourly bars of Yahoo and
   Binance instead.
+- After 0.1.19 (committed and pushed 12/12, not on the Pi yet): the line that explained the squares is gone (the user's wish). The Pi runs 0.1.19
+  from `~/Python` (no git checkout there: the user copies the program files over the share `Z:`); `requirements.txt`
+  was missing there and was copied on 12/12. A CaSa 0.1.18 on the PC (started 21:47) ran at the same time as the Pi
+  (Telegram Conflict in both logs); it sent the old "Bars:" line.
 - CaSa stays English only (the user had a language setting taken back, 10/12/2026).
 - `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`); not seen in a real Guide
   answer yet. Several Guide changes of 0.1.17 and after are not seen in a real answer yet either (status.md).

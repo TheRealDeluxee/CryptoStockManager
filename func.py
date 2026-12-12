@@ -2907,12 +2907,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     numbered, paragraphs = [], [[], [], [], []]
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
     digits = len(str(sum(len(rows) for _, _, rows in groups)))
-    room, peers = [], []   # lines whose bar is not the position within the last 100 values (for the legend)
     for part, sentence, rows in groups:
         numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
         numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
-        room += [number for number, text in zip(numbers, rows) if text.startswith('R1/S1')]
-        peers += numbers if part == 3 else []   # quality: position in the comparison list
         if '[[0]]' in sentence:   # numbers inside the sentence, right after the statement they belong to
             for index, number in enumerate(numbers):
                 sentence = sentence.replace(f"[[{index}]]", f"({number})")   # as in the other sentences: (9)
@@ -2922,16 +2919,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
     paragraphs[2].append(pattern_sentence)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
-    # one line that explains the squares below the list (outside review 12/12/2026: the colours were explained
-    # nowhere; the user on 12/12/2026: "what is this text?" -> what more squares and ">40%" mean, in plain words)
-    notes = ([f"{room[0]}: room up to resistance"] if room else []) + \
-            ([f"{peers[0]}–{peers[-1]}: against about 100 large companies" if len(peers) > 1
-              else f"{peers[0]}: against about 100 large companies"]
-             if peers else [])
-    blocks.append(html.escape(f"Squares: today's value against the last 100 {span}, the more squares the higher "
-                              f"(e.g. >40%: higher than on 40 % of the {span}"
-                              + ''.join(f"; {note}" for note in notes) + "). Green good, yellow neutral, red bad.",
-                              quote=False))
+    # no line that explains the squares below the list: the user had it taken out again (12/12/2026, "can be
+    # deleted"); the sentences above name the figure numbers
     if pattern:
         blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
     # "Price score": it rates the chart against the last 100 values, not the company (outside review 12/12/2026:
