@@ -17,10 +17,10 @@ the repo is public. Last update: 12/12/2026.
 
 ## 2. Current state
 
-- All 477 tests pass (`python -m pytest -q`, local only). **Released as 0.1.17** (11/12/2026); on `main` after it,
-  committed and pushed, not released (all in status.md): Guide examples, dates block, Guide journal fix,
-  `/status` health check, `/analyse`, and from 12/12 the list below. Commit and push only when the user says so.
-- 12/12 (pushed, not released, not yet seen on the Pi):
+- All 477 tests pass (`python -m pytest -q`, local only). **Released as 0.1.18** (12/12/2026, all in
+  `CHANGELOG.md`): Guide examples, dates block, Guide journal fix, `/status` health check, `/analyse`, and the
+  list below. Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
+- In 0.1.18, from 12/12 (not yet seen on the Pi):
   - `/status`: short lines for the phone, one fact per line; checks for disk (free of total), memory (from 1 GB),
     CPU load (from 90 %), CPU temperature, the log of 3 weeks per level (critical ⚠ from one, errors, warnings),
     the CoinGecko key (free `/ping`: price requests ignore a wrong key); on a Raspberry Pi 5 power and energy
@@ -48,8 +48,10 @@ the repo is public. Last update: 12/12/2026.
 
 ## 4. What changed
 
+- 0.1.18 (12/12/2026): `/status` health check with power on the Pi 5, log levels, dates block of the Guide,
+  `/analyse`, Guide (File), daily results over a restart (point 2, CHANGELOG.md).
 - 0.1.17 (11/12/2026): quality figures for the Guide, business or risk, `/alert` menu, `/event_alert`, test mode
-  removed (CHANGELOG.md). After it: see point 2 and status.md.
+  removed.
 
 ## 5. What failed and why (do not repeat)
 
@@ -72,4 +74,4 @@ Waiting for the user - ask, do not assume:
 2. Guide model of the API: Sonnet or Opus (not answered). Are all stocks and ETFs in `transactions.csv` (asked)?
 3. The 350-word limit is ignored by both models: raise it or shorten the task (prompt change).
 4. `/transactions` table: header "AMOUNT" could be "NET AMOUNT" (offered, not answered).
-5. Release 0.1.18 only on "Yes, 0.1.18".
+5. A release only when the user asks ("Yes, 0.1.x").

@@ -7,19 +7,28 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.18] – 2026-12-12
 
 ### Added
-- Guide: the confirmed dates of the next 4 weeks come as a block – in the 🤖 Prompt file it starts with `/event_alert <symbol>` to paste into the bot, the Guide (API) answer has the button **📅 Save dates**; a day the asset already has an event is skipped
+- Guide: the confirmed dates of the next 4 weeks come as a block – in the 🤖 Guide (File) it starts with `/event_alert <symbol>` to paste into the bot, the Guide (API) answer has the button **📅 Save dates**; a day the asset already has an event is skipped
 - `/event_alert` takes several dates at once: the asset, then one date per line
+- `/status` on a Raspberry Pi 5: the power of the board and the energy since the start
+- The results of the last daily analysis are kept over a restart (`daily_results.pkl`, private): `/portfolio` works right away
 
 ### Changed
 - `/check` is now `/analyse`; the old names `/check`, `/event` and `/termin` are no longer accepted (use `/analyse` and `/event_alert`)
-- `/status` is a small health check: the head of the start message, then a checklist of real tests (bot, each analysis, files readable, disk, CPU temperature on the Pi, a live price from Yahoo and CoinGecko, Claude key and model with a free request), memory of the total, CPU load, running time with minutes, and the button **📄 Log file**
+- `/status` is a small health check: the head of the start message, then a checklist of real tests (bot, each analysis, files readable, disk, memory, CPU load and temperature, the errors in the log of the last 3 weeks, a live price from Yahoo and CoinGecko, the CoinGecko and Claude keys with a free request), short lines for the phone, the running time with minutes and the button **📄 Log file**
+- Log file and console: every line has date, time, level (INFO, WARNING, ERROR, CRITICAL) and message; CRITICAL when CaSa or a part of it does not work until you act (e.g. two CaSa with the same bot); errors of libraries such as yfinance are written to the log too
+- The button "🤖 Prompt" is now "🤖 Guide (File)"
+- `/alert`: one line per button that says what it is for
+- `/strategy`: the buttons are sorted by target weight, highest first
+- Figure list: SMA7 as a short amount (e.g. 43.38 k€), so the bars stay in their column
+- Guide: the examples no longer assume that a retest is required
 
 ### Fixed
 - Help text: the one-line `/plan_alert` example had an old fourth number and would have been rejected
 - Guide journal: verdicts on assets that are off in `assets.ini` were never recorded (no prices); their prices are now loaded for the verdict and for the results
+- No request for the next quarterly results of an ETF: Yahoo answered with an error (404) at every start
 
 ## [0.1.17] – 2026-12-11
 
