@@ -13,6 +13,9 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   0.1.19 now: not flashed, not uploaded to the release `pi-image` yet.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
+- No line below the figure list that explains the squares (12/12, the user: "can be deleted", after seeing the old
+  "Bars:" wording from a CaSa 0.1.18 still running on the PC): `func.analysis_details` no longer adds it; the
+  sentences name the figure numbers.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
 - `docs/trading_result.jpg` still shows the old header with the big number (new screenshot needed).
 - CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish.
