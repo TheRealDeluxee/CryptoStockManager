@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.19] – 2026-12-12
 
 ### Added
 - `/status`: the button **🗑 Clear log file** (asks first) empties the log, so the error counts start again; **📄 Log file** is now **📄 Show log file**
