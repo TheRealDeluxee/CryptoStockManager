@@ -3,7 +3,7 @@
 [← back to the README](../readme.md)
 
 **Analysis**
-- Crypto data from CoinGecko, stock data from Yahoo Finance; stocks can be watched at their home exchange (e.g. NVDA, TT, ASML.AS) with real volume and are converted to EUR with the exchange rate at the end of the same day (USD, GBp, JPY, HKD, CAD, NOK, SEK, ...)
+- Crypto data from CoinGecko (the chart's volume profile takes the daily high and low from Binance), stock data from Yahoo Finance; stocks can be watched at their home exchange (e.g. NVDA, TT, ASML.AS) with real volume and are converted to EUR with the exchange rate at the end of the same day (USD, GBp, JPY, HKD, CAD, NOK, SEK, ...)
 - 250 daily / 450 hourly values are loaded, indicators are calculated on the full history and the last 100 values are evaluated
 - Scoring system from RSI14, SMA7/VMA7, ROC5/VROC5 with volume support and fake-out detection, shown as an easy score 1–10 with reasons
 - EMA 12/26 crossovers, Bollinger Bands (20,2), 7-day trend slope

@@ -217,6 +217,8 @@ class CryptoStock:
         last_line = self.target_line()   # stocks and ETFs: share / target weight
         if self.type == 'crypto' and self.symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
             last_line = func.fear_greed_line()
+        if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
+            df = func.crypto_day_range(df, self.symbol)
         # A separate image per message prevents it from being overwritten later.
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
@@ -293,7 +295,8 @@ ASSET_TYPE_WORDS = ('crypto', 'stock', 'etf')   # second field of the old format
 
 def asset_fields(symbol, value):
     """Fields of one entry in assets.ini: (name, alarms on, comparison index, old target text or None).
-    Format since 0.1.16: Name; on|off; comparison index (stocks and ETFs, optional), e.g. "Visa; on; S&P 500".
+    Format since 0.1.16: Name; on|off; comparison index (stocks and ETFs, optional), e.g. "Visa; on; S&P 500";
+    for crypto the third field is the Binance pair (e.g. "Bitcoin; on; BTCEUR", read_binance_pairs).
     The old format Name; crypto|stock|etf; 0|1|2; currency; index; target (up to 0.1.15) is still read; CaSa
     converts it at the start (update_assets_format). ValueError for an invalid switch."""
     parts = [part.strip() for part in value.split(';')]
@@ -313,6 +316,71 @@ def asset_fields(symbol, value):
 def asset_value(name, alarms, index=''):
     """Text of an entry in assets.ini, e.g. 'Visa; on; S&P 500'."""
     return f"{name}; {'on' if alarms else 'off'}" + (f"; {index}" if index else '')
+
+
+def read_binance_pairs(path="assets.ini"):
+    """Binance pair of the cryptos (third field, e.g. "bitcoin = Bitcoin; on; BTCEUR"): only for the daily high and
+    low of the chart's volume profile. {coin lower case: pair upper case}; coins without one are missing."""
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(path, encoding="utf-8-sig")
+    if not config.has_section('crypto'):
+        return {}
+    result = {}
+    for symbol, value in config.items('crypto'):
+        try:
+            pair = asset_fields(symbol, value)[2]
+        except ValueError:   # read_assets reports it
+            continue
+        if pair:
+            result[symbol.strip().lower()] = pair.replace(' ', '').upper()
+    return result
+
+
+BINANCE_PAIR_NOTE = ('# third field: the Binance pair (e.g. BTCEUR), only for the daily high/low of the chart; '
+                     'CaSa fills it in, you can change it')
+
+
+def fill_binance_pairs(path="assets.ini"):
+    """Writes the Binance pair into the crypto lines that have none ('bitcoin = Bitcoin; on; BTCEUR'): found once
+    (func.find_binance_pairs), then a chart needs no lookup and you see and can change it. Only these lines
+    change (comments and alignment stay), a note under [crypto] explains the field; the file before is kept as
+    assets.ini.bak. Coins without a pair stay empty and are looked up again at the next start.
+    Returns {coin: pair} of the written ones."""
+    if not os.path.exists(path):
+        return {}
+    configured = read_binance_pairs(path)
+    coins = [symbol for asset_type, symbol in read_assets(path) if asset_type == 'crypto' and symbol not in configured]
+    found = func.find_binance_pairs(coins) if coins else {}
+    if not found:
+        return {}
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    out, section, written = [], None, {}
+    noted = any(BINANCE_PAIR_NOTE in line for line in lines)
+    for line in lines:
+        out.append(line)
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            section = stripped[1:-1].strip().lower()
+            if section == 'crypto' and not noted:
+                out.append(BINANCE_PAIR_NOTE)
+                noted = True
+            continue
+        if section != 'crypto' or stripped.startswith(('#', ';')) or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        coin = key.strip().lower()
+        if coin not in found or coin in written:
+            continue
+        name, alarms, third, _target = asset_fields(coin, value)
+        if not third:
+            out[-1] = f"{key}= {asset_value(name or key.strip(), alarms, found[coin])}"
+            written[coin] = found[coin]
+    if written:
+        with open(path, 'rb') as source, open(path + '.bak', 'wb') as backup:   # an exact copy
+            backup.write(source.read())
+        _write_lines(path, out)
+    return written
 
 
 def read_benchmarks(path="assets.ini"):
@@ -1115,7 +1183,7 @@ def set_alarm(symbol, asset_type, active, path="assets.ini"):
         name, _alarms, benchmark, target = asset_fields(symbol, value)
         if target and asset_type != 'crypto':   # an old line with a target weight: it moves to strategy.txt
             set_target(symbol, asset_type, _target_weight(symbol, target))
-        lines[index] = f"{key}= {asset_value(name or key.strip(), active, '' if asset_type == 'crypto' else benchmark)}"
+        lines[index] = f"{key}= {asset_value(name or key.strip(), active, benchmark)}"   # crypto: Binance pair
         _write_lines(path, lines)
         return
     raise ValueError(f"{symbol} is not in {path} in section [{' or '.join(sections)}].")

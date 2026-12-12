@@ -321,6 +321,112 @@ def get_crypto(symbol, params_historical):
     return df[['Date', 'Price', 'Volume']].reset_index(drop=True)
 
 
+_coin_tickers = {}    # CoinGecko id -> ticker (solana -> SOL), '' when CoinGecko has none (for the run)
+binance_pairs_ini = {}   # CoinGecko id -> Binance pair from assets.ini (third field), set by main
+_binance_pairs = {}   # CoinGecko id -> Binance pair, or None when Binance has none (for the run)
+
+
+def crypto_tickers(coins):
+    """Tickers of CoinGecko ids (solana -> SOL) for the Binance pairs: one request for all that are not known yet
+    (one request per chart hit CoinGecko's limit, 12/12/2026); on "too many requests" once more after 15 s.
+    Raises when CoinGecko does not answer: nothing is kept, the next chart asks again."""
+    missing = [coin for coin in dict.fromkeys(coins) if coin not in _coin_tickers]
+    headers = {'x-cg-demo-api-key': coingecko_api_key} if coingecko_api_key else {}
+    for start in range(0, len(missing), 250):   # 250 per page at most
+        part = missing[start:start + 250]
+        for attempt in range(2):
+            response = requests.get('https://api.coingecko.com/api/v3/coins/markets', headers=headers, timeout=20,
+                                    params={'vs_currency': 'eur', 'ids': ','.join(part), 'per_page': 250})
+            if response.status_code != 429 or attempt:
+                break
+            time.sleep(15)
+        response.raise_for_status()
+        found = {row.get('id'): str(row.get('symbol') or '').upper() for row in response.json() or []}
+        _coin_tickers.update({coin: found.get(coin, '') for coin in part})
+    return {coin: _coin_tickers[coin] for coin in coins}
+
+
+def find_binance_pairs(coins):
+    """Binance pairs of CoinGecko ids, for assets.ini (classes.fill_binance_pairs): the tickers in one CoinGecko
+    request, then Binance. Returns {coin: pair} of the found ones; problems are logged, never raised."""
+    try:
+        crypto_tickers(coins)
+    except Exception as error:
+        log_print(f"CoinGecko: tickers for the Binance pairs not loaded, asked again at the next start or chart "
+                  f"({str(error).strip()[:120]})", 'WARN')
+        return {}
+    found = {}
+    for coin in coins:
+        try:
+            pair = _binance_pair(coin)
+        except Exception as error:
+            log_print(f"Binance {coin}: pair not found, asked again at the next start or chart "
+                      f"({str(error).strip()[:120]})", 'WARN')
+            continue
+        if pair:
+            found[coin] = pair
+    return found
+
+
+def _binance_pair(coin):
+    """Binance pair of a CoinGecko id: the one in assets.ini, else the coin's ticker in euro, else in USDT."""
+    if binance_pairs_ini.get(coin):
+        return binance_pairs_ini[coin]
+    if coin not in _binance_pairs:
+        ticker = crypto_tickers([coin])[coin]
+        pair = None
+        for candidate in ((f'{ticker}EUR', f'{ticker}USDT') if ticker else ()):
+            check = requests.get('https://api.binance.com/api/v3/exchangeInfo', params={'symbol': candidate},
+                                 timeout=20)
+            if check.status_code == 400:   # no such pair
+                continue
+            check.raise_for_status()
+            pair = candidate
+            break
+        _binance_pairs[coin] = pair
+    return _binance_pairs[coin]
+
+
+def crypto_day_range(df, coin):
+    """Daily high and low of a coin from Binance's public day candles (free, no key), only for the volume profile
+    of the chart: CoinGecko's free API has one price per day (its candles over 100 days are 4 days wide and
+    without volume). Adds ProfileHigh/ProfileLow in euro: the day's high and low times CoinGecko's price / Binance's
+    close of the same UTC day, so that the range fits the drawn price; days without a candle stay empty.
+    Without a pair, without an answer or when Binance quotes another coin (price more than 10 % off) df stays as it
+    is and the profile uses the previous price to the price. Not for hourly data."""
+    try:
+        pair = _binance_pair(coin)
+        if pair is None:
+            return df
+        response = requests.get('https://api.binance.com/api/v3/klines', timeout=20,
+                                params={'symbol': pair, 'interval': '1d', 'limit': min(len(df) + 2, 1000)})
+        response.raise_for_status()
+        candles = pd.DataFrame([row[:5] for row in response.json()],
+                               columns=['Open time', 'Open', 'High', 'Low', 'Close'])
+    except Exception as error:
+        log_print(f"Binance {coin}: no daily high/low for the volume profile ({str(error).strip()[:120]})", 'WARN')
+        return df
+    if candles.empty:
+        return df
+    days = pd.to_datetime(candles['Open time'], unit='ms').dt.normalize()
+    candles = candles[['High', 'Low', 'Close']].astype(float).set_axis(days)
+    candles = candles[~candles.index.duplicated(keep='last')]
+    matched = candles.reindex(pd.to_datetime(df['Date']).dt.normalize().to_numpy())
+    factor = df['Price'].to_numpy(float) / matched['Close'].to_numpy()
+    known = np.isfinite(factor)
+    if not known.any():
+        return df
+    middle = np.median(factor[known])
+    if not 0.6 < middle < 1.4 or (np.abs(factor[known] / middle - 1) > 0.1).any():
+        log_print(f"Binance {pair}: the price does not fit CoinGecko's {coin}, the volume profile uses the closing "
+                  f"prices", 'WARN')
+        return df
+    df = df.copy()
+    df['ProfileHigh'] = matched['High'].to_numpy() * factor
+    df['ProfileLow'] = matched['Low'].to_numpy() * factor
+    return df
+
+
 def calc_indicator_fuctions(df):
     if df is None or df.empty or len(df) < 26:
         raise ValueError("At least 26 price values are required.")
@@ -1415,6 +1521,31 @@ def human_format(num, pos):
 def human_format_euro(num, pos):
     return human_format(num, pos) + '€'
 
+
+def volume_profile(df, edges):
+    """Volume per price row (like TradingView's volume profile): each day's volume spread evenly over the
+    prices it traded at, from the day's low to its high (stocks: PriceHigh/PriceLow; crypto: ProfileHigh/
+    ProfileLow from Binance, crypto_day_range); without them from the previous close to the close. Volume outside
+    the edges is left out.
+    The closing price alone (until 12/12/2026) put a whole day into one row: about 4 days per row looked random
+    next to TradingView (Snowflake, 100 days: 6 of 24 rows empty, similarity to hourly bars 0.81, now 0.98)."""
+    price = df['Price'].to_numpy(float)
+    volume = df['Volume'].to_numpy(float)
+    previous = np.concatenate((price[:1], price[:-1]))
+    low, high = np.minimum(price, previous), np.maximum(price, previous)
+    for high_column, low_column in (('PriceHigh', 'PriceLow'), ('ProfileHigh', 'ProfileLow')):
+        if high_column in df and low_column in df:
+            day_high, day_low = df[high_column].to_numpy(float), df[low_column].to_numpy(float)
+            known = np.isfinite(day_high) & np.isfinite(day_low)
+            low = np.where(known, np.minimum(day_low, price), low)
+            high = np.where(known, np.maximum(day_high, price), high)
+    width = high - low
+    overlap = np.clip(np.minimum(edges[1:], high[:, None]) - np.maximum(edges[:-1], low[:, None]), 0, None)
+    share = np.divide(overlap, width[:, None], out=np.zeros_like(overlap), where=width[:, None] > 0)
+    flat = width <= 0   # no range (e.g. the first day without a previous close): all at the price
+    return (volume[:, None] * share).sum(axis=0) + np.histogram(price[flat], bins=edges, weights=volume[flat])[0]
+
+
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None):
     if df is None or df.empty:
         raise ValueError("No chart possible without price data.")
@@ -1496,10 +1627,11 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         vp_share = 0.2
         ax1.set_xlim(-1, -1 + (len(df) + 1) / (1 - vp_share - 0.02))
 
-        # Volume profile (like TradingView "visible range"): volume per price level,
+        # Volume profile (like TradingView "visible range", 24 rows): volume per price level,
         # on the right in the background. Width as share of the chart width, height in euro.
         if 'Volume' in df.columns:
-            profile, edges = np.histogram(df['Price'], bins=24, range=(lower, upper), weights=df['Volume'])
+            edges = np.linspace(lower, upper, 25)
+            profile = volume_profile(df, edges)
             if profile.max() > 0:
                 trans = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
                 widths = profile / profile.max() * vp_share      # longest bar fills the free area
@@ -1949,11 +2081,12 @@ def score_only(df):
 
 
 PERCENTILE_STEPS = 5          # squares per bar (one square = 20 %); an emoji is about two characters wide on
-PERCENTILE_EMPTY = '⬜'        # the phone: 5 keep a line at about 36 characters, one line on the phone
+                              # the phone: 5 keep a line at about 36 characters, one line on the phone
+# Empty square with the emoji sign (U+FE0F): without it Telegram on Windows draws the white square as a small
+# letter next to the large coloured emoji squares (12/12/2026); the phone shows both the same anyway.
+PERCENTILE_EMPTY = '\u2b1c\ufe0f'
 # colour of the filled squares: 1 = good for the asset (raises the score), 0 = neutral, -1 = bad (lowers it)
 PERCENTILE_COLOURS = {1: '🟩', 0: '🟨', -1: '🟥'}
-# Block characters instead of coloured emoji squares: in the monospace block of Telegram emoji are drawn
-# smaller or wider than letters, block characters have exactly the width of a letter (aligned bars).
 
 
 # ── Quality of a company (yearly accounts from Yahoo, kept for 7 days in fundamentals_cache.json) ──────────
@@ -2789,13 +2922,15 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
     paragraphs[2].append(pattern_sentence)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
-    # one line that explains the bars below the list (outside review 12/12/2026: the colours were explained nowhere)
+    # one line that explains the squares below the list (outside review 12/12/2026: the colours were explained
+    # nowhere; the user on 12/12/2026: "what is this text?" -> what more squares and ">40%" mean, in plain words)
     notes = ([f"{room[0]}: room up to resistance"] if room else []) + \
-            ([f"{peers[0]}–{peers[-1]}: among about 100 large companies" if len(peers) > 1
-              else f"{peers[0]}: among about 100 large companies"]
+            ([f"{peers[0]}–{peers[-1]}: against about 100 large companies" if len(peers) > 1
+              else f"{peers[0]}: against about 100 large companies"]
              if peers else [])
-    blocks.append(html.escape(f"Bars: where today's value stands in the last 100 {span}"
-                              + (f" ({'; '.join(notes)})" if notes else '') + ". Green good, yellow neutral, red bad.",
+    blocks.append(html.escape(f"Squares: today's value against the last 100 {span}, the more squares the higher "
+                              f"(e.g. >40%: higher than on 40 % of the {span}"
+                              + ''.join(f"; {note}" for note in notes) + "). Green good, yellow neutral, red bad.",
                               quote=False))
     if pattern:
         blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")

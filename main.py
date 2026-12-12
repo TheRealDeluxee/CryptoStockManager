@@ -681,6 +681,7 @@ class CryptoStockManager:
         func.alert_settings = cl.read_alert_settings(config_file_path)   # invalid values stop the start
         func.alert_scopes = cl.read_alert_settings(config_file_path, scopes=True)   # all / portfolio_only
         func.benchmarks = cl.read_benchmarks()   # comparison index per stock (assets.ini, last field)
+        func.binance_pairs_ini = cl.read_binance_pairs()   # Binance pair per crypto (assets.ini, last field)
         cl.read_schedule(config_file_path)   # a wrong time in [schedule] stops the start with a clear message
         func.seven_day_price_change = config.getfloat('alertsconfig', 'seven_day_price_change')
         func.previous_alarm_change = config.getfloat('alertsconfig', 'previous_alarm_change')
@@ -801,6 +802,16 @@ class CryptoStockManager:
                               "They are not in the daily P&L and get no loss limit alarm. Add the symbol to "
                               "assets.ini or use the same symbol as there in transactions.csv.", html_format=True)
         self.missing_held_notified = set(missing_held)
+        # the Binance pair of each crypto (daily high/low of the chart's volume profile): looked up once and written
+        # into assets.ini, where it can be changed (tickers of all cryptos in one CoinGecko request)
+        try:
+            written = cl.fill_binance_pairs()
+            if written:
+                func.binance_pairs_ini = cl.read_binance_pairs()
+                func.log_print('assets.ini: Binance pair written for '
+                               + ', '.join(f"{coin} ({pair})" for coin, pair in written.items()))
+        except (OSError, ValueError, configparser.Error) as error:
+            func.log_print(f"assets.ini: Binance pairs not written: {error}", 'WARN')
         self.crypto_items_hh, self.crypto_items_hd = crypto_hh, crypto_hd
         self.stock_items_hh, self.stock_items_hd = stock_hh, stock_hd
         # Daily tables are kept: price, P&L and rating do not depend on the holdings.
@@ -819,8 +830,9 @@ class CryptoStockManager:
             func.alert_scopes = cl.read_alert_settings(self.config_file_path, scopes=True)
         except (OSError, ValueError, configparser.Error) as error:
             func.log_print(f"config.ini [alerts] could not be read, previous settings stay: {error}", 'WARN')
-        try:   # comparison index per stock: a change in assets.ini applies at the next analysis
+        try:   # comparison index per stock, Binance pair per crypto: a change in assets.ini applies at once
             func.benchmarks = cl.read_benchmarks()
+            func.binance_pairs_ini = cl.read_binance_pairs()
         except (OSError, configparser.Error) as error:
             func.log_print(f"assets.ini comparison indices could not be read, previous ones stay: {error}", 'WARN')
 
@@ -1312,7 +1324,8 @@ class CryptoStockManager:
         if footer:
             message += "\n\n" + footer
         image_name = 'manual_' + uuid.uuid4().hex
-        func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern)
+        chart = func.crypto_day_range(df, symbol) if asset_type == 'crypto' else df   # Binance high/low: profile
+        func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol) if ask_ai else [])
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None)
