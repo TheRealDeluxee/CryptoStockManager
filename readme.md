@@ -78,13 +78,13 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.18** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.19** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- `/status` as a health check: a checklist of real tests, the errors of the last 3 weeks, power on a Pi 5
-- Log file with clear levels: INFO, WARNING, ERROR, CRITICAL
-- Guide: the dates of the next weeks saved with one tap or one paste; "🤖 Prompt" is now "🤖 Guide (File)"
-- `/portfolio` right after a restart; `/check` is now `/analyse`
-- `/strategy` sorted by target weight; shorter figures in the alarms
+- Your files are in the folder `data`, apart from the program files (moved by CaSa at the first start)
+- Messages for beginners: an "In short" sentence, coloured squares explained in plain words, RSI as on TradingView
+- Quality figures ranked against a fixed list of 99 large companies, loaded at night
+- Chart: volume profile as on TradingView (crypto with Binance's daily high/low); only clear chart patterns, no target
+- Exchange rate at the end of the day; `/status` checks Python and the packages and can clear the log
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

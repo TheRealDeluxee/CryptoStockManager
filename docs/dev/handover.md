@@ -17,44 +17,16 @@ the repo is public. Last update: 12/12/2026.
 
 ## 2. Current state
 
-- All 515 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.18** (12/12/2026, all in
-  `CHANGELOG.md`): Guide examples, dates block, Guide journal fix, `/status` health check, `/analyse`, and the
-  list below. Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
-- In 0.1.18, from 12/12 (not yet seen on the Pi):
-  - `/status`: short lines for the phone, one fact per line; checks for disk (free of total), memory (from 1 GB),
-    CPU load (from 90 %), CPU temperature, the log of 3 weeks per level (critical ⚠ from one, errors, warnings),
-    the CoinGecko key (free `/ping`: price requests ignore a wrong key); on a Raspberry Pi 5 power and energy
-    since the start (`board_power`, `vcgencmd pmic_read_adc`, parsing not tried on the device).
-  - Log levels DEBUG (unused), INFO, WARNING, ERROR, CRITICAL, column 8 wide, same layout in the console
-    (`func.ConsoleFormat`, no more "[BOT]"); library errors also in the log (`func.log_library_errors`).
-  - "🤖 Prompt" is "🤖 Guide (File)"; `/alert` menu lines in the user's words; `/strategy` buttons sorted by target.
-  - Daily results kept over a restart (`daily_results.pkl`, private); no earnings request for ETFs; SMA7 as
-    "43.38 k€" in the figure list; docs checked against the code.
-- After 0.1.18 (not committed): exchange rate at the end of the day (Yahoo's daily FX bar is the midnight value
-  at its start; found by an AI review, checked with hourly bars and TradingView), the same for the plan alerts and
-  EUR/USD; weekly averages with the change over 13 and 4 weeks; the Guide writes no plan without prices (user's
-  decision); /status button "🗑 Clear log file" (asks first); coloured bars in the messages (green good, yellow
-  neutral, red bad; user's wish) and sentences that say what the figures measure (momentum = trend line with the
-  real price change, 7-day level, trend only with a rising average, RSI limit and rank, market "in line" first,
-  EV/EBITDA vs. its own past year-ends); the RSI with Wilder's smoothing as TradingView (backtest first:
-  Score>8 and Oversold not worse, also split by Lynch type, `backtests/rsi_method.py`); /status checks Python and
-  the packages of requirements.txt in two lines ("Python version ok", "Libs version ok"; ⚠ with the names when
-  one is missing or a newer one is out, PyPI); chart patterns compared with stock-pattern (backtest only: neither
-  has an edge); then stricter chart patterns (user's wish: closing prices, larger swings, a prior trend, breakout
-  soon after the pattern; blind check 12 of 16 clear, none wrong; about 1 forming pattern per stock and year); then the alarm message for beginners (user's
-  choice "all four": "In short: …" first, "Price score … not the company", a line that explains the bars, no price
-  target for chart patterns in text and chart); then the quality figures against a fixed list of 99 large US and
-  European companies (`quality_list.txt`, figures loaded at night, `[schedule] quality_list = 03:00`) instead of
-  the user's own stocks (user's wish); Lo, Mamaysky & Wang (2000) read in full: nothing to change, the earlier
-  note in decisions.md corrected; Edwards & Magee (11th edition) read: nothing to change; then the user's files in
-  the folder `data` (user's wish: moved at the start, never replacing a file there; Windows wizard, Pi wizard,
-  login text and `.gitignore` adapted; a new image built from the working tree, point 6); committed and pushed
-  12/12 (no release). After it, not committed: the empty square with the emoji sign (Windows Telegram drew it
-  small), the squares line in plain words, the chart's volume profile over each day's low-high as TradingView
-  (crypto: high/low from Binance's public day candles, only for the chart; the pair as third field in
-  assets.ini, written by CaSa at the start). Not compared with the TradingView connector yet (its daily limit
-  was reached). The user's own assets.ini gets the pairs at the next start of this code.
-  Details in status.md and decisions.md.
+- All 515 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
+  all in `CHANGELOG.md`): the user's files in the folder `data`, quality figures against a fixed list of 99
+  companies (night job), messages for beginners ("In short", coloured squares, plain words), RSI as TradingView,
+  only clear chart patterns without a target, exchange rate at the end of the day, volume profile as TradingView
+  (crypto: Binance pair in `assets.ini`), `/status` checks Python and the packages and can clear the log.
+  Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
+- Not seen in real use yet (status.md): the move into `data` on the Pi, the Binance pairs written into
+  `assets.ini`, the volume profile and the squares line in a real alarm, the empty square in Telegram for Windows.
+  The TradingView connector had reached its daily limit: the profile was compared with hourly bars of Yahoo and
+  Binance instead.
 - CaSa stays English only (the user had a language setting taken back, 10/12/2026).
 - `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`); not seen in a real Guide
   answer yet. Several Guide changes of 0.1.17 and after are not seen in a real answer yet either (status.md).
@@ -87,6 +59,8 @@ the repo is public. Last update: 12/12/2026.
 
 ## 4. What changed
 
+- 0.1.19 (12/12/2026): files in `data`, quality against a fixed list, messages for beginners, RSI as TradingView,
+  clear chart patterns, exchange rate at the day's end, volume profile with Binance's day range (point 2).
 - 0.1.18 (12/12/2026): `/status` health check with power on the Pi 5, log levels, dates block of the Guide,
   `/analyse`, Guide (File), daily results over a restart (point 2, CHANGELOG.md).
 - 0.1.17 (11/12/2026): quality figures for the Guide, business or risk, `/alert` menu, `/event_alert`, test mode
@@ -123,17 +97,16 @@ Waiting for the user - ask, do not assume:
 6. Alarm message for beginners: built (12/12, not committed). Check on the phone after the update: the "In
    short" line, the "Bars: …" line, a pattern message without a target. The screenshot `docs/telegram_message.png`
    shows the old head (new one only with the user's message).
-7. Comparison list of the quality figures: built (12/12, not committed). After the update on the Pi: the log
+7. Comparison list of the quality figures: released in 0.1.19. After the update on the Pi: the log
    line "Comparison list: figures of 99 stocks loaded" the next morning, then the bars and "large companies" in
    a stock message. The list is fixed: to renew it (e.g. once a year) run `backtests/quality_list.py` again.
    Test run on the PC: 97 companies in 5 minutes, no failure. The user chose the night job over fixed comparison
    values shipped with CaSa (12/12). Offered: a backtest of Magee's Basing Points stop as an exit against
    Cross-EMA Sell.
-8. Folder `data`: built (12/12, not committed). Not tried yet: a real start (it moves the real files: on the PC
-   at the next `start_casa.bat`, on the Pi after an update to a version with it). The Pi takes the newest tag:
-   until a release the Pi and a new image get 0.1.18, whose files stay next to `main.py` (the wizards handle
-   both). An old image's `casa-setup` does not find the keys in `data` (installation.md says how to install
-   the new one). New image built (`image/deploy/image_2026-12-12-casa.img.xz`): not flashed, not uploaded to
-   the GitHub release `pi-image` (installation.md links `casa-raspberry-pi.img.xz` there; `gh` is not logged
-   in on the PC). It still installs the newest release (0.1.18) at the first login.
-9. A release only when the user asks ("Yes, 0.1.x").
+8. Folder `data`: released in 0.1.19. The PC moved its files on 12/12; the Pi moves them at its first start
+   after `/update` (check the start message and that the network share shows them under `data`). An old
+   image's `casa-setup` does not find the keys in `data` (installation.md says how to install the new one).
+   New image built 12/12 (`image/deploy/casa-raspberry-pi.img.xz`, it installs 0.1.19 now): not flashed, not
+   uploaded to the GitHub release `pi-image` (the user uploads it; `gh` is not logged in on the PC).
+9. The next release only when the user asks ("Yes, 0.1.x"). Compare the volume profile with the TradingView
+   connector when its daily limit allows (the user asked for it on 12/12; its limit was reached).
