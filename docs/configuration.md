@@ -96,8 +96,9 @@ All assets known to the program. Crypto symbols are CoinGecko IDs, stock symbols
 #   # at the start hides the entry completely
 
 [crypto]
-bitcoin        = Bitcoin; on
-cardano        = Cardano; off
+# third field: the Binance pair (e.g. BTCEUR), only for the daily high/low of the chart; CaSa fills it in, you can change it
+bitcoin        = Bitcoin; on; BTCEUR
+cardano        = Cardano; off; ADAEUR
 
 [stocks]
 RHM.DE         = Rheinmetall; on; DAX
@@ -113,6 +114,8 @@ The section decides the type: `[crypto]`, `[stocks]` or `[etf]`. Target weights 
 **Older format (up to 0.1.15):** `symbol = Name; stock; 1; currency; index; target weight`. CaSa converts it by itself at the start (also hidden lines with `#`): `1` and `2` become `on`, `0` or empty becomes `off`, the type and the currency are dropped (the section says the type, the currency comes from Yahoo), and the target weights of lines with `2` move to `strategy.txt`. The old file is kept as `assets.ini.bak`; the long explanation at the top is replaced by the short one above.
 
 **ETFs** go into their own section `[etf]` (Yahoo symbols like stocks). Inside CaSa they are handled like stocks (prices, trading hours, euro conversion); CaSa recognises an ETF itself and shows "ETF" below its name, compares it with the MSCI World and asks the AI about index, rates and fund instead of company figures. In `transactions.csv` an ETF can be written as `stock` or `etf`.
+
+**Binance pair** (last field, crypto): the market on Binance whose daily high and low the chart uses for its volume profile (CoinGecko's free data has one price a day), e.g. `BTCEUR`, or `NEARUSDT` when there is no euro pair. Nothing else uses it: prices, alarms and analysis stay on CoinGecko. CaSa fills it in by itself when the line has none (at the start and when assets.ini changes; the file before is kept as `assets.ini.bak`): the coin's ticker from CoinGecko in euro, else in USDT. A coin that Binance does not list stays empty; its chart spreads each day's volume from the previous to the current price. You can change the pair; a wrong one shows a warning in the log and the chart works as without it.
 
 **Comparison index** (last field, stocks and ETFs, optional): the market a stock is compared with in the line "Market" and in the AI prompt. Names CaSa knows: S&P 500, Nasdaq-100, DAX, MDAX, SDAX, TecDAX, EURO STOXX 50, MSCI World, FTSE 100, FTSE MIB, CAC 40, AEX, SMI, IBEX 35, OMX Stockholm 30, OBX, Nikkei 225, TAIEX, Hang Seng, S&P/TSX; anything else is used as a Yahoo symbol (e.g. `^NDX`). Empty: CaSa chooses – the index of the home country, for German companies DAX, MDAX or SDAX by membership, for ETFs the MSCI World. A change applies at the next analysis.
 

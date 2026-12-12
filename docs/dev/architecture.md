@@ -29,7 +29,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi).
 
 ## Data and analysis (`func.py`)
-- Prices: `get_stock` (Yahoo, converted to EUR with `_fx_rates` per local day), `get_crypto` (CoinGecko).
+- Prices: `get_stock` (Yahoo, converted to EUR with `_fx_rates` per local day), `get_crypto` (CoinGecko); `crypto_day_range` adds the daily high/low of Binance's public day candles to a crypto
+  chart, only for `volume_profile` (not for the analysis). The pair is the third field of the crypto line in
+  `assets.ini` (`cl.read_binance_pairs` -> `func.binance_pairs_ini`); `load_config_items` fills empty ones with
+  `cl.fill_binance_pairs` (`func.find_binance_pairs`: tickers of all cryptos in one CoinGecko request, then Binance).
 - Indicators and score: `score_signals`, `calc_stat_limits`, `analysis_details` (score 1–10, traffic
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).

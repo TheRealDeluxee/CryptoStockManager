@@ -454,6 +454,32 @@ without costs, so it does not count as a test. One new idea worth a test, offere
 Points stop as an exit (a low counts once three days trade entirely above that day's high; the stop goes a
 volatility-dependent distance below it and only moves up) against CaSa's Cross-EMA Sell.
 
+**Volume profile over each day's range** (12/12/2026, the user: the profile "looks random, without clear peaks",
+compare with TradingView). CaSa put each day's whole volume into the row of its closing price: 100 days in 24
+rows, about 4 days per row, one heavy day (earnings) decided a row, 6 of 24 rows empty (Snowflake). TradingView's
+volume profile spreads the volume over the prices traded (from lower-timeframe bars). Checked with Yahoo's
+hourly bars spread over their high-low as the TradingView stand-in (the TradingView connector had reached its
+daily limit), 100 days, 24 rows, correlation of the rows: close only 0.81–0.95, each day over its high-low
+0.92–0.98, from the previous close to the close 0.87–0.96 (SNOW, BTC, ETH, NVDA, SAP). So stocks use the daily
+low-high (`PriceHigh`/`PriceLow`, already loaded for support/resistance); crypto from CoinGecko has no high and
+low and uses the previous close to the close (a little better than the close alone). Rows stay over the chart's
+price axis (volume outside it is left out).
+Then crypto with Binance (the user's wish after this): CoinGecko's free candles are 4 days wide over 100 days and
+without volume, Binance's public day candles are free, without a key, and had a euro pair for each of six large
+coins checked (Yahoo: one missing). Only the chart's profile uses them (`crypto_day_range`: ProfileHigh/ProfileLow, scaled
+by CoinGecko's price / Binance's close of the same UTC day); the analysis, support/resistance and patterns stay on
+CoinGecko's closing prices, which their backtests used. Checked with real data, 100 days, reference = Binance hourly
+candles with each day's volume scaled to CoinGecko's: close only 0.85–0.97, previous close 0.89–0.97, Binance day
+range 0.99 (BTC, ETH, SOL, XRP, NEAR; LINK 0.95 in a first run with unscaled volume). A coin without a pair, an
+error or a price more than 10 % off CoinGecko's (another coin with the same ticker) keeps the chart as before.
+The ticker for the pair (solana -> SOL) first came from one CoinGecko request per coin at its first chart: in the
+check it hit CoinGecko's limit once (Solana, without a key). Now one request for all cryptos of assets.ini when
+they are loaded (start, change), once more after 15 s on "too many requests"; a coin still missing is asked at
+its next chart. Then the pair into `assets.ini` (the user's wish): the third field of a crypto line, which was
+unused (stocks: the comparison index), so old files stay valid without a conversion. CaSa writes the found pair
+into empty lines (backup `assets.ini.bak`, a comment under `[crypto]`); the user sees it and can change it, and a
+chart then needs no lookup. `set_alarm` keeps the field.
+
 **The user's files in the folder `data`** (12/12/2026, the user's wish): the program folder held about 20 private
 files next to the code. Now one folder to open, copy for a backup and share; Git and updates never touch it.
 CaSa works in `data` (working folder) instead of building every path: the file functions, the tests and the

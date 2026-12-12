@@ -17,7 +17,7 @@ the repo is public. Last update: 12/12/2026.
 
 ## 2. Current state
 
-- All 504 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.18** (12/12/2026, all in
+- All 515 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.18** (12/12/2026, all in
   `CHANGELOG.md`): Guide examples, dates block, Guide journal fix, `/status` health check, `/analyse`, and the
   list below. Commit and push only when the user says so. `/update` and `casa-update` take the newest tag.
 - In 0.1.18, from 12/12 (not yet seen on the Pi):
@@ -48,8 +48,13 @@ the repo is public. Last update: 12/12/2026.
   the user's own stocks (user's wish); Lo, Mamaysky & Wang (2000) read in full: nothing to change, the earlier
   note in decisions.md corrected; Edwards & Magee (11th edition) read: nothing to change; then the user's files in
   the folder `data` (user's wish: moved at the start, never replacing a file there; Windows wizard, Pi wizard,
-  login text and `.gitignore` adapted; a new image built from the working tree, point 6). Details in status.md and
-  decisions.md.
+  login text and `.gitignore` adapted; a new image built from the working tree, point 6); committed and pushed
+  12/12 (no release). After it, not committed: the empty square with the emoji sign (Windows Telegram drew it
+  small), the squares line in plain words, the chart's volume profile over each day's low-high as TradingView
+  (crypto: high/low from Binance's public day candles, only for the chart; the pair as third field in
+  assets.ini, written by CaSa at the start). Not compared with the TradingView connector yet (its daily limit
+  was reached). The user's own assets.ini gets the pairs at the next start of this code.
+  Details in status.md and decisions.md.
 - CaSa stays English only (the user had a language setting taken back, 10/12/2026).
 - `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`); not seen in a real Guide
   answer yet. Several Guide changes of 0.1.17 and after are not seen in a real answer yet either (status.md).
@@ -58,7 +63,11 @@ the repo is public. Last update: 12/12/2026.
 
 ## 3. Files involved
 
-- Last change: `classes.py` (`DATA_DIR`, `USER_FILES`, `move_to_data_folder`, `doubled_user_files`), `main.py`
+- Last change: `func.py` (`volume_profile`, `crypto_day_range`, `_binance_pair`, `crypto_tickers`,
+  `find_binance_pairs`, `binance_pairs_ini`, `PERCENTILE_EMPTY`, the squares
+  line in `analysis_details`), `classes.py` (`plot_send`, `read_binance_pairs`, `fill_binance_pairs`, `set_alarm`), `main.py` (`single_daily_analysis`,
+  `load_config_items`),
+  `tests/test_analysis.py`, `tests/conftest.py` (Binance stubbed), docs alerts, features, readme, architecture. Before: `classes.py` (`DATA_DIR`, `USER_FILES`, `move_to_data_folder`, `doubled_user_files`), `main.py`
   (`run_program`: move, then `data` as working folder; start message, `_status_checks`, logo by
   `func.PROGRAM_DIR`), `func.py` (`PROGRAM_DIR`, `read_quality_list`), `telegram_bot.py` (`_run_bot`),
   `install_casa.bat` (`user_file`, `uses_data_folder`), `image/` (`casa-setup`, `motd`, `casa-update`,

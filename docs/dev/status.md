@@ -128,6 +128,15 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   release `pi-image` yet (that file is still the one of 22/11).
 - Final check (12/12): the R1/S1 bar is coloured by the ratio as shown (1.96 is shown as 2.0:1 and is green,
   was yellow); no crash without a ratio.
+- After the commit (12/12, not committed): empty square `⬜` with the emoji sign U+FE0F (Telegram on Windows drew
+  it small next to the coloured squares; not seen on the PC yet); the line below the figures in plain words
+  ("Squares: … the more squares the higher (e.g. >40%: higher than on 40 % of the days …)", the user: "what is
+  this text?"); volume profile in the chart spread over each day's low-high (`func.volume_profile`, decisions.md);
+  crypto charts take the day's high/low from Binance (`func.crypto_day_range`, user's wish; 0.99 similar to hourly
+  bars, before 0.85–0.97); the tickers for the Binance pairs in one CoinGecko request for all cryptos when
+  assets.ini is loaded, once more after 15 s at "too many requests"; the pair as third field of the crypto line in
+  assets.ini (user's wish: `cl.fill_binance_pairs` writes it at the start, backup assets.ini.bak; `set_alarm`
+  keeps it). The check with the TradingView connector failed (its daily limit); not seen in a real alarm yet.
 
 ## Open points / ideas
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
