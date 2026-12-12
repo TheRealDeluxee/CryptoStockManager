@@ -220,7 +220,7 @@ class CryptoStock:
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
             func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern)
-            # one tap below the alarm/info: 🤖 Prompt, with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
+            # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             func.pushover_image(image_name, with_last_line(info['msg'], last_line), info['priority'],
                                 delete_after_send=True, html_format=True, buttons=button)

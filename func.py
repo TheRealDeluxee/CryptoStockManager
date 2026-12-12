@@ -6,7 +6,9 @@ import random
 import math
 import html
 import json
+import logging
 import re
+import traceback
 import warnings
 
 # --- External Packages ---
@@ -661,9 +663,24 @@ def current_price(symbol, asset_type):
         raise ValueError(f'No valid price for {symbol}.')
     return price
 
+
+def coingecko_check():
+    """Free test of the CoinGecko key of config.ini: /ping with the key. CoinGecko answers 401 to a key it does not
+    know; the price requests ignore a wrong key (tested 12/12/2026), so they cannot test it.
+    PermissionError if the key is rejected, an HTTP error if CoinGecko does not answer."""
+    response = requests.get('https://api.coingecko.com/api/v3/ping', headers={'x-cg-demo-api-key': coingecko_api_key},
+                            timeout=20)
+    if response.status_code in (401, 403):
+        raise PermissionError(f"not accepted ({response.status_code})")
+    response.raise_for_status()
+
+
 def next_earnings_date(symbol):
     """Next quarterly results date of a stock from Yahoo, or None if unknown.
-    Yahoo sometimes still returns the last date before the next one is announced: past dates are ignored."""
+    Yahoo sometimes still returns the last date before the next one is announced: past dates are ignored.
+    An ETF has no quarterly results: no request (Yahoo would answer 404 "No fundamentals data found")."""
+    if is_etf(symbol):
+        return None
     try:
         calendar = yf.Ticker(symbol).calendar
     except Exception as error:
@@ -2375,7 +2392,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         current = df[column].iloc[-1] if column in df else float('nan')
         if not math.isfinite(quantile) or not math.isfinite(current):
             return row(column, 'no data')
-        shown = (f"{current:.1f}" if column == 'RSI14' else format_euro(current) if column == 'SMA7' else
+        shown = (f"{current:.1f}" if column == 'RSI14' else format_euro_short(current) if column == 'SMA7' else
                  human_format(current, None) if column == 'VMA7' else f"{current:+.1f}%")
         # ">73%" = higher than on 73 % of the last 100 values. For the score the RSI rank is
         # inverted (high RSI = overbought); here the real position is shown, as for all other lines.
@@ -2662,7 +2679,7 @@ def decision_note(kind, buy_sell):
     user decides. Backtest of 12/2026 (backtests/all_alerts.py): no signal had a proven edge for stocks or crypto,
     so the line is the same for all. Infos stay neutral (no buy/sell); Guide (API) only with a Claude API key."""
     start = f'Not a {buy_sell.lower()} decision: no' if kind == 'alarm' else 'No'
-    ai = '🤖 Prompt or Guide (API)' if claude_available() else '🤖 Prompt'
+    ai = '🤖 Guide (File or API)' if claude_available() else '🤖 Guide (File)'
     return f'{start} proven edge in the backtest. More information: {ai}. You decide.'
 
 
@@ -2955,6 +2972,16 @@ def older_than_one_year(df):
 def format_euro(value):
     # number format: 71,660.12 €
     return f"{value:,.2f} €"
+
+
+def format_euro_short(value):
+    """Short euro amount for the figure list (at most 8 characters, like 26.1B for the volume):
+    451.90 €, 43.38 k€, 451.9 k€, 1.23 M€; below 1 cent with two significant digits."""
+    size = abs(value)
+    if size < 999.995:   # below what rounds to 1,000.00 €
+        return f"{value:.2f} €" if size >= 0.01 or value == 0 else f"{value:.2g} €"
+    scaled, unit = (value / 1e6, 'M€') if size >= 999.95e3 else (value / 1e3, 'k€')
+    return f"{scaled:.2f} {unit}" if abs(round(scaled, 2)) < 100 else f"{scaled:.1f} {unit}"
 
 def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     """Daily screening as a modern ranking: sorted by 1d P&L, best row highlighted,
@@ -3361,16 +3388,19 @@ def create_transactions_image(rows, output_path, title='', subtitle='', dpi=200)
 LOG_FILE = 'logfile.txt'
 LOG_MAX_BYTES = 1_000_000   # larger: renamed to logfile.old.txt, a new log starts
 
-def log_print(message, level='INFO'):
-    """One clear line per event for error analysis and monitoring:
-    2026-11-15 16:38:37  WARN   CoinGecko near: too many requests, retry 1 in 60 s
-    level: ERROR (something failed), WARN (problem, program continues), INFO (status).
-    HTML tags are removed; further lines are indented under the message."""
+def log_print(message, level='INFO', console=True):
+    """One clear line per event for error analysis and monitoring: date, time, level, message.
+    2026-11-15 16:38:37  WARNING   CoinGecko near: too many requests, retry 1 in 60 s
+    level (Python's names): CRITICAL (CaSa or a part of it does not work until you act), ERROR (one task failed,
+    the rest runs), WARNING (a problem CaSa gets over by itself; 'WARN' is accepted), INFO (status); DEBUG is not
+    used. HTML tags are removed; further lines are indented under the message."""
+    level = 'WARNING' if level == 'WARN' else level
     text = _strip_telegram_html(message)
     lines = text.splitlines() or ['']
     stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
-    entry = f"{stamp}  {level:<5}  {lines[0]}\n" + ''.join(f"{'':28}{line}\n" for line in lines[1:])
-    print(entry, end='')
+    entry = f"{stamp}  {level:<8}  {lines[0]}\n" + ''.join(f"{'':31}{line}\n" for line in lines[1:])
+    if console:
+        print(entry, end='')
     try:
         if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > LOG_MAX_BYTES:
             os.replace(LOG_FILE, 'logfile.old.txt')
@@ -3378,6 +3408,42 @@ def log_print(message, level='INFO'):
             file.write(entry)
     except OSError:
         pass   # the log must never stop the program
+
+
+TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request
+
+
+class ConsoleFormat(logging.Formatter):
+    """Console lines of Python logging like those of logfile.txt: date, time, level (INFO, WARNING, ERROR, CRITICAL)
+    and, for a library (yfinance, telegram, httpx ...), its name before the text."""
+    def format(self, record):
+        source = '' if record.name == 'root' else f"{record.name}: "
+        text = f"{self.formatTime(record, '%Y-%m-%d %H:%M:%S')}  {record.levelname:<8}  {source}{record.getMessage()}"
+        return text + ('\n' + self.formatException(record.exc_info) if record.exc_info else '')
+
+
+class _LibraryErrors(logging.Handler):
+    """Errors that a library only writes to the console (e.g. yfinance: HTTP Error 404) also to logfile.txt (ERROR
+    or CRITICAL as the library says), with the library's name; a bot token is replaced. CaSa's own messages (root logger) come with log_print."""
+    def emit(self, record):
+        if record.name == 'root':
+            return
+        try:
+            text = f"{record.name}: {record.getMessage()}"
+            if record.exc_info:
+                text += '\n' + ''.join(traceback.format_exception(*record.exc_info)).rstrip()
+            level = 'CRITICAL' if record.levelno >= logging.CRITICAL else 'ERROR'
+            log_print(TELEGRAM_TOKEN.sub('<token>', text), level, console=False)   # the console has it already
+        except Exception:
+            pass   # the log must never stop the program
+
+
+def log_library_errors():
+    """From now on errors of libraries (ERROR and above) also go to logfile.txt; once per process (main program
+    and bot)."""
+    root = logging.getLogger()
+    if not any(isinstance(handler, _LibraryErrors) for handler in root.handlers):
+        root.addHandler(_LibraryErrors(level=logging.ERROR))
 
 
 def _strip_telegram_html(message):
@@ -3435,10 +3501,10 @@ def claude_usage_text(usage):
 
 
 def ai_buttons(asset_type, symbol):
-    """Buttons below alarms, infos and /analyse: 🤖 Prompt (as /ai_prompt); with a Claude API key also
+    """Buttons below alarms, infos and /analyse: 🤖 Guide (File) (as /ai_prompt); with a Claude API key also
     🤖 Guide (API) (as /ai_api_guide: decision and, when sensible, a plan to save)."""
     asset = f"{asset_type}|{symbol.lower()}"
-    row = [('🤖 Prompt', f"aibtn|{asset}")]
+    row = [('🤖 Guide (File)', f"aibtn|{asset}")]
     if claude_available():
         row.append(('🤖 Guide (API)', f"aidbtn|{asset}"))
     return [row]
@@ -3521,10 +3587,10 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
                 break
             messages.append({"role": "assistant", "content": response.content})
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:
-        log_print(f"Claude API: key rejected (HTTP {e.status_code})", 'ERROR')
+        log_print(f"Claude API: key rejected (HTTP {e.status_code})", 'CRITICAL')
         raise PermissionError("Claude API key rejected, check config.ini [anthropic] api_key") from None
     except anthropic.NotFoundError:
-        log_print(f"Claude API: model {anthropic_model} not found", 'ERROR')
+        log_print(f"Claude API: model {anthropic_model} not found", 'CRITICAL')
         raise RuntimeError(f"Claude model '{anthropic_model}' not found, check config.ini [anthropic] model") from None
     except anthropic.RateLimitError:
         log_print("Claude API: too many requests", 'WARN')
