@@ -8,6 +8,7 @@ import html
 import json
 import logging
 import re
+import socket
 import traceback
 import warnings
 import xml.etree.ElementTree as ElementTree
@@ -40,6 +41,73 @@ total_loss_limit = -5.0   # loss limit alarm: total P&L of a position in % (conf
 coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
+DIVIDEND_MAX_SHARE = 0.25   # a dividend above this share of the price is taken for a unit mistake of Yahoo
+
+# ── network problems: their own level NETWORK in logfile.txt and /status (the user's wish of 13/12/2026) ──
+# A server that cannot be reached (no internet, timeout, DNS, a gateway that does not answer) is not an error of
+# CaSa: it tries again by itself. Too many requests (HTTP 429) is a limit, not a network problem (WARNING).
+_NETWORK_ERRORS = {'ConnectionError', 'TimeoutError', 'Timeout', 'ConnectTimeout', 'ReadTimeout', 'WriteTimeout',
+                   'PoolTimeout', 'TimedOut', 'NetworkError', 'ConnectError', 'ReadError', 'WriteError',
+                   'RemoteProtocolError', 'APIConnectionError', 'APITimeoutError', 'NewConnectionError',
+                   'NameResolutionError', 'gaierror'}
+_NOT_NETWORK = {'BadRequest'}   # Telegram: a subclass of NetworkError, but the message itself was rejected
+_NETWORK_TEXT = re.compile(r'timed? ?out|connection (?:aborted|reset|refused)|could not resolve|name resolution|'
+                           r'temporary failure in name|network is unreachable|no route to host|remote end closed|'
+                           r'failed to establish a new connection|bad gateway|service unavailable|gateway time|'
+                           r'curl: \((?:6|7|28|35|52|55|56)\)', re.IGNORECASE)
+YAHOO_HOST = 'query2.finance.yahoo.com'   # the server of yfinance's price requests
+
+
+class NoConnection(ConnectionError):
+    """No data: the source could not be reached on any try (no internet, timeout, server down)."""
+
+
+unreachable = set()   # symbols (lower case) whose last download failed only for lack of a connection
+
+
+def is_network_error(error):
+    """True when an error (or the error that caused it) only means that a server could not be reached; also for
+    the text of a library's log line."""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        if isinstance(error, str):
+            return bool(_NETWORK_TEXT.search(error))
+        names = {cls.__name__ for cls in type(error).__mro__}
+        if names & _NOT_NETWORK:
+            return False
+        if names & _NETWORK_ERRORS or _NETWORK_TEXT.search(str(error)):
+            return True
+        error = error.__cause__ or error.__context__
+    return False
+
+
+def level_of(error, level='WARNING'):
+    """The log level of a caught error: NETWORK when a server could not be reached, otherwise level."""
+    return 'NETWORK' if is_network_error(error) else level
+
+
+def reachable(host, port=443, timeout=5):
+    """True when a connection to the server can be opened (nothing is sent). yfinance hides its errors and
+    answers with empty prices: this tells a missing connection from an empty answer."""
+    try:
+        socket.create_connection((host, port), timeout=timeout).close()
+        return True
+    except OSError:
+        return False
+
+
+def no_data(symbol):
+    """The error of an analysis whose download brought no data: NoConnection when every try failed for lack of
+    a connection (logged as NETWORK), ValueError otherwise."""
+    if str(symbol).lower() in unreachable:
+        return NoConnection('no connection to the data source on 5 attempts')
+    return ValueError('no data received after 5 attempts (source unavailable or too many requests)')
+
+
+def _remember_unreachable(symbol, network_only):
+    (unreachable.add if network_only else unreachable.discard)(str(symbol).lower())
+
 
 def get_stock(symbol, period):
     df = pd.DataFrame()
@@ -51,7 +119,8 @@ def get_stock(symbol, period):
     
     # Exponential backoff: Start with shorter waits, increase over time
     wait_times = [60, 120, 300, 600, 900]  # 1min, 2min, 5min, 10min, 15min
-    
+    network_only = True   # every try failed for lack of a connection (see no_data)
+
     for i in range(5):
         try:
             # Random delay before request to avoid patterns (1-3 seconds)
@@ -65,10 +134,14 @@ def get_stock(symbol, period):
             if not df.empty:
                 break
             else:
-                wait_time = wait_times[i] if i < len(wait_times) else 900
+                # yfinance hides a missing connection as an empty answer: no connection waits as short as other
+                # errors (30 s), an empty answer as long as a limit of Yahoo
+                offline = not reachable(YAHOO_HOST)
+                network_only = network_only and offline
+                wait_time = 30 if offline else wait_times[i] if i < len(wait_times) else 900
                 # only in the log: a failed analysis is reported once at the end (_analyse_items)
-                log_print(f"Yahoo {symbol}: empty response (attempt {i+1}/5)"
-                          + (f", waiting {wait_time} s" if i < 4 else ""), 'WARN')
+                log_print(f"Yahoo {symbol}: {'not reachable' if offline else 'empty response'} (attempt {i+1}/5)"
+                          + (f", waiting {wait_time} s" if i < 4 else ""), 'NETWORK' if offline else 'WARN')
                 if i < 4:
                     time.sleep(wait_time)
                 
@@ -82,14 +155,16 @@ def get_stock(symbol, period):
                 wait_time = 30  # Shorter wait time for other errors
             
             # only in the log: a failed analysis is reported once at the end (_analyse_items)
+            level = level_of(e)
+            network_only = network_only and level == 'NETWORK'
             log_print(f"Yahoo {symbol}: {str(e).strip()[:150]} (attempt {i+1}/5)"
-                      + (f", waiting {wait_time} s" if i < 4 else ""), 'WARN')
-            
+                      + (f", waiting {wait_time} s" if i < 4 else ""), level)
+
             if i < 4:  # Do not wait after the last attempt
                 time.sleep(wait_time)
-    
+
+    _remember_unreachable(symbol, df.empty and network_only)
     if df.empty:
-        # Optional: return None or raise an exception
         return None
 
     # Yahoo sometimes delivers the last day without price. If that day was already traded, its current
@@ -116,6 +191,15 @@ def get_stock(symbol, period):
     df['PriceHigh'] = df['High'] * factor
     df['PriceLow'] = df['Low'] * factor
     df['PriceOpen'] = df['Open'] * factor   # opening price in EUR (used by the backtests: buy at the next open)
+    # Dividend per share in EUR on its ex-date, 0 on other days. Yahoo gives it in the unit of the price (pence
+    # in London: checked 13/12/2026 with ULVR.L and SHEL.L, about 1 % of the price), so the same factor converts it.
+    dividends = df['Dividends'].fillna(0) if 'Dividends' in df else pd.Series(0.0, index=df.index)
+    implausible = dividends > DIVIDEND_MAX_SHARE * df['Close']
+    if implausible.any():
+        days = ', '.join(pd.to_datetime(df.index[implausible]).strftime('%d/%m/%Y'))
+        log_print(f"Yahoo {symbol}: dividend above {DIVIDEND_MAX_SHARE:.0%} of the price left out ({days})", 'WARN')
+        dividends = dividends.where(~implausible, 0.0)
+    df['Dividend'] = dividends * factor
     # Price in the currency of the exchange (e.g. USD for NVDA): shown in brackets next to the EUR values
     currency = stock.get_history_metadata().get('currency') or 'EUR'
     df['PriceNative'] = df['Close'] / 100 if currency in ('GBp', 'GBX') else df['Close']
@@ -186,7 +270,7 @@ def fx_day_closes(ticker, period):
     try:
         hourly = fx.history(period='5d', interval='1h', timeout=20)
     except Exception as error:   # the daily values are still usable
-        log_print(f"Yahoo {ticker}: hourly rates not available ({error})", 'WARN')
+        log_print(f"Yahoo {ticker}: hourly rates not available ({error})", level_of(error))
         hourly = pd.DataFrame()
     if not hourly.empty and 'Close' in hourly:
         last = pd.Series(hourly['Close'].to_numpy(float), index=local_days(hourly.index)).dropna()
@@ -272,6 +356,7 @@ def get_crypto(symbol, params_historical):
     headers = {'x-cg-demo-api-key': coingecko_api_key} if coingecko_api_key else {}
     wait_times = [30, 60, 120, 300, 600]
     data = None
+    network_only = True   # every try failed for lack of a connection (see no_data)
 
     for i in range(5):
         try:
@@ -293,8 +378,10 @@ def get_crypto(symbol, params_historical):
                 wait_time = wait_times[i]
             
             reason = 'too many requests' if response.status_code == 429 else f'HTTP {response.status_code}'
+            level = 'NETWORK' if response.status_code in (502, 503, 504) else 'WARN'   # a gateway that does not answer
+            network_only = network_only and level == 'NETWORK'
             log_print(f"CoinGecko {symbol}: {reason} (attempt {i+1}/5)"
-                      + (f", waiting {wait_time} s" if i < 4 else ""), 'WARN')
+                      + (f", waiting {wait_time} s" if i < 4 else ""), level)
             if i < 4:
                 time.sleep(wait_time)
                 
@@ -302,13 +389,17 @@ def get_crypto(symbol, params_historical):
             raise   # wrong key: report immediately instead of waiting through all retries
         except Exception as e:
             wait_time = wait_times[min(i, len(wait_times)-1)]
+            level = level_of(e)
+            network_only = network_only and level == 'NETWORK'
             log_print(f"CoinGecko {symbol}: {str(e).strip()[:150]} (attempt {i+1}/5)"
-                      + (f", waiting {wait_time} s" if i < 4 else ""), 'WARN')
+                      + (f", waiting {wait_time} s" if i < 4 else ""), level)
             if i < 4:
                 time.sleep(wait_time)
     
-    if not data or 'prices' not in data or not data['prices']:
-        log_print(f"CoinGecko {symbol}: no data after 5 attempts", 'ERROR')
+    failed = not data or 'prices' not in data or not data['prices']
+    _remember_unreachable(symbol, failed and network_only)
+    if failed:
+        log_print(f"CoinGecko {symbol}: no data after 5 attempts", 'NETWORK' if network_only else 'ERROR')
         return None
     
     # Match prices and volumes by timestamp (do not zip blindly).
@@ -404,7 +495,8 @@ def crypto_day_range(df, coin):
         candles = pd.DataFrame([row[:5] for row in response.json()],
                                columns=['Open time', 'Open', 'High', 'Low', 'Close'])
     except Exception as error:
-        log_print(f"Binance {coin}: no daily high/low for the volume profile ({str(error).strip()[:120]})", 'WARN')
+        log_print(f"Binance {coin}: no daily high/low for the volume profile ({str(error).strip()[:120]})",
+                  level_of(error))
         return df
     if candles.empty:
         return df
@@ -425,6 +517,24 @@ def crypto_day_range(df, coin):
     df['ProfileHigh'] = matched['High'].to_numpy() * factor
     df['ProfileLow'] = matched['Low'].to_numpy() * factor
     return df
+
+
+def binance_check(first=None):
+    """/status: Binance's free API answers and knows every pair of assets.ini. One request for Binance's whole
+    price list (about 160 KB): a request for several pairs fails as a whole when one of them is wrong.
+    Returns (pair, price) of the coin `first` (else of the first pair), None without a pair in assets.ini.
+    LookupError with the pairs Binance does not know, an HTTP error when Binance does not answer."""
+    pairs = list(dict.fromkeys(binance_pairs_ini.values()))
+    if not pairs:
+        return None
+    response = requests.get('https://api.binance.com/api/v3/ticker/price', timeout=20)
+    response.raise_for_status()
+    prices = {row.get('symbol'): row.get('price') for row in response.json() or []}
+    unknown = [pair for pair in pairs if pair not in prices]
+    if unknown:
+        raise LookupError(f"pair unknown: {', '.join(unknown)}")
+    pair = binance_pairs_ini.get(first) or pairs[0]
+    return pair, float(prices[pair])
 
 
 def calc_indicator_fuctions(df):
@@ -490,6 +600,20 @@ def cut_to_window(df, window=100):
     df['LowP'] = np.where(df['Fast EMA'] == df['Low'], 1, 0)
 
     return df
+
+
+# Values of the long history the analysis uses (support/resistance, chart patterns, score rank, AI prompt) and
+# the values loaded before it only for the indicators: the 200-day average needs 200 values before each of the
+# 100 shown days (until 13/12/2026 only 250 days were loaded: figure 1 compared the last 50 days, not 100)
+LONG_HISTORY = {'100d': 250, '100h': 450}
+WARMUP = {'100d': 50, '100h': 0}
+
+
+def indicators_long(df, data_type='100d'):
+    """Indicators on all loaded values (300 days / 450 hours), then the long history the analysis uses
+    (250 days / 450 hours, as before): only the indicators see the 50 extra days."""
+    return calc_indicator_fuctions(df).tail(LONG_HISTORY[data_type]).reset_index(drop=True)
+
 
 def support_resistance(df, order=5):
     """Nearest resistance above and nearest support below the current price.
@@ -881,7 +1005,7 @@ def next_earnings_date(symbol):
     try:
         calendar = yf.Ticker(symbol).calendar
     except Exception as error:
-        log_print(f"Yahoo {symbol}: earnings date not available ({error})", 'WARN')
+        log_print(f"Yahoo {symbol}: earnings date not available ({error})", level_of(error))
         return None
     dates = calendar.get('Earnings Date', []) if isinstance(calendar, dict) else []
     upcoming = [day for day in dates if day >= datetime.now().date()]
@@ -1117,7 +1241,7 @@ def market_context(asset_type, symbol, full):
                              'weaker than the market' if gap < 0 else 'stronger than the market')
         return result
     except Exception as error:   # extra information: never stops the analysis
-        log_print(f"Market comparison for {symbol} not available: {error}", 'WARN')
+        log_print(f"Market comparison for {symbol} not available: {error}", level_of(error))
         return None
 
 
@@ -1170,7 +1294,7 @@ def weekly_averages_text(asset_type, symbol):
                          f"price {(price / peak - 1) * 100:+.1f} %; history from {pd.Timestamp(highs.index[0]):%Y})")
         text = ', '.join(parts)
     except Exception as error:   # extra information: never stops the prompt
-        log_print(f"Weekly averages for {ticker} not available: {error}", 'WARN')
+        log_print(f"Weekly averages for {ticker} not available: {error}", level_of(error))
         return 'not available'
     _weekly_cache[ticker] = (time.time(), text)
     return text
@@ -1216,7 +1340,7 @@ def macro_text():
             day = local_days(closes.dropna().index[-1:])[0]
             newest = day if newest is None or day > newest else newest
         except Exception as error:   # extra information: never stops the prompt
-            log_print(f"{label} ({ticker}) not available: {error}", 'WARN')
+            log_print(f"{label} ({ticker}) not available: {error}", level_of(error))
             parts.append(f"{label} not available")
     if newest is None:
         return 'not available'
@@ -1240,7 +1364,7 @@ def bitcoin_dominance():
         response.raise_for_status()
         value = float(response.json()['data']['market_cap_percentage']['btc'])
     except Exception as error:   # extra information: never stops the prompt
-        log_print(f"Bitcoin dominance not available: {error}", 'WARN')
+        log_print(f"Bitcoin dominance not available: {error}", level_of(error))
         return None
     _dominance_cache[:] = [time.time(), value]
     return value
@@ -1263,7 +1387,7 @@ def crypto_fear_greed():
         day = (datetime(1970, 1, 1) + timedelta(seconds=int(data['timestamp']))).date()   # UTC day
         index = (int(data['value']), str(data['value_classification']), day)
     except Exception as error:   # extra information: never stops an alarm or the prompt
-        log_print(f"Crypto Fear & Greed index not available: {error}", 'WARN')
+        log_print(f"Crypto Fear & Greed index not available: {error}", level_of(error))
         return None
     _fear_greed_cache[:] = [time.time(), index]
     return index
@@ -1332,8 +1456,98 @@ def market_prices(asset_type, symbol):
     return name, None if closes is None else closes.tail(250)
 
 
-def calc_state_fuctions(state,df):
+SPLIT_CACHE_HOURS = 24
+NO_SPLITS = pd.Series(dtype=float, index=pd.DatetimeIndex([]))   # comparable with a day
+_splits = {}   # Yahoo symbol (lower case): (time loaded, Series of split ratios by ex-date)
+
+
+def stock_splits(symbol):
+    """Stock splits of a stock or ETF by ex-date (calendar day of the exchange): new shares per old share, e.g.
+    10.0 for 10:1 (Nvidia 10/06/2024). Yahoo's prices and dividends are per today's share, so a trade before a
+    split counts with its quantity x the ratio (cl.split_adjusted; ChatGPT review F10). From Yahoo once a day per
+    symbol; empty when there was none. yfinance answers a lost connection with no splits: then the connection is
+    checked and the splits are asked again in an hour."""
+    key = symbol.lower()
+    loaded, series = _splits.get(key, (0.0, None))
+    if series is not None and time.time() - loaded < SPLIT_CACHE_HOURS * 3600:
+        return series
+    try:
+        raw = yf.Ticker(symbol).get_splits(period='max')
+        if len(raw) == 0 and not reachable(YAHOO_HOST):
+            raise NoConnection('Yahoo not reachable')
+        series = pd.Series(raw.to_numpy(float), index=local_days(raw.index)) if len(raw) else NO_SPLITS
+        series = series[series > 0].groupby(level=0).prod()
+        _splits[key] = (time.time(), series)
+    except Exception as error:
+        log_print(f"Yahoo {symbol}: stock splits not available, asked again in an hour ({error})", level_of(error))
+        series = NO_SPLITS
+        _splits[key] = (time.time() - (SPLIT_CACHE_HOURS - 1) * 3600, series)
+    return series
+
+
+def dividends_per_share(df):
+    """Dividend per share in EUR by ex-date (calendar day of the exchange) from get_stock's daily data (column
+    Dividend); an empty Series for crypto and for stocks without dividends."""
+    if df is None or 'Dividend' not in df or 'Date' not in df:
+        return pd.Series(dtype=float)
+    paid = df[df['Dividend'].fillna(0) > 0]
+    if paid.empty:
+        return pd.Series(dtype=float)
+    series = pd.Series(paid['Dividend'].to_numpy(float), index=local_days(paid['Date']))
+    return series.groupby(level=0).sum()
+
+
+def lot_dividends(lots, dividends, until, since=None):
+    """Dividends in EUR of the open buys `lots` (df_buy_history: Date, Amount): for each buy the dividends with
+    an ex-date after its buy day (who buys on the ex-date gets none) up to the day `until`, with `since` only
+    those after that day. An estimate before tax: Yahoo's dividend per share x the shares."""
+    if dividends is None or dividends.empty or lots is None or lots.empty:
+        return 0.0
+    total = 0.0
+    for bought, amount in zip(pd.to_datetime(lots['Date']), lots['Amount']):
+        start = pd.Timestamp(bought).normalize()
+        if since is not None:
+            start = max(start, since)
+        total += float(amount) * float(dividends[(dividends.index > start) & (dividends.index <= until)].sum())
+    return total
+
+
+def position_balances(state, df, dividends=None):
+    """Value, day P&L and total P&L of a position from its buys (state) and the prices df (Date, Price; the last
+    row is the current price, the row before it the previous close). Units bought after the previous row's day
+    count in yesterday's value with what they cost, not with yesterday's price: their day P&L is the move since
+    the buy (ChatGPT review F05, 13/12/2026; before, a buy on a day that fell showed the whole fall of the day).
+    dividends: dividend per share in EUR by ex-date (dividends_per_share), stocks only."""
+    last_price, prev_price = float(df['Price'].iloc[-1]), float(df['Price'].iloc[-2])
+    amount = float(getattr(state, 'amount_crypto_stock', 0) or 0)
+    buy_balance = float(getattr(state, 'buy_balance_eur', 0) or 0)
+    lots = state.df_buy_history
+    new_amount = new_cost = 0.0
+    state.dividends_eur = state.dividends_last_day = 0.0
+    if 'Date' in df:
+        before, last = local_days(df['Date'].iloc[-2:])
+        if lots is not None and not lots.empty:
+            new = pd.to_datetime(lots['Date']).dt.normalize() > before
+            new_amount, new_cost = float(lots.loc[new, 'Amount'].sum()), float(lots.loc[new, 'Cost [€]'].sum())
+        # The dividends of the shares you hold count as profit (total return, as in portfolio apps): on the
+        # ex-date the price falls by about the dividend, which then does not show as a loss of the day.
+        state.dividends_eur = lot_dividends(lots, dividends, last)
+        state.dividends_last_day = lot_dividends(lots, dividends, last, since=before)
+    state.current_balance_eur = amount * last_price
+    state.yesterday_balance_eur = (amount - new_amount) * prev_price + new_cost
+    state.current_profit = state.current_balance_eur - buy_balance + state.dividends_eur
+    # yesterday: the units held then, with their cost
+    state.yesterday_profit = (state.yesterday_balance_eur - buy_balance + state.dividends_eur
+                              - state.dividends_last_day)
+    old_cost = buy_balance - new_cost
+    state.current_profit_pct = state.current_profit / buy_balance * 100 if buy_balance else 0.0
+    state.yesterday_profit_pct = state.yesterday_profit / old_cost * 100 if old_cost > 0.005 else 0.0
+    return state
+
+
+def calc_state_fuctions(state, df, dividends=None):
     # update balances and indicators into grouped state
+    # dividends: dividend per share in EUR by ex-date (dividends_per_share), stocks only
 
     # Guard: need at least 3 rows for -1, -2, -3 indexing
     if df is None or df.empty or len(df) < 3:
@@ -1351,20 +1565,7 @@ def calc_state_fuctions(state,df):
 
     amount = float(getattr(state, 'amount_crypto_stock', 0) or 0)
     buy_balance = float(getattr(state, 'buy_balance_eur', 0) or 0)
-
-    state.current_balance_eur = amount * last_price
-    state.yesterday_balance_eur = amount * prev_price
-
-    state.current_profit = state.current_balance_eur - buy_balance
-    state.yesterday_profit = state.yesterday_balance_eur - buy_balance
-
-    # protect division by zero for profit pct
-    if buy_balance:
-        state.current_profit_pct = state.current_profit / buy_balance * 100
-        state.yesterday_profit_pct = state.yesterday_profit / buy_balance * 100
-    else:
-        state.current_profit_pct = 0.0
-        state.yesterday_profit_pct = 0.0
+    position_balances(state, df, dividends)   # value, day and total P&L, dividends
 
     # price change pct (guard divide by zero)
     state.current_one_day_price_change_pct = (last_price - prev_price) / prev_price * 100 if prev_price else 0.0
@@ -1836,41 +2037,40 @@ def set_message_queue(queue: mp.Queue):
 
 def pushover(message: str, priority: int = 0, html_format=False, buttons=None):
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
-    log_message('message', message)
     if _message_queue:
         _message_queue.put({'type': 'text', 'message': message, 'priority': priority, 'html': html_format,
                             'buttons': buttons})
     else:
-        log_print("No queue – message discarded.", 'WARN')
+        log_message('message', message)
 
 def pushover_photo(path: str, message: str, html_format=False, buttons=None):
     """Send a fixed image file (e.g. the logo) with the message as caption; the file is never deleted.
     buttons: optional Telegram buttons below it, as rows of (label, callback_data)."""
-    log_message('photo', message)
     if _message_queue:
         _message_queue.put({'type': 'image', 'path': path, 'message': message, 'priority': 0,
                             'delete_after_send': False, 'html': html_format, 'buttons': buttons})
     else:
-        log_print("No queue – image discarded.", 'WARN')
+        log_message('photo', message)
 
 def pushover_file(file_name: str, content: str, message: str, html_format=False):
     """Send a text as a file (e.g. the AI prompt, too long for a message) with the message as caption."""
-    log_message('file', message)
     if _message_queue:
         _message_queue.put({'type': 'document', 'file_name': file_name, 'content': content, 'message': message,
                             'priority': 0, 'html': html_format})
     else:
-        log_print("No queue – file discarded.", 'WARN')
+        log_message('file', message)
 
-def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None):
+def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
+                   silent=False):
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
-    log_message('chart', message)
+    # silent=True: without a sound on the phone (an info)
     if _message_queue:
         _message_queue.put({'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
-                            'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons})
+                            'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons,
+                            'silent': silent})
     else:
-        log_print("No queue – image discarded.", 'WARN')
+        log_message('chart', message)
 
 
 
@@ -1882,12 +2082,11 @@ def pushover_album(images, message: str):
     if len(images) == 1:
         pushover_image(images[0], message, delete_after_send=True)
         return
-    log_message('album', message)
     if _message_queue:
         _message_queue.put({'type': 'album', 'symbols': images[:10], 'message': message, 'priority': 0,
                             'output_dir': output_dir, 'delete_after_send': True, 'html': False})
     else:
-        log_print("No queue – album discarded.", 'WARN')
+        log_message('album', message)
 
 def google_trends(search):
     # currently not used by CaSa: pytrends is imported only here, so it is no longer a required package
@@ -2197,6 +2396,25 @@ def past_valuation(closes, income, balance, cap_now):
     return values
 
 
+def statement_valuation(income, balance, cap_now):
+    """EV/EBITDA now on the basis of past_valuation: the market value now plus debt minus cash of the last
+    year-end, over the EBITDA of that year (the same rows of the yearly accounts). Yahoo's own figure (info
+    'ebitda', the last 12 months by its own definition) is often far from the statements - more than 20 % for
+    33 of 92 companies of the comparison list on 13/12/2026 (Itochu 0.6x, Netflix 0.5x, Nvidia 1.7x) - so the
+    own past is compared with this value, not with 'price'. None without data or with an operating loss."""
+    if not cap_now:
+        return None
+    ebitda = _yearly(income, ('EBITDA', 'Normalized EBITDA'))
+    debt = _yearly(balance, ('Total Debt',))
+    cash = _yearly(balance, ('Cash Cash Equivalents And Short Term Investments', 'Cash And Cash Equivalents'))
+    if not ebitda:
+        return None
+    last = max(ebitda)   # one year-end for all three figures
+    if ebitda[last] <= 0 or last not in debt or last not in cash:
+        return None
+    return (cap_now + debt[last] - cash[last]) / ebitda[last]
+
+
 # Growth the price assumes (Mauboussin & Rappaport, "Expectations Investing": read the expectations in the price
 # instead of forecasting): free cash flow grows IMPLIED_YEARS years at the rate searched, then IMPLIED_FINAL % a
 # year forever, discounted at IMPLIED_RETURN %. Rough on purpose: one free cash flow (last year), one return.
@@ -2349,15 +2567,16 @@ def fetch_quality(symbol):
             price = 'loss'
         elif cap_books is not None:
             price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
-    cash = past = fcf = None
+    cash = past = past_now = fcf = None
     if not financial:   # free cash flow and EV/EBITDA say little for banks and insurers
         try:   # two more requests; an error keeps the other figures
             flows = ticker.cashflow
             cash = cash_conversion(flows, inc)
             fcf = _statement(flows, ('Free Cash Flow',))   # last year: the base of the growth the price assumes
             past = past_valuation(ticker.history(period='5y', auto_adjust=False)['Close'], inc, bal, cap_books)
+            past_now = statement_valuation(inc, bal, cap_books)
         except Exception as error:
-            log_print(f"Cash flow or past valuation of {symbol} not available: {error}", 'WARN')
+            log_print(f"Cash flow or past valuation of {symbol} not available: {error}", level_of(error))
     # Yahoo's row is 'Operating Revenue' since 2026 ('Total Revenue' before)
     revenue = _statement(inc, ('Total Revenue', 'Operating Revenue'), 0)
     before = _statement(inc, ('Total Revenue', 'Operating Revenue'), 1)
@@ -2375,7 +2594,8 @@ def fetch_quality(symbol):
     return {'time': time.time(), 'financial': financial, 'profit': profit, 'safety': safety, 'price': price,
             'profit_before': profit_before, 'safety_before': safety_before, 'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
             'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
-            'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'fcf': fcf, 'cap_books': cap_books,
+            'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'past_now': past_now, 'fcf': fcf,
+            'cap_books': cap_books,
             'sales_usd': sales_usd}
 
 
@@ -2430,7 +2650,7 @@ def quality_figures(symbol, refresh=True):
             store[symbol.upper()] = entry
             _save_quality()
         except Exception as error:   # extra information: never stops an analysis
-            log_print(f"Quality figures of {symbol} not available: {error}", 'WARN')
+            log_print(f"Quality figures of {symbol} not available: {error}", level_of(error))
             if entry is not None:
                 entry['tried'] = time.time()
                 _save_quality()
@@ -2438,11 +2658,11 @@ def quality_figures(symbol, refresh=True):
 
 
 def _quality_due(entry):
-    """True when the figures are missing or older than QUALITY_DAYS. Figures saved before the year before was
-    added (no 'safety_before') are loaded again once; after a failed load the old figures stay for a day
+    """True when the figures are missing or older than QUALITY_DAYS. Figures saved before the year before or the
+    valuation on the yearly accounts were added (no 'safety_before' or 'past_now') are loaded again once; after a failed load the old figures stay for a day
     ('tried'), not loaded again in every analysis."""
     return ((entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
-             or not (entry.get('etf') or 'safety_before' in entry))
+             or not (entry.get('etf') or ('safety_before' in entry and 'past_now' in entry)))
             and time.time() - (entry or {}).get('tried', 0) > 86400)
 
 
@@ -2487,9 +2707,9 @@ def refresh_quality_list(symbols, pause=QUALITY_LIST_PAUSE, max_failures=QUALITY
 
 
 def quality(symbol, name, peers, prices=None):
-    """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count'}.
-    share = position among the stocks in `peers` (symbols, the comparison list; the stock itself is left out)
-    in %, the bar shows "better" (for Price: cheaper).
+    """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count',
+    'group'}. share = position among the companies of its sector in `peers` (symbols, the comparison list; the
+    stock itself is left out) in %, the bar shows "better" (for Price: cheaper).
     prices: CaSa's price table of the stock (Date, PriceNative) for the growth the price assumes at today's price.
     None for an ETF, crypto or without data."""
     own = quality_figures(symbol)
@@ -2497,6 +2717,12 @@ def quality(symbol, name, peers, prices=None):
         return None
     others = [quality_figures(peer, refresh=False) for peer in peers if peer.upper() != symbol.upper()]
     others = [entry for entry in others if entry and not entry.get('etf')]
+    # within its sector (Seeking Alpha grades against the sector: sectors have different normal margins,
+    # growth and valuations); quality_list.txt has about 30 companies per sector. Without a sector: all of them
+    sector = own.get('sector') or ''
+    if sector:
+        others = [entry for entry in others if entry.get('sector') == sector]
+    group = f"large {sector} companies" if sector else 'large companies'
 
     def share(key, value, lower_is_better=False):
         values = [entry[key] for entry in others if isinstance(entry.get(key), (int, float))]
@@ -2514,7 +2740,7 @@ def quality(symbol, name, peers, prices=None):
     def label(key, text='>{:.0f}%'):   # without a position (bank, no data, too few stocks): "–"
         return text if shares[key] is not None else '–'
 
-    def tone(key):   # colour of the bar: top third of the comparison list green, bottom third red (as the sentences)
+    def tone(key):   # colour of the bar: top third of its sector green, bottom third red (as the sentences)
         value = shares[key]
         return 0 if value is None else 1 if value >= 67 else -1 if value <= 33 else 0
 
@@ -2526,18 +2752,23 @@ def quality(symbol, name, peers, prices=None):
              tone('price')),
             ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth'))]
     # two plain sentences, each about two of the four lines: (1) Profit and Safety, (2) Price and Growth
-    def level(share, high, low, middle):
-        return middle if share is None else high if share >= 67 else low if share <= 33 else middle
+    # without a rank (fewer than QUALITY_MIN_PEERS companies with the figure) no comparison word: missing is not
+    # "average" (ChatGPT review 13/12/2026)
+    def level(share, high, low, middle, none):
+        return none if share is None else high if share >= 67 else low if share <= 33 else middle
+
+    unranked = f"not compared (too few {group} with figures)"
 
     if financial:
         first = f"{name} is a bank or insurer, so profitability and insolvency risk are not compared [[0]] [[1]]"
     else:
         # common financial terms, kept short: profitability = gross profit per total assets,
         # insolvency risk = Altman Z'' (risk of being unable to pay its debts)
-        profit_level = None if profit is None else level(shares['profit'], 'high', 'low', 'average')
+        profit_level = None if profit is None else level(shares['profit'], 'high', 'low', 'average', 'unranked')
         earns = {'high': 'is highly profitable for its asset base', 'low': 'has low profitability for its asset base',
-                 'average': 'has average profitability for its asset base'}.get(profit_level,
-                                                                                 'has no reported profitability figure')
+                 'average': 'has average profitability for its asset base',
+                 'unranked': f"earns a gross profit of {profit or 0:.0f}% of its assets, {unranked}"}.get(
+            profit_level, 'has no reported profitability figure')
         safe = {'safe': 'has a low insolvency risk', 'grey': 'has a moderate insolvency risk',
                 'risk': 'has a high insolvency risk'}.get(zone, 'has no reported insolvency risk figure')
         # "but" when the two point in different directions (makes a lot but risky, makes little but safe)
@@ -2545,33 +2776,41 @@ def quality(symbol, name, peers, prices=None):
         if earns.startswith('has ') and safe.startswith('has ') and not mixed:   # "has … and a …", not "has … and has …"
             safe = safe[len('has '):]
         first = f"{name} {earns} [[0]] {'but' if mixed else 'and'} {safe} [[1]]"
+    # the words say what the colour of the bar says (the user on 13/12/2026: "valued higher than most large
+    # companies" read like praise next to a red bar): cheap is good, expensive is bad; growth better or worse
     if price == 'loss':
         cost = 'its valuation cannot be assessed because of an operating loss'
     elif price is None:
         cost = 'its valuation has no reported figure'
     else:
-        cost = level(shares['price'], 'it is valued lower than most large companies',
-                     'it is valued higher than most large companies', 'its valuation is in line with large companies')
+        cost = level(shares['price'], f"it is cheaper than most {group}", f"it is more expensive than most {group}",
+                     f"it is about as expensive as {group}", f"it is valued at {price:.0f}x, {unranked}")
     if growth is None:
         grew = 'its revenue growth is not reported'
-    elif growth < 0:
-        grew = f"its revenue declined by {abs(growth):.0f}% last year"
-    elif growth < 3:
-        grew = f"its revenue was nearly flat last year ({growth:+.0f}%)"
     else:
-        grew = (f"its revenue grew strongly last year ({growth:+.0f}%)" if (shares['growth'] or 0) >= 67 else
+        grew = (f"its revenue declined by {abs(growth):.0f}% last year" if growth < 0 else
+                f"its revenue was nearly flat last year ({growth:+.0f}%)" if growth < 3 else
                 f"its revenue grew {growth:.0f}% last year")
-    # the figure is EV/EBITDA (operating profit), named so only where it exists; then its own past year-ends
-    # (median, rough: past_valuation) - against its own past it says more than against other businesses
+        grew += level(shares['growth'], f", better than most {group}", f", worse than most {group}", '', '')
+    # the figure is EV/EBITDA (operating profit), named so only where it exists; then, as an addition, its own
+    # past year-ends (median, rough: past_valuation) - Seeking Alpha warns that this mostly shows how the mood of
+    # the market changed. Both sides from the yearly accounts (statement_valuation), not Yahoo's 'price'
     past = [value for _, value in own.get('past') or [] if isinstance(value, (int, float)) and value > 0]
-    if isinstance(price, (int, float)) and past:
+    now = own.get('past_now')
+    if isinstance(price, (int, float)) and isinstance(now, (int, float)) and now > 0 and past:
         median = float(np.median(past))
-        ratio = price / median
-        cost += (f" and lower than at its past year-ends (median {median:.0f}x)" if ratio < 0.9 else
-                 f" and higher than at its past year-ends (median {median:.0f}x)" if ratio > 1.1 else
-                 f" and close to its past year-ends (median {median:.0f}x)")
-    second = (f"Relative to its operating profit (EV/EBITDA), {cost} [[0]], and {grew} [[1]]"
-              if isinstance(price, (int, float)) else f"{cost} [[0]], and {grew} [[1]]")
+        ratio = now / median
+        past_tone = 1 if ratio < 0.9 else -1 if ratio > 1.1 else 0   # cheaper than its own past: good
+        basis = f"on its yearly accounts {now:.0f}x now against a median of {median:.0f}x"
+        cost += (f" {'but' if past_tone * tone('price') == -1 else 'and'} "
+                 + (f"cheaper than at its past year-ends ({basis})" if past_tone == 1 else
+                    f"more expensive than at its past year-ends ({basis})" if past_tone == -1 else
+                    f"about as expensive as at its past year-ends ({basis})"))
+    # "but" when price and growth point in different directions (cheap but shrinking, expensive but growing);
+    # not twice in one sentence
+    joint = 'but' if tone('price') * tone('growth') == -1 and ' but ' not in cost else 'and'
+    second = (f"Relative to its operating profit (EV/EBITDA), {cost} [[0]], {joint} {grew} [[1]]"
+              if isinstance(price, (int, float)) else f"{cost} [[0]], {joint} {grew} [[1]]")
     second = second[0].upper() + second[1:]
     kind = lynch_type(own)   # shown below the name in the header (lynch_line)
 
@@ -2582,25 +2821,30 @@ def quality(symbol, name, peers, prices=None):
     sentences = [(first, [0, 1]), (second, [2, 3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
-        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
+        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the {group} in the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
         None if financial else f"Altman Z'' {safety:.1f} ({zone})" + before('safety_before', '{:.1f}') if safety is not None else None,
-        'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} %)" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
-        past_text(own.get('past')),
+        'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} % of the {group})" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
+        past_text(own.get('past'), own.get('past_now')),
         f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
         cash_text(own.get('cash')),
         None if financial else implied_text(own, prices),
         'bank or insurer: profit and safety figures not applicable' if financial else None,
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
     return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'ai': ai or 'not available',
-            'count': len(others), 'lynch': kind}
+            'count': len(others), 'lynch': kind, 'group': group}
 
 
-def past_text(past):
-    """'EV/EBITDA at past year-ends (rough): 2022 14.1, ... (median 16.0)' for the AI; None without values."""
+def past_text(past, now=None):
+    """'EV/EBITDA at past year-ends (rough): 2022 14.1, ... (median 16.0); today on the same basis 12.0 ...' for
+    the AI; None without values. now: statement_valuation (the same rows of the yearly accounts)."""
     if not past:
         return None
     values = ', '.join(f"{year} {value:.1f}" for year, value in past)
-    return f"EV/EBITDA at past year-ends (rough, from year-end prices): {values} (median {np.median([v for _, v in past]):.1f})"
+    text = f"EV/EBITDA at past year-ends (rough, from year-end prices): {values} (median {np.median([v for _, v in past]):.1f})"
+    if isinstance(now, (int, float)):
+        text += (f"; today on the same basis (yearly accounts) {now:.1f} - the EV/EBITDA above uses Yahoo's last "
+                 f"12 months, which can differ")
+    return text
 
 
 def cash_text(cash):
@@ -3319,6 +3563,39 @@ def format_euro_short(value):
     scaled, unit = (value / 1e6, 'M€') if size >= 999.95e3 else (value / 1e3, 'k€')
     return f"{scaled:.2f} {unit}" if abs(round(scaled, 2)) < 100 else f"{scaled:.1f} {unit}"
 
+YAHOO_CURRENCY_UNITS = {'GBp': 'GBP', 'GBX': 'GBP', 'ILA': 'ILS', 'ZAc': 'ZAR'}   # Yahoo's cents -> currency
+
+
+def portfolio_split(positions):
+    """Your stocks and ETFs by sector and by currency, as up to two short lines below the daily P&L (portfolio
+    apps call it X-Ray). positions: [(Yahoo symbol, value in EUR, True for an ETF)]. Sector and currency of the
+    listing from Yahoo (yahoo_info, kept for a day). ETFs are one group of their own and are left out of the
+    currencies: the currency they trade in says little about what they hold. Nothing with fewer than two
+    positions."""
+    positions = [(symbol, float(value), etf) for symbol, value, etf in positions if value and value > 0]
+    if len(positions) < 2:
+        return []
+
+    def shares(groups):
+        total = sum(groups.values())
+        ordered = sorted(groups.items(), key=lambda item: (-item[1], item[0]))
+        return ', '.join(f"{name} {value / total * 100:.0f} %" for name, value in ordered)
+
+    sectors, currencies = {}, {}
+    for symbol, value, etf in positions:
+        info = {} if etf else yahoo_info(symbol)
+        sector = 'ETFs' if etf else info.get('sector') or 'Sector unknown'
+        sectors[sector] = sectors.get(sector, 0.0) + value
+        if not etf:
+            currency = info.get('currency')
+            currency = YAHOO_CURRENCY_UNITS.get(currency, currency) or 'Currency unknown'
+            currencies[currency] = currencies.get(currency, 0.0) + value
+    lines = [f"By sector: {shares(sectors)}"]
+    if currencies:
+        lines.append(f"By currency{' (without ETFs)' if 'ETFs' in sectors else ''}: {shares(currencies)}")
+    return lines
+
+
 def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     """Daily screening as a modern ranking: sorted by 1d P&L, best row highlighted,
     1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
@@ -3555,6 +3832,9 @@ def trading_statement_text(st):
     else:
         lines.append('No open positions')
     net = st['sold_net'] + st['open_net']
+    if st.get('dividend_count'):   # estimated from Yahoo: dividend per share x your shares on the ex-date
+        lines += ['', 'DIVIDENDS (before tax)', line(count(st['dividend_count'], 'payment'), money(st['dividends']))]
+        net += st['dividends']
     lines += ['', 'TOTAL', line('Fees', money(-(st['sold_fees'] + st['open_fees']))), line('Net result', money(net)),
               line('Return', pct(net, st['sold_capital'] + st['open_capital'])), '</pre>']
     notes = []
@@ -3562,6 +3842,8 @@ def trading_statement_text(st):
         notes.append(f"Fees partly unknown ({st['fees_unknown']}× without price in transactions.csv)")
     if st['missing']:
         notes.append(f"Unrealised without (no price): {html.escape(', '.join(st['missing']))}")
+    if st.get('dividend_count'):
+        notes.append('Dividends estimated from Yahoo: dividend per share × your shares on the ex-date')
     return '\n'.join(lines + notes)
 
 
@@ -3729,8 +4011,9 @@ def log_print(message, level='INFO', console=True):
     """One clear line per event for error analysis and monitoring: date, time, level, message.
     2026-11-15 16:38:37  WARNING   CoinGecko near: too many requests, retry 1 in 60 s
     level (Python's names): CRITICAL (CaSa or a part of it does not work until you act), ERROR (one task failed,
-    the rest runs), WARNING (a problem CaSa gets over by itself; 'WARN' is accepted), INFO (status); DEBUG is not
-    used. HTML tags are removed; further lines are indented under the message."""
+    the rest runs), WARNING (a problem CaSa gets over by itself; 'WARN' is accepted), NETWORK (CaSa's own: a server
+    could not be reached, CaSa tries again; see level_of), INFO (status); DEBUG is not used. HTML tags are removed;
+    further lines are indented under the message."""
     level = 'WARNING' if level == 'WARN' else level
     text = _strip_telegram_html(message)
     lines = text.splitlines() or ['']
@@ -3780,6 +4063,8 @@ class _LibraryErrors(logging.Handler):
             if record.exc_info:
                 text += '\n' + ''.join(traceback.format_exception(*record.exc_info)).rstrip()
             level = 'CRITICAL' if record.levelno >= logging.CRITICAL else 'ERROR'
+            if level == 'ERROR' and (is_network_error(text) or is_network_error(record.exc_info and record.exc_info[1])):
+                level = 'NETWORK'
             log_print(TELEGRAM_TOKEN.sub('<token>', text), level, console=False)   # the console has it already
         except Exception:
             pass   # the log must never stop the program
@@ -3800,9 +4085,10 @@ def _strip_telegram_html(message):
 
 
 def log_message(kind, message):
-    """Telegram message as a short status line (first visible line only, not the whole text)."""
+    """A Telegram message that could not be queued (no bot): one line with its first visible line. Sent and not
+    sent messages are logged by the bot (telegram_bot._send_item)."""
     first = _strip_telegram_html(message).split('\n', 1)[0]
-    log_print(f"Telegram {kind}: {first[:100]}")
+    log_print(f"Telegram {kind} discarded, no queue: {first[:100]}", 'WARN')
 
 
 CLAUDE_NO_KEY = ('No Claude API key: /ai_api_guide and /ai_api_plan need an api_key in config.ini '
@@ -3946,7 +4232,7 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
         log_print(f"Claude API: error HTTP {e.status_code}", 'ERROR')
         raise RuntimeError(f"Claude API error HTTP {e.status_code}") from None
     except anthropic.APIConnectionError:
-        log_print("Claude API: no connection", 'WARN')
+        log_print("Claude API: no connection", 'NETWORK')
         raise RuntimeError("Claude API: no connection") from None
 
     if response.stop_reason == 'refusal':

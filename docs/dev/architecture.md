@@ -24,7 +24,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `cl.plan_long_text`); `guide_request` adds the Guide task (one text for both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
   read by `cl.split_plan_command` and `cl.parse_plan_block`), `ai_api`
   (Claude API with `AI_API_TASKS['decision'|'plan']`), `save_ai_plan`.
-- Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`.
+- Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
 - Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi).
 
@@ -38,9 +38,11 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `weekly_averages_text` (50/200 weeks for the AI).
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
 - Quality figures of stocks: `fetch_quality` (Yahoo accounts; `_strength` = profit and Altman Z'' of one year,
-  also the year before; `cash_conversion`, `past_valuation`) cached by `quality_figures` in
+  also the year before; `cash_conversion`, `past_valuation`, `statement_valuation` = EV/EBITDA now on the same
+  rows of the accounts) cached by `quality_figures` in
   `fundamentals_cache.json` (7 days); the comparison group is `quality_list.txt` (`read_quality_list`,
-  loaded at night by `refresh_quality_list`); `quality` builds the rows, the sentence and the AI line (with
+  loaded at night by `refresh_quality_list`); `quality` ranks within the stock's sector and builds the rows,
+  the sentence and the AI line (with
   `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
@@ -56,10 +58,33 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 ## Telegram (`telegram_bot.py`)
 - Commands registered at the end of the file (`app.add_handler(CommandHandler(...))`); old names stay as aliases.
 - Guided inputs keep their state in `context.user_data` (`trade`, `plan`); typed answers go to `_on_text`.
-- Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `alarm|` (`/smart_alert`,
+- Sending: `_notify_worker` takes the queue in order; `_send_item` logs "sent" or "not sent". A network error
+  (`func.is_network_error`) after the pauses of `_with_retry` keeps the message in memory (`_keep`, charts renamed
+  to `kept_<n>_<name>.png`), tried again every `TELEGRAM_KEEP_PAUSE` s with one try; newer messages queue behind it.
+- Log level `NETWORK` (`func.level_of`, `func.is_network_error`): a server not reachable; `func.no_data` turns a
+  download without data into `NoConnection` when every try failed for lack of a connection (`func.unreachable`).
+- Positions (package 3): `func.position_balances` (value, day and total P&L; units bought after the previous
+  row's day start at their cost), used by `calc_state_fuctions` and `cl.position_pnl` (the daily P&L recomputes
+  each position from the transactions as they are now and `daily_prices`). `cl.split_adjusted` puts trades into
+  today's shares with `func.stock_splits` (Yahoo, once a day); called at the start of `apply_transactions`,
+  `held_assets`, `dividend_payments`, `pnl_history`, `realized_trades`, `open_lots`, `trading_statement`,
+  `weekly_pnl` (adjusted rows carry `split`, so a second call changes nothing). `read_transactions` stays raw:
+  the bot writes those rows back to the file.
+- Guide language: `_language_question` before every Guide (`ail|<f|a>|<language>|<type>|<symbol>`), the command
+  gets `language`, `main.guide_request` adds `GUIDE_LANGUAGE_NOTE` at the end (the template is unchanged).
+- Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `ail|`, `alarm|` (`/smart_alert`,
   only on/off), `acfg|` (`/smart_alert_config`: `_alert_config_keyboard`, `_alert_detail`; `acfg|label` names a
   row and does nothing), `alrt|` (`/alert`: one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
-  `/event_alert`, `/plan_alert` through `_run_command`). Target weights only in `/strategy`.
+  `/event_alert`, `/plan_alert` through `_run_command`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
+  `/pause`; both menus through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
+  only in `/strategy`.
+- Telegram pause (`/pause`): `_start_pause` starts `_pause_telegram` as a task (`bot_data['_pause_task']`, cancelled
+  in `_post_stop`): `app.updater.stop()` (its last getUpdates marks the tap read, so the PC does not get it), sleep,
+  `bot_data['paused_until']` removed, `updater.start_polling(drop_pending_updates=True, error_callback=...)` as
+  `run_polling` does, retried every minute. `_notify_worker` holds every message while `_paused(app)` (`_keep(...,
+  pause=True)`, item key `held`, INFO line) and sends them when the pause is over (`_late_note(..., paused=True)`).
+  In memory only: a restart ends the pause. The typed minutes: `user_data['pause']` (time of the question, valid
+  `TELEGRAM_PAUSE_ASKED` seconds, ended by another guided input).
 
 ## User files (all private, in the folder `data`)
 `main.run_program` first moves them from the program folder (where they were up to 0.1.18, and where an old setup

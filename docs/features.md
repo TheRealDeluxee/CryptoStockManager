@@ -4,13 +4,13 @@
 
 **Analysis**
 - Crypto data from CoinGecko (the chart's volume profile takes the daily high and low from Binance), stock data from Yahoo Finance; stocks can be watched at their home exchange (e.g. NVDA, TT, ASML.AS) with real volume and are converted to EUR with the exchange rate at the end of the same day (USD, GBp, JPY, HKD, CAD, NOK, SEK, ...)
-- 250 daily / 450 hourly values are loaded, indicators are calculated on the full history and the last 100 values are evaluated
+- 300 daily / 450 hourly values are loaded, crypto and stocks alike, and the indicators are calculated on all of them (the 200-day average then exists for each of the 100 shown days); support/resistance, chart patterns and the AI figures use the last 250 days / 450 hours, the last 100 values are evaluated
 - Scoring system from RSI14, SMA7/VMA7, ROC5/VROC5 with volume support and fake-out detection, shown as an easy score 1–10 with reasons
 - EMA 12/26 crossovers, Bollinger Bands (20,2), 7-day trend slope
 - Support/resistance zones from pivot points of the full history (stocks: daily high/low, like on TradingView)
 - Chart pattern detection: Double/Triple Top/Bottom and (Inverse) Head and Shoulders with neckline and the price that ends the pattern (no price target: no edge in the backtests); only clear patterns from closing prices (size, equal peaks, a trend before, breakout soon after the pattern)
 - Market comparison for stocks: the leading index of the home country and the US sector ETF today, and whether the stock moved in line with, weaker or stronger than the market (figure vsIndex)
-- Quality of a company (stocks): profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly accounts, each compared with 99 large companies from all sectors in the USA and Europe (a fixed list that comes with CaSa, its figures loaded at night), in alarms, /analyse and the AI prompt; the AI also gets profit and safety of the year before, free cash flow against net income, EV/EBITDA at the past year-ends and the growth the price assumes, compared with how often companies of that size reached it
+- Quality of a company (stocks): profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly accounts, each compared with about 30 large companies of the same sector, listed in the USA or European (a fixed list of 330 companies that comes with CaSa, its figures loaded at night), in alarms, /analyse and the AI prompt; the AI also gets profit and safety of the year before, free cash flow against net income, EV/EBITDA at the past year-ends and the growth the price assumes, compared with how often companies of that size reached it
 
 **Alarms**
 - Automatic analysis of all assets marked with `on` in `assets.ini`: crypto every hour, stocks and crypto daily at the times in `config.ini` `[schedule]` (default 09:30, 17:45, 22:30)
@@ -27,12 +27,13 @@
 **Charts and Messages**
 - Chart without weekend gaps: price with price tag, EMAs, Bollinger Bands, signals, support/resistance (R1/S1), chart pattern, volume bars and volume profile; values in EUR and in the currency of the home exchange (e.g. "352.14 € (386.29 $ · -11.4 %)")
 - Compact Telegram messages for the phone: header with the asset, the kind of message and a "Trigger:" line (e.g. `Trigger: Total P&L -8.8 % < -5 % (100d)`), a plain first sentence ("In short: …"), the price score 1–10 (rates the chart, not the company) with one text block of short sentences, a short backtest line, a collapsed numbered figure list with coloured bars (green good, yellow neutral, red bad) and one line that explains them and the market line
-- Buttons below every alarm and info: 🤖 Guide (File), and with a Claude API key 🤖 Guide (API)
+- Buttons below every alarm and info: 🤖 Guide (File), and with a Claude API key 🤖 Guide (API); first you choose the language of the answer (English, German or French)
 - Daily ranking of all assets by 1-day P&L
 - Evening summary as one Telegram message (album of two images: daily P&L and daily screening (crypto and stocks in one table)); the trading result once a week (Sunday 12:00, changeable)
-- Daily P&L of your own positions (crypto and stocks together) after the summary: value, 1-day profit/loss in € and %, total profit/loss, total row; for stocks and ETFs their share of your stocks and, with a target in `strategy.txt`, the target weight
+- Daily P&L of your own positions (crypto and stocks together) after the summary: value, 1-day profit/loss in € and %, total profit/loss, total row (with the quantity you hold now, also after a buy or sale since the last analysis; shares bought today count from their price, trades before a stock split in today's shares); for stocks and ETFs their share of your stocks and, with a target in `strategy.txt`, the target weight. Below it the dividends included in the total P&L and the split of your stocks and ETFs by sector and by currency (ETFs one group, not in the currencies)
+- Dividends: each dividend per share from Yahoo (in euro, before tax) times the shares you held before its ex-date; part of the total P&L, the Loss limit alarm and the weekly trading result; counted for the last two years
 - Target weights for a buying strategy (`strategy.txt`, e.g. Microsoft 5 %): alarms and infos of such an asset show the target, the current share and how many euros are missing or how many euros and shares are above it
-- P&L chart of the last 13 weeks as weekly bars, below it the figures as a short P&L statement (realised and unrealised before fees, fees, net result, capital tied up, return): the realised profit/loss of your sales in each week (from `transactions.csv`, FIFO) in full colour, one part per sale (white line between them; gains upwards, losses downwards); for the current week also the profit or loss of your open positions if you sold them today (value minus what you paid, since the buy) in light colour, one part per open asset (gains upwards, losses downwards). Values only for the realised parts. At the top the realised total of the 13 weeks, below it in brackets the gains and losses of the open positions if sold today, e.g. (+400.00 | −700.00) € open positions
+- P&L chart of the last 13 weeks as weekly bars, below it the figures as a short P&L statement (realised and unrealised before fees, fees, dividends before tax, net result, capital tied up, return): the realised profit/loss of your sales in each week (from `transactions.csv`, FIFO) in full colour, one part per sale and one for the dividends of the week (white line between them; gains upwards, losses downwards); for the current week also the profit or loss of your open positions if you sold them today (value minus what you paid, since the buy) in light colour, one part per open asset (gains upwards, losses downwards). Values only for the realised parts. At the top the realised total of the 13 weeks, below it in brackets the gains and losses of the open positions if sold today, e.g. (+400.00 | −700.00) € open positions
 
 **Portfolio**
 - Buys and sells with `/record` or the 🟢 Record buy / 🔴 Record sell buttons, saved in `transactions.csv` (FIFO bookkeeping, amounts in EUR)
@@ -51,7 +52,8 @@
 - Quarterly results: automatic reminder one day before for all stocks in the alarm analysis (date from Yahoo; ETFs have none), plus daily analysis
 
 **Operation**
-- `/status`: a health check with a checklist of what CaSa tests right now (bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last 3 weeks, Yahoo, CoinGecko, the keys, Python and the package versions) and the 📄 Show log file button
+- `/status`: a health check with a checklist of what CaSa tests right now (bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last 3 weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions) and the 📄 Show log file button
 - `logfile.txt`: one line per event with date, time, level (INFO, WARNING, ERROR, CRITICAL) and message; errors that a library only shows in the console are written too; a health check line every 6 hours
 - The results of the last daily analysis are kept over a restart: `/portfolio` works right away
 - Updates with `/update` and a daily check for a new release
+- `/settings`: Status, Update, Restart and Pause behind one menu item; Pause stops Telegram on this CaSa for 1 to 720 minutes (to test CaSa on a PC with the same bot), its messages follow afterwards

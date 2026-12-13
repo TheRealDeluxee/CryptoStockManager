@@ -20,6 +20,7 @@ CaSa watches your cryptocurrencies and stocks, analyses them with technical indi
   - [Configuration](docs/configuration.md)
   - [Project structure](docs/project-structure.md)
   - [Roadmap](docs/roadmap.md)
+  - [Comparison with other tools](docs/comparison.md)
 - [Known Limitations](#known-limitations)
 - [Versioning](#versioning)
 - [License, Disclaimer and Links](#license)
@@ -59,7 +60,7 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 - **Plans and limits:** alerts for buy zones, sell zones, stop levels and position loss limits. CaSa never places trades.
 - **Portfolio tracking:** record purchases and sales in Telegram and receive evening summaries of your holdings and profit or loss.
 - **Dates and reminders:** upcoming earnings where dates are available, plus your own events.
-- **Optional AI research:** the Guide request as one file for ChatGPT or Claude (🤖 Guide (File)). With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
+- **Optional AI research:** the Guide request as one file for ChatGPT or Claude (🤖 Guide (File)), the answer in English, German or French. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
 
 Prices are displayed in EUR. Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
 
@@ -82,7 +83,7 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 - Your files are in the folder `data`, apart from the program files (moved by CaSa at the first start)
 - Messages for beginners: an "In short" sentence, coloured squares explained in plain words, RSI as on TradingView
-- Quality figures ranked against a fixed list of 99 large companies, loaded at night
+- Quality figures ranked within the sector against a fixed list of 330 large companies, loaded at night
 - Chart: volume profile as on TradingView (crypto with Binance's daily high/low); only clear chart patterns, no target
 - Exchange rate at the end of the day; `/status` checks Python and the packages and can clear the log
 
@@ -99,6 +100,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
+| [Comparison with other tools](docs/comparison.md) | CaSa next to six open-source projects and five commercial apps, graded like a consumer test: what only CaSa combines and where others are better |
 
 ## Known Limitations
 

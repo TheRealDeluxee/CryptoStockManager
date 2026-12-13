@@ -1,8 +1,9 @@
 # Comparison list of the quality figures (Profit, Safety, Price and Growth in the messages): CaSa ranks a
-# stock against these companies, not against your own stocks. It comes with CaSa and is changed only by an
-# update: do not edit it (an update needs the file unchanged).
-# Chosen on 12/12/2026 by backtests/quality_list.py: per Yahoo sector the 5 largest companies listed in the USA
-# and the 4 largest listed in Europe, by market value in euro on that day, from about 280 large companies.
+# stock against the companies of its sector in this list, not against your own stocks. It comes with CaSa
+# and is changed only by an update: do not edit it (an update needs the file unchanged).
+# Chosen on 13/12/2026 by backtests/quality_list.py: per Yahoo sector the 17 largest companies listed in the USA
+# (also Asian and other companies with a US listing) and the 13 largest European companies, by market value in euro on
+# that day, from all stocks of the sector on the main US and European exchanges (Yahoo's screener).
 # CaSa loads their yearly figures at night (config.ini [schedule] quality_list), each once a week.
 # One Yahoo ticker per line; name, sector and region after "#" are only for reading.
 
@@ -10,12 +11,33 @@
 AAPL        # Apple Inc. · USA
 MSFT        # Microsoft Corporation · USA
 NVDA        # NVIDIA Corporation · USA
+TSM         # Taiwan Semiconductor Manufacturing Company Limited · USA, Taiwan
 AVGO        # Broadcom Inc. · USA
+ANT         # Anthropic, PBC · USA
+SKHY        # SK hynix Inc. · USA, South Korea
+MU          # Micron Technology, Inc. · USA
 AMD         # Advanced Micro Devices, Inc. · USA
-ASML.AS     # ASML Holding N.V. · Europe
-SAP.DE      # SAP SE · Europe
-IFX.DE      # Infineon Technologies AG · Europe
-NOKIA.HE    # Nokia Oyj · Europe
+CSCO        # Cisco Systems, Inc. · USA
+PLTR        # Palantir Technologies Inc. · USA
+PANW        # Palo Alto Networks, Inc. · USA
+ORCL        # Oracle Corporation · USA
+INTC        # Intel Corporation · USA
+IBM         # International Business Machines Corporation · USA
+TXN         # Texas Instruments Incorporated · USA
+AMAT        # Applied Materials, Inc. · USA
+ASML.AS     # ASML Holding N.V. · Europe, Netherlands
+SAP.DE      # SAP SE · Europe, Germany
+IFX.DE      # Infineon Technologies AG · Europe, Germany
+NOKIA.HE    # Nokia Oyj · Europe, Finland
+ERIC-B.ST   # Telefonaktiebolaget LM Ericsson (publ) · Europe, Sweden
+ASM.AS      # ASM International NV · Europe, Netherlands
+DSY.PA      # Dassault Systèmes SE · Europe, France
+AMS.MC      # Amadeus IT Group, S.A. · Europe, Spain
+ADYEN.AS    # Adyen N.V. · Europe, Netherlands
+HEXA-B.ST   # Hexagon AB (publ) · Europe, Sweden
+BSP.VI      # Bending Spoons SpA · Europe, Italy
+CAP.PA      # Capgemini SE · Europe, France
+LOGN.SW     # Logitech International S.A. · Europe, Switzerland
 
 # Communication Services
 GOOGL       # Alphabet Inc. · USA
@@ -23,32 +45,95 @@ META        # Meta Platforms, Inc. · USA
 NFLX        # Netflix, Inc. · USA
 DIS         # The Walt Disney Company · USA
 VZ          # Verizon Communications Inc. · USA
-DTE.DE      # Deutsche Telekom AG · Europe
-ORA.PA      # Orange S.A. · Europe
-SCMN.SW     # Swisscom AG · Europe
-VOD.L       # Vodafone Group Public Limited Company · Europe
+TMUS        # T-Mobile US, Inc. · USA
+T           # AT&T Inc. · USA
+APP         # AppLovin Corporation · USA
+SPOT        # Spotify Technology S.A. · USA, Sweden
+CMCSA       # Comcast Corporation · USA
+AMX         # América Móvil, S.A.B. de C.V. · USA, Mexico
+NTES        # NetEase, Inc. · USA, China
+RBLX        # Roblox Corporation · USA
+LYV         # Live Nation Entertainment, Inc. · USA
+TTWO        # Take-Two Interactive Software, Inc. · USA
+FOXA        # Fox Corporation · USA
+TKO         # TKO Group Holdings, Inc. · USA
+DTE.DE      # Deutsche Telekom AG · Europe, Germany
+ORA.PA      # Orange S.A. · Europe, France
+SCMN.SW     # Swisscom AG · Europe, Switzerland
+VOD.L       # Vodafone Group Public Limited Company · Europe, United Kingdom
+UMG.AS      # Universal Music Group N.V. · Europe, Netherlands
+PUB.PA      # Publicis Groupe S.A. · Europe, France
+BT-A.L      # BT Group plc · Europe, United Kingdom
+TEF.MC      # Telefónica, S.A. · Europe, Spain
+TELIA.ST    # Telia Company AB (publ) · Europe, Sweden
+KPN.AS      # Koninklijke KPN N.V. · Europe, Netherlands
+TEL.OL      # Telenor ASA · Europe, Norway
+INF.L       # Informa plc · Europe, United Kingdom
+AAF.L       # Airtel Africa Plc · Europe, United Kingdom
 
 # Consumer Cyclical
 AMZN        # Amazon.com, Inc. · USA
 TSLA        # Tesla, Inc. · USA
 HD          # The Home Depot, Inc. · USA
+TM          # Toyota Motor Corporation · USA, Japan
+BABA        # Alibaba Group Holding Limited · USA, China
 MCD         # McDonald's Corporation · USA
 TJX         # The TJX Companies, Inc. · USA
-MC.PA       # LVMH Moët Hennessy - Louis Vuitton, Société Européenne · Europe
-ITX.MC      # Industria de Diseño Textil, S.A. · Europe
-RMS.PA      # Hermès International Société en commandite par actions · Europe
-CFR.SW      # Compagnie Financière Richemont SA · Europe
+LOW         # Lowe's Companies, Inc. · USA
+PDD         # PDD Holdings Inc. · USA, Ireland
+SBUX        # Starbucks Corporation · USA
+BKNG        # Booking Holdings Inc. · USA
+ABNB        # Airbnb, Inc. · USA
+MAR         # Marriott International, Inc. · USA
+RCL         # Royal Caribbean Cruises Ltd. · USA
+CVNA        # Carvana Co. · USA
+HLT         # Hilton Worldwide Holdings Inc. · USA
+DASH        # DoorDash, Inc. · USA
+MC.PA       # LVMH Moët Hennessy - Louis Vuitton, Société Européenne · Europe, France
+ITX.MC      # Industria de Diseño Textil, S.A. · Europe, Spain
+RMS.PA      # Hermès International Société en commandite par actions · Europe, France
+CFR.SW      # Compagnie Financière Richemont SA · Europe, Switzerland
+CDI.PA      # Christian Dior SE · Europe, France
+PRX.AS      # Prosus N.V. · Europe, Netherlands
+RACE.MI     # Ferrari N.V. · Europe, Italy
+CPG.L       # Compass Group PLC · Europe, United Kingdom
+P911.DE     # Dr. Ing. h.c. F. Porsche AG · Europe, Germany
+MBG.DE      # Mercedes-Benz Group AG · Europe, Germany
+BMW.DE      # Bayerische Motoren Werke Aktiengesellschaft · Europe, Germany
+VOW3.DE     # Volkswagen AG · Europe, Germany
+ADS.DE      # adidas AG · Europe, Germany
 
 # Consumer Defensive
 WMT         # Walmart Inc. · USA
 COST        # Costco Wholesale Corporation · USA
 KO          # The Coca-Cola Company · USA
-PG          # The Procter & Gamble Company · USA
 PM          # Philip Morris International Inc. · USA
-OR.PA       # L'Oréal S.A. · Europe
-NESN.SW     # Nestlé S.A. · Europe
-ABI.BR      # Anheuser-Busch InBev SA/NV · Europe
-ULVR.L      # Unilever PLC · Europe
+PEP         # PepsiCo, Inc. · USA
+MO          # Altria Group, Inc. · USA
+MNST        # Monster Beverage Corporation · USA
+MDLZ        # Mondelez International, Inc. · USA
+CL          # Colgate-Palmolive Company · USA
+TGT         # Target Corporation · USA
+KMB         # Kimberly-Clark Corporation · USA
+KDP         # Keurig Dr Pepper Inc. · USA
+JBS         # JBS N.V. · USA, Netherlands
+FMX         # Fomento Económico Mexicano, S.A.B. de C.V. · USA, Mexico
+ABEV        # Ambev S.A. · USA, Brazil
+EL          # The Estée Lauder Companies Inc. · USA
+SYY         # Sysco Corporation · USA
+OR.PA       # L'Oréal S.A. · Europe, France
+NESN.SW     # Nestlé S.A. · Europe, Switzerland
+ABI.BR      # Anheuser-Busch InBev SA/NV · Europe, Belgium
+ULVR.L      # Unilever PLC · Europe, United Kingdom
+BATS.L      # British American Tobacco p.l.c. · Europe, United Kingdom
+LISP.SW     # Chocoladefabriken Lindt & Sprüngli AG · Europe, Switzerland
+DGE.L       # Diageo plc · Europe, United Kingdom
+CCEP.L      # Coca-Cola Europacific Partners PLC · Europe, United Kingdom
+HEIA.AS     # Heineken N.V. · Europe, Netherlands
+BN.PA       # Danone S.A. · Europe, France
+RKT.L       # Reckitt Benckiser Group plc · Europe, United Kingdom
+TSCO.L      # Tesco PLC · Europe, United Kingdom
+HEN3.DE     # Henkel AG & Co. KGaA · Europe, Germany
 
 # Healthcare
 LLY         # Eli Lilly and Company · USA
@@ -56,10 +141,31 @@ JNJ         # Johnson & Johnson · USA
 ABBV        # AbbVie Inc. · USA
 MRK         # Merck & Co., Inc. · USA
 UNH         # UnitedHealth Group Incorporated · USA
-RO.SW       # Roche Holding AG · Europe
-AZN.L       # AstraZeneca PLC · Europe
-NOVN.SW     # Novartis AG · Europe
-NOVO-B.CO   # Novo Nordisk A/S · Europe
+AMGN        # Amgen Inc. · USA
+TMO         # Thermo Fisher Scientific Inc. · USA
+GILD        # Gilead Sciences, Inc. · USA
+ABT         # Abbott Laboratories · USA
+PFE         # Pfizer Inc. · USA
+DHR         # Danaher Corporation · USA
+ISRG        # Intuitive Surgical, Inc. · USA
+VRTX        # Vertex Pharmaceuticals Incorporated · USA
+BMY         # Bristol-Myers Squibb Company · USA
+MCK         # McKesson Corporation · USA
+SYK         # Stryker Corporation · USA
+MDT         # Medtronic plc · USA, Ireland
+RO.SW       # Roche Holding AG · Europe, Switzerland
+NOVN.SW     # Novartis AG · Europe, Switzerland
+AZN.L       # AstraZeneca PLC · Europe, United Kingdom
+NOVO-B.CO   # Novo Nordisk A/S · Europe, Denmark
+SAN.PA      # Sanofi · Europe, France
+GSK.L       # GSK plc · Europe, United Kingdom
+EL.PA       # EssilorLuxottica Société anonyme · Europe, France
+MRK.DE      # Merck KGaA · Europe, Germany
+UCB.BR      # UCB SA · Europe, Belgium
+BAYN.DE     # Bayer Aktiengesellschaft · Europe, Germany
+LONN.SW     # Lonza Group AG · Europe, Switzerland
+SHL.DE      # Siemens Healthineers AG · Europe, Germany
+GALD.SW     # Galderma Group AG · Europe, Switzerland
 
 # Financial Services
 BRK-B       # Berkshire Hathaway Inc. · USA
@@ -67,43 +173,127 @@ JPM         # JPMorgan Chase & Co. · USA
 V           # Visa Inc. · USA
 MA          # Mastercard Incorporated · USA
 BAC         # Bank of America Corporation · USA
-HSBA.L      # HSBC Holdings plc · Europe
-ALV.DE      # Allianz SE · Europe
-SAN.MC      # Banco Santander, S.A. · Europe
-UBSG.SW     # UBS Group AG · Europe
+MS          # Morgan Stanley · USA
+RY          # Royal Bank of Canada · USA, Canada
+GS          # The Goldman Sachs Group, Inc. · USA
+WFC         # Wells Fargo & Company · USA
+MUFG        # Mitsubishi UFJ Financial Group, Inc. · USA, Japan
+AXP         # American Express Company · USA
+C           # Citigroup Inc. · USA
+TD          # The Toronto-Dominion Bank · USA, Canada
+BLK         # BlackRock, Inc. · USA
+SCHW        # The Charles Schwab Corporation · USA
+HDB         # HDFC Bank Limited · USA, India
+BX          # Blackstone Inc. · USA
+HSBA.L      # HSBC Holdings plc · Europe, United Kingdom
+ALV.DE      # Allianz SE · Europe, Germany
+SAN.MC      # Banco Santander, S.A. · Europe, Spain
+UBSG.SW     # UBS Group AG · Europe, Switzerland
+BBVA.MC     # Banco Bilbao Vizcaya Argentaria, S.A. · Europe, Spain
+UCG.MI      # UniCredit S.p.A. · Europe, Italy
+INVE-B.ST   # Investor AB (publ) · Europe, Sweden
+ZURN.SW     # Zurich Insurance Group AG · Europe, Switzerland
+BNP.PA      # BNP Paribas SA · Europe, France
+ISP.MI      # Intesa Sanpaolo S.p.A. · Europe, Italy
+CS.PA       # AXA SA · Europe, France
+CABK.MC     # CaixaBank, S.A. · Europe, Spain
+INGA.AS     # ING Groep N.V. · Europe, Netherlands
 
 # Industrials
+SPCX        # Space Exploration Technologies Corp. · USA
 GE          # GE Aerospace · USA
 RTX         # RTX Corporation · USA
 CAT         # Caterpillar Inc. · USA
-UNP         # Union Pacific Corporation · USA
+GEV         # GE Vernova Inc. · USA
 DE          # Deere & Company · USA
-SIE.DE      # Siemens Aktiengesellschaft · Europe
-AIR.PA      # Airbus SE · Europe
-RR.L        # Rolls-Royce Holdings plc · Europe
-SAF.PA      # Safran SA · Europe
+UNP         # Union Pacific Corporation · USA
+LMT         # Lockheed Martin Corporation · USA
+BA          # The Boeing Company · USA
+ETN         # Eaton Corporation plc · USA, Ireland
+PH          # Parker-Hannifin Corporation · USA
+GD          # General Dynamics Corporation · USA
+MMM         # 3M Company · USA
+WM          # Waste Management, Inc. · USA
+UPS         # United Parcel Service, Inc. · USA
+HWM         # Howmet Aerospace Inc. · USA
+PWR         # Quanta Services, Inc. · USA
+SIE.DE      # Siemens Aktiengesellschaft · Europe, Germany
+AIR.PA      # Airbus SE · Europe, Netherlands
+RR.L        # Rolls-Royce Holdings plc · Europe, United Kingdom
+SAF.PA      # Safran SA · Europe, France
+ABBN.SW     # ABB Ltd · Europe, Switzerland
+SU.PA       # Schneider Electric S.E. · Europe, France
+ENR.DE      # Siemens Energy AG · Europe, Germany
+ATCO-A.ST   # Atlas Copco AB (publ) · Europe, Sweden
+BA.L        # BAE Systems plc · Europe, United Kingdom
+REL.L       # RELX PLC · Europe, United Kingdom
+DG.PA       # Vinci SA · Europe, France
+DHL.DE      # DHL AG · Europe, Germany
+VOLV-B.ST   # AB Volvo (publ) · Europe, Sweden
 
 # Energy
 XOM         # ExxonMobil Holdings Corporation · USA
 CVX         # Chevron Corporation · USA
 COP         # ConocoPhillips · USA
+ENB         # Enbridge Inc. · USA, Canada
+PBR         # Petróleo Brasileiro S.A. - Petrobras · USA, Brazil
 MPC         # Marathon Petroleum Corporation · USA
+VLO         # Valero Energy Corporation · USA
 PSX         # Phillips 66 · USA
-SHEL.L      # Shell plc · Europe
-TTE.PA      # TotalEnergies SE · Europe
-BP.L        # BP p.l.c. · Europe
-EQNR.OL     # Equinor ASA · Europe
+CNQ         # Canadian Natural Resources Limited · USA, Canada
+WMB         # The Williams Companies, Inc. · USA
+EPD         # Enterprise Products Partners L.P. · USA
+SU          # Suncor Energy Inc. · USA, Canada
+EOG         # EOG Resources, Inc. · USA
+KMI         # Kinder Morgan, Inc. · USA
+TRP         # TC Energy Corporation · USA, Canada
+SLB         # SLB N.V. · USA
+LNG         # Cheniere Energy, Inc. · USA
+SHEL.L      # Shell plc · Europe, United Kingdom
+TTE.PA      # TotalEnergies SE · Europe, France
+BP.L        # BP p.l.c. · Europe, United Kingdom
+EQNR.OL     # Equinor ASA · Europe, Norway
+ENI.MI      # Eni S.p.A. · Europe, Italy
+REP.MC      # Repsol, S.A. · Europe, Spain
+OMV.VI      # OMV Aktiengesellschaft · Europe, Austria
+AKRBP.OL    # Aker BP ASA · Europe, Norway
+NESTE.HE    # Neste Oyj · Europe, Finland
+GALP.LS     # Galp Energia, SGPS, S.A. · Europe, Portugal
+VAR.OL      # Vår Energi ASA · Europe, Norway
+SUBC.OL     # Subsea 7 S.A. · Europe, Luxembourg
+SPM3.VI     # Saipem SpA · Europe, Italy
 
 # Basic Materials
-LIN         # Linde plc · USA
+LIN         # Linde plc · USA, United Kingdom
+BHP         # BHP Group Limited · USA, Australia
+SCCO        # Southern Copper Corporation · USA
 NEM         # Newmont Corporation · USA
+AEM         # Agnico Eagle Mines Limited · USA, Canada
 SHW         # The Sherwin-Williams Company · USA
 ECL         # Ecolab Inc. · USA
 FCX         # Freeport-McMoRan Inc. · USA
-RIO.L       # Rio Tinto Group · Europe
-AI.PA       # L'Air Liquide S.A. · Europe
-GLEN.L      # Glencore plc · Europe
-HOLN.SW     # Holcim AG · Europe
+APD         # Air Products and Chemicals, Inc. · USA
+CRH         # CRH plc · USA, Ireland
+WPM         # Wheaton Precious Metals Corp. · USA, Canada
+B           # Barrick Mining Corporation · USA, Canada
+NUE         # Nucor Corporation · USA
+FNV         # Franco-Nevada Corporation · USA, Canada
+VALE        # Vale S.A. · USA, Brazil
+MLM         # Martin Marietta Materials, Inc. · USA
+AU          # AngloGold Ashanti plc · USA
+RIO.L       # Rio Tinto Group · Europe, United Kingdom
+AI.PA       # L'Air Liquide S.A. · Europe, France
+GLEN.L      # Glencore plc · Europe, Switzerland
+HOLN.SW     # Holcim AG · Europe, Switzerland
+AAL.L       # Anglo American plc · Europe, United Kingdom
+BAS.DE      # BASF SE · Europe, Germany
+GIVN.SW     # Givaudan SA · Europe, Switzerland
+MT.AS       # ArcelorMittal S.A. · Europe, Luxembourg
+ANTO.L      # Antofagasta plc · Europe, United Kingdom
+SIKA.SW     # Sika AG · Europe, Switzerland
+HEI.DE      # Heidelberg Materials AG · Europe, Germany
+DSFIR.SW    # DSM-Firmenich AG · Europe, Switzerland
+NSIS-B.CO   # Novozymes A/S · Europe, Denmark
 
 # Utilities
 NEE         # NextEra Energy, Inc. · USA
@@ -111,10 +301,31 @@ SO          # The Southern Company · USA
 DUK         # Duke Energy Corporation · USA
 CEG         # Constellation Energy Corporation · USA
 AEP         # American Electric Power Company, Inc. · USA
-IBE.MC      # Iberdrola, S.A. · Europe
-ENEL.MI     # Enel SpA · Europe
-NG.L        # National Grid plc · Europe
-ENGI.PA     # Engie SA · Europe
+D           # Dominion Energy, Inc. · USA
+BIP         # Brookfield Infrastructure Partners Inc. · USA
+SRE         # Sempra · USA
+XEL         # Xcel Energy Inc. · USA
+ETR         # Entergy Corporation · USA
+EXC         # Exelon Corporation · USA
+VST         # Vistra Corp. · USA
+ED          # Consolidated Edison, Inc. · USA
+WEC         # WEC Energy Group, Inc. · USA
+PEG         # Public Service Enterprise Group Incorporated · USA
+AWK         # American Water Works Company, Inc. · USA
+PCG         # PG&E Corporation · USA
+IBE.MC      # Iberdrola, S.A. · Europe, Spain
+ENEL.MI     # Enel SpA · Europe, Italy
+NG.L        # National Grid plc · Europe, United Kingdom
+ENGI.PA     # Engie SA · Europe, France
+EOAN.DE     # E.ON SE · Europe, Germany
+RWE.DE      # RWE Aktiengesellschaft · Europe, Germany
+ELE.MC      # Endesa, S.A. · Europe, Spain
+SSE.L       # SSE plc · Europe, United Kingdom
+NTGY.MC     # Naturgy Energy Group, S.A. · Europe, Spain
+ORSTED.CO   # Ørsted A/S · Europe, Denmark
+VER.VI      # VERBUND AG · Europe, Austria
+EBK.DE      # EnBW Energie Baden-Württemberg AG · Europe, Germany
+EDP.LS      # EDP, S.A. · Europe, Portugal
 
 # Real Estate
 WELL        # Welltower Inc. · USA
@@ -122,7 +333,28 @@ PLD         # Prologis, Inc. · USA
 EQIX        # Equinix, Inc. · USA
 AMT         # American Tower Corporation · USA
 SPG         # Simon Property Group, Inc. · USA
-CLNX.MC     # Cellnex Telecom, S.A. · Europe
-VNA.DE      # Vonovia SE · Europe
-SGRO.L      # SEGRO Plc · Europe
-URW.PA      # Unibail-Rodamco-Westfield SE · Europe
+DLR         # Digital Realty Trust, Inc. · USA
+PSA         # Public Storage · USA
+O           # Realty Income Corporation · USA
+VMRK        # Vivmark Residential · USA
+VTR         # Ventas, Inc. · USA
+CBRE        # CBRE Group, Inc. · USA
+CCI         # Crown Castle Inc. · USA
+EXR         # Extra Space Storage Inc. · USA
+IRM         # Iron Mountain Incorporated · USA
+VICI        # VICI Properties Inc. · USA
+BEKE        # KE Holdings Inc. · USA, China
+SBAC        # SBA Communications Corporation · USA
+CLNX.MC     # Cellnex Telecom, S.A. · Europe, Spain
+VNA.DE      # Vonovia SE · Europe, Germany
+SGRO.L      # SEGRO Plc · Europe, United Kingdom
+URW.PA      # Unibail-Rodamco-Westfield SE · Europe, France
+SPSN.SW     # Swiss Prime Site AG · Europe, Switzerland
+LI.PA       # Klépierre SA · Europe, France
+SAGA-B.ST   # AB Sagax (publ) · Europe, Sweden
+PSPN.SW     # PSP Swiss Property AG · Europe, Switzerland
+INW.MI      # Infrastrutture Wireless Italiane S.p.A. · Europe, Italy
+LAND.L      # Land Securities Group Plc · Europe, United Kingdom
+DWNI.DE     # Deutsche Wohnen SE · Europe, Germany
+MRL.MC      # MERLIN Properties SOCIMI, S.A. · Europe, Spain
+O5G.DE      # CPI Property Group · Europe, Luxembourg

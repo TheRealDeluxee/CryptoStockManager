@@ -11,12 +11,15 @@ Important:
 
 import asyncio
 import configparser
+import contextvars
 import csv
 import html
+import itertools
 import logging
 import os
 import tempfile
 import signal
+import time
 import traceback
 import types
 from queue import Empty
@@ -29,7 +32,7 @@ from typing import Dict
 from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardButton, InlineKeyboardMarkup,
                       InputMediaPhoto, LinkPreviewOptions)
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
-from telegram.error import BadRequest, Conflict, NetworkError
+from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter
 
 # console lines like those of logfile.txt (time, INFO/WARN/ERROR, a library's name); main program and bot
 _console = logging.StreamHandler()
@@ -193,51 +196,104 @@ async def _reply_long(update, text):
         await update.message.reply_text(part, parse_mode=None)
 
 
-async def _send_text(app, chat_id, text, parse_mode, markup=None):
+TELEGRAM_FLOOD_TRIES = 3     # "too many requests": wait as long as Telegram asks, at most this often
+TELEGRAM_NETWORK_PAUSES = (5, 15, 45)   # seconds before each further try after a network error (growing)
+TELEGRAM_KEEP_PAUSE = 120    # a message kept while Telegram cannot be reached: next try after this many seconds
+TELEGRAM_KEEP_HOURS = 24     # a kept message older than this is dropped (ERROR in the log)
+TELEGRAM_KEEP_MAX = 100      # at most this many kept messages; beyond it the oldest is dropped
+TELEGRAM_PAUSE_MAX = 720             # longest Telegram pause in minutes (/pause)
+TELEGRAM_PAUSE_CHOICES = (15, 30, 60, 120)   # buttons of the pause question; any other number can be typed
+TELEGRAM_PAUSE_ASKED = 600           # a typed number counts as the pause this many seconds after the question
+# the pauses of _with_retry; a kept message gets one try without pauses (see _notify_worker)
+_network_pauses = contextvars.ContextVar('network_pauses', default=TELEGRAM_NETWORK_PAUSES)
+_kept_numbers = itertools.count(1)   # file names of kept charts
+
+
+def _retry_seconds(error):
+    """The wait Telegram asks for: seconds or a timedelta, depending on the library version."""
+    wait = error.retry_after
+    return wait.total_seconds() if isinstance(wait, timedelta) else float(wait)
+
+
+async def _with_retry(send):
+    """One Telegram call with retries as in freqtrade's Telegram module: "too many requests" (RetryAfter) waits as
+    long as Telegram asks, at most TELEGRAM_FLOOD_TRIES times; a network error or timeout is tried again after the
+    growing TELEGRAM_NETWORK_PAUSES (13/12/2026: one try after 5 s was not enough on the Pi). A retry can double a
+    message whose answer was lost: better than none. A rejected message (BadRequest) is not sent again.
+    send: a function without arguments that makes the call (a file is opened again for each try)."""
+    flood = network = 0
+    pauses = _network_pauses.get()
+    while True:
+        try:
+            return await send()
+        except RetryAfter as error:
+            if flood >= TELEGRAM_FLOOD_TRIES:
+                raise
+            flood += 1
+            wait = _retry_seconds(error)
+            func.log_print(f"Telegram: too many messages, next try in {wait:.0f} s", 'WARN')
+            await asyncio.sleep(wait)
+        except BadRequest:   # a subclass of NetworkError: the message itself was rejected
+            raise
+        except NetworkError as error:
+            if network >= len(pauses):
+                raise
+            wait = pauses[network]
+            network += 1
+            func.log_print(f"Telegram: network error ({error}), try {network + 1} of {len(pauses) + 1} in {wait} s",
+                           'NETWORK')
+            await asyncio.sleep(wait)
+
+
+async def _send_photo(app, path, **options):
+    with open(path, 'rb') as photo:   # opened for each try: a retry must send the whole file again
+        return await app.bot.send_photo(photo=photo, **options)
+
+
+async def _send_text(app, chat_id, text, parse_mode, markup=None, silent=False):
     """Text message; HTML that fits (visible text <= 4096) is sent whole. Longer HTML cannot be split safely
-    (a cut <pre> or <b> would be rejected by Telegram): it is sent as plain text in several parts."""
+    (a cut <pre> or <b> would be rejected by Telegram): it is sent as plain text in several parts.
+    silent: without a sound on the phone (an info, see _notify_worker)."""
     if parse_mode == 'HTML' and func.telegram_length(text) > 4096:
         text, parse_mode = func._strip_telegram_html(text), None
     parts = [text] if parse_mode == 'HTML' else list(_text_chunks(text))   # list: number of parts is needed below
     for number, part in enumerate(parts, 1):
         # no link preview: keeps e.g. the start message with the GitHub link compact
         options = dict(chat_id=chat_id, link_preview_options=LinkPreviewOptions(is_disabled=True),
-                       reply_markup=markup if number == len(parts) else None)
+                       reply_markup=markup if number == len(parts) else None, disable_notification=silent)
         try:
-            await app.bot.send_message(text=part, parse_mode=parse_mode, **options)
+            await _with_retry(lambda: app.bot.send_message(text=part, parse_mode=parse_mode, **options))
         except BadRequest as error:
             if parse_mode != 'HTML':
                 raise
             # Telegram rejected the formatting: send the same text without it instead of losing it
             func.log_print(f"Telegram HTML rejected ({error}), sent as plain text", 'WARN')
             for plain in _text_chunks(func._strip_telegram_html(part)):
-                await app.bot.send_message(text=plain, **options)
+                await _with_retry(lambda: app.bot.send_message(text=plain, **options))
 
 
 async def _send_album(app, chat_id, item, text):
     """Several images as one Telegram message (media group, at most 10): one notification, each image can
     still be opened on its own. The text is the caption of the first image (longer than 1024 characters: as
-    its own message after the album). The files are deleted afterwards, also when sending failed."""
+    its own message after the album). The files are deleted by _notify_worker (see _message_files)."""
     paths = [os.path.join(item.get('output_dir', 'plots'), name + '.png') for name in item.get('symbols', [])]
-    files = []
-    try:
-        existing = [path for path in paths if os.path.exists(path)]
-        if not existing:
-            raise FileNotFoundError(f"Images missing: {', '.join(paths)}")
-        caption_fits = func.telegram_length(text, False) <= 1024
+    existing = [path for path in paths if os.path.exists(path)]
+    if not existing:
+        raise FileNotFoundError(f"Images missing: {', '.join(paths)}")
+    caption_fits = func.telegram_length(text, False) <= 1024
+
+    async def send():   # the files are opened again for each try
         files = [open(path, 'rb') for path in existing]
-        media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None)
-                 for number, file in enumerate(files)]
-        await app.bot.send_media_group(chat_id=chat_id, media=media)
-        if not caption_fits:
-            await _send_text(app, chat_id, text, None, None)
-    finally:
-        for file in files:
-            file.close()
-        if item.get('delete_after_send'):
-            for path in paths:
-                if os.path.exists(path):
-                    os.remove(path)
+        try:
+            media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None)
+                     for number, file in enumerate(files)]
+            return await app.bot.send_media_group(chat_id=chat_id, media=media)
+        finally:
+            for file in files:
+                file.close()
+    await _with_retry(send)
+    if not caption_fits:
+        await _send_text(app, chat_id, text, None, None)
 
 
 async def _send_document(app, chat_id, item, text, parse_mode):
@@ -245,28 +301,206 @@ async def _send_document(app, chat_id, item, text, parse_mode):
     without it some phone previews show € and umlauts wrongly."""
     options = dict(chat_id=chat_id, document=item['content'].encode('utf-8-sig'), filename=item['file_name'])
     if func.telegram_length(text, parse_mode == 'HTML') > 1024:   # too long for a caption: its own message
-        await app.bot.send_document(**options)
+        await _with_retry(lambda: app.bot.send_document(**options))
         await _send_text(app, chat_id, text, parse_mode)
         return
     try:
-        await app.bot.send_document(caption=text, parse_mode=parse_mode, **options)
+        await _with_retry(lambda: app.bot.send_document(caption=text, parse_mode=parse_mode, **options))
     except BadRequest as error:
         if parse_mode != 'HTML':
             raise
         func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
-        await app.bot.send_document(caption=func._strip_telegram_html(text), **options)
+        await _with_retry(lambda: app.bot.send_document(caption=func._strip_telegram_html(text), **options))
+
+
+def _message_kind(item):
+    """A message of the queue in the log: message, photo (a fixed file such as the logo), chart, file or album."""
+    if item.get('type') == 'image':
+        return 'photo' if item.get('path') else 'chart'
+    return {'document': 'file', 'album': 'album'}.get(item.get('type'), 'message')
+
+
+def _first_line(item):
+    """The first visible line of a message, for the log."""
+    return func._strip_telegram_html(item.get('message', '')).split('\n', 1)[0][:100]
+
+
+def _message_files(item):
+    """The chart files of a message that are deleted after sending (delete_after_send; not e.g. the logo)."""
+    if not item.get('delete_after_send'):
+        return []
+    folder = item.get('output_dir', 'plots')
+    if item.get('type') == 'album':
+        return [os.path.join(folder, name + '.png') for name in item.get('symbols', [])]
+    if item.get('type') == 'image' and not item.get('path'):
+        return [os.path.join(folder, item.get('symbol', 'plot') + '.png')]
+    return []
+
+
+def _delete_files(item):
+    """After sending, also when it failed: otherwise the plots folder slowly fills up."""
+    for path in _message_files(item):
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except OSError:
+            pass
+
+
+def _clock(moment):
+    """HH:MM, with the day when it is not today."""
+    moment = datetime.fromtimestamp(moment)
+    return f"{moment:%H:%M}" if moment.date() == datetime.now().date() else f"{moment:%d/%m %H:%M}"
+
+
+def _late_note(written, paused=False):
+    """Line below a message that was kept because Telegram could not be reached or was paused (/pause)."""
+    reason = 'during the Telegram pause' if paused else 'Telegram could not be reached before'
+    return f"\n\nSent late: written at {_clock(written)}, {reason}."
+
+
+async def _deliver(app, chat_id, item, written=None):
+    """Sends one message of the queue; an error is raised to _send_item. written: the time a kept message was
+    written (a line below it says so)."""
+    text = _priority_prefix(item.get('priority', 0)) + str(item.get('message', ''))
+    if written:
+        text += _late_note(written, item.get('held') == 'pause')
+    parse_mode = 'HTML' if item.get('html') else None  # analysis messages with bold/italic/monospace
+    # optional buttons (e.g. "AI prompt?" after /analyse, "🤖 AI prompt" under alarms) below the message
+    markup = None
+    if item.get('buttons'):
+        markup = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row]
+                                       for row in item['buttons']])
+    if item.get('type') == 'image':
+        # fixed file (e.g. logo in the start message) or a chart from the plots folder
+        path = item.get('path') or os.path.join(item.get('output_dir', 'plots'), item.get('symbol', 'plot') + '.png')
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"Chart missing: {path}")
+        # Telegram allows 1024 visible characters as caption (HTML tags do not count);
+        # longer texts follow as a separate message, nothing is cut off.
+        caption_fits = func.telegram_length(text, parse_mode == 'HTML') <= 1024
+        # an info without a sound on the phone, as freqtrade's "silent" messages: a signal without a
+        # proven edge (docs/alerts.md) need not interrupt; alarms and everything else ring as before
+        silent = bool(item.get('silent'))
+        try:
+            await _with_retry(lambda: _send_photo(
+                app, path, chat_id=chat_id, caption=text if caption_fits else None, parse_mode=parse_mode,
+                reply_markup=markup if caption_fits else None, disable_notification=silent))
+        except BadRequest as error:
+            if not (caption_fits and parse_mode == 'HTML'):
+                raise
+            # formatting of the caption rejected: chart without caption, text follows as plain text
+            func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
+            await _with_retry(lambda: _send_photo(app, path, chat_id=chat_id, disable_notification=silent))
+            caption_fits, text, parse_mode = False, func._strip_telegram_html(text), None
+        if not caption_fits:
+            await _send_text(app, chat_id, text, parse_mode, markup, silent=silent)
+    elif item.get('type') == 'album':
+        await _send_album(app, chat_id, item, text)
+    elif item.get('type') == 'document':
+        await _send_document(app, chat_id, item, text, parse_mode)
+    elif item.get('type') == 'text':
+        await _send_text(app, chat_id, text, parse_mode, markup)
+
+
+async def _send_item(app, chat_id, item, written=None):
+    """Sends one message and writes the result to the log: 'sent', 'failed' (rejected or a file missing: ERROR,
+    not tried again) or 'no connection' (Telegram could not be reached: the caller keeps it, its charts stay)."""
+    kind = _message_kind(item)
+    try:
+        await _deliver(app, chat_id, item, written)
+    except Exception as error:
+        if func.is_network_error(error):
+            return 'no connection'
+        logging.exception('Telegram message could not be sent')
+        func.log_print(f"Telegram {kind} not sent: {type(error).__name__}: {error}\n{_first_line(item)}", 'ERROR')
+        _delete_files(item)
+        return 'failed'
+    late = f" late (written {datetime.fromtimestamp(written):%d/%m %H:%M})" if written else ''
+    func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
+    _delete_files(item)
+    return 'sent'
+
+
+def _keep(kept, item, written=None, pause=False):
+    """Keeps a message that could not be sent for lack of a connection; it is tried again every
+    TELEGRAM_KEEP_PAUSE seconds, the oldest first. Its charts get their own file names: the next analysis of the
+    same asset writes a new chart under the old name. pause: held during the Telegram pause (/pause), sent
+    when it is over."""
+    number = next(_kept_numbers)
+    folder = item.get('output_dir', 'plots')
+    if item.get('delete_after_send'):
+        names = item.get('symbols', []) if item.get('type') == 'album' else \
+            [item.get('symbol', 'plot')] if item.get('type') == 'image' and not item.get('path') else []
+        new_names = []
+        for name in names:
+            new = f"kept_{number}_{name}"
+            try:
+                os.replace(os.path.join(folder, name + '.png'), os.path.join(folder, new + '.png'))
+            except OSError:
+                new = name   # the file is missing: sending it later reports that
+            new_names.append(new)
+        if item.get('type') == 'album':
+            item['symbols'] = new_names
+        elif new_names:
+            item['symbol'] = new_names[0]
+    kept.append((written or time.time(), item))
+    if pause:
+        item['held'] = 'pause'
+        func.log_print(f"Telegram {_message_kind(item)} held during the pause ({len(kept)} held)\n{_first_line(item)}")
+    else:
+        func.log_print(f"Telegram {_message_kind(item)} not sent, no connection: kept, next try in "
+                       f"{TELEGRAM_KEEP_PAUSE // 60} min ({len(kept)} kept)\n{_first_line(item)}", 'NETWORK')
+    while len(kept) > TELEGRAM_KEEP_MAX:
+        _drop(kept, f"more than {TELEGRAM_KEEP_MAX} messages kept")
+
+
+def _drop(kept, reason):
+    """Gives up the oldest kept message: ERROR in the log, its charts are deleted."""
+    written, item = kept.pop(0)
+    func.log_print(f"Telegram {_message_kind(item)} written at {datetime.fromtimestamp(written):%d/%m %H:%M} "
+                   f"dropped ({reason}): {_first_line(item)}", 'ERROR')
+    _delete_files(item)
 
 
 async def _notify_worker(app: Application) -> None:
+    """Sends the messages of the main program in their order. When Telegram cannot be reached (after the pauses
+    of _with_retry) a message is kept and tried again every TELEGRAM_KEEP_PAUSE seconds; newer messages wait
+    behind it, so the order stays. Kept messages are held in memory: a stop or restart of CaSa drops them.
+    During the Telegram pause (/pause) every message is held and sent when the pause is over."""
     notify_q = app.bot_data['notify_q']
     chat_id = app.bot_data['chat_id']
+    kept, next_try, paused = [], 0.0, False   # kept: (time written, item), the oldest first
     while True:
+        was_paused, paused = paused, _paused(app)
+        if was_paused and not paused:
+            next_try = 0.0   # the pause is over: the held messages go out now
+        if kept and not paused and time.monotonic() >= next_try:
+            while kept and time.time() - kept[0][0] > TELEGRAM_KEEP_HOURS * 3600:
+                _drop(kept, f"no connection for {TELEGRAM_KEEP_HOURS} hours")
+            if kept:
+                written, item = kept[0]
+                pauses = _network_pauses.set(())   # one try: a kept message is tried again later anyway
+                try:
+                    result = await _send_item(app, chat_id, item, written)
+                finally:
+                    _network_pauses.reset(pauses)
+                if result == 'no connection':
+                    next_try = time.monotonic() + TELEGRAM_KEEP_PAUSE
+                else:
+                    kept.pop(0)
+                    if not kept:
+                        func.log_print('Telegram pause over: all held messages sent' if item.get('held') == 'pause'
+                                       else 'Telegram can be reached again: all kept messages sent')
+            continue
         try:
             item = notify_q.get_nowait()
         except Empty:
             await asyncio.sleep(0.2)
             continue
         if item is None:
+            while kept:
+                _drop(kept, 'CaSa stops')
             # stop() alone does not end run_polling().
             while not app.running:
                 await asyncio.sleep(0.1)
@@ -274,50 +508,13 @@ async def _notify_worker(app: Application) -> None:
             return
         if not isinstance(item, dict):
             continue
-        try:
-            text = _priority_prefix(item.get('priority', 0)) + str(item.get('message', ''))
-            parse_mode = 'HTML' if item.get('html') else None  # analysis messages with bold/italic/monospace
-            # optional buttons (e.g. "AI prompt?" after /analyse, "🤖 AI prompt" under alarms) below the message
-            markup = None
-            if item.get('buttons'):
-                markup = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row]
-                                               for row in item['buttons']])
-            if item.get('type') == 'image':
-                # fixed file (e.g. logo in the start message) or a chart from the plots folder
-                path = item.get('path') or os.path.join(item.get('output_dir', 'plots'), item.get('symbol', 'plot') + '.png')
-                if not os.path.exists(path):
-                    raise FileNotFoundError(f"Chart missing: {path}")
-                try:
-                    # Telegram allows 1024 visible characters as caption (HTML tags do not count);
-                    # longer texts follow as a separate message, nothing is cut off.
-                    caption_fits = func.telegram_length(text, parse_mode == 'HTML') <= 1024
-                    try:
-                        with open(path, 'rb') as photo:
-                            await app.bot.send_photo(chat_id=chat_id, photo=photo, caption=text if caption_fits else None,
-                                                     parse_mode=parse_mode, reply_markup=markup if caption_fits else None)
-                    except BadRequest as error:
-                        if not (caption_fits and parse_mode == 'HTML'):
-                            raise
-                        # formatting of the caption rejected: chart without caption, text follows as plain text
-                        func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
-                        with open(path, 'rb') as photo:
-                            await app.bot.send_photo(chat_id=chat_id, photo=photo)
-                        caption_fits, text, parse_mode = False, func._strip_telegram_html(text), None
-                    if not caption_fits:
-                        await _send_text(app, chat_id, text, parse_mode, markup)
-                finally:
-                    # also when sending failed: otherwise the plots folder slowly fills up
-                    if item.get('delete_after_send') and os.path.exists(path):
-                        os.remove(path)
-            elif item.get('type') == 'album':
-                await _send_album(app, chat_id, item, text)
-            elif item.get('type') == 'document':
-                await _send_document(app, chat_id, item, text, parse_mode)
-            elif item.get('type') == 'text':
-                await _send_text(app, chat_id, text, parse_mode, markup)
-        except Exception as error:
-            logging.exception('Telegram message could not be sent')
-            func.log_print(f"Telegram message could not be sent: {type(error).__name__}: {error}", 'ERROR')
+        if paused:
+            _keep(kept, item, pause=True)
+        elif kept:   # older messages first: this one waits behind them
+            _keep(kept, item)
+        elif await _send_item(app, chat_id, item) == 'no connection':
+            _keep(kept, item)
+            next_try = time.monotonic() + TELEGRAM_KEEP_PAUSE
         await asyncio.sleep(0)
 
 
@@ -334,7 +531,8 @@ HELP_TEXT = (
         "/analyse – daily analysis of one asset (choose via buttons)\n"
         "🤖 Guide (File), Guide (API) – AI buttons below every alarm, info and /analyse: the same request once as a file "
         "for an AI app such as Claude or ChatGPT (no API costs), once answered here (Claude API key); a plan is suggested only when it "
-        "has a real chance, the dates of the next weeks can be saved as reminders\n"
+        "has a real chance, the dates of the next weeks can be saved as reminders. First you choose the language of the answer "
+        "(English, German or French)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
         "/alert – one menu with four buttons:\n"
@@ -350,9 +548,12 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/status – checklist of CaSa's functions, next runs\n"
-        "/update – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
-        "/restart – restart the program\n"
+        "/settings – one menu with four buttons:\n"
+        "  Status (/status) – checklist of CaSa's functions, next runs\n"
+        "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
+        "  Restart (/restart) – restart the program\n"
+        f"  Pause (/pause) – Telegram stops on this CaSa for 1 to {TELEGRAM_PAUSE_MAX} minutes: no commands, its "
+        "messages follow afterwards; to test CaSa on a PC with the same bot\n"
         "\n"
         "<b>Examples</b> (symbol or name from assets.ini)\n"
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
@@ -363,7 +564,8 @@ HELP_TEXT = (
         "<code>/smart_alert goog on</code>\n"
         "<code>/event_alert Nvidia 17/11/2026 Q3 earnings</code>\n"
         "<code>/plan_alert TSMC 312.15 358.93 305.00 1/4 after a rebound</code>\n"
-        "<code>/transactions Rheinmetall</code>"
+        "<code>/transactions Rheinmetall</code>\n"
+        "<code>/pause 45</code>"
 )
 
 
@@ -477,6 +679,19 @@ _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
 _AI_QUESTIONS = {'ai': 'Guide (File) for which asset?', 'ai_decision': 'Guide for which asset?',
                  'ai_plan': 'Plan for which asset?'}
+# The answer language, asked before each Guide (the user's wish of 13/12/2026); the request stays English, the
+# main program adds one line at its end (main.guide_request). Button: "ail|<f: file, a: API>|<language>|<type>|<symbol>".
+_GUIDE_LANGUAGES = {'en': 'English', 'de': 'Deutsch', 'fr': 'Français'}
+_LANGUAGE_CMDS = {'f': 'ai', 'a': 'ai_decision'}
+
+
+def _language_question(cmd, asset_type, symbol, name):
+    """The question before a Guide: in which language the answer comes. Returns (text, buttons)."""
+    code = 'f' if cmd == 'ai' else 'a'
+    buttons = [[InlineKeyboardButton(label, callback_data=f'ail|{code}|{language}|{asset_type}|{symbol}')
+                for language, label in _GUIDE_LANGUAGES.items()]]
+    return (f"{'Guide (File)' if cmd == 'ai' else 'Guide'} for {name}: answer in which language?",
+            InlineKeyboardMarkup(buttons))
 
 
 def _claude_key_set():
@@ -502,6 +717,10 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         name = _asset_name(symbol, asset_type)  # assets.ini may have changed in the meantime
     except (OSError, ValueError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {error}')
+        return
+    if cmd in ('ai', 'ai_decision', 'ai_plan'):   # a Guide: the language of the answer first
+        text, markup = _language_question(cmd, asset_type, symbol, name)
+        await query.edit_message_text(text, reply_markup=markup)
         return
     _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
     # Remove the buttons so that nothing is started twice by accident
@@ -529,9 +748,32 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     except (OSError, ValueError, configparser.Error) as error:
         await query.answer(f'Error: {error}'[:200], show_alert=True)
         return
-    await query.answer('Creating the Guide file …' if cmd == 'ai' else 'Asking Claude …')
-    _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
-    await query.message.reply_text(_BUTTON_REPLIES[cmd].format(name=name))
+    await query.answer()
+    text, markup = _language_question(cmd, asset_type, symbol, name)   # the alarm message stays as it is
+    await query.message.reply_text(text, reply_markup=markup)
+
+
+async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # The language of a Guide answer was chosen: the request goes to the main program. The question loses its
+    # buttons, so a second tap starts nothing (the Guide (API) costs money).
+    query = update.callback_query
+    app = context.application
+    await query.answer()
+    if not _authorized(update, app.bot_data['chat_id']):
+        return
+    _, code, language, asset_type, symbol = query.data.split('|', 4)
+    cmd = _LANGUAGE_CMDS[code]
+    if cmd != 'ai' and not _claude_key_set():   # key removed in the meantime
+        await query.edit_message_text(func.CLAUDE_NO_KEY)
+        return
+    try:
+        name = _asset_name(symbol, asset_type)
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.edit_message_text(f'Error: {error}')
+        return
+    _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language})
+    await query.edit_message_text(f"{_BUTTON_REPLIES[cmd].format(name=name)}\n"
+                                  f"Language of the answer: {_GUIDE_LANGUAGES.get(language, language)}")
 
 
 async def _cb_noai(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -559,8 +801,8 @@ async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> No
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_asset_buttons(update, cmd, f'{error}\n{_AI_QUESTIONS[cmd]}')
         return
-    _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
-    await update.message.reply_text(_BUTTON_REPLIES[cmd].format(name=name))
+    text, markup = _language_question(cmd, asset_type, symbol, name)   # the language of the answer first
+    await update.message.reply_text(text, reply_markup=markup)
 
 
 async def _cmd_ai(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1165,7 +1407,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     except Exception:
         pass
     if prices:
-        text += ('\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri 08:00–22:00), '
+        text += ('\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri from 08:00), '
                  'the stop-plan with the daily close.')
     _cmdq(app).put({'cmd': 'plan_alerts'})   # zone or target may already be reached: check right away
     await update.message.reply_text(text)
@@ -1283,7 +1525,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
             summary = cl.plan_text({key: plan[key] for key in ('support', 'max_entry', 'target', 'stop')})
             await query.edit_message_text(f"Plan {'replaced' if replaced else 'saved'}: {name}\n{summary}\n"
-                                          "Checked every hour (stocks Mon–Fri 08:00–22:00), the stop-plan with the daily close.")
+                                          "Checked every hour (stocks Mon–Fri from 08:00), the stop-plan with the daily close.")
     except (OSError, ValueError, configparser.Error) as error:
         await query.message.reply_text(f'Error: {error}')
 
@@ -1448,29 +1690,142 @@ _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_
                'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan')}
 
 
-async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not _authorized(update, context.application.bot_data['chat_id']):
-        return
-    buttons = [InlineKeyboardButton(label, callback_data=f'alrt|{key}') for key, (label, _, _) in _ALERT_MENU.items()]
-    text = '\n'.join(['Alerts – what do you want to change?']
-                     + [f'{label}: {line}' for label, line, _ in _ALERT_MENU.values()])
-    await update.message.reply_text(text,
-                                    reply_markup=InlineKeyboardMarkup([buttons[:2], buttons[2:]]))
+# /settings: status, update, restart and the Telegram pause behind one menu item, as /alert
+_SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the next runs", '_cmd_status'),
+                  'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
+                  'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
+                  'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause')}
 
 
-async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Button from /alert: the menu message names the choice, then the command answers below it
+async def _reply_menu(update, title, menu, prefix):
+    """Commands as buttons (/alert, /settings), each with the line that explains it."""
+    buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
+    text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([buttons[:2], buttons[2:]]))
+
+
+async def _run_menu_choice(update, context, title, menu):
+    """Button of a menu: the menu message names the choice, then the command answers below it."""
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
-    choice = _ALERT_MENU.get(query.data.split('|', 1)[1])
+    choice = menu.get(query.data.split('|', 1)[1])
     if choice is None:
         await query.edit_message_text('Unknown choice.')
         return
     label, _, command = choice
-    await query.edit_message_text(f'Alerts: {label}')
+    await query.edit_message_text(f'{title}: {label}')
     await _run_command(globals()[command], update, context)
+
+
+async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    await _reply_menu(update, 'Alerts – what do you want to change?', _ALERT_MENU, 'alrt')
+
+
+async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _run_menu_choice(update, context, 'Alerts', _ALERT_MENU)
+
+
+async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    await _reply_menu(update, 'Settings – what do you want to do?', _SETTINGS_MENU, 'set')
+
+
+async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await _run_menu_choice(update, context, 'Settings', _SETTINGS_MENU)
+
+
+# ── Telegram pause (/pause): CaSa on a PC can be tested with the same bot while this CaSa (e.g. the Pi) waits ──
+def _paused(app):
+    return app.bot_data.get('paused_until', 0) > time.time()
+
+
+async def _cmd_pause(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/pause [minutes]: this CaSa reads no commands and sends no messages for that long (two CaSa with the same
+    bot would take each other's commands away: Telegram Conflict). Without minutes it asks."""
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    if context.args:
+        await _start_pause(update.message, context, ' '.join(context.args))
+        return
+    for other in ('event', 'plan', 'trade', 'strategy'):   # only one guided input at a time
+        context.user_data.pop(other, None)
+    context.user_data['pause'] = time.time()
+    buttons = [InlineKeyboardButton(f'{minutes} min', callback_data=f'pause|{minutes}')
+               for minutes in TELEGRAM_PAUSE_CHOICES]
+    await update.message.reply_text(
+        f"Pause Telegram for how many minutes? Tap or type a number from 1 to {TELEGRAM_PAUSE_MAX}.\n"
+        "During the pause this CaSa reads no commands and sends no messages, so you can test CaSa on a PC with "
+        "the same bot. Its messages follow after the pause. Commands sent while no CaSa reads them are dropped; "
+        "a restart of this CaSa ends the pause.",
+        reply_markup=InlineKeyboardMarkup([buttons, [InlineKeyboardButton('✖ Cancel', callback_data='pause|cancel')]]))
+
+
+async def _cb_pause(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    choice = query.data.split('|', 1)[1]
+    context.user_data.pop('pause', None)
+    if choice == 'cancel':
+        await query.edit_message_text('No pause.')
+        return
+    await query.edit_message_text(f'Pause: {choice} min')
+    await _start_pause(query.message, context, choice)
+
+
+async def _start_pause(message, context, text):
+    """Starts the pause of `text` minutes; False (with a hint) when it is not a number from 1 to the maximum."""
+    try:
+        minutes = int(text.strip().lower().removesuffix('min').strip())
+    except ValueError:
+        minutes = 0
+    if not 1 <= minutes <= TELEGRAM_PAUSE_MAX:
+        await message.reply_text(f'Please type the minutes as a whole number from 1 to {TELEGRAM_PAUSE_MAX}.')
+        return False
+    context.user_data.pop('pause', None)
+    app = context.application
+    until = _clock(time.time() + minutes * 60)
+    await message.reply_text(f"Telegram paused for {minutes} min, until {until}. Stop CaSa on the PC before then: "
+                             "afterwards this CaSa reads commands again and sends the messages of the pause.")
+    task = app.bot_data.get('_pause_task')
+    if task and not task.done():
+        task.cancel()
+    app.bot_data['_pause_task'] = asyncio.get_running_loop().create_task(_pause_telegram(app, minutes))
+    return True
+
+
+async def _pause_telegram(app, minutes):
+    """Stops reading commands for `minutes` minutes, then reads them again; meanwhile _notify_worker holds the
+    messages. Stopping marks the commands read so far as done: the CaSa on the PC does not get the tap on Pause
+    again. Commands sent during the pause that no CaSa read are dropped at its end (e.g. a tap on a button of a
+    message of the PC after it was stopped)."""
+    until = time.time() + minutes * 60
+    app.bot_data['paused_until'] = until
+    func.log_print(f"Telegram paused for {minutes} min, until {_clock(until)}: no commands are read, "
+                   "messages are held")
+    try:
+        if app.updater and app.updater.running:
+            await app.updater.stop()
+        await asyncio.sleep(max(0.0, until - time.time()))
+    finally:
+        app.bot_data.pop('paused_until', None)   # also when CaSa stops during the pause
+    while True:
+        try:
+            await app.updater.start_polling(
+                drop_pending_updates=True,
+                error_callback=lambda error: app.create_task(app.process_error(error=error, update=None)))
+            break
+        except Exception as error:
+            func.log_print(f"Telegram pause over, but commands cannot be read yet ({type(error).__name__}: "
+                           f"{error}): next try in 1 min", func.level_of(error))
+            await asyncio.sleep(60)
+    func.log_print('Telegram pause over: commands are read again')
 
 
 async def _start_trade_for_asset(message, context, action, asset_type, symbol):
@@ -1658,6 +2013,14 @@ async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         context.args = update.message.text.strip('` \n').split()[1:]
         await _cmd_plan(update, context)
         return
+    asked = context.user_data.get('pause')
+    if asked and update.message is not None and _authorized(update, context.application.bot_data['chat_id']):
+        if (any(context.user_data.get(other) for other in ('event', 'plan', 'trade', 'strategy'))
+                or time.time() - asked > TELEGRAM_PAUSE_ASKED):
+            context.user_data.pop('pause', None)   # another guided input started since, or the question is old
+        else:
+            await _start_pause(update.message, context, update.message.text or '')
+            return
     strategy = context.user_data.get('strategy')   # the other guided inputs end it when they start
     if (strategy and update.message is not None and _authorized(update, context.application.bot_data['chat_id'])
             and not any(context.user_data.get(other) for other in ('event', 'plan', 'trade'))):
@@ -1945,15 +2308,13 @@ async def _post_init(app: Application) -> None:
     # Register the menu only for the configured chat.
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
-        BotCommand("status", "Checklist of CaSa's functions"),
         BotCommand("analyse", "Analyse one asset now"),
         BotCommand("alert", "Assets, signals, dates, plans"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("strategy", "Target weights of your stocks"),
         BotCommand("portfolio", "Daily P&L and trading result"),
         BotCommand("record", "Record a buy or sale"),
         BotCommand("transactions", "All or one asset's transactions"),
-        BotCommand("update", "Install a new CaSa version"),
-        BotCommand("restart", "Restart CaSa"),
+        BotCommand("settings", "Status, update, restart, pause"),   # /status, /update, /restart, /pause
     ]
     try:
         await app.bot.set_my_commands(
@@ -1966,13 +2327,14 @@ async def _post_init(app: Application) -> None:
 
 
 async def _post_stop(app):
-    task = app.bot_data.get('_notify_task')
-    if task and not task.done():
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+    for name in ('_notify_task', '_pause_task'):
+        task = app.bot_data.get(name)
+        if task and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
 
 async def _on_error(update, context):
@@ -1985,7 +2347,7 @@ async def _on_error(update, context):
     # Short connection problems while asking Telegram for new commands: the bot retries on its own
     if isinstance(error, NetworkError) and not (isinstance(update, Update) and update.effective_message):
         func.log_print(f"Telegram connection problem, retrying automatically: {type(error).__name__}: "
-                       f"{str(error).strip()[:120]}", 'WARN')
+                       f"{str(error).strip()[:120]}", 'NETWORK')
         return
     logging.error('Error in Telegram command', exc_info=error)
     # Also in logfile.txt (the console window is often not visible), with the full traceback
@@ -2061,6 +2423,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_logfile, pattern=r"^logfile\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
+    app.add_handler(CallbackQueryHandler(_cb_ai_language, pattern=r"^ail\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))
@@ -2078,6 +2441,10 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("transactions", _cmd_transactions))
     app.add_handler(CommandHandler("update", _cmd_update))
     app.add_handler(CommandHandler("restart", _cmd_restart))
+    app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
+    app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
+    app.add_handler(CommandHandler("pause", _cmd_pause))
+    app.add_handler(CallbackQueryHandler(_cb_pause, pattern=r"^pause\|"))
 
     app.add_error_handler(_on_error)
     logging.getLogger("httpx").setLevel(logging.WARNING)

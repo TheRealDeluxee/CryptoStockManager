@@ -356,6 +356,58 @@ question): no type with enough cases clearly worse; different quantile limits pe
 already compare each stock with its own last 100 days, the types change over the years, and many variants on few
 stocks would find chance).
 
+**Comparison with commercial apps** (13/12/2026, the user asked for a detailed comparison). Read: the plan pages
+of TradingView, Simply Wall St, Parqet, getquin and CoinStats, Seeking Alpha's Quant FAQ, Simply Wall St's public
+analysis model (5 areas x 6 pass/fail checks), TrendSpider's pricing and LLM page, TipRanks' plan table; Morningstar
+and Aktienfinder only from reviews (their pages gave no text). CaSa's own ground: one Telegram chat for alarms with
+chart, text and buttons (TradingView delivers by app, e-mail or a paid webhook, TipRanks by e-mail only), stocks at
+their home exchange and crypto together with your own buys, signals that were backtested and say so, journals that
+grade CaSa's own alarms and Guide verdicts against the market, your plan and target weights in every AI answer,
+data at home, no subscription. Their ground: better and wider data (analyst estimates, real time), broker sync,
+dividends, a breakdown of the portfolio by sector, region and currency, screeners over thousands of stocks,
+interactive charts and alerts on any indicator. Not taken: a fair value from a discounted cash flow model
+(Seeking Alpha's FAQ itself calls it too sensitive to the assumed growth), one overall score (no backtest of it),
+user-run backtests and screeners (scope, Yahoo limits, signals without an edge), broker sync (bank interfaces,
+privacy). Seeking Alpha ranks within the sector because sectors trade at different valuations; CaSa ranks against
+all 99 companies of `quality_list.txt` (9 per sector), so a sector rank would rest on 8 companies: not changed
+then; changed the same day at the user's wish, see "Quality figures within the sector".
+Proposed, then built at the user's wish ("Beides einbauen"): (1) dividends from Yahoo's daily history (the
+column `Dividends` is in the unit of the price, pence in London, checked with ULVR.L and SHEL.L, so the price's
+euro factor converts it; a dividend above 25 % of the price is taken for a unit mistake and left out). A buy
+gets the dividends with an ex-date after its buy day (FIFO lots of `df_buy_history`), estimate before tax, as the
+gains are before tax too. They count in the total P&L and so in the Loss limit alarm (total return, as in
+portfolio apps), in the day's P&L on the ex-date (the price falls by about the dividend: without it the day
+would show a loss that is none), and in the weekly result as realised in the week of the ex-date (Yahoo has no
+pay date). Only the two loaded years: an older holding misses its older dividends. (2) The split of the stocks
+and ETFs by sector and currency below the daily P&L, from `yahoo_info` (kept a day, already asked by `is_etf`);
+ETFs as one group and not in the currencies, since their trading currency says nothing about their holdings.
+
+**What other open-source projects taught** (13/12/2026, the user asked to read the source of comparable projects).
+Read: freqtrade's Telegram module (GPL-3, so the idea only, no code copied), ai-hedge-fund (virattt), TradingAgents
+(TauricResearch), Ghostfolio's portfolio rules, Telegram-Crypto-Alerts, intelligent-trading-bot, TA-Lib. Built:
+(1) retries when sending to Telegram as in freqtrade: "too many requests" waits as long as Telegram asks (up to
+three times), a network error or timeout gets one more try after 5 seconds, a rejected message none (the Pi lost a
+message on 12/12 on `httpx.ReadError`); a retry after a timeout can double a message, which is better than losing
+an alarm. (2) An info without a sound (freqtrade's "silent" messages): an info is by definition a signal without a
+proven edge, so it should not interrupt; alarms ring as before. Not built: Ghostfolio's concentration warnings
+(one currency, region or account above a limit) - `strategy.txt` already holds the user's target weights, a second
+limit would be a second place for the same setting; score bands that only report a change (intelligent-trading-bot)
+- CaSa's alarms already fire on the first value past a threshold; Telegram-Crypto-Alerts' price and indicator
+alerts - CaSa has plan alerts and its signals; ai-hedge-fund's grading of each view against the market at its
+horizon - the alarm and Guide journals already do this after costs; an earnings-surprise signal (PEAD) and a
+pre-mortem section for the Guide - the first needs a backtest with the rules written down first, the second
+overlaps with "# What speaks against it" and "breaks if". TradingAgents' technical spec states the same limit
+that was fixed on 13/12: a year of bars gives the 200-day average for only its last ~50 sessions.
+
+**300 days loaded, the analysis on 250** (13/12/2026, the user asked why Itochu's vsSMA200 bar was green with one
+square). With 250 loaded days the 200-day average existed only for the last 51, so figure 1 compared today's
+distance with 50 days, not 100 (Itochu: >14% instead of >42%). Crypto and stocks now load 300 days (the user's
+wish: the same for both; CoinGecko 310, Yahoo 2 years cut to 300); `func.indicators_long` calculates the
+indicators on all of them and keeps the last 250 for everything else, so support/resistance, chart patterns,
+the score rank and the AI figures ("250-day high/low") see the same days as before. Colour and length of
+figure 1 stay as they are: the colour is the trend (above a rising average = green), the length is the distance
+against the last 100 days, which is no good or bad by itself (the pull-back to the rising average had no edge).
+
 **Alarm message for beginners** (12/12/2026, an outside review of an Alphabet message that the user pasted; the
 user chose all four changes). (1) A plain first sentence "In short: …" from figures already in the message (trend
 of figure 1, the price over five days, five days against the index; no index comparison when the index is a day
@@ -442,6 +494,66 @@ would be 69 US and 30 European companies with 2 utilities and 1 real-estate comp
 once, so equal sectors describe "typical large companies" better. Whether a stock beats the ETF is a question of
 returns, which the trading result already compares. Fixed comparison values shipped with CaSa (no Yahoo requests)
 were offered as the alternative; the user kept the night job, so EV/EBITDA stays current.
+
+**Telegram pause instead of a second bot for tests** (13/12/2026, the user's wish). Two CaSa with the same bot
+take each other's commands away (Telegram Conflict), so the Pi stops reading commands (`updater.stop()`) and holds its
+messages for the chosen minutes, then starts again by itself: it cannot be woken by Telegram, because the PC reads
+the commands meanwhile. Held messages are sent afterwards (nothing lost; the late note says why). Commands sent while
+nothing read them are dropped at the end (`drop_pending_updates`): a late tap on a button of the PC's messages would
+otherwise run on the Pi (e.g. a paid Guide). At most 720 minutes, so held messages stay below the 24 hours after
+which kept messages are dropped. Not saved in a file: a restart ends the pause (simple; the PC test is short).
+Status, Update, Restart and Pause are one menu item `/settings`, as `/alert`.
+
+**Positions with the quantity of now, buys of today at cost, splits from Yahoo** (13/12/2026, ChatGPT review
+package 3). The daily P&L recomputes each position from `transactions.csv` and the stored daily closes instead of
+taking the quantity of the last analysis (a partial sale showed the old quantity until the next analysis). Units
+bought after the previous price row start the day at their cost; with hourly prices that is only the first hour
+after midnight (a buy has a date, no time). Same-day sales are not changed: their move until the sale is part of
+the realized result, not of the day P&L, as before. Splits: Yahoo's prices and dividends are per today's share, so
+CaSa multiplies the quantity of earlier trades by the split ratios instead of asking the user to enter a split
+(no new row type, no file conversion); `read_transactions` stays raw because the bot writes its rows back. Checked
+on the user's file: no split after any of their trades, so their values do not change.
+
+**Telegram keeps a message while it cannot be reached; network problems are their own level** (13/12/2026,
+ChatGPT review package 2 and the user's wish). On 12/12 the Pi lost a message on one network error. Now a network
+error gets three more tries with growing pauses (5, 15, 45 s, as freqtrade retries); after that the message is kept
+in memory and tried every 2 minutes for 24 hours, newer messages behind it (the order stays). Not on disk: a file
+queue would survive a restart, but restarts during an outage are rare and a file adds a format to convert; said in
+the docs. A retry can double a message whose answer was lost - accepted, a lost alarm is worse. A partly sent message
+(chart sent, its long text not) is sent whole again. The level `NETWORK` (the user: network problems on their own,
+not mixed with the errors) is told from the error type and its cause (`func.is_network_error`), for yfinance (which hides the error
+as empty prices) by opening a connection to Yahoo. HTTP 429 stays a `WARNING`: a limit, not a lost connection.
+
+**The Guide's answer language as one line at the end** (13/12/2026, the user's wish: one prompt, not three).
+The bot asks English, German or French before every Guide; the request stays English and gets one line at its end.
+The decision word stays English (`cl.guide_verdict` reads it for the journal) and the code blocks keep their key
+words and number format (the bot reads them). No setting: asked each time, and the tap removes the buttons, which
+also stops a paid Guide from starting twice.
+
+**Plan stop and turn up only with finished closes** (13/12/2026, ChatGPT review, package 1). After midnight the hourly check took the last analysis price of the day before as its close; for US stocks that was the 17:45 price (the 22:30 run analysed no stocks since 0.1.14: hour < 22). Both are fixed: stocks are analysed until midnight, and a stock's daily prices count for the stop and the turn only when they were loaded today; otherwise they are loaded again, once a day per plan. Not built: the close time of each exchange (more data and more cases for the same result; a day before today plus loaded today is always finished). Crypto keeps the analysis prices of any day: it runs every day and its last price of a day is that day's close, as in the charts. Checked marks are the last finished day, not the day of the check: a close that comes later (Yahoo a day late) is checked that day.
+
+**Quality figures within the sector** (13/12/2026, user's wish after the comparison with commercial apps). Seeking
+Alpha grades against the sector because sectors have different normal margins, growth and valuations; with 9
+companies per sector a rank would have rested on 8. Now `quality_list.txt` has 30 per sector (330): the 17
+largest listed in the USA and the 13 largest European companies by market value in euro, chosen by
+`backtests/quality_list.py` from all stocks of the sector on the main US and European exchanges (Yahoo's
+screener, at least 43 per sector above 10 bn on US exchanges alone), one listing per company. Asian, Canadian
+or Australian companies with a US listing (TSMC, Toyota) count as USA: the list gets more global without Asian
+exchanges. A European company counts as European with its home listing; with a seat in Europe but traded mainly
+in New York it counts as USA (Accenture, Medtronic, Linde: the first run took them in through Vienna and
+Frankfurt listings). All four bars rank within the sector (Seeking
+Alpha does so for all its grades; profit per asset and growth differ by sector as much as the valuation); the
+Altman zones stay absolute. Without a sector (rare) the whole list. A sector with fewer than 10 companies with
+a figure gives no rank, and the sentence then says "not compared" (before: "average", ChatGPT review of the
+same day). Not finer than the sector (Yahoo's industry, e.g. conglomerates for Itochu): too few large companies.
+Same day: the comparison with the own past year-ends compared Yahoo's 12-month EBITDA (info, Yahoo's own
+definition) with the EBITDA rows of the yearly accounts - more than 20 % apart for 33 of 92 companies of the
+old list (Itochu 0.6x, Netflix 0.5x, Nvidia 1.7x); Netflix read "more expensive than its past" (16.5x vs. a
+median of 11.3x) though it was cheaper on the same basis (8.6x), Siemens "more expensive" though about the
+same. Now `statement_valuation` gives today's value on the same rows (market value now, debt and cash of the
+last year-end), and the sentence shows both numbers. The Price bar keeps Yahoo's 12-month figure: newer, and the
+same definition for every company of the list. The own past stays an addition, as Seeking Alpha warns that it
+mostly shows the mood of the market.
 
 **Edwards & Magee, Technical Analysis of Stock Trends** (11th edition 2019, read 12/12/2026 from the user's PDF:
 head and shoulders, double and triple tops, support and resistance, stop orders, Basing Points and the editor's
