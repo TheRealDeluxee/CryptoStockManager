@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.20] – 2026-12-13
 
 ### Added
 - Guide and 🤖 Guide (File): the analysts' profit estimates of a stock for this and the next fiscal year and how they changed in 90 days (from Yahoo, e.g. "fiscal year to 12/2027: 46.38 EUR per share (90 days ago 53.68, -14 %)"); prices move when these expectations change, so the AI looks at the direction instead of searching a P/E of the next 12 months, and searches the years after

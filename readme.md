@@ -79,13 +79,14 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.19** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.20** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Your files are in the folder `data`, apart from the program files (moved by CaSa at the first start)
-- Messages for beginners: an "In short" sentence, coloured squares explained in plain words, RSI as on TradingView
-- Quality figures ranked within the sector against a fixed list of 330 large companies, loaded at night
-- Chart: volume profile as on TradingView (crypto with Binance's daily high/low); only clear chart patterns, no target
-- Exchange rate at the end of the day; `/status` checks Python and the packages and can clear the log
+- Guide: the analysts' profit estimates and the next quarterly results date; the answer holds only what matters for the asset, in English, German or French
+- Gold and other commodities in their own section of `assets.ini`
+- Dividends count in your profit; below the daily P&L the split by sector and currency
+- Quality figures ranked within the sector against 330 large companies; financial companies get all four figures
+- Telegram keeps messages after a network problem and sends them later; `/pause` lets you test CaSa on a PC while the Pi runs
+- Needs Python 3.11 or newer and pandas 3; license GPLv3
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
