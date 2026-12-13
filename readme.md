@@ -117,7 +117,9 @@ CaSa uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`). The 
 
 ## License
 
-This project is licensed under the MIT License, see [LICENSE](LICENSE).
+Copyright (C) 2025-2026 TheRealDeluxee
+
+CaSa is free software under the GNU General Public License version 3 (GPLv3), see [LICENSE](LICENSE): you may use, share and change it; whoever passes on CaSa or a changed version must pass on its source code under the same license. CaSa comes without any warranty.
 
 ## Disclaimer
 
