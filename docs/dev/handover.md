@@ -4,7 +4,7 @@ Read this first in a new session; overwrite it at the end of every session (six 
 stay in the other files: [status.md](status.md) (log of all changes), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 12/12/2026.
+the repo is public. Last update: 13/12/2026.
 
 ## 1. Goal
 
@@ -17,7 +17,7 @@ the repo is public. Last update: 12/12/2026.
 
 ## 2. Current state
 
-- All 515 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
+- All 571 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
   all in `CHANGELOG.md`): the user's files in the folder `data`, quality figures against a fixed list of 99
   companies (night job), messages for beginners ("In short", coloured squares, plain words), RSI as TradingView,
   only clear chart patterns without a target, exchange rate at the end of the day, volume profile as TradingView
@@ -31,6 +31,31 @@ the repo is public. Last update: 12/12/2026.
   from `~/Python` (no git checkout there: the user copies the program files over the share `Z:`); `requirements.txt`
   was missing there and was copied on 12/12. A CaSa 0.1.18 on the PC (started 21:47) ran at the same time as the Pi
   (Telegram Conflict in both logs); it sent the old "Bars:" line.
+- `/status` tests Binance (13/12): one price and every pair of `assets.ini` (status.md).
+- Quality sentence in the colour's words (13/12): "more expensive" / "cheaper", growth "better" /
+  "worse than most large companies" (the user found "valued higher" positive next to a red bar).
+- Telegram sends again after a network error or "too many requests", and an info arrives without a sound
+  (13/12; from reading freqtrade and five other projects at the user's request, decisions.md:
+  what was built and what not, and why).
+- Compared with commercial apps (13/12, decisions.md); the user then wanted both proposals: dividends from Yahoo
+  count in the total P&L, the Loss limit alarm and the weekly result; below the daily P&L the split of the stocks
+  and ETFs by sector and currency (13/12, not seen in Telegram yet).
+- Quality figures within the sector (13/12, the user's wish): `quality_list.txt` 330 companies,
+  30 per sector; the own past compared on the same profit figure (Netflix and Siemens had turned round).
+  The first night after the update loads the new companies; until then "not compared".
+- A ChatGPT review of CaSa (13/12, the user's zip, not in the repo): all 12 findings are real; my assessment
+  is in `_archiv/` (private). Package 1 is built (the user's go): the 22:30 run analyses
+  stocks again, the plan stop and turn up use finished closes only (decisions.md). Package 2 is built too
+  (13/12): Telegram keeps a message while it cannot be reached and sends it later, network
+  problems are their own log level `NETWORK` and a line in `/status` (the user's wish). Package 3 too (13/12): daily P&L with the quantity of now, buys of today from their cost, stock splits from Yahoo
+  (decisions.md). The rest waits. A second
+  ChatGPT message on security: assessed (in `_archiv/`), a small package 6 proposed, nothing built (status.md).
+- Guide language (13/12, the user's wish): the bot asks English, Deutsch or Français before every
+  Guide; one line at the end of the request, the template unchanged (decisions.md). No real answer seen yet.
+- `docs/comparison.md` (13/12, the user's wish): CaSa compared with 11 tools in the style of a
+  consumer test, linked from the readme; graded by CaSa's author, which the page says.
+- 300 days loaded for crypto and stocks (13/12): the vsSMA200 bar compared only 50 days before
+  (Itochu >14% instead of >42%); the analysis still uses the last 250 (decisions.md).
 - CaSa stays English only (the user had a language setting taken back, 10/12/2026).
 - `strategy.txt` rewritten with the user (11/12/2026, private, backup in `backup/`); not seen in a real Guide
   answer yet. Several Guide changes of 0.1.17 and after are not seen in a real answer yet either (status.md).
@@ -39,7 +64,42 @@ the repo is public. Last update: 12/12/2026.
 
 ## 3. Files involved
 
-- Last change: `func.py` (`volume_profile`, `crypto_day_range`, `_binance_pair`, `crypto_tickers`,
+- Last change (13/12): `/settings` menu (Status, Update, Restart, Pause) and the Telegram pause `/pause` -
+  `telegram_bot.py` (`_SETTINGS_MENU`, `_reply_menu`, `_run_menu_choice`, `_cmd_pause`, `_cb_pause`, `_start_pause`,
+  `_pause_telegram`, `_paused`; `_notify_worker` and `_keep` hold messages during the pause; `_late_note` names the
+  pause), tests in `test_bot.py` and `test_telegram_retry.py`, `test_ai_api.py` (menu); docs CHANGELOG, commands,
+  features, installation, configuration, architecture, decisions. Not yet tried with the real Telegram.
+- Before (13/12): package 3 - `func.py` (`position_balances`, `stock_splits`, `NO_SPLITS`), `classes.py`
+  (`pnl_fields`, `position_pnl`, `split_adjusted` at the start of the P&L functions), `main.py` (`send_pnl`),
+  tests `test_positions.py` (new), `conftest.py` (`func.stock_splits` stubbed); docs CHANGELOG, configuration,
+  features, architecture, decisions.
+- Before (13/12): package 2 and the Guide language - `telegram_bot.py` (`_with_retry` pauses, `_deliver`,
+  `_send_item`, `_keep`, `_drop`, `_notify_worker`, `_language_question`, `_cb_ai_language`), `func.py`
+  (`is_network_error`, `level_of`, `reachable`, `no_data`, `get_stock`, `get_crypto`, `log_message`), `main.py`
+  (`log_errors`, `/status` line, `_analyse_items`, `guide_request`, `ai_prompt`, `ai_api`), `classes.py` (journal
+  log levels); tests `test_telegram_retry.py`, `test_ai_api.py`, `test_bot_ui.py`, `test_bot.py`, `test_album.py`,
+  `conftest.py` (`func.reachable` stubbed); docs CHANGELOG, readme, commands, configuration, features, alerts,
+  architecture, decisions.
+- Before (13/12): `docs/comparison.md` (new), `readme.md` (two links), CHANGELOG; the assessment of the
+  second ChatGPT message in `_archiv/` (private).
+- Before (13/12): package 1 of the review - `main.py` (`_is_stock_trading_hours`, `_plan_closes`,
+  `_plan_stop`, `_plan_turn`, `plan_alert_check`, `daily_prices_day`, `plan_closes`, restart carry-over),
+  `classes.py` (`PLAN_HEADER`: replaced in planalert.ini at the start), `telegram_bot.py` (two plan texts),
+  `tests/test_plans.py`; docs configuration, CHANGELOG, decisions, architecture.
+- Before (13/12): quality within the sector - `quality_list.txt` (330), `backtests/quality_list.py`,
+  `func.py` (`statement_valuation`, `fetch_quality`, `_quality_due`, `quality`, `past_text`), `main.py`
+  (`_broken_reasons`), `tests/test_quality.py`; docs alerts, features, configuration, readme, project-structure,
+  CHANGELOG, decisions, architecture. The ChatGPT review: my assessment in `_archiv/`, nothing of it built.
+- Before (13/12): dividends and split - `func.py` (`get_stock`, `dividends_per_share`, `lot_dividends`,
+  `calc_state_fuctions`, `trading_statement_text`, `portfolio_split`), `classes.py` (`GroupedState`,
+  `get_API_data`, `get_summary`, `dividend_payments`, `weekly_pnl`, `trading_statement`), `main.py` (`send_pnl`,
+  `send_pnl_chart`, `daily_dividends`), `tests/test_dividends.py`; docs alerts, features, CHANGELOG, decisions.
+- Before (13/12): `telegram_bot.py` (`_with_retry`, `_send_photo`, `_send_text(silent)`, `_send_album`,
+  `_send_document`, `_notify_worker`), `func.py` (`binance_check`, `LONG_HISTORY`, `indicators_long`,
+  `quality`, `pushover_image(silent)`), `classes.py` (`get_API_data`, `process_data`, `plot_send`), `main.py`
+  (`_status_checks`, `_daily_analysis`), tests `test_telegram_retry.py`, `test_bot_ui.py`, `test_analysis.py`,
+  `test_quality.py`; docs alerts, commands, configuration, features, CHANGELOG, decisions.
+- Before: `func.py` (`volume_profile`, `crypto_day_range`, `_binance_pair`, `crypto_tickers`,
   `find_binance_pairs`, `binance_pairs_ini`, `PERCENTILE_EMPTY`, the squares
   line in `analysis_details`), `classes.py` (`plot_send`, `read_binance_pairs`, `fill_binance_pairs`, `set_alarm`), `main.py` (`single_daily_analysis`,
   `load_config_items`),
@@ -86,8 +146,16 @@ the repo is public. Last update: 12/12/2026.
 
 Waiting for the user - ask, do not assume:
 
+00. The ChatGPT review: packages 1, 2 and 3 are done and pushed (13/12). Next in my order: package 4 (valuation:
+   Visa and exchanges not as banks, EV/EBITDA date, fiscal years by date), package 5 (small things, the AI
+   "cut off" note), package 6 (security, small). Also offered, not answered: pandas 3 only (requirements,
+   installer Python 3.11+, pytest in `.venv`) and gold (Xetra-Gold works, quality lines 9-12 empty). The user
+   decides which comes next; my advice: first test `/pause` on the Pi (Settings, Pause 15 min,
+   CaSa on the PC, stop it) and watch the Pi for a day or two, then package 4.
 0. On the Pi after the update: `/status` (power lines of the Pi 5, temperature, the log counts, the CoinGecko and
-   Claude checks), the new log layout, `/portfolio` right after a restart.
+   Claude checks), the new log layout, `/portfolio` right after a restart. After the 13/12 changes are on the
+   Pi: an info comes without a sound, an alarm with one; NETWORK lines "Telegram: network error ... try 2 of 4",
+   "/status" with "Network problems from ...", the language question before a Guide and a German or French answer.
    Offered, not answered: the 200-day distance in the native currency in part A of the prompt (the dollar move
    is part of CaSa's euro trend). Check the coloured bars on the phone (line width) and the Growth bar after Monday's
    stock analysis.
@@ -98,7 +166,7 @@ Waiting for the user - ask, do not assume:
 4. `/transactions` table: header "AMOUNT" could be "NET AMOUNT" (offered, not answered).
 5. Packages: the PC `.venv` was upgraded on 12/12 (pandas 3.1.2, anthropic 2.20.0; all tests pass, a paid
    Claude call was not tried). The Pi has pandas 3.1.0 and gets the new ones with the next `casa-update` / update button.
-6. Alarm message for beginners: built (12/12, not committed). Check on the phone after the update: the "In
+6. Alarm message for beginners: built (12/12). Check on the phone after the update: the "In
    short" line, the "Bars: …" line, a pattern message without a target. The screenshot `docs/telegram_message.png`
    shows the old head (new one only with the user's message).
 7. Comparison list of the quality figures: released in 0.1.19. After the update on the Pi: the log

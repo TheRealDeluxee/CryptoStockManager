@@ -373,17 +373,29 @@ EVENT_COMMAND_HEAD = """Dates as exactly this code block inside "What speaks aga
 """
 
 
-def guide_request(question, plan_command=None, event_command=None):
+# The answer language of the Guide, asked by the bot before each Guide (the user's wish of 13/12/2026): the request
+# stays English (one template, ai_prompt.txt unchanged), one line at its very end asks for another language. The
+# decision word stays English (guide_journal.csv reads it), the code blocks as specified (the bot reads them).
+GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
+GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {language} instead of English. Keep in "
+                       "English only the first word of the short verdict's headline (Buy, Wait, Hold, Add, Reduce or "
+                       "Postpone); inside the code blocks keep every key word and the format of dates and numbers "
+                       "exactly as specified.")
+
+
+def guide_request(question, plan_command=None, event_command=None, language='en'):
     """The complete Guide request: the filled template plus the Guide task. The Claude API and the prompt file
     for an AI app (Claude, ChatGPT ...) get this same text, so both answers rest on the same data, rules and layout.
     plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
-    '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates"."""
+    '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates".
+    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end."""
     question, task = without_output_part(question, AI_API_TASKS['decision'])
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
     if event_command:
         task = task.replace(EVENT_BLOCK_HEAD, EVENT_COMMAND_HEAD.format(command=event_command))
-    return question + task
+    note = GUIDE_LANGUAGE_NOTE.format(language=GUIDE_LANGUAGES[language]) if language in GUIDE_LANGUAGES else ''
+    return question + task + note
 
 
 GUIDE_RULE = re.compile(r'[-–—_*]{3,}')   # a separator line such as "---": not shown
@@ -560,11 +572,12 @@ def version_checks(path=REQUIREMENTS_FILE):
 
 
 def log_errors(days=21, files=(func.LOG_OLD_FILE, func.LOG_FILE)):
-    """Entries of the last `days` days in the log per level: (critical, errors, warnings, since). since = the first
-    day counted: the start of the period, or the first day in the log when it is shorter (from 1 MB the log
-    becomes logfile.old.txt and the older one is deleted); since is None without a log."""
+    """Entries of the last `days` days in the log per level: (critical, errors, warnings, network, since).
+    network: a server could not be reached (level NETWORK since 13/12/2026; before, such lines were warnings or
+    errors). since = the first day counted: the start of the period, or the first day in the log when it is
+    shorter (from 1 MB the log becomes logfile.old.txt and the older one is deleted); since is None without a log."""
     start = datetime.date.today() - datetime.timedelta(days=days)
-    counts, first = {'CRITICAL': 0, 'ERROR': 0, 'WARNING': 0}, None
+    counts, first = {'CRITICAL': 0, 'ERROR': 0, 'WARNING': 0, 'NETWORK': 0}, None
     for name in files:
         try:
             with open(name, encoding='utf-8', errors='replace') as file:
@@ -580,7 +593,8 @@ def log_errors(days=21, files=(func.LOG_OLD_FILE, func.LOG_FILE)):
                         counts[level] += 1
         except OSError:
             continue
-    return counts['CRITICAL'], counts['ERROR'], counts['WARNING'], (max(start, first) if first else None)
+    return (counts['CRITICAL'], counts['ERROR'], counts['WARNING'], counts['NETWORK'],
+            max(start, first) if first else None)
 
 
 def board_power():
@@ -709,7 +723,7 @@ class CryptoStockManager:
         self.stock_items_hh = []
         self.stock_items_hd = []
         cols = ['Name', 'Piece [€]', '7d P&L [%]', '1d P&L [%]', 'Rating',
-                'Type', 'Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]']
+                'Type', 'Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]', 'Dividends [€]']
         self.df_crypto_hd = pd.DataFrame(columns=cols)
         self.df_stock_hd = pd.DataFrame(columns=cols)
         self.df_crypto_hh = pd.DataFrame(columns=cols)
@@ -719,12 +733,15 @@ class CryptoStockManager:
         # Daily closing prices per asset from the last daily analysis, for the P&L chart.
         # Kept when assets are reloaded and on days without stock analysis (weekend).
         self.daily_prices = {}   # (type, symbol lower) -> price per day
+        self.daily_prices_day = {}   # (type, symbol lower) -> day daily_prices was loaded (see _plan_closes)
+        self.daily_dividends = {}   # (type, symbol lower) -> dividend per share in EUR by ex-date (stocks)
         self.events_done = set()   # events already reminded today (in memory only)
         self.update_notified = None   # newest GitHub version already announced
         self.exit_for_update = False   # after "Update now": end, the service starts the new version
         self.missing_held_notified = set()   # held assets missing in assets.ini, already reported in Telegram
-        self.plan_stop_checked = {}   # plan -> day the stop was last checked with the daily closes
-        self.plan_turn_checked = {}   # plan -> day the turn up after the buy-zone was last checked
+        self.plan_stop_checked = {}   # plan -> last finished day whose close was checked against the stop
+        self.plan_turn_checked = {}   # plan -> last finished day checked for the turn up after the buy-zone
+        self.plan_closes = {}   # (type, symbol) -> (day loaded, daily closes) loaded for the plan checks
         self.plan_zone_sent = {}   # (plan, buy_zone/target) -> day of the last message: at most one per day
         self.pending_plans = {}   # /ai_api_plan proposals waiting for the save button (in memory only)
         self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
@@ -819,8 +836,9 @@ class CryptoStockManager:
 
     def _is_stock_trading_hours(self):
         now = time.localtime()
-        # Numbers work independently of the Windows language.
-        self.stock_update = now.tm_wday < 5 and 8 <= now.tm_hour < 22
+        # Numbers work independently of the Windows language. Until midnight: the 22:30 run gets the close in
+        # New York (up to 13/12/2026 the limit was 22:00, so that run analysed no stocks).
+        self.stock_update = now.tm_wday < 5 and now.tm_hour >= 8
 
     def load_alert_settings(self):
         """Alarm/info switches from config.ini [alerts]; read before every analysis so that changes
@@ -839,6 +857,7 @@ class CryptoStockManager:
     def _analyse_items(self, items, data_type, label=''):
         self.load_alert_settings()
         results, failed, alarm_count, start = [], [], 0, time.time()
+        offline = 0   # failed only for lack of a connection (NETWORK in the log)
         # First analyse every asset, then send: the alarms of an asset with a target weight need the values of
         # all your positions of this run (cl.position_values), also right after a start.
         analysed = []
@@ -846,14 +865,18 @@ class CryptoStockManager:
             try:
                 df = item.get_API_data(data_type)
                 if df is None:
-                    raise ValueError('no data received after 5 attempts (source unavailable or too many requests)')
+                    raise func.no_data(item.symbol)
                 df, alarms = item.process_data(df, data_type)  # df is cut to 100 values afterwards
                 if data_type == '100d':
                     self.daily_prices[(item.type, item.symbol.lower())] = cl.daily_prices(df)
+                    self.daily_prices_day[(item.type, item.symbol.lower())] = datetime.date.today()
+                    self.daily_dividends[(item.type, item.symbol.lower())] = item.dividends
                 analysed.append((item, df, alarms))
             except Exception as error:
                 # One failed asset must not block the others.
-                func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", 'ERROR')
+                level = func.level_of(error, 'ERROR')
+                offline += level == 'NETWORK'
+                func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", level)
                 failed.append(f"{item.search}: {error}")
         for item, df, alarms in analysed:
             try:
@@ -871,7 +894,7 @@ class CryptoStockManager:
             self.alarms_sent += alarm_count
             func.log_print(f"Analysis {label} {data_type} done: {len(results)}/{len(items)} ok, "
                            f"{alarm_count} alarms, {len(failed)} failed, {time.time() - start:.0f} s",
-                           'WARN' if failed else 'INFO')
+                           'INFO' if not failed else 'NETWORK' if offline == len(failed) else 'WARN')
         if failed:
             # One message per run instead of one per asset (e.g. when Yahoo blocks requests)
             func.pushover(f"Analysis ({data_type}) failed for {len(failed)} of {len(items)} assets:\n"
@@ -977,7 +1000,8 @@ class CryptoStockManager:
     def _status_checks(self):
         """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
         now: the bot, each analysis, the asset limits, the files, the disk, memory, CPU load and temperature, errors
-        in the log, one live price from Yahoo and from CoinGecko, the CoinGecko and Claude keys (free requests),
+        in the log, one live price from Yahoo, CoinGecko and Binance (and the Binance pairs of assets.ini), the
+        CoinGecko and Claude keys (free requests),
         Python and the packages (version_checks); state 'ok', 'warn' or 'off' (not run yet, no problem).
         facts = short figures without a test (transactions, plans, dates, a missing key)."""
         checks, facts, now = [], [], time.time()
@@ -1031,11 +1055,12 @@ class CryptoStockManager:
         if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
             checks.append(('warn', f"CPU temperature: {temperature:.0f} °C (80 °C or more)") if temperature >= 80
                           else ('ok', f"CPU temperature: {temperature:.0f} °C"))
-        critical, errors, warnings, since = log_errors()   # the last 3 weeks; 📄 Show log file below /status shows them
-        if since:   # only critical errors need you; the rest runs on, warnings CaSa gets over by itself
+        critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
+        if since:   # only critical errors need you; the rest runs on, warnings and network problems CaSa gets over
             checks.append(('warn' if critical else 'ok', f"Critical errors from {since:%d/%m}: {critical}"))
             checks.append(('ok', f"Errors from {since:%d/%m}: {errors}"))
             checks.append(('ok', f"Warnings from {since:%d/%m}: {warnings}"))
+            checks.append(('ok', f"Network problems from {since:%d/%m}: {network}"))
         # small live tests: one current price from each data source, the keys (free requests, no tokens)
         for source, items, asset_type in (('Yahoo', self.stock_items_hd, 'stock'),
                                           ('CoinGecko', self.crypto_items_hd, 'crypto')):
@@ -1047,6 +1072,19 @@ class CryptoStockManager:
                 checks.append(('ok', f"{source}: {symbol} {func.format_euro(price)}"))
             except Exception as error:   # any failure of the source is the result of the test
                 checks.append(('warn', f"{source} does not answer ({symbol}): {str(error)[:60]}"))
+        # Binance: only the day's high and low for the chart's volume profile (the pairs in assets.ini)
+        if func.binance_pairs_ini:
+            first = self.crypto_items_hd[0].symbol.lower() if self.crypto_items_hd else None
+            try:
+                pair, price = func.binance_check(first)
+                shown = func.format_euro(price) if pair.endswith('EUR') else f"{price:,.2f}"
+                checks.append(('ok', f"Binance: {pair} {shown}"))
+            except LookupError as error:   # a pair of assets.ini that Binance does not know
+                checks.append(('warn', f"Binance {error}"))
+            except Exception as error:
+                checks.append(('warn', f"Binance does not answer: {str(error)[:60]}"))
+        elif self.crypto_items_hd:
+            checks.append(('off', 'Binance not tested: no pair'))
         if func.coingecko_api_key:
             try:
                 func.coingecko_check()
@@ -1197,11 +1235,14 @@ class CryptoStockManager:
         if key not in self.daily_prices:
             try:
                 shown = symbol.upper() if asset_type == 'stock' else symbol.lower()
-                df = cl.CryptoStock(shown, name, asset_type).get_API_data('100d')
+                asset = cl.CryptoStock(shown, name, asset_type)
+                df = asset.get_API_data('100d')
                 if df is not None:
                     self.daily_prices[key] = cl.daily_prices(df)
+                    self.daily_prices_day[key] = datetime.date.today()
+                    self.daily_dividends[key] = asset.dividends
             except Exception as error:   # a missing price must not stop the caller
-                func.log_print(f"Prices of {symbol} could not be loaded: {error}", 'WARN')
+                func.log_print(f"Prices of {symbol} could not be loaded: {error}", func.level_of(error))
         return self.daily_prices.get(key)
 
     def update_journal(self):
@@ -1219,7 +1260,7 @@ class CryptoStockManager:
             try:
                 done = update(self.daily_prices)
             except (OSError, ValueError) as error:
-                func.log_print(f"{label} could not be updated: {error}", 'WARN')
+                func.log_print(f"{label} could not be updated: {error}", func.level_of(error))
                 continue
             if done:
                 func.log_print(f"{label}: {done} results filled in")
@@ -1283,11 +1324,11 @@ class CryptoStockManager:
         # Separate object: changes neither analysis nor alarm states.
         item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
         full = item.get_API_data('100d')
-        full = func.calc_indicator_fuctions(full)
+        full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
         item.state.pattern = func.chart_pattern(full)
         df = func.cut_to_window(full)
-        item.state = func.calc_state_fuctions(item.state, df)
+        item.state = func.calc_state_fuctions(item.state, df, item.dividends)
         item.state.score_rank = func.score_rank(full)
         market = func.market_context(asset_type, symbol, full)   # stocks: compared with index and sector
         if not func.quality_peers:
@@ -1564,13 +1605,14 @@ class CryptoStockManager:
                         "'old value -> new value, because <concrete trigger>'.")
         return name, symbol, question.strip()
 
-    def ai_prompt(self, symbol, asset_type):
+    def ai_prompt(self, symbol, asset_type, language='en'):
         """/ai_prompt: the complete Guide request (the same text as /ai_api_guide sends) as one text file to share
-        with an AI app (Claude, ChatGPT ...): no API costs, and no splitting (about 30,000 characters, Telegram allows 4096)."""
+        with an AI app (Claude, ChatGPT ...): no API costs, and no splitting (about 30,000 characters, Telegram allows 4096).
+        language: the language of the answer (see guide_request)."""
         name, symbol, question = self._ai_question(symbol, asset_type)
         file_name = re.sub(r'\W+', '_', f"CaSa {name}").strip('_') + time.strftime('_%Y-%m-%d.txt')
         func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}",
-                                                    event_command=f"/event_alert {symbol}"),
+                                                    event_command=f"/event_alert {symbol}", language=language),
                            f"<b>🤖 Guide (File): {html.escape(name)}</b> – the full Guide request as one file, no API costs\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT (or save it and attach it there)\n"
                            "2. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search\n"
@@ -1580,11 +1622,12 @@ class CryptoStockManager:
                            "and send it here to save it",
                            html_format=True)
 
-    def ai_api(self, symbol, asset_type, mode='decision'):
+    def ai_api(self, symbol, asset_type, mode='decision', language='en'):
         """/ai_api_guide (also /ai_api_plan and old Plan buttons): the same data as /ai_prompt, answered
         directly by the Claude API (with web search for the news): the decision in three sentences and a plan
         only when it has a real chance ("No plan: ..." otherwise). Below: record buttons and, with a plan,
         "Save as plan". Without a key: error message. mode: kept for old commands, the answer is the same.
+        language: the language of the answer (see guide_request).
         The verdict is recorded in guide_journal.csv (results after 4 and 13 weeks)."""
         if not func.claude_available():
             func.pushover(func.CLAUDE_NO_KEY)
@@ -1592,7 +1635,7 @@ class CryptoStockManager:
         name, symbol, question = self._ai_question(symbol, asset_type)
         try:
             # up to AI_API_SEARCHES searches: news, long-term trend and customer industries need several (the market move is in A)
-            answer, usage = func.claude(guide_request(question), web_search=True, with_usage=True,
+            answer, usage = func.claude(guide_request(question, language=language), web_search=True, with_usage=True,
                                         max_searches=AI_API_SEARCHES)
         except (PermissionError, RuntimeError) as error:
             func.pushover(f"Claude API for {name}: {error}")
@@ -1734,16 +1777,27 @@ class CryptoStockManager:
             return
         frame = pd.concat(frames, ignore_index=True)
         keys = {item.search: (item.type, item.symbol.lower()) for item in self.crypto_items_hd + self.stock_items_hd}
+        symbols = {item.search: item.symbol for item in self.stock_items_hd}   # Yahoo symbols for the split
         try:
             targets = cl.read_targets()
         except (OSError, ValueError) as error:
             func.log_print(f"Daily P&L: target weights could not be read from {cl.STRATEGY_FILE}: {error}", 'WARN')
             targets = {}
         frame['Target [%]'] = [targets.get(keys.get(name), float('nan')) for name in frame['Name']]
-        try:   # sold after the last daily analysis: no position any more, not only after the next analysis
-            held = cl.held_assets(cl.read_transactions())
+        try:   # the transactions as they are now: a buy or a (partial) sale after the last analysis counts at once
+            rows = cl.read_transactions()
+            prices, dividends = getattr(self, 'daily_prices', {}), getattr(self, 'daily_dividends', {})
+            for index, name in frame['Name'].items():
+                key = keys.get(name)
+                values = cl.position_pnl(key[0], key[1], name, rows, prices.get(key), dividends.get(key)) if key else None
+                for column, value in (values or {}).items():
+                    if column in frame:
+                        frame.at[index, column] = value
+            # sold after the last daily analysis: no position any more, not only after the next analysis
+            held = cl.held_assets(rows)
             sold = frame['Name'].map(lambda name: name in keys and keys[name] not in held)
-            frame.loc[sold, ['Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]']] = 0.0
+            frame.loc[sold, [column for column in ('Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]',
+                                                   'Dividends [€]') if column in frame]] = 0.0
         except (OSError, ValueError) as error:
             func.log_print(f"Daily P&L: transactions.csv could not be read: {error}", 'WARN')
         # assets you own, and those with a target weight (strategy.txt) also before the first buy
@@ -1770,14 +1824,24 @@ class CryptoStockManager:
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
+        notes = []
         if self.df_stock_hd.empty:
-            note = 'Stocks not included (no stock analysis yet).'
+            notes.append('Stocks not included (no stock analysis yet).')
         elif old_stocks:
             day = getattr(self, 'stocks_date', None)
-            note = (f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
-                    f"since, e.g. weekend), without 1d P&L.")
-        else:
-            note = ''
+            notes.append(f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
+                         f"since, e.g. weekend), without 1d P&L.")
+        dividends = frame.loc[owned, 'Dividends [€]'].fillna(0).sum() if 'Dividends [€]' in frame else 0.0
+        if dividends > 0.005:   # part of Total P&L since 13/12/2026
+            notes.append(f"Total P&L includes dividends of {func.format_euro(dividends)} "
+                         f"(estimated from Yahoo, before tax).")
+        held = frame[owned & stocks & frame['Name'].isin(symbols)]
+        try:   # your stocks and ETFs by sector and currency (Yahoo, kept for a day)
+            notes += func.portfolio_split([(symbols[name], value, kind == 'etf') for name, value, kind
+                                           in zip(held['Name'], held['Value [€]'], held['Type'])])
+        except Exception as error:   # never stops the message
+            func.log_print(f"Daily P&L: split by sector and currency skipped: {error}", 'WARN')
+        note = '\n'.join(notes)
         func.log_print(f"Daily P&L: {len(frame)} positions, value {value:.2f} €, 1d {d1:+.2f} €")
         if album is not None:
             album.append((image_name, note))
@@ -1807,12 +1871,15 @@ class CryptoStockManager:
         for key in cl.held_assets(rows) - set(self.daily_prices):
             try:
                 symbol, name = names[key]
-                df = cl.CryptoStock(symbol, name, key[0]).get_API_data('100d')
+                asset = cl.CryptoStock(symbol, name, key[0])
+                df = asset.get_API_data('100d')
                 if df is not None:
                     self.daily_prices[key] = cl.daily_prices(df)
+                    self.daily_prices_day[key] = datetime.date.today()
+                    self.daily_dividends[key] = asset.dividends
             except Exception as error:   # a missing price must not stop the chart
-                func.log_print(f"P&L chart: prices of {key[1]} could not be loaded: {error}", 'WARN')
-        weekly, missing = cl.weekly_pnl(rows, self.daily_prices, weeks, today=today)
+                func.log_print(f"P&L chart: prices of {key[1]} could not be loaded: {error}", func.level_of(error))
+        weekly, missing = cl.weekly_pnl(rows, self.daily_prices, weeks, today=today, dividends=self.daily_dividends)
         image_name = 'pnl_chart_' + uuid.uuid4().hex
         func.create_pnl_chart(weekly, os.path.join(self.output_dir, image_name + '.png'),
                               title=f'Trading result · last {weeks} weeks')
@@ -1821,7 +1888,8 @@ class CryptoStockManager:
             album.append((image_name, note))
             return
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
-        statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today))
+        statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
+                                                                     dividends=self.daily_dividends))
         message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
@@ -1845,7 +1913,7 @@ class CryptoStockManager:
 
     def plan_alert_check(self):
         """Plans from planalert.ini: buy zone and target every hour with the current price (stocks only Monday
-        to Friday 08:00-22:00), the stop with the daily closes. The buy zone sends no message (only its status,
+        to Friday from 08:00), the stop with the finished daily closes (_plan_closes). The buy zone sends no message (only its status,
         the message comes at the turn: _plan_turn). Each message once per change of the status;
         whether you hold the asset (transactions.csv) decides the wording. The plan ends at the stop."""
         try:
@@ -1874,11 +1942,15 @@ class CryptoStockManager:
                 if self._plan_turn(plan, symbol, is_held):   # turn up after the buy-zone (daily closes)
                     messages += 1
                     continue
+            except Exception as error:   # not marked as checked: tried again at the next hourly check
+                func.log_print(f"Plan {plan['name']}: daily closes not available, checked again in an hour "
+                               f"({error})", func.level_of(error))
+            try:
                 if plan['type'] == 'stock' and not self.stock_update:
                     continue
                 price = func.current_price(symbol, plan['type'])
             except Exception as error:
-                func.log_print(f"Plan {plan['name']}: price not available ({error})", 'WARN')
+                func.log_print(f"Plan {plan['name']}: price not available ({error})", func.level_of(error))
                 continue
             checked += 1
             top = cl.plan_zone_top(plan)
@@ -1914,27 +1986,39 @@ class CryptoStockManager:
             self._plan_message(plan, title, trigger, buttons, action=action)
         func.log_print(f"Plan alerts: {checked} of {len(plans)} checked, {messages} messages")
 
-    def _plan_closes(self, plan, symbol):
-        """Daily closes of the plan's asset: from today's analysis, otherwise loaded now."""
-        closes = self.daily_prices.get((plan['type'], plan['symbol']))
-        if closes is None or closes.empty:
-            item = cl.CryptoStock(symbol, plan['name'], plan['type'])
-            closes = cl.daily_prices(item.get_API_data('100d'))
-        return closes
+    def _plan_closes(self, plan, symbol, today):
+        """Finished daily closes of the plan's asset: the days before today. From the daily analysis, for stocks
+        only when it ran today: a stock price loaded on an earlier day can be an intraday price of that day (the
+        17:45 price of a US stock is not its close), so the closes are loaded again then, once a day (plan_closes).
+        Crypto: the analysis runs every day; its last price of a day counts as that day's close, as in the charts.
+        Raises ValueError when no prices come."""
+        key = (plan['type'], plan['symbol'])
+        closes = self.daily_prices.get(key)
+        if closes is None or closes.empty or \
+                (plan['type'] == 'stock' and self.__dict__.setdefault('daily_prices_day', {}).get(key) != today):
+            day, closes = self.__dict__.setdefault('plan_closes', {}).get(key, (None, None))
+            if day != today:
+                df = cl.CryptoStock(symbol, plan['name'], plan['type']).get_API_data('100d')
+                if df is None:
+                    raise func.no_data(symbol)
+                closes = cl.daily_prices(df)
+                self.plan_closes[key] = (today, closes)
+        return closes[closes.index.date < today]
 
     def _plan_turn(self, plan, symbol, is_held):
         """Turn up after the buy-zone (like the turning point of the 100-day low): the price was in the
         buy-zone (status buy_zone or a daily close at/below it since the start), the last finished day closed
         above the buy-zone again and the 12-day average of the daily closes rose on that day.
-        Checked once per day and plan, one message per visit of the buy-zone. Returns True when sent."""
+        Checked once per new finished day, one message per visit of the buy-zone. Returns True when sent."""
         top = cl.plan_zone_top(plan)
         today = datetime.date.today()
-        checked = self.__dict__.setdefault('plan_turn_checked', {})
-        if top is None or plan['status'] not in ('waiting', 'buy_zone') or checked.get(plan['key'].lower()) == today:
+        if top is None or plan['status'] not in ('waiting', 'buy_zone'):
             return False
-        checked[plan['key'].lower()] = today
-        closes = self._plan_closes(plan, symbol)
-        finished = closes[closes.index.date < today]
+        finished = self._plan_closes(plan, symbol, today)
+        checked = self.__dict__.setdefault('plan_turn_checked', {})
+        if finished.empty or checked.get(plan['key'].lower()) == finished.index[-1].date():
+            return False
+        checked[plan['key'].lower()] = finished.index[-1].date()
         start = plan['start'] or today
         since = finished[finished.index.date >= start]
         if len(finished) < 13 or since.empty:
@@ -1955,19 +2039,19 @@ class CryptoStockManager:
         return True
 
     def _plan_stop(self, plan, symbol, is_held):
-        """Stop of a plan: a daily close below it since the start of the plan (only finished days) ends the plan.
-        Checked once per day and plan. Returns True when the plan ended."""
+        """Stop of a plan: a daily close below it since the start of the plan (only finished days, _plan_closes)
+        ends the plan. Checked once per new finished day. Returns True when the plan ended."""
         today = datetime.date.today()
-        if self.plan_stop_checked.get(plan['key'].lower()) == today:
+        closes = self._plan_closes(plan, symbol, today)
+        if not closes.empty and self.plan_stop_checked.get(plan['key'].lower()) == closes.index[-1].date():
             return False
-        closes = self._plan_closes(plan, symbol)
-        self.plan_stop_checked[plan['key'].lower()] = today
+        if not closes.empty:
+            self.plan_stop_checked[plan['key'].lower()] = closes.index[-1].date()
         start = plan['start']
         if start is None:   # plan written by hand without start: closes count from today on
             start = today
             cl.set_plan_value(plan['key'], 'start', f"{today:%d/%m/%Y}")
-        dates = closes.index.date
-        days = closes[(dates < today) & (dates >= start)]
+        days = closes[closes.index.date >= start]
         below = days[days < plan['stop']]
         if below.empty:
             return False
@@ -2016,7 +2100,7 @@ class CryptoStockManager:
                 elif not broken and was_broken:
                     cl.set_plan_value(key, 'long-status', f"ok again {today:%d/%m/%Y}")
             except Exception as error:   # one plan must not stop the others
-                func.log_print(f"5-year plan {plan['name']}: check failed ({error})", 'WARN')
+                func.log_print(f"5-year plan {plan['name']}: check failed ({error})", func.level_of(error))
 
     def _broken_reasons(self, plan):
         """The breaks-if conditions of a stock plan that hold now (from func.quality), as short texts."""
@@ -2034,14 +2118,15 @@ class CryptoStockManager:
         if 'growth below 0' in plan['breaks'] and isinstance(figures.get('growth'), (int, float)) \
                 and figures['growth'] < 0:
             reasons.append(f"revenue is shrinking ({figures['growth']:+.0f} % last year)")
-        # lower third of the comparison list and below the year before: new figures of the other companies alone
+        # lower third of its sector in the comparison list and below the year before: new figures of the other companies alone
         # must not break the reason (without the year before: the rank alone, as before)
         before, now = figures.get('profit_before'), figures.get('profit')
         fell = not isinstance(before, (int, float)) or not isinstance(now, (int, float)) or now < before
         if 'profit lower third' in plan['breaks'] and rows['Profit'][2] is not None and rows['Profit'][2] <= 33 \
                 and fell:
             was = f", a year before {before:.0f}%" if isinstance(before, (int, float)) else ''
-            reasons.append(f"profitability fell to the lower third of large companies ({rows['Profit'][1]}{was})")
+            reasons.append(f"profitability fell to the lower third of {quality.get('group', 'large companies')} "
+                           f"({rows['Profit'][1]}{was})")
         return reasons
 
     def _plan_message(self, plan, title, trigger, buttons=None, priority=1, action=''):
@@ -2063,7 +2148,7 @@ class CryptoStockManager:
             self.single_daily_analysis(symbol, asset_type, trigger=(title, trigger), buttons=buttons, footer=footer,
                                        priority=priority)
         except Exception as error:
-            func.log_print(f"Analysis for {name} failed: {error}", 'WARN')
+            func.log_print(f"Analysis for {name} failed: {error}", func.level_of(error))
             func.pushover(f"<b>{html.escape(name)} ({html.escape(symbol.upper() if asset_type == 'stock' else symbol.lower())})</b>\n{trigger}\n\n"
                           f"<i>No chart: {html.escape(str(error))}</i>" + (f"\n\n{footer}" if footer else ''),
                           priority=priority, html_format=True,
@@ -2143,9 +2228,9 @@ class CryptoStockManager:
         elif action == 'check':
             self.single_daily_analysis(command['symbol'], command['type'], ask_ai=True)
         elif action == 'ai':
-            self.ai_prompt(command['symbol'], command['type'])
+            self.ai_prompt(command['symbol'], command['type'], command.get('language', 'en'))
         elif action in ('ai_decision', 'ai_plan'):
-            self.ai_api(command['symbol'], command['type'], action[3:])
+            self.ai_api(command['symbol'], command['type'], action[3:], command.get('language', 'en'))
         elif action == 'ai_plan_save':
             self.save_ai_plan(command['key'], command['save'])
         elif action == 'ai_events_save':
@@ -2212,6 +2297,8 @@ def run_program():
                 manager.update_notified = old_manager.update_notified
                 # Daily results stay: summary, P&L chart and alarm journal work right after the restart
                 manager.daily_prices = old_manager.daily_prices
+                manager.daily_prices_day = getattr(old_manager, 'daily_prices_day', {})
+                manager.plan_closes = getattr(old_manager, 'plan_closes', {})
                 manager.df_crypto_hd, manager.df_stock_hd = old_manager.df_crypto_hd, old_manager.df_stock_hd
                 manager.last_daily_update = old_manager.last_daily_update
                 manager.stocks_date = getattr(old_manager, 'stocks_date', None)   # missing before 0.1.16

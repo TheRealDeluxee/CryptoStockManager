@@ -14,4 +14,4 @@
 | `image/` | Building the CaSa image for the Raspberry Pi (pi-gen) |
 | `docs/` | Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting) |
 | `requirements.txt` | Python packages |
-| `quality_list.txt` | Comparison list of the quality figures: 99 large companies from all sectors in the USA and Europe (chosen by `backtests/quality_list.py`; changed only by an update) |
+| `quality_list.txt` | Comparison list of the quality figures: 330 large companies, 30 per sector, listed in the USA or European (chosen by `backtests/quality_list.py`; changed only by an update) |

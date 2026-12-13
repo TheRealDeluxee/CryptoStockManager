@@ -35,6 +35,8 @@ class GroupedState:
 
     # general
     buy_balance_eur: float = 0
+    dividends_eur: float = 0        # dividends of the shares held (estimate before tax), part of current_profit
+    dividends_last_day: float = 0   # of them with an ex-date on the last day (part of the day's P&L)
     sell_money: float = 0
     amount_crypto_stock: float = 0
     score: float = 0
@@ -67,6 +69,7 @@ class CryptoStock:
         self.search = search
         self.type = crypto_or_stock
         self.params_crypto_stock = ''
+        self.dividends = pd.Series(dtype=float)   # stocks: dividend per share in EUR by ex-date (get_API_data)
 
         # Grouped state container for many related attributes
         self.state = GroupedState()
@@ -170,11 +173,12 @@ class CryptoStock:
         # Cutting to 100 values happens only after the indicator calculation.
         # CoinGecko: 2-90 days = hourly, more than 90 days = daily -> resolution stays the same.
         # Request a bit more and then cut to the same number of values:
-        # crypto and stocks both get 250 daily or 450 hourly values.
-        history = {'100d': 250, '100h': 450}
+        # crypto and stocks both get 300 daily (50 of them only for the 200-day average, func.WARMUP) or 450
+        # hourly values.
+        history = {key: func.LONG_HISTORY[key] + func.WARMUP[key] for key in func.LONG_HISTORY}
         if self.type == 'crypto':
             if data_type == '100d':
-                self.params_crypto_stock = {'vs_currency': 'eur', 'days': '260'}
+                self.params_crypto_stock = {'vs_currency': 'eur', 'days': '310'}
             elif data_type == '100h':
                 self.params_crypto_stock = {'vs_currency': 'eur', 'days': '20'}
             df = func.get_crypto(self.symbol,self.params_crypto_stock)
@@ -185,7 +189,9 @@ class CryptoStock:
                 self.params_crypto_stock = "6mo"
             df = func.get_stock(self.symbol,self.params_crypto_stock)
         if df is not None:
-            df = df.tail(history[data_type]).reset_index(drop=True)
+            if data_type == '100d':   # all loaded days (2 years for stocks), before cutting to 300
+                self.dividends = func.dividends_per_share(df)
+            df = df.drop(columns='Dividend', errors='ignore').tail(history[data_type]).reset_index(drop=True)
         return df
 
     def process_data(self, df, data_type):
@@ -193,7 +199,7 @@ class CryptoStock:
         if df is None or df.empty or len(df) < 26:
             raise ValueError(f"Not enough price data for {self.symbol} (at least 26 values required).")
 
-        df = func.calc_indicator_fuctions(df)
+        df = func.indicators_long(df, data_type)   # the long history: 250 days / 450 hours
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
         self.state.pattern = func.chart_pattern(df)
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
@@ -202,7 +208,7 @@ class CryptoStock:
         quality_info = (func.quality(self.symbol, self.search, func.quality_peers, prices=df)
                         if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
-        self.state = func.calc_state_fuctions(self.state, df)
+        self.state = func.calc_state_fuctions(self.state, df, self.dividends if data_type == '100d' else None)
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower())
@@ -226,7 +232,8 @@ class CryptoStock:
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             func.pushover_image(image_name, with_last_line(info['msg'], last_line), info['priority'],
-                                delete_after_send=True, html_format=True, buttons=button)
+                                delete_after_send=True, html_format=True, buttons=button,
+                                silent=info.get('kind') == 'info')   # an info without a sound on the phone
 
     def target_line(self):
         """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise."""
@@ -251,14 +258,33 @@ class CryptoStock:
             '7d P&L [%]': round(self.state.current_seven_days_slope_pct, 2),
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             'Rating': self.state.score_rank or 0,   # score 1-10 (0 = not available)
-            # own position for the daily P&L message (0 = not held)
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
             'Type': 'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type,
-            'Value [€]': round(self.state.current_balance_eur, 2),
-            '1d P&L [€]': round(self.state.current_balance_eur - self.state.yesterday_balance_eur, 2),
-            'Total P&L [€]': round(self.state.current_profit, 2),
-            'Total P&L [%]': round(self.state.current_profit_pct, 2),
+            **pnl_fields(self.state),   # own position for the daily P&L message (0 = not held)
         }
+
+
+def pnl_fields(state):
+    """Value and P&L of a position for the daily P&L (get_summary, position_pnl)."""
+    return {
+        'Value [€]': round(state.current_balance_eur, 2),
+        # a dividend of the day counts: on its ex-date the price falls by about the dividend
+        '1d P&L [€]': round(state.current_balance_eur - state.yesterday_balance_eur + state.dividends_last_day, 2),
+        'Total P&L [€]': round(state.current_profit, 2),
+        'Total P&L [%]': round(state.current_profit_pct, 2),
+        'Dividends [€]': round(state.dividends_eur, 2),   # part of Total P&L (note below the table)
+    }
+
+
+def position_pnl(asset_type, symbol, name, rows, closes, dividends=None):
+    """Value and P&L of one position with the transactions as they are now and its daily closes (the last one
+    is the current price), as pnl_fields; None with fewer than three closes. For the daily P&L: a buy or a
+    partial sale after the last analysis counts at once (ChatGPT review F04, 13/12/2026)."""
+    if closes is None or len(closes) < 3:
+        return None
+    asset = apply_transactions(CryptoStock(symbol, name, asset_type), rows)
+    df = pd.DataFrame({'Date': pd.to_datetime(closes.index), 'Price': closes.to_numpy(float)})
+    return pnl_fields(func.position_balances(asset.state, df, dividends))
 
 
 def with_last_line(message, line):
@@ -812,9 +838,9 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 #   price at or above sell-zone  -> "Take partial profits" (only when you hold it); below your average
 #                                   cost "Partial sale", because it would be a loss
 #   daily close below stop-plan  -> "Setup cancelled" (not held) or "Exit" (held); the plan ends
-# Buy-zone and sell-zone: checked every hour (stocks Monday to Friday 08:00-22:00), at most one message a day;
-# "Turn up": checked with the daily closing prices.
-# Stop-plan: checked with the daily closing prices since the start of the plan.
+# Buy-zone and sell-zone: checked every hour (stocks Monday to Friday from 08:00), at most one message a day;
+# "Turn up": checked with the finished daily closing prices.
+# Stop-plan: checked with the finished daily closing prices since the start of the plan.
 # In Telegram: /plan_alert shows, adds and deletes plans."""
 PLAN_KEYS = ('buy-zone', 'sell-zone', 'stop-plan', 'note', 'start', 'status', 'thesis-5y', 'breaks-if', 'review',
              'long-status')
@@ -1423,9 +1449,33 @@ def read_transactions(path="transactions.csv"):
     return rows
 
 
+def split_adjusted(rows):
+    """Trades in today's shares (ChatGPT review F10, 13/12/2026): Yahoo's prices and dividends are per today's
+    share, so the quantity of a buy or sale before a stock split is multiplied by the split ratio (by both ratios
+    after two splits) and its price per unit divided by it; the net amount and the fee stay. A trade on the ex-date
+    is already in new shares. A new list: the rows of read_transactions are written back to the file unchanged.
+    Rows already adjusted (key 'split') are kept; crypto has no splits."""
+    result = []
+    for row in rows:
+        if 'split' in row or row.get('type') != 'stock' or row.get('action') not in ('buy', 'sell'):
+            result.append(row)
+            continue
+        splits = func.stock_splits(row['symbol'])
+        day = pd.Timestamp(datetime.strptime(row['date'], '%d/%m/%Y'))
+        ratio = float(splits[splits.index > day].prod()) if not splits.empty else 1.0
+        new = dict(row, split=ratio)
+        if ratio != 1.0:
+            new['qty'] = f"{valid_numbers(row['amount'], row['qty'])[1] * ratio:.12g}"
+            if (row.get('price') or '').strip():
+                new['price'] = f"{float(str(row['price']).replace(',', '.')) / ratio:.12g}"
+        result.append(new)
+    return result
+
+
 def held_assets(rows):
     """Assets you currently hold according to transactions.csv (bought minus sold quantity above zero),
     as a set of (type, symbol lower)."""
+    rows = split_adjusted(rows)
     quantity = {}
     for row in rows:
         if row['action'] not in ('buy', 'sell'):
@@ -1434,6 +1484,28 @@ def held_assets(rows):
         qty = valid_numbers(row['amount'], row['qty'])[1]
         quantity[key] = quantity.get(key, 0.0) + (qty if row['action'] == 'buy' else -qty)
     return {key for key, qty in quantity.items() if qty > 1e-9}
+
+
+def dividend_payments(rows, dividends):
+    """The dividends you received according to transactions.csv: per asset and ex-date the shares held at the
+    close before it (bought before the ex-date, not yet sold) x the dividend per share in EUR - an estimate before
+    tax. dividends: {(type, symbol lower): Series of EUR per share by ex-date} (func.dividends_per_share).
+    Returns a list of dicts date, type, symbol, amount, sorted by date."""
+    rows = split_adjusted(rows)
+    trades = [row for row in rows if row['action'] in ('buy', 'sell')]
+    payments = []
+    for key, series in (dividends or {}).items():
+        if series is None or series.empty:
+            continue
+        own = [(pd.Timestamp(datetime.strptime(row['date'], '%d/%m/%Y')),
+                (1 if row['action'] == 'buy' else -1) * valid_numbers(row['amount'], row['qty'])[1])
+               for row in trades if (row['type'], row['symbol'].lower()) == key]
+        for day, per_share in series.items():
+            shares = sum(qty for date, qty in own if date < day)
+            if shares > 1e-9 and per_share > 0:
+                payments.append({'date': pd.Timestamp(day), 'type': key[0], 'symbol': key[1],
+                                 'amount': shares * float(per_share)})
+    return sorted(payments, key=lambda payment: payment['date'])
 
 
 def daily_prices(df):
@@ -1448,6 +1520,7 @@ def pnl_history(rows, prices, days=100, today=None):
     value of the holdings + money from sales - money spent on buys (realized and unrealized together).
     rows: transactions (read_transactions); prices: {(type, symbol lower): daily price series}.
     Returns (Series of P&L in € per day, list of held assets without prices)."""
+    rows = split_adjusted(rows)
     today = pd.Timestamp(today or datetime.now()).normalize()
     index = pd.date_range(today - pd.Timedelta(days=days - 1), today, freq='D')
     total = pd.Series(0.0, index=index)
@@ -1476,6 +1549,7 @@ def pnl_history(rows, prices, days=100, today=None):
 def realized_trades(rows):
     """Realized profit/loss of every sale from transactions.csv (FIFO: the oldest buys are sold first, as
     in the position overview). Returns a list of dicts: date, type, symbol, name, amount, cost, profit."""
+    rows = split_adjusted(rows)
     trades = [row for row in rows if row['action'] in ('buy', 'sell')]
     # by date; on the same date the order in the file
     trades = sorted(trades, key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
@@ -1508,6 +1582,7 @@ def realized_trades(rows):
 def open_lots(rows):
     """Open positions after all sales (FIFO, as in realized_trades): {(type, symbol lower): (quantity, cost
     in € of the remaining buys)}; only assets with a quantity above zero."""
+    rows = split_adjusted(rows)
     trades = sorted((row for row in rows if row['action'] in ('buy', 'sell')),
                     key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
     lots = {}
@@ -1531,19 +1606,26 @@ def open_lots(rows):
     return result
 
 
-def trading_statement(rows, prices, weeks=13, today=None):
+def trading_statement(rows, prices, weeks=13, today=None, dividends=None):
     """The trading result as a short P&L statement (text below the chart): the sales of the last `weeks` weeks
     (as weekly_pnl) and the open positions if sold today, each before fees, the fees and after fees, with the
     capital that was or is tied up. Fees from quantity x price of the statement (transaction_fee); FIFO as in
     realized_trades, the buy fee goes with the units (a sale carries the fee of its buys, also of older ones).
     A row without a price has an unknown fee (counted as 0): fees_unknown = sales and open assets with such a
-    row. Returns a dict with the keys below; missing = held assets without a price."""
+    row. dividends (as in dividend_payments): the dividends of these weeks, estimated before tax.
+    Returns a dict with the keys below; missing = held assets without a price."""
+    rows = split_adjusted(rows)
     today = pd.Timestamp(today or datetime.now()).normalize()
     start = today - pd.Timedelta(days=today.weekday()) - pd.Timedelta(weeks=weeks - 1)
     result = {'start': start, 'end': today, 'gains': 0.0, 'gain_count': 0, 'losses': 0.0, 'loss_count': 0,
               'sold_fees': 0.0, 'sold_net': 0.0, 'sold_capital': 0.0,
               'open_gains': 0.0, 'open_gain_count': 0, 'open_losses': 0.0, 'open_loss_count': 0,
-              'open_fees': 0.0, 'open_net': 0.0, 'open_capital': 0.0, 'fees_unknown': 0, 'missing': []}
+              'open_fees': 0.0, 'open_net': 0.0, 'open_capital': 0.0, 'fees_unknown': 0, 'missing': [],
+              'dividends': 0.0, 'dividend_count': 0}
+    for payment in dividend_payments(rows, dividends):
+        if start <= payment['date'] <= today:
+            result['dividends'] += payment['amount']
+            result['dividend_count'] += 1
     trades = sorted((row for row in rows if row['action'] in ('buy', 'sell')),
                     key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
     lots = {}   # (type, symbol) -> [[quantity, cost per unit, buy fee per unit, fee unknown], ...]
@@ -1606,14 +1688,16 @@ def trading_statement(rows, prices, weeks=13, today=None):
     return result
 
 
-def weekly_pnl(rows, prices, weeks=13, today=None):
+def weekly_pnl(rows, prices, weeks=13, today=None, dividends=None):
     """Profit/loss per week (Monday to Sunday) for the last `weeks` weeks, the current week up to today:
     realized = sales of that week (FIFO, from transactions.csv); for the current week also unrealized =
     profit or loss of the open positions if they were sold today (value - cost since the buy).
     Returns (DataFrame with index = week start and columns realized, unrealized, list of held assets
     without prices). frame.attrs['sales'] = {week start: [profit of each sale, ...]} and
     frame.attrs['open'] = [unrealized change of each asset this week, ...] for the bar parts
-    (one part per sale or open asset, without names)."""
+    (one part per sale or open asset, without names). dividends (as in dividend_payments): the dividends
+    of a week count as realized, as one more part of its bar."""
+    rows = split_adjusted(rows)
     today = pd.Timestamp(today or datetime.now()).normalize()
     this_monday = today - pd.Timedelta(days=today.weekday())
     starts = pd.date_range(end=this_monday, periods=weeks, freq='7D')
@@ -1624,6 +1708,14 @@ def weekly_pnl(rows, prices, weeks=13, today=None):
         if week in frame.index:
             frame.loc[week, 'realized'] += sale['profit']
             sales.setdefault(week, []).append(sale['profit'])
+    paid = {}   # week -> dividends of the week (estimate before tax)
+    for payment in dividend_payments(rows, dividends):
+        week = payment['date'] - pd.Timedelta(days=payment['date'].weekday())
+        if week in frame.index and payment['date'] <= today:
+            paid[week] = paid.get(week, 0.0) + payment['amount']
+    for week, amount in paid.items():
+        frame.loc[week, 'realized'] += amount
+        sales.setdefault(week, []).append(amount)
     # current week, per open asset: what a sale at today's price would bring = value - cost of the
     # remaining buys (FIFO, fees of the buys included; the fee of the sale is not known yet)
     open_changes, missing = [], []
@@ -2111,7 +2203,7 @@ def _journal_excess(row, start, end_day, change, benchmark):
             return ''
         return f"{change - (float(after.iloc[-1]) / float(before.iloc[-1]) - 1) * 100:.2f}"
     except Exception as error:   # market data missing: tried again at the next update
-        func.log_print(f"Alarm journal: no market comparison for {row['symbol']} ({error})", 'WARN')
+        func.log_print(f"Alarm journal: no market comparison for {row['symbol']} ({error})", func.level_of(error))
         return ''
 
 
@@ -2140,7 +2232,7 @@ def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None):
                 try:
                     row['index'] = index_of(row['type'], row['symbol']) or NO_INDEX
                 except Exception as error:   # tried again at the next update
-                    func.log_print(f"Alarm journal: no market for {row['symbol']} ({error})", 'WARN')
+                    func.log_print(f"Alarm journal: no market for {row['symbol']} ({error})", func.level_of(error))
             end_day, end = later.index[horizon - 1], float(later.iloc[horizon - 1])
             change = (end / float(row['price']) - 1) * 100
             if not row[f'return_{horizon}']:
@@ -2288,7 +2380,7 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
                 try:
                     row['index'] = index_of(row['type'], row['symbol']) or NO_INDEX
                 except Exception as error:   # tried again at the next update
-                    func.log_print(f"Guide journal: no market for {row['symbol']} ({error})", 'WARN')
+                    func.log_print(f"Guide journal: no market for {row['symbol']} ({error})", func.level_of(error))
             end_day, end = later.index[0], float(later.iloc[0])
             change = (end / float(row['price']) - 1) * 100
             if not row[f'return_{weeks}w']:
@@ -2356,9 +2448,9 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
 
 
 def apply_transactions(asset, rows):
-    matching = [row for row in rows
-                if row['type'] == asset.type and row['symbol'].lower() == asset.symbol.lower()
-                and row['action'] != 'watchlist']
+    matching = split_adjusted([row for row in rows   # in today's shares (stock splits)
+                               if row['type'] == asset.type and row['symbol'].lower() == asset.symbol.lower()
+                               and row['action'] != 'watchlist'])
     # Sort late-entered buys by date; for the same date the CSV order applies.
     matching.sort(key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
     for row in matching:

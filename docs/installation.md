@@ -107,6 +107,7 @@ Open `data\assets.ini` on the drive (an example with Bitcoin, Ethereum and Rhein
 | Status | `systemctl status casa` |
 | Log | `logfile.txt` in the folder `~/Python/data` (also on the network drive) |
 | Stop / start / restart | `sudo systemctl stop casa` / `start casa` / `restart casa` – or `/restart` in Telegram |
+| Test CaSa on the PC with the same bot | Settings → **Pause** (or `/pause 60`) in Telegram: the Pi reads no commands and sends nothing for that long, its messages follow afterwards. Start CaSa on the PC, stop it before the pause ends |
 | Update to the newest CaSa release | `/update` in Telegram, or the button **⬆ Update now** of the daily message (see below), or `casa-update` on the Pi (a certain version, also back: `casa-update v0.1.12`) |
 | Keyboard, drive password, keys | `casa-setup` |
 

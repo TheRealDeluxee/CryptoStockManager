@@ -13,6 +13,69 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   0.1.19 now: not flashed, not uploaded to the release `pi-image` yet.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
+- Telegram menu **Settings** (`/settings`: Status, Update, Restart, Pause) and the Telegram pause `/pause` (13/12,
+  the user's wish: test CaSa on the PC while the Pi runs). 571 tests (pandas 2.3 and 3.1). Not tried with the real
+  Telegram yet: stopping and starting polling follows the code of python-telegram-bot 22 (`Updater.stop` marks the
+  fetched updates read); first real test on the Pi after the next push.
+- Package 3 of the ChatGPT review (13/12, the user's go): F04 the daily P&L recomputes each position with the
+  quantity of now (`cl.position_pnl` in `send_pnl`), F05 units bought today start the day at their cost
+  (`func.position_balances`), F10 trades before a stock split count in today's shares (`cl.split_adjusted`,
+  `func.stock_splits` from Yahoo once a day, an empty answer checks the connection). Yahoo has the splits of the
+  German listings too (NVD.DE 4:1 2021 and 10:1 2024, 1YD.DE 10:1 2024; checked 13/12). The user's file: no split
+  after any trade. 564 tests (pandas 2.3 and 3.1); the partial-sale test fails on the old `main.py` (1200 € instead
+  of 720 €).
+- Guide language (13/12, the user's wish): before every Guide (File) and Guide (API) the bot asks English, Deutsch
+  or Français (`_language_question`, buttons `ail|...`); the command carries `language`, `main.guide_request` adds
+  `GUIDE_LANGUAGE_NOTE` at the end for German or French. The template and `ai_prompt.txt` are unchanged (no hash).
+  The decision word stays English for the Guide journal, the code blocks keep their key words. Not seen in a real
+  answer yet (a paid API answer was not run).
+- Package 2 of the ChatGPT review (13/12, the user's go) with the user's wish of a separate group for network
+  problems: Telegram tries again after 5, 15 and 45 s (`TELEGRAM_NETWORK_PAUSES`), then keeps the message in memory
+  (`_keep`, charts renamed `kept_<n>_...png`) and tries every 2 minutes for 24 hours, newer messages behind it,
+  a line "Sent late: written at ..." below it; dropped with ERROR after 24 h, beyond 100 messages or when CaSa
+  stops. The log says "Telegram chart sent: ..." after sending (before: at queueing). New level `NETWORK`
+  (`func.is_network_error`, `func.level_of`): Telegram, Yahoo (an empty answer checks the connection to Yahoo,
+  then 30 s instead of up to 15 min), CoinGecko (no connection, HTTP 502/503/504), Claude "no connection",
+  library errors, an analysis that failed only for lack of a connection (`func.no_data` -> `NoConnection`), the
+  run line when all its failures were such. `/status`: "Network problems from ...". 556 tests (pandas 2.3 and
+  3.1), all with artificial failures; not seen on the Pi yet.
+- `docs/comparison.md` (13/12, the user's wish): CaSa next to six open-source projects and five commercial apps,
+  graded like a consumer test (weights, grading key, "how we tested", what only CaSa combines and where others
+  are better); linked from the readme (Contents and Learn More). Facts from the plan pages and READMEs read on
+  13/12; claims that could not be checked were left out (Morningstar, Aktienfinder, TipRanks, getquin, CoinStats
+  not graded). It says that CaSa's author graded it.
+- Package 1 of the ChatGPT review (13/12, the user's go): the 22:30 run analyses stocks again
+  (`_is_stock_trading_hours`: weekdays from 08:00 until midnight); `_plan_closes` gives only finished closes
+  (stocks: analysis of today or loaded again once a day), the stop and turn marks keep the last finished day, a
+  failed load is tried again next hour and the zone check still runs. 7 new tests in `tests/test_plans.py`
+  (they fail on the old code). Real plans read-only: the stock plan's last finished day Fri 11/12, stop never
+  below. Not seen on the Pi yet.
+- Quality figures within the sector and the own past on the same profit basis (13/12, decisions.md):
+  `quality_list.txt` 330 companies (30 per sector, `backtests/quality_list.py` with Yahoo's screener),
+  `func.quality` ranks within the sector (`group` in the result, also in the 5-year break text),
+  `func.statement_valuation` -> `past_now` in the cache (old entries are loaded again once), "not compared"
+  without a rank. Real check on the PC: the night job loaded all 330 in 16 minutes without a failure; Netflix
+  now "cheaper than at its past year-ends (9x against 12x)", Siemens "about as expensive". Not
+  seen in Telegram yet.
+- Dividends and the split by sector and currency (13/12, the user's wish after the comparison with commercial
+  apps, decisions.md): `func.get_stock` keeps the column `Dividend` (EUR per share), `get_API_data` takes
+  `func.dividends_per_share` before the cut, `func.lot_dividends` in `calc_state_fuctions`, `cl.dividend_payments`
+  in `weekly_pnl` / `trading_statement`, `func.portfolio_split` below the daily P&L; summary column
+  `Dividends [€]` (an old `daily_results.pkl` is not loaded once). Real check: two US stocks with 4 and 3
+  dividends since the buy, the sums match the payments. Not seen in Telegram yet.
+- Telegram retries and silent infos (13/12, after reading freqtrade and other projects at the user's request,
+  decisions.md): `telegram_bot._with_retry` around every send (RetryAfter: Telegram's wait, up to 3 times;
+  NetworkError/TimedOut: one more try after 5 s; BadRequest: none); `_send_photo` opens the file for each try;
+  an info goes out with `disable_notification` (`pushover_image(..., silent=True)` from `plot_send`).
+  Not seen in Telegram yet.
+- Quality sentence in the bar's words (13/12, the user: "the sentences sound positive although the bars are red",
+  Itochu): `func.quality` says cheaper / more expensive (also against its past year-ends) and better / worse growth
+  than most large companies, "but" between a green and a red part (not twice in one sentence).
+- 300 days for crypto and stocks (13/12, the user's question on Itochu's vsSMA200 bar): figure 1 compared only
+  50 days because the 200-day average needs 200 of the 250 loaded ones. `func.indicators_long` (decisions.md).
+- `/status` tests Binance (13/12, the user's wish): `func.binance_check` asks Binance's whole price list once
+  (about 160 KB, 0.6 s; a request for several pairs fails as a whole when one is wrong) and checks every pair of
+  `assets.ini`; the line shows the pair of the first crypto with its price. ➖ without pairs.
 - No line below the figure list that explains the squares (12/12, the user: "can be deleted", after seeing the old
   "Bars:" wording from a CaSa 0.1.18 still running on the PC): `func.analysis_details` no longer adds it; the
   sentences name the figure numbers.
@@ -26,6 +89,19 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   (MSFT: -1.9 % below the 200-day average in USD, +3.8 % above it in EUR; market phase neutral in USD, bullish in EUR).
 
 ## Open points / ideas
+- From the ChatGPT review of 13/12 (the user's file; my assessment in `_archiv/`; package 1, the 22:30 run and
+  the stop/turn check, is built, the rest waits for the user): Telegram drops a message
+  after the retries; daily P&L after a partial sale or a buy on the same day; no stock splits; long Yahoo waits
+  (18 min per symbol without data); /update has no way back when pip fails; Visa and exchanges count as banks.
+  The Pi lost a Telegram message on 12/12 22:58 (NetworkError, before the retries of 13/12). ChatGPT's answer to
+  my assessment: keep a failed message and its chart for later, splits also for sales before the split and twice in a row, /update after a
+  failed pip only partly back. Packages 2 and 3 are built (see above). ChatGPT's second message (security, 13/12; my assessment in `_archiv/`, not built):
+  worth a small package 6 - one masking of keys in `log_print` and the console (only library errors are masked
+  now; no key found in the logs), one chat check before all Telegram handlers (38 of 39 check it, `/help` not;
+  the configured chat is private), the version format before `git checkout` and no `pip --upgrade` with open
+  ranges, `NoNewPrivileges`/`PrivateTmp`/`ProtectSystem` in the service unit (only after a test on the Pi), a
+  guard against a double tap on a paid AI button, "cut off" visible in an AI answer. Not worth it: JSON instead
+  of the pickle (whoever can write it can write `main.py`, the Pi share holds both).
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
 - Max. risk per position: would need a new setting in `config.ini`.
 - Backtest after 60 days with number of cases: needs a new backtest.
