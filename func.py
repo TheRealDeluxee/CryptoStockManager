@@ -2292,8 +2292,9 @@ PERCENTILE_COLOURS = {1: '🟩', 0: '🟨', -1: '🟥'}
 # Four figures, each ranked against the stocks of assets.ini: Profit = gross profit / total assets (Novy-Marx
 # 2013, the best documented quality figure, also for growth stocks), Safety = Altman Z'' (book values, all
 # industries; > 2.6 safe, 1.1-2.6 grey, < 1.1 risk), Price = EV/EBITDA (lower = cheaper), Growth = revenue
-# growth of the last year. Not for ETFs; Profit and Safety not for banks and insurers. Information only: the
-# studies measure about 12 months, not 3 (docs/dev/decisions.md).
+# growth of the last year. Not for ETFs; Profit, Safety and Price not for banks, insurers and asset managers,
+# Profit and Safety not for exchanges with a clearing house (financial_kind). Information only: the studies
+# measure about 12 months, not 3 (docs/dev/decisions.md).
 # For the AI only (not ranked, not in the message): cash conversion (free cash flow / net income over the years
 # Yahoo has, about 4), EV/EBITDA at the past year-ends (is it cheap against its own past, not only against
 # other companies?) and the growth the price assumes, compared with how often companies of that size reached it
@@ -2524,21 +2525,64 @@ def implied_text(figures, prices=None):
     return text
 
 
+def _same_year(inc, bal, column):
+    """The column of the balance sheet with the year-end of the income statement's `column` (a few days apart
+    count as the same); None when the balance sheet has no such year."""
+    if inc is None or bal is None or inc.empty or bal.empty or inc.shape[1] <= column:
+        return None
+    day = pd.Timestamp(inc.columns[column]).normalize()
+    gaps = [abs((pd.Timestamp(value).normalize() - day).days) for value in bal.columns]
+    best = min(range(len(gaps)), key=gaps.__getitem__)
+    return best if gaps[best] <= 7 else None
+
+
 def _strength(inc, bal, column=0):
     """Profit (gross profit / total assets in %) and safety (Altman Z'') of one year of the accounts
-    (column 0 = latest year, 1 = the year before); None where a row is missing."""
-    assets = _statement(bal, ('Total Assets',), column)
-    liabilities = _statement(bal, ('Total Liabilities Net Minority Interest', 'Total Liabilities'), column)
+    (column 0 = latest year, 1 = the year before); None where a row is missing. The balance sheet of the same
+    year-end as the income statement, by date and not by column (ChatGPT review F09, 13/12/2026: Yahoo's two
+    statements could end on different days, e.g. a new income statement before its balance sheet, and the
+    figures would mix two years)."""
+    other = _same_year(inc, bal, column)
+    if other is None:
+        return None, None
+    assets = _statement(bal, ('Total Assets',), other)
+    liabilities = _statement(bal, ('Total Liabilities Net Minority Interest', 'Total Liabilities'), other)
     gross = _statement(inc, ('Gross Profit',), column)
     profit = gross / assets * 100 if gross is not None and assets else None
-    parts = (_statement(bal, ('Working Capital',), column), _statement(bal, ('Retained Earnings',), column),
+    parts = (_statement(bal, ('Working Capital',), other), _statement(bal, ('Retained Earnings',), other),
              _statement(inc, ('EBIT', 'Operating Income'), column),
-             _statement(bal, ('Stockholders Equity', 'Total Equity Gross Minority Interest'), column))
+             _statement(bal, ('Stockholders Equity', 'Total Equity Gross Minority Interest'), other))
     safety = None
     if assets and liabilities and None not in parts:
         working, retained, ebit, equity = parts
         safety = 6.56 * working / assets + 3.26 * retained / assets + 6.72 * ebit / assets + 1.05 * equity / liabilities
     return profit, safety
+
+
+# Banks, insurers and asset managers: their balance sheet is mostly money of customers, so gross profit / assets
+# and Altman Z'' say nothing (Novy-Marx 2013 and Altman leave financial companies out), EV/EBITDA neither (debt
+# is their raw material). Yahoo puts card networks, payment and data companies (Visa, Mastercard, PayPal,
+# S&P Global, Moody's, MSCI) into the same sector, with the accounts of an ordinary company: they get all four
+# figures (ChatGPT review 13/12/2026). Exchanges with a clearing house hold the margins of their members on their
+# balance sheet: revenue was 1-9 % of total assets (CME, ICE, Deutsche Börse, LSEG on 13/12/2026, Profit 1-5 %,
+# Altman Z'' 0.1-1.1, "risk") against 25-62 % for the card and data companies and Nasdaq and Cboe; their
+# EV/EBITDA was normal (17-23x).
+FINANCIAL_ORDINARY = ('Credit Services', 'Financial Data & Stock Exchanges')   # Yahoo industries
+FINANCIAL_TURNOVER = 0.15   # revenue / total assets below it: the balance sheet holds the money of others
+
+
+def financial_kind(info, inc, bal):
+    """None for an ordinary company (all four figures), 'bank' for banks, insurers, asset managers and lenders
+    (no Profit, Safety and Price), 'exchange' for an exchange with a clearing house (no Profit and Safety)."""
+    if info.get('sector') != 'Financial Services':
+        return None
+    industry = info.get('industry') or ''
+    rows = inc is not None and bal is not None and 'Gross Profit' in inc.index and 'Working Capital' in bal.index
+    revenue = _statement(inc, ('Total Revenue', 'Operating Revenue'))
+    assets = _statement(bal, ('Total Assets',))
+    if industry in FINANCIAL_ORDINARY and rows and revenue and assets and revenue / assets >= FINANCIAL_TURNOVER:
+        return None
+    return 'exchange' if industry == 'Financial Data & Stock Exchanges' and rows else 'bank'
 
 
 def fetch_quality(symbol):
@@ -2549,8 +2593,8 @@ def fetch_quality(symbol):
     if info.get('quoteType') == 'ETF':
         return {'time': time.time(), 'etf': True}
     inc, bal = ticker.income_stmt, ticker.balance_sheet
-    financial = info.get('sector') == 'Financial Services'
-    # not for banks and insurers; the year before shows whether the company gets stronger or weaker (Piotroski 2000:
+    financial = financial_kind(info, inc, bal)
+    # not for financial companies; the year before shows whether the company gets stronger or weaker (Piotroski 2000:
     # changes, not only levels - an edge mainly for small companies, here only information for the AI)
     profit, safety = (None, None) if financial else _strength(inc, bal)
     profit_before, safety_before = (None, None) if financial else _strength(inc, bal, 1)
@@ -2562,12 +2606,12 @@ def fetch_quality(symbol):
             cap_books = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) / _eur_rate(books)
         except (ValueError, IndexError, KeyError):
             cap_books = None
-    if ebitda and cap and trade and books:
+    if ebitda and cap and trade and books and financial != 'bank':
         if ebitda <= 0:
             price = 'loss'
         elif cap_books is not None:
             price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
-    cash = past = past_now = fcf = None
+    cash = past = past_now = fcf = statement_ebitda = None
     if not financial:   # free cash flow and EV/EBITDA say little for banks and insurers
         try:   # two more requests; an error keeps the other figures
             flows = ticker.cashflow
@@ -2575,12 +2619,17 @@ def fetch_quality(symbol):
             fcf = _statement(flows, ('Free Cash Flow',))   # last year: the base of the growth the price assumes
             past = past_valuation(ticker.history(period='5y', auto_adjust=False)['Close'], inc, bal, cap_books)
             past_now = statement_valuation(inc, bal, cap_books)
+            yearly = _yearly(inc, ('EBITDA', 'Normalized EBITDA'))
+            statement_ebitda = yearly[max(yearly)] if yearly else None   # to move past_now to today's price
         except Exception as error:
             log_print(f"Cash flow or past valuation of {symbol} not available: {error}", level_of(error))
     # Yahoo's row is 'Operating Revenue' since 2026 ('Total Revenue' before)
     revenue = _statement(inc, ('Total Revenue', 'Operating Revenue'), 0)
     before = _statement(inc, ('Total Revenue', 'Operating Revenue'), 1)
-    growth = (revenue / before - 1) * 100 if revenue is not None and before else None
+    # the two latest years one year apart (F09): after a missing year or a new year-end (a short year) no growth
+    year = (inc is not None and not inc.empty and inc.shape[1] > 1
+            and 330 <= (pd.Timestamp(inc.columns[0]) - pd.Timestamp(inc.columns[1])).days <= 400)
+    growth = (revenue / before - 1) * 100 if revenue is not None and before and year else None
     sales_usd = None
     if fcf is not None and revenue and books:   # size class of the base rate
         try:
@@ -2591,7 +2640,8 @@ def fetch_quality(symbol):
         cap_eur = cap * _eur_rate('GBP' if trade in ('GBp', 'GBX') else trade) if cap and trade else None
     except (ValueError, IndexError, KeyError):
         cap_eur = None
-    return {'time': time.time(), 'financial': financial, 'profit': profit, 'safety': safety, 'price': price,
+    return {'time': time.time(), 'financial': financial or False, 'profit': profit, 'safety': safety, 'price': price,
+            'ebitda': ebitda, 'statement_ebitda': statement_ebitda,
             'profit_before': profit_before, 'safety_before': safety_before, 'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
             'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
             'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'past_now': past_now, 'fcf': fcf,
@@ -2659,10 +2709,12 @@ def quality_figures(symbol, refresh=True):
 
 def _quality_due(entry):
     """True when the figures are missing or older than QUALITY_DAYS. Figures saved before the year before or the
-    valuation on the yearly accounts were added (no 'safety_before' or 'past_now') are loaded again once; after a failed load the old figures stay for a day
+    valuation on the yearly accounts were added (no 'safety_before' or 'past_now') are loaded again once, so are
+    financial companies saved before financial_kind (True: Visa was a bank); after a failed load the old figures stay for a day
     ('tried'), not loaded again in every analysis."""
     return ((entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
-             or not (entry.get('etf') or ('safety_before' in entry and 'past_now' in entry)))
+             or not (entry.get('etf') or ('safety_before' in entry and 'past_now' in entry))
+             or entry.get('financial') is True)
             and time.time() - (entry or {}).get('tried', 0) > 86400)
 
 
@@ -2706,11 +2758,31 @@ def refresh_quality_list(symbols, pause=QUALITY_LIST_PAUSE, max_failures=QUALITY
     return loaded, failed
 
 
+def _financial(figures):
+    """'bank', 'exchange' or None (financial_kind) of cached figures; True (saved before 13/12/2026) is a bank."""
+    kind = (figures or {}).get('financial')
+    return 'bank' if kind is True else kind or None
+
+
+def _at_today_price(value, figures, ebitda_key, prices):
+    """An EV/EBITDA of the cached figures, computed with the market value of the day they were loaded (up to
+    QUALITY_DAYS old), at today's price: the enterprise value moves with the market value (ChatGPT review F08,
+    13/12/2026: a move of 10 % was about 10 % off). Unchanged without CaSa's prices or the EBITDA (figures
+    saved before 13/12/2026)."""
+    ebitda, cap = figures.get(ebitda_key), figures.get('cap_books')
+    if not isinstance(value, (int, float)) or not isinstance(ebitda, (int, float)) or ebitda <= 0 or not cap:
+        return value
+    change = _change_since(prices, figures.get('time', 0))
+    return value + cap * (change - 1) / ebitda if change else value
+
+
 def quality(symbol, name, peers, prices=None):
     """Rows and sentence for the message: {'rows': [(label, shown, share, text)], 'sentence', 'ai', 'count',
     'group'}. share = position among the companies of its sector in `peers` (symbols, the comparison list; the
-    stock itself is left out) in %, the bar shows "better" (for Price: cheaper).
-    prices: CaSa's price table of the stock (Date, PriceNative) for the growth the price assumes at today's price.
+    stock itself is left out) in %, the bar shows "better" (for Price: cheaper); with fewer than QUALITY_MIN_PEERS
+    of them with the figure among all companies of the list (Visa: its sector are mostly banks).
+    prices: CaSa's price table of the stock (Date, PriceNative) for its EV/EBITDA and the growth the price assumes
+    at today's price.
     None for an ETF, crypto or without data."""
     own = quality_figures(symbol)
     if not own or own.get('etf'):
@@ -2719,24 +2791,35 @@ def quality(symbol, name, peers, prices=None):
     others = [entry for entry in others if entry and not entry.get('etf')]
     # within its sector (Seeking Alpha grades against the sector: sectors have different normal margins,
     # growth and valuations); quality_list.txt has about 30 companies per sector. Without a sector: all of them
+    every = others
     sector = own.get('sector') or ''
     if sector:
         others = [entry for entry in others if entry.get('sector') == sector]
     group = f"large {sector} companies" if sector else 'large companies'
+    groups = {}   # per figure: the group of its rank, named in the words
 
     def share(key, value, lower_is_better=False):
-        values = [entry[key] for entry in others if isinstance(entry.get(key), (int, float))]
-        if not isinstance(value, (int, float)) or len(values) < QUALITY_MIN_PEERS:
+        groups[key] = group
+        if not isinstance(value, (int, float)):
             return None
-        better = sum(1 for v in values if (v > value if lower_is_better else v < value))
-        return better / len(values) * 100
+        for entries, name in ((others, group), (every, 'large companies')):
+            # EV/EBITDA of banks and insurers says nothing (also in figures saved before 13/12/2026)
+            values = [entry[key] for entry in entries if isinstance(entry.get(key), (int, float))
+                      and not (key == 'price' and _financial(entry) == 'bank')]
+            if len(values) >= QUALITY_MIN_PEERS:
+                groups[key] = name
+                better = sum(1 for v in values if (v > value if lower_is_better else v < value))
+                return better / len(values) * 100
+        return None
 
-    profit, safety, price, growth = own.get('profit'), own.get('safety'), own.get('price'), own.get('growth')
+    financial = _financial(own)
+    profit, safety, growth = own.get('profit'), own.get('safety'), own.get('growth')
+    price = None if financial == 'bank' else _at_today_price(own.get('price'), own, 'ebitda', prices)
+    past_now = _at_today_price(own.get('past_now'), own, 'statement_ebitda', prices)
     zone = None if safety is None else 'safe' if safety > 2.6 else 'grey' if safety > 1.1 else 'risk'
     shares = {'profit': share('profit', profit), 'safety': share('safety', safety),
               'price': share('price', price if isinstance(price, (int, float)) else None, lower_is_better=True),
               'growth': share('growth', growth)}
-    financial = own.get('financial')
     def label(key, text='>{:.0f}%'):   # without a position (bank, no data, too few stocks): "–"
         return text if shares[key] is not None else '–'
 
@@ -2744,12 +2827,12 @@ def quality(symbol, name, peers, prices=None):
         value = shares[key]
         return 0 if value is None else 1 if value >= 67 else -1 if value <= 33 else 0
 
-    rows = [('Profit', 'bank' if financial else 'no data' if profit is None else f"{profit:.0f}%", shares['profit'], label('profit'),
+    rows = [('Profit', financial or ('no data' if profit is None else f"{profit:.0f}%"), shares['profit'], label('profit'),
              tone('profit')),
-            ('Safety', 'bank' if financial else 'no data' if safety is None else f"{safety:.1f}", shares['safety'],
+            ('Safety', financial or ('no data' if safety is None else f"{safety:.1f}"), shares['safety'],
              zone or '–', {'safe': 1, 'risk': -1}.get(zone, 0)),
-            ('Price', 'loss' if price == 'loss' else 'no data' if price is None else f"{price:.0f}x", shares['price'], label('price'),
-             tone('price')),
+            ('Price', 'bank' if financial == 'bank' else 'loss' if price == 'loss' else 'no data' if price is None
+             else f"{price:.0f}x", shares['price'], label('price'), tone('price')),
             ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth'))]
     # two plain sentences, each about two of the four lines: (1) Profit and Safety, (2) Price and Growth
     # without a rank (fewer than QUALITY_MIN_PEERS companies with the figure) no comparison word: missing is not
@@ -2759,8 +2842,12 @@ def quality(symbol, name, peers, prices=None):
 
     unranked = f"not compared (too few {group} with figures)"
 
-    if financial:
-        first = f"{name} is a bank or insurer, so profitability and insolvency risk are not compared [[0]] [[1]]"
+    if financial == 'exchange':
+        first = (f"{name} runs a clearing house that holds the money of its members on its balance sheet, so "
+                 "profitability and insolvency risk are not compared [[0]] [[1]]")
+    elif financial:
+        first = (f"{name} is a bank, insurer or asset manager, so profitability and insolvency risk are not "
+                 "compared [[0]] [[1]]")
     else:
         # common financial terms, kept short: profitability = gross profit per total assets,
         # insolvency risk = Altman Z'' (risk of being unable to pay its debts)
@@ -2780,23 +2867,27 @@ def quality(symbol, name, peers, prices=None):
     # companies" read like praise next to a red bar): cheap is good, expensive is bad; growth better or worse
     if price == 'loss':
         cost = 'its valuation cannot be assessed because of an operating loss'
+    elif financial == 'bank':
+        cost = 'its valuation is not compared, because EV/EBITDA does not fit banks, insurers and asset managers'
     elif price is None:
         cost = 'its valuation has no reported figure'
     else:
-        cost = level(shares['price'], f"it is cheaper than most {group}", f"it is more expensive than most {group}",
-                     f"it is about as expensive as {group}", f"it is valued at {price:.0f}x, {unranked}")
+        cost = level(shares['price'], f"it is cheaper than most {groups['price']}",
+                     f"it is more expensive than most {groups['price']}", f"it is about as expensive as {groups['price']}",
+                     f"it is valued at {price:.0f}x, {unranked}")
     if growth is None:
         grew = 'its revenue growth is not reported'
     else:
         grew = (f"its revenue declined by {abs(growth):.0f}% last year" if growth < 0 else
                 f"its revenue was nearly flat last year ({growth:+.0f}%)" if growth < 3 else
                 f"its revenue grew {growth:.0f}% last year")
-        grew += level(shares['growth'], f", better than most {group}", f", worse than most {group}", '', '')
+        grew += level(shares['growth'], f", better than most {groups['growth']}", f", worse than most {groups['growth']}",
+                      '', '')
     # the figure is EV/EBITDA (operating profit), named so only where it exists; then, as an addition, its own
     # past year-ends (median, rough: past_valuation) - Seeking Alpha warns that this mostly shows how the mood of
     # the market changed. Both sides from the yearly accounts (statement_valuation), not Yahoo's 'price'
     past = [value for _, value in own.get('past') or [] if isinstance(value, (int, float)) and value > 0]
-    now = own.get('past_now')
+    now = past_now
     if isinstance(price, (int, float)) and isinstance(now, (int, float)) and now > 0 and past:
         median = float(np.median(past))
         ratio = now / median
@@ -2821,17 +2912,19 @@ def quality(symbol, name, peers, prices=None):
     sentences = [(first, [0, 1]), (second, [2, 3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
-        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the {group} in the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
+        None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the {groups['profit']} in the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
         None if financial else f"Altman Z'' {safety:.1f} ({zone})" + before('safety_before', '{:.1f}') if safety is not None else None,
-        'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} % of the {group})" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
-        past_text(own.get('past'), own.get('past_now')),
+        'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} % of the {groups['price']})" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
+        past_text(own.get('past'), past_now),
         f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
         cash_text(own.get('cash')),
         None if financial else implied_text(own, prices),
-        'bank or insurer: profit and safety figures not applicable' if financial else None,
+        {'bank': 'bank, insurer or asset manager: profit, safety and EV/EBITDA figures not applicable',
+         'exchange': "exchange with a clearing house (its members' margins are on its balance sheet): profit and "
+                     "safety figures not applicable"}.get(financial),
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
     return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'ai': ai or 'not available',
-            'count': len(others), 'lynch': kind, 'group': group}
+            'count': len(others), 'lynch': kind, 'group': groups['profit']}
 
 
 def past_text(past, now=None):
