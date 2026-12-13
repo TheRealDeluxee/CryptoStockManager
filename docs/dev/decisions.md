@@ -495,6 +495,22 @@ once, so equal sectors describe "typical large companies" better. Whether a stoc
 returns, which the trading result already compares. Fixed comparison values shipped with CaSa (no Yahoo requests)
 were offered as the alternative; the user kept the night job, so EV/EBITDA stays current.
 
+**Financial companies by Yahoo's industry and their accounts** (13/12/2026, ChatGPT review package 4). The
+studies behind Profit and Safety (Novy-Marx 2013, Altman) leave financial companies out because their balance
+sheet is mostly money of customers; Yahoo's sector "Financial Services" also holds card networks and data
+companies with the accounts of an ordinary company. Checked with Yahoo on 13/12: Visa, Mastercard, PayPal,
+S&P Global, Moody's, MSCI, Nasdaq and Cboe have gross profit and working capital and revenue of 25-62 % of total
+assets; American Express, Capital One, the banks, insurers, Goldman Sachs and Blackstone have no such rows;
+exchanges with a clearing house (CME, ICE, Deutsche Börse, LSEG) have the rows but revenue of 1-9 % of total
+assets, which gave Profit 1-5 % and Altman Z'' 0.1-1.1 ("risk"), so they keep only Price (their EV/EBITDA was
+normal, 17-23x) and Growth. The industry alone was not enough ("Credit Services" holds Visa and American Express,
+"Financial Data & Stock Exchanges" S&P Global and CME). EV/EBITDA is left out for banks, insurers and asset
+managers (debt is their raw material; it would have compared Visa with Allianz). Visa's sector in the list has
+almost only banks, so a figure with fewer than 10 companies of the sector is ranked against all companies of the
+list (the words say "large companies") instead of "not compared". EV/EBITDA moves to today's price with the
+saved EBITDA (F08); profit and safety use the balance sheet of the same year-end, growth two following years (F09,
+not seen in the list; a safeguard).
+
 **Telegram pause instead of a second bot for tests** (13/12/2026, the user's wish). Two CaSa with the same bot
 take each other's commands away (Telegram Conflict), so the Pi stops reading commands (`updater.stop()`) and holds its
 messages for the chosen minutes, then starts again by itself: it cannot be woken by Telegram, because the PC reads

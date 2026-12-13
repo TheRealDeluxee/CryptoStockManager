@@ -37,11 +37,16 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
-- Quality figures of stocks: `fetch_quality` (Yahoo accounts; `_strength` = profit and Altman Z'' of one year,
-  also the year before; `cash_conversion`, `past_valuation`, `statement_valuation` = EV/EBITDA now on the same
+- Quality figures of stocks: `fetch_quality` (Yahoo accounts; `financial_kind` = None, 'bank' or 'exchange' for
+  Yahoo's sector Financial Services (industry, rows, revenue / total assets), saved as `financial`, old `True` =
+  bank and loaded again once; `_strength` = profit and Altman Z'' of one year, also the year before, with the
+  balance sheet of the same year-end (`_same_year`); `cash_conversion`, `past_valuation`, `statement_valuation` = EV/EBITDA now on the same
   rows of the accounts) cached by `quality_figures` in
   `fundamentals_cache.json` (7 days); the comparison group is `quality_list.txt` (`read_quality_list`,
-  loaded at night by `refresh_quality_list`); `quality` ranks within the stock's sector and builds the rows,
+  loaded at night by `refresh_quality_list`); `quality` ranks within the stock's sector (fewer than
+  `QUALITY_MIN_PEERS` with the figure: all companies of the list, `groups` per figure; banks' EV/EBITDA never
+  counts), moves `price` and `past_now` to today's price (`_at_today_price` with the saved `ebitda` /
+  `statement_ebitda` and `_change_since`) and builds the rows,
   the sentence and the AI line (with
   `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.

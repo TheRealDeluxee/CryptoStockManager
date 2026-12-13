@@ -13,6 +13,13 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   0.1.19 now: not flashed, not uploaded to the release `pi-image` yet.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
+- Package 4 of the ChatGPT review (13/12, the user's go): `func.financial_kind` (Visa, Mastercard, PayPal, S&P Global
+  get all four figures; exchanges with a clearing house "exchange"; banks, insurers and asset managers "bank" also in
+  Price), the comparison with all companies when fewer than 10 of the sector have a figure, EV/EBITDA at today's
+  price (`_at_today_price`), the same year-end (`_same_year`) and two following years for growth. Real check on a
+  copy of the cache (13/12): Visa Profit 39 % (85 %), Safety 3.1 safe, Price 25x, Growth +13 %; Deutsche Börse
+  "exchange", Price 18x; Allianz and JPMorgan "bank". The financial entries of the cache (old `financial: true`)
+  are loaded again once (the list's at night). 579 tests (pandas 2.3 and 3.1); 9 of them fail on the old code.
 - Telegram menu **Settings** (`/settings`: Status, Update, Restart, Pause) and the Telegram pause `/pause` (13/12,
   the user's wish: test CaSa on the PC while the Pi runs). 571 tests (pandas 2.3 and 3.1). Not tried with the real
   Telegram yet: stopping and starting polling follows the code of python-telegram-bot 22 (`Updater.stop` marks the

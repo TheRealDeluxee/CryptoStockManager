@@ -17,7 +17,7 @@ the repo is public. Last update: 13/12/2026.
 
 ## 2. Current state
 
-- All 571 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
+- All 579 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
   all in `CHANGELOG.md`): the user's files in the folder `data`, quality figures against a fixed list of 99
   companies (night job), messages for beginners ("In short", coloured squares, plain words), RSI as TradingView,
   only clear chart patterns without a target, exchange rate at the end of the day, volume profile as TradingView
@@ -64,7 +64,11 @@ the repo is public. Last update: 13/12/2026.
 
 ## 3. Files involved
 
-- Last change (13/12): `/settings` menu (Status, Update, Restart, Pause) and the Telegram pause `/pause` -
+- Last change (13/12): package 4, committed and pushed - `func.py` (`financial_kind`, `FINANCIAL_ORDINARY`,
+  `FINANCIAL_TURNOVER`, `_same_year`, `_financial`, `_at_today_price`; `fetch_quality` saves `financial` as
+  False/'bank'/'exchange', `ebitda`, `statement_ebitda`; `quality` with `groups` per figure), tests in
+  `test_quality.py`; docs CHANGELOG, alerts, features, architecture, decisions.
+- Before (13/12, committed and pushed): `/settings` menu (Status, Update, Restart, Pause) and the Telegram pause `/pause` -
   `telegram_bot.py` (`_SETTINGS_MENU`, `_reply_menu`, `_run_menu_choice`, `_cmd_pause`, `_cb_pause`, `_start_pause`,
   `_pause_telegram`, `_paused`; `_notify_worker` and `_keep` hold messages during the pause; `_late_note` names the
   pause), tests in `test_bot.py` and `test_telegram_retry.py`, `test_ai_api.py` (menu); docs CHANGELOG, commands,
@@ -146,9 +150,8 @@ the repo is public. Last update: 13/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-00. The ChatGPT review: packages 1, 2 and 3 are done and pushed (13/12). Next in my order: package 4 (valuation:
-   Visa and exchanges not as banks, EV/EBITDA date, fiscal years by date), package 5 (small things, the AI
-   "cut off" note), package 6 (security, small). Also offered, not answered: pandas 3 only (requirements,
+00. The ChatGPT review: packages 1, 2 and 3 are done and pushed (13/12), package 4 is done and pushed too.
+   Next in my order: package 5 (small things, the AI "cut off" note), package 6 (security, small). Also offered, not answered: pandas 3 only (requirements,
    installer Python 3.11+, pytest in `.venv`) and gold (Xetra-Gold works, quality lines 9-12 empty). The user
    decides which comes next; my advice: first test `/pause` on the Pi (Settings, Pause 15 min,
    CaSa on the PC, stop it) and watch the Pi for a day or two, then package 4.
