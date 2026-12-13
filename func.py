@@ -10,6 +10,7 @@ import logging
 import re
 import socket
 import traceback
+import urllib.parse
 import warnings
 import xml.etree.ElementTree as ElementTree
 
@@ -56,6 +57,7 @@ _NETWORK_TEXT = re.compile(r'timed? ?out|connection (?:aborted|reset|refused)|co
                            r'failed to establish a new connection|bad gateway|service unavailable|gateway time|'
                            r'curl: \((?:6|7|28|35|52|55|56)\)', re.IGNORECASE)
 YAHOO_HOST = 'query2.finance.yahoo.com'   # the server of yfinance's price requests
+YAHOO_EMPTY_WAITS = (15, 60)   # seconds after the 1st and 2nd empty answer while Yahoo can be reached; then no more tries
 
 
 class NoConnection(ConnectionError):
@@ -102,7 +104,7 @@ def no_data(symbol):
     a connection (logged as NETWORK), ValueError otherwise."""
     if str(symbol).lower() in unreachable:
         return NoConnection('no connection to the data source on 5 attempts')
-    return ValueError('no data received after 5 attempts (source unavailable or too many requests)')
+    return ValueError('no data received (symbol unknown to the source, source unavailable or too many requests)')
 
 
 def _remember_unreachable(symbol, network_only):
@@ -120,6 +122,7 @@ def get_stock(symbol, period):
     # Exponential backoff: Start with shorter waits, increase over time
     wait_times = [60, 120, 300, 600, 900]  # 1min, 2min, 5min, 10min, 15min
     network_only = True   # every try failed for lack of a connection (see no_data)
+    empty = 0             # empty answers while Yahoo could be reached
 
     for i in range(5):
         try:
@@ -134,16 +137,22 @@ def get_stock(symbol, period):
             if not df.empty:
                 break
             else:
-                # yfinance hides a missing connection as an empty answer: no connection waits as short as other
-                # errors (30 s), an empty answer as long as a limit of Yahoo
+                # yfinance hides a missing connection as an empty answer: no connection waits 30 s. An empty answer
+                # while Yahoo can be reached is mostly a symbol Yahoo does not know (any more): two short waits,
+                # then no more tries (a limit of Yahoo comes as the error "Too Many Requests", below). Until
+                # 13/12/2026 it waited 18 minutes and held up the whole analysis and the plan checks.
                 offline = not reachable(YAHOO_HOST)
                 network_only = network_only and offline
-                wait_time = 30 if offline else wait_times[i] if i < len(wait_times) else 900
+                empty += not offline
+                last = i == 4 or empty > len(YAHOO_EMPTY_WAITS)
+                wait_time = 30 if offline else YAHOO_EMPTY_WAITS[min(empty, len(YAHOO_EMPTY_WAITS)) - 1]
                 # only in the log: a failed analysis is reported once at the end (_analyse_items)
                 log_print(f"Yahoo {symbol}: {'not reachable' if offline else 'empty response'} (attempt {i+1}/5)"
-                          + (f", waiting {wait_time} s" if i < 4 else ""), 'NETWORK' if offline else 'WARN')
-                if i < 4:
-                    time.sleep(wait_time)
+                          + ("" if i == 4 else ", no more tries" if last else f", waiting {wait_time} s"),
+                          'NETWORK' if offline else 'WARN')
+                if last:
+                    break
+                time.sleep(wait_time)
                 
         except Exception as e:
             error_msg = str(e).lower()
@@ -275,7 +284,7 @@ def fx_day_closes(ticker, period):
     if not hourly.empty and 'Close' in hourly:
         last = pd.Series(hourly['Close'].to_numpy(float), index=local_days(hourly.index)).dropna()
         last = last.groupby(level=0).last()
-        closes = last[last.index.dayofweek < 5].combine_first(closes)   # Sunday evening: no stock day
+        closes = last[last.index.day_of_week < 5].combine_first(closes)   # Sunday evening: no stock day
     return closes.sort_index()
 
 
@@ -999,8 +1008,8 @@ def pypi_releases(name):
 def next_earnings_date(symbol):
     """Next quarterly results date of a stock from Yahoo, or None if unknown.
     Yahoo sometimes still returns the last date before the next one is announced: past dates are ignored.
-    An ETF has no quarterly results: no request (Yahoo would answer 404 "No fundamentals data found")."""
-    if is_etf(symbol):
+    An ETF or a commodity has no quarterly results: no request (Yahoo would answer 404 "No fundamentals data found")."""
+    if is_commodity(symbol) or is_etf(symbol):
         return None
     try:
         calendar = yf.Ticker(symbol).calendar
@@ -1010,6 +1019,18 @@ def next_earnings_date(symbol):
     dates = calendar.get('Earnings Date', []) if isinstance(calendar, dict) else []
     upcoming = [day for day in dates if day >= datetime.now().date()]
     return min(upcoming) if upcoming else None
+
+def results_date_text(symbol, today=None):
+    """'10/03/2027 (Yahoo, often an estimate until the company confirms it), in 87 days - inside the 3-month
+    horizon' for the AI; None when Yahoo has no date (also for ETFs and commodities)."""
+    date = next_earnings_date(symbol)
+    if date is None:
+        return None
+    days = (date - (today or datetime.now().date())).days
+    where = 'inside' if days <= 91 else 'after'
+    return (f"{date:%d/%m/%Y} (Yahoo, often an estimate until the company confirms it), in {days} days - {where} "
+            f"the 3-month horizon")
+
 
 def trend_phase(prices):
     """Market phase from daily prices using the classic trend rule:
@@ -1165,11 +1186,22 @@ def is_etf(symbol):
     return yahoo_info(symbol).get('quoteType') == 'ETF'
 
 
+# Symbols (lower case) of [commodities] in assets.ini, e.g. Xetra-Gold 4GLD.DE (Yahoo calls it EQUITY): set by the
+# main program (classes.read_commodities)
+commodities = set()
+
+
+def is_commodity(symbol):
+    """True for a commodity of [commodities] in assets.ini (gold, silver, oil ...): no company figures, no
+    quarterly results, compared with the MSCI World, a group of its own in the split of the daily P&L."""
+    return str(symbol).lower() in commodities
+
+
 def market_index(symbol):
     """(ticker, name) of the leading index of a stock: the company's home country (Nvidia -> S&P 500),
     for German companies the index they belong to (DAX, MDAX or SDAX), if unknown the index of the exchange.
-    ETFs: the MSCI World (iShares Core MSCI World on Xetra, in EUR) - an ETF has no home country, and the
-    exchange it is traded on says nothing about what it holds."""
+    ETFs and commodities: the MSCI World (iShares Core MSCI World on Xetra, in EUR) - an ETF has no home country,
+    and the exchange it is traded on says nothing about what it holds; gold is compared with the stock market."""
     if benchmarks.get(symbol.lower()):   # your choice in assets.ini comes first
         return index_by_name(benchmarks[symbol.lower()])
     return automatic_index(symbol)
@@ -1177,7 +1209,7 @@ def market_index(symbol):
 
 def automatic_index(symbol):
     """market_index without the choice in assets.ini."""
-    if is_etf(symbol):
+    if is_commodity(symbol) or is_etf(symbol):
         return 'EUNL.DE', 'MSCI World'
     country = yahoo_info(symbol).get('country')
     if country == 'Germany':
@@ -2416,6 +2448,48 @@ def statement_valuation(income, balance, cap_now):
     return (cap_now + debt[last] - cash[last]) / ebitda[last]
 
 
+# Analysts' profit estimates per share (Yahoo, their average) for this and the next fiscal year and how they changed
+# in 90 days, for the AI: prices move when the expectations for the coming years change, not with today's earnings
+# or a P/E of the next 12 months (Rappaport & Mauboussin, "The Trouble with Earnings and Price/Earnings Multiples",
+# 2001; Mauboussin & Callahan, "Market-Expected Return on Investment", 2021). Yahoo has no year after the next.
+ESTIMATE_PERIODS = ('0y', '+1y')
+
+
+def estimate_trend(symbol):
+    """'fiscal year to 12/2026: 33.50 EUR per share (90 days ago 37.24, -10 %); fiscal year to 12/2027: ...
+    (average of 21 analysts, Yahoo)' for the AI; None without estimates (ETF, commodity, small company, Yahoo not
+    reachable). One request to Yahoo, only when a Guide request is made."""
+    if is_commodity(symbol) or is_etf(symbol):
+        return None
+    try:   # the public tables of yfinance leave out the end of each period: its raw earningsTrend module has it
+        trend = yf.Ticker(symbol)._analysis._fetch_earnings_trend().get('trend') or []
+    except Exception:
+        return None
+    parts, analysts = [], []
+    for item in trend:
+        period = item.get('period')
+        values = item.get('epsTrend') or {}
+        now = (values.get('current') or {}).get('raw')
+        if period not in ESTIMATE_PERIODS or now is None:
+            continue
+        end = str(item.get('endDate') or '')
+        label = (f"fiscal year to {end[5:7]}/{end[:4]}" if len(end) >= 7 else
+                 'this fiscal year' if period == '0y' else 'next fiscal year')
+        text = f"{label}: {now:.2f} {values.get('epsTrendCurrency') or ''}".rstrip() + " per share"
+        before = (values.get('90daysAgo') or {}).get('raw')
+        if before is not None:   # a change in % only between two profits (not from or to a loss)
+            change = f", {(now / before - 1) * 100:+.0f} %" if before > 0 and now > 0 else ''
+            text += f" (90 days ago {before:.2f}{change})"
+        parts.append(text)
+        count = ((item.get('earningsEstimate') or {}).get('numberOfAnalysts') or {}).get('raw')
+        if count:
+            analysts.append(int(count))
+    if not parts:
+        return None
+    source = f"average of {max(analysts)} analysts, Yahoo" if analysts else 'Yahoo'
+    return '; '.join(parts) + f" ({source})"
+
+
 # Growth the price assumes (Mauboussin & Rappaport, "Expectations Investing": read the expectations in the price
 # instead of forecasting): free cash flow grows IMPLIED_YEARS years at the rate searched, then IMPLIED_FINAL % a
 # year forever, discounted at IMPLIED_RETURN %. Rough on purpose: one free cash flow (last year), one return.
@@ -2783,7 +2857,9 @@ def quality(symbol, name, peers, prices=None):
     of them with the figure among all companies of the list (Visa: its sector are mostly banks).
     prices: CaSa's price table of the stock (Date, PriceNative) for its EV/EBITDA and the growth the price assumes
     at today's price.
-    None for an ETF, crypto or without data."""
+    None for an ETF, a commodity, crypto or without data."""
+    if is_commodity(symbol):   # no company: Yahoo is not asked for accounts
+        return None
     own = quality_figures(symbol)
     if not own or own.get('etf'):
         return None
@@ -3659,13 +3735,19 @@ def format_euro_short(value):
 YAHOO_CURRENCY_UNITS = {'GBp': 'GBP', 'GBX': 'GBP', 'ILA': 'ILS', 'ZAc': 'ZAR'}   # Yahoo's cents -> currency
 
 
+TYPE_LABELS = {'crypto': 'Crypto', 'etf': 'ETF', 'commodity': 'Commodity'}   # below the name in the tables
+SPLIT_GROUPS = {'etf': 'ETFs', 'commodity': 'Commodities'}   # groups of their own in portfolio_split
+
+
 def portfolio_split(positions):
-    """Your stocks and ETFs by sector and by currency, as up to two short lines below the daily P&L (portfolio
-    apps call it X-Ray). positions: [(Yahoo symbol, value in EUR, True for an ETF)]. Sector and currency of the
-    listing from Yahoo (yahoo_info, kept for a day). ETFs are one group of their own and are left out of the
-    currencies: the currency they trade in says little about what they hold. Nothing with fewer than two
+    """Your stocks, ETFs and commodities by sector and by currency, as up to two short lines below the daily P&L
+    (portfolio apps call it X-Ray). positions: [(Yahoo symbol, value in EUR, kind)], kind 'stock', 'etf' or
+    'commodity' (True/False: ETF or stock). Sector and currency of the listing from Yahoo (yahoo_info, kept for a
+    day). ETFs and commodities are groups of their own and are left out of the currencies: the currency they
+    trade in says little about what they hold (gold is priced in dollars everywhere). Nothing with fewer than two
     positions."""
-    positions = [(symbol, float(value), etf) for symbol, value, etf in positions if value and value > 0]
+    positions = [(symbol, float(value), 'etf' if kind is True else kind or 'stock')
+                 for symbol, value, kind in positions if value and value > 0]
     if len(positions) < 2:
         return []
 
@@ -3675,17 +3757,19 @@ def portfolio_split(positions):
         return ', '.join(f"{name} {value / total * 100:.0f} %" for name, value in ordered)
 
     sectors, currencies = {}, {}
-    for symbol, value, etf in positions:
-        info = {} if etf else yahoo_info(symbol)
-        sector = 'ETFs' if etf else info.get('sector') or 'Sector unknown'
+    for symbol, value, kind in positions:
+        group = SPLIT_GROUPS.get(kind)
+        info = {} if group else yahoo_info(symbol)
+        sector = group or info.get('sector') or 'Sector unknown'
         sectors[sector] = sectors.get(sector, 0.0) + value
-        if not etf:
+        if not group:
             currency = info.get('currency')
             currency = YAHOO_CURRENCY_UNITS.get(currency, currency) or 'Currency unknown'
             currencies[currency] = currencies.get(currency, 0.0) + value
     lines = [f"By sector: {shares(sectors)}"]
     if currencies:
-        lines.append(f"By currency{' (without ETFs)' if 'ETFs' in sectors else ''}: {shares(currencies)}")
+        left_out = ' and '.join(group for group in SPLIT_GROUPS.values() if group in sectors)
+        lines.append(f"By currency{f' (without {left_out})' if left_out else ''}: {shares(currencies)}")
     return lines
 
 
@@ -3741,7 +3825,7 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
         ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
         name_text = ax.text(col['name'][0], y - 0.13, row['Name'], fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
-        ax.text(col['name'][0], y + 0.22, {'crypto': 'Crypto', 'etf': 'ETF'}.get(row.get('Type'), 'Stock'),
+        ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row.get('Type'), 'Stock'),
                 fontsize=6.5, color=GREY, ha='left', va='center')
         price_text = ax.text(col['price'][0], y, format_euro(row['Piece [€]']), fontsize=8.5, color=DARK, ha='right', va='center')
         # Long names (e.g. "Trane Technologies") must not run into the price: shorten with "…" until they fit
@@ -3843,7 +3927,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
                                              facecolor=background, edgecolor='none', zorder=0))
         name_text = ax.text(col['name'][0], y - 0.13, str(row['Name']), fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
-        ax.text(col['name'][0], y + 0.22, {'crypto': 'Crypto', 'etf': 'ETF'}.get(row['Type'], 'Stock'), fontsize=6.5,
+        ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row['Type'], 'Stock'), fontsize=6.5,
                 color=GREY, ha='left', va='center')
         value_text = ax.text(col['value'][0], y, format_euro(row['Value [€]']), fontsize=8.5, color=DARK,
                              ha='right', va='center')
@@ -4108,7 +4192,7 @@ def log_print(message, level='INFO', console=True):
     could not be reached, CaSa tries again; see level_of), INFO (status); DEBUG is not used. HTML tags are removed;
     further lines are indented under the message."""
     level = 'WARNING' if level == 'WARN' else level
-    text = _strip_telegram_html(message)
+    text = mask_secrets(_strip_telegram_html(message))
     lines = text.splitlines() or ['']
     stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
     entry = f"{stamp}  {level:<8}  {lines[0]}\n" + ''.join(f"{'':31}{line}\n" for line in lines[1:])
@@ -4134,6 +4218,18 @@ def clear_log():
 
 
 TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request
+CLAUDE_KEY = re.compile(r'sk-ant-[\w-]{8,}')       # a key of the Claude API
+telegram_token = ''   # from config.ini [telegram] token, set by the main program and the bot (mask_secrets)
+
+
+def mask_secrets(text):
+    """The keys of config.ini (Telegram, CoinGecko, Claude) and anything that looks like a bot token or a Claude
+    key replaced by <key> / <token>: the log and the console can be shared (e.g. "Show log file" in Telegram)."""
+    text = str(text)
+    for secret in (telegram_token, coingecko_api_key, anthropic_api_key):
+        if secret and len(secret) >= 8:
+            text = text.replace(secret, '<key>')
+    return CLAUDE_KEY.sub('<key>', TELEGRAM_TOKEN.sub('<token>', text))
 
 
 class ConsoleFormat(logging.Formatter):
@@ -4142,7 +4238,7 @@ class ConsoleFormat(logging.Formatter):
     def format(self, record):
         source = '' if record.name == 'root' else f"{record.name}: "
         text = f"{self.formatTime(record, '%Y-%m-%d %H:%M:%S')}  {record.levelname:<8}  {source}{record.getMessage()}"
-        return text + ('\n' + self.formatException(record.exc_info) if record.exc_info else '')
+        return mask_secrets(text + ('\n' + self.formatException(record.exc_info) if record.exc_info else ''))
 
 
 class _LibraryErrors(logging.Handler):
@@ -4158,7 +4254,7 @@ class _LibraryErrors(logging.Handler):
             level = 'CRITICAL' if record.levelno >= logging.CRITICAL else 'ERROR'
             if level == 'ERROR' and (is_network_error(text) or is_network_error(record.exc_info and record.exc_info[1])):
                 level = 'NETWORK'
-            log_print(TELEGRAM_TOKEN.sub('<token>', text), level, console=False)   # the console has it already
+            log_print(text, level, console=False)   # the console has it already; log_print masks the keys
         except Exception:
             pass   # the log must never stop the program
 
@@ -4207,23 +4303,36 @@ def claude_cost(model, tokens_in, tokens_out):
 
 
 def claude_usage_text(usage):
-    """One line for Telegram, e.g. '12,345 tokens in · 678 out · 3 web searches · $0.06 (≈ 0.05 €) · 41 s · claude-sonnet-5-5'."""
+    """One line for Telegram, e.g. '12,345 tokens in · 678 out · 3 web searches · 41 s · claude-sonnet-5-5' (tokens, no
+    cost: the user's wish of 13/12/2026; the cost stays in the log and in usage['cost'] for the local test scripts)."""
     parts = [f"{usage['tokens_in']:,} tokens in", f"{usage['tokens_out']:,} out"]
     if usage['searches']:
         parts.append(f"{usage['searches']} web search{'es' if usage['searches'] != 1 else ''}")
     else:   # visible when Claude answered without looking at the news
         parts.append('no web search')
-    if usage['cost'] is None:
-        parts.append('cost not known for this model')
-    else:
-        cost = f"${usage['cost']:.3f}"
-        try:   # rough EUR value with the exchange rate CaSa uses for the US stocks
-            cost += f" (≈ {usage['cost'] * float(_fx_rates('USD', '5d')['Rate'].iloc[-1]):.3f} €)"
-        except Exception:
-            pass
-        parts.append(cost)
     parts += [f"{usage['seconds']:.0f} s", ', '.join(usage['models'])]
     return ' · '.join(parts)
+
+
+def claude_notes(usage):
+    """Lines below a Claude answer (Telegram HTML), only when there is something to say: the answer was cut off,
+    web searches failed (Claude may have answered without the news), the pages Claude cited (by site, at most 6)."""
+    lines = []
+    if usage.get('cut_off'):
+        lines.append('Note: the answer was cut off at its length limit; its end is missing.')
+    failed = usage.get('search_errors') or []
+    if failed:
+        lines.append(f"Note: {len(failed)} web search{'es' if len(failed) != 1 else ''} failed "
+                     f"({', '.join(sorted(set(failed)))}); news may be missing.")
+    links, sites = [], []
+    for url, _title in usage.get('sources') or []:
+        site = urllib.parse.urlparse(url).netloc.lower().removeprefix('www.')
+        if site and site not in sites and len(sites) < 6:
+            sites.append(site)
+            links.append(f'<a href="{html.escape(url, quote=True)}">{html.escape(site)}</a>')
+    if links:
+        lines.append('Sources: ' + ', '.join(links))
+    return ''.join(f"{line}\n" for line in lines)
 
 
 def ai_buttons(asset_type, symbol):
@@ -4287,6 +4396,7 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
         request['system'] = system
     start = time.time()
     texts, tokens_in, tokens_out, searches, cost, models = [], 0, 0, 0, 0.0, []
+    sources, failed = [], []   # (url, title) cited in the answer; error codes of failed web searches
     try:
         client = anthropic.Anthropic(api_key=anthropic_api_key)   # retries 429/5xx itself
         for _ in range(4):   # a long web search can pause the answer: send it back so that Claude continues
@@ -4298,8 +4408,15 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
             for block in response.content:
                 if block.type == 'text':
                     texts.append(block.text)
+                    sources += [(cite.url, getattr(cite, 'title', None)) for cite in getattr(block, 'citations', None) or []
+                                if getattr(cite, 'url', None)]
                 elif 'tool' in block.type:   # server_tool_use, web_search_tool_result ...: start again after it
-                    texts = []
+                    texts, sources = [], []
+                    error = getattr(block, 'content', None)
+                    # a search that failed (not the limit of max_searches): Claude may answer without the news
+                    if getattr(error, 'type', '') == 'web_search_tool_result_error' and \
+                            getattr(error, 'error_code', '') != 'max_uses_exceeded':
+                        failed.append(str(error.error_code))
             usage = response.usage
             tokens_in, tokens_out = tokens_in + usage.input_tokens, tokens_out + usage.output_tokens
             found = getattr(getattr(usage, 'server_tool_use', None), 'web_search_requests', 0) or 0
@@ -4341,7 +4458,9 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
     text = ''.join(texts).strip()
     if with_usage:
         return text, {'tokens_in': tokens_in, 'tokens_out': tokens_out, 'searches': searches, 'cost': cost,
-                      'seconds': time.time() - start, 'models': models}
+                      'seconds': time.time() - start, 'models': models,
+                      'cut_off': response.stop_reason in ('max_tokens', 'pause_turn'), 'search_errors': failed,
+                      'sources': sources}
     return text
 
 

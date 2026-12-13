@@ -76,6 +76,8 @@ EUR prices from {source}; compare levels only with this source.
 - Rates and dollar: {macro}
 - Long-term trend: {long_term}
 - Quality vs. about 100 large US and European companies (yearly accounts): {quality}
+- Analysts' profit estimates: {estimates}
+- Next quarterly results: {results_date}
 - Program score: {score}
 - Signals today: {signals}
 
@@ -88,15 +90,11 @@ Use CaSa's data for all technical figures, price levels, market comparisons and 
 - Rates and dollar only as far as they matter for this asset: a surprise against the expected central bank decision counts more than the decision itself; the policy rate and bond yields are different figures (yields and dollar from A, search only what the market expects). Crypto: US monetary policy and risk appetite; stock: also debt, refinancing, sales markets and currencies; ETF: its holdings; ECB or Bank of Japan when relevant. Keep the effect on business or demand apart from the pure conversion into euro. No fixed inverse relation and no buy or sell signal from it; yields, dollar and rate expectations together count as one sign.
 
 C. Rules
-- Report only what supports, contradicts or changes risk or entry/exit; minor points in one sentence; merge identical signals.
-- Technicals only from part A; news with date and source. Missing essentials: say which kind - "not checked" (not searched), "not found" (searched, nothing reliable) or "not confirmed" (reported, but without a company or official source) - plus what is missing; "not verifiable" in A means CaSa had too few data.
+- Merge identical signals - averages, MACD and the score come from the same prices and count as one sign, not as independent confirmations; minor points in one sentence.
+- Technicals only from part A; news with date and source; "not verifiable" in A means CaSa had too few data.
 - Price levels critically: a period low or low RSI is only a possible support or recovery.
 - A bottom, breakout or retest only with dates and prices from A (daily closes, swing points, support/resistance): which zone was broken on which day, and when it was tested; name each zone with its role (e.g. the low that broke, a resistance with two touches). My retest is a fall back to a zone the price broke upwards; a rise back to a support that broke downwards tests it from below as resistance - a sign of weakness, not my retest. If A does not show it, write 'not shown by CaSa's data' - that is not the same as 'it did not happen'.
-- My current trading plan (A) stays unless something changed. Every change to buy-zone, sell-zone, stop-plan or the position building (size and number of buys) as 'old value -> new value, because <concrete trigger>' (e.g. a daily close below a support, a news item with date, a broken trend); without such a trigger keep the old value.
-- Address the plan check in A first; if the current price already triggers a message of my plan, say whether that is intended.
-- Trading plan in the terms of my program: buy-zone (in the buy-zone I only watch the asset, the price may still fall there; only after my program reports a turn up - a daily close back above the buy-zone with a rising 12-day average - do I check a small first purchase), stop-plan (a daily close below it ends the plan, set in advance), sell-zone (partial profits, near resistance). Staggered purchases spread the entry over time; how large the whole position may be depends on my portfolio and the loss I can bear. {tax}Max. three price zones, few numbers, no disclaimers.
-- stop-plan is a message after a daily close, not an order at the exchange: it does not limit a fall during the day; a real stop order has to be placed with the broker. Never lower a stop-plan to postpone a loss; raise it only to a new, confirmed support. A failed 3-month plan never becomes a 5-year holding afterwards - that needs a new decision.
-- Averages, MACD and the score come from the same prices: count them as one sign, not as independent confirmations.
+- {tax}stop-plan is a message after a daily close, not an order at the exchange: it does not limit a fall during the day; a real stop order has to be placed with the broker. Never lower a stop-plan to postpone a loss; raise it only to a new, confirmed support. A failed 3-month plan never becomes a 5-year holding afterwards - that needs a new decision.
 - {evidence}
 
 D. Output
@@ -131,6 +129,7 @@ OLD_AI_PROMPT_HASHES = {
     'dd5a3a02c993d4637b702cdc2c9ddde51c06c13ed60c25c5249e7f4d23b388a2',   # test version without rates and dollar
     'aec6e90b97fb7ca461855c7fcb463034307e943fd0467d4754a1592249256dc5',   # test version without "not checked"
     '759d679a0e3b5cd73f8c36a3ba8db5d47f04680c6423d5ec8b14d0e07abd9838',   # quality vs. my stocks (0.1.18)
+    '66bbb0952bbae79689baadf3b1bed98a307a4a4898897e61912cbf5adb58bf55',   # 0.1.19 (without the analysts' estimates)
 }
 # Backtest findings for the AI (54 own assets, up to 14 years, 20 days after a signal vs. an average day)
 AI_EVIDENCE = {
@@ -237,8 +236,6 @@ AI_API_TASKS = {
 
 E. Answer for this request (replaces D): a short guide for a beginner without stock-market knowledge
 
-Use CaSa's data for all technical figures, price levels, market comparisons and averages; do not replace them with web figures.
-
 RESEARCH
 Use the web search before answering (see B), always including a similar earlier event of the company and the price reaction after it; never write that no news check was done. Do the full check in the background; the visible answer stays short. Stop when the main reason, the strongest counter-evidence and the next event are supported. You have at most 20 web searches, failed ones included: combine related topics in one search, the most important first (latest results or news, the cause of the largest move, the dates), and never start more searches at once than you have left - a batch over the limit fails as a whole.
 Also check briefly what the big players did in the last 4 weeks: for crypto large wallet movements, exchange inflows and outflows, ETF flows and purchases or sales of large holders (e.g. Strategy, Tether, BlackRock, Fidelity); for stocks insider purchases and sales, large funds or well-known investors building up or selling (e.g. 13F filings, BlackRock, Buffett/Berkshire, Citadel, Bridgewater, ARK), share buybacks; for both, statements of central banks (Fed, ECB, Bank of Japan) or politicians that clearly moved the market. Only reported facts with date and source; a filing describes the end of the quarter, not today.
@@ -253,30 +250,29 @@ READING THE DATA
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
 - "Room up vs. down" divides the room to resistance by the distance to support: it is not the reward and risk of a trade, and support is no loss limit - leave it out unless it changes what I should do.
 - Analyst price targets are opinions, not proof of value.
-- The quality line comes from the last yearly accounts (profit and safety also from the year before) and is ranked against about 100 large US and European companies (a fixed list, not my stocks): use it to judge whether a company is robust enough to recover from a drop and whether it is getting stronger or weaker (for a turnaround the improvement is the point; for a cyclical rising figures can also mean a late cycle), not as a timing signal (the studies behind it measure about 12 months; the change helped mainly with small companies). Free cash flow far below the net income over the years means much of the profit does not arrive as money (heavy investment or profits on paper - say which, if known). EV/EBITDA against these companies compares different businesses: one that needs much capital (high depreciation) or earns little on it deserves a lower multiple, one that books its research or marketing as costs looks dearer than it is - so a low EV/EBITDA is cheap only with similar profit and growth; EV/EBITDA at past year-ends shows whether the stock is cheap against its own past. The growth the price assumes shows what is priced in already: where few companies of that size ever grew so fast (base rate), the price needs strong evidence (orders, results, a lasting advantage) and a disappointment costs much; where it assumes little growth, a solid business can be cheap. It is rough: with a steady margin free cash flow grows about as fast as sales (a rising margin needs less), and it overstates what is needed when last year's free cash flow was unusually low (heavy investment, a cyclical low, a financing arm - see free cash flow / net income).
+- The quality line comes from the last yearly accounts (profit and safety also from the year before) and is ranked against about 100 large US and European companies (a fixed list, not my stocks): use it to judge whether a company is robust enough to recover from a drop and whether it is getting stronger or weaker (for a turnaround the improvement is the point; for a cyclical rising figures can also mean a late cycle), not as a timing signal (the studies behind it measure about 12 months; the change helped mainly with small companies). Free cash flow far below the net income over the years means much of the profit does not arrive as money (heavy investment or profits on paper - say which, if known). EV/EBITDA against these companies compares different businesses: one that needs much capital (high depreciation) or earns little on it deserves a lower multiple, one that books its research or marketing as costs looks dearer than it is - so a low EV/EBITDA is cheap only with similar profit and growth; EV/EBITDA at past year-ends shows whether the stock is cheap against its own past. The growth the price assumes shows what is priced in already: where few companies of that size ever grew so fast (base rate), the price needs strong evidence (orders, results, a lasting advantage) and a disappointment costs much; where it assumes little growth, a solid business can be cheap. It is rough: with a steady margin free cash flow grows about as fast as sales (a rising margin needs less), and it overstates what is needed when last year's free cash flow was unusually low (heavy investment, a cyclical low, a financing arm - see free cash flow / net income). Prices move when these expectations change: the analysts' estimates and their change in 90 days show the direction (a fall with cut estimates follows the business; a large fall while they hold is worth a closer look, not a buy signal by itself - estimates are often too optimistic and come late).
 - The distance to the all-time high (in Long-term trend) is context, not a target: a price far below its peak can stay there for years. Bitcoin dominance is today's value only, so do not describe a trend in it; whether an altcoin is stronger or weaker than Bitcoin comes from its change against Bitcoin in A.
-- My backtest found no proven edge for any CaSa signal or the score: never present one as a forecast.
 
 POSITION AND PLAN
-Use Position, My current trading plan and Plan check as given; never invent holdings, plans or stops. An ended plan stays ended - later good news does not undo a stop; a new setup is a new plan. An active plan keeps every value unless a concrete trigger justifies a change, written as "old value -> new value, because <trigger>". A daily close below stop-plan cancels an unbought setup or means an exit for holdings. If today's price already meets a condition of an active plan, say so.
+Use Position, My current trading plan and Plan check as given and answer each warning of Plan check; never invent holdings, plans or stops. An ended plan stays ended - later good news does not undo a stop; a new setup is a new plan. An active plan keeps every value - also the position building (size and number of buys) - unless a concrete trigger justifies a change (e.g. a daily close below a support, a news item with date, a broken trend), written as "old value -> new value, because <trigger>". A daily close below stop-plan cancels an unbought setup or means an exit for holdings. If today's price already meets a condition of an active plan, say so and whether that is intended.
 If Position names my long-term buying strategy (Share / Target), the target weight is my own decision for this asset's share of my stocks and ETFs. Below the target, the euro amount is what is missing to reach it: judge only when and how to fill this gap; buying more than that is never part of the strategy. Above the target, CaSa gives the excess in euro and in shares: buy nothing and judge whether, when and in which steps to sell it. The excess answers how much at most; whether and when follow from the outlook, the risk and the exit, and keeping it for now is a possible answer too. A step names how many shares to sell, how many remain, roughly what share that leaves and why this number; without a reason for a partial number give the whole excess and say that the steps are my choice. The share counts only what is recorded in CaSa: say so once when the decision rests on it.
 
 DECISION
 For a stock, judge which of Peter Lynch's six types it is now - slow grower, stalwart, fast grower, cyclical, turnaround or asset play - from its business, growth, profits and debts (CaSa's quality line and your search), not from the sector name alone; companies change type. Use what the type means: a cyclical depends on where its industry is in the cycle (record profits and full order books can be a warning, not a reason to buy), a fast grower on how long the growth lasts, a stalwart is rarely worth buying after a large rise, a turnaround only works if the rescue succeeds (debts, losses), an asset play needs someone to unlock the value. Not for a cryptocurrency or an ETF.
-Without holdings: Buy or Wait; with holdings: Hold, Add, Reduce or "Postpone a new decision, because ..." (see above). With holdings judge the position and new purchases apart: a missing entry pattern only rules out adding; Hold, Reduce or Postpone need their own reason from the 5-year reason (checked by you when my strategy gives none), the 3-month situation and the exit (stop-plan or the break of the reason). If you can name neither a long-term reason nor an exit, say so in the short verdict instead of a plain Hold. Whether a position is small or its risk bearable follows from my portfolio and loss budget, never from its euro value alone. Check waiting, a small first part and the whole planned position equally and say which one and why - a small part is no automatic compromise; follow my strategy (in the data) and say so when a buy would break it. Give the strongest reason and the strongest counter-evidence for three months. Base the decision on the outlook and the risks from here - never on my past gain or loss, and never on a backtest without a proven edge alone. Explain the decision first through the business and the news, and say whether the recent move comes from a changed business (results, orders, outlook; for an ETF or a cryptocurrency its market or network) or only from a smaller or larger risk (e.g. rates, tariffs, a lawsuit, a conflict): a rise on a smaller risk alone lasts only while the risk stays small. If my plan has a 5-year reason ("5 years" in My current trading plan), say which of its assumptions the news or the figures changed, or that none did. Technical figures only when they change what I should do. Give exactly one condition for reassessing the decision: a level from CaSa's data, why exactly this level (e.g. the resistance or support it comes from), and how it is checked (e.g. "a daily close above the resistance at ... €"). Say whether it is a sign of strength (a step towards my entry pattern) or of weakness (a reason to look again, never an entry condition); my pattern can form at any price level, so never imply that the price has to fall first. Say explicitly whether CaSa sends a message at this level with the active or the suggested plan (it only reports the plan's three prices) - if not, say that I have to check it myself. If a number of closes or another threshold has no solid basis in CaSa's data, call it a proposed rule; never present an invented threshold as the best one. Each price level has exactly one action in the whole answer - check again, sell a stated number of shares, or sell the rest - and the short verdict and the 3-month plan name the same action for the same level; where I only check again, never write that I sell there. A price condition is a reason to reassess, not an automatic buy; news and scheduled events are reasons to check again, not signals. Name the main remaining uncertainty instead of a confidence level.
+Without holdings: Buy or Wait; with holdings: Hold, Add, Reduce or "Postpone a new decision, because ..." (see above). With holdings judge the position and new purchases apart: a missing entry pattern only rules out adding; Hold, Reduce or Postpone need their own reason from the 5-year reason (checked by you when my strategy gives none), the 3-month situation and the exit (stop-plan or the break of the reason). If you can name neither a long-term reason nor an exit, say so in the short verdict instead of a plain Hold. Whether a position is small or its risk bearable follows from my portfolio and loss budget, never from its euro value alone. Check waiting, a small first part and the whole planned position equally and say which one and why - a small part is no automatic compromise; follow my strategy (in the data) and say so when a buy would break it. Give the strongest reason and the strongest counter-evidence for three months; quarterly results inside these three months (Next quarterly results in A) are an event risk - say whether a purchase should wait for them. Base the decision on the outlook and the risks from here - never on my past gain or loss, and never on a backtest without a proven edge alone. Explain the decision first through the business and the news, and say whether the recent move comes from a changed business (results, orders, outlook; for an ETF or a cryptocurrency its market or network) or only from a smaller or larger risk (e.g. rates, tariffs, a lawsuit, a conflict): a rise on a smaller risk alone lasts only while the risk stays small. If my plan has a 5-year reason ("5 years" in My current trading plan), say which of its assumptions the news or the figures changed, or that none did. Technical figures only when they change what I should do. Give exactly one condition for reassessing the decision: a level from CaSa's data, why exactly this level (e.g. the resistance or support it comes from), and how it is checked (e.g. "a daily close above the resistance at ... €"). Say whether it is a sign of strength (a step towards my entry pattern) or of weakness (a reason to look again, never an entry condition); my pattern can form at any price level, so never imply that the price has to fall first. Say explicitly whether CaSa sends a message at this level with the active or the suggested plan (it only reports the plan's three prices) - if not, say that I have to check it myself. If a number of closes or another threshold has no solid basis in CaSa's data, call it a proposed rule; never present an invented threshold as the best one. Each price level has exactly one action in the whole answer - check again, sell a stated number of shares, or sell the rest - and the short verdict and the 3-month plan name the same action for the same level; where I only check again, never write that I sell there. A price condition is a reason to reassess, not an automatic buy; news and scheduled events are reasons to check again, not signals. Name the main remaining uncertainty instead of a confidence level.
 
 PLAN
-Only when justified, in EUR from CaSa's price series. Give the planned risk: the distance from the buy-zone (a new buy) or today's price (holdings) to the stop-plan in % - the further loss from here, never my gain or loss since buying - and compare it with the typical daily range in CaSa's data (the average distance between the daily high and low of the last 14 days) and give the distance in daily ranges (e.g. "about 1.5 typical daily moves"): a stop within about one daily range can be hit by normal moves - a rough guide, not a tested rule and no forecast that it will be hit. If my strategy gives a loss budget, the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount. A wide stop alone is no reason against a plan (a wider stop means a smaller first buy); judge a stop by the price structure it rests on. With holdings stop-plan is the exit for the whole position: CaSa watches one stop per asset, so a later add uses it too or needs a new plan. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup. In the buy-zone I only watch the asset; only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan, sell-zone and a sale today with my average cost from Position: a sale below it is a loss - say so once in one sentence and call it a partial sale instead of partial profits (a fact for me, no reason for or against selling); a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. A daily close below stop-plan is a signal to sell, not a guaranteed sale at that price. My program watches the three prices and sends by itself: "Turn up", "Take partial profits" (price at or above sell-zone, only when I hold it; below my average cost it is called "Partial sale") and "Setup cancelled" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
+Only when justified, in EUR from CaSa's price series. Give the planned risk: the distance from the buy-zone (a new buy) or today's price (holdings) to the stop-plan in % - the further loss from here, never my gain or loss since buying - and compare it with the typical daily range in CaSa's data (the average distance between the daily high and low of the last 14 days) and give the distance in daily ranges (e.g. "about 1.5 typical daily moves"): a stop within about one daily range can be hit by normal moves - a rough guide, not a tested rule and no forecast that it will be hit. If my strategy gives a loss budget, the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount. A wide stop alone is no reason against a plan (a wider stop means a smaller first buy); judge a stop by the price structure it rests on. With holdings stop-plan is the exit for the whole position: CaSa watches one stop per asset, so a later add uses it too or needs a new plan. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup. In the buy-zone I only watch the asset (the price may still fall there); only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan, sell-zone and a sale today with my average cost from Position: a sale below it is a loss - say so once in one sentence and call it a partial sale instead of partial profits (a fact for me, no reason for or against selling); a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. My program watches the three prices and sends by itself: "Turn up", "Take partial profits" (price at or above sell-zone, only when I hold it; below my average cost it is called "Partial sale") and "Setup cancelled" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
 
 FORM
 English, at most 350 words without the plan block, fewer when possible; the short verdict at most 60 words. Sections start with "# " and a headline: the short verdict with its own headline of at most eight words that states the decision and the fact behind it (a rumour stays a rumour, e.g. "# Wait: reports of a deal are not confirmed"), the four sections below it with the fixed headlines of the layout. Few paragraphs: one or two per section, each of two to four sentences; a short list only for concrete steps. No table, links or disclaimer; sources as name and date in brackets.
-The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? Layout - five sections, nothing folded (I read it on the phone); every check stays, only its place changes:
+The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? It holds only what is relevant or serious for judging this asset - which points these are differs from asset to asset: what supports, contradicts or changes the decision, the risk or the plan. Do every check of this request; the points in the sections below are candidates with their place, not a list to fill: leave out a point that changes nothing, without a sentence that it was left out. Always in it: the decision with its main reason, the strongest counter-evidence, the condition for checking again, a warning about my plan or the data that changes the decision, the plan block or "No plan:", and the 5-year view. Layout - five sections, nothing folded (I read it on the phone):
 1. Short verdict - the first section, understandable on its own: a headline with the decision and its main reason (e.g. "# Wait: no clear move up from the bottom yet"; the name of the asset is already above it), then two or three short sentences: what I do today (Buy, Wait, Hold, Add, Reduce or Postpone), the main reason and what would have to change for a new decision. A data conflict that changes the decision or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
-2. "# Why", at most two paragraphs. First: with holdings why to keep the position (apart from adding); for a stock its type in plain words (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower") and in one sentence what its price already assumes (the growth the price assumes against the base rate); the long-term trend from the 50- and 200-week averages as a clear statement (e.g. "a dip within a rising long-term trend" or "a break of it"); the news or business behind it (for an ETF or a cryptocurrency the market or network) and the findings from CaSa's data, the market only as supported. Second: a similar earlier event (e.g. the last big launch or a similar result) with how the price moved in the 4 weeks after it - always search for it, show it only when reliably found; big players: what large holders, funds or insiders did in the last 4 weeks and whether it supports or contradicts the decision, never a buy or sell signal on its own ("No notable moves of big players found" if nothing reliable was found); rates and dollar in one or two sentences, only when they change the decision.
+2. "# Why", at most two paragraphs, with the points that carry the decision for this asset: with holdings why to keep the position (apart from adding); for a stock its type in plain words (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower") and in one sentence what its price already assumes (the growth the price assumes against the base rate); the long-term trend from the 50- and 200-week averages as a clear statement (e.g. "a dip within a rising long-term trend" or "a break of it"); the news or business behind it (for an ETF or a cryptocurrency the market or network) and the findings from CaSa's data, the market only as supported; a similar earlier event (e.g. the last big launch or a similar result) with how the price moved in the 4 weeks after it, only when reliably found; big players only when large holders, funds or insiders did something notable in the last 4 weeks, with whether it supports or contradicts the decision (never a buy or sell signal on its own); rates and dollar in one or two sentences, only when they change the decision.
 3. "# What speaks against it", one paragraph: the strongest counter-evidence and the main remaining uncertainty (e.g. what would bring back a risk the rise rests on); with holdings what would change the decision. Then, if there are any, the confirmed dates of the next 4 weeks that can change the situation as the dates block below. As the last line "Still open: ..." when needed (see Style).
 4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks: which part CaSa's data already shows (with dates and prices) and which confirmation is still missing; keep "not there" (CaSa's data shows the opposite, e.g. no zone has been broken) apart from "not shown by CaSa's data" (the data cannot show it), e.g. "Your entry pattern is not complete: the lows at ... € and ... € suggest a possible base, but CaSa's data does not yet show a clear rise from it (no daily close above the resistance at ... €)." Then in a second paragraph the condition for checking again and why the level matters, with holdings when an add would be allowed, the stop and its distance, what CaSa watches for me (buy-zone, sell-zone and stop-plan on the daily close, the turn up after the buy-zone) and what I have to check myself; then the block below for a justified new plan or a justified change, otherwise one sentence starting with "No plan:".
 5. "# 5-year plan" - for an investment, not trading: would I want to own it for five years given its type (a cyclical rarely through a whole downturn, a turnaround only small), why (the business, not the chart: the figure the reason moves - sales growth, profit margin, the investment it needs or its risk - and whether the price already assumes it; a reason that moves none of them is no reason), how to build up slowly and what would break the reason, as a figure where possible. A long horizon does not replace the entry rules of my strategy: the first buy waits for them and each further buy needs its own condition - no fixed buys every quarter that ignore them. If it is no long-term investment (e.g. a pure speculation or a company in danger), one sentence starting with "No 5-year plan:". Check the long-term reason yourself also when my strategy gives none; limits only I can set (e.g. a maximum crypto share or a loss budget) are named once as missing, never as the only reason for no plan. For an ETF or a cryptocurrency the reason is the market or network, not a company. With a buying strategy in Position, end this section with one clear sentence on the missing amount: buy all of it now, buy a first part now (amount in EUR) and the rest later (when or after which event), or buy nothing yet (why, and what has to change first); above the target the same for the excess: sell all of it, sell a part (number of shares) and the rest later, or keep it for now. Base it on the 5-year reason and today's risk; a share below the target alone does not justify buying at any price, a share above it alone does not justify selling at any price. If this differs from What to do today, explain the difference in one sentence (e.g. small long-term purchases while the 3-month plan says Wait).
-Style: never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". No jargon or abbreviations (EPS, P/E, EMA, SMA, RSI, ATR, higher low, holds, breakout, tranche, neckline) - use plain words such as "profit per share", "200-day average", "a close above resistance", "small first purchase". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search) - one rule, instead of the words in my rules: name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
+Style: never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". No jargon or abbreviations (EPS, P/E, EMA, SMA, RSI, ATR, higher low, holds, breakout, tranche, neckline) - use plain words such as "profit per share", "200-day average", "a close above resistance", "small first purchase". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search): name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
 
 A plan as exactly this block after its short explanation:
 ```planalert
@@ -529,12 +525,12 @@ REQUIREMENTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 're
 
 def version_checks(path=REQUIREMENTS_FILE):
     """/status, two lines (state, text) in the user's words: Python and the packages of requirements.txt.
-    Python: 3.10 or newer. Packages: ⚠ with the names when one is missing (optional ones, marked "optional" in their
+    Python: 3.11 or newer (pandas 3). Packages: ⚠ with the names when one is missing (optional ones, marked "optional" in their
     comment, do not count), does not fit requirements.txt, or when PyPI has a newer release that requirements.txt
     allows (no pre-release, python-telegram-bot not 23): the installer, casa-update and the update button install it.
     When PyPI does not answer, only requirements.txt is checked (a note in the log)."""
-    python = (('ok', 'Python version ok') if sys.version_info >= (3, 10)
-              else ('warn', f"Python {platform.python_version()}, needs 3.10 or newer"))
+    python = (('ok', 'Python version ok') if sys.version_info >= (3, 11)
+              else ('warn', f"Python {platform.python_version()}, needs 3.11 or newer"))
     try:
         from packaging.requirements import Requirement   # comes with matplotlib
         from packaging.version import Version
@@ -695,6 +691,7 @@ class CryptoStockManager:
         func.alert_settings = cl.read_alert_settings(config_file_path)   # invalid values stop the start
         func.alert_scopes = cl.read_alert_settings(config_file_path, scopes=True)   # all / portfolio_only
         func.benchmarks = cl.read_benchmarks()   # comparison index per stock (assets.ini, last field)
+        func.commodities = cl.read_commodities()   # [commodities]: no company figures, a group of their own
         func.binance_pairs_ini = cl.read_binance_pairs()   # Binance pair per crypto (assets.ini, last field)
         cl.read_schedule(config_file_path)   # a wrong time in [schedule] stops the start with a clear message
         func.seven_day_price_change = config.getfloat('alertsconfig', 'seven_day_price_change')
@@ -708,6 +705,7 @@ class CryptoStockManager:
         if func.total_loss_limit >= 0:
             raise ValueError('total_loss_limit must be negative, e.g. -5 (= alarm at a total P&L below -5 %).')
         # Optional CoinGecko demo key: used if set, otherwise the free public access
+        func.telegram_token = config.get('telegram', 'token', fallback='').strip()   # only for mask_secrets
         func.coingecko_api_key = config.get('coingecko', 'api_key', fallback='').strip()
         func.anthropic_api_key = config.get('anthropic', 'api_key', fallback='').strip()
         func.anthropic_model = config.get('anthropic', 'model', fallback='').strip() or 'claude-opus-5-5'
@@ -745,6 +743,7 @@ class CryptoStockManager:
         self.plan_zone_sent = {}   # (plan, buy_zone/target) -> day of the last message: at most one per day
         self.pending_plans = {}   # /ai_api_plan proposals waiting for the save button (in memory only)
         self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
+        self.guide_answered = {}   # (type, symbol) -> time the last Guide (API) request for it was done
         self.load_daily_results()   # the last daily analysis before the start, until the next one
 
     def save_daily_results(self):
@@ -850,6 +849,7 @@ class CryptoStockManager:
             func.log_print(f"config.ini [alerts] could not be read, previous settings stay: {error}", 'WARN')
         try:   # comparison index per stock, Binance pair per crypto: a change in assets.ini applies at once
             func.benchmarks = cl.read_benchmarks()
+            func.commodities = cl.read_commodities()
             func.binance_pairs_ini = cl.read_binance_pairs()
         except (OSError, configparser.Error) as error:
             func.log_print(f"assets.ini comparison indices could not be read, previous ones stay: {error}", 'WARN')
@@ -955,18 +955,44 @@ class CryptoStockManager:
             func.pushover('Update by button only works in the CaSa image (Git copy, running as service). '
                           'On the Pi: casa-update')
             return False
+        if sys.version_info < (3, 11):
+            # the new versions need pandas 3, which needs Python 3.11: pip would fail after "git checkout"
+            # and leave the new program files with the old packages
+            func.log_print(f"Update to {version} not started: Python {platform.python_version()}", 'WARN')
+            func.pushover(f"Update to {version} not started: CaSa now needs Python 3.11 or newer, this device "
+                          f"has {platform.python_version()}. Raspberry Pi: install the new CaSa image. "
+                          f"CaSa keeps running with {VERSION}.")
+            return False
+        if not re.fullmatch(r'v\d+\.\d+\.\d+', str(version)):   # only a version tag goes to "git checkout"
+            func.log_print(f"Update not started: {version!r} is not a version such as v0.1.20", 'WARN')
+            func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20.")
+            return False
         folder = os.path.dirname(os.path.abspath(__file__))
+
+        def run(step):
+            try:
+                return subprocess.run(step, cwd=folder, capture_output=True, text=True, timeout=900)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                return types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
+        head = run(['git', 'rev-parse', 'HEAD'])   # the program files of this version: the way back
+        old = (getattr(head, 'stdout', '') or '').strip() if head.returncode == 0 else ''
         steps = (['git', 'fetch', '-q', '--tags', 'origin'], ['git', 'checkout', '-q', version],
                  [sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt'])
-        for step in steps:
-            try:
-                result = subprocess.run(step, cwd=folder, capture_output=True, text=True, timeout=900)
-            except (OSError, subprocess.TimeoutExpired) as error:
-                result = types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
+        for number, step in enumerate(steps):
+            result = run(step)
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout).strip()[-300:]
                 func.log_print(f"Update to {version} failed at {' '.join(step[:3])}: {detail}", 'CRITICAL')
-                func.pushover(f"Update to {version} failed: {detail}\nCaSa keeps running with {VERSION}.")
+                note = f"CaSa keeps running with {VERSION}."
+                if number and old:   # after "git checkout": the program files go back, so a restart runs this version
+                    if run(['git', 'checkout', '-q', old]).returncode == 0:
+                        func.log_print(f"Update: program files back at {VERSION}", 'WARN')
+                        note = f"The program files are back at {VERSION}; CaSa keeps running."
+                    else:
+                        func.log_print(f"Update: going back to {VERSION} failed", 'CRITICAL')
+                        note = (f"Going back to {VERSION} failed too: CaSa keeps running, but a restart may start "
+                                f"other program files. On the Pi: casa-update v{VERSION}")
+                func.pushover(f"Update to {version} failed: {detail}\n{note}")
                 return False
         try:   # the new version reports "Update complete" after its start
             with open(UPDATE_DONE_FILE, 'w', encoding='utf-8') as file:
@@ -1389,7 +1415,7 @@ class CryptoStockManager:
         def zone_text(zone, extreme):
             if zone is None:
                 return 'none in the loaded period'
-            extra = (f"{zone['touches']} touches" if zone['touches']
+            extra = (f"{zone['touches']} touch{'' if zone['touches'] == 1 else 'es'}" if zone['touches']
                      else f"only the period {extreme}, no confirmed zone")
             return f"{func.format_euro(zone['center'])} ({pct((zone['center'] / price - 1) * 100)}, {extra})"
 
@@ -1534,8 +1560,15 @@ class CryptoStockManager:
         # stocks: intraday high/low (as on TradingView), crypto: closing prices
         high = full['PriceHigh'].max() if 'PriceHigh' in full else full['Price'].max()
         low = full['PriceLow'].min() if 'PriceLow' in full else full['Price'].min()
-        etf = asset_type == 'stock' and func.is_etf(symbol)
-        if etf:   # a fund has no earnings, analyst targets or management
+        commodity = asset_type == 'stock' and func.is_commodity(symbol)
+        etf = asset_type == 'stock' and not commodity and func.is_etf(symbol)
+        if commodity:   # gold, silver, oil ...: no company, the price follows supply, demand and money
+            research = ("- Price drivers: real interest rates and central bank decisions, the US dollar, inflation, "
+                        "central bank purchases (gold), geopolitical risk.\n"
+                        "- Supply and demand: production, inventories, industrial demand, flows into exchange-traded "
+                        "commodities and funds.\n"
+                        "- Product: physically backed or synthetic, costs, currency of the listing.")
+        elif etf:   # a fund has no earnings, analyst targets or management
             research = ("- Index and holdings: largest countries, sectors and companies of the index and changes in "
                         "their weight; index changes.\n"
                         "- Macro: interest rates, inflation, central bank decisions, the US dollar against the euro.\n"
@@ -1544,10 +1577,13 @@ class CryptoStockManager:
             research = ("- Latest results and company releases: the most recent quarterly or half-year report from "
                         "the company's own release (period, publication date, revenue and profit with their change; also "
                         "when older than 14 days) and its releases since then (outlook, share buybacks, dividends); "
-                        "consensus, next date (German time); "
+                        "consensus and the date of the next report confirmed by the company (German time; A has Yahoo's "
+                        "date, often an estimate); "
                         "monthly sales if the company publishes them; "
                         "separate actuals/estimates; what would change the call.\n"
-                        "- Analyst targets/valuation: major target changes (original currency), trailing and forward P/E (estimate period).\n"
+                        "- Analyst targets/valuation: major target changes (original currency); the profit estimates "
+                        "for the years after those in A (or for the next two years where A has none) and the reason for "
+                        "large changes of them.\n"
                         "- Company/industry: management, demand, competition, regulation, exports.")
         else:
             research = ("- Capital flows: ETF in- and outflows, large wallet movements, exchange balances.\n"
@@ -1556,12 +1592,18 @@ class CryptoStockManager:
 
         values = {
             'name': name, 'symbol': symbol,
-            'type': 'cryptocurrency' if asset_type == 'crypto' else 'ETF (fund, no single company)' if etf else 'stock',
+            'type': ('cryptocurrency' if asset_type == 'crypto' else
+                     'commodity (exchange-traded, no company: no earnings or management)' if commodity else
+                     'ETF (fund, no single company)' if etf else 'stock'),
             'task': task, 'decision': decision, 'action': action, 'plan': plan,
             'market_move': func.market_text(details.get('market'), name) if asset_type == 'stock'
             else 'see the market phase of Bitcoin',
             'long_term': func.weekly_averages_text(asset_type, symbol),
-            'quality': details['quality']['ai'] if details.get('quality') else 'not applicable (crypto or ETF)',
+            'quality': details['quality']['ai'] if details.get('quality') else 'not applicable (crypto, ETF or commodity)',
+            'estimates': (func.estimate_trend(symbol) or 'none from Yahoo') if asset_type == 'stock' and not (commodity or etf)
+            else 'not applicable (crypto, ETF or commodity)',
+            'results_date': (func.results_date_text(symbol) or 'no date from Yahoo') if asset_type == 'stock'
+            and not (commodity or etf) else 'not applicable (crypto, ETF or commodity)',
             'tax': tax, 'source': source,
             'date': time.strftime('%d/%m/%Y %H:%M'),
             # the last completed trading day of the data (a report on Saturday still has Friday's close)
@@ -1640,7 +1682,8 @@ class CryptoStockManager:
         except (PermissionError, RuntimeError) as error:
             func.pushover(f"Claude API for {name}: {error}")
             return
-        footer = f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>"
+        footer = (f"{func.claude_notes(usage)}"
+                  f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>")
         # below the answer: record a buy right away; a sale only when you hold the asset
         asset = {'type': asset_type, 'symbol': symbol.lower()}
         try:
@@ -1687,6 +1730,14 @@ class CryptoStockManager:
         send_guide(head, text, f"\n{footer}\n\n<b>{title}:</b>\n<pre>{html.escape(preview)}</pre>"
                    f"{warning}" + ("\nSaving replaces your current plan for this asset." if replaces else ''),
                    [[('✅ Save as plan', f'aiplanok|{key}')]] + buttons)
+
+    @staticmethod
+    def guide_name(asset_type, symbol):
+        """Name of an asset for a short message (assets.ini), the symbol when it is not there."""
+        try:
+            return cl.read_assets().get((asset_type, symbol.lower()), symbol.upper() if asset_type == 'stock' else symbol)
+        except (OSError, ValueError, configparser.Error):
+            return symbol.upper() if asset_type == 'stock' else symbol
 
     def save_ai_plan(self, key, save):
         """Button below an /ai_api_plan answer: save the proposed plan in planalert.ini or discard it."""
@@ -1837,8 +1888,7 @@ class CryptoStockManager:
                          f"(estimated from Yahoo, before tax).")
         held = frame[owned & stocks & frame['Name'].isin(symbols)]
         try:   # your stocks and ETFs by sector and currency (Yahoo, kept for a day)
-            notes += func.portfolio_split([(symbols[name], value, kind == 'etf') for name, value, kind
-                                           in zip(held['Name'], held['Value [€]'], held['Type'])])
+            notes += func.portfolio_split(list(zip(held['Name'].map(symbols), held['Value [€]'], held['Type'])))
         except Exception as error:   # never stops the message
             func.log_print(f"Daily P&L: split by sector and currency skipped: {error}", 'WARN')
         note = '\n'.join(notes)
@@ -2230,7 +2280,20 @@ class CryptoStockManager:
         elif action == 'ai':
             self.ai_prompt(command['symbol'], command['type'], command.get('language', 'en'))
         elif action in ('ai_decision', 'ai_plan'):
-            self.ai_api(command['symbol'], command['type'], action[3:], command.get('language', 'en'))
+            # a paid request tapped while the last one for the same asset was still running (a double tap): not
+            # sent again. 'asked': the time of the tap (telegram_bot); old commands without it are always sent.
+            key = (command['type'], command['symbol'].lower())
+            asked = command.get('asked')
+            if asked is not None and asked < self.guide_answered.get(key, 0):
+                func.log_print(f"Guide for {command['symbol']}: second request during the first one not sent")
+                func.pushover(f"Guide for {self.guide_name(*key)}: the second request was not sent – it was made "
+                              "before the answer to the first one came (each answer costs money). Ask again for a "
+                              "new answer.")
+            else:
+                try:
+                    self.ai_api(command['symbol'], command['type'], action[3:], command.get('language', 'en'))
+                finally:
+                    self.guide_answered[key] = time.time()
         elif action == 'ai_plan_save':
             self.save_ai_plan(command['key'], command['save'])
         elif action == 'ai_events_save':

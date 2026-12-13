@@ -19,6 +19,7 @@ import logging
 import os
 import tempfile
 import signal
+import socket
 import time
 import traceback
 import types
@@ -31,7 +32,8 @@ from typing import Dict
 
 from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardButton, InlineKeyboardMarkup,
                       InputMediaPhoto, LinkPreviewOptions)
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import (Application, ApplicationHandlerStop, CommandHandler, CallbackQueryHandler, ContextTypes,
+                          MessageHandler, TypeHandler, filters)
 from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter
 
 # console lines like those of logfile.txt (time, INFO/WARN/ERROR, a library's name); main program and bot
@@ -54,6 +56,23 @@ def _load_config() -> Dict[str, str]:
 
 def _authorized(update: Update, chat_id: str) -> bool:
     return update.effective_chat is not None and str(update.effective_chat.id) == str(chat_id)
+
+
+_strangers = set()   # chats that wrote to the bot without being the chat of config.ini (logged once each)
+
+
+async def _only_own_chat(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Runs before every command, button and text (handler group -1): an update from another chat stops here, so
+    every handler - /help and future ones too - answers only the chat of config.ini. The handlers keep their own
+    check as well."""
+    if _authorized(update, context.application.bot_data['chat_id']):
+        return
+    chat = update.effective_chat.id if update.effective_chat else 'unknown'
+    if chat not in _strangers:
+        _strangers.add(chat)
+        func.log_print(f"Telegram: a message from another chat ({chat}) ignored; CaSa answers only the chat of "
+                       "config.ini", 'WARN')
+    raise ApplicationHandlerStop
 
 
 def _priority_prefix(priority: int) -> str:
@@ -400,7 +419,7 @@ async def _deliver(app, chat_id, item, written=None):
     elif item.get('type') == 'document':
         await _send_document(app, chat_id, item, text, parse_mode)
     elif item.get('type') == 'text':
-        await _send_text(app, chat_id, text, parse_mode, markup)
+        await _send_text(app, chat_id, text, parse_mode, markup, silent=bool(item.get('silent')))
 
 
 async def _send_item(app, chat_id, item, written=None):
@@ -475,6 +494,10 @@ async def _notify_worker(app: Application) -> None:
         was_paused, paused = paused, _paused(app)
         if was_paused and not paused:
             next_try = 0.0   # the pause is over: the held messages go out now
+        if not paused and app.bot_data.pop('pause_over', False):   # first the note, then the held messages
+            note = {'type': 'text', 'message': _pause_over_text(len(kept)), 'silent': True}
+            if await _send_item(app, chat_id, note) == 'no connection':
+                func.log_print('Telegram pause over: its note not sent, no connection', 'NETWORK')
         if kept and not paused and time.monotonic() >= next_try:
             while kept and time.time() - kept[0][0] > TELEGRAM_KEEP_HOURS * 3600:
                 _drop(kept, f"no connection for {TELEGRAM_KEEP_HOURS} hours")
@@ -771,7 +794,10 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     except (OSError, ValueError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {error}')
         return
-    _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language})
+    command = {'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language}
+    if cmd != 'ai':   # the paid Guide: the time of the tap, so that a double tap is not answered twice (main.py)
+        command['asked'] = time.time()
+    _cmdq(app).put(command)
     await query.edit_message_text(f"{_BUTTON_REPLIES[cmd].format(name=name)}\n"
                                   f"Language of the answer: {_GUIDE_LANGUAGES.get(language, language)}")
 
@@ -1741,7 +1767,14 @@ async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 # ── Telegram pause (/pause): CaSa on a PC can be tested with the same bot while this CaSa (e.g. the Pi) waits ──
 def _paused(app):
-    return app.bot_data.get('paused_until', 0) > time.time()
+    """True from the start of the pause until _pause_telegram ends it (its time over, or CaSa stops)."""
+    return 'paused_until' in app.bot_data
+
+
+def _pause_over_text(held):
+    """Note at the end of the pause; held: the number of messages of the pause that follow it."""
+    follow = (f" {held} held message follows." if held == 1 else f" {held} held messages follow." if held else '')
+    return f"Telegram active again: the pause is over, CaSa on {socket.gethostname()} reads commands again.{follow}"
 
 
 async def _cmd_pause(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1791,8 +1824,7 @@ async def _start_pause(message, context, text):
     context.user_data.pop('pause', None)
     app = context.application
     until = _clock(time.time() + minutes * 60)
-    await message.reply_text(f"Telegram paused for {minutes} min, until {until}. Stop CaSa on the PC before then: "
-                             "afterwards this CaSa reads commands again and sends the messages of the pause.")
+    await message.reply_text(f"Telegram paused for {minutes} min, until {until}.")
     task = app.bot_data.get('_pause_task')
     if task and not task.done():
         task.cancel()
@@ -1807,12 +1839,14 @@ async def _pause_telegram(app, minutes):
     message of the PC after it was stopped)."""
     until = time.time() + minutes * 60
     app.bot_data['paused_until'] = until
+    app.bot_data.pop('pause_over', None)
     func.log_print(f"Telegram paused for {minutes} min, until {_clock(until)}: no commands are read, "
                    "messages are held")
     try:
         if app.updater and app.updater.running:
             await app.updater.stop()
         await asyncio.sleep(max(0.0, until - time.time()))
+        app.bot_data['pause_over'] = True   # _notify_worker says so: not when CaSa stops or a new pause replaces it
     finally:
         app.bot_data.pop('paused_until', None)   # also when CaSa stops during the pause
     while True:
@@ -2391,6 +2425,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     cfg = _load_config()
     token = cfg["token"]
     chat_id = cfg["chat_id"]
+    func.telegram_token = token   # only for func.mask_secrets
 
     _ensure_csv_exists()
 
@@ -2401,6 +2436,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.bot_data["command_q"] = command_q
     app.bot_data["chat_id"] = chat_id
 
+    app.add_handler(TypeHandler(Update, _only_own_chat), group=-1)   # before all others: only the own chat
     app.add_handler(CommandHandler("help", _cmd_help))
     app.add_handler(CommandHandler("portfolio", _cmd_portfolio))
     app.add_handler(CommandHandler("status", _cmd_status))

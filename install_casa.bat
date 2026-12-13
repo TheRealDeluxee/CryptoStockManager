@@ -1,6 +1,6 @@
 @echo off
 rem CaSa setup for Windows - double-click this file.
-rem It installs Python 3 (if needed), downloads the newest CaSa release from GitHub, installs the Python packages,
+rem It installs Python 3.13 (if no Python 3.11 or newer is there), downloads the newest CaSa release from GitHub, installs the Python packages,
 rem asks for your Telegram bot and API keys, writes config.ini and assets.ini. CaSa itself: start_casa.bat
 rem Started again: change the settings or update CaSa; your own files stay.
 rem The wizard itself is the Python part at the end of this file.
@@ -11,7 +11,7 @@ cd /d "%~dp0"
 
 call :find_python
 if defined PY goto wizard
-echo Python 3 is not installed yet. Installing Python 3.13 (about 2 minutes) ...
+echo Python 3.11 or newer is not installed yet. Installing Python 3.13 (about 2 minutes) ...
 where winget >nul 2>&1
 if errorlevel 1 goto no_python
 winget install -e --id Python.Python.3.13 --scope user --silent --accept-package-agreements --accept-source-agreements
@@ -32,7 +32,7 @@ exit /b %RC%
 :no_python
 echo.
 echo Python could not be installed automatically.
-echo Please install Python 3 from https://www.python.org/downloads/
+echo Please install Python 3.11 or newer from https://www.python.org/downloads/
 echo - tick "Add python.exe to PATH" - and start install_casa.bat again.
 echo.
 pause
@@ -45,10 +45,10 @@ pause
 exit /b 1
 
 :find_python
-rem Python 3.10 or newer: on the PATH, via the launcher py, or where winget installs it
+rem Python 3.11 or newer (pandas 3 needs it): on the PATH, via the launcher py, or where winget installs it
 set "PY="
-for /f "delims=" %%I in ('python -c "import sys; print(sys.executable * (sys.version_info >= (3, 10)))" 2^>nul') do set "PY=%%I"
-if not defined PY for /f "delims=" %%I in ('py -3 -c "import sys; print(sys.executable * (sys.version_info >= (3, 10)))" 2^>nul') do set "PY=%%I"
+for /f "delims=" %%I in ('python -c "import sys; print(sys.executable * (sys.version_info >= (3, 11)))" 2^>nul') do set "PY=%%I"
+if not defined PY for /f "delims=" %%I in ('py -3 -c "import sys; print(sys.executable * (sys.version_info >= (3, 11)))" 2^>nul') do set "PY=%%I"
 if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set "PY=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
 exit /b 0
 
@@ -114,6 +114,8 @@ ethereum       = Ethereum; on
 RHM.DE         = Rheinmetall; on; DAX
 
 [etf]
+
+[commodities]
 """
 
 START_BAT = """@echo off
@@ -372,6 +374,15 @@ def ask_keys(config, keep_telegram):
 
 def install_packages(folder):
     python = os.path.join(folder, '.venv', 'Scripts', 'python.exe')
+    if os.path.exists(python) and subprocess.call(
+            [python, '-c', 'import sys; sys.exit(sys.version_info < (3, 11))'], cwd=folder):
+        # made with an older Python (CaSa took 3.10 until 0.1.19) or broken: pandas 3 needs 3.11, so the
+        # environment is made again with this Python. It holds only the installed packages, none of your files.
+        print('  The Python environment .venv is older than Python 3.11: it is made again ...')
+        shutil.rmtree(os.path.join(folder, '.venv'), ignore_errors=True)
+        if os.path.exists(os.path.join(folder, '.venv')):
+            raise SetupError('The old Python environment .venv could not be removed. Is CaSa still running? '
+                             'Close its window and start install_casa.bat again.')
     if not os.path.exists(python):
         if subprocess.call([sys.executable, '-m', 'venv', '.venv'], cwd=folder):
             raise SetupError('The Python environment .venv could not be created.')

@@ -259,7 +259,8 @@ class CryptoStock:
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             'Rating': self.state.score_rank or 0,   # score 1-10 (0 = not available)
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
-            'Type': 'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type,
+            'Type': ('commodity' if self.type == 'stock' and func.is_commodity(self.symbol) else
+                     'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type),
             **pnl_fields(self.state),   # own position for the daily P&L message (0 = not held)
         }
 
@@ -311,9 +312,10 @@ def valid_numbers(amount, qty):
     return amount, qty
 
 
-# Sections of assets.ini with Yahoo symbols: [stocks] and [etf]. Inside the program both are type 'stock' (same
-# prices, trading hours, currencies); CaSa recognises an ETF itself (func.is_etf).
-STOCK_SECTIONS = ('stocks', 'etf')
+# Sections of assets.ini with Yahoo symbols: [stocks], [etf] and [commodities] (gold, silver, oil ... as exchange-
+# traded commodities, e.g. 4GLD.DE). Inside the program all are type 'stock' (same prices, trading hours,
+# currencies); CaSa recognises an ETF itself (func.is_etf) and a commodity by its section (func.is_commodity).
+STOCK_SECTIONS = ('stocks', 'etf', 'commodities')
 
 
 ASSET_TYPE_WORDS = ('crypto', 'stock', 'etf')   # second field of the old format (up to 0.1.15)
@@ -407,6 +409,15 @@ def fill_binance_pairs(path="assets.ini"):
             backup.write(source.read())
         _write_lines(path, out)
     return written
+
+
+def read_commodities(path="assets.ini"):
+    """Symbols (lower case) of [commodities] in assets.ini, e.g. {'4gld.de'}: no company figures, their own group."""
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(path, encoding="utf-8-sig")
+    if not config.has_section('commodities'):
+        return set()
+    return {symbol.strip().lower() for symbol, _value in config.items('commodities') if symbol.strip()}
 
 
 def read_benchmarks(path="assets.ini"):
@@ -575,7 +586,8 @@ def target_text(status, qty=0.0, value=0.0):
 
 
 def read_assets(path="assets.ini", alarm_only=False):
-    """All assets of assets.ini: {(type, symbol lower case): name}; [stocks] and [etf] are both type 'stock'.
+    """All assets of assets.ini: {(type, symbol lower case): name}; [stocks], [etf] and [commodities] are type
+    'stock'.
     Format per line: symbol = Name; on|off; comparison index (stocks and ETFs, optional), see asset_fields.
     on: part of the automatic alarm analysis; off or empty: only /analyse and /ai.
     alarm_only=True returns only the assets with on."""
@@ -583,7 +595,7 @@ def read_assets(path="assets.ini", alarm_only=False):
     if not config.read(path, encoding="utf-8-sig"):
         raise FileNotFoundError(f"{path} not found.")
     entries = {}
-    for section, asset_type in (("crypto", "crypto"), ("stocks", "stock"), ("etf", "stock")):
+    for section, asset_type in [("crypto", "crypto")] + [(section, "stock") for section in STOCK_SECTIONS]:
         if not config.has_section(section):
             continue
         for symbol, value in config.items(section):
@@ -623,7 +635,7 @@ def take_asset(words, assets, types=('crypto', 'stock')):
                 asset_type, symbol = found[0]
                 return asset_type, symbol, assets[found[0]], list(words[count:])
     text = words[0] if words else ''
-    section = ' or '.join('[crypto]' if t == 'crypto' else '[stocks]/[etf]' for t in types)
+    section = ' or '.join('[crypto]' if t == 'crypto' else '[stocks]/[etf]/[commodities]' for t in types)
     raise ValueError(f"'{text}' is not in assets.ini {section} (neither as symbol nor as name).")
 
 
@@ -1216,19 +1228,19 @@ def set_alarm(symbol, asset_type, active, path="assets.ini"):
 
 
 ASSETS_HEADER = [
-    '# CaSa assets: all stocks, ETFs and cryptocurrencies known to the program (transactions: transactions.csv)',
+    '# CaSa assets: all stocks, ETFs, commodities and cryptocurrencies known to the program (transactions: transactions.csv)',
     '#',
     '# Format: symbol = Name; on|off; comparison index',
     '#   on   = in the alarm analysis (hourly/daily), also when you do not hold it (also /smart_alert in Telegram)',
     '#   off  = only /analyse and the AI prompt; assets you hold are analysed anyway',
-    '#   comparison index = stocks and ETFs, optional: the market it is compared with (e.g. DAX, MDAX, S&P 500,',
+    '#   comparison index = not for crypto, optional: the market it is compared with (e.g. DAX, MDAX, S&P 500,',
     '#          MSCI World or a Yahoo symbol such as ^NDX); empty: CaSa chooses',
     '#   # at the start of a line hides the asset completely. Names up to 15 characters fit the tables.',
     '# Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram).',
     '#',
     '# How many with "on"? The free data sources limit the requests:',
     '# - Crypto (CoinGecko): about 8, with your own key in config.ini about 12 (about 26 requests per coin a day).',
-    '# - Stocks and ETFs (Yahoo): 30-40; the real limit is the number of messages.',
+    '# - Stocks, ETFs and commodities (Yahoo): 30-40; the real limit is the number of messages.',
     '# - Stocks: preferably the home exchange with the most trading (e.g. NVDA, RHM.DE); EUR listings need no',
     '#   exchange rate.',
 ]

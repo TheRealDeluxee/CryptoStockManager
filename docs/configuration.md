@@ -4,10 +4,8 @@
 
 Your files are in the folder `data` of your CaSa folder (on the Raspberry Pi `~/Python/data`, on the network
 drive `\\casa-pi\Python\data`), apart from the program files: an update never touches them, and for a backup
-you copy this one folder. Up to version 0.1.18 they were next to `main.py`; CaSa moves them to `data` at its
-start. A file that is already in `data` is never replaced: the start message and `/status` name the old copy
-("Not used"), delete it or move your changes into `data`. Going back to 0.1.18 or older (`casa-update v0.1.18`):
-move the files of `data` back next to `main.py` first.
+you copy this one folder. A file you put next to `main.py` is moved to `data` at the start, unless `data`
+already has one (then the start message and `/status` name the copy next to `main.py` as "Not used").
 
 All files are plain text and can be edited with any editor. After changes, send `/restart`.
 
@@ -60,11 +58,11 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 
 **Times (`[schedule]`):** `daily_analysis` takes one or more times, separated by commas; the defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30). `trading_result` takes a weekday in English and a time (e.g. `Saturday 18:00`); CaSa adds the line at the start if it is missing. `quality_list`: at this time CaSa loads the yearly figures of its comparison list (330 large companies, `quality_list.txt`) that are older than 7 days – each company about once a week, about 20 minutes with a short pause between the companies so that Yahoo does not slow CaSa down; after 5 failures in a row the rest follows the next night. CaSa adds the line at the start if it is missing. On a PC that is switched off at night, set a time when it is on. CaSa adds the section at the start if it is missing; a wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply after `/restart`.
 
-**Section names:** `[alertsconfig]` holds the thresholds (it was called `[alarm]` up to 0.1.10 and is renamed automatically at the start; a missing `total_loss_limit` is added with -5). `one_day_price_change`, `one_day_profit_limit` and the section `[version]` from older versions are no longer used; CaSa removes them at the start.
+**Section names:** `[alertsconfig]` holds the thresholds (a missing `total_loss_limit` is added with -5).
 
-**Fewer messages:** the third value per signal in `[alerts]` decides who gets it: `all` = every asset of the analysis, `portfolio_only` = only assets you hold (watched assets: "Watched asset – not in your portfolio"). Set the infos you do not want for watched assets to `portfolio_only`, also in Telegram on the signal's page in `/smart_alert_config` (All assets / Only mine). Up to 0.1.14 this was the line `infos_for` in `[alertsconfig]`: CaSa removes it at the start; `infos_for = portfolio` becomes `portfolio_only` for every signal that is an info for stocks and crypto, so nothing changes.
+**Fewer messages:** the third value per signal in `[alerts]` decides who gets it: `all` = every asset of the analysis, `portfolio_only` = only assets you hold (watched assets: "Watched asset – not in your portfolio"). Set the infos you do not want for watched assets to `portfolio_only`, also in Telegram on the signal's page in `/smart_alert_config` (All assets / Only mine).
 
-**Alarms and infos:** the `[alerts]` section is required. Each line is `name = <stocks>; <crypto>; <for>`. The third value says who gets the signal: `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Default: buy-relevant signals `all`, sell-relevant ones `portfolio_only` (`cross_ema_sell` and `loss_limit` need your position and only come for assets you hold anyway). Lines without the third value (0.1.14 and before) get the default at the start, the old line `pattern` is split into `pattern_up` and `pattern_down` with the same kinds. The first two values: each one of `alarm` (trigger line ending in "– potential buy/sell", can be marked important, counted in the alarm journal), `info` (trigger line without buy/sell, never important, not in the journal) or `off` (no message); the backtest: [Understanding alerts and charts](alerts.md). The explanation and the comments behind the lines of earlier versions are removed at the start (the values stay). If the section or a line is missing, CaSa adds it at the start with the defaults; lines in the earlier format (one value: all, stock, crypto, off) are converted without changing their effect. `/smart_alert_config` in Telegram explains each signal in one line and has one button per signal; a tap opens it with all choices at once (📈 / 🪙 alarm, info, off; 👁 all assets or 💼 only yours), a choice rewrites only that line. The change applies from the next analysis on, without `/restart`.
+**Alarms and infos:** the `[alerts]` section is required. Each line is `name = <stocks>; <crypto>; <for>`. The third value says who gets the signal: `all` = every asset of the analysis, `portfolio_only` = only assets you hold. Default: buy-relevant signals `all`, sell-relevant ones `portfolio_only` (`cross_ema_sell` and `loss_limit` need your position and only come for assets you hold anyway). The first two values: each one of `alarm` (trigger line ending in "– potential buy/sell", can be marked important, counted in the alarm journal), `info` (trigger line without buy/sell, never important, not in the journal) or `off` (no message); the backtest: [Understanding alerts and charts](alerts.md). If the section or a line is missing, CaSa adds it at the start with the defaults. `/smart_alert_config` in Telegram explains each signal in one line and has one button per signal; a tap opens it with all choices at once (📈 / 🪙 alarm, info, off; 👁 all assets or 💼 only yours), a choice rewrites only that line. The change applies from the next analysis on, without `/restart`.
 
 | Name | Meaning |
 |---|---|
@@ -82,7 +80,7 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 
 **CoinGecko key (optional):** if `api_key` is set, CaSa uses it; otherwise the free public access. With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet connection – useful for more cryptos or several CaSa instances on one network. `/status` checks the key with a free request (the price requests ignore a wrong key).
 
-**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` end with a line showing tokens in/out, web searches, the cost at list price in USD (and roughly in EUR), duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · $0.062 (≈ 0.053 €) · 41 s · claude-sonnet-5-5`. The log shows the same, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. Without a `model` line CaSa uses `claude-opus-5-5`; the installers write `claude-sonnet-5-5`. The prices are in `func.CLAUDE_PRICES`; for a model not listed there only the tokens are shown. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
+**Claude API key (optional):** with an `api_key` in `[anthropic]`, `/ai_api_guide` works and the function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`: Claude may search the web, at most 5 searches by default; the Guide allows 20); without a key the Claude API is not used (`func.claude_available()` is False). It needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry Pi). Each request costs money (billed by Anthropic per token); the answers of `/ai_api_guide` end with a line showing tokens in/out, web searches, duration and model, e.g. `12,345 tokens in · 678 out · 3 web searches · 41 s · claude-sonnet-5-5`. The log shows the same with the cost at list price in USD, never the key. `model` chooses the Claude model: in a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with `claude-sonnet-5-5`. Without a `model` line CaSa uses `claude-opus-5-5`; the installers write `claude-sonnet-5-5`. The list prices for the log are in `func.CLAUDE_PRICES`. Refusal fallbacks are on: if the model refuses a request, the API retries it once with a fallback model. CaSa adds the empty section at the start if it is missing.
 
 ## assets.ini
 
@@ -92,7 +90,7 @@ All assets known to the program. Crypto symbols are CoinGecko IDs, stock symbols
 # Format: symbol = Name; on|off; comparison index
 #   on   = in the alarm analysis, also when you don't hold it
 #   off  = only /analyse and the AI prompt; assets you hold (transactions.csv) are analysed anyway
-#   comparison index = stocks and ETFs, optional (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
+#   comparison index = not for crypto, optional (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
 #   # at the start hides the entry completely
 
 [crypto]
@@ -107,17 +105,20 @@ BA.L           = BAE Systems; off
 
 [etf]
 VWCE.DE        = Vanguard; on; MSCI World
+
+[commodities]
+4GLD.DE        = Xetra-Gold; on; MSCI World
 ```
 
-The section decides the type: `[crypto]`, `[stocks]` or `[etf]`. Target weights and your own strategy for the AI are in [strategy.txt](#strategytxt).
-
-**Older format (up to 0.1.15):** `symbol = Name; stock; 1; currency; index; target weight`. CaSa converts it by itself at the start (also hidden lines with `#`): `1` and `2` become `on`, `0` or empty becomes `off`, the type and the currency are dropped (the section says the type, the currency comes from Yahoo), and the target weights of lines with `2` move to `strategy.txt`. The old file is kept as `assets.ini.bak`; the long explanation at the top is replaced by the short one above.
+The section decides the type: `[crypto]`, `[stocks]`, `[etf]` or `[commodities]`. Target weights and your own strategy for the AI are in [strategy.txt](#strategytxt).
 
 **ETFs** go into their own section `[etf]` (Yahoo symbols like stocks). Inside CaSa they are handled like stocks (prices, trading hours, euro conversion); CaSa recognises an ETF itself and shows "ETF" below its name, compares it with the MSCI World and asks the AI about index, rates and fund instead of company figures. In `transactions.csv` an ETF can be written as `stock` or `etf`.
 
+**Commodities** (gold, silver, oil ...) go into `[commodities]` as exchange-traded commodities with a Yahoo symbol, e.g. `4GLD.DE` (Xetra-Gold, in euro, backed by physical gold). Inside CaSa they are handled like stocks (prices, trading hours, euro conversion); CaSa shows "Commodity" below the name, shows no company figures (no quality line, no quarterly results), compares them with the MSCI World, puts them into a group "Commodities" in the split below the daily P&L (not in the currencies) and asks the AI about rates, the dollar, supply and demand instead of a company. In `transactions.csv` a commodity is written as `stock` (the guided `/record` does it by itself).
+
 **Binance pair** (last field, crypto): the market on Binance whose daily high and low the chart uses for its volume profile (CoinGecko's free data has one price a day), e.g. `BTCEUR`, or `NEARUSDT` when there is no euro pair. Nothing else uses it: prices, alarms and analysis stay on CoinGecko. CaSa fills it in by itself when the line has none (at the start and when assets.ini changes; the file before is kept as `assets.ini.bak`): the coin's ticker from CoinGecko in euro, else in USDT. A coin that Binance does not list stays empty; its chart spreads each day's volume from the previous to the current price. You can change the pair; a wrong one shows a warning in the log and the chart works as without it. `/status` checks every pair: ⚠ "Binance pair unknown: …" names the wrong ones.
 
-**Comparison index** (last field, stocks and ETFs, optional): the market a stock is compared with in the line "Market" and in the AI prompt. Names CaSa knows: S&P 500, Nasdaq-100, DAX, MDAX, SDAX, TecDAX, EURO STOXX 50, MSCI World, FTSE 100, FTSE MIB, CAC 40, AEX, SMI, IBEX 35, OMX Stockholm 30, OBX, Nikkei 225, TAIEX, Hang Seng, S&P/TSX; anything else is used as a Yahoo symbol (e.g. `^NDX`). Empty: CaSa chooses – the index of the home country, for German companies DAX, MDAX or SDAX by membership, for ETFs the MSCI World. A change applies at the next analysis.
+**Comparison index** (last field, stocks, ETFs and commodities, optional): the market a stock is compared with in the line "Market" and in the AI prompt. Names CaSa knows: S&P 500, Nasdaq-100, DAX, MDAX, SDAX, TecDAX, EURO STOXX 50, MSCI World, FTSE 100, FTSE MIB, CAC 40, AEX, SMI, IBEX 35, OMX Stockholm 30, OBX, Nikkei 225, TAIEX, Hang Seng, S&P/TSX; anything else is used as a Yahoo symbol (e.g. `^NDX`). Empty: CaSa chooses – the index of the home country, for German companies DAX, MDAX or SDAX by membership, for ETFs the MSCI World. A change applies at the next analysis.
 
 `on`/`off` can also be switched in Telegram with `/smart_alert`.
 
@@ -202,8 +203,6 @@ review    = 28/02/2027
 | Price at or above the sell-zone | every hour | – | Plan: Take partial profits; below your average cost Plan: Partial sale, with the note that this sale is a loss |
 | Daily close below the stop-plan | with the daily closes | Plan: Setup cancelled | Plan: Exit – sell, do not average down |
 
-**Up to 0.1.13** the settings were called `support`, `max_entry`, `target` and `stop`. At the start CaSa converts them: `support` + `max_entry` % becomes `buy-zone` (its upper end, so the messages come exactly as before), `target` becomes `sell-zone`, `stop` becomes `stop-plan`.
-
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**, target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended **🗑 Delete plan** (when you hold the asset also Record sell and Sell all). Date reminders from `events.ini` and the quarterly results come the same way with "Trigger: Event tomorrow, <date>" or "Trigger: Quarterly results tomorrow". At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it. Buy-zone and sell-zone of stocks are checked Monday to Friday from 08:00 until midnight. The stop-plan and the turn up use only finished daily closes: a stock price from an earlier day's analysis can be a price during that day (a US stock at 17:45), so after midnight CaSa loads the closes again before it checks them. Each new close is checked once; if no prices come, an hour later again. The file is created with explanations by the first `/plan_alert`.
 
 **As a block in Telegram:** the answer to the 🤖 Guide (File) gives a plan as this block; copy it as a whole and send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
@@ -219,8 +218,6 @@ breaks-if = growth below 0, profit lower third
 ```
 
 An existing plan of the asset is replaced; with an empty `thesis-5y` its 5-year view stays. A block with an error (e.g. stop-plan above the sell-zone) is not saved, the answer names the reason.
-
-**From valuealert.ini (up to 0.1.11):** at the first start CaSa converts the price alerts into plans – `below` becomes `buy-zone`, `above` becomes `sell-zone`, notes are kept. The old file is kept as `valuealert.old.ini`. Converted plans have no stop-plan yet: add it in the file or save the plan again with `/plan_alert`.
 
 ## transactions.csv
 
@@ -240,8 +237,6 @@ stock;TTWO;Take-Two;sell;11;188.10;2059.03;09/11/2026;ING
 - `wallet` (optional): broker or wallet, e.g. `ING` or `Bitvavo`, only for your overview.
 - Dates as `DD/MM/YYYY` or `DD.MM.YYYY`; completely empty lines (e.g. `;;;;;;;;` from a spreadsheet) are ignored.
 
-Older files are converted at the start: up to 0.1.13 the column `amount` became `amount_eur`; files of 0.1.14 and before get the new order, `amount_eur` becomes `net amount`, and the empty columns `price` and `wallet` are added (the old file is kept as `transactions.csv.bak`).
-
 ## ai_prompt.txt (created automatically)
 
 Template with the data and rules for the AI, used by the `/ai_prompt` file and by `/ai_api_guide`. Both send the same text: the Guide's task and answer format replace the part "D. Output" of the template (changes there have no effect), an own template without this part is sent in full with the Guide's task at the end. CaSa creates the file at the start if it is missing; it can be edited freely:
@@ -253,7 +248,7 @@ A. My program's data (daily values, {date})
 ...
 ```
 
-In 0.1.13 the template was the section `[ai_prompt]` in `config.ini`: at the start CaSa moves its text into `ai_prompt.txt` (your own changes stay) and removes the section from `config.ini`. Placeholders in curly brackets such as `{name}`, `{price}`, `{support}`, `{bottom}` or `{market}` are filled in by the program. Since 0.1.11 also `{signals}` (alarms and infos the analysis would send today for this asset) and `{evidence}` (the backtest findings for stocks or crypto, e.g. that stocks recovered slightly after strong sell-offs while crypto tended to keep falling). `{current_plan}` is your plan for this asset from `planalert.ini` (or "none"), `{plan_check}` what CaSa noticed about it (price already in a zone, sell-zone below your average cost or well below the resistance), `{largest_move}` the largest one-day change of the last 10 days with its date, `{horizon}` and `{lookback}` the time spans (stocks: 60 and 100 trading days, crypto: 90 and 100 days); your own template without it still gets the plan and the rule for changes (old value → new value, concrete trigger) at the end. The leading market is chosen by the company's home country (Nvidia on Xetra: S&P 500), not by the exchange. An unchanged template from an earlier version is replaced by the current one automatically; your own changes are never overwritten.
+Placeholders in curly brackets such as `{name}`, `{price}`, `{support}`, `{bottom}` or `{market}` are filled in by the program, also `{signals}` (alarms and infos the analysis would send today for this asset) and `{evidence}` (the backtest findings for stocks or crypto, e.g. that stocks recovered slightly after strong sell-offs while crypto tended to keep falling). `{current_plan}` is your plan for this asset from `planalert.ini` (or "none"), `{plan_check}` what CaSa noticed about it (price already in a zone, sell-zone below your average cost or well below the resistance), `{largest_move}` the largest one-day change of the last 10 days with its date, `{horizon}` and `{lookback}` the time spans (stocks: 60 and 100 trading days, crypto: 90 and 100 days); your own template without it still gets the plan and the rule for changes (old value → new value, concrete trigger) at the end. The leading market is chosen by the company's home country (Nvidia on Xetra: S&P 500), not by the exchange. An unchanged default template is replaced by the current one after an update; your own changes are never overwritten.
 
 ## alarm_journal.csv (created automatically)
 
@@ -264,7 +259,7 @@ Alarm            n  weeks    20d    60d  test
 Oversold        17    2/3   +1.4   +2.0  +1.2
 ```
 
-`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. A file of 0.1.15 and before gets the new columns at the start (old file kept as `alarm_journal.csv.bak`); the results of earlier alarms are filled in as usual. The file is private and not part of the repository.
+`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
 
 ## guide_journal.csv (created automatically)
 
@@ -283,14 +278,14 @@ Wait        11    4/7   -0.8   -1.5
 Written by the program for error analysis and monitoring – one line per event:
 
 ```text
-2026-11-15 16:39:00  INFO      CaSa 0.1.10 started on raspberrypi (Linux 6.12, Python 3.13.5), CoinGecko key yes
+2026-11-15 16:39:00  INFO      CaSa 0.1.19 started on raspberrypi (Linux 6.12, Python 3.13.5), CoinGecko key yes
 2026-11-15 16:39:59  WARNING   CoinGecko ripple: too many requests (attempt 1/5), waiting 60 s
 2026-11-15 16:40:12  INFO      Analysis crypto 100d done: 6/6 ok, 1 alarms, 0 failed, 23 s
-2026-11-15 16:41:02  ERROR     Analysis NVD.DE (100d) failed: no data received after 5 attempts
+2026-11-15 16:41:02  ERROR     Analysis NVD.DE (100d) failed: no data received (symbol unknown to the source, source unavailable or too many requests)
 2026-12-13 22:58:10  NETWORK   Telegram: network error (httpx.ReadError: ), try 2 of 4 in 5 s
 ```
 
-Every line: date, time, level, message. The levels (Python's names): `CRITICAL` = CaSa or a part of it does not work until you act (program or bot stopped, two instances with the same bot (for tests on a PC: `/pause` on the other one first), update failed, `planalert.ini` not readable, Claude key or model rejected); `ERROR` = one task failed, the rest runs (one asset, one message, one command); `WARNING` = a problem CaSa gets over by itself (a busy server, a retry); `NETWORK` (CaSa's own level, since 13/12/2026) = a server could not be reached (no internet, a timeout, a gateway or Telegram that does not answer), CaSa tries again by itself – too many requests are a `WARNING`; `INFO` = status (start with version and device, analyses, each Telegram message as "sent" once it arrived); `DEBUG` is not used. Errors that a library (e.g. yfinance) only shows in the console are written as well, with the library's name. Lines written before 12/12/2026 say `WARN` instead of `WARNING` and have no `CRITICAL`. Errors include the full details below the line. Short Telegram connection problems are only one `NETWORK` line (the bot retries on its own). A message that cannot be sent after three more tries (5, 15 and 45 seconds) is kept with its chart and tried again every 2 minutes for up to 24 hours ("not sent, no connection: kept"); newer messages wait behind it, a late message says when it was written, and one older than 24 hours is dropped with an `ERROR` line (kept messages are lost when CaSa stops); two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line. Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
+The keys of `config.ini` (Telegram token, CoinGecko and Claude keys) never appear in the log or the console: CaSa writes `<key>` or `<token>` instead, also inside error messages of libraries, so the log can be shared (e.g. **📄 Show log file**). Every line: date, time, level, message. The levels (Python's names): `CRITICAL` = CaSa or a part of it does not work until you act (program or bot stopped, two instances with the same bot (for tests on a PC: `/pause` on the other one first), update failed, `planalert.ini` not readable, Claude key or model rejected); `ERROR` = one task failed, the rest runs (one asset, one message, one command); `WARNING` = a problem CaSa gets over by itself (a busy server, a retry); `NETWORK` (CaSa's own level, since 13/12/2026) = a server could not be reached (no internet, a timeout, a gateway or Telegram that does not answer), CaSa tries again by itself – too many requests are a `WARNING`; `INFO` = status (start with version and device, analyses, each Telegram message as "sent" once it arrived); `DEBUG` is not used. Errors that a library (e.g. yfinance) only shows in the console are written as well, with the library's name. Lines written before 12/12/2026 say `WARN` instead of `WARNING` and have no `CRITICAL`. Errors include the full details below the line. Short Telegram connection problems are only one `NETWORK` line (the bot retries on its own). A message that cannot be sent after three more tries (5, 15 and 45 seconds) is kept with its chart and tried again every 2 minutes for up to 24 hours ("not sent, no connection: kept"); newer messages wait behind it, a late message says when it was written, and one older than 24 hours is dropped with an `ERROR` line (kept messages are lost when CaSa stops); two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line. Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
 
 Every 6 hours a **health check** is written to the log (not sent to Telegram): uptime, Telegram bot, last run of each analysis, alarms since the start, price alerts, memory, free disk space and log size. If something looks wrong (bot stopped, hourly analysis older than 2 h, analyses failing, less than 1 GB disk space), the line is a `WARNING` with the problems at the end:
 
