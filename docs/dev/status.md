@@ -13,6 +13,34 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   0.1.19 now: not flashed, not uploaded to the release `pi-image` yet.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
+- Guide request tidied up (13/12, the user's go; not committed): each rule once (part C of the template vs. the
+  Guide task), big players only when notable, the research line asks for the results date confirmed by the
+  company; new line `Next quarterly results` in A (`func.results_date_text`: Yahoo's date, the days, inside or
+  after the 3 months) and one clause in the decision. The word limit stays 350 (500 made the answers longer).
+  Checked with 9 real Sonnet answers (two stocks, Bitcoin; about 3.50 USD). 602 tests.
+  Then: the answer holds only what is relevant or serious for the asset (sections are candidates, a core is always
+  in it), "answer each warning of Plan check" is back - not seen in a real answer yet.
+- Telegram line below the Guide answer: tokens, no cost (13/12, the user's wish; the log keeps the cost).
+- User docs without earlier versions, old command names or conversions (13/12, the user's wish).
+- License GPLv3 instead of MIT (13/12, the user's choice): `LICENSE` from gnu.org, readme, CHANGELOG.
+- Analysts' estimates for the Guide (13/12, after the two Mauboussin papers the user brought; not committed):
+  `func.estimate_trend` (this and next fiscal year, change in 90 days, Yahoo), new line `{estimates}` in
+  `AI_PROMPT_TEMPLATE` (hash of the 0.1.19 template added), one merged sentence in `AI_API_TASKS['decision']`, the
+  research line asks for later years instead of the P/E. 600 tests; checked with Yahoo data (Rheinmetall, Nvidia,
+  ASML, Xetra-Gold "not applicable"). Not seen in a real Guide answer.
+- Packages 5 and 6 of the ChatGPT review and gold (13/12, the user's go; not committed): Yahoo gives up after three
+  empty answers (15 s, 60 s); update button: only `v<n>.<n>.<n>`, back to the old commit when checkout or pip fails;
+  Guide (API): no second paid request from a double tap, notes for "cut off", failed searches and the cited sites;
+  keys masked in log and console (`mask_secrets`); one chat check before all handlers (`_only_own_chat`); upper
+  bounds in `requirements.txt`. New section `[commodities]` (added to the user's `assets.ini`
+  on the PC and on the Pi share, backups in `backup/`). 596 tests; 11 of the 12 new ones fail on the old code (the 12th checks the setup examples). Real
+  check: Xetra-Gold analysed with Yahoo data in a scratch folder (MSCI World, no quality line, "commodity" in the
+  Guide request). Not seen in Telegram; the service unit hardening of package 6 is not built (needs a Pi test).
+- pandas 3 only, Python 3.11 or newer (13/12, the user's wish; not committed): `requirements.txt` `pandas>=3.0`,
+  `numpy>=2.0`; `install_casa.bat` looks for Python 3.11 and makes an older `.venv` again (`install_packages`);
+  `/status` warns below 3.11; the update button stops before `git checkout` on an older Python; `day_of_week`
+  instead of `dayofweek`. pytest is now in the PC `.venv`: the tests run there (584, pandas 3.1.2); the new
+  installer tests fail on the old `install_casa.bat`. The Windows setup with an old Python is not tried for real.
 - Package 4 of the ChatGPT review (13/12, the user's go): `func.financial_kind` (Visa, Mastercard, PayPal, S&P Global
   get all four figures; exchanges with a clearing house "exchange"; banks, insurers and asset managers "bank" also in
   Price), the comparison with all companies when fewer than 10 of the sector have a figure, EV/EBITDA at today's
@@ -20,6 +48,10 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   copy of the cache (13/12): Visa Profit 39 % (85 %), Safety 3.1 safe, Price 25x, Growth +13 %; Deutsche Börse
   "exchange", Price 18x; Allianz and JPMorgan "bank". The financial entries of the cache (old `financial: true`)
   are loaded again once (the list's at night). 579 tests (pandas 2.3 and 3.1); 9 of them fail on the old code.
+- The reply to a pause is one sentence, "Telegram paused for 1 min, until 21:32.", and at its end CaSa sends
+  "Telegram active again: the pause is over, CaSa on <host> reads commands again. N held messages follow." without
+  a sound, before the held messages; not when CaSa stops during the pause (13/12, the user's wishes; not
+  committed). commands.md still says to stop CaSa on the PC before the pause ends.
 - Telegram menu **Settings** (`/settings`: Status, Update, Restart, Pause) and the Telegram pause `/pause` (13/12,
   the user's wish: test CaSa on the PC while the Pi runs). 571 tests (pandas 2.3 and 3.1). Not tried with the real
   Telegram yet: stopping and starting polling follows the code of python-telegram-bot 22 (`Updater.stop` marks the
@@ -96,6 +128,8 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   (MSFT: -1.9 % below the 200-day average in USD, +3.8 % above it in EUR; market phase neutral in USD, bullish in EUR).
 
 ## Open points / ideas
+- Guide answers are still about 650 words against "at most 350" (13/12 test, 9 answers); a higher limit made them
+  longer, so shorter answers would need fewer or shorter sections, not a new limit.
 - From the ChatGPT review of 13/12 (the user's file; my assessment in `_archiv/`; package 1, the 22:30 run and
   the stop/turn check, is built, the rest waits for the user): Telegram drops a message
   after the retries; daily P&L after a partial sale or a buy on the same day; no stock splits; long Yahoo waits
@@ -108,7 +142,8 @@ Update this file when a task ends or the plan changes. Last update: 12/12/2026.
   the configured chat is private), the version format before `git checkout` and no `pip --upgrade` with open
   ranges, `NoNewPrivileges`/`PrivateTmp`/`ProtectSystem` in the service unit (only after a test on the Pi), a
   guard against a double tap on a paid AI button, "cut off" visible in an AI answer. Not worth it: JSON instead
-  of the pickle (whoever can write it can write `main.py`, the Pi share holds both).
+  of the pickle (whoever can write it can write `main.py`, the Pi share holds both). Packages 5 and 6 are built
+  (13/12, see above), apart from the service unit lines.
 - Share of the portfolio in the prompt: only when `transactions.csv` is complete.
 - Max. risk per position: would need a new setting in `config.ini`.
 - Backtest after 60 days with number of cases: needs a new backtest.

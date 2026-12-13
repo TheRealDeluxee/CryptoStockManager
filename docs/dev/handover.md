@@ -17,7 +17,8 @@ the repo is public. Last update: 13/12/2026.
 
 ## 2. Current state
 
-- All 579 tests pass (pandas 2.3 and 3.1) (`python -m pytest -q`, local only). **Released as 0.1.19** (12/12/2026,
+- All 602 tests pass with pandas 3.1 in the `.venv` (`.venv/Scripts/python.exe -m pytest`, local only; CaSa
+  needs pandas 3 and Python 3.11 since 13/12). **Released as 0.1.19** (12/12/2026,
   all in `CHANGELOG.md`): the user's files in the folder `data`, quality figures against a fixed list of 99
   companies (night job), messages for beginners ("In short", coloured squares, plain words), RSI as TradingView,
   only clear chart patterns without a target, exchange rate at the end of the day, volume profile as TradingView
@@ -64,7 +65,41 @@ the repo is public. Last update: 13/12/2026.
 
 ## 3. Files involved
 
-- Last change (13/12): package 4, committed and pushed - `func.py` (`financial_kind`, `FINANCIAL_ORDINARY`,
+- Last change (13/12, evening): the Guide answer only with what is relevant or serious for the asset (FORM in
+  `AI_API_TASKS['decision']`, the relevance rule moved from part C), "answer each warning of Plan check" back;
+  `func.claude_usage_text` without cost; user docs without old versions (alerts, commands, configuration,
+  installation, roadmap, features); `LICENSE` GPLv3 (gnu.org text), readme, CHANGELOG. Not committed; the new
+  answer rule is not seen in a real answer (a test of 3 answers costs about 1 USD, ask first).
+- Before (13/12): Guide request tidied up (not committed) - `main.py` (part C of `AI_PROMPT_TEMPLATE`
+  without the rules the Guide task gives, the line `{results_date}`, `AI_API_TASKS['decision']`: repeats out,
+  big players optional, results clause; word limit 350 kept), `func.results_date_text`, `tests/conftest.py`,
+  `tests/test_estimates.py`, `tests/test_review.py`, `tests/test_ai_api.py`; docs CHANGELOG, features,
+  decisions, model-comparison, architecture. 9 real Guide answers in the scratchpad `guide_eval/` (not kept).
+- Before (13/12): the analysts' estimates for the Guide (not committed) - `func.estimate_trend`,
+  `main.py` (`{estimates}` in `AI_PROMPT_TEMPLATE`, hash `66bbb...` of 0.1.19 in `OLD_AI_PROMPT_HASHES`, a
+  sentence in `AI_API_TASKS['decision']`, the research line), `tests/test_estimates.py`, `tests/conftest.py`;
+  docs CHANGELOG, features, architecture, decisions.
+- Then (13/12): Guide review - fixed "1 touches" (`zone_text` in `_ai_question`) and the place of the estimates
+  sentence in `AI_API_TASKS['decision']`; the larger proposal was built afterwards (Last change).
+- Before (13/12): packages 5 and 6 and gold (not committed) - `func.py` (`YAHOO_EMPTY_WAITS` in
+  `get_stock`, `mask_secrets`, `claude` returns `cut_off`/`search_errors`/`sources`, `claude_notes`, `commodities`,
+  `is_commodity`, `TYPE_LABELS`, `SPLIT_GROUPS`), `main.py` (`update_casa` with version check and way back,
+  `guide_answered` in `handle_command`, `guide_name`, commodity research in `_ai_question`), `telegram_bot.py`
+  (`_only_own_chat`, `asked` in `_cb_ai_language`), `classes.py` (`[commodities]`, `read_commodities`),
+  `requirements.txt` (upper bounds), installers (empty `[commodities]`); tests `test_commodities.py` (new),
+  `test_update.py`, `test_ai_api.py`, `test_claude.py`, `test_bot.py`, `test_telegram_retry.py`,
+  `test_dividends.py`; docs CHANGELOG, configuration, commands, features, installation, architecture, decisions.
+  The user's `assets.ini` (PC and Pi share) got the section `[commodities]` (backups in `backup/`).
+- Before (13/12): the pause reply is one sentence (`_start_pause`), and the note "Telegram active again"
+  at the end of the pause (`_pause_telegram` sets `pause_over`, `_notify_worker` sends `_pause_over_text` before
+  the held messages; `_paused` is now "`paused_until` in bot_data") in `telegram_bot.py`; tests in `test_bot.py`,
+  `test_telegram_retry.py`; docs commands, CHANGELOG. Not committed.
+- Before (13/12): pandas 3 only, Python 3.11 or newer (not committed) - `requirements.txt`,
+  `install_casa.bat` (`find_python`, `install_packages` makes an older `.venv` again), `main.py`
+  (`version_checks`, `update_casa` stops on an older Python), `func.py` (`day_of_week`); tests
+  `test_installer.py` (new), `test_update.py`, `test_bot_ui.py`, `test_pnl_history.py`; docs CHANGELOG,
+  installation, decisions; CLAUDE.md (tests in the `.venv`).
+- Before (13/12): package 4, committed and pushed - `func.py` (`financial_kind`, `FINANCIAL_ORDINARY`,
   `FINANCIAL_TURNOVER`, `_same_year`, `_financial`, `_at_today_price`; `fetch_quality` saves `financial` as
   False/'bank'/'exchange', `ebitda`, `statement_ebitda`; `quality` with `groups` per figure), tests in
   `test_quality.py`; docs CHANGELOG, alerts, features, architecture, decisions.
@@ -142,7 +177,8 @@ the repo is public. Last update: 13/12/2026.
 - **A patch with the wrong indentation** failed on 12/12 (nothing written): copy the old text from the file.
 - **Running CaSa on the PC while the Pi runs** gives Telegram "Conflict" (two instances, now CRITICAL).
 - **Tests only with the global Python (pandas 2.3)** missed an error of the FX fix that CaSa's `.venv` (pandas
-  3.1) showed at once: daily and hourly Yahoo bars have different date units. Run the tests with both (CLAUDE.md).
+  3.1) showed at once: daily and hourly Yahoo bars have different date units. Since 13/12 only pandas 3 counts: run
+  the tests in the `.venv` (CLAUDE.md).
 - **Ideas without an edge** (chart pattern breakouts, also with stock-pattern's recognition, the stricter rules and an exit at the turn, pull-back to the 200-day average, sideways filters,
   Cross-EMA Buy, Negative-5, 100-day low/high, dip buying, trend turn with a stop): do not offer them as signals.
 
@@ -150,11 +186,10 @@ the repo is public. Last update: 13/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-00. The ChatGPT review: packages 1, 2 and 3 are done and pushed (13/12), package 4 is done and pushed too.
-   Next in my order: package 5 (small things, the AI "cut off" note), package 6 (security, small). Also offered, not answered: pandas 3 only (requirements,
-   installer Python 3.11+, pytest in `.venv`) and gold (Xetra-Gold works, quality lines 9-12 empty). The user
-   decides which comes next; my advice: first test `/pause` on the Pi (Settings, Pause 15 min,
-   CaSa on the PC, stop it) and watch the Pi for a day or two, then package 4.
+00. The ChatGPT review: packages 1 to 4 are pushed; 5 and 6 (without the service unit lines) are built, with
+   pandas 3 only, the pause reply and note, and gold as `[commodities]` (13/12, not committed). Next: commit and
+   push on the user's word, then copy the program files to the Pi share (the Pi has no Git copy) and restart it;
+   there check `/pause`, the "Telegram active again" note, a commodity in the analysis and a Guide answer.
 0. On the Pi after the update: `/status` (power lines of the Pi 5, temperature, the log counts, the CoinGecko and
    Claude checks), the new log layout, `/portfolio` right after a restart. After the 13/12 changes are on the
    Pi: an info comes without a sound, an alarm with one; NETWORK lines "Telegram: network error ... try 2 of 4",
@@ -165,7 +200,7 @@ Waiting for the user - ask, do not assume:
 1. The bot stopped 7 times on the Pi between 21/11 and 12/12 ("Telegram bot stopped with an error"): look at the
    tracebacks in the Pi log (offered, not asked yet).
 2. Guide model of the API: Sonnet or Opus (not answered). Are all stocks and ETFs in `transactions.csv` (asked)?
-3. The 350-word limit is ignored by both models: raise it or shorten the task (prompt change).
+3. Word limit: tested 13/12 - 500 made the answers longer, 350 stays; answers are about 650 words.
 4. `/transactions` table: header "AMOUNT" could be "NET AMOUNT" (offered, not answered).
 5. Packages: the PC `.venv` was upgraded on 12/12 (pandas 3.1.2, anthropic 2.20.0; all tests pass, a paid
    Claude call was not tried). The Pi has pandas 3.1.0 and gets the new ones with the next `casa-update` / update button.

@@ -619,3 +619,79 @@ never replaces a file in `data`, because a silent choice between two versions of
 Excel on Windows) is copied, so CaSa starts with the user's data. The setup wizards take the newest release, which
 may not know `data` yet: they write next to `main.py` then and CaSa moves the file later. Going back to 0.1.18
 or older needs the files moved back by hand (documented in configuration.md and CHANGELOG.md).
+
+**Only pandas 3, Python 3.11 or newer** (13/12/2026, the user's wish): CaSa ran on pandas 2 and 3, and the tests had
+to run with both (an FX error showed only with pandas 3 on 12/12). Every device of the user has pandas 3 (PC `.venv`
+3.1.2, Pi 3.1.0) and the CaSa image has Python 3.13, so pandas 2 only cost a second test run. pandas 3 needs
+Python 3.11, so the Windows setup and `/status` ask for 3.11 too. A `.venv` made with an older Python cannot get
+pandas 3, so the setup makes it again (only packages, no user files). The update button stops before
+`git checkout` on an older Python: pip would fail after it and leave new program files with old packages. The code
+had no branch for pandas 2 to remove; `dayofweek` became `day_of_week` (pandas 3 marks the old name as deprecated).
+
+**Gold as its own category `[commodities]`** (13/12/2026, the user's wish: "Stock, ETF, Crypto and ..."): Xetra-Gold
+(`4GLD.DE`) is in euro, backed by physical gold and has Yahoo prices like a stock, but Yahoo calls it EQUITY, so it
+got empty company figures and a DAX comparison. The section, not Yahoo, says what it is: inside CaSa it stays type
+'stock' (prices, hours, euro conversion, transactions as `stock`), and `func.is_commodity` switches off what only
+fits a company. Compared with the MSCI World, as an ETF: the question for gold is whether it did better than the
+stock market. PAX Gold (crypto) was not chosen: a token, not the gold itself.
+
+**Analysts' estimates and their change instead of a searched P/E** (13/12/2026, the user's question about a post
+on semiconductor stocks and 2028 profit forecasts): read in full Rappaport & Mauboussin, "The Trouble with Earnings
+and Price/Earnings Multiples" (2001, from expectationsinvesting.com) and Mauboussin & Callahan, "Market-Expected
+Return on Investment" (2021, a copy on investacus.com; morganstanley.com is not read automatically). Both say the
+price reflects many years of expected cash flows and moves when these expectations are revised; a P/E, PEG or
+EV/EBITDA of one year derives the value instead of explaining it. CaSa already reads what the price assumes
+(11/12) and warns that a low EV/EBITDA is cheap only with similar profit and growth and that expensed research
+makes a company look dearer (MEROI's point on intangibles); free cash flow, which the implied growth uses, does not
+change when such costs are capitalized. Missing was the direction of the expectations: the Guide searched the
+"trailing and forward P/E", and in the local model test (18 answers) the AI reported it "not found" or "not
+checked" in 9 and found it only undated or for a past year in 2. So CaSa now gives the analysts' estimates for this and the next fiscal
+year with their change in 90 days (Yahoo, free, one request per Guide), and the search asks for the years after
+and the reason for large changes. Information for the AI, not a signal (no backtest; estimates are often too
+optimistic and come late, the prompt says so). Not built: MEROI itself (needs a full DCF of the expected
+investments and a split of SG&A into expenses and investment that Yahoo's figures do not give).
+
+**Guide request: each rule once, the word limit stays, the results date in A** (13/12/2026, the user's question
+whether the request is consistent): it had about 6,300 words, and part C of the template and the Guide task gave
+several rules twice (the plan stays unless a trigger, the buy-zone is only watched, the stop-plan is a message, the
+size from the portfolio, no backtest edge, "use CaSa's data" word for word); the big-players sentence was mandatory
+even when nothing was found. Now part C (the user's editable `ai_prompt.txt`) keeps the analysis rules and the
+Guide task the plan, entry and answer rules, each once. CaSa knew the next results date (Yahoo, for the reminder)
+but did not give it: now a line in A with the days and inside/after the 3-month horizon, and the decision says
+whether a purchase should wait for it. Word limit: all 40 answers of the model test were longer than 350 words, so
+"an honest limit" of 500 was tried - 3 cases (a held stock with a plan, a stock not held, Bitcoin), Sonnet, each with the old
+request, with 500 and with 350: on average 671 words without the blocks before, 786 with 500, 649 with 350. The
+model writes about twice the limit, so 350 stays as a brake. Test cost about 3.50 USD (9 answers; the files only
+in the scratchpad). The answers with the new request used the results date ("an estimate",
+"waiting for the results is sensible") and named big players only briefly.
+The same evening, the user's wish: the answer holds only what is relevant or serious for judging this asset, which
+differs from asset to asset. The FORM part said "every check stays, only its place changes", which pushed every
+check into the answer; now the sections list candidates with their place, every check is still made, and only the
+core is always in it (decision and main reason, strongest counter-evidence, condition for checking again, a warning
+that changes the decision, plan block or "No plan:", the 5-year view). The relevance rule moved from part C to the
+Guide task (one home). "Answer each warning of Plan check" is back (lost in the clean-up as "Address the plan check
+in A first"). Not seen in a real answer yet.
+
+**Tokens instead of costs below the Guide answer** (13/12/2026, the user's wish): the Telegram line shows tokens,
+web searches, duration and model. The cost stays in the log and in `usage['cost']`: the local test scripts in
+`evals/` use it as their spending limit.
+
+**User docs describe the current CaSa only** (13/12/2026, the user's wish): `readme.md` and `docs/*.md` no longer
+explain earlier versions, old command names or the conversion of old files; the code still converts old files and
+accepts the old command names. `CHANGELOG.md` and `docs/dev/` keep the history (the alarm history is in
+`backtesting.md`).
+
+**License GPLv3 instead of MIT** (13/12/2026, the user's choice): the text of gnu.org in `LICENSE` (checked word for
+word against the GNU copy in Git for Windows), the copyright line in the readme. The dependencies allow it
+(python-telegram-bot LGPLv3, yfinance Apache 2.0, the others BSD, MIT or PSF). Copies of earlier versions keep MIT.
+
+**Package 5 and 6 of the ChatGPT review** (13/12/2026, the user's go): an empty Yahoo answer while Yahoo can be
+reached is almost always an unknown symbol (yfinance raises "Too Many Requests" for its limit), so two short waits
+instead of 18 minutes. The update goes back with `git checkout` of the old commit when a step after the fetch fails
+(packages that pip already changed stay; the old code ran with them before the update too). A double tap on the paid
+Guide is told apart by the time of the tap against the end of the last request, not by a fixed window: a new
+question right after an answer is still sent. Upper bounds in `requirements.txt` instead of dropping `--upgrade`:
+`/status` names newer releases and the installer, `casa-update` and the update button install them, which needs
+`--upgrade`; the bounds keep it within one major version. Not built: `NoNewPrivileges`/`PrivateTmp`/`ProtectSystem`
+in the service unit (needs a test on the Pi, no SSH key on 13/12) and JSON instead of the pickle (see the
+assessment in `_archiv/`).

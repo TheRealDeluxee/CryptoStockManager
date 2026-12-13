@@ -26,10 +26,14 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   (Claude API with `AI_API_TASKS['decision'|'plan']`), `save_ai_plan`.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
-- Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi).
+- Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi; only a tag `v<n>.<n>.<n>`;
+  `git rev-parse HEAD` first, and when `git checkout` or pip fails, `git checkout` of that commit again).
+- Guide (API) double tap: `handle_command` skips an `ai_decision` whose `asked` (time of the tap, set by
+  `telegram_bot._cb_ai_language`) is older than `guide_answered[(type, symbol)]` (end of the last request).
 
 ## Data and analysis (`func.py`)
-- Prices: `get_stock` (Yahoo, converted to EUR with `_fx_rates` per local day), `get_crypto` (CoinGecko); `crypto_day_range` adds the daily high/low of Binance's public day candles to a crypto
+- Prices: `get_stock` (Yahoo, converted to EUR with `_fx_rates` per local day; an empty answer while Yahoo can
+  be reached waits `YAHOO_EMPTY_WAITS` and gives up after the third), `get_crypto` (CoinGecko); `crypto_day_range` adds the daily high/low of Binance's public day candles to a crypto
   chart, only for `volume_profile` (not for the analysis). The pair is the third field of the crypto line in
   `assets.ini` (`cl.read_binance_pairs` -> `func.binance_pairs_ini`); `load_config_items` fills empty ones with
   `cl.fill_binance_pairs` (`func.find_binance_pairs`: tickers of all cryptos in one CoinGecko request, then Binance).
@@ -62,6 +66,23 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 
 ## Telegram (`telegram_bot.py`)
 - Commands registered at the end of the file (`app.add_handler(CommandHandler(...))`); old names stay as aliases.
+  Before all of them `TypeHandler(Update, _only_own_chat)` in group -1 stops updates from other chats
+  (`ApplicationHandlerStop`, logged once per chat in `_strangers`); the handlers keep their own `_authorized`.
+- Keys never in the log: `func.mask_secrets` in `log_print` and `ConsoleFormat` replaces `telegram_token`,
+  `coingecko_api_key`, `anthropic_api_key` and the patterns `TELEGRAM_TOKEN`, `CLAUDE_KEY`.
+- Analysts' estimates: `func.estimate_trend` reads Yahoo's raw `earningsTrend` module through yfinance
+  (`Ticker._analysis._fetch_earnings_trend`, private: the public tables drop the end of each period) only when a
+  Guide request is made; the line `{estimates}` of `AI_PROMPT_TEMPLATE`. Tests replace it in `conftest.py`.
+- Next results date: `func.results_date_text` takes `next_earnings_date` (Yahoo's calendar, also used for the
+  reminder) and adds the days and whether the date falls inside the 3-month horizon (91 days); the line
+  `{results_date}`. Tests replace it in `conftest.py`.
+- Claude: `func.claude(..., with_usage=True)` also returns `cut_off`, `search_errors` (codes of
+  `web_search_tool_result_error`, not `max_uses_exceeded`) and `sources` (citations of the final answer);
+  `func.claude_notes` turns them into lines above the cost line of the Guide.
+- Commodities: section `[commodities]` in `assets.ini` (`cl.STOCK_SECTIONS`, type 'stock'); `cl.read_commodities` ->
+  `func.commodities`, `func.is_commodity`: no quality (`func.quality`), no earnings date, MSCI World
+  (`automatic_index`), `Type` 'commodity' (`TYPE_LABELS`, `SPLIT_GROUPS` in `portfolio_split`), own research
+  lines and type in `_ai_question`.
 - Guided inputs keep their state in `context.user_data` (`trade`, `plan`); typed answers go to `_on_text`.
 - Sending: `_notify_worker` takes the queue in order; `_send_item` logs "sent" or "not sent". A network error
   (`func.is_network_error`) after the pauses of `_with_retry` keeps the message in memory (`_keep`, charts renamed
@@ -87,7 +108,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   in `_post_stop`): `app.updater.stop()` (its last getUpdates marks the tap read, so the PC does not get it), sleep,
   `bot_data['paused_until']` removed, `updater.start_polling(drop_pending_updates=True, error_callback=...)` as
   `run_polling` does, retried every minute. `_notify_worker` holds every message while `_paused(app)` (`_keep(...,
-  pause=True)`, item key `held`, INFO line) and sends them when the pause is over (`_late_note(..., paused=True)`).
+  pause=True)`, item key `held`, INFO line) and sends them when the pause is over (`_late_note(..., paused=True)`);
+  before them the note `_pause_over_text` (silent), when `_pause_telegram` set `bot_data['pause_over']` (its time
+  over; not when CaSa stops or a new pause replaces it). `_paused` is "`paused_until` in bot_data".
   In memory only: a restart ends the pause. The typed minutes: `user_data['pause']` (time of the question, valid
   `TELEGRAM_PAUSE_ASKED` seconds, ended by another guided input).
 

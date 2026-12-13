@@ -18,7 +18,7 @@ Later: after changes to `assets.ini` send `/restart` to the bot. To change the k
 
 ### Linux, macOS or by hand
 
-1. **Install Python 3** (tested with Python 3.13)
+1. **Install Python 3.11 or newer** (tested with Python 3.13; pandas 3 needs 3.11)
 2. **Install the dependencies**: `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt`
 3. **Create a Telegram bot**
    - Send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token
@@ -111,8 +111,6 @@ Open `data\assets.ini` on the drive (an example with Bitcoin, Ethereum and Rhein
 | Update to the newest CaSa release | `/update` in Telegram, or the button **⬆ Update now** of the daily message (see below), or `casa-update` on the Pi (a certain version, also back: `casa-update v0.1.12`) |
 | Keyboard, drive password, keys | `casa-setup` |
 
-**An image built for CaSa 0.1.18 or older** (`cat /etc/casa-image`): its `casa-setup` looks for your keys next to `main.py`, not in `data`, and its login text names the old log path. After CaSa has been updated to a version with the folder `data`, install the new wizard and login text from the CaSa folder: `sudo install -m 755 ~/Python/image/stage-casa/00-casa/files/casa-setup /usr/local/bin/casa-setup` and `sudo install -m 644 ~/Python/image/stage-casa/00-casa/files/motd /etc/motd` – or flash a new image.
-
-**Updates:** CaSa checks for a new release every day at 19:30, or at once with `/update`. If there is one, tap **⬆ Update now**: CaSa updates itself in about a minute, your files stay, and the bot confirms with "✅ Update complete". If something goes wrong, the old version keeps running. This works with the CaSa image; elsewhere the message shows how to update by hand.
+**Updates:** CaSa checks for a new release every day at 19:30, or at once with `/update`. If there is one, tap **⬆ Update now**: CaSa updates itself in about a minute, your files stay, and the bot confirms with "✅ Update complete". If something goes wrong, the old version keeps running (when the new packages cannot be installed, its program files go back too, so the next start runs the old version). This works with the CaSa image; elsewhere the message shows how to update by hand.
 
 CaSa runs as the service `casa`: it starts at every boot and again 30 seconds after an error. `casa-update` gets the newest release from GitHub, updates the Python packages and restarts CaSa; your files (`config.ini`, `assets.ini`, `transactions.csv` …) stay.

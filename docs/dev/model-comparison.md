@@ -86,6 +86,9 @@ pasted into the text).
 
 **Both models ignore the 350-word limit:** every answer was longer (part A: Sonnet 592 words on average, Opus 553;
 489-684). This is one automatic error per answer for both models and does not separate them.
+A check on 13/12/2026 (3 cases, Sonnet, with the tidied Guide request) tried 500 instead of 350: the answers got
+longer (on average 786 words without the plan and dates blocks, before 671; with 350 and the tidied request 649).
+The limit stays at 350 as a brake (decisions.md).
 
 **Decision by the fixed rule:** Opus won 13.5 of 16 (12 needed) with no more serious errors (0 / 0) and no more
 automatic errors (parts A and B: Opus 18, Sonnet 19), so the rule is met: Opus is clearly better. Not part of
