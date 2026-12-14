@@ -136,7 +136,9 @@ sent chart in `pending/` (one per analysis run, deleted after 30 days); a tap (`
 `pat|<id>|c/b/w`) moves them with the verdict to `clear/`, `borderline/` or `wrong/` and adds a line to
 `labels.csv` (`cl.save_pattern_label`). A daily chart without a pattern (crypto too, not searched) gets "There is a pattern"
 (`patm|<id>`: the six patterns of `cl.MISSED_PATTERNS` as buttons, `patx|<id>` = Cancel); the chosen one
-(`pat|<id>|dt` ...) goes to `missed/`; "No pattern" (`pat|<id>|n`) to `no_pattern/`. `pattern_prices` is set for every daily chart; the JSON
+(`pat|<id>|dt` ...) goes to `missed/`; "No pattern" (`pat|<id>|n`) to `no_pattern/`. After an answer "Revise: <answer>" (`patr|<id>`,
+`cl.revise_pattern_label`) moves the chart back to `pending/` without the answer and drops its line from
+`labels.csv`. `pattern_prices` is set for every daily chart; the JSON
 says `searched` (`func.pattern_charts`).
 
 ## Tests

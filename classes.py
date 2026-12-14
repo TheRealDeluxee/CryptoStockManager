@@ -2346,8 +2346,8 @@ def journal_report(path=JOURNAL_PATH):
 # Three buttons below every chart that shows a chart pattern (alarms, infos, /analyse, plan and date alerts): the
 # user's verdict clear / borderline / wrong. Below a daily chart without a pattern "There is a pattern" (asks which
 # one: a pattern CaSa missed) and "No pattern" - also below crypto daily charts, where CaSa does not search (the
-# user's wish, 14/12/2026). Only with config.ini [patterns] helptrainingpattern = yes; the chart and its text stay
-# as before. The values the pattern was found
+# user's wish, 14/12/2026). After a tap one button "Revise: <answer>" takes the answer back (the user's wish). Only
+# with config.ini [patterns] helptrainingpattern = yes; the chart and its text stay as before. The values the pattern was found
 # in are saved when the chart is sent (pending) and kept with the verdict when a button is tapped: real judged charts
 # to train and test a pattern model later (docs/dev/backtesting.md, 14/12/2026: models trained on synthetic charts
 # were not better than CaSa's rules, mainly for lack of real judged charts).
@@ -2418,8 +2418,11 @@ def pattern_buttons(asset_type, symbol, name, pattern, prices, image=None, folde
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         func.log_print(f"Pattern of {symbol} not saved for a verdict: {error}", 'WARN')
         return []
-    if not pattern:
-        return no_pattern_row(pattern_id)
+    return verdict_row(pattern_id) if pattern else no_pattern_row(pattern_id)
+
+
+def verdict_row(pattern_id):
+    """The three buttons below a chart with CaSa's pattern: the user's verdict on it."""
     return [[('Pattern: clear', f'pat|{pattern_id}|c'), ('borderline', f'pat|{pattern_id}|b'),
              ('wrong', f'pat|{pattern_id}|w')]]
 
@@ -2486,6 +2489,48 @@ def save_pattern_label(pattern_id, code, folder=PATTERN_LABEL_DIR):
         file.write(';'.join(' '.join(str(row[column]).replace(';', ',').split()) for column in PATTERN_LABEL_HEADER)
                    + '\n')
     return missed or ('no pattern' if none else verdict)
+
+
+def revise_pattern_label(pattern_id, folder=PATTERN_LABEL_DIR):
+    """Take an answer back ("Revise: ..." below the chart): the kept chart goes back to pattern_labels/pending
+    without the answer (a pattern the user named is taken off again) and its line leaves labels.csv. Returns the
+    buttons to answer again (verdict_row or no_pattern_row), or None when the answer is not there any more (taken
+    back already, or its file was moved or deleted)."""
+    if not re.fullmatch(r'[0-9a-f]{12}', str(pattern_id)):
+        return None
+    saved = None
+    for answer in list(PATTERN_VERDICTS.values()) + ['missed', 'no_pattern']:
+        target = os.path.join(folder, answer)
+        if os.path.isdir(target):
+            saved = next((os.path.join(target, name) for name in os.listdir(target)
+                          if name.endswith(f'_{pattern_id}.json')), None)
+        if saved:
+            break
+    if not saved:
+        return None
+    with open(saved, encoding='utf-8') as file:
+        snapshot = json.load(file)
+    if snapshot.pop('verdict', None) == 'missed':
+        snapshot.update(pattern=None, found_by='nobody')
+    snapshot.pop('judged', None)
+    pending = os.path.join(folder, 'pending')
+    os.makedirs(pending, exist_ok=True)
+    with open(os.path.join(pending, pattern_id + '.json'), 'w', encoding='utf-8') as file:
+        json.dump(snapshot, file, ensure_ascii=False)
+    image = saved[:-len('.json')] + '.png'
+    if os.path.exists(image):
+        back = os.path.join(pending, pattern_id + '.png')
+        os.replace(image, back)
+        os.utime(back)   # pending again for PATTERN_PENDING_DAYS from now, like the JSON
+    os.remove(saved)
+    path = os.path.join(folder, 'labels.csv')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8', newline='') as file:
+            lines = file.read().splitlines(keepends=True)
+        kept = [line for number, line in enumerate(lines) if number == 0 or line.split(';')[1:2] != [pattern_id]]
+        with open(path, 'w', encoding='utf-8', newline='') as file:
+            file.writelines(kept)
+    return verdict_row(pattern_id) if snapshot.get('pattern') else no_pattern_row(pattern_id)
 
 
 # ── Guide journal (guide_journal.csv) ──────────────────────────────────────
