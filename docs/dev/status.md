@@ -29,7 +29,10 @@ Update this file when a task ends or the plan changes. Last update: 14/12/2026.
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
 - Pattern buttons below crypto daily charts too (14/12, the user's choice): "There is a pattern" and "No
   pattern"; CaSa does not search there (`searched` False in the JSON). `classes.process_data` keeps
-  `pattern_prices` for every daily chart, `main.single_daily_analysis` passes `full`. 631 tests.
+  `pattern_prices` for every daily chart, `main.single_daily_analysis` passes `full`.
+- "Revise: <answer>" instead of "Saved: <answer>" (14/12, the user's wish): a tap takes the answer back
+  (`cl.revise_pattern_label`: back to `pending/`, the line out of `labels.csv`) and shows the choices again.
+  632 tests. Not seen in Telegram yet.
 
 ## Open points / ideas
 - Chart patterns (14/12, details in backtesting.md and decisions.md): the rule "the pattern marks the top of the

@@ -865,14 +865,15 @@ async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows) if rows else None)
 
 
-_PATTERN_PREFIXES = ('pat|', 'patm|', 'patx|', 'patok|')   # the pattern buttons' callback data
+_PATTERN_PREFIXES = ('pat|', 'patm|', 'patx|', 'patr|', 'patok|')   # the pattern buttons' callback data
 
 
 async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """The pattern buttons below a chart (cl.pattern_buttons, helptrainingpattern = yes): a verdict on CaSa's pattern
     (pat|id|c/b/w) or, below a chart without one, "There is a pattern" (patm) with the six patterns to choose
-    (pat|id|dt ...) and Cancel (patx), or "No pattern" (pat|id|n). The chart is kept with the answer in the folder pattern_labels, and the
-    pattern rows become one button that names it (patok: no action); the other buttons stay."""
+    (pat|id|dt ...) and Cancel (patx), or "No pattern" (pat|id|n). The chart is kept with the answer in the folder
+    pattern_labels, and the pattern rows become one button "Revise: <answer>" (patr: takes the answer back and shows
+    the choices again); the other buttons stay. patok: an answer that could not be saved (no action)."""
     query = update.callback_query
     if not _authorized(update, context.application.bot_data['chat_id']):
         await query.answer()
@@ -892,6 +893,20 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         rows += [[InlineKeyboardButton(label, callback_data=data) for label, data in row] for row in new]
         await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
         return
+    if action == 'patr':   # "Revise: ...": the answer is taken back, the buttons to answer again
+        try:
+            new = cl.revise_pattern_label(pattern_id)
+        except (OSError, ValueError, KeyError) as error:
+            func.log_print(f"Pattern answer not taken back: {error}", 'WARN')
+            await query.answer(f'Not taken back: {error}'[:200], show_alert=True)
+            return
+        if new is None:
+            await query.answer('Nothing to revise: the answer is no longer in the folder pattern_labels.')
+            return
+        await query.answer('Answer taken back: choose again.')
+        rows += [[InlineKeyboardButton(label, callback_data=data) for label, data in row] for row in new]
+        await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
+        return
     try:
         saved = cl.save_pattern_label(pattern_id, code)
     except (OSError, ValueError, KeyError) as error:
@@ -899,8 +914,8 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await query.answer(f'Not saved: {error}'[:200], show_alert=True)
         return
     await query.answer(f'Saved: {saved}.' if saved else 'Not saved: answered already or older than 30 days.')
-    rows.append([InlineKeyboardButton(f'Saved: {saved}' if saved else 'Answered already or older than 30 days',
-                                      callback_data='patok|')])
+    rows.append([InlineKeyboardButton(f'Revise: {saved}', callback_data=f'patr|{pattern_id}') if saved else
+                 InlineKeyboardButton('Answered already or older than 30 days', callback_data='patok|')])
     await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
 
 
@@ -2496,7 +2511,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))
-    app.add_handler(CallbackQueryHandler(_cb_pattern, pattern=r"^pat(ok|m|x)?\|"))
+    app.add_handler(CallbackQueryHandler(_cb_pattern, pattern=r"^pat(ok|m|x|r)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_logfile, pattern=r"^logfile\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))

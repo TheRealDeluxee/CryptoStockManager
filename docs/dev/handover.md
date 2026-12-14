@@ -42,8 +42,9 @@ amounts): the repo is public. Last update: 14/12/2026.
     (`no_pattern/`). Chart and text as before, no practice charts from the past (the user's choice). Not seen in
     Telegram yet.
   After it (14/12, committed, no release): "There is a pattern" / "No pattern" also below crypto daily
-  charts (the user's choice; CaSa does not search there, the JSON says `searched` False).
-- All 631 tests pass in the `.venv` (pandas 3.1; `.venv/Scripts/python.exe -m pytest`, local only). CaSa needs
+  charts (the user's choice; CaSa does not search there, the JSON says `searched` False); "Revise: <answer>"
+  takes an answer back (`cl.revise_pattern_label`, committed).
+- All 632 tests pass in the `.venv` (pandas 3.1; `.venv/Scripts/python.exe -m pytest`, local only). CaSa needs
   Python 3.11 and pandas 3.
 - **The Pi runs 0.1.20** (started 13/12 22:57, logfile). The six program files of 0.1.21 are on `Z:` since 14/12
   (identical to the tag, checked) and its config.ini has `helptrainingpattern = yes`; it needs a full restart

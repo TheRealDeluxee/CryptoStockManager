@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 - Pattern buttons (`helptrainingpattern = yes`): **There is a pattern** and **No pattern** also below crypto daily charts. CaSa itself still does not look for patterns there; your answers are kept with the type `crypto`, so a pattern model can later be checked with and without crypto
+- Pattern buttons: after an answer the button reads **Revise: <answer>** (before "Saved: ..."); a tap takes the answer back and shows the choices again
 
 ## [0.1.21] – 2026-12-14
 
