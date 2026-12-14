@@ -17,7 +17,7 @@ amounts): the repo is public. Last update: 14/12/2026.
 
 ## 2. Current state
 
-- **Released as 0.1.21** (14/12/2026, tag `v0.1.21`, all in `CHANGELOG.md`). New in it (14/12):
+- **Released as 0.1.22** (14/12/2026, tag `v0.1.22`; 0.1.21 the same day, all in `CHANGELOG.md`). New in them:
   - the Guide (File) has no search limit and a section "# Details" below the short answer (`FILE_SEARCH_RULE`,
     `FILE_DETAILS`, `guide_request(details=True)` in `main.py`; `tests/test_prompt_file.py`). Not seen in a real
     answer yet;
@@ -41,14 +41,16 @@ amounts): the repo is public. Last update: 14/12/2026.
     chart without a pattern "There is a pattern" and the six patterns to choose (`missed/`) or "No pattern"
     (`no_pattern/`). Chart and text as before, no practice charts from the past (the user's choice). Not seen in
     Telegram yet.
-  After it (14/12, committed, no release): "There is a pattern" / "No pattern" also below crypto daily
-  charts (the user's choice; CaSa does not search there, the JSON says `searched` False); "Revise: <answer>"
-  takes an answer back (`cl.revise_pattern_label`, committed).
+  - 0.1.22: "There is a pattern" / "No pattern" also below crypto daily charts (the user's choice; CaSa does
+    not search there, the JSON says `searched` False); "Revise: <answer>" takes an answer back
+    (`cl.revise_pattern_label`).
+  Nothing unreleased on `main`.
 - All 632 tests pass in the `.venv` (pandas 3.1; `.venv/Scripts/python.exe -m pytest`, local only). CaSa needs
   Python 3.11 and pandas 3.
-- **The Pi runs 0.1.20** (started 13/12 22:57, logfile). The six program files of 0.1.21 are on `Z:` since 14/12
-  (identical to the tag, checked) and its config.ini has `helptrainingpattern = yes`; it needs a full restart
-  (`sudo systemctl restart casa` or a reboot; `/restart` in Telegram is not enough).
+- **The Pi runs 0.1.21** (started 14/12 22:38, logfile) with `helptrainingpattern = yes`; the first answer
+  ("No pattern" on a stock) is in its `data/pattern_labels`. It has no `.git`, so `/update` does not work there:
+  0.1.22 comes only by copying `classes.py`, `main.py` and `telegram_bot.py` over `Z:` and a full restart
+  (`/restart` in Telegram is not enough).
 - License GPLv3 since 0.1.20 (`LICENSE` = gnu.org text).
 - User docs (`readme.md`, `docs/*.md`) describe the current CaSa only: no old versions, old names or conversions
   (the user's wish); history in `CHANGELOG.md` and `docs/dev/`.
@@ -113,17 +115,17 @@ amounts): the repo is public. Last update: 14/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-0. 0.1.21 is committed, tagged and pushed (the user's word, 14/12). The buttons need the Pi update (point 1) and
-   `helptrainingpattern = yes` in the Pi's config.ini to collect verdicts; stage 2 (train on the PC from about
+0. 0.1.22 is committed, tagged and pushed (the user's word, 14/12). The Pi collects answers with 0.1.21
+   (crypto buttons and Revise after its update to 0.1.22, point 1); stage 2 (train on the PC from about
    300-500 verdicts, registered blind test) only when enough are collected. The trained models stay out of CaSa
    (decisions.md). The second judge's handover (`CaSa_Gesamt.pdf`, user's Downloads) also asks for a later round: judge form, trend
    before, the move after the last point and the breakout separately; regression cases 37 (CaSa does not report
    it - fine), 42 (CaSa still reports a double bottom in a sideways range, both judges: wrong) and 48 (forming,
    breakout 5 days later - fine); fresh charts, no overlap with these. Not started: a new rule needs its own
    registered test (backtesting.md).
-1. Copy the six program files to the Pi over `Z:` (asked, not answered; back up the old ones first), then the
-   user restarts the Pi in full. Then check there: the start line "CaSa 0.1.21", `[patterns]` added to config.ini,
-   `/pause` and the "Telegram active again" note, the pattern buttons, a commodity in the analysis, a Guide answer (language question, estimates, results date, length).
+1. The Pi to 0.1.22 (the three files over `Z:`, only when the user asks, then a full restart; no `/update`). Then check there: the start
+   line "CaSa 0.1.22", the buttons below a crypto daily chart and "Revise", `/pause` and the "Telegram active
+   again" note, a commodity in the analysis, a Guide answer (language question, estimates, results date, length).
 2. A test of the new Guide answer rule with 3 real answers (about 1 USD) - only on the user's go.
 3. `/portfolio` stays (the user asked for alternatives: `/holdings`, `/pnl`; no choice yet).
 4. Offered, not answered: the tracebacks of the 7 bot stops on the Pi (21/11-12/12); "NET AMOUNT" in

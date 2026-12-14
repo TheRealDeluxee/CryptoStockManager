@@ -79,9 +79,10 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.21** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.22** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Help train a pattern model: with `helptrainingpattern = yes` in `config.ini`, buttons below daily stock charts keep your verdict on a chart pattern (clear, borderline, wrong), a pattern CaSa missed or "no pattern" in the folder `data/pattern_labels`
+- Help train a pattern model: with `helptrainingpattern = yes` in `config.ini`, buttons below daily charts keep your verdict on a chart pattern (clear, borderline, wrong), a pattern CaSa missed or "no pattern" in the folder `data/pattern_labels` – crypto daily charts included
+- Changed your mind? **Revise: <your answer>** takes an answer back
 - 🤖 Guide (File): no limit on web searches and a section "Details" below the short answer
 - Chart patterns only in daily charts of stocks, ETFs and commodities, with stricter rules for level peaks and the troughs of a triple
 

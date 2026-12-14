@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 14/12/2026.
 
 ## Released
-- Newest tag: `v0.1.21` (14/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.22` (14/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi has no Git copy: it gets a new version only when `main.py`, `func.py`, `classes.py`,
@@ -11,7 +11,10 @@ Update this file when a task ends or the plan changes. Last update: 14/12/2026.
   restart of the process (`sudo systemctl restart casa` or a reboot): `/restart` in Telegram starts the manager
   again in the same process, so the old code stays in memory. Its packages fit the new `requirements.txt`
   (pandas 3.1.2, checked 13/12).
-- 0.1.21, not seen in real use yet: the Guide (File) section "# Details" in a real answer (free in the user's app);
+- 0.1.22, not seen in real use yet: "There is a pattern" / "No pattern" below a crypto daily chart (`searched`
+  False in the JSON) and "Revise: <answer>" in Telegram. Answers given with 0.1.21 keep their old button "Saved:
+  ..." (no action).
+- 0.1.21 (runs on the Pi since 14/12 22:38, logfile), not seen in real use yet: the Guide (File) section "# Details" in a real answer (free in the user's app);
   crypto and hourly messages without a pattern sentence; the pattern buttons in Telegram (they need
   `helptrainingpattern = yes`) and the first files in `data/pattern_labels`; `update_config` adding `[patterns]`
   to the Pi's config.ini.
@@ -27,12 +30,7 @@ Update this file when a task ends or the plan changes. Last update: 14/12/2026.
   (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- Pattern buttons below crypto daily charts too (14/12, the user's choice): "There is a pattern" and "No
-  pattern"; CaSa does not search there (`searched` False in the JSON). `classes.process_data` keeps
-  `pattern_prices` for every daily chart, `main.single_daily_analysis` passes `full`.
-- "Revise: <answer>" instead of "Saved: <answer>" (14/12, the user's wish): a tap takes the answer back
-  (`cl.revise_pattern_label`: back to `pending/`, the line out of `labels.csv`) and shows the choices again.
-  632 tests. Not seen in Telegram yet.
+- Nothing yet.
 
 ## Open points / ideas
 - Chart patterns (14/12, details in backtesting.md and decisions.md): the rule "the pattern marks the top of the
