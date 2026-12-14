@@ -41,11 +41,13 @@ amounts): the repo is public. Last update: 14/12/2026.
     chart without a pattern "There is a pattern" and the six patterns to choose (`missed/`) or "No pattern"
     (`no_pattern/`). Chart and text as before, no practice charts from the past (the user's choice). Not seen in
     Telegram yet.
-  Nothing unreleased on `main`.
+  After it (14/12, committed, no release): "There is a pattern" / "No pattern" also below crypto daily
+  charts (the user's choice; CaSa does not search there, the JSON says `searched` False).
 - All 631 tests pass in the `.venv` (pandas 3.1; `.venv/Scripts/python.exe -m pytest`, local only). CaSa needs
   Python 3.11 and pandas 3.
-- **The Pi still runs 0.1.19** until the six program files of 0.1.21 are copied over `Z:` and the process is restarted in
-  full (status.md "Released": which files; `/restart` in Telegram is not enough). Its packages already fit.
+- **The Pi runs 0.1.20** (started 13/12 22:57, logfile). The six program files of 0.1.21 are on `Z:` since 14/12
+  (identical to the tag, checked) and its config.ini has `helptrainingpattern = yes`; it needs a full restart
+  (`sudo systemctl restart casa` or a reboot; `/restart` in Telegram is not enough).
 - License GPLv3 since 0.1.20 (`LICENSE` = gnu.org text).
 - User docs (`readme.md`, `docs/*.md`) describe the current CaSa only: no old versions, old names or conversions
   (the user's wish); history in `CHANGELOG.md` and `docs/dev/`.

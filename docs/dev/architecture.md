@@ -134,9 +134,10 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 `classes.plot_send` and `main.single_daily_analysis`): `cl.pattern_buttons` saves the values and the image of a
 sent chart in `pending/` (one per analysis run, deleted after 30 days); a tap (`telegram_bot._cb_pattern`,
 `pat|<id>|c/b/w`) moves them with the verdict to `clear/`, `borderline/` or `wrong/` and adds a line to
-`labels.csv` (`cl.save_pattern_label`). A daily stock chart without a pattern gets "There is a pattern"
+`labels.csv` (`cl.save_pattern_label`). A daily chart without a pattern (crypto too, not searched) gets "There is a pattern"
 (`patm|<id>`: the six patterns of `cl.MISSED_PATTERNS` as buttons, `patx|<id>` = Cancel); the chosen one
-(`pat|<id>|dt` ...) goes to `missed/`; "No pattern" (`pat|<id>|n`) to `no_pattern/`. `pattern_prices` is set whenever patterns are searched.
+(`pat|<id>|dt` ...) goes to `missed/`; "No pattern" (`pat|<id>|n`) to `no_pattern/`. `pattern_prices` is set for every daily chart; the JSON
+says `searched` (`func.pattern_charts`).
 
 ## Tests
 `tests/` (local only): `conftest.py` with the `sandbox` fixture (own folder, sample `assets.ini` and

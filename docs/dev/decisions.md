@@ -765,3 +765,10 @@ helptrainingpattern = yes`; older files get `no`, so nobody gets buttons without
 "There is a pattern" lets the user name a pattern CaSa missed and "No pattern" confirms a chart without one (the user's wish), so the labels also hold misses and confirmed negatives, though only in charts CaSa sends anyway. The answers are not blind: good labels for training, but a later model needs a fresh blind test as before. Stage 2 (train
 on the PC from about 300-500 verdicts, a registered blind test against CaSa's rules) and stage 3 (the model in CaSa,
 "rules and model agree / disagree" in the alarm, only if it passes) are not started.
+
+**Pattern buttons below crypto daily charts too** (14/12/2026, the user's choice after asking why Bitcoin had none): only
+"There is a pattern" and "No pattern"; CaSa still does not search crypto (its rules failed there, mostly on hourly
+charts). Nothing speaks against crypto patterns in theory (the same crowd behaviour at price levels), but daily
+crypto patterns are rare (about 0.5 per coin and year), the coins move with Bitcoin and crypto has no real closing
+price. Each answer keeps `type` and `searched`, so a later model can be tested with and without crypto. Hourly
+charts stay without buttons (patterns far smaller than in the books).
