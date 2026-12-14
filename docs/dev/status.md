@@ -1,9 +1,9 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 13/12/2026.
+Update this file when a task ends or the plan changes. Last update: 14/12/2026.
 
 ## Released
-- Newest tag: `v0.1.20` (13/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.21` (14/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi has no Git copy: it gets a new version only when `main.py`, `func.py`, `classes.py`,
@@ -11,6 +11,10 @@ Update this file when a task ends or the plan changes. Last update: 13/12/2026.
   restart of the process (`sudo systemctl restart casa` or a reboot): `/restart` in Telegram starts the manager
   again in the same process, so the old code stays in memory. Its packages fit the new `requirements.txt`
   (pandas 3.1.2, checked 13/12).
+- 0.1.21, not seen in real use yet: the Guide (File) section "# Details" in a real answer (free in the user's app);
+  crypto and hourly messages without a pattern sentence; the pattern buttons in Telegram (they need
+  `helptrainingpattern = yes`) and the first files in `data/pattern_labels`; `update_config` adding `[patterns]`
+  to the Pi's config.ini.
 - 0.1.20, not seen in real use yet: the Telegram pause and its "active again" note with the real bot; retries and
   kept messages after a network error, the level `NETWORK`; silent infos; dividends and the split by sector and
   currency below the daily P&L; quality within the sector (330 companies: the first night loads them, until then
@@ -26,6 +30,11 @@ Update this file when a task ends or the plan changes. Last update: 13/12/2026.
 - Nothing yet.
 
 ## Open points / ideas
+- Chart patterns (14/12, details in backtesting.md and decisions.md): the rule "the pattern marks the top of the
+  trend before it" is not built (in the review it lost more clear charts than allowed, in the four-variant test it
+  dropped 3 of 7 wrong test charts where 4 were needed); a double bottom in a sideways range (the second judge's
+  chart 42) still passes. A pattern model only after stage 2: about 300-500 answers from the buttons, then a
+  registered blind test against CaSa's rules.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
 - `docs/trading_result.jpg` still shows the old header with the big number (new screenshot needed).
 - CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish.

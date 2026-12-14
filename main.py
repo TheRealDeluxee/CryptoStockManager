@@ -33,7 +33,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.20"
+VERSION = "0.1.21"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -368,6 +368,22 @@ EVENT_COMMAND_HEAD = """Dates as exactly this code block inside "What speaks aga
 {command}
 """
 
+# Guide (File) only (the user's wish of 14/12/2026): the AI app costs nothing per search or word, so no search limit,
+# and below the short answer (the same as the API's) a section "# Details" without a word limit.
+API_SEARCH_RULE = ("Do the full check in the background; the visible answer stays short. Stop when the main reason, "
+                   "the strongest counter-evidence and the next event are supported. You have at most 20 web "
+                   "searches, failed ones included: combine related topics in one search, the most important first "
+                   "(latest results or news, the cause of the largest move, the dates), and never start more "
+                   "searches at once than you have left - a batch over the limit fails as a whole.")
+FILE_SEARCH_RULE = ("Do the full check: the short answer stays short, everything else goes into the details at its "
+                    "end (see DETAILS). There is no limit on web searches here: search as much as the check needs, "
+                    "the most important first (latest results or news, the cause of the largest move, the dates), "
+                    "and combine related topics in one search.")
+FILE_DETAILS = """
+
+DETAILS (only in this request)
+After the 5-year plan, one more section "# Details" to read later: what stands behind the short answer and helps to check it, as long as it is useful. It goes deeper than the short answer instead of repeating it: every check of this request with its result (also those left out above because they changed nothing), the news and results with date and source (links allowed here), the figures from CaSa's data you used and how you read them, the scenarios for the next three months with what would show each one, and what you searched but did not find. Subheadings, short lists and tables are allowed here, in plain words as above. The limits of FORM (words, key figures, no tables or links) apply to the short answer only; it keeps its form and stands on its own: whoever reads only the short answer knows what to do."""
+
 
 # The answer language of the Guide, asked by the bot before each Guide (the user's wish of 13/12/2026): the request
 # stays English (one template, ai_prompt.txt unchanged), one line at its very end asks for another language. The
@@ -379,13 +395,16 @@ GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {
                        "exactly as specified.")
 
 
-def guide_request(question, plan_command=None, event_command=None, language='en'):
+def guide_request(question, plan_command=None, event_command=None, language='en', details=False):
     """The complete Guide request: the filled template plus the Guide task. The Claude API and the prompt file
     for an AI app (Claude, ChatGPT ...) get this same text, so both answers rest on the same data, rules and layout.
     plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
     '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates".
-    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end."""
+    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end.
+    details (file only): no limit on web searches and a section "# Details" below the short answer."""
     question, task = without_output_part(question, AI_API_TASKS['decision'])
+    if details:
+        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE) + FILE_DETAILS
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
     if event_command:
@@ -709,6 +728,8 @@ class CryptoStockManager:
         func.coingecko_api_key = config.get('coingecko', 'api_key', fallback='').strip()
         func.anthropic_api_key = config.get('anthropic', 'api_key', fallback='').strip()
         func.anthropic_model = config.get('anthropic', 'model', fallback='').strip() or 'claude-opus-5-5'
+        # the verdict buttons below chart patterns: only for users who take part (a wrong value stops the start)
+        func.help_training_pattern = cl.read_help_training_pattern(config_file_path)
         self.stock_update = False
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
@@ -1352,7 +1373,7 @@ class CryptoStockManager:
         full = item.get_API_data('100d')
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
-        item.state.pattern = func.chart_pattern(full)
+        item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
         df = func.cut_to_window(full)
         item.state = func.calc_state_fuctions(item.state, df, item.dividends)
         item.state.score_rank = func.score_rank(full)
@@ -1361,7 +1382,7 @@ class CryptoStockManager:
             func.quality_peers = func.read_quality_list()
         quality_info = func.quality(symbol, name, func.quality_peers, prices=full) if asset_type == 'stock' else None
         details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
-                                        name=name, quality_info=quality_info)
+                                        name=name, quality_info=quality_info, asset_type=asset_type)
         details['market'] = market
         details['quality'] = quality_info
         return name, symbol, item, df, full, sr_zones, details
@@ -1394,6 +1415,11 @@ class CryptoStockManager:
         chart = func.crypto_day_range(df, symbol) if asset_type == 'crypto' else df   # Binance high/low: profile
         func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol) if ask_ai else [])
+        # helptrainingpattern = yes: the verdict buttons below a pattern, "There is a pattern" below a daily stock
+        # chart without one (pattern_labels, the user's own training data)
+        rows += cl.pattern_buttons(asset_type, symbol, name, item.state.pattern,
+                                   full if func.pattern_charts(asset_type, True) else None,
+                                   os.path.join(func.output_dir, image_name + '.png'))
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None)
 
@@ -1654,7 +1680,8 @@ class CryptoStockManager:
         name, symbol, question = self._ai_question(symbol, asset_type)
         file_name = re.sub(r'\W+', '_', f"CaSa {name}").strip('_') + time.strftime('_%Y-%m-%d.txt')
         func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}",
-                                                    event_command=f"/event_alert {symbol}", language=language),
+                                                    event_command=f"/event_alert {symbol}", language=language,
+                                                    details=True),
                            f"<b>🤖 Guide (File): {html.escape(name)}</b> – the full Guide request as one file, no API costs\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT (or save it and attach it there)\n"
                            "2. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search\n"

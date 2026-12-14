@@ -7,6 +7,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [0.1.21] – 2026-12-14
+
+### Added
+- Chart patterns, for users who want to help train a pattern model: with `helptrainingpattern = yes` in the new section `[patterns]` of `config.ini` (added with `no` at the start) three buttons **Pattern: clear**, **borderline** and **wrong** below every chart with a pattern, and below a daily stock chart without one **There is a pattern** (it asks which of the six patterns you see) and **No pattern**. Your verdict keeps the chart (closing prices, pattern points and the image) in the folder `data/pattern_labels` – real judged charts to make a pattern model better over time. The chart and its text stay as before.
+
+### Changed
+- 🤖 Guide (File): no limit on web searches, and below the short answer a section "Details" without a length limit – every check with its result, the news with links, the figures used and the scenarios for three months (the file costs nothing per search or word). The Guide (API) stays as it is
+- Chart patterns only in daily charts of stocks, ETFs and commodities: crypto and hourly charts are no longer searched. In blind checks most of their patterns were unclear or wrong (crypto 10 of 16 wrong), the daily stock patterns not (none of 16 wrong); hourly patterns are also far smaller than the patterns of the textbooks. Crypto and hourly analyses have no pattern sentence any more, and the Guide is told that patterns were not searched
+
+### Fixed
+- Chart patterns: the peaks (troughs, shoulders) must also be level compared with the pattern's height, not only within 3 % – on hourly charts a 3 % gap could be as big as the whole pattern (a Bitcoin triple top whose middle high stood clearly above the other two). The neckline of a triple top (bottom) starts at its lowest trough (highest peak)
+- Chart patterns: a triple top (bottom) needs its two troughs (peaks) at the same level as well – with a much deeper second dip, point 3 is only a bounce after a double top
+
 ## [0.1.20] – 2026-12-13
 
 ### Added
