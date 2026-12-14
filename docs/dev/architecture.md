@@ -128,6 +128,15 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 `logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
 `func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
 (`save_daily_results` / `load_daily_results`). Formats: [configuration.md](../configuration.md).
+`pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when
+`config.ini [patterns] helptrainingpattern = yes`, read by `cl.read_help_training_pattern` into
+`func.help_training_pattern`; in
+`classes.plot_send` and `main.single_daily_analysis`): `cl.pattern_buttons` saves the values and the image of a
+sent chart in `pending/` (one per analysis run, deleted after 30 days); a tap (`telegram_bot._cb_pattern`,
+`pat|<id>|c/b/w`) moves them with the verdict to `clear/`, `borderline/` or `wrong/` and adds a line to
+`labels.csv` (`cl.save_pattern_label`). A daily stock chart without a pattern gets "There is a pattern"
+(`patm|<id>`: the six patterns of `cl.MISSED_PATTERNS` as buttons, `patx|<id>` = Cancel); the chosen one
+(`pat|<id>|dt` ...) goes to `missed/`; "No pattern" (`pat|<id>|n`) to `no_pattern/`. `pattern_prices` is set whenever patterns are searched.
 
 ## Tests
 `tests/` (local only): `conftest.py` with the `sandbox` fixture (own folder, sample `assets.ini` and

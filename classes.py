@@ -1,6 +1,7 @@
 import configparser
 import csv
 import html
+import json
 import math
 import os
 import re
@@ -201,7 +202,9 @@ class CryptoStock:
 
         df = func.indicators_long(df, data_type)   # the long history: 250 days / 450 hours
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
-        self.state.pattern = func.chart_pattern(df)
+        searched = func.pattern_charts(self.type, data_type == '100d')
+        self.state.pattern = func.chart_pattern(df) if searched else None
+        self.pattern_prices = df[['Date', 'Price']] if searched else None   # kept with a verdict (pattern_labels)
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
@@ -226,11 +229,17 @@ class CryptoStock:
         if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
             df = func.crypto_day_range(df, self.symbol)
         # A separate image per message prevents it from being overwritten later.
+        pattern_row = None
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
             func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern)
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
+            if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
+                pattern_row = pattern_buttons(self.type, self.symbol, self.search, self.state.pattern,
+                                              getattr(self, 'pattern_prices', None),
+                                              os.path.join(func.output_dir, image_name + '.png'))
+            button = button + pattern_row
             func.pushover_image(image_name, with_last_line(info['msg'], last_line), info['priority'],
                                 delete_after_send=True, html_format=True, buttons=button,
                                 silent=info.get('kind') == 'info')   # an info without a sound on the phone
@@ -1955,6 +1964,13 @@ SCHEDULE_SECTION = [
     QUALITY_LIST_LINE,
 ]
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+PATTERN_TRAINING_SECTION = [
+    '[patterns]',
+    '# yes = buttons below daily stock charts: your verdict on a chart pattern (clear, borderline, wrong) or, when',
+    '# CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder pattern_labels to',
+    '# train a pattern model later. no = no buttons. After a change: /restart',
+    'helptrainingpattern = no',
+]
 
 
 def _clock(text, key):
@@ -1991,7 +2007,8 @@ def read_schedule(path='config.ini'):
 def update_config(path='config.ini'):
     """Bring an older config.ini up to date (at the start of CaSa), line by line so that the token, the key
     and all comments stay: [alarm] is renamed to [alertsconfig], total_loss_limit is added, [alerts] is
-    created or completed, the old infos_for and test_mode are removed and an empty [anthropic] section is added.
+    created or completed, the old infos_for and test_mode are removed and an empty [anthropic] section is added,
+    and [patterns] with helptrainingpattern = no (the verdict buttons below chart patterns only on request).
     Returns a list of what was changed."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
@@ -2061,6 +2078,12 @@ def update_config(path='config.ini'):
             last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
             lines.insert(last + 1, QUALITY_LIST_LINE)
             changes.append('[schedule] quality_list = 03:00 added (figures of the comparison list at night)')
+    if 'patterns' not in headers:   # 14/12/2026: the verdict buttons below chart patterns, off until switched on
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += [''] + PATTERN_TRAINING_SECTION
+        changes.append('section [patterns] added (helptrainingpattern = no: switch to yes to judge chart patterns '
+                       'with three buttons)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:
@@ -2316,6 +2339,149 @@ def journal_report(path=JOURNAL_PATH):
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
                  f"before drawing conclusions.</i>")
     return text
+
+
+# ── Pattern labels (folder pattern_labels) ────────────────────────────────
+# Three buttons below every chart that shows a chart pattern (alarms, infos, /analyse, plan and date alerts): the
+# user's verdict clear / borderline / wrong. Below a daily stock chart without a pattern "There is a pattern" (asks
+# which one: a pattern CaSa missed) and "No pattern" (the user agrees). Only with config.ini [patterns]
+# helptrainingpattern = yes; the chart and its text stay as before. The values the pattern was found
+# in are saved when the chart is sent (pending) and kept with the verdict when a button is tapped: real judged charts
+# to train and test a pattern model later (docs/dev/backtesting.md, 14/12/2026: models trained on synthetic charts
+# were not better than CaSa's rules, mainly for lack of real judged charts).
+PATTERN_LABEL_DIR = 'pattern_labels'
+PATTERN_VERDICTS = {'c': 'clear', 'b': 'borderline', 'w': 'wrong'}
+# the patterns CaSa knows, for "There is a pattern" (the chart had none); kept in pattern_labels/missed
+MISSED_PATTERNS = {'dt': 'Double Top', 'db': 'Double Bottom', 'tt': 'Triple Top', 'tb': 'Triple Bottom',
+                   'hs': 'Head and Shoulders', 'ih': 'Inverse Head and Shoulders'}
+MISSED_BUTTON = 'There is a pattern'
+NO_PATTERN_CODE = 'n'   # "No pattern": kept in pattern_labels/no_pattern
+PATTERN_PENDING_DAYS = 30   # a chart not judged within 30 days is deleted again
+PATTERN_LABEL_HEADER = ['judged', 'id', 'type', 'symbol', 'name', 'pattern', 'status', 'chart_date', 'verdict',
+                        'file']
+
+
+def read_help_training_pattern(path='config.ini'):
+    """config.ini [patterns] helptrainingpattern: True = the verdict buttons below chart patterns (missing = no).
+    A value other than yes/no (on/off, true/false, 1/0) raises ValueError."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    try:
+        return config.getboolean('patterns', 'helptrainingpattern', fallback=False)
+    except ValueError:
+        raise ValueError(f"config.ini [patterns] helptrainingpattern must be yes or no, not "
+                         f"'{config.get('patterns', 'helptrainingpattern')}'.") from None
+
+
+def _clean_pending(pending):
+    """Delete pending charts that were not judged within PATTERN_PENDING_DAYS."""
+    limit = datetime.now().timestamp() - PATTERN_PENDING_DAYS * 86400
+    for entry in os.scandir(pending):
+        if entry.is_file() and entry.stat().st_mtime < limit:
+            os.remove(entry.path)
+
+
+def pattern_buttons(asset_type, symbol, name, pattern, prices, image=None, folder=PATTERN_LABEL_DIR):
+    """Save the closing prices the pattern was searched in, the pattern (if any) and a copy of the chart image as
+    pending and return the buttons: the three verdicts below a pattern, "There is a pattern" below a chart without
+    one. [] when the user does not take part (config.ini [patterns] helptrainingpattern = yes), when no pattern was
+    searched (prices None: crypto, hourly charts) or when saving fails (the message goes out anyway).
+    prices: the values chart_pattern saw (columns Date and Price); the pattern's points count back from the last."""
+    if not func.help_training_pattern or prices is None or len(prices) == 0:
+        return []
+    try:
+        pending = os.path.join(folder, 'pending')
+        os.makedirs(pending, exist_ok=True)
+        _clean_pending(pending)
+        pattern_id = uuid.uuid4().hex[:12]
+        dates = [pd.Timestamp(day).strftime('%Y-%m-%d') for day in prices['Date']]
+        def on(ago):   # the date of a pattern point (points count back from the last value)
+            index = len(dates) - 1 - int(ago)
+            if not 0 <= index < len(dates):
+                raise IndexError(f"a pattern point {ago} values back, but only {len(dates)} values")
+            return dates[index]
+        snapshot = {'id': pattern_id, 'created': datetime.now().strftime('%Y-%m-%d %H:%M'), 'type': asset_type,
+                    'symbol': symbol, 'name': name, 'found_by': 'CaSa' if pattern else 'nobody',
+                    'pattern': pattern['name'] if pattern else None, 'status': pattern['status'] if pattern else None,
+                    'chart_date': dates[-1],
+                    'points': [[on(ago), round(float(value), 6)] for ago, value in pattern['points']] if pattern else [],
+                    'neck': [[on(ago), round(float(value), 6)] for ago, value in pattern['neck']] if pattern else [],
+                    'dates': dates, 'closes': [round(float(value), 6) for value in prices['Price']]}
+        with open(os.path.join(pending, pattern_id + '.json'), 'w', encoding='utf-8') as file:
+            json.dump(snapshot, file, ensure_ascii=False)
+        if image and os.path.exists(image):
+            shutil.copyfile(image, os.path.join(pending, pattern_id + '.png'))
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        func.log_print(f"Pattern of {symbol} not saved for a verdict: {error}", 'WARN')
+        return []
+    if not pattern:
+        return no_pattern_row(pattern_id)
+    return [[('Pattern: clear', f'pat|{pattern_id}|c'), ('borderline', f'pat|{pattern_id}|b'),
+             ('wrong', f'pat|{pattern_id}|w')]]
+
+
+def no_pattern_row(pattern_id):
+    """The buttons below a chart in which CaSa found no pattern: "There is a pattern" (then which one) and "No
+    pattern"."""
+    return [[(MISSED_BUTTON, f'patm|{pattern_id}'), ('No pattern', f'pat|{pattern_id}|{NO_PATTERN_CODE}')]]
+
+
+def missed_pattern_rows(pattern_id):
+    """After "There is a pattern": the six patterns CaSa knows as buttons (the long names one per row) and Cancel."""
+    choice = lambda code: (MISSED_PATTERNS[code], f'pat|{pattern_id}|{code}')
+    return [[choice('dt'), choice('db')], [choice('tt'), choice('tb')], [choice('hs')], [choice('ih')],
+            [('Cancel', f'patx|{pattern_id}')]]
+
+
+def save_pattern_label(pattern_id, code, folder=PATTERN_LABEL_DIR):
+    """Keep a pending chart with the user's answer: code c, b or w = the verdict on CaSa's pattern, kept in
+    pattern_labels/<verdict>/; a code of MISSED_PATTERNS = the pattern the user saw in a chart without one, kept in
+    pattern_labels/missed/; NO_PATTERN_CODE = no pattern there either, kept in pattern_labels/no_pattern/. The values
+    (JSON, now with the answer) and the image go there, one line to pattern_labels/labels.csv. Returns what was
+    saved (the verdict, the pattern's name or 'no pattern'), or None when the chart is not pending (answered already
+    below another message of the same chart, or older than PATTERN_PENDING_DAYS) or the code does not fit the chart
+    (a verdict needs CaSa's pattern, the other answers a chart without one)."""
+    verdict, missed = PATTERN_VERDICTS.get(code), MISSED_PATTERNS.get(code)
+    none = code == NO_PATTERN_CODE
+    if (verdict is None and missed is None and not none) or not re.fullmatch(r'[0-9a-f]{12}', str(pattern_id)):
+        return None
+    pending = os.path.join(folder, 'pending')
+    source = os.path.join(pending, pattern_id + '.json')
+    try:
+        with open(source, encoding='utf-8') as file:
+            snapshot = json.load(file)
+    except FileNotFoundError:
+        return None
+    if (verdict is None) == (snapshot.get('pattern') is not None):
+        return None
+    if missed:
+        verdict = 'missed'
+        snapshot.update(pattern=missed, found_by='user')
+    elif none:
+        verdict = 'no_pattern'
+    snapshot['verdict'] = verdict
+    snapshot['judged'] = datetime.now().strftime('%Y-%m-%d %H:%M')
+    target = os.path.join(folder, verdict)
+    os.makedirs(target, exist_ok=True)
+    base = '_'.join([snapshot['chart_date'], re.sub(r'[^A-Za-z0-9.-]', '', str(snapshot['symbol'])) or 'asset',
+                     str(snapshot['pattern'] or 'no pattern').replace(' ', '-'), pattern_id])
+    with open(os.path.join(target, base + '.json'), 'w', encoding='utf-8') as file:
+        json.dump(snapshot, file, ensure_ascii=False)
+    image = os.path.join(pending, pattern_id + '.png')
+    if os.path.exists(image):
+        os.replace(image, os.path.join(target, base + '.png'))
+    os.remove(source)
+    row = {'judged': snapshot['judged'], 'id': pattern_id, 'type': snapshot['type'], 'symbol': snapshot['symbol'],
+           'name': snapshot['name'], 'pattern': snapshot['pattern'] or '', 'status': snapshot['status'] or '',
+           'chart_date': snapshot['chart_date'], 'verdict': verdict, 'file': f"{verdict}/{base}"}
+    path = os.path.join(folder, 'labels.csv')
+    new = not os.path.exists(path)
+    with open(path, 'a', encoding='utf-8', newline='') as file:
+        if new:
+            file.write(';'.join(PATTERN_LABEL_HEADER) + '\n')
+        file.write(';'.join(' '.join(str(row[column]).replace(';', ',').split()) for column in PATTERN_LABEL_HEADER)
+                   + '\n')
+    return missed or ('no pattern' if none else verdict)
 
 
 # ── Guide journal (guide_journal.csv) ──────────────────────────────────────

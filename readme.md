@@ -79,14 +79,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.20** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.21** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Guide: the analysts' profit estimates and the next quarterly results date; the answer holds only what matters for the asset, in English, German or French
-- Gold and other commodities in their own section of `assets.ini`
-- Dividends count in your profit; below the daily P&L the split by sector and currency
-- Quality figures ranked within the sector against 330 large companies; financial companies get all four figures
-- Telegram keeps messages after a network problem and sends them later; `/pause` lets you test CaSa on a PC while the Pi runs
-- Needs Python 3.11 or newer and pandas 3; license GPLv3
+- Help train a pattern model: with `helptrainingpattern = yes` in `config.ini`, buttons below daily stock charts keep your verdict on a chart pattern (clear, borderline, wrong), a pattern CaSa missed or "no pattern" in the folder `data/pattern_labels`
+- 🤖 Guide (File): no limit on web searches and a section "Details" below the short answer
+- Chart patterns only in daily charts of stocks, ETFs and commodities, with stricter rules for level peaks and the troughs of a triple
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
@@ -98,7 +95,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Installation](docs/installation.md) | Option A: manual installation (2–5 minutes on Windows), to try CaSa out or run it on a computer you already have · Option B: CaSa image for the Raspberry Pi (about 20 minutes; hardware, step by step, daily use) |
 | [Telegram commands](docs/commands.md) | Every command with its options |
 | [Understanding alerts and charts](docs/alerts.md) | When CaSa sends what, score 1–10, the short sentences, figure list, chart, alarms and infos with their backtest results, evening summary and trading result |
-| [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `logfile.txt` |
+| [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `pattern_labels`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
 | [Comparison with other tools](docs/comparison.md) | CaSa next to six open-source projects and five commercial apps, graded like a consumer test: what only CaSa combines and where others are better |

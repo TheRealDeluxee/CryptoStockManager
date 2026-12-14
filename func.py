@@ -42,6 +42,7 @@ total_loss_limit = -5.0   # loss limit alarm: total P&L of a position in % (conf
 coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
+help_training_pattern = False   # config.ini [patterns] helptrainingpattern: verdict buttons below chart patterns
 DIVIDEND_MAX_SHARE = 0.25   # a dividend above this share of the price is taken for a unit mistake of Yahoo
 
 # ── network problems: their own level NETWORK in logfile.txt and /status (the user's wish of 13/12/2026) ──
@@ -779,6 +780,8 @@ def atr14(df):
 # the month between two peaks are StockCharts ChartSchool's, the ATR multiples were set without looking at returns.
 PATTERN_SWING_ATR = 2.0     # a high (low) counts once the close moved back this many average daily ranges
 PATTERN_LEVEL = 0.03        # "same level": peaks (troughs) within 3 %, shoulders within 1.5 times that
+PATTERN_LEVEL_HEIGHT = 0.3  # ... and within 0.3 times the pattern height (ChartSchool: 3 % next to a fall of at
+                            # least 10 %; without it a 3 % gap can be as big as an hourly pattern, 14/12/2026)
 PATTERN_HEIGHT_ATR = 3.0    # peak to neckline at least 3 average daily ranges
 PATTERN_APART = 20          # the two peaks of a double (first and last of a triple) at least 20 values apart
 PATTERN_PRIOR = 60          # prior trend: a close beyond the neckline on the other side within 60 values before
@@ -822,12 +825,22 @@ def swing_points(p, atr):
                 direction, high = 1, i
     return points
 
+def pattern_charts(asset_type, daily):
+    """Chart patterns are searched only in daily stock charts (14/12/2026): in the blind checks the hourly and the
+    crypto patterns were mostly unclear (crypto 10 of 16 wrong, hourly stocks 7 of 8 borderline), the daily stock
+    patterns not (none wrong of 16). Hourly patterns are also far smaller than the patterns of the books (Edwards &
+    Magee: tops about a month or more apart), and crypto's average range from closing prices is about half the one
+    from high/low, so crypto patterns could be half as small."""
+    return daily and asset_type != 'crypto'
+
+
 def chart_pattern(df, recent=60):
     """Classic chart patterns like TradingView "Auto Chart Patterns": Double/Triple Top/Bottom and (Inverse) Head
     and Shoulders, from closing prices (no one-day wicks). df is the long history (250 values live). Returns the
     youngest pattern that is forming (all rules met, the price near its neckline) or broke out in the last 10
     values, or None. Positions are stored as "values ago" so that the chart can use the 100-value window.
-    The rules (12/12/2026) make patterns rarer and clearer: a blind check found many unclear ones before."""
+    The rules (12/12/2026) make patterns rarer and clearer: a blind check found many unclear ones before.
+    CaSa calls it for daily stock charts only (pattern_charts)."""
     p = df['Price'].to_numpy(float)
     n = len(p)
     if n < 30:
@@ -842,7 +855,9 @@ def chart_pattern(df, recent=60):
     fallback = float(np.median(usable)) if len(usable) else 0.0
     day_range = lambda i: atr[i] if np.isfinite(atr[i]) else fallback   # a normal day's move at value i
     pts = swing_points(p, atr)
-    same = lambda a, b, limit=PATTERN_LEVEL: abs(b / a - 1) <= limit
+    def same(a, b, height, limit=PATTERN_LEVEL):
+        """The same level: within limit (3 %) and within the same share of the pattern height (0.3 for 3 %)."""
+        return abs(b / a - 1) <= limit and abs(b - a) <= limit / PATTERN_LEVEL * PATTERN_LEVEL_HEIGHT * height
     found = []
 
     def neck_at(neck, i):   # neckline through two points, value at index i
@@ -890,24 +905,28 @@ def chart_pattern(df, recent=60):
             beyond = (head[2] > shoulder * (1 + PATTERN_LEVEL) and head[2] - shoulder >= room if top else
                       head[2] < shoulder * (1 - PATTERN_LEVEL) and shoulder - head[2] >= room)
             height = abs(head[2] - neck_at(neck, head[0]))
-            if (beyond and same(s1[2], s2[2], 1.5 * PATTERN_LEVEL) and height >= PATTERN_HEIGHT_ATR * room
+            if (beyond and same(s1[2], s2[2], height, 1.5 * PATTERN_LEVEL) and height >= PATTERN_HEIGHT_ATR * room
                     and abs(t2[2] - t1[2]) <= 0.5 * height and came_from(top, s1[0], neck_at(neck, s1[0]))):
                 add('Head and Shoulders' if top else 'Inverse Head and Shoulders', top, [s1, t1, head, t2, s2],
                     ['LS', '', 'H', '', 'RS'], neck, head[2], 3)
-            # Triple: three equal peaks AND two similar troughs between them (otherwise it is a double top)
+            # Triple: three equal peaks AND two troughs at the same level between them (a deeper second dip
+            # makes point 3 a bounce after a double top, 14/12/2026); the neckline is the lowest trough (highest
+            # for a bottom), drawn from it (ChartSchool)
             a, t1, b, t2, c = seq[:5]
-            if (same(a[2], b[2]) and same(a[2], c[2]) and same(b[2], c[2]) and same(t1[2], t2[2], 2 * PATTERN_LEVEL)
-                    and c[0] - a[0] >= PATTERN_APART):
-                level = min(t1[2], t2[2]) if top else max(t1[2], t2[2])
-                extreme = max(a[2], b[2], c[2]) if top else min(a[2], b[2], c[2])
-                if abs(extreme - level) >= PATTERN_HEIGHT_ATR * day_range(c[0]) and came_from(top, a[0], level):
-                    add('Triple Top' if top else 'Triple Bottom', top, [a, t1, b, t2, c], ['1', '', '2', '', '3'],
-                        ((t1[0], level), (c[0], level)), extreme, 2)
+            low = (t1 if t1[2] <= t2[2] else t2) if top else (t1 if t1[2] >= t2[2] else t2)
+            level = low[2]
+            extreme = max(a[2], b[2], c[2]) if top else min(a[2], b[2], c[2])
+            height = abs(extreme - level)
+            if (same(a[2], b[2], height) and same(a[2], c[2], height) and same(b[2], c[2], height)
+                    and same(t1[2], t2[2], height) and c[0] - a[0] >= PATTERN_APART
+                    and height >= PATTERN_HEIGHT_ATR * day_range(c[0]) and came_from(top, a[0], level)):
+                add('Triple Top' if top else 'Triple Bottom', top, [a, t1, b, t2, c], ['1', '', '2', '', '3'],
+                    ((low[0], level), (c[0], level)), extreme, 2)
         if len(seq) >= 3 and seq[2][0] >= n - recent:
             # Double: peak, x, peak; at least PATTERN_APART values between the peaks
             a, t, b = seq[:3]
             extreme = max(a[2], b[2]) if top else min(a[2], b[2])
-            if (same(a[2], b[2]) and b[0] - a[0] >= PATTERN_APART
+            if (same(a[2], b[2], abs(extreme - t[2])) and b[0] - a[0] >= PATTERN_APART
                     and abs(extreme - t[2]) >= PATTERN_HEIGHT_ATR * day_range(b[0]) and came_from(top, a[0], t[2])):
                 add('Double Top' if top else 'Double Bottom', top, [a, t, b], ['1', '', '2'],
                     ((t[0], t[2]), (b[0], t[2])), extreme, 1)
@@ -3044,7 +3063,8 @@ def percentile_bar(percent, label='>{:.0f}%', tone=0):
     return f"{square * filled}{PERCENTILE_EMPTY * (PERCENTILE_STEPS - filled)} {label.format(percent)}"
 
 
-def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None):
+def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
+                     asset_type=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
@@ -3115,10 +3135,14 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     else:
         rsi_text = f"Neutral{relative}."
 
-    # Pattern: the full description follows below the figures; in the summary only one short sentence
-    pattern_text = pattern['sentence'] if pattern else 'No chart pattern detected.'
+    # Pattern: the full description follows below the figures; in the summary only one short sentence. Crypto and
+    # hourly charts are not searched (pattern_charts): no sentence there, and the AI is told so (no brackets: the
+    # /ai prompt cuts the first bracket off)
+    searched = pattern_charts(asset_type, unit == 'days')
+    pattern_text = (pattern['sentence'] if pattern else 'No chart pattern detected.' if searched else
+                    'Not searched: CaSa looks for chart patterns in daily stock charts only.')
     if not pattern:
-        pattern_sentence = 'No chart pattern was found.'
+        pattern_sentence = 'No chart pattern was found.' if searched else None
     else:
         kind = pattern['name'].lower()
         article = 'an' if kind[:1] in 'aeiou' else 'a'
@@ -3330,7 +3354,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             paragraphs[part].append(f"{sentence}.")
         else:
             paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
-    paragraphs[2].append(pattern_sentence)
+    if pattern_sentence:
+        paragraphs[2].append(pattern_sentence)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
     # no line that explains the squares below the list: the user had it taken out again (12/12/2026, "can be
     # deleted"); the sentences above name the figure numbers
@@ -3405,10 +3430,10 @@ ALERTS = {
                        'after a 100-day low the price turns up'),
     # chart pattern: up (bottom patterns, buy-relevant) and down (top patterns, sell-relevant) set on their own
     'pattern_up':     (('331',), 'Pattern up', 'info', 'info', 'chart pattern breaks up (double/triple bottom, '
-                       'inverse head and shoulders)',
+                       'inverse head and shoulders; daily stock charts only)',
                        'a chart pattern breaks up'),
     'pattern_down':   (('332',), 'Pattern down', 'info', 'info', 'chart pattern breaks down (double/triple top, '
-                       'head and shoulders)',
+                       'head and shoulders; daily stock charts only)',
                        'a chart pattern breaks down'),
 }
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
@@ -3453,7 +3478,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     details = analysis_details(df, pattern, rank, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
-                               name=symbol)
+                               name=symbol, asset_type=asset_type)
     score = details['score']
     tech_indicators = details['quantiles']
     current_EMA_diff_pct = (df['Fast EMA'].iloc[-1] - df['Slow EMA'].iloc[-1]) / df['Slow EMA'].iloc[-1] * 100

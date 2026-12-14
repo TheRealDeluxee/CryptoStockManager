@@ -434,6 +434,53 @@ description, not as a signal, and the message should not promise a target. Also 
 turn, Cross-EMA Sell, or at a close below the pattern's low; user's remark "60 days is not good") the up breakouts
 were not better than random days with the same stop distance and exit (+1.4 % vs. +1.6 % per trade, 507 trades).
 
+**Chart patterns: peaks level compared with the pattern's height** (14/12/2026, the user's remark on a Bitcoin
+hourly triple top whose middle high was clearly above the other two). The 3 % of ChartSchool go with a fall of at
+least 10 % between the peaks; CaSa replaced the 10 % with 3 average daily ranges, so on hourly charts a 3 % gap could
+be as big as the pattern (Bitcoin: the middle high 41 % and 67 % of the pattern's height above the others). Peaks
+(troughs, shoulders) must now also be within 0.3 times the height (3 % / 10 %; shoulders 0.45, the troughs of a
+triple 0.6, the factors the percent limits already use), and the neckline of a triple starts at its lowest trough
+(ChartSchool: support from the lowest low). Checked on the saved patterns of 12/12 (docs/dev/backtesting.md): all
+12 clear charts of the blind check stay, 2 of 4 borderline ones drop out, 13 % of the daily patterns drop out (no
+triple ever appeared there); on 20 days of Bitcoin hourly all 32 triple hours drop out, the head and shoulders stay.
+
+**Chart patterns: review of all rules for size errors** (14/12/2026, the user's wish after the Bitcoin triple top).
+A blind check of 24 patterns not seen before (hourly crypto, hourly stocks, daily crypto) gave 6 clear, 8 borderline
+and 10 wrong - much worse than the daily stocks of 12/12 (12 / 4 / 0). Built: the two troughs of a triple must be at
+the same level as its peaks (a deeper second dip made point 3 a bounce after a double top; removes 1 wrong and 3
+borderline charts, no clear one). Not built, by the rule written down before (at most 1 clear chart may drop out):
+the main cause of the wrong charts, a pattern that is only a bounce inside a bigger trend. ChartSchool says the first
+peak marks the highest point of the current trend; checking that over 60 values dropped 5 of 12 clear daily charts,
+over the pattern's own width 2 of 18 clear ones (while removing 7 of 10 wrong). Crypto's average range from closing
+prices is about half the one from high/low (Yahoo, 10 coins: factor 1.9), so crypto patterns may be smaller and
+noisier than stock patterns (crypto 10 wrong of 16, hourly stocks 0 of 8); described, not changed. Details in
+docs/dev/backtesting.md.
+
+**Chart patterns only in daily stock charts** (14/12/2026, the user's choice after an analysis of the double and
+triple detection). `func.pattern_charts`: crypto and hourly charts are not searched any more (stocks, ETFs and
+commodities, daily: yes). Reasons: (1) the blind checks - crypto 10 of 16 wrong, hourly stocks 7 of 8 borderline,
+daily stocks 0 of 16 wrong; (2) the scale - possible double/triple patterns per asset and year: hourly crypto 26,
+hourly stocks 10, daily 0.5-0.8; Edwards & Magee (9th ed., ch. 9) call true double tops "exceedingly rare", with the
+tops about a month or more apart (most 2-3 months) and a reaction of 15-20 %, while an hourly pattern may be a few
+days wide with a 4 % dip; (3) crypto's average range from closing prices is about half the one from high/low.
+No new limit was needed. Not built: the prior-trend rule (it removed 2 of 12 clear daily stock charts, and there
+were no wrong ones there). Other ideas of the analysis (prominence of the pattern points at the pattern's scale,
+choosing the best instead of the youngest pattern, alerts only for confirmed patterns - half of the possible daily
+stock patterns were confirmed later) wait for a fresh, pre-registered blind check. Crypto and hourly analyses say
+nothing about patterns; the Guide's request says they were not searched.
+
+**A pattern model trained on synthetic charts: not built in** (14/12/2026, the user's package "CaSa_Charts_5000"
+from another AI, with the wish to compare it with CaSa and not to build it in yet). The package holds a generator,
+5,000 drawn charts and a script that trains an ExtraTrees model on the line read back from the picture (no saved
+model). Its 98.8 % hold only for the generator's own shapes: a model on the 100 values directly scores the same, so
+the picture adds nothing. On the 88 real charts judged by eye it recognised none of 21 clear double/triple patterns
+on the last 100 values and 7-8 when the window fitted the pattern, while scanning several window lengths reported
+a double/triple in 18 of 34 head and shoulders charts. On random real windows (every 20th value) the model reported a double/triple in 9-15 % on the last 100 values and in 47-57 % when scanning six window lengths (daily stocks 10.6 % and 49.7 %), CaSa's rules in 1-6 % (daily stocks 3.9 %). Reasons: every picture is scaled to full height (no
+size, the main problem of the hourly patterns), the pattern always fills the picture, the labels come from the
+generator's own limits, and "other" is 20 % of the pictures while most real windows hold no pattern. A model would
+need real charts labelled by eye, the pattern's size as an input and a test on real charts not used in training.
+Details in docs/dev/backtesting.md.
+
 **Chart patterns: CaSa's own recognition stays** (12/12/2026, user's question "which is better?"). Compared
 with stock-pattern (github.com/BennyThadikaran/stock-pattern, a well-known open-source scanner) on 126 stocks and
 ETFs over nine years, each as it runs live (docs/dev/backtesting.md). Neither tool's patterns had an edge after 20
@@ -672,6 +719,16 @@ that changes the decision, plan block or "No plan:", the 5-year view). The relev
 Guide task (one home). "Answer each warning of Plan check" is back (lost in the clean-up as "Address the plan check
 in A first"). Not seen in a real answer yet.
 
+**Guide (File): no search limit and a section "Details" in the same answer, no PDF** (14/12/2026, the user's
+question whether the file could drop the limits, with a summary first and the details after it or as a PDF): the
+file costs nothing per search or word in the user's AI app, so the 20 searches and the stop rule are replaced, and
+a section "# Details" without a word limit follows the 5-year plan (every check with its result, news with links,
+the figures used, scenarios, what was not found). The short answer keeps its form and the 350 words: it is what the
+user reads on the phone, and the plan and dates blocks stay in it to copy. Not a PDF: the AI app writes the answer,
+and a PDF needs its file feature (not in every app or model, extra taps on the phone), a block inside a PDF cannot
+be copied to the bot, and text can be searched and asked about in the same chat; a PDF can still be asked for
+afterwards. The API request is unchanged (each search and word is paid there).
+
 **Tokens instead of costs below the Guide answer** (13/12/2026, the user's wish): the Telegram line shows tokens,
 web searches, duration and model. The cost stays in the log and in `usage['cost']`: the local test scripts in
 `evals/` use it as their spending limit.
@@ -695,3 +752,16 @@ question right after an answer is still sent. Upper bounds in `requirements.txt`
 `--upgrade`; the bounds keep it within one major version. Not built: `NoNewPrivileges`/`PrivateTmp`/`ProtectSystem`
 in the service unit (needs a test on the Pi, no SSH key on 13/12) and JSON instead of the pickle (see the
 assessment in `_archiv/`).
+
+**Chart patterns stay rule-based** (14/12/2026, the registered test of four variants, backtesting.md): neither a model trained on synthetic charts (the user's package or FinChaPS, each with the real dev charts) nor a trained or fixed filter on CaSa's patterns beat CaSa's rules on 110 blind-judged test charts. The models reported no wrong pattern but found only about half of the clear ones and would report on 19-55 % of all days (CaSa: 3.7 %); the filters missed the bar by one wrong chart. Synthetic training charts are clean waveforms without a trend before them and without noise, so they teach little about real charts. Kept in mind for a later round (the second judge's list): judge form, trend before, the move after the last point and the breakout separately; sideways ranges like the one that still gives a wrong double bottom; triples are judged weaker than doubles.
+
+**Verdict buttons below chart patterns, stage 1** (14/12/2026, the user's wish after the pattern test): the trained
+models stay out of the alarms (they found about half of the clear patterns and would report on 19-55 % of all
+days); first CaSa collects real judged charts, which the test lacked most. Three buttons below every chart with a
+pattern; a tap keeps the closing prices, the pattern points and the image with the verdict in
+`data/pattern_labels/`. The user chose: only below the charts CaSa sends anyway, the pattern drawn and described as
+before, no practice charts from the past, and only for users who take part (`config.ini [patterns]
+helptrainingpattern = yes`; older files get `no`, so nobody gets buttons without asking for them). Below a daily stock chart without a pattern
+"There is a pattern" lets the user name a pattern CaSa missed and "No pattern" confirms a chart without one (the user's wish), so the labels also hold misses and confirmed negatives, though only in charts CaSa sends anyway. The answers are not blind: good labels for training, but a later model needs a fresh blind test as before. Stage 2 (train
+on the PC from about 300-500 verdicts, a registered blind test against CaSa's rules) and stage 3 (the model in CaSa,
+"rules and model agree / disagree" in the alarm, only if it passes) are not started.

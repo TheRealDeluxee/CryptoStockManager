@@ -17,6 +17,7 @@ import html
 import itertools
 import logging
 import os
+import re
 import tempfile
 import signal
 import socket
@@ -862,6 +863,45 @@ async def _cb_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     rows = [list(row) for row in (markup.inline_keyboard if markup else [])
             if not any(str(button.callback_data).startswith(prefix) for button in row)]
     await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows) if rows else None)
+
+
+_PATTERN_PREFIXES = ('pat|', 'patm|', 'patx|', 'patok|')   # the pattern buttons' callback data
+
+
+async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """The pattern buttons below a chart (cl.pattern_buttons, helptrainingpattern = yes): a verdict on CaSa's pattern
+    (pat|id|c/b/w) or, below a chart without one, "There is a pattern" (patm) with the six patterns to choose
+    (pat|id|dt ...) and Cancel (patx), or "No pattern" (pat|id|n). The chart is kept with the answer in the folder pattern_labels, and the
+    pattern rows become one button that names it (patok: no action); the other buttons stay."""
+    query = update.callback_query
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        await query.answer()
+        return
+    if query.data.startswith('patok|'):
+        await query.answer('Saved in the folder pattern_labels.')
+        return
+    action, pattern_id, code = (query.data.split('|') + ['', ''])[:3]
+    markup = getattr(query.message, 'reply_markup', None) if getattr(query, 'message', None) else None
+    rows = [list(row) for row in (markup.inline_keyboard if markup else [])
+            if not any(str(button.callback_data).startswith(_PATTERN_PREFIXES) for button in row)]
+    if action in ('patm', 'patx'):   # "There is a pattern": which one? Cancel: the one button again
+        await query.answer()
+        if not re.fullmatch(r'[0-9a-f]{12}', pattern_id):
+            return
+        new = cl.missed_pattern_rows(pattern_id) if action == 'patm' else cl.no_pattern_row(pattern_id)
+        rows += [[InlineKeyboardButton(label, callback_data=data) for label, data in row] for row in new]
+        await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
+        return
+    try:
+        saved = cl.save_pattern_label(pattern_id, code)
+    except (OSError, ValueError, KeyError) as error:
+        func.log_print(f"Pattern verdict not saved: {error}", 'WARN')
+        await query.answer(f'Not saved: {error}'[:200], show_alert=True)
+        return
+    await query.answer(f'Saved: {saved}.' if saved else 'Not saved: answered already or older than 30 days.')
+    rows.append([InlineKeyboardButton(f'Saved: {saved}' if saved else 'Answered already or older than 30 days',
+                                      callback_data='patok|')])
+    await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
 
 
 def _alarm_keyboard():
@@ -2456,6 +2496,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))
+    app.add_handler(CallbackQueryHandler(_cb_pattern, pattern=r"^pat(ok|m|x)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_logfile, pattern=r"^logfile\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
