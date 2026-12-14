@@ -7,6 +7,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Changed
+- Pattern buttons (`helptrainingpattern = yes`): **There is a pattern** and **No pattern** also below crypto daily charts. CaSa itself still does not look for patterns there; your answers are kept with the type `crypto`, so a pattern model can later be checked with and without crypto
+
 ## [0.1.21] – 2026-12-14
 
 ### Added

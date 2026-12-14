@@ -56,13 +56,13 @@ trading_result  = Sunday 12:00          # trading result chart once a week (day 
 quality_list    = 03:00                 # figures of the comparison list (Profit, Safety, Price, Growth), each once a week
 
 [patterns]
-# yes = buttons below daily stock charts: your verdict on a chart pattern (clear, borderline, wrong) or, when
+# yes = buttons below daily charts: your verdict on a chart pattern (clear, borderline, wrong) or, when
 # CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder pattern_labels to
 # train a pattern model later. no = no buttons. After a change: /restart
 helptrainingpattern = no
 ```
 
-**Helping to train patterns (`[patterns]`):** `helptrainingpattern = yes` puts buttons below the daily charts of stocks, ETFs and commodities - three verdicts below a chart pattern, **There is a pattern** and **No pattern** below a chart without one; only who wants to take part switches it on (CaSa adds the section with `no`). The charts and their text are the same either way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatically).
+**Helping to train patterns (`[patterns]`):** `helptrainingpattern = yes` puts buttons below the daily charts - three verdicts below a chart pattern, **There is a pattern** and **No pattern** below a chart without one (crypto too, where CaSa does not look for patterns); only who wants to take part switches it on (CaSa adds the section with `no`). The charts and their text are the same either way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatically).
 
 **Times (`[schedule]`):** `daily_analysis` takes one or more times, separated by commas; the defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30). `trading_result` takes a weekday in English and a time (e.g. `Saturday 18:00`); CaSa adds the line at the start if it is missing. `quality_list`: at this time CaSa loads the yearly figures of its comparison list (330 large companies, `quality_list.txt`) that are older than 7 days – each company about once a week, about 20 minutes with a short pause between the companies so that Yahoo does not slow CaSa down; after 5 failures in a row the rest follows the next night. CaSa adds the line at the start if it is missing. On a PC that is switched off at night, set a time when it is on. CaSa adds the section at the start if it is missing; a wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply after `/restart`.
 
@@ -283,7 +283,7 @@ Wait        11    4/7   -0.8   -1.5
 
 ## pattern_labels (folder, created automatically)
 
-With `helptrainingpattern = yes` in `[patterns]` there are three buttons below every chart that shows a chart pattern (alarms, infos, `/analyse`, plan and date alerts): **Pattern: clear**, **borderline** and **wrong**. They ask about the pink pattern as it is drawn: is it a clear pattern of that name? When the chart is sent, CaSa keeps the closing prices the pattern was found in, its points and a copy of the image in `pattern_labels/pending`. A tap moves them with your verdict to `pattern_labels/clear`, `pattern_labels/borderline` or `pattern_labels/wrong` and adds one line to `pattern_labels/labels.csv`; the buttons then show your verdict ("Pattern saved as clear"). Below a daily chart of a stock, ETF or commodity in which CaSa found no pattern there are two buttons instead, **There is a pattern** and **No pattern**. **There is a pattern**: a tap shows the six patterns CaSa knows (Double Top, Double Bottom, Triple Top, Triple Bottom, Head and Shoulders, Inverse Head and Shoulders) and **Cancel**; the one you choose keeps the chart in `pattern_labels/missed` (verdict `missed`, no status, no points: CaSa did not see it). **No pattern** keeps it in `pattern_labels/no_pattern` (verdict `no_pattern`): a chart without a pattern, confirmed by you. The same chart below several messages of one analysis counts once. Charts you do not answer within 30 days are deleted from `pending`.
+With `helptrainingpattern = yes` in `[patterns]` there are three buttons below every chart that shows a chart pattern (alarms, infos, `/analyse`, plan and date alerts): **Pattern: clear**, **borderline** and **wrong**. They ask about the pink pattern as it is drawn: is it a clear pattern of that name? When the chart is sent, CaSa keeps the closing prices the pattern was found in, its points and a copy of the image in `pattern_labels/pending`. A tap moves them with your verdict to `pattern_labels/clear`, `pattern_labels/borderline` or `pattern_labels/wrong` and adds one line to `pattern_labels/labels.csv`; the buttons then show your verdict ("Pattern saved as clear"). Below a daily chart without a pattern there are two buttons instead, **There is a pattern** and **No pattern** - also below crypto daily charts, in which CaSa does not look for patterns itself (its rules were not good enough there), so your answers are the only pattern data for crypto. Hourly charts get no buttons. **There is a pattern**: a tap shows the six patterns CaSa knows (Double Top, Double Bottom, Triple Top, Triple Bottom, Head and Shoulders, Inverse Head and Shoulders) and **Cancel**; the one you choose keeps the chart in `pattern_labels/missed` (verdict `missed`, no status, no points: CaSa did not see it). **No pattern** keeps it in `pattern_labels/no_pattern` (verdict `no_pattern`): a chart without a pattern, confirmed by you. The same chart below several messages of one analysis counts once. Charts you do not answer within 30 days are deleted from `pending`.
 
 ```text
 judged;id;type;symbol;name;pattern;status;chart_date;verdict;file
@@ -292,7 +292,7 @@ judged;id;type;symbol;name;pattern;status;chart_date;verdict;file
 2026-12-16 18:01;9c40d2e61f8a;stock;NESN.SW;Nestle;;;2026-12-16;no_pattern;no_pattern/2026-12-16_NESN.SW_no-pattern_9c40d2e61f8a
 ```
 
-Each answered chart is a JSON file (all closing prices with their dates, CaSa's pattern points and neckline with date and price, the pattern's state, who found the pattern and your answer) and the chart image with the same name. They are real judged charts to train and test a pattern model later; CaSa itself does not use them yet.
+Each answered chart is a JSON file (all closing prices with their dates, CaSa's pattern points and neckline with date and price, the pattern's state, the asset type (`stock` or `crypto`, also a column of `labels.csv`), whether CaSa looked for a pattern, who found it and your answer) and the chart image with the same name. They are real judged charts to train and test a pattern model later; CaSa itself does not use them yet.
 
 ## logfile.txt
 

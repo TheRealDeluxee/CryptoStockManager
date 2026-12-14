@@ -1415,10 +1415,9 @@ class CryptoStockManager:
         chart = func.crypto_day_range(df, symbol) if asset_type == 'crypto' else df   # Binance high/low: profile
         func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol) if ask_ai else [])
-        # helptrainingpattern = yes: the verdict buttons below a pattern, "There is a pattern" below a daily stock
-        # chart without one (pattern_labels, the user's own training data)
-        rows += cl.pattern_buttons(asset_type, symbol, name, item.state.pattern,
-                                   full if func.pattern_charts(asset_type, True) else None,
+        # helptrainingpattern = yes: the verdict buttons below a pattern, "There is a pattern" and "No pattern" below
+        # a daily chart without one, crypto too (pattern_labels, the user's own training data)
+        rows += cl.pattern_buttons(asset_type, symbol, name, item.state.pattern, full,
                                    os.path.join(func.output_dir, image_name + '.png'))
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None)

@@ -204,7 +204,8 @@ class CryptoStock:
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
         searched = func.pattern_charts(self.type, data_type == '100d')
         self.state.pattern = func.chart_pattern(df) if searched else None
-        self.pattern_prices = df[['Date', 'Price']] if searched else None   # kept with a verdict (pattern_labels)
+        # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
+        self.pattern_prices = df[['Date', 'Price']] if data_type == '100d' else None
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
@@ -1966,7 +1967,7 @@ SCHEDULE_SECTION = [
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 PATTERN_TRAINING_SECTION = [
     '[patterns]',
-    '# yes = buttons below daily stock charts: your verdict on a chart pattern (clear, borderline, wrong) or, when',
+    '# yes = buttons below daily charts: your verdict on a chart pattern (clear, borderline, wrong) or, when',
     '# CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder pattern_labels to',
     '# train a pattern model later. no = no buttons. After a change: /restart',
     'helptrainingpattern = no',
@@ -2343,9 +2344,10 @@ def journal_report(path=JOURNAL_PATH):
 
 # ── Pattern labels (folder pattern_labels) ────────────────────────────────
 # Three buttons below every chart that shows a chart pattern (alarms, infos, /analyse, plan and date alerts): the
-# user's verdict clear / borderline / wrong. Below a daily stock chart without a pattern "There is a pattern" (asks
-# which one: a pattern CaSa missed) and "No pattern" (the user agrees). Only with config.ini [patterns]
-# helptrainingpattern = yes; the chart and its text stay as before. The values the pattern was found
+# user's verdict clear / borderline / wrong. Below a daily chart without a pattern "There is a pattern" (asks which
+# one: a pattern CaSa missed) and "No pattern" - also below crypto daily charts, where CaSa does not search (the
+# user's wish, 14/12/2026). Only with config.ini [patterns] helptrainingpattern = yes; the chart and its text stay
+# as before. The values the pattern was found
 # in are saved when the chart is sent (pending) and kept with the verdict when a button is tapped: real judged charts
 # to train and test a pattern model later (docs/dev/backtesting.md, 14/12/2026: models trained on synthetic charts
 # were not better than CaSa's rules, mainly for lack of real judged charts).
@@ -2382,11 +2384,12 @@ def _clean_pending(pending):
 
 
 def pattern_buttons(asset_type, symbol, name, pattern, prices, image=None, folder=PATTERN_LABEL_DIR):
-    """Save the closing prices the pattern was searched in, the pattern (if any) and a copy of the chart image as
-    pending and return the buttons: the three verdicts below a pattern, "There is a pattern" below a chart without
-    one. [] when the user does not take part (config.ini [patterns] helptrainingpattern = yes), when no pattern was
-    searched (prices None: crypto, hourly charts) or when saving fails (the message goes out anyway).
-    prices: the values chart_pattern saw (columns Date and Price); the pattern's points count back from the last."""
+    """Save the closing prices of a daily chart, the pattern (if any) and a copy of the chart image as pending and
+    return the buttons: the three verdicts below a pattern, "There is a pattern" and "No pattern" below a chart
+    without one (crypto: CaSa does not search, 'searched' False). [] when the user does not take part (config.ini
+    [patterns] helptrainingpattern = yes), for hourly charts (prices None) or when saving fails (the message goes
+    out anyway). prices: the values of the daily chart (columns Date and Price; the ones chart_pattern saw); the
+    pattern's points count back from the last."""
     if not func.help_training_pattern or prices is None or len(prices) == 0:
         return []
     try:
@@ -2401,7 +2404,8 @@ def pattern_buttons(asset_type, symbol, name, pattern, prices, image=None, folde
                 raise IndexError(f"a pattern point {ago} values back, but only {len(dates)} values")
             return dates[index]
         snapshot = {'id': pattern_id, 'created': datetime.now().strftime('%Y-%m-%d %H:%M'), 'type': asset_type,
-                    'symbol': symbol, 'name': name, 'found_by': 'CaSa' if pattern else 'nobody',
+                    'symbol': symbol, 'name': name, 'searched': func.pattern_charts(asset_type, True),
+                    'found_by': 'CaSa' if pattern else 'nobody',
                     'pattern': pattern['name'] if pattern else None, 'status': pattern['status'] if pattern else None,
                     'chart_date': dates[-1],
                     'points': [[on(ago), round(float(value), 6)] for ago, value in pattern['points']] if pattern else [],
