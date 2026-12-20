@@ -4049,8 +4049,9 @@ def percentile_bar(percent, label='>{:.0f}%', tone=0):
 
 
 def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
-                     asset_type=None):
+                     asset_type=None, risk=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
+    risk: investment_risk() of the asset, shown next to the price score (/analyse, plan and date alerts).
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
@@ -4133,9 +4134,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         article = 'an' if kind[:1] in 'aeiou' else 'a'
         pattern_sentence = (f"A possible {kind} is forming, not confirmed yet." if pattern['status'] != 'breakout' else
                             f"The price broke {'down' if pattern['top'] else 'up'} out of {article} {kind}.")
-    # The summary: three short paragraphs (long term and position, short term, market and pattern) with the
-    # asset name and real numbers; each sentence ends with the numbers of its figures in the list below.
-    # Each entry: (paragraph 0-2, sentence without the numbers, its lines in the numbered figure list)
+    # The summary: short paragraphs (trend and position, the figures of the price score, market and pattern, the
+    # company) with the asset name and real numbers; each sentence ends with the numbers of its figures in the list
+    # below. Each entry: (paragraph 0-3, sentence without the numbers, its lines in the numbered figure list)
     who = name or 'The asset'
     hourly = unit != 'days'
     span = 'hours' if hourly else 'days'
@@ -4280,7 +4281,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         volume_sentence = f"Trading volume fell{how}{vline}"
     groups += [
         # colours: the effect of each figure on the score (RSI inverted: low = green)
-        (0, rsi_sentence, [line('RSI14', sign(signals['RSI14']))]),
+        (1, rsi_sentence, [line('RSI14', sign(signals['RSI14']))]),
         (1, trend_sentence, [line('SMA7', sign(direction)), line('VMA7', volume_tone(direction, volume))]),
         (1, f"{momentum_sentence} {volume_sentence}", [line('ROC5', sign(push)), line('VROC5', volume_tone(push, flow))]),
     ]
@@ -4326,11 +4327,12 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         # Quality (yearly accounts): its own paragraph, the bars = position in the comparison list
         for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
             groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
-    numbered, paragraphs = [], [[], [], [], []]
+    numbered, paragraphs, figures = [], [[], [], [], []], [[], [], [], []]
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
     digits = len(str(sum(len(rows) for _, _, rows in groups)))
     for part, sentence, rows in groups:
         numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
+        figures[part] += numbers
         numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
         if '[[0]]' in sentence:   # numbers inside the sentence, right after the statement they belong to
             for index, number in enumerate(numbers):
@@ -4346,12 +4348,23 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     # deleted"); the sentences above name the figure numbers
     if pattern:
         blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
-    # "Price score": it rates the chart against the last 100 values, not the company (outside review 12/12/2026:
-    # "Score 1/10" read like a bad company next to the sentences about high profits)
-    if rank is None:
-        head = f"<b>Price score: {score}</b> (rates the chart, not the company)"
-    else:
-        head = f"<b>Price score {rank}/10</b> – rates today's chart against the last 100 {unit}, not the company"
+    # One headline per paragraph with the numbers of its figures (the user's layout 20/12/2026): only the figures
+    # of the second paragraph (RSI14 to VROC5) count for the price score, so the score stands above them alone -
+    # above all paragraphs "Price score 3/10" read like a contradiction to "the trend is up". The company has its
+    # own headline (outside review 12/12/2026: "Score 1/10" read like a bad company next to high profits).
+    def figure_range(numbers):   # " (1)", " (1, 2)", " (3–7)"
+        if len(numbers) <= 2:
+            return f" ({', '.join(map(str, numbers))})" if numbers else ''
+        return f" ({numbers[0]}–{numbers[-1]})"
+
+    score_name = f"Price score: {score}" if rank is None else f"Price score {rank}/10"
+    titles = [f"<b>Trend{figure_range(figures[0])}</b>",
+              f"<b>{score_name}{figure_range(figures[1])}</b> – today's chart against the last 100 {unit}",
+              f"<b>{'Market' if figures[2] else 'Chart pattern'}{figure_range(figures[2])}</b>",
+              f"<b>Company{figure_range(figures[3])}</b>"]
+    # the two scores side by side below the first sentence, not as one number: the price score rates today's chart,
+    # the investment risk the fluctuation of five years (risk: investment_risk(), only where it is loaded)
+    head = f"<b>{score_name}" + (f" · Investment risk {risk['class']} of 7 ({risk['word']})" if risk else '') + "</b>"
     # In short: one plain first sentence from the figures below (trend of figure 1, the price over five values,
     # five days against the index): what happened, no forecast (outside review 12/12/2026: no core statement)
     short = None
@@ -4372,8 +4385,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             short += (f", in line with the {market['index']}" if abs(relative) <= 1.0 else
                       f", {abs(relative):.1f} points {'better' if relative > 0 else 'worse'} than the {market['index']}")
         short = f"In short: {short}."
-    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head + "\n"
-               + "\n\n".join(html.escape(' '.join(sentences), quote=False) for sentences in paragraphs if sentences))
+    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head + "\n\n"
+               + "\n\n".join(f"{title}\n" + html.escape(' '.join(sentences), quote=False)
+                             for title, sentences in zip(titles, paragraphs) if sentences))
     # Figure blocks collapsed (Telegram "expandable blockquote", tap to open): the message stays short on the phone
     details = "\n\n".join(blocks)
     message = summary + "\n\n<blockquote expandable>" + details + "</blockquote>"

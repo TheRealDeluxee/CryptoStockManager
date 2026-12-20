@@ -9,6 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+- Readme: "A typical day with CaSa" below "Why CaSa?" - the reminder at 08:00, a signal after the European close, the evening summary and the check after the US close
+- docs/glossary.md, linked under "Learn More", in the FAQ and in docs/alerts.md: the short names of the messages in plain words (Lynch type, trigger, 100d/100h, Score > 8, price score, investment risk, every line of the figure list, FIFO, P&L, loss limit, the plan's prices, backtest, edge)
+
+### Changed
+- Layout of the messages: one headline per paragraph with the numbers of its figures - Trend (1, 2), Price score (3–7), Market (8), Company (9–12). The price score now stands above the figures that count for it (RSI14 to VROC5) alone; above all paragraphs "Price score 3/10" next to "the trend is up" read like a contradiction. Below "In short" the score stands on its own line, in `/analyse`, plan and date alerts with the investment risk next to it (`Price score 3/10 · Investment risk 6 of 7 (high)`); the block at the end of these messages is called "Risk" (was "At a glance"; the Guide answer keeps "At a glance")
+- Stop of a plan for an asset you hold: the message says "Your planned exit level has been breached: review your position and decide whether to follow your planned exit." instead of "Plan failed: sell as planned, do not average down." - CaSa names what happened and leaves the decision to you
+- docs/backtest.md: the first sentence says what the tests found (no reliable evidence of an effect; smaller effects may exist) instead of "Short answer: no", and no longer calls an alert with a proven effect a recommendation
+- FAQ and Features: one table of when a message comes for buy zone, sell zone, stop and loss limit (the stop counts at the daily close, the loss limit is a percentage loss of a position); the price score compares with 100 days or, in the hourly crypto analysis, 100 hours, and 9/10 is not a 90% chance
+
+### Fixed
+- FAQ: the licence is GPLv3 (it said MIT)
+
 ## [0.1.31] – 2026-12-20
 
 ### Added

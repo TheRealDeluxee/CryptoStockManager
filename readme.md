@@ -13,9 +13,12 @@
 
 CaSa watches your cryptocurrencies and stocks, analyses them with calculations on price and trading volume (technical indicators) and sends alerts, charts and daily summaries to **Telegram**. The same Telegram chat is used to control the program: run analyses on demand, record buys and sells, switch alarms on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
 
+![A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)](docs/casa_demo.gif)
+
 ## Contents
 
 - [Why CaSa?](#why-casa)
+  - [A typical day with CaSa](#a-typical-day-with-casa)
 - [How does CaSa work?](#how-does-casa-work)
 - [What does CaSa do?](#what-does-casa-do)
 - [Latest Version](#latest-version)
@@ -29,6 +32,7 @@ CaSa watches your cryptocurrencies and stocks, analyses them with calculations o
   - [Project structure](docs/project-structure.md)
   - [Roadmap](docs/roadmap.md)
   - [Comparison with other tools](docs/comparison.md)
+  - [Glossary](docs/glossary.md)
   - [Frequently asked questions](docs/faq.md)
 - [Known Limitations](#known-limitations)
 - [Versioning](#versioning)
@@ -48,7 +52,16 @@ CaSa is free and open source. Trust matters when money is involved, so anyone ca
 
 Whatever you are saving for, CaSa helps you stay informed while you get on with your day. Ideas and feedback are welcome. See the [roadmap](docs/roadmap.md) for what is next.
 
-![A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)](docs/casa_demo.gif)
+### A typical day with CaSa
+
+| Time | What happens |
+|---|---|
+| 08:00, before work | CaSa reminds you that one of your companies reports its quarterly results tomorrow. |
+| 17:45, after the European close | A stock you watch turns up after a long fall. CaSa sends the chart and says in plain words what changed. |
+| 19:00, the evening summary | How your investments did today and which of them rose or fell the most. |
+| 22:30, after the US close | CaSa checks your US stocks again and writes only if one of the signals you chose happened. |
+
+This is an example with the times CaSa starts with. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).
 
 ## How does CaSa work?
 
@@ -110,6 +123,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `pattern_labels`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
+| [Glossary](docs/glossary.md) | The short names in the messages in plain words: Lynch type, Score > 8, RSI14, vsSMA200, R1/S1, FIFO, backtest, edge and the rest of the figure list |
 | [Frequently asked questions](docs/faq.md) | Short answers: costs, safety, what the alerts and the score mean, AI and where your data is |
 | [Comparison with other tools](docs/comparison.md) | CaSa next to seven open-source projects and eight commercial apps, graded like a consumer test: what only CaSa combines and where others are better |
 

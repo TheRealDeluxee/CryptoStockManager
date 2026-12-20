@@ -393,10 +393,12 @@ def glance_text(glance, ladder):
 
 
 def glance_html(glance, ladder):
-    """'At a glance' and the price levels for /analyse and plan alerts (Telegram HTML)."""
+    """'At a glance' and the price levels for /analyse and plan alerts (Telegram HTML). The headline there is
+    "Risk": the block closes the message below Trend, Price score, Market and Company (the Guide answer keeps
+    "At a glance", glance_text)."""
     parts = []
     if glance:
-        parts.append('<b>At a glance</b>\n' + html.escape('\n'.join(glance), quote=False))
+        parts.append('<b>Risk</b>\n' + html.escape('\n'.join(glance), quote=False))
     if ladder:
         parts.append('<b>Price levels</b>\n' + html.escape('\n'.join(ladder), quote=False))
     return '\n\n'.join(parts)
@@ -1642,11 +1644,12 @@ class CryptoStockManager:
         if not func.quality_peers:
             func.quality_peers = func.read_quality_list()
         quality_info = func.quality(symbol, name, func.quality_peers, prices=full) if asset_type == 'stock' else None
+        risk = func.investment_risk(asset_type, symbol)   # five years: class and largest fall
         details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
-                                        name=name, quality_info=quality_info, asset_type=asset_type)
+                                        name=name, quality_info=quality_info, asset_type=asset_type, risk=risk)
         details['market'] = market
         details['quality'] = quality_info
-        details['risk'] = func.investment_risk(asset_type, symbol)   # five years: class and largest fall
+        details['risk'] = risk
         return name, symbol, item, df, full, sr_zones, details
 
     def _risk_view(self, symbol, asset_type, item, df, sr_zones, details, plan=False):
@@ -2539,7 +2542,10 @@ class CryptoStockManager:
         cl.set_plan_value(plan['key'], 'status', f"ended {today:%d/%m/%Y}: {reason}")
         delete = [[('🗑 Delete plan', f"pldel|{plan['key']}")]]
         if is_held:
-            title, action = 'Exit', 'Plan failed: sell as planned, do not average down.'
+            # the user's wording (20/12/2026): CaSa names what happened and leaves the decision - "sell as planned,
+            # do not average down" read like an order of the program (the trigger line names close and stop)
+            title, action = 'Exit', ('Your planned exit level has been breached: review your position and decide '
+                                     'whether to follow your planned exit.')
             buttons = self._trade_buttons(plan, 'sell', 'sellall') + delete
         else:
             title, action = 'Ended before buying', 'The price closed below your stop: no purchase.'

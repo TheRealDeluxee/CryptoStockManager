@@ -270,7 +270,7 @@ review    = 28/02/2027
 | Price at or below the buy-zone | every hour | no message: CaSa notes it, the price may still fall | no message |
 | After the buy-zone: daily close above it again and the 12-day average rising (like the turning point of the 100-day low) | once a day | Plan: Turn up – `Trigger: Daily close 103.50 € on 20/11/2026 > buy-zone 102.00 €, 12-day average rising` | Plan: Turn up (add-on) |
 | Price at or above the sell-zone (the current price; while the trading day runs the trigger says `Intraday: price …`) | every hour | – | Plan: Sell zone reached, with "Take partial profits as planned"; below your average cost Plan: Partial sale, with the note that this sale is a loss |
-| Daily close below the stop-plan | with the daily closes | Plan: Ended before buying (no purchase) | Plan: Exit – sell, do not average down |
+| Daily close below the stop-plan | with the daily closes | Plan: Ended before buying (no purchase) | Plan: Exit – "Your planned exit level has been breached: review your position and decide whether to follow your planned exit." |
 
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**, target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended **🗑 Delete plan** (when you hold the asset also Record sell and Sell all).
 

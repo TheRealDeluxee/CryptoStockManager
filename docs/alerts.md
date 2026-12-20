@@ -19,12 +19,21 @@ same, without the first line.
 >
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
-> **Price score 10/10** – rates today's chart against the last 100 days, not the company<br>
-> Apple's trend is up, with the price 8.7% above its rising 200-day average, closer to it than on 95% of the last
-> 100 days (1). There is about as much room to resistance as to support (2). Apple's RSI is 45, above the usual
-> oversold limit of 30, but lower than on 83% of the last 100 days (3).
+> **Price score 10/10**
 >
-> … two more short paragraphs on momentum and on the market, one on the company …
+> **Trend (1, 2)**<br>
+> Apple's trend is up, with the price 8.7% above its rising 200-day average, closer to it than on 95% of the last
+> 100 days (1). There is about as much room to resistance as to support (2).
+>
+> **Price score 10/10 (3–7)** – today's chart against the last 100 days<br>
+> Apple's RSI is 45, above the usual oversold limit of 30, but lower than on 83% of the last 100 days (3). … two
+> more sentences on the 7-day average and on momentum (4–7) …
+>
+> **Market (8)**<br>
+> … Apple against its index and its sector, and whether a chart pattern was found …
+>
+> **Company (9–12)**<br>
+> … profitability, safety, valuation and growth …
 >
 > ```
 > 01 vsSMA200   +8.7% 🟩⬜️⬜️⬜️⬜️ >5%
@@ -38,28 +47,33 @@ same, without the first line.
 >
 > *Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File). You decide.*
 
-How to read it, from top to bottom:
+How to read it, from top to bottom (every short name, such as RSI14 or R1/S1, is in the
+[glossary](glossary.md)):
 
 1. **Name and trigger** – which asset, and what happened in its chart. The end of the line says what the
    signal asks of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset
    you hold ("a warning" for one you only watch). It is never advice to buy or sell.
 2. **In short** – one plain sentence from the figures.
 3. **Price score** – how today's chart compares with the last 100 days of the same asset. A 10 is a strong chart,
-   not a good company and not a forecast.
-4. **Sentences with numbers in brackets** – each number points to a line of the list below it.
+   not a good company and not a forecast. In `/analyse`, plan and date alerts the investment risk stands next to
+   it; the two are not added up, because they measure different things.
+4. **Headlines with sentences** – Trend, Price score, Market and Company. The numbers in brackets point to the
+   lines of the list below. Only the figures under "Price score" (3–7) count for the score; trend, market and
+   company are information next to it.
 5. **The list** – the figure, a bar for its position within the last 100 days, and a colour (green = good for the
    asset, red = bad).
 6. **Last line** – the reminder that the decision is yours.
 
 ### Two figures that are easy to misread
 
-**Price score 9/10** means: today's chart is stronger than on most of the last 100 days of this asset. The score
-measures recent price behaviour. It does not say whether the company is a good investment or whether the price will
-rise tomorrow.
+**Price score 9/10** means: today's chart is stronger than on most of the last 100 days of this asset (in the
+hourly analysis of cryptocurrencies: the last 100 hours). The score measures recent price behaviour. It does not
+mean a 90% chance that the price rises, and it does not say whether the company is a good investment.
 
 **Investment risk: 6 of 7 (high)** means: the price of this asset moved a lot over the last five years. It is CaSa's
 own estimate from past prices, not the official risk class of a product, and a future loss can be larger. The line
-is part of "At a glance" in `/analyse`, plan and date alerts and the Guide.
+stands next to the price score and under the headline "Risk" in `/analyse`, plan and date alerts, and in "At a
+glance" of the Guide.
 
 Below the message: the chart and the buttons for the AI Guide. The rest of this page explains each part; the
 calculations and special cases are in the parts you can unfold.
@@ -166,7 +180,7 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 
 - **Last line** of an alarm or info: `Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.` (sell-relevant alarms "Not a sell decision"; infos start at "No proven edge"). The figures behind it are in the table above
 - **In short**: the first line, one plain sentence from the figures below – the trend (figure 1), the price over the last five days and, for stocks, five days against the index (left out when the index is a day behind), e.g. "In short: Alphabet is in a downtrend and fell further over the last five days (−5.5%), 2.6 points worse than the S&P 500." It describes what happened, no forecast; not in the AI prompt (the Guide gets the figures themselves)
-- **Price score 1–10** ("rates today's chart against the last 100 days, not the company"): today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %); it rates the price chart, the company is in the Quality paragraph. It is followed by three short paragraphs with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – trend and position, momentum, market and pattern, e.g. "Take-Two's trend is up, with the price 10.2% above its rising 200-day average (1). There is more room to resistance than to support (2). Take-Two's RSI is 60, below the usual overbought limit of 70 (3). / The 7-day average price is in the middle of the last 100 days, despite very heavy trading (4, 5). Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). However, trading volume fell sharply (trend line −35.0%), making the rally less convincing (6, 7). / Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%). Over five days Take-Two did 4.2 points better than the S&P 500 (8). No chart pattern was found."
+- **Price score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %; hourly analysis: the last 100 hours). It stands alone below "In short" (in `/analyse`, plan and date alerts with the investment risk next to it: `Price score 3/10 · Investment risk 6 of 7 (high)`) and again as the headline of its own paragraph, "Price score 3/10 (3–7) – today's chart against the last 100 days": only the figures 3 to 7 count for it. The message has one short paragraph per headline, with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – **Trend** (1, 2: the 200-day average, room to resistance and support), **Price score** (3–7: RSI, 7-day average, momentum, volume), **Market** (8: against index and sector, and the chart pattern; "Chart pattern" without a market figure) and **Company** (9–12, stocks), e.g. "Take-Two's trend is up, with the price 10.2% above its rising 200-day average (1). There is more room to resistance than to support (2). / Take-Two's RSI is 60, below the usual overbought limit of 70 (3). The 7-day average price is in the middle of the last 100 days, despite very heavy trading (4, 5). Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). However, trading volume fell sharply (trend line −35.0%), making the rally less convincing (6, 7). / Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%). Over five days Take-Two did 4.2 points better than the S&P 500 (8). No chart pattern was found."
 
   <details>
   <summary>How the sentences are built</summary>

@@ -7,7 +7,7 @@ Short answers for a first look. Each one links to the page with the details.
 ## Getting started
 
 **Is CaSa really free?**
-Yes. CaSa is open source (MIT license) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
+Yes. CaSa is free software (GPLv3 license, see [LICENSE](../LICENSE)) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
 account and no subscription. Only the optional AI answer inside Telegram costs money: it needs your own Claude API
 key, and Anthropic bills each request.
 
@@ -39,7 +39,20 @@ No. CaSa has no connection to a bank or broker. You record your buys and sells y
 No. CaSa never places trades. It sends messages; you decide and trade yourself.
 
 **Does CaSa protect me against losses?**
-No. The loss limit and the stop of your plan send a message when a price falls below your mark. Nothing is sold.
+No. CaSa can warn you when a position you hold loses more than a percentage you have chosen (the loss limit), or
+when the daily closing price falls below the stop of your plan. Both are messages. CaSa never places an order and
+never sells anything for you.
+
+**When does CaSa send a message about my plan or my loss limit?**
+
+| What CaSa watches | When you get a message |
+|---|---|
+| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
+| Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
+| Stop of your plan | After a daily close below your stop; the plan ends |
+| Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
+
+Details: [Configuration](configuration.md).
 
 ## Alerts and figures
 
@@ -48,8 +61,13 @@ In tests on ten years of past prices (backtests) no signal had a proven advantag
 at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
 
 **Does a high score mean I should buy?**
-No. The price score from 1 to 10 compares today's chart with the last 100 days of the same asset. It says nothing
-about the company and does not forecast the price. See [Understanding alerts and charts](alerts.md).
+No. The price score from 1 to 10 compares the current chart with the last 100 days of the same asset or, in the
+hourly analysis of cryptocurrencies, with the last 100 hours. A score of 9/10 does not mean a 90% chance that the
+price rises. It says nothing about the company and does not forecast the price. See
+[Understanding alerts and charts](alerts.md).
+
+**What do RSI14, vsSMA200, R1/S1, FIFO or "Lynch type" mean?**
+The [glossary](glossary.md) explains every short name of the messages in plain words.
 
 **What does the investment risk from 1 to 7 mean?**
 How much the price of the asset moved over the last five years: 1 is the lowest class, 7 the highest. CaSa
@@ -58,7 +76,7 @@ calculates it from past prices; it is not the official risk class of a product, 
 **Are prices updated in real time?**
 No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
 finished trading days: stocks three times a day, crypto also every hour. The buy zone and sell zone of your plan are
-checked every hour.
+checked every hour, the stop of your plan at each daily close.
 
 ## AI
 

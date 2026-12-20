@@ -1,8 +1,9 @@
 # Do the alerts predict anything? What the backtest says
 
-**Short answer: no. CaSa's alerts tell you that something happened in a chart. They do not tell you what happens
-next. This page shows how that was tested, what came out, what research says about it, and why CaSa is still
-useful.**
+**In short: the tests found no reliable evidence that the price moves better (or worse) after one of CaSa's signals
+than after an ordinary market day. Smaller effects may exist that these tests could not detect. An alert points
+you to a change worth looking into. This page shows how that was tested, what came out, what research says about
+it, and why CaSa is still useful.**
 
 > **About this page.** CaSa's author tested CaSa's own signals, with the help of an AI assistant. It is not an
 > independent study and not investment advice. The scripts, the rules and every single test are public:
@@ -15,8 +16,10 @@ An alert like "100-day low, turning up" sounds like an opportunity. A "Cross-EMA
 price falls below the slow one) sounds like a warning. A backtest tries a signal on past prices. The honest question
 is: **after such a signal, does the price really do better (or worse) than on any ordinary day?**
 
-If the answer is yes, an alert is a recommendation. If it is no, an alert is a notice: "look here, something
-changed". That difference decides how you should use CaSa, so it was worth testing properly.
+If the answer is yes, a signal carries information about what comes next. If no such effect can be shown, an alert
+is a notice: "look here, something changed". Even a proven effect would not make an alert a recommendation: whether
+an investment makes sense also depends on the company, its valuation and your own situation. Still, the difference
+decides how you should use CaSa, so it was worth testing properly.
 
 ## How it was tested
 

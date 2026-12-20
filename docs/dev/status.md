@@ -98,6 +98,15 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
+- **On `main`, not released** (20/12/2026, after 0.1.31): the layout of the
+  messages with one headline per paragraph (Trend, Price score, Market, Company; `func.analysis_details` with the
+  new argument `risk`, `main._daily_analysis`, `main.glance_html` "Risk"), the stop message of a held asset
+  (`main._plan_stop`), and texts after a second review: docs/backtest.md (first sentence, "recommendation"),
+  docs/faq.md (GPLv3, loss limit and stop, 100 hours, the table of plan messages), docs/features.md (the same
+  table), alerts.md, commands.md, configuration.md; decisions.md; new `docs/glossary.md` (the terms of the messages, the
+  user's wish "explain in a wiki with a link": a page of the docs, not GitHub's wiki, so it is versioned with the
+  code). 767 tests pass. Not seen in Telegram. The demo
+  animation in the readme and `docs/telegram_message.png` show the old layout.
 - **History rewritten, released as 0.1.29** (20/12/2026, the user's "Historie umschreiben und die alten
   Bilder ganz entfernen" and "Ja, mit 0.1.29"): the old `docs/trading_result.jpg` (real amounts) and the four
   versions of `docs/example_summary.png` were stripped from every commit with git-filter-repo

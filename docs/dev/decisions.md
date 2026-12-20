@@ -988,3 +988,18 @@ the user planned: the title names what happened ("Sell zone reached", "Ended bef
 names the planned action, and "Exit - sell, do not average down" stays as it is, because its purpose is to hold the
 user to their own stop in a weak moment. The review's longer sentences ("Your planned exit level has been breached")
 were not taken: too long for the trigger line and the watch, and harder to understand than "sell".
+Changed the same day on the user's word (a second review: the sentence sounds like an order of the program): the
+title "Exit" stays (short, and named in the Guide task text of AI_PROMPT_TEMPLATE - no new hash), the sentence
+below it is now "Your planned exit level has been breached: review your position and decide whether to follow
+your planned exit. The plan has ended." The trigger line above it already names the close and the stop.
+
+**Layout of the messages: one headline per paragraph (20/12/2026, the user's layout).** Only RSI14, SMA7, VMA7,
+ROC5 and VROC5 count for the price score, but its headline stood above all paragraphs: "Price score 3/10" next to
+"the trend is up, +11 %" read like a contradiction. Now each paragraph has its headline with its figure numbers
+(`func.analysis_details`: Trend, Price score, Market - "Chart pattern" without a market figure -, Company), and
+the RSI sentence moved from the trend paragraph to the score paragraph. Price score and investment risk stand
+side by side below "In short" but are not added up: one rates today's chart against 100 days, the other the
+fluctuation of five years, and one number would hide which part is good or bad. The risk is shown only where it
+is loaded (`/analyse`, plan and date alerts; alarms would need five years of prices for every asset in every
+analysis). The closing block of these messages is "Risk" (`main.glance_html`); the Guide answer keeps "At a
+glance" (`glance_text`, named in the prompt rules: a change there would need a new template hash).

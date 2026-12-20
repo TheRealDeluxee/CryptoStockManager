@@ -24,7 +24,7 @@ and can ask an AI for a second opinion. This page lists everything by topic; the
 - Automatic analysis of all assets marked with `on` in `assets.ini`: crypto every hour, stocks and crypto daily at the times in `config.ini` `[schedule]` (default 09:30, 17:45, 22:30)
 - **Buying strategy** (`/strategy`, file `strategy.txt`): a target weight per stock and ETF, set with buttons; CaSa shows how much of the 100 % is still free, and later the share against the target in alarms, the daily profit and loss (P&L) and the Guide. Your own rules in plain words (how you buy, holding period, loss budget) go to every AI prompt
 - Bitcoin alarms, its `/analyse` and its plan and date alerts end with the Crypto Fear & Greed index of the day, how many days it has been in the same zone and how often it was lower since 2018 (source: Alternative.me); other cryptos and stocks do not get it. Background only: buying after a fall below 20 showed no proven edge in the backtest
-- **At a glance** at the end of `/analyse`, plan and date alerts and below the short verdict of the Guide (API):
+- **Risk** at the end of `/analyse`, plan and date alerts, and as **At a glance** below the short verdict of the Guide (API):
   - **Investment risk**: CaSa's own risk class 1–7 – the limits of the EU risk classes for investment products applied to how much the daily closes in EUR moved over five years (not the official class of a fund; a class changes only after four months in another class, as in the EU rule) –, how many times as volatile as the world stock market (FTSE All-World, VWCE.DE) and the largest fall of five years. Assets with less than two years of daily prices from Yahoo get no class
   - **Market stress** (stocks): the OFR Financial Stress Index of the US Office of Financial Research (low, normal, raised or high stress compared with all days since 2000), background only
   - **Your position**: value, profit or loss and share of your holdings; the loss to your stop-plan and in a fall like the largest of five years, in euro (without holdings: the planned loss from the buy-zone to the stop-plan)
@@ -39,7 +39,7 @@ and can ask an AI for a second opinion. This page lists everything by topic; the
 
 **Charts and Messages**
 - Chart without weekend gaps: price with price tag, EMAs, Bollinger Bands, signals, support/resistance (R1/S1 as bands, R2/S2 as lines), chart pattern, volume bars and volume profile (from hourly bars over the same 250 days as the zones, with value area and the price with the most volume; below `/analyse` the button **1 year chart** shows these 250 days), prices on the right axis (in euro; a stock quoted outside the euro in the currency of its exchange, the euro values in the legend); values in EUR and in the currency of the home exchange (e.g. "352.14 € (386.29 $ · -11.4 %)")
-- Compact Telegram messages for the phone: header with the asset, the kind of message and a "Trigger:" line (e.g. `Trigger: Total P&L -8.8 % < -5 % (100d)`), a plain first sentence ("In short: …"), the price score 1–10 (rates the chart, not the company) with one text block of short sentences, a short backtest line, a collapsed numbered figure list with coloured bars (green good, yellow neutral, red bad) and one line that explains them and the market line
+- Compact Telegram messages for the phone: header with the asset, the kind of message and a "Trigger:" line (e.g. `Trigger: Total P&L -8.8 % < -5 % (100d)`), a plain first sentence ("In short: …"), the price score 1–10 (in `/analyse`, plan and date alerts with the investment risk next to it), short paragraphs under the headlines Trend, Price score, Market and Company (the score counts only the figures under its own headline), a short backtest line, a collapsed numbered figure list with coloured bars (green good, yellow neutral, red bad) and one line that explains them and the market line
 - Buttons below every alarm and info: 🤖 Guide (File), and with a Claude API key 🤖 Guide (API); first you choose the language of the answer (English, German or French)
 - Daily ranking of all assets by 1-day P&L
 - Evening summary as one Telegram message (album of two images: daily P&L and daily screening (crypto and stocks in one table)); the trading result once a week (Sunday 12:00, changeable)
@@ -78,7 +78,14 @@ goes to Anthropic.
   - Every AI analysis (Guide as a file or via the API) gets your current trading plan. The AI keeps it unless something changed; every change to buy-zone, sell-zone, stop-plan or the position building is given as old value → new value with its concrete trigger (e.g. a daily close below a support or a news item with date)
 - Important dates (earnings, central bank meetings, ...) in `events.ini`, via `/event_alert` or from a Guide answer (the dates block of the 🤖 Guide (File) answer pasted into the bot, or 📅 Save dates below the Guide (API)): reminder one day before, plus daily analysis
 - Two horizons per asset: a 3-month plan (below) and a 5-year view from the Guide (why to own it with the figure the reason rests on, e.g. sales growth or margin, how to build up, what would break the reason; CaSa checks the reason in the yearly accounts of stocks and reminds you to review it every 3 months; the Guide sees your saved reason and says which of its assumptions new news or figures changed)
-- Trading plans in `planalert.ini` or via `/plan_alert`: buy-zone, sell-zone, stop-plan and a note per asset, checked every hour; messages "Turn up" (after the buy-zone a daily close above it again with a rising 12-day average – the buy-zone itself sends no message), sell-zone reached and stop-plan (a daily close below ends the plan); they depend on whether you hold the asset, plus daily analysis
+- Trading plans in `planalert.ini` or via `/plan_alert`: buy-zone, sell-zone, stop-plan and a note per asset. The zones are checked every hour, the stop at each daily close; the messages depend on whether you hold the asset and come with the daily analysis. The loss limit is apart from the plan (`total_loss_limit` in `config.ini`):
+
+  | What CaSa watches | When you get a message |
+  |---|---|
+  | Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
+  | Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
+  | Stop of your plan | After a daily close below your stop; the plan ends |
+  | Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
 - Quarterly results: automatic reminder one day before for all stocks in the alarm analysis (date from Yahoo; ETFs have none), plus daily analysis
 
 **Operation**
