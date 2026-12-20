@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.26` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.27` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -98,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Committed, not released** (in `CHANGELOG.md` [Unreleased], after 0.1.26): scheduled jobs guarded
+- **Released in 0.1.27** (20/12/2026, the user's "Ja, 0.1.27"; nothing local after it): scheduled jobs guarded
   (`main.guarded`, one Telegram message a day per failing job) and the bot's start without a network
   (`bootstrap_retries=-1`); `tests/test_guarded_jobs.py`. Not seen in real use. From the project review of
   20/12 (private report in `_archiv/`); its other points are open, see "Open points".

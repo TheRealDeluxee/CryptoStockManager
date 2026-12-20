@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.27] – 2026-12-20
+
 ### Fixed
 - An error in a scheduled job (an analysis, the plan check, the evening summary, a reminder ...) no longer ends CaSa without a message: the error goes to the log, Telegram says "Scheduled job failed: ..." (once a day per job) and CaSa goes on with the next job
 - Without a network at the start (e.g. the Raspberry Pi is faster than the router after a power cut) the Telegram bot keeps trying to connect; before, it gave up and CaSa stopped

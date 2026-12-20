@@ -86,11 +86,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.26** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.27** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- New section `[beta]` in config.ini for features in test: `patterntraining` (the pattern buttons) and `phases`
-- Phases (beta): a band above daily charts with the rising, sideways and falling stretches of the shown days
-- Update messages link to the changes with a short "What's new in 0.1.x"
+- An error in a scheduled job no longer stops CaSa: Telegram says "Scheduled job failed: ..." and the next job runs
+- Without a network at the start the Telegram bot keeps trying to connect
+- From 0.1.26: section `[beta]` in config.ini with the phase band above daily charts (`phases = yes`)
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
