@@ -33,6 +33,22 @@ Update this file when a task ends or the plan changes. Last update: 14/12/2026.
 - Nothing yet.
 
 ## Open points / ideas
+- Data-quality review (20/12, the user's request, analysis only, no code changed; report and reproduction
+  scripts local in `_archiv/data_quality/`): high - VROC5 (`func.ROC5`) turns its sign when the regression line
+  starts at or below zero ([10,10,10,10,200] -> -543 %); Yahoo filler rows (O=H=L=C=previous close, volume 0)
+  on real trading days count as days (one large Xetra stock: 33 days in 2025); the running trading day (09:30/17:45 runs,
+  /check, /analyse) counts as a close, its part-day volume pushes the volume signals down and the AI request
+  calls it "close". Medium - duplicate/unsorted/future/stale stock rows, no OHLC check (one missing high switches
+  every wick off), missing volume -> 0, backtests without these checks. Low - FX `merge_asof(nearest)` (no
+  measurable effect), crypto details, silent 0.0 values. Proposed: `data_quality.py` (OK/WARNING/ERROR by scope:
+  price, volume, wicks, today, fx) in `get_stock`/`get_crypto`, so live runs and backtests share it; stage 1 =
+  the three high findings. Waits for the user's go.
+- Raspberry Pi Imager 2.x (20/12, the user's test of the image): customisation (user, password, Wi-Fi, SSH) is
+  only offered for images that declare support (`init_format` in a repository JSON), not for "Use custom" -
+  the step is greyed out, and the image (pi-gen, no password for casa-user) cannot be used headless without it.
+  `docs/installation.md` and readme now name Imager 1.8.5 (with the user's screenshot of the settings, Wi-Fi
+  name and passwords hidden: `docs/imager_settings.png`). Open (only if 1.8.5 stops working): a repository
+  JSON so that Imager 2 offers the settings for the CaSa image.
 - Chart patterns (14/12, details in backtesting.md and decisions.md): the rule "the pattern marks the top of the
   trend before it" is not built (in the review it lost more clear charts than allowed, in the four-variant test it
   dropped 3 of 7 wrong test charts where 4 were needed); a double bottom in a sideways range (the second judge's

@@ -53,13 +53,17 @@ You need: a Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply,
 ### Step 1: Write the image
 
 1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/TheRealDeluxee/CryptoStockManager/releases/download/pi-image/casa-raspberry-pi.img.xz) (about 700 MB, also on the [release page of the image](https://github.com/TheRealDeluxee/CryptoStockManager/releases/tag/pi-image) under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly
-2. Install and start the **Raspberry Pi Imager** on your PC: [raspberrypi.com/software](https://www.raspberrypi.com/software/)
+2. Install and start the **Raspberry Pi Imager 1.8.5** on your PC: on its [release page](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) under *Assets* `imager-1.8.5.exe` (Windows), `Raspberry.Pi.Imager.1.8.5.dmg` (Mac) or `rpi-imager_1.8.5_amd64.deb` (Linux)
+
+   > **Important: use version 1.8.5, not the Imager 2.** The Imager 2 offers the settings of step 6 (user, password, Wi-Fi, SSH) only for the operating systems of its own list: for an image you choose with *Use custom* the step *Customisation* stays grey and the card is written without them. Without these settings you cannot log in to the Pi over the network. If the Imager 1.8.5 offers a newer version at its start, choose **No**.
 3. **Device**: your Raspberry Pi (4 or 5)
 4. **Operating system**: scroll down to **Use custom** and choose `casa-raspberry-pi.img.xz`
 5. **Storage**: your SD card
 6. **Next** → **Edit settings**:
-   - Tab *General*: user name **`casa-user`** and a password (note it down); Wi-Fi name and password (not needed with a LAN cable). Hostname (`casa-pi`), time zone (Europe/Berlin) and keyboard (German) are already set in the image
+   - Tab *General* (picture below): user name **`casa-user`** and a password (note it down); Wi-Fi name and password (not needed with a LAN cable) and *Wireless LAN country* **DE**. Hostname `casa-pi`, time zone Europe/Berlin and keyboard `de` as in the picture
    - Tab *Services*: **Enable SSH** → *Use password authentication*
+
+   ![Tab General of the settings in Raspberry Pi Imager 1.8.5](imager_settings.png)
 7. **Save** → **Yes** → **Yes**: the card is written (all data on it is deleted)
 8. Put the card into the Pi, connect power (and LAN), wait 2–3 minutes
 

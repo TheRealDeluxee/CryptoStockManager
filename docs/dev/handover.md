@@ -115,6 +115,9 @@ amounts): the repo is public. Last update: 14/12/2026.
 
 Waiting for the user - ask, do not assume:
 
+-1. Data-quality review of 20/12 (status.md, report in `_archiv/data_quality/`): stage 1 (VROC5, filler rows,
+   running trading day) only on the user's go. Imager 2.x greys out customisation for the custom image:
+   the guide now names Imager 1.8.5 with a screenshot of its settings (20/12, pushed on the user's word).
 0. 0.1.22 is committed, tagged and pushed (the user's word, 14/12). The Pi collects answers with 0.1.21
    (crypto buttons and Revise after its update to 0.1.22, point 1); stage 2 (train on the PC from about
    300-500 verdicts, registered blind test) only when enough are collected. The trained models stay out of CaSa

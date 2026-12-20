@@ -131,4 +131,4 @@ This application generates alerts based on technical indicators and market data 
 - [Binance](https://www.binance.com) — daily high and low of cryptocurrencies for the chart's volume profile (public data, no account)
 - [Yahoo Finance](https://finance.yahoo.com) — stock market data
 - [Claude Console](https://console.anthropic.com) — optional Claude API key for Guide (API)
-- [Raspberry Pi Imager](https://www.raspberrypi.com/software/) — writes the CaSa image to the microSD card (Option B)
+- [Raspberry Pi Imager 1.8.5](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) — writes the CaSa image to the microSD card (Option B); the Imager 2 has no settings for an own image
