@@ -18,10 +18,9 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 2. Current state
 
-- **Released: 0.1.22** (14/12/2026, tag `v0.1.22`). The Pi runs 0.1.21 (no `.git`: new code only by copying over
+- **Released: 0.1.23** (20/12/2026, tag `v0.1.23`). The Pi runs 0.1.21 (no `.git`: new code only by copying over
   `Z:` on the user's word, then a full restart).
-- **On `main`, not released** (committed and pushed 20/12/2026 on the user's word; everything in `CHANGELOG.md`
-  [Unreleased]):
+- **New in 0.1.23** (released 20/12/2026 on the user's word; everything in `CHANGELOG.md`):
   - stage 1 of the data-quality review: finished trading days (`func.finished_days`, `live_state`, `live_text`,
     `price_is_intraday`), loss limit and sell-zone `Intraday`, crypto plan stop on the 00:00 UTC close, VROC5 on
     the mean, filler rows dropped. Backtest again (`backtests/data_correction.py compare`): no decision of
@@ -68,8 +67,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 4. What changed
 
+- 0.1.23 (20/12/2026): see point 2.
 - 0.1.22 (14/12/2026): pattern buttons below crypto daily charts, "Revise: <answer>".
-- Local (20/12/2026): see point 2.
 
 ## 5. What failed and why (do not repeat)
 
@@ -95,8 +94,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-1. Release 0.1.23 - the user asked for a release on 20/12/2026; it is made only on "Yes, 0.1.23" (`VERSION`,
-   CHANGELOG, readme "Latest Version", commit, tag, push the tag; `/update` and `install_casa.bat` then take it).
+1. 0.1.23 is released (tag pushed 20/12/2026); nothing of it is seen in real use yet (Telegram, a real Guide
+   answer, the charts with hourly bars on the Pi).
 2. A blind comparison of old and new Guide answers (a few real answers, about 1 USD) - only on the user's go.
 3. Stage 2 of the data-quality review (status.md) - only on the user's go.
 4. The Pi to the new code (copy over `Z:`, full restart) - only when the user asks.

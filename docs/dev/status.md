@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.22` (14/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.23` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi has no Git copy: it gets a new version only when `main.py`, `func.py`, `classes.py`,
@@ -11,26 +11,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   restart of the process (`sudo systemctl restart casa` or a reboot): `/restart` in Telegram starts the manager
   again in the same process, so the old code stays in memory. Its packages fit the new `requirements.txt`
   (pandas 3.1.2, checked 13/12).
-- 0.1.22, not seen in real use yet: "There is a pattern" / "No pattern" below a crypto daily chart (`searched`
-  False in the JSON) and "Revise: <answer>" in Telegram. Answers given with 0.1.21 keep their old button "Saved:
-  ..." (no action).
-- 0.1.21 (runs on the Pi since 14/12 22:38, logfile), not seen in real use yet: the Guide (File) section "# Details" in a real answer (free in the user's app);
-  crypto and hourly messages without a pattern sentence; the pattern buttons in Telegram (they need
-  `helptrainingpattern = yes`) and the first files in `data/pattern_labels`; `update_config` adding `[patterns]`
-  to the Pi's config.ini.
-- 0.1.20, not seen in real use yet: the Telegram pause and its "active again" note with the real bot; retries and
-  kept messages after a network error, the level `NETWORK`; silent infos; dividends and the split by sector and
-  currency below the daily P&L; quality within the sector (330 companies: the first night loads them, until then
-  "not compared"); stock splits; the 22:30 stock run; a commodity in Telegram; the Guide's language question, the
-  analysts' estimates, the results date and the rule "only what is relevant" in a real answer (the tidied request
-  was checked with 9 answers, the relevance rule not: a test of 3 costs about 1 USD); the update button's way back;
-  the Windows setup with an old Python. Not built: the service unit hardening of package 6 (needs a Pi test).
-- 0.1.19, still not seen: the volume profile and the squares in a real alarm, the empty square in Telegram for
-  Windows, the comparison list at night (log line the next morning). The image built on 12/12
-  (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
-
-## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Committed and pushed on 20/12/2026, not released** (in `CHANGELOG.md` [Unreleased]):
+- 0.1.23 (20/12/2026), not seen in real use yet:
   - Stage 1 of the data-quality review (20/12): signals only on finished trading days (`func.finished_days`,
     `live_state`, `live_text`, `price_is_intraday`), loss limit and sell-zone `Intraday` with the current price,
     the crypto plan stop on the 00:00 UTC close, VROC5 on the mean, Yahoo's filler rows dropped; tests
@@ -64,6 +45,26 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     (`func.exchange_prices`), the chart in that currency with the euro in the legend; money (position, P&L, plans,
     risk class) stays in euro at each day's rate. Tests `tests/test_exchange_prices.py`. Checked with real charts on
     the PC; not seen in Telegram, not in a real Guide answer.
+- 0.1.22, not seen in real use yet: "There is a pattern" / "No pattern" below a crypto daily chart (`searched`
+  False in the JSON) and "Revise: <answer>" in Telegram. Answers given with 0.1.21 keep their old button "Saved:
+  ..." (no action).
+- 0.1.21 (runs on the Pi since 14/12 22:38, logfile), not seen in real use yet: the Guide (File) section "# Details" in a real answer (free in the user's app);
+  crypto and hourly messages without a pattern sentence; the pattern buttons in Telegram (they need
+  `helptrainingpattern = yes`) and the first files in `data/pattern_labels`; `update_config` adding `[patterns]`
+  to the Pi's config.ini.
+- 0.1.20, not seen in real use yet: the Telegram pause and its "active again" note with the real bot; retries and
+  kept messages after a network error, the level `NETWORK`; silent infos; dividends and the split by sector and
+  currency below the daily P&L; quality within the sector (330 companies: the first night loads them, until then
+  "not compared"); stock splits; the 22:30 stock run; a commodity in Telegram; the Guide's language question, the
+  analysts' estimates, the results date and the rule "only what is relevant" in a real answer (the tidied request
+  was checked with 9 answers, the relevance rule not: a test of 3 costs about 1 USD); the update button's way back;
+  the Windows setup with an old Python. Not built: the service unit hardening of package 6 (needs a Pi test).
+- 0.1.19, still not seen: the volume profile and the squares in a real alarm, the empty square in Telegram for
+  Windows, the comparison list at night (log line the next morning). The image built on 12/12
+  (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
+
+## On `main`, not released yet (goes into the next CHANGELOG entry)
+- Nothing unreleased on `main`.
 
 ## Open points / ideas
 - Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stage 1 done

@@ -80,12 +80,12 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.22** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.23** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Help train a pattern model: with `helptrainingpattern = yes` in `config.ini`, buttons below daily charts keep your verdict on a chart pattern (clear, borderline, wrong), a pattern CaSa missed or "no pattern" in the folder `data/pattern_labels` – crypto daily charts included
-- Changed your mind? **Revise: <your answer>** takes an answer back
-- 🤖 Guide (File): no limit on web searches and a section "Details" below the short answer
-- Chart patterns only in daily charts of stocks, ETFs and commodities, with stricter rules for level peaks and the troughs of a triple
+- **At a glance** in `/analyse`, plan and date alerts and below the Guide's short verdict: CaSa's own risk class 1–7, the largest fall of five years, market stress or mood, your position in euro and the price levels of your plan
+- Signals and figures only on finished trading days; the price of a running day is shown as `Intraday`
+- Chart: a finer volume profile from hourly bars with the value area and the price with the most volume (POC); support and resistance as bands, the next zones as lines
+- Stocks quoted outside the euro are analysed and charted in the currency of their exchange; position, profit and loss stay in euro
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

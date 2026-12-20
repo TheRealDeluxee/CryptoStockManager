@@ -7,7 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.23] – 2026-12-20
 
 ### Added
 - **At a glance** at the end of `/analyse`, plan and date alerts and below the short verdict of the Guide (API): CaSa's own risk class 1–7 (the limits of the EU risk classes applied to the volatility of five years of daily closes in EUR; a class changes only after four months in another class), how many times as volatile as the world stock market (FTSE All-World, VWCE.DE), the largest fall of five years; for stocks the OFR Financial Stress Index; your position with the loss to stop-plan and in a fall like the largest of five years, in euro
