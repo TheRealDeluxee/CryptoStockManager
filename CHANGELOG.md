@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.35] – 2026-12-20
+
 ### Changed
 - Chart: the Bollinger Bands are two thin grey lines with a lighter area between them, so they no longer compete with the price line and the red area below the buy price
 - Phase band (beta, `phases = yes`): flatter and calmer - no dark lower edge, no rounded ends, lighter text, a thin line where one phase ends and the next begins; the phases are found as before

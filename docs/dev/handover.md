@@ -14,7 +14,9 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 2. Current state
 
-- **Newest release: 0.1.34** (20/12/2026, tag `v0.1.34`, the user's "Ja, 0.1.34"). `main` is equal to it.
+- **Newest release: 0.1.35** (20/12/2026, tag `v0.1.35`, the user's "Ja, 0.1.35"). `main` is equal to it.
+- **New in 0.1.35:** the phase band flatter with thin lines between the phases, the Bollinger Bands as thin
+  lines (`func.draw_phases`, `func.plot_and_save`). Seen on one rendered chart, not in Telegram.
 - **New in 0.1.34** (two more reviews of a message, the user's "Ja"): the score no
   longer counts heavy volume next to a neutral price as a rise (`func.tech_analyse2/3`), `>99%` instead of
   `>100%`, "Price score" renamed to "Chart score" (the user's yes), no word behind it but a sentence "Raises the score: …", a new trigger text of Score>8,
@@ -32,7 +34,7 @@ amounts): the repo is public. Last update: 20/12/2026.
   (backtest.md, faq.md, features.md), the new `docs/glossary.md` and "A typical day with CaSa" in the readme.
   Not seen in Telegram.
 - **On the Pi: 0.1.25** is the last version confirmed there ("Update complete: CaSa 0.1.24 → 0.1.25"). The Pi
-  takes the newest tag with `/update`; 0.1.26 to 0.1.34 are not checked on the Pi.
+  takes the newest tag with `/update`; 0.1.26 to 0.1.35 are not checked on the Pi.
 - **The tags before 0.1.29 are gone from GitHub:** the history was rewritten on 20/12/2026 to remove two old
   pictures, so all old commit ids are gone. The backup bundle is in `backup/` (private); the Pi image is under
   the release `pi-image-2`. Details in status.md.
@@ -103,8 +105,6 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 
 Waiting for the user - ask, do not assume:
 
-- On `main` after 0.1.34, not released: the flatter phase band and the Bollinger Bands as thin lines (`func.py`,
-  alerts.md, configuration.md, CHANGELOG "Unreleased"); commit only on the user's word.
 
 - First: finish the backtest of the volume correction (`python backtests/volume_correction.py compare`, result
   into backtesting.md and README of backtests; 0.1.34 was released before the result, on the user's word), then
@@ -114,10 +114,10 @@ Waiting for the user - ask, do not assume:
   question); the clean-up of the tests (one test fails from 26/12/2026: `tests/test_data_quality.py`,
   `test_get_stock_merges_a_doubled_day_and_keeps_the_report`).
 
-0. After the update to 0.1.34: look at a real `/analyse` and a plan
+0. After the update to 0.1.35: look at a real `/analyse` and a plan
    alert in Telegram (the new headlines, the line with both scores). The demo animation in the readme and
    `docs/telegram_message.png` still show the old layout.
-1. The Pi takes 0.1.34 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
+1. The Pi takes 0.1.35 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and that config.ini.bak exists.
 2. Switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.
 3. Look at `docs/alerts.md` and `docs/configuration.md` on GitHub once in a browser.
