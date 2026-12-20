@@ -66,3 +66,13 @@
 - The results of the last daily analysis are kept over a restart: `/portfolio` works right away
 - Updates with `/update` and a daily check for a new release
 - `/settings`: Status, Update, Restart and Pause behind one menu item; Pause stops Telegram on this CaSa for 1 to 720 minutes (to test CaSa on a PC with the same bot), its messages follow afterwards
+
+## Known limitations
+
+- The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes hourly and daily candles from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
+- The hourly analysis is only scheduled for crypto; stocks are analysed daily.
+- `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
+- Sent alarms and date reminders are kept in `data/sent_alarms.json`: after a restart, an update or a power cut the same alarm of the same day is not sent again. If the file is missing or damaged, an alarm of the day can come once more.
+- Quarterly results dates come from Yahoo. Right after a report Yahoo often does not know the next date yet; it is picked up automatically as soon as it is announced. Some stocks (e.g. BAE Systems) have no date on Yahoo.
+- While an analysis is running, Telegram commands are processed afterwards.
+- Prices are shown in EUR; the chart of a stock quoted outside the euro is in the currency of its exchange, with the euro values in the legend.

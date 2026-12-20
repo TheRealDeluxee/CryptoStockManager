@@ -4,6 +4,13 @@
 
 **C**rypto **a**nd **S**tock **A**lert
 
+[![Version](https://img.shields.io/github/v/tag/TheRealDeluxee/CryptoStockManager?filter=v*&sort=semver&label=version)](CHANGELOG.md)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey)](docs/installation.md)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](docs/installation.md)
+
+**For long-term investors who want to stop checking prices all day.**
+
 CaSa watches your cryptocurrencies and stocks, analyses them with technical indicators and sends alerts, charts and daily summaries to **Telegram**. The same Telegram chat is used to control the program: run analyses on demand, record buys and sells, switch alarms on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
 
 ## Contents
@@ -56,16 +63,15 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 
 ## What does CaSa do?
 
-- **Market alerts:** notifications when your chosen signals are triggered.
-- **Plans and limits:** alerts for buy zones, sell zones, stop levels and position loss limits. CaSa never places trades.
-- **Risk in plain numbers:** `/analyse`, plan alerts and the Guide show a risk class from 1 to 7 based on five years of prices, compared with the world stock market, and what your position would lose at its stop or in a fall like the largest of five years, in euro.
-- **Portfolio tracking:** record purchases and sales in Telegram and receive evening summaries of your holdings and profit or loss.
-- **Dates and reminders:** upcoming earnings where dates are available, plus your own events.
-- **Optional AI research:** the Guide request as one file for ChatGPT or Claude (🤖 Guide (File)), the answer in English, German or French. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
+- **Alerts:** your chosen signals, plus buy zone, sell zone, stop and loss limit. CaSa never places trades.
+- **Risk in plain numbers:** a risk class from 1 to 7 and what your position could lose, in euro.
+- **Portfolio:** record buys and sells in Telegram; an evening summary with your profit or loss.
+- **Dates:** earnings reminders and your own events.
+- **Optional AI:** a second opinion from ChatGPT or Claude; save a suggested plan with one tap.
 
-Prices are displayed in EUR (the chart of a stock quoted outside the euro in the currency of its exchange, the euro values in the legend). Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
-
-CaSa provides signals and context, not investment advice. You decide how to act.
+Your records stay on your computer; only optional Claude requests go to Anthropic (billed by Anthropic). All
+features: [docs/features.md](docs/features.md). CaSa provides signals and context, not investment advice. You decide
+how to act.
 
 **You need:**
 
@@ -103,12 +109,10 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
 ## Known Limitations
 
-- The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes hourly and daily candles from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
-- The hourly analysis is only scheduled for crypto; stocks are analysed daily.
-- `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
-- Sent alarms and date reminders are kept in `data/sent_alarms.json`: after a restart, an update or a power cut the same alarm of the same day is not sent again. If the file is missing or damaged, an alarm of the day can come once more.
-- Quarterly results dates come from Yahoo. Right after a report Yahoo often does not know the next date yet; it is picked up automatically as soon as it is announced. Some stocks (e.g. BAE Systems) have no date on Yahoo.
-- While an analysis is running, Telegram commands are processed afterwards.
+- Free market data: prices can be a day late, and crypto is analysed on closing prices only.
+- Stocks are analysed once a day, crypto also every hour.
+- No signal had a proven edge in the backtests; see [alerts and backtests](docs/alerts.md).
+- Details: [features, known limitations](docs/features.md#known-limitations).
 
 ## Versioning
 
