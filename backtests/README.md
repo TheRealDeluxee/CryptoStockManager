@@ -15,6 +15,7 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `rank_52w_momentum.py` | planned: ranking by nearness to the 52-week high, momentum 12-1, both |
 | `base_breakout.py` | base at the support, then a close above the resistance; as trades A/B/C/D (run 20/12/2026: no edge) |
 | `earnings_drift.py` | planned: drift after a positive or negative earnings surprise |
+| `risk_warnings.py` | the three warnings as information about risk (20/12/2026): the lowest point of the 60 days after the signal against the usual one of the same asset; no risk information |
 | `slope_volume.py` | price slope and volume (20/12/2026): a steep rise with falling or rising volume, a slow rise with rising volume, on CaSa's own ranks of ROC5 and VROC5 |
 | `phase_strip.py` | not a signal: the phase strip of the chart (rising / sideways / falling, the user's idea 20/12/2026), how stable it is from day to day (four rounds of variants), blind eye checks of 30 charts and charts with the strip for the user |
 | `quality_data.py`, `quality_filter.py`, `quality_retest.py` | planned: quality figures as known at the time (SEC data, US companies), the filter alone, then with the retest pattern, stop and depot |

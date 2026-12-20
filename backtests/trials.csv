@@ -21,3 +21,4 @@ date;test;trials;counted;script
 20/12/2026;Analysis in the trading currency (stocks);1;held back: a rule-10 decision from edge to no edge (100-day low, neutral non-euro);currency_basis.py
 20/12/2026;Analysis in the trading currency, second test on new data (fresh_fx);1;switched: no criterion hit on 81 new non-euro stocks, no measurable difference;currency_basis.py fresh
 20/12/2026;Price slope and volume (steep rise with or without volume, slow rise with volume);3;no edge: F, C, S in assets and neutral (DSR <= 0.01);slope_volume.py
+20/12/2026;Warnings as information about risk (lowest point of the 60 days after Cross-EMA Sell, Negative-5, 100-day high);3;no risk information: 0.7-2.0 points deeper than usual, DSR <= 0.62, only in the first half;risk_warnings.py

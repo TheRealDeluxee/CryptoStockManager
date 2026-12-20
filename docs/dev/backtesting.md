@@ -267,8 +267,41 @@ user's own plan.
 | 20/12/2026 | Baseline outside the signal windows, market figure (finding H2 of the external review; rules written down before running): the baseline of an asset without the days up to 60 after each of its signals; the result minus the mean of all assets bought the same day for information; then the eight alarms judged again on the saved events of `data_correction.py` (new), also with the repaired hurdle; no trial | synthetic prices (50 assets, 10 years, 3 signals per asset and year, drift of 6 points after each); `assets`, `neutral`, `crypto` | **repaired, no alarm changes**: the drift is measured as 6.8 points on average over 4 seeds (before 4.5; without a drift 0.1). The alarms: none released; the t-values of the excess stay below 3 (largest: 100-day low in `neutral`, +1.4 points, t 2.1, DSR 0.56, random test p 0.11). Rule 10 sees an economic edge for the 100-day low (`assets`, `neutral`) and in `crypto` for Cross-EMA Sell, Negative-5 and Score>8, but the DSR (at most 0.56) and the random test (p at least 0.11) do not. The market figure is small too (at most +2.6 points, t at most 2.2). The review's statement "no proven edge" holds with the repaired method | `power_check.py`, `rejudge_alarms.py` |
 | 20/12/2026 | Comparing two methods (finding M4 of the external review; rule written down before running): difference of the mean excess with a 95 % range over calendar weeks (`common.compare_methods`), checked on synthetic data, then the two currency comparisons of 20/12/2026 again (euro = A, trading currency = B), information only; no trial | synthetic (10 seeds); non-euro stocks of `assets` and `neutral`, `fresh_fx`; 60 days | **rule in force**: synthetic 3-point gain found 10/10, two sides without a difference 10/10 without one. Currency: no alarm measurably worse in the trading currency in 24 rows; 22 without a measurable difference, 2 better (Positive-5 in `neutral` +1.7 points, range +0.1 to +3.5; Cross-EMA Sell in `fresh_fx` +0.8, +0.1 to +1.4) - about what chance gives in 24 rows (1.2 expected). The flip that held back the first test (100-day low, `neutral`) is +0.3 points, range -0.9 to +1.5: no measurable difference. The switch to the trading currency stays | `method_compare.py`, `power_check.py` |
 | 20/12/2026 | What a test can see (project review; written down before the code): `t overlap` (Newey-West over 12 weeks) and `needed for DSR 0.95` as information in every table; checked on synthetic series; then `rejudge_alarms.py` again; no trial | the events of 20/12/2026, 60 days | every decision as before (none released). `t overlap` is lower than `t` everywhere, in `neutral` by about a third: 100-day low 2.14 → 1.44, 100-day high 1.44 → 0.88, Cross-EMA Buy −2.90 → −1.78; in `assets` Cross-EMA Buy −2.49 → −1.88, the others below 1.2. Needed with 24 trials: 1.7-3.8 points (`neutral`), 3.0-6.2 (`assets`); measured between −2.1 and +2.0. The tests could not have seen an edge of 1-3 points ("Limits of the method") | `common.overlap_t`, `common.needed_excess`, `rejudge_alarms.py` |
+| 20/12/2026 | Warnings as information about risk (the user's go; rule written down before the script): is the lowest point of the 60 trading days after Cross-EMA Sell, Negative-5 and the 100-day high deeper than usual for the same asset? 3 trials, 174 in the ledger | the saved events of `data_correction.py` (`new`), `assets` and `neutral` decide, `crypto` described | **no risk information for any of the three.** Deeper than usual over the whole period, in points (`assets` / `neutral`): Cross-EMA Sell 1.4 / 1.0, Negative-5 2.0 / 1.2, 100-day high 1.0 / 0.7; `t overlap` 0.9-1.9, DSR 0.12-0.62, needed for DSR 0.95: 1.4-3.3 points. All of it comes from the first half (1.1-2.6 points); in the second half −0.4 to +0.3 (Negative-5 in `assets` 1.6). After Negative-5 in `neutral` the highest point was 3.0 points higher than usual too (`t overlap` 3.3): a wider range, not a one-sided danger - not in `assets` (−1.5). The buy signals look the same (Cross-EMA Buy 1.6 / 1.5 deeper), so the lowest point does not tell warnings from buy signals. No sentence about risk is added to the messages; not tried again with another horizon or threshold | `risk_warnings.py` |
 
 ## Planned
+
+### Warnings as information about risk (written down on 20/12/2026, before the script; run, see "Tests so far")
+
+The project review's advice ("Limits of the method"): a warning cannot pass rule 10, which asks for a fall after
+costs. It can still say something true: after it, the price fell deeper on the way than usual. That is a
+statement about risk, not about direction, and nothing is bought or sold on it.
+
+- **Signals, 3 trials:** the three warnings Cross-EMA Sell, Negative-5 and 100-day high. One measure each, no
+  variants. The five buy signals are printed for comparison and decide nothing (no trial).
+- **Events:** the saved events of `data_correction.py` (`new`: the program's code and prices of 20/12/2026).
+  Nothing is searched again. Independent cases per asset (rule 4), `assets` and `neutral`; `crypto` is described
+  only.
+- **Measure:** the lowest point = the lowest daily low of the 60 trading days after the entry (next open),
+  against the entry price, in % - the raw low, whatever direction the signal expects. Baseline: the mean lowest
+  point of all days of the same asset in the same half outside the 60 days after each of these signals
+  (`common.outside_windows`). Per case: deeper = baseline minus case, in points (positive = the price fell
+  deeper than usual). One value per calendar week (rule 6).
+- **Rule (risk information, all four must hold):**
+  1. `deeper` is at least **2 points** on average in **both halves**, in `assets` **and** in `neutral`;
+  2. at least 30 weeks per half (otherwise "too few independent cases - no conclusion");
+  3. the deflated Sharpe ratio of the weekly `deeper` series over the whole period is at least 0.95 with all
+     trials of the ledger including these three (174), in both universes;
+  4. `t overlap` of the whole period is at least 2 in both universes.
+- **Printed for the reading, deciding nothing:** the same for the highest point of the 60 days (`higher`). When
+  the highest point is higher than usual too, the signal marks a wider range of prices (more volatility), not a
+  one-sided danger, and any text built on it must say so.
+- **Expected:** volatility comes in clusters (Engle 1982 and Bollerslev 1986, textbook knowledge, not read), so a
+  wider range after a sharp fall (Negative-5) would be no surprise; for the two trend signals the review's
+  recalculation saw little.
+- **What follows:** a passed signal may get one sentence in its message, e.g. "after this warning the lowest
+  point of the next 60 days was on average x points deeper than usual" - built only on the user's go, never a
+  sell recommendation. A failed one stays as it is and is not tried again with another horizon or threshold.
 
 ### What a test can see: overlap-robust t and the excess needed (written down on 20/12/2026, before the code)
 

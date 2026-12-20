@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+- Phase band (beta): the texts no longer overlap in the 1-year chart - a text that is wider than its phase is shortened (without the change, then the arrow alone)
+
 ## [0.1.29] – 2026-12-20
 
 ### Changed

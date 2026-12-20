@@ -2625,6 +2625,8 @@ PHASE_STYLES = {'rising': ('#2e7d32', '#e3f1e4', '\u2197 Rising'), 'falling': ('
 def draw_phases(fig, ax1, df, history):
     """Beta (config.ini [beta] phases): one band above the price without gaps, a light fill per phase with a stronger
     line at the bottom (towards the price), an arrow and the name, the change of a rise or fall of 22 days or more.
+    A text that is wider than its phase is shortened: without the change, then the arrow alone, then nothing (the
+    1-year chart has many narrow phases).
     history: the long history of the chart ending on its last day (the phases need 250 days); nothing is drawn
     without it or without a daily range."""
     if history is None or history.empty or pd.Timestamp(history['Date'].iloc[-1]) != pd.Timestamp(df['Date'].iloc[-1]):
@@ -2644,6 +2646,8 @@ def draw_phases(fig, ax1, df, history):
                              mutation_aspect=aspect, facecolor='none', edgecolor='none', transform=band.transData)
     band.add_patch(outline)
     closes = df['Price'].to_numpy(float)
+    renderer = fig.canvas.get_renderer()
+    per_day = box.width * fig.get_figwidth() * fig.dpi / (x_right - x_left)      # pixels of one day in the band
     for first, last, label in found:
         line, fill, name = PHASE_STYLES[label]
         for patch in (Rectangle((first - 0.5, 0), last - first + 1, 1, facecolor=fill, edgecolor='none'),
@@ -2651,13 +2655,15 @@ def draw_phases(fig, ax1, df, history):
             band.add_patch(patch)
             patch.set_clip_path(outline)
         days = last - first + 1
-        text = name
+        texts = [name, name.split()[0], '']                      # longest first: the first that fits is shown
         if label in ('rising', 'falling') and days >= 22:
-            text = f"{name} \u00b7 {(closes[last] / closes[first] - 1) * 100:+.0f}%".replace('-', '\u2212')
-        if days < 12:
-            text = name.split()[0]
-        band.text((first + last) / 2, 0.57, text, ha='center', va='center', fontsize=7, fontweight='bold', color=line,
-                  clip_on=True)
+            texts.insert(0, f"{name} \u00b7 {(closes[last] / closes[first] - 1) * 100:+.0f}%".replace('-', '\u2212'))
+        shown = band.text((first + last) / 2, 0.57, '', ha='center', va='center', fontsize=7, fontweight='bold',
+                          color=line, clip_on=True)
+        for text in texts:
+            shown.set_text(text)
+            if not text or shown.get_window_extent(renderer).width <= days * per_day - 4:
+                break
     band.text(-0.012, 0.55, 'phases\n(beta)', transform=band.transAxes, ha='right', va='center', fontsize=5.6,
               color='0.45', style='italic', linespacing=0.95)
 

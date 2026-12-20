@@ -109,6 +109,10 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   (main.py, casa-update). Backup of the old repository: `backup/casa_before_history_rewrite_2026-12-20.bundle`
   (private). GitHub may still serve the old commits by their id until it cleans up; only its support can purge
   them at once.
+- **On `main` after 0.1.29, uncommitted** (20/12): phase band - a text wider than its phase is shortened
+  (name without the change, then the arrow alone, then nothing; measured with the renderer in `func.draw_phases`;
+  the user's picture of a 1-year chart with overlapping texts); the risk test of the warnings
+  (`backtests/risk_warnings.py`, trials.csv, backtesting.md, backtests/README.md): no risk information. 766 tests.
 - **In 0.1.29**: `.gitignore` also covers `sent_alarms.json`, `pattern_labels/`, `logfile*.txt`, `backup*/`
   and `*.ini.bak*` / `*.csv.bak*` next to `main.py` (the user's word 20/12; checked: no tracked file is hit).
 - **In 0.1.29, before the rewrite** (docs only): `docs/casa_demo.gif` in the readme instead of
@@ -160,8 +164,10 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), a private repository for `tests/`,
   `CLAUDE.md` and `evals/`; release and backtest as skills (the facts of CLAUDE.md are corrected); the alarms judged
   by risk information, rarity and plan discipline instead of return (the hurdle of t 4.4 cannot be passed by an
-  edge of 1-3 points: backtesting.md "Limits of the method") - the next step there is a rule for warnings (a
-  wider range of prices after the signal than usual), written down before it is run; pinned library versions for updates; no lock between the two processes'
+  edge of 1-3 points: backtesting.md "Limits of the method") - the warnings as risk information were tested on
+  20/12 (rule written down first, `backtests/risk_warnings.py`): none of the three passed, the lowest point after
+  them was 0.7-2.0 points deeper than usual, all of it from the first half, and the buy signals look the same;
+  rarity and plan discipline are untested; pinned library versions for updates; no lock between the two processes'
   writes to the INI files; no timeout of a Guide request. Done 20/12: `docs/trading_result.jpg` showed real
   amounts (the user's word) and is now a sample drawn by `func.create_pnl_chart` from invented figures; the old
   image is still in the git history (commit 59047c1) - removing it there needs a rewritten history and a forced
