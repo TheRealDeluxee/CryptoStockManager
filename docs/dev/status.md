@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.33` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.34` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -98,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
-- **On `main`, not released (20/12/2026, a fourth and fifth review of a message, the user's "Ja"):** the score no longer
+- **Released in 0.1.34 (the user's "Ja, 0.1.34"; 20/12/2026, a fourth and fifth review of a message, the user's "Ja"):** the score no longer
   counts heavy volume with a neutral price signal as a rise (`func.tech_analyse2`, `tech_analyse3`; the bars of
   VMA7 and VROC5 yellow then, `volume_tone` in `analysis_details`); the figure list shows at most `>99%`; "Price score" renamed
   to "Chart score", no word behind it, instead the sentence "Raises the score: … Lowers it: … No effect: …"; the trigger of

@@ -107,12 +107,12 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.33** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.34** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- One score in a message, with a word: `Price score 3/10 (weak)`; the trigger of the signal Score>8 is written in words, and one sentence explains a rising trend with a weak score
-- A [quick start for Windows](docs/installation.md) in seven steps
-- From 0.1.32: messages with a headline per paragraph: Trend, Price score, Market and Company; the price score stands above the figures that count for it, in `/analyse` with the investment risk next to it
-- From 0.1.32: new page [Glossary](docs/glossary.md): the short names of the messages (RSI14, R1/S1, FIFO, Lynch type ...) in plain words
+- The score is now called **Chart score** and says what raises and lowers it today; heavy trading without a clear price direction no longer raises it
+- Clearer sentences on the market (each number with its time span) and on the company (compared with its sector, both valuation figures named)
+- A [quick start for Windows](docs/installation.md) in eight steps
+- From 0.1.32: messages with a headline per paragraph (Trend, Chart score, Market, Company); new page [Glossary](docs/glossary.md): the short names of the messages in plain words
 - From 0.1.31: messages without "buy" or "sell" for CaSa's own signals; new page [Frequently asked questions](docs/faq.md)
 - From 0.1.28: demo alarm (Settings → **Demo** or `/demo 30`), a sample alarm marked as a demo, to show or record CaSa
 - From 0.1.28: new page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it

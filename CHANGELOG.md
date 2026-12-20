@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.34] – 2026-12-20
+
 ### Fixed
 - Score: heavy volume with a price that has no clear direction no longer counts as a rise. Until now it added up to 3 points for the 5-day move and up to 3 for the 7-day average (on about 15 % of the days, on average 2 points); one stock reached a chart score of 10/10 with a flat price this way. Now volume counts only together with a direction of the price, and the bars of VMA7 and VROC5 stay yellow without one. About one in seven Score>8 signals came from this and no longer appears
 - Figure list: the highest value of the last 100 shows `>99%` instead of `>100%`
