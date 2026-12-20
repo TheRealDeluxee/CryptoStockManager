@@ -155,7 +155,7 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   risk/reward check (user choice). `/ai_api_plan` and old `aipbtn` buttons run the Guide.
 - **Telegram is the only interface**: no web UI, no cloud; CaSa runs on the user's own computer.
 - **Releases are git tags**: `/update` on the Pi and `install_casa.bat` take the newest `v*` tag; a GitHub
-  release page is not needed (only the Pi image is attached to the release `pi-image`).
+  release page is not needed (only the Pi image is attached to the release `pi-image-2`, before 20/12/2026 `pi-image`).
 - **German stocks compared with their own index** (28/11/2026): DAX only for DAX members, otherwise MDAX or
   SDAX (Lufthansa moves with the mid caps, not with SAP or Siemens). Yahoo has no index membership, so the DAX
   members are a list in `func.DAX_MEMBERS` (40 companies, as of 22/06/2026) that has to be updated after a DAX

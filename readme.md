@@ -87,11 +87,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.28** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.29** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Demo alarm: Settings → **Demo** (or `/demo 30`) sends a sample alarm after some seconds, marked as a demo, to show or record CaSa
-- New page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it
-- From 0.1.27: an error in a scheduled job no longer stops CaSa, and the bot keeps trying to connect at the start
+- A short animation of an alert at the top of this page, recorded with the demo alarm
+- From 0.1.28: demo alarm (Settings → **Demo** or `/demo 30`), a sample alarm marked as a demo, to show or record CaSa
+- From 0.1.28: new page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

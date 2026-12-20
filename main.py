@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.28"
+VERSION = "0.1.29"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -1236,7 +1236,7 @@ class CryptoStockManager:
                 return types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
         head = run(['git', 'rev-parse', 'HEAD'])   # the program files of this version: the way back
         old = (getattr(head, 'stdout', '') or '').strip() if head.returncode == 0 else ''
-        steps = (['git', 'fetch', '-q', '--tags', 'origin'], ['git', 'checkout', '-q', version],
+        steps = (['git', 'fetch', '-q', '--tags', '--force', 'origin'], ['git', 'checkout', '-q', version],
                  [sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt'])
         for number, step in enumerate(steps):
             result = run(step)

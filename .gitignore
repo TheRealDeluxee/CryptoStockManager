@@ -26,15 +26,19 @@ Thumbs.db
 /guide_journal.csv
 /ai_prompt.txt
 /ai_prompt.old.txt
-/logfile.txt
-/logfile.old.txt
+/logfile*.txt
 /update_done.txt
 /daily_results.pkl
 /plots
 fundamentals_cache.json
 fundamentals_cache.json.tmp
+/sent_alarms.json
+/pattern_labels/
+/guide_journal.csv.bak
+/*.ini.bak*
+/*.csv.bak*
 /backup_symbols_*
-/backup/
+/backup*/
 # automatic tests: only local, not on GitHub
 /tests/
 /pytest.ini

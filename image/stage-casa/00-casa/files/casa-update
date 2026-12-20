@@ -22,7 +22,7 @@ if [ "$OLD" = "$TARGET" ]; then
     exit 0
 fi
 echo "CaSa $OLD -> $TARGET"
-git fetch -q --tags origin
+git fetch -q --tags --force origin
 git checkout -q "$TARGET"
 .venv/bin/python -m pip install -q --upgrade -r requirements.txt
 sudo systemctl restart casa

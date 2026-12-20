@@ -52,7 +52,7 @@ You need: a Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply,
 
 ### Step 1: Write the image
 
-1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/TheRealDeluxee/CryptoStockManager/releases/download/pi-image/casa-raspberry-pi.img.xz) (about 700 MB, also on the [release page of the image](https://github.com/TheRealDeluxee/CryptoStockManager/releases/tag/pi-image) under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly
+1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/TheRealDeluxee/CryptoStockManager/releases/download/pi-image-2/casa-raspberry-pi.img.xz) (about 700 MB, also on the [release page of the image](https://github.com/TheRealDeluxee/CryptoStockManager/releases/tag/pi-image) under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly
 2. Install and start the **Raspberry Pi Imager 1.8.5** on your PC: on its [release page](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) under *Assets* `imager-1.8.5.exe` (Windows), `Raspberry.Pi.Imager.1.8.5.dmg` (Mac) or `rpi-imager_1.8.5_amd64.deb` (Linux)
 
    > **Important: use version 1.8.5, not the Imager 2.** The Imager 2 offers the settings of step 6 (user, password, Wi-Fi, SSH) only for the operating systems of its own list: for an image you choose with *Use custom* the step *Customisation* stays grey and the card is written without them. Without these settings you cannot log in to the Pi over the network. If the Imager 1.8.5 offers a newer version at its start, choose **No**.

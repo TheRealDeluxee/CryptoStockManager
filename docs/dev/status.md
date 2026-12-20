@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.28` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.29` (20/12/2026; the only version tag on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -64,7 +64,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   the Windows setup with an old Python. Not built: the service unit hardening of package 6 (needs a Pi test).
 - 0.1.19, still not seen: the volume profile and the squares in a real alarm, the empty square in Telegram for
   Windows, the comparison list at night (log line the next morning). The image built on 12/12
-  (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
+  (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image-2`.
 
 - 0.1.26 (20/12/2026, the user's "Ja, 0.1.26"): not on the Pi yet (the user sends `/update`), not seen in real
   use: the move of `[patterns]` to `[beta]` on the Pi's config.ini, the phase band with `phases = yes` in Telegram,
@@ -98,7 +98,20 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
-- **On `main` after 0.1.28** (docs only): `docs/casa_demo.gif` in the readme instead of
+- **History rewritten, released as 0.1.29** (20/12/2026, the user's "Historie umschreiben und die alten
+  Bilder ganz entfernen" and "Ja, mit 0.1.29"): the old `docs/trading_result.jpg` (real amounts) and the four
+  versions of `docs/example_summary.png` were stripped from every commit with git-filter-repo
+  (`--strip-blobs-with-ids`) in a mirror copy; `main` pushed with force. All commit ids changed. The version tags
+  v0.1.0-v0.1.28 were deleted on GitHub instead of moved: a moved tag makes `git fetch --tags` fail on every
+  installed CaSa ("would clobber existing tag"; the update and casa-update stop there). For the same reason the
+  release of the Pi image moved from the tag `pi-image` to `pi-image-2` (docs/installation.md), and the branch
+  `casa-telegram-bugfixes` was deleted on GitHub (it held the pictures). The update now fetches with `--force`
+  (main.py, casa-update). Backup of the old repository: `backup/casa_before_history_rewrite_2026-12-20.bundle`
+  (private). GitHub may still serve the old commits by their id until it cleans up; only its support can purge
+  them at once.
+- **In 0.1.29**: `.gitignore` also covers `sent_alarms.json`, `pattern_labels/`, `logfile*.txt`, `backup*/`
+  and `*.ini.bak*` / `*.csv.bak*` next to `main.py` (the user's word 20/12; checked: no tracked file is hit).
+- **In 0.1.29, before the rewrite** (docs only): `docs/casa_demo.gif` in the readme instead of
   `docs/telegram_phone_watch.png` (the user's screen recording of the demo alarm inside their phone picture,
   waits shortened; the user's own 720 x 900 version is the one in the repo, 9 MB), and the sample
   `docs/trading_result.jpg`. The demo alarm was seen in Telegram in that recording (0.1.28 on the phone).
@@ -144,8 +157,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 ## Open points / ideas
 - Project review of 20/12/2026 (four independent reviewers and the chat; private report
   `_archiv/Projektpruefung_2026-12-20.md`). Done: guarded jobs. Open, each only on the user's go:
-  permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), `.gitignore`
-  gaps at the root (`sent_alarms.json`, `pattern_labels/`, `logfile.*.txt`), a private repository for `tests/`,
+  permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), a private repository for `tests/`,
   `CLAUDE.md` and `evals/`; release and backtest as skills (the facts of CLAUDE.md are corrected); the alarms judged
   by risk information, rarity and plan discipline instead of return (the hurdle of t 4.4 cannot be passed by an
   edge of 1-3 points: backtesting.md "Limits of the method") - the next step there is a rule for warnings (a

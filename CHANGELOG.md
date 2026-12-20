@@ -9,7 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.29] – 2026-12-20
+
 ### Changed
+- The version tags before 0.1.29 are no longer on GitHub: two old pictures were taken out of the repository's history, and the tags pointed at it. Installed versions update as before; an older version can no longer be installed by its tag. The Pi image is now under the release `pi-image-2`
+- The update also takes a tag that was moved on GitHub (`git fetch --tags --force`)
 - docs/alerts.md: the picture of the trading result is a sample with invented figures, in the current layout
 - Readme: a short animation of an alert on phone and watch (recorded with the demo alarm) instead of the still picture
 
@@ -289,7 +293,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - `config.ini` `[schedule]`: times of the daily analyses (default 09:30, 17:45, 22:30 – after the close in Asia, Europe and the USA), the evening summary (19:00), the date reminders (08:00) and the update check (19:30); added at the start
 - `assets.ini`: optional currency as fourth field, e.g. `TT = Trane Technologies; stock; 1; USD` (only for your overview)
 - Start message shows the computer and its operating system (e.g. "🖥 casa-pi", "💿 Debian GNU/Linux 13 (trixie)")
-- MIT `LICENSE` file; Raspberry Pi image as download in the release `pi-image`
+- MIT `LICENSE` file; Raspberry Pi image as download in the release `pi-image` (since 0.1.29: `pi-image-2`)
 
 ### Changed
 - Stocks can be watched at their home exchange (e.g. NVDA, TT, ASML.AS, BA.L) with real volume; prices are converted to EUR with the exchange rate of the same day (also GBp, JPY, HKD, CAD, NOK, SEK)
