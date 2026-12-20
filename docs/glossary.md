@@ -7,7 +7,7 @@ what it does not mean, and links to the page with the details.
 
 - The first lines: [Lynch type](#lynch-type) · [Trigger](#trigger) · [100d and 100h](#100d-and-100h) ·
   [Score > 8](#score--8)
-- The two scores: [Price score](#price-score) · [Investment risk](#investment-risk)
+- The two scores: [Chart score](#chart-score) · [Investment risk](#investment-risk)
 - The figure list: [vsSMA200](#vssma200) · [R1/S1](#r1s1) · [RSI14](#rsi14) · [SMA7 and VMA7](#sma7-and-vma7) ·
   [ROC5 and VROC5](#roc5-and-vroc5) · [vsIndex](#vsindex) · [Profit, Safety, Price, Growth](#profit-safety-price-growth)
   · [The bars](#the-bars)
@@ -36,7 +36,7 @@ type is unclear. More: [alerts](alerts.md).
 
 ### Trigger
 
-Example: `Trigger: Several chart figures turned strong, price above the 200-day average (100d) – worth a look`. The trigger says what happened in the chart and caused the
+Example: `Trigger: High chart figures together (RSI, momentum, volume), price above the 200-day average (100d) – worth a look`. The trigger says what happened in the chart and caused the
 message. The words at the end say what the signal asks of you: "worth a look" after a rise signal, "review your
 position" after a fall signal for an asset you hold, "a warning" for one you only watch. It is never advice to buy
 or sell. All triggers: [alerts](alerts.md).
@@ -49,27 +49,41 @@ yourself with `/analyse`.
 
 ### Score > 8
 
-The name of a signal in the settings and in the tables. In a message its trigger line says it in words: "Several
-chart figures turned strong, price above the 200-day average". Behind it is CaSa's internal score: it runs from
+The name of a signal in the settings and in the tables. In a message its trigger line says it in words: "High
+chart figures together (RSI, momentum, volume), price above the 200-day average". Behind it is CaSa's internal score: it runs from
 −18 to +18, adds up the figures 3 to 7 of the list (RSI, 7-day average, momentum, volume) and rose above 8 for the
-first time. A message never shows this number; the [price score](#price-score) from 1 to 10 says how today's
+first time. A message never shows this number; the [chart score](#chart-score) from 1 to 10 says how today's
 internal score ranks among the last 100 days. In the
 [backtest](#backtest) this signal had no proven [edge](#edge). More: [alerts](alerts.md).
 
 ## The two scores
 
-### Price score
+### Chart score
 
-Example: `Price score 3/10 (weak)`. It compares today's chart with the last 100 days of the same asset (hourly analysis:
-the last 100 hours). 10 means: today's rating is among the strongest 10 % of this period. The word says how to read
-the number: weak (1–3), medium (4–7), strong (8–10). Only the figures 3 to 7 count for it.
+Example: `Chart score 3/10`. It compares today's chart figures with the last 100 days of the same asset (hourly
+analysis: the last 100 hours). 10 means: today's rating is among the highest 10 % of this period. Only the figures
+3 to 7 count for it, in three parts:
+
+| Part | Raises the score | Lowers the score |
+|---|---|---|
+| RSI | a low RSI (the price fell a lot lately) | a high RSI |
+| 7-day average with its volume | a high average on heavy trading | a low average on heavy trading |
+| 5-day move with its volume | a rise on rising volume | a fall on rising volume |
+
+Volume strengthens the direction of the price. Without a clear direction it counts nothing, and with low volume
+the move counts nothing. The last sentence of the paragraph names today's parts: "Raises the score: … Lowers
+it: … No effect: …".
+
+The score mixes two things: a price that is rising, and a price that fell so far that the RSI is low. A high
+score can therefore stand above a falling price. It is no confirmed turn of the price: for that CaSa has its own
+signals, which wait until the 12-day average turns up.
 
 | Figure | Range | A high number means |
 |---|---|---|
-| Price score | 1 to 10 | today's chart is strong compared with the last 100 days |
+| Chart score | 1 to 10 | today's chart figures rate high compared with the last 100 days |
 | Investment risk | 1 to 7 | the price moved a lot over five years |
 
-A trend that is up with a weak score is no contradiction: the trend looks at 200 days, the score at the last
+A trend that is up with a low score is no contradiction: the trend looks at 200 days, the score at the last
 days. The message says so in one sentence when it happens.
 
 What it does not mean: a score of 9/10 is not a 90 % chance that the price rises. It says nothing about the company
@@ -79,7 +93,7 @@ and is no forecast. More: [alerts](alerts.md).
 
 Example: `Investment risk 6 of 7 (high)`. How much the price of the asset moved over the last five years: 1 is the
 lowest class, 7 the highest. It is CaSa's own estimate from past prices, not the official risk class of a product,
-and a future loss can be larger. Price score and investment risk stand side by side and are not added up: one rates
+and a future loss can be larger. Chart score and investment risk stand side by side and are not added up: one rates
 today's chart, the other the swings of five years. More: [features](features.md).
 
 ## The figure list
@@ -129,15 +143,16 @@ of the same sector; Safety has fixed limits:
 | Line | What it is |
 |---|---|
 | Profit | gross profit divided by everything the company owns (total assets) |
-| Safety | the Altman Z''-score, an estimate of the insolvency risk: safe above 2.6, risk below 1.1 |
-| Price | the valuation: company value divided by operating profit (EV/EBITDA); "loss" when there is an operating loss |
+| Safety | the Altman Z''-score, a model's estimate of the insolvency risk, no guarantee: "safe" above 2.6, "risk" below 1.1 |
+| Price | the valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ |
 | Growth | revenue growth of the last year |
 
 ### The bars
 
 Example: `🟩🟩🟩🟩⬜️ >77%`. The squares and the percentage show where today's value stands within the last 100
-values: `>77%` means higher than on 77 % of them. The colour says what it means for the asset: green good, yellow
-neutral, red bad. Details per line: [alerts](alerts.md).
+values: `>77%` means higher than on 77 % of them (the highest of the 100 shows `>99%`). A long bar is not a good sign by
+itself: the colour says what the position means for the asset, green good, yellow neutral, red bad. A high RSI has
+a long red bar; heavy volume is green only with a rising price and yellow without a clear direction. Details per line: [alerts](alerts.md).
 
 ## Your own position
 

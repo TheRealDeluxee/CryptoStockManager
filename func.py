@@ -3875,7 +3875,10 @@ def quality(symbol, name, peers, prices=None):
     sector = own.get('sector') or ''
     if sector:
         others = [entry for entry in others if entry.get('sector') == sector]
-    group = f"large {sector} companies" if sector else 'large companies'
+    # one name for the sector in a message: the one of the market paragraph (SECTOR_ETFS), not Yahoo's as well
+    # ("Consumer staples" next to "Consumer Defensive", review 20/12/2026)
+    sector_name = SECTOR_ETFS.get(sector, (None, sector))[1]
+    group = f"large {sector_name} companies" if sector else 'large companies'
     groups = {}   # per figure: the group of its rank, named in the words
 
     def share(key, value, lower_is_better=False):
@@ -3932,12 +3935,15 @@ def quality(symbol, name, peers, prices=None):
         # common financial terms, kept short: profitability = gross profit per total assets,
         # insolvency risk = Altman Z'' (risk of being unable to pay its debts)
         profit_level = None if profit is None else level(shares['profit'], 'high', 'low', 'average', 'unranked')
-        earns = {'high': 'is highly profitable for its asset base', 'low': 'has low profitability for its asset base',
-                 'average': 'has average profitability for its asset base',
+        # a position in the comparison list, said as one ("low profitability" read like an absolute verdict,
+        # review 20/12/2026); the insolvency risk is the estimate of a model
+        earns = {'high': f"earns more gross profit on its assets than most {groups['profit']}",
+                 'low': f"earns less gross profit on its assets than most {groups['profit']}",
+                 'average': f"earns about as much gross profit on its assets as {groups['profit']}",
                  'unranked': f"earns a gross profit of {profit or 0:.0f}% of its assets, {unranked}"}.get(
             profit_level, 'has no reported profitability figure')
-        safe = {'safe': 'has a low insolvency risk', 'grey': 'has a moderate insolvency risk',
-                'risk': 'has a high insolvency risk'}.get(zone, 'has no reported insolvency risk figure')
+        safe = {'safe': 'has a low estimated insolvency risk', 'grey': 'has a moderate estimated insolvency risk',
+                'risk': 'has a high estimated insolvency risk'}.get(zone, 'has no reported insolvency risk figure')
         # "but" when the two point in different directions (makes a lot but risky, makes little but safe)
         mixed = (profit_level == 'high' and zone in ('grey', 'risk')) or (profit_level == 'low' and zone == 'safe')
         if earns.startswith('has ') and safe.startswith('has ') and not mixed:   # "has … and a …", not "has … and has …"
@@ -3952,9 +3958,13 @@ def quality(symbol, name, peers, prices=None):
     elif price is None:
         cost = 'its valuation has no reported figure'
     else:
-        cost = level(shares['price'], f"it is cheaper than most {groups['price']}",
-                     f"it is more expensive than most {groups['price']}", f"it is about as expensive as {groups['price']}",
-                     f"it is valued at {price:.0f}x, {unranked}")
+        # the figure of line Price (Yahoo: the last 12 months) is named with its basis: next to the value on the
+        # yearly accounts below, "25x" in the list and "23x" in the sentence read like an error (review 20/12/2026)
+        months = f" ({price:.0f}x on the last 12 months)"
+        cost = level(shares['price'], f"it is cheaper than most {groups['price']}{months}",
+                     f"it is more expensive than most {groups['price']}{months}",
+                     f"it is about as expensive as {groups['price']}{months}",
+                     f"it is valued at {price:.0f}x on the last 12 months, {unranked}")
     if growth is None:
         grew = 'its revenue growth is not reported'
     else:
@@ -3972,7 +3982,7 @@ def quality(symbol, name, peers, prices=None):
         median = float(np.median(past))
         ratio = now / median
         past_tone = 1 if ratio < 0.9 else -1 if ratio > 1.1 else 0   # cheaper than its own past: good
-        basis = f"on its yearly accounts {now:.0f}x now against a median of {median:.0f}x"
+        basis = f"on its last yearly accounts {now:.0f}x now against a median of {median:.0f}x"
         cost += (f" {'but' if past_tone * tone('price') == -1 else 'and'} "
                  + (f"cheaper than at its past year-ends ({basis})" if past_tone == 1 else
                     f"more expensive than at its past year-ends ({basis})" if past_tone == -1 else
@@ -3980,7 +3990,9 @@ def quality(symbol, name, peers, prices=None):
     # "but" when price and growth point in different directions (cheap but shrinking, expensive but growing);
     # not twice in one sentence
     joint = 'but' if tone('price') * tone('growth') == -1 and ' but ' not in cost else 'and'
-    second = (f"Relative to its operating profit (EV/EBITDA), {cost} [[0]], {joint} {grew} [[1]]"
+    # EBITDA is not the operating profit (that is EBIT): named as what it is
+    second = (f"Measured by EV/EBITDA (company value against earnings before interest, tax, depreciation and "
+              f"amortisation), {cost} [[0]], {joint} {grew} [[1]]"
               if isinstance(price, (int, float)) else f"{cost} [[0]], {joint} {grew} [[1]]")
     second = second[0].upper() + second[1:]
     kind = lynch_type(own)   # shown below the name in the header (lynch_line)
@@ -4051,7 +4063,7 @@ def percentile_bar(percent, label='>{:.0f}%', tone=0):
 def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
                      asset_type=None, risk=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
-    risk: investment_risk() of the asset, shown next to the price score (/analyse, plan and date alerts).
+    risk: investment_risk() of the asset, shown next to the chart score (/analyse, plan and date alerts).
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
@@ -4077,7 +4089,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     def volume_tone(price, volume):
         # the effect of the volume on the score (tech_analyse2/3): more volume strengthens the move of the price,
         # less volume takes the points of the move away (a rise loses them: red; a fall loses them: green)
-        return (-1 if price < 0 else 1) if volume > 0 else -sign(price) if volume < 0 else 0
+        # a neutral price: the volume counts nothing, the bar stays yellow
+        return sign(price) if volume > 0 else -sign(price) if volume < 0 else 0
 
     def line(column, tone=0):
         # real value first, then a bar with its position within the last 100 values
@@ -4090,7 +4103,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         # ">73%" = higher than on 73 % of the last 100 values. For the score the RSI rank is
         # inverted (high RSI = overbought); here the real position is shown, as for all other lines.
         # No +/- signal marks: the traffic light at the top already shows the effect on the score.
-        higher = 100 - quantile if column == 'RSI14' else quantile
+        # the position counts today's value itself (calc_stat_limits: share at or below it), so the highest of
+        # 100 values came out as ">100%": shown as at most 99 (higher than the 99 others)
+        higher = min(100 - quantile if column == 'RSI14' else quantile, 99)
         return row(column, shown, higher, tone=tone)
 
     def block(lines, label):
@@ -4134,7 +4149,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         article = 'an' if kind[:1] in 'aeiou' else 'a'
         pattern_sentence = (f"A possible {kind} is forming, not confirmed yet." if pattern['status'] != 'breakout' else
                             f"The price broke {'down' if pattern['top'] else 'up'} out of {article} {kind}.")
-    # The summary: short paragraphs (trend and position, the figures of the price score, market and pattern, the
+    # The summary: short paragraphs (trend and position, the figures of the chart score, market and pattern, the
     # company) with the asset name and real numbers; each sentence ends with the numbers of its figures in the list
     # below. Each entry: (paragraph 0-3, sentence without the numbers, its lines in the numbered figure list)
     who = name or 'The asset'
@@ -4279,6 +4294,19 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         volume_sentence = f"However, trading volume fell{how}{vline}, making the {move} less convincing"
     else:
         volume_sentence = f"Trading volume fell{how}{vline}"
+    # what the score is made of today, in words: a number of 10 with a falling price needs its reason next to it
+    # (review 20/12/2026). The three parts as in score_only: RSI; 7-day average with its volume; 5-day move
+    # (counted twice) with its volume
+    points = {'the RSI': part_rsi, f"the 7-{span[:-1]} average with its volume": tech_analyse3(direction, volume, 0)[1],
+              f"the 5-{span[:-1]} move with its volume": tech_analyse2(push, flow, 0)[1] + push}
+    def listed(names):
+        return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+    sides = [(label, [key for key, value in points.items() if test(value)]) for label, test in
+             (('Raises the score', lambda v: v > 0), ('Lowers it', lambda v: v < 0), ('No effect', lambda v: v == 0))]
+    sides = [(label, names) for label, names in sides if names]
+    if sides and sides[0][0] != 'Raises the score':   # the first part names the score
+        sides[0] = ({'Lowers it': 'Lowers the score', 'No effect': 'No effect on the score'}[sides[0][0]], sides[0][1])
+    counts = '. '.join(f"{label}: {listed(names)}" for label, names in sides) + '.'
     groups += [
         # colours: the effect of each figure on the score (RSI inverted: low = green)
         (1, rsi_sentence, [line('RSI14', sign(signals['RSI14']))]),
@@ -4305,8 +4333,11 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             return f"the {label} ({signed(value)})"
 
         verdict = compare(market['index_1d'])
-        when = f"On {market['day']:%d/%m} " if market.get('stale') else ''   # the index is a day behind
-        subject = 'the asset' if when and who == 'The asset' else who
+        # each number with its time span: "in line with the S&P 500 (+1.5%)" (one day) next to "4.2 points
+        # worse" (five days) read like a wrong sum (review 20/12/2026)
+        when = (f"On {market['day']:%d/%m} " if market.get('stale')   # the index is a day behind
+                else 'On the last trading day ')
+        subject = 'the asset' if who == 'The asset' else who
         market_sentence = f"{when}{subject} {verdict} {other_text(market['index'], market['index_1d'], verdict)}"
         if market['sector']:
             sector = f"{market['sector'].split(' (')[0]} sector"
@@ -4318,9 +4349,14 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                                     f"{pct_text(market['sector_1d'])}")
         relative = market['relative_5d']   # the figure vsIndex in words: five days, stock minus index
         actor = 'the asset' if subject.lower() == 'the asset' else subject   # inside the sentence
-        market_sentence += (f". Over five days {actor} moved the same as the {market['index']}" if abs(relative) < 0.05
-                            else f". Over five days {actor} did {abs(relative):.1f} points "
-                                 f"{'better' if relative > 0 else 'worse'} than the {market['index']}")
+        both5 = all(isinstance(market.get(key), (int, float)) and math.isfinite(market[key])
+                    for key in ('asset_5d', 'index_5d'))
+        mine5 = f" ({signed(market['asset_5d'])})" if both5 else ''
+        theirs5 = f" ({signed(market['index_5d'])})" if both5 else ''
+        market_sentence += (f". Over five days {actor}{mine5} moved the same as the {market['index']}{theirs5}"
+                            if abs(relative) < 0.05
+                            else f". Over five days {actor}{mine5} did {abs(relative):.1f} points "
+                                 f"{'better' if relative > 0 else 'worse'} than the {market['index']}{theirs5}")
         market_tone = 1 if relative > 1 else -1 if relative < -1 else 0
         groups.append((2, market_sentence, [row('vsIndex', f"{relative:+.1f}%", market['higher'], tone=market_tone)]))
     if quality_info and not hourly:
@@ -4343,14 +4379,15 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
     if pattern_sentence:
         paragraphs[2].append(pattern_sentence)
+    paragraphs[1].append(counts)
     blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
     # no line that explains the squares below the list: the user had it taken out again (12/12/2026, "can be
     # deleted"); the sentences above name the figure numbers
     if pattern:
         blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
     # One headline per paragraph with the numbers of its figures (the user's layout 20/12/2026): only the figures
-    # of the second paragraph (RSI14 to VROC5) count for the price score, so the score stands above them alone -
-    # above all paragraphs "Price score 3/10" read like a contradiction to "the trend is up". The company has its
+    # of the second paragraph (RSI14 to VROC5) count for the chart score, so the score stands above them alone -
+    # above all paragraphs "Chart score 3/10" read like a contradiction to "the trend is up". The company has its
     # own headline (outside review 12/12/2026: "Score 1/10" read like a bad company next to high profits).
     def figure_range(numbers):   # " (1)", " (1, 2)", " (3–7)"
         if len(numbers) <= 2:
@@ -4359,27 +4396,30 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
 
     # without a rank (too little history) no number: the internal score (-18..+18) under the name of the price
     # score (1-10) read like a second scale (review 20/12/2026); it stays inside CaSa (alarm rules, journal)
-    score_name = 'Price score' if rank is None else f"Price score {rank}/10"
+    # "Chart score", until 0.1.33 "Price score": it rates RSI, momentum and volume of the chart, not the price -
+    # a high number above a falling price read like an error (the user's yes, 20/12/2026)
+    score_name = 'Chart score' if rank is None else f"Chart score {rank}/10"
     score_note = ('not available yet: too little history' if rank is None
                   else f"today's chart against the last 100 {unit}")
     titles = [f"<b>Trend{figure_range(figures[0])}</b>",
               f"<b>{score_name}{figure_range(figures[1])}</b> – {score_note}",
               f"<b>{'Market' if figures[2] else 'Chart pattern'}{figure_range(figures[2])}</b>",
               f"<b>Company{figure_range(figures[3])}</b>"]
-    # the two scores side by side below the first sentence, not as one number: the price score rates today's chart,
+    # the two scores side by side below the first sentence, not as one number: the chart score rates today's chart,
     # the investment risk the fluctuation of five years (risk: investment_risk(), only where it is loaded)
-    # a word behind each number, as the risk has one: is a high number good or bad? (review 20/12/2026; words,
-    # no coloured dots: the user's rule for Telegram). Limits as the colours of the evening summary.
-    score_word = '' if rank is None else 'weak' if rank <= 3 else 'strong' if rank >= 8 else 'medium'
-    head = ' · '.join(part for part in (f"{score_name} ({score_word})" if rank is not None else '',
+    # no word behind the chart score (0.1.33 had weak/medium/strong): a low RSI and heavy volume also raise it, so
+    # "10/10 (strong)" stood above a falling price (review 20/12/2026); the paragraph says what raises it
+    score_word = '' if rank is None else 'low' if rank <= 3 else 'high' if rank >= 8 else 'medium'
+    head = ' · '.join(part for part in (score_name if rank is not None else '',
                                         f"Investment risk {risk['class']} of 7 ({risk['word']})" if risk else '')
                       if part)
-    # only when trend and score seem to contradict each other (trend up with a weak score, trend down with a
-    # strong one): one sentence that says they measure different time spans (review 20/12/2026)
+    # only when trend and score seem to contradict each other (trend up with a low score, trend down with a
+    # high one): one sentence that says they measure different time spans (review 20/12/2026)
     clash = ''
-    if rank is not None and trend_tone and score_word == ('weak' if trend_tone > 0 else 'strong'):
-        clash = (f"\nThe trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}, but the figures of the "
-                 f"price score{figure_range(figures[1])} are {score_word}er than on most of the last 100 {span}.")
+    if rank is not None and trend_tone and score_word == ('low' if trend_tone > 0 else 'high'):
+        clash = (f"\nThe trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}, but the chart score"
+                 f"{figure_range(figures[1])} is {score_word}er than on most of the last 100 {span}: it rates "
+                 f"the last few {span}, not the trend.")
     head = f"<b>{head}</b>{clash}\n\n" if head else ''
     # In short: one plain first sentence from the figures below (trend of figure 1, the price over five values,
     # five days against the index): what happened, no forecast (outside review 12/12/2026: no core statement)
@@ -4451,7 +4491,7 @@ ALERTS = {
                        'head and shoulders; daily stock charts only)',
                        'a chart pattern breaks down'),
 }
-SCORE8_TRIGGER = 'Several chart figures turned strong, price above the 200-day average'   # the trigger line of Score>8
+SCORE8_TRIGGER = 'High chart figures together (RSI, momentum, volume), price above the 200-day average'   # the trigger line of Score>8
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
 # Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
@@ -4582,7 +4622,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Score>8: first daily value above 8 (no proven edge for stocks or crypto, docs/dev/backtesting.md)
     if daily and uptrend and score > 8 and score_before() <= 8:
-        # the trigger in words: "Score > 8" (the internal score) next to "Price score 10/10" read like one
+        # the trigger in words: "Score > 8" (the internal score) next to "Chart score 10/10" read like one
         # figure with two values (review 20/12/2026); the signal keeps its name Score>8 in the settings
         emit('score8', "141", "Buy", SCORE8_TRIGGER, value_ts,
              None)
@@ -4707,8 +4747,12 @@ def tech_analyse2(ROC5, VROC5, score):
     volume_text = VOLUME_MATRIX.get(VROC5, "error")
     momentum_text = MOMENTUM_MATRIX.get(ROC5, "error")
 
+    # the volume strengthens the direction of the price; without a direction (0) it counts nothing: high volume
+    # with a flat price was taken as a rise and gave up to +3 points (found 20/12/2026, backtesting.md)
     if ROC5 < 0: 
         VROC5_score = VROC5 * -1  
+    elif ROC5 == 0:
+        VROC5_score = 0
     else:
         VROC5_score = VROC5 
 
@@ -4755,6 +4799,8 @@ def tech_analyse3(SMA7, VMA7, score):
 
     if SMA7 < 0: 
         VMA7_score = VMA7 * -1  
+    elif SMA7 == 0:   # as in tech_analyse2: no direction, no volume points
+        VMA7_score = 0
     else:
         VMA7_score = VMA7 
 

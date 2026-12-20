@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+- Score: heavy volume with a price that has no clear direction no longer counts as a rise. Until now it added up to 3 points for the 5-day move and up to 3 for the 7-day average (on about 15 % of the days, on average 2 points); one stock reached a chart score of 10/10 with a flat price this way. Now volume counts only together with a direction of the price, and the bars of VMA7 and VROC5 stay yellow without one. About one in seven Score>8 signals came from this and no longer appears
+- Figure list: the highest value of the last 100 shows `>99%` instead of `>100%`
+
+### Changed
+- The "Price score" is now called **Chart score**: it rates the chart figures RSI, momentum and volume against the last 100 days, not the price itself. Nothing else about it changed
+- No word behind the score any more (0.1.33: weak, medium, strong) - a low RSI after a fall also raises the score, so "10/10 (strong)" could stand above a falling price. Instead the last sentence of its paragraph says what counts today: "Raises the score: … Lowers it: … No effect: …"
+- Trigger line of Score>8: "High chart figures together (RSI, momentum, volume), price above the 200-day average"
+- Market paragraph: every number with its time span - "On the last trading day …", then "Over five days Apple (−0.8%) did 4.2 points worse than the S&P 500 (+3.4%)"
+- Company paragraph: positions in the comparison list are worded as such ("earns less gross profit on its assets than most large … companies" instead of "has low profitability"), the insolvency risk is called estimated, EBITDA is no longer called operating profit, the valuation of line Price is named with its basis ("25x on the last 12 months") next to the value on the last yearly accounts, and the sector has one name in the whole message
+- Readme and docs: the two ways to ask an AI (free file, paid Claude API) told apart; quick start for Windows with an example line for `assets.ini`, the demo explained and a first real analysis as step 8; data sources and currencies in features.md in short separate points
+
 ## [0.1.33] – 2026-12-20
 
 ### Added

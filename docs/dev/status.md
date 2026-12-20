@@ -98,6 +98,15 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
+- **On `main`, not released (20/12/2026, a fourth and fifth review of a message, the user's "Ja"):** the score no longer
+  counts heavy volume with a neutral price signal as a rise (`func.tech_analyse2`, `tech_analyse3`; the bars of
+  VMA7 and VROC5 yellow then, `volume_tone` in `analysis_details`); the figure list shows at most `>99%`; "Price score" renamed
+  to "Chart score", no word behind it, instead the sentence "Raises the score: … Lowers it: … No effect: …"; the trigger of
+  Score>8 reworded (`func.SCORE8_TRIGGER`); the market paragraph names the last trading day and both 5-day
+  changes; the company sentences are relative, with "estimated" insolvency risk, EBITDA named correctly, the
+  value of line Price with its basis and one sector name (`func.quality`). Docs: alerts.md, glossary.md,
+  features.md, installation.md (quick start with 8 steps), readme, CHANGELOG. Backtest of the correction:
+  `backtests/volume_correction.py` (backtesting.md). Not seen in Telegram.
 - **Released in 0.1.33** (20/12/2026, the user's "Ja, 0.1.33"; a third review, the user's messages): the trigger of
   Score>8 in words (`func.SCORE8_TRIGGER`, also the demo), a word behind the price score, the sentence when trend
   and score clash, "not available yet" without a rank (`func.analysis_details`); readme introduction, quick start

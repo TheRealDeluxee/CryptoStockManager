@@ -61,7 +61,7 @@ In tests on ten years of past prices (backtests) no signal had a proven advantag
 at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
 
 **Does a high score mean I should buy?**
-No. The price score from 1 to 10 compares the current chart with the last 100 days of the same asset or, in the
+No. The chart score from 1 to 10 compares the current chart with the last 100 days of the same asset or, in the
 hourly analysis of cryptocurrencies, with the last 100 hours. A score of 9/10 does not mean a 90% chance that the
 price rises. It says nothing about the company and does not forecast the price. See
 [Understanding alerts and charts](alerts.md).

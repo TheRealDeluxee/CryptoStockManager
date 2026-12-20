@@ -10,9 +10,10 @@
 | 2 | Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot) |
 | 3 | Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat) and double-click it |
 | 4 | Answer the questions of the setup wizard (it asks for the token) |
-| 5 | Enter your first stock in the file `assets.ini` (the wizard names the folder) |
+| 5 | Enter your first stock: open `assets.ini` in the folder `data` with Notepad (the wizard names the folder). The file already has the line `[stocks]` with an example below it: write your stock into the next line, e.g. `AAPL = Apple; on; S&P 500`, and save. Do not add a second `[stocks]` line |
 | 6 | Start CaSa: double-click `start_casa.bat` |
-| 7 | Send `/demo 30` to your bot: a sample alarm arrives after 30 seconds |
+| 7 | Try a sample alert: send `/demo 30` to your bot. After 30 seconds a sample arrives with Apple's real chart and figures; its trigger is made up, and its buttons only explain what they would do |
+| 8 | Run your first real analysis: send `/analyse AAPL`. If chart and text arrive, your setup works |
 
 Each step in detail: [Windows: the setup wizard](#windows-the-setup-wizard). Words such as token or `assets.ini` are explained there and in the [glossary](glossary.md).
 

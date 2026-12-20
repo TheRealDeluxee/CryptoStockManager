@@ -15,7 +15,7 @@ CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram**
 
 Each alert says in plain words what changed and, for stocks, how the asset did against its market. Charts and a daily summary help you keep track of your portfolio.
 
-From the same Telegram chat you run analyses on demand, record buys and sells, switch alerts on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
+From the same Telegram chat you run analyses on demand, record buys and sells, switch alerts on and off, and plan important dates. For a second opinion CaSa writes a prepared analysis file that you upload to ChatGPT or Claude (free in CaSa). With an optional Claude API key the answer comes directly in Telegram (Anthropic charges for each request).
 
 Free and open source. No subscription. No automatic trading.
 
@@ -88,7 +88,7 @@ In the latest test on past prices (backtest) no signal had a proven advantage ov
 - **Risk in plain numbers:** a risk class from 1 to 7 and what your position could lose, in euro.
 - **Portfolio:** record buys and sells in Telegram; an evening summary with your profit or loss.
 - **Dates:** earnings reminders and your own events.
-- **Optional AI:** a second opinion from ChatGPT or Claude; save a suggested plan with one tap.
+- **Optional AI:** a prepared file for ChatGPT or Claude, or with a Claude API key the answer directly in Telegram (billed by Anthropic); save a suggested plan with one tap.
 
 Your records stay on your computer. Messages and charts reach you through Telegram, and only optional Claude requests go to Anthropic (billed by Anthropic). All
 features: [docs/features.md](docs/features.md). CaSa provides signals and context, not investment advice. You decide

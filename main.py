@@ -394,7 +394,7 @@ def glance_text(glance, ladder):
 
 def glance_html(glance, ladder):
     """'At a glance' and the price levels for /analyse and plan alerts (Telegram HTML). The headline there is
-    "Risk": the block closes the message below Trend, Price score, Market and Company (the Guide answer keeps
+    "Risk": the block closes the message below Trend, Chart score, Market and Company (the Guide answer keeps
     "At a glance", glance_text)."""
     parts = []
     if glance:

@@ -15,6 +15,13 @@ amounts): the repo is public. Last update: 20/12/2026.
 ## 2. Current state
 
 - **Newest release: 0.1.33** (20/12/2026, tag `v0.1.33`, the user's "Ja, 0.1.33"). `main` is equal to it.
+- **On `main`, not released** (two more reviews of a message, the user's "Ja"): the score no
+  longer counts heavy volume next to a neutral price as a rise (`func.tech_analyse2/3`), `>99%` instead of
+  `>100%`, "Price score" renamed to "Chart score" (the user's yes), no word behind it but a sentence "Raises the score: …", a new trigger text of Score>8,
+  the market paragraph with its time spans, relative company sentences (`func.quality`), docs and CHANGELOG
+  "Unreleased". Reasons: decisions.md "The score: volume needs a direction". The backtest of the correction
+  (`backtests/volume_correction.py`, rule in backtesting.md) was started; its result row in backtesting.md
+  "Tests so far" and `backtests/README.md` is written only when `compare` has run.
 - **New in 0.1.33** (a third review): the trigger
   of Score>8 in words, a word behind the price score (weak, medium, strong), one sentence when trend and score
   clash, "not available yet" without a rank; readme introduction, a quick start in installation.md, alerts.md
@@ -95,6 +102,13 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 ## 6. Next step
 
 Waiting for the user - ask, do not assume:
+
+- First: finish the backtest of the volume correction (`python backtests/volume_correction.py compare`, result
+  into backtesting.md and README of backtests), then commit and release only on the user's word.
+- Asked, not answered: fold the paragraphs of automatic alarms; a
+  test of the score groups 1-3, 4-6, 9-10 (rules first; a return edge is unlikely, the risk per group is the
+  question); the clean-up of the tests (one test fails from 26/12/2026: `tests/test_data_quality.py`,
+  `test_get_stock_merges_a_doubled_day_and_keeps_the_report`).
 
 0. After the update to 0.1.33: look at a real `/analyse` and a plan
    alert in Telegram (the new headlines, the line with both scores). The demo animation in the readme and
