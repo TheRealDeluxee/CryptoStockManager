@@ -777,6 +777,19 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await query.message.reply_text(text, reply_markup=markup)
 
 
+async def _cb_year_chart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "1 year chart" below /analyse: the chart of the 250 days the zones come from (main.year_chart); no message,
+    # only a short note on the button
+    query = update.callback_query
+    app = context.application
+    if not _authorized(update, app.bot_data['chat_id']):
+        await query.answer()
+        return
+    _, asset_type, symbol = query.data.split('|', 2)
+    _cmdq(app).put({'cmd': 'year_chart', 'symbol': symbol, 'type': asset_type})
+    await query.answer('The 1-year chart follows in a few seconds')
+
+
 async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # The language of a Guide answer was chosen: the request goes to the main program. The question loses its
     # buttons, so a second tap starts nothing (the Guide (API) costs money).
@@ -2516,6 +2529,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_language, pattern=r"^ail\|"))
+    app.add_handler(CallbackQueryHandler(_cb_year_chart, pattern=r"^year\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))

@@ -297,7 +297,7 @@ Each answered chart is a JSON file (all closing prices with their dates, CaSa's 
 ## hourly_bars (folder, created automatically)
 
 The hourly bars of the chart's volume profile, one file per asset (`stock_SAP.DE.csv`, `crypto_bitcoin.csv`):
-stocks from Yahoo (the last 6 months), crypto from Binance (the pair in `assets.ini`). CaSa adds new bars when the
+stocks from Yahoo (a year), crypto from Binance (the pair in `assets.ini`, 260 days). CaSa adds new bars when the
 file is older than an hour and drops bars older than about two years. Nothing to edit; a deleted file is loaded
 again at the next chart.
 

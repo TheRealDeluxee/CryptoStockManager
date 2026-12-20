@@ -13,8 +13,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (RESULTS, atr, baseline, entry_price, forward, judge, load_prices, print_portfolio,   # noqa: E402
-                    print_robustness, setup, simulate_trade, trade_report, universe)
+from common import (RESULTS, atr, baseline, data_report, entry_price, forward, judge, load_prices,   # noqa: E402
+                    print_data_report, print_portfolio, print_robustness, setup, simulate_trade, trade_report,
+                    universe)
 
 import numpy as np   # noqa: E402
 import pandas as pd   # noqa: E402
@@ -48,7 +49,8 @@ def signals_of(ticker, df):
         window = slice(t - BASE_DAYS, t)
         based = (support is not None and low[window].min() <= support['high']
                  and close[window].min() >= support['low'] - margin)
-        near_high = resistance['high'] >= 0.97 * high[t - 252:t].max()
+        # the 52-week high of the days before (at most 252; at t = 251 the slice t-252:t was empty, 20/12/2026)
+        near_high = resistance['high'] >= 0.97 * high[max(0, t - 252):t].max()
         kinds = ['break only'] + (['base+break'] if based else []) + (['base+break 52w'] if based and near_high else [])
         fwd = forward(df, t, 1, HORIZONS)
         if fwd is None:
@@ -72,7 +74,13 @@ def signals_of(ticker, df):
 
 
 def run(universe_name):
-    data = load_prices(universe(universe_name), universe_name)
+    print(f"\n######## base breakout · {universe_name} · {time.strftime('%d/%m/%Y %H:%M')} ########", flush=True)
+    expected = universe(universe_name)
+    data = load_prices(expected, universe_name)
+    # the data report the release needs since 09/12/2026 (added for the run of 20/12/2026; the signals are unchanged)
+    report = data_report(expected, data, min(df['Date'].iloc[0] for _n, df in data.values()),
+                         max(df['Date'].iloc[-1] for _n, df in data.values()))
+    print_data_report(report, universe_name)
     events, trades, base, hold = [], [], {}, []
     start = time.time()
     for ticker, (name, df) in data.items():
@@ -91,7 +99,7 @@ def run(universe_name):
     pd.set_option('display.width', 250)
     buy_and_hold = float(np.mean(hold)) if hold else None
     # rules 9 and 10: 3 signals x 4 trade variants = 12 trials (planned); the signals are variants of one idea
-    results = judge(ev, base, HORIZONS, 12, universe_name, use_pbo=True)
+    results = judge(ev, base, HORIZONS, 12, universe_name, use_pbo=True, data=report)
     for kind in results:
         for variant, trade_group in tr[tr['kind'] == kind].groupby('variant'):
             print(f"\n   trades {kind} · {variant}:")

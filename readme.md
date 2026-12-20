@@ -80,12 +80,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.23** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.24** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- **At a glance** in `/analyse`, plan and date alerts and below the Guide's short verdict: CaSa's own risk class 1–7, the largest fall of five years, market stress or mood, your position in euro and the price levels of your plan
-- Signals and figures only on finished trading days; the price of a running day is shown as `Intraday`
-- Chart: a finer volume profile from hourly bars with the value area and the price with the most volume (POC); support and resistance as bands, the next zones as lines
-- Stocks quoted outside the euro are analysed and charted in the currency of their exchange; position, profit and loss stay in euro
+- `/analyse`: the button **1 year chart** shows the 250 trading days the zones R1/S1 come from, with the volume profile of the whole time
+- Chart: the volume profile counts the same 250 days (hourly chart: 450 hours) as the zones; above each chart the time spans it covers
+- Guide: the growth the price assumes starts from the free cash flow of the last 12 months and warns when it was unusually low; the 5-year plan of a single stock says why it rather than more of the world stock market
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

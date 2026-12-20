@@ -20,6 +20,13 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   a prompt to review, not a timing tool (AAII, Rotblut 2014). What it can give: risk context (higher volatility
   at both extremes) and discipline - fear alone is no reason to sell, and none to buy. The surveys (15 % of the
   method) are paused and the formulas are not published.
+- **No slope ranks in the score** (20/12/2026, `backtests/slope_volume.py`, the user's idea): the score already
+  ranks the 5-day slope of the price (ROC5) and of the volume (VROC5); slopes of the other figures would count
+  the same move again. The user's two hypotheses were tested on CaSa's own ranks, written down before running:
+  a steep rise (top 10 % of 100 values) with falling volume was followed by an average 60 days (no fake), and
+  rising volume after a steep or a slow rise brought no edge either (slightly below average days, not
+  significant) - in both universes and both halves, DSR <= 0.01. So no new score part and no new sentence; the
+  "possible fake-out" wording of the score is description, not a tested warning.
 - **Crypto Fear & Greed stays background** (20/12/2026, `backtests/fear_greed.py`): for Bitcoin neither a fall of the index below 20 nor its recovery above 25 showed an edge (too few independent cases: 20 and 19 weeks of the 60 needed; described: after 60 days 9-12 points worse than an average Bitcoin day, also against days of the same market phase). The line stays information; do not offer it as a signal again without new data.
 - **AI evaluation: CaSa computes the risk, the AI explains it** (20/12/2026, the user's go after the review of their concept). (1) Risk class 1-7 = the limits of the EU PRIIPs classes (0.5/5/12/20/30/80 % a year) applied to the plain volatility of the daily closes in EUR over five years: CaSa's own class, not a product's official one. Volatility, downside deviation and expected shortfall ranked the assets almost alike (Spearman 0.99) and volatility was the most persistent between the first and the last five years (0.73; the largest fall 0.11). As in the EU rule a class changes only after four month ends in another class: check of 124 assets of the backtest price files, 0.18 -> 0.13 changes per asset and year, the most 9 -> 3 in five years. Less than two years of history: no class. (2) The yardstick is the world stock market, VWCE.DE (FTSE All-World, in EUR): "x times as volatile" (Finanztest's idea of a factor against the world market). (3) Stocks: the OFR Financial Stress Index (free CSV of the US Office of Financial Research, about two business days late) instead of CNN's Fear & Greed (no official access); its words come from the percentile since 2000, because its median is about -1.3, not 0. (4) The position in euro only from CaSa's figures (stop-plan, the largest fall); the AI must not estimate other amounts. (5) Price levels as text lines, not a second picture: exact numbers, the chart already draws support and resistance. (6) No risk block below alarms: it needs five years of prices per asset in every daily run; `/analyse`, plan and date alerts and the Guide have it. (7) The Guide (API) gets the block from CaSa after the short verdict (the AI is told not to repeat it); the File version asks the AI app to write it, keeps Details to six subsections and moves the blocks to an appendix. (8) The short verdict ends with a review date. A blind comparison of old and new Guide answers costs API money: only with the user's word. The risk/return picture of the whole portfolio is left for later (roadmap).
 - **Finished trading days for signals, the current price for price alarms** (20/12/2026, stage 1 of the
@@ -153,6 +160,13 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   so: last year's free cash flow (the figure is too high after heavy investment, at a cyclical low or with a
   financing arm), one return for all, free cash flow growth taken as sales growth. With today's price (the cached
   market value moved by the price change since loading), for the AI only, not for banks and insurers.
+  Since 20/12/2026 (the user's AI review of a Guide answer) the start is the free cash flow of the last 12 months
+  (Yahoo's trailing cash flow, one more request) when they end after the last yearly accounts: for one large US
+  company the positive year 2025 gave "43 % a year", while the 12 months to 30/09/2026 were clearly negative ("not
+  computable"). The line names the period and adds a warning when that free cash flow was below half the net
+  income of the same period (the 12 months: Yahoo's netIncomeToCommon; a year: the income statement) - a rough
+  threshold, not tested (another large US company: 42 %). The 5-year plan of a single stock also says why it rather than more of the world stock market
+  (Bessembinder 2018: most single stocks did worse than the market over their listed life).
   Damodaran: a story that moves no value driver (sales growth, margin, investment, risk) cannot move the value,
   so the 5-year reason and `thesis-5y` name their figure and the break is a figure where possible.
   Read at the same time, nothing built: the CFA report on LLM bias (Tait & Pisaneschi, 2026: framing changed the
@@ -847,3 +861,17 @@ in euro at each day's rate: position, profit and loss, the day change, the weekl
 (`calc_state_fuctions(eur=)`, `live_state`, `cl.daily_prices` on `PriceEUR`), the AI's euro day change, the risk
 class (`long_prices`). Crypto stays on CoinGecko's euro prices (a dollar analysis would need another source). The
 first test's result stays as reported.
+
+**Volume profile over the history of the zones** (20/12/2026, the user: the 250 days of the zones for the profile
+too, the rows outside the chart cut off, so that its peaks can be compared with support and resistance). The profile
+counted the shown 100 values (TradingView's "visible range"); now the 250 days / 450 hours the zones come from,
+drawn for the chart's prices (a "fixed range" profile cut to the chart). The axis stays the chart's: a wider axis
+for old prices would squeeze the price line. Rows keep the height of the shown range (40-150) and continue beyond
+it, so the value area belongs to the whole profile; the shown rows are scaled to the longest shown row. No POC
+line or label (the user's wish 20/12/2026, after seeing it: it cluttered the chart; the longest row shows the price
+with the most volume, and a POC outside the chart is not named). Only a picture, as before: a free test of volume-based levels found no edge, so
+alarms, score and AI do not use it. Real charts 20/12: the POC moved for Bitcoin (74.2K to 56.0K EUR) and one
+European stock (closer to its R1), stayed for Oracle and SAP, and lies above the chart in one US stock's hourly chart.
+Hourly bars: Yahoo a year (then a month to add), Binance 260 days. Practitioners read a long profile with the
+long price line (where and when the volume formed), so `/analyse` also has the button "1 year chart": the 250
+days as one chart with the whole profile, only on request (no extra message below alarms).

@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [0.1.24] – 2026-12-20
+
+### Added
+- `/analyse`: the button **1 year chart** below the chart sends the chart of the last 250 trading days (crypto: 250 days), the time the zones R1/S1 come from, with the volume profile of the whole time – to see where the volume formed and how the price passed the zones
+- Above each chart the time it covers, and the longer time of the zones and the volume profile, e.g. "Chart: 100 days · zones and volume profile: 250 days"
+
+### Changed
+- Guide: the growth the price assumes starts from the free cash flow of the last 12 months when they are newer than the last yearly accounts, names that period and says when this free cash flow was below half the net income (then the figure overstates the growth needed); the 5-year plan of a single stock says why it rather than more of the world stock market
+- Chart: the volume profile counts the same history as the zones R1/S1 – the last 250 trading days in a daily chart, 450 hours in an hourly chart – and shows the rows of the chart's prices, so its peaks can be compared with the zones. The line and label of the price with the most volume (POC) are gone: the longest row shows it. The hourly bars are loaded for a year (stocks) or 260 days (crypto) the first time
+
 ## [0.1.23] – 2026-12-20
 
 ### Added

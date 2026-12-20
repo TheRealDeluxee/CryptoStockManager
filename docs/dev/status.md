@@ -3,16 +3,18 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.23` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.24` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
-- The user's Pi runs the CaSa image since 20/12/2026 (a Git copy of `v0.1.22`, Python 3.13, service `casa`;
+- The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
   checked over `Z:`: `.git` there, every program file equal to the tag). So it updates itself: the daily check
   (`update_check`, 19:30) or `/update` sends "New CaSa version" with the button "Update now" (`git checkout` of
   the newest tag, pip, restart by the service, then "Update complete"); `casa-update` on the Pi does the same.
   Copying over `Z:` is no longer needed. The check stays daily (the user's choice 20/12, not hourly): after a
   release the user sends `/update`.
-- 0.1.23 (20/12/2026), not seen in real use yet:
+- 0.1.23 (20/12/2026) runs on the Pi since 20/12 13:15: the first update by the button worked ("Update complete",
+  `ai_prompt.txt` replaced by the new template, the first `data/hourly_bars` file with a stock chart). Not seen in
+  real use yet:
   - Stage 1 of the data-quality review (20/12): signals only on finished trading days (`func.finished_days`,
     `live_state`, `live_text`, `price_is_intraday`), loss limit and sell-zone `Intraday` with the current price,
     the crypto plan stop on the 00:00 UTC close, VROC5 on the mean, Yahoo's filler rows dropped; tests
@@ -64,10 +66,36 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   Windows, the comparison list at night (log line the next morning). The image built on 12/12
   (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
 
+- 0.1.24 (20/12/2026, the user's "Ja, 0.1.24"): not on the Pi yet (the user sends `/update`), not seen in
+  real use:
+  - Volume profile over the long history of the zones (250 days / 450 hours, the user's wish 20/12): rows of the
+    same height beyond the shown price range, only the shown rows drawn, the value area of the whole profile; no
+    POC line or label any more (the user's wish 20/12: the longest row shows it); Yahoo hourly bars for a year (then a month to add), Binance 260 days (a
+    shorter cache is loaded again); `spread_volume` in parts of 1000 bars. `plot_and_save(profile_df=)`,
+    `CryptoStock.profile_history`. Checked with real charts on the PC (Oracle, SAP, Bitcoin, a US stock hourly
+    and others); not seen in Telegram.
+  - Button "1 year chart" below `/analyse` (the user's choice after the question on best practice: a long
+    profile is read with the long price line): `main.year_chart` draws the 250 days of the zones with the
+    profile of the whole time; the tap answers with a note on the button, no extra message. Tests
+    `tests/test_year_chart.py`; real charts on the PC; not seen in Telegram.
+  - Growth the price assumes from the free cash flow of the last 12 months when newer (`func.latest_free_cash`,
+    `ttm_cashflow`; cache keys `fcf_end`, `fcf_kind`, `fcf_net`, old entries say "the last year" until their
+    weekly reload), with a warning below half the net income; the Guide's 5-year plan asks "why this stock
+    rather than more of the world stock market" (the user's AI review of a Guide answer). Not seen in a real
+    Guide answer.
+  - Backtest `backtests/slope_volume.py` (the user's idea, slopes and volume): no edge, nothing built
+    (backtesting.md, decisions.md).
+  - Above each chart its time spans (`func.span_title`, the user's wish): "Chart: 100 days · zones and volume
+    profile: 250 days", hours for hourly charts, one span for the 1-year chart.
+
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- Nothing unreleased on `main`.
+- Nothing yet.
 
 ## Open points / ideas
+- `backtests/base_breakout.py` (base at support, then a close above resistance - the entry rule of many
+  strategies; registered 01/12/2026, 12 trials in the ledger) ran on 01/12/2026 (result files local), but its
+  result was never written into backtesting.md. To do: run it again with today's code and record it (no new
+  trial).
 - Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stage 1 done
   (local, above). Stage 2 waits for the user's go: medium - duplicate/unsorted/future/stale stock rows, no
   OHLC check (one missing high switches every wick off), missing volume -> 0, backtests without these checks;

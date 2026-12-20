@@ -15,6 +15,7 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `rank_52w_momentum.py` | planned: ranking by nearness to the 52-week high, momentum 12-1, both |
 | `base_breakout.py` | planned: base at the support, then a close above the resistance; as trades A/B/C |
 | `earnings_drift.py` | planned: drift after a positive or negative earnings surprise |
+| `slope_volume.py` | price slope and volume (20/12/2026): a steep rise with falling or rising volume, a slow rise with rising volume, on CaSa's own ranks of ROC5 and VROC5 |
 | `quality_data.py`, `quality_filter.py`, `quality_retest.py` | planned: quality figures as known at the time (SEC data, US companies), the filter alone, then with the retest pattern, stop and depot |
 | `dip_vs_trend.py` | buying after a clear fall vs. at the trend turn (Cross-EMA Buy), both with a stop; exits Cross-EMA Sell or 60 days; 16 trials; runs the function tests and the data check first |
 | `rsi_method.py` | the RSI with Wilder's smoothing vs. simple 14-day means for Score>8 and Oversold (check before the switch on 12/12/2026); 4 trials |

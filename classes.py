@@ -212,6 +212,9 @@ class CryptoStock:
         self.state.pattern = func.chart_pattern(df) if searched else None
         # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
         self.pattern_prices = df[['Date', 'Price']] if data_type == '100d' else None
+        # the long history for the chart's volume profile (the values of the zones), before cutting
+        self.profile_history = (data_type, df[[column for column in ('Date', 'Price', 'PriceHigh', 'PriceLow',
+                                                                     'PriceNative', 'Volume') if column in df]])
         self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
@@ -236,15 +239,18 @@ class CryptoStock:
         last_line = self.target_line()   # stocks and ETFs: share / target weight
         if self.type == 'crypto' and self.symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
             last_line = func.fear_greed_line()
+        # the volume profile counts the long history of the zones (250 days / 450 hours), cut to the chart
+        kept = getattr(self, 'profile_history', None)
+        history = kept[1] if kept is not None and kept[0] == data_type else df
         if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
-            df = func.crypto_day_range(df, self.symbol)
-        volume_bars = func.chart_volume_bars(df, self.type, self.symbol, data_type)   # hourly bars: finer profile
+            history = func.crypto_day_range(history, self.symbol)
+        volume_bars = func.chart_volume_bars(history, self.type, self.symbol, data_type)   # hourly bars: finer profile
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
             func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
-                               volume_bars)
+                               volume_bars, profile_df=history)
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run

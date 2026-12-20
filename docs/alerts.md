@@ -98,6 +98,9 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 *Fake-out*: the price moves, but volume does not support the move.
 
 **Chart**
+- Above the chart: the time it shows and, when longer, the time of the zones and the volume profile, e.g.
+  "Chart: 100 days · zones and volume profile: 250 days" (hourly charts in hours; the 1-year chart: "Chart, zones
+  and volume profile: 250 days")
 - Black line: price; dotted lines: fast/slow EMA; grey band: Bollinger Bands
 - Triangles: EMA crossovers; dots: 100-day high (red) and low (green) of the fast EMA (hidden when a chart pattern is drawn)
 - **R1 / S1**: nearest resistance above and support below the price, as a light band across the chart and the volume profile (the core of the zone: its centre ± half a normal day's range; stronger colour = at least 2 touches) with a tag outside the chart (▲/▼ = zone outside the visible range); left of the tag its value on the axis scale in % (like A: from your average buy price), the prices in the legend at the bottom right; the distance from today's price is in the sentences and the figure list
@@ -105,14 +108,16 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 - Black tag "A" on the left: current price, left of it its deviation in % (from your average buy price, as the axis); the price itself in the legend (bottom right next to the volume bars: the same tags A, R1, S1 with the price in € and the price in the own currency below it, smaller and in italics; a stock quoted outside the euro the other way round: first the price of its exchange, as on the axis, the euro value below)
 - **R2 / S2**: the next zone beyond R1 and S1, a thin dashed line with a lighter tag and its value in % (only when
   it is inside the chart)
-- Grey bars on the right: volume profile of the visible range, as on TradingView: how much was traded at each price.
-  Daily charts use hourly bars (stocks from Yahoo, crypto from Binance, the pair in `assets.ini`), each day weighted
+- Grey bars on the right: volume profile, as on TradingView: how much was traded at each price - over the same
+  history as R1/S1 (the last 250 trading days in a daily chart, 450 hours in an hourly chart), shown for the prices
+  of the chart. Daily charts use hourly bars (stocks from Yahoo, crypto from Binance, the pair in `assets.ini`), each day weighted
   with its full daily volume (Yahoo's hourly bars miss the opening and closing auctions); hourly charts their own
   bars (crypto: Binance's hourly volume, as CoinGecko's is a 24-hour sum). Without hourly bars each day's volume is
   spread from its low to its high (crypto: Binance's day candles; without a Binance pair or answer from the previous
   to the current price) and the profile is marked "estimated from daily ranges". As many rows as the data carry
-  (40 to 150: a row about a third of a bar's normal range). Darker part = value area (70 % of the volume); blue
-  line = price with the most volume (POC, its price on the line)
+  (40 to 150: a row about a third of a bar's normal range). Darker part = value area (70 % of the volume); the
+  longest row is the price with the most volume. Only to look at: alarms, score and the AI do not
+  use it
 - Right axis: prices in euro; a stock quoted outside the euro in the currency of its exchange, as on TradingView (CaSa analyses it on these prices, converted with today's rate; the euro values are in the legend)
 - Left axis: deviation in % from your average buy price (or from the average price if you don't own the asset)
 - Background (own positions): in profit green above your average buy price, in loss red below it, the other side white; watched assets grey

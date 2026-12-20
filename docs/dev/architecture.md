@@ -19,7 +19,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   then `load_config_items`.
 - Analyses: `hundred_day_analysis`, `hundred_hour_analysis` → `_analyse_items` (first `process_data` of all
   assets, then `plot_send`, journal and summary: target weights need all `cl.position_values`); one asset:
-  `single_daily_analysis` / `_daily_analysis`.
+  `single_daily_analysis` / `_daily_analysis`; its button "1 year chart" (`func.year_button`, callback `year|`,
+  `telegram_bot._cb_year_chart` -> command `year_chart`) -> `year_chart`: the 250 days of the zones as one chart.
 - AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`; the plan line has the 5-year view from
   `cl.plan_long_text`); `guide_request` adds the Guide task (one text for both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
   read by `cl.split_plan_command` and `cl.parse_plan_block`), `ai_api`

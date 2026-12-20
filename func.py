@@ -2316,7 +2316,8 @@ VALUE_AREA = 0.70         # share of the volume in the value area (TradingView, 
 HOURLY_DIR = 'hourly_bars'   # cache of hourly bars for the volume profile (in the data folder, private)
 HOURLY_FRESH = 3600          # seconds: a younger cache file is used as it is
 HOURLY_KEEP_DAYS = 760       # older hourly bars are dropped from the cache
-HOURLY_CRYPTO_DAYS = 150     # Binance: hourly candles loaded the first time (about 100 shown days and more)
+HOURLY_DAYS = 260            # calendar days of hourly bars the profile needs: crypto 250 days, stocks a year
+                             # of trading days (Yahoo: '1y'), as the long history of the zones
 
 
 def spread_volume(low, high, volume, edges):
@@ -2325,10 +2326,14 @@ def spread_volume(low, high, volume, edges):
     low, high = np.asarray(low, float), np.asarray(high, float)
     volume = np.nan_to_num(np.asarray(volume, float))
     width = high - low
-    overlap = np.clip(np.minimum(edges[1:], high[:, None]) - np.maximum(edges[:-1], low[:, None]), 0, None)
-    share = np.divide(overlap, width[:, None], out=np.zeros_like(overlap), where=width[:, None] > 0)
+    total = np.zeros(len(edges) - 1)
+    for start in range(0, len(low), 1000):   # in parts of 1000 bars: little memory also for 6000 hourly bars
+        part = slice(start, start + 1000)
+        overlap = np.clip(np.minimum(edges[1:], high[part, None]) - np.maximum(edges[:-1], low[part, None]), 0, None)
+        share = np.divide(overlap, width[part, None], out=np.zeros_like(overlap), where=width[part, None] > 0)
+        total += (volume[part, None] * share).sum(axis=0)
     flat = ~(width > 0)
-    return (volume[:, None] * share).sum(axis=0) + np.histogram(low[flat], bins=edges, weights=volume[flat])[0]
+    return total + np.histogram(low[flat], bins=edges, weights=volume[flat])[0]
 
 
 def profile_rows(low, high, lower, upper):
@@ -2366,10 +2371,11 @@ def value_area(profile, share=VALUE_AREA):
     return poc, low, high
 
 
-def _yahoo_hourly(symbol):
-    """Yahoo's hourly bars of the last 6 months in the currency of the exchange (pence as pounds, as PriceNative)."""
+def _yahoo_hourly(symbol, period='1y'):
+    """Yahoo's hourly bars of the period (a year: about 250 trading days; a month to add to the cache) in the
+    currency of the exchange (pence as pounds, as PriceNative)."""
     ticker = yf.Ticker(symbol)
-    hist = ticker.history(period='6mo', interval='1h', auto_adjust=False, timeout=20)
+    hist = ticker.history(period=period, interval='1h', auto_adjust=False, timeout=20)
     if hist is None or hist.empty:
         return None
     unit = 0.01 if ticker.get_history_metadata().get('currency') in ('GBp', 'GBX') else 1.0
@@ -2383,16 +2389,18 @@ def _yahoo_hourly(symbol):
 
 def _binance_hourly(coin, cached):
     """Binance's public hourly candles of the coin's pair (free, no key, 1000 per request), from the last cached hour
-    on (the first time 150 days); Day is the UTC date, as CoinGecko's daily values."""
+    on; the last 260 days when the cache is missing or starts later (a cache of 0.1.23 holds 150 days). Day is the
+    UTC date, as CoinGecko's daily values."""
     pair = _binance_pair(coin)
     if pair is None:
         return None
-    if cached is not None and not cached.empty:
-        start = int(pd.Timestamp(cached['Time'].max()).value // 10**6)
+    needed = pd.Timestamp.now(tz='UTC').tz_localize(None) - pd.Timedelta(days=HOURLY_DAYS)
+    if cached is not None and not cached.empty and pd.Timestamp(cached['Time'].min()) <= needed + pd.Timedelta(days=10):
+        start = int(pd.Timestamp(cached['Time'].max()).tz_localize('UTC').value // 10**6)
     else:
-        start = int((pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=HOURLY_CRYPTO_DAYS)).value // 10**6)
+        start = int(needed.tz_localize('UTC').value // 10**6)
     rows = []
-    for _ in range(6):   # at most 6000 hours (250 days)
+    for _ in range(7):   # at most 7000 hours (291 days)
         response = requests.get('https://api.binance.com/api/v3/klines', timeout=20,
                                 params={'symbol': pair, 'interval': '1h', 'startTime': start, 'limit': 1000})
         response.raise_for_status()
@@ -2412,9 +2420,10 @@ def _binance_hourly(coin, cached):
 
 def hourly_bars(asset_type, symbol):
     """Hourly bars (Time in UTC, Day, High, Low, Close, Volume) in the currency of their source, for the volume
-    profile: stocks from Yahoo (the last 6 months), crypto from Binance's candles of the coin's pair. Kept in
-    hourly_bars/ in the data folder: a file younger than an hour is used as it is, otherwise the new bars are added
-    (bars older than 760 days dropped). None without bars: the chart then spreads each day over its daily range."""
+    profile: stocks from Yahoo (a year, then the last month to add), crypto from Binance's candles of the coin's
+    pair (260 days). Kept in hourly_bars/ in the data folder: a file younger than an hour is used as it is, otherwise
+    the new bars are added (bars older than 760 days dropped). None without bars: the chart then spreads each day over
+    its daily range."""
     path = os.path.join(HOURLY_DIR, re.sub(r'[^A-Za-z0-9._-]', '_', f"{asset_type}_{symbol}") + '.csv')
     cached = None
     if os.path.exists(path):
@@ -2425,7 +2434,14 @@ def hourly_bars(asset_type, symbol):
         if cached is not None and time.time() - os.path.getmtime(path) < HOURLY_FRESH:
             return cached
     try:
-        new = _yahoo_hourly(symbol) if asset_type == 'stock' else _binance_hourly(symbol, cached)
+        if asset_type == 'stock':   # a month is enough when the cache holds the year and is at most 25 days old
+            now = pd.Timestamp.now(tz='UTC').tz_localize(None)
+            full_year = (cached is not None and not cached.empty
+                         and pd.Timestamp(cached['Time'].min()) <= now - pd.Timedelta(days=HOURLY_DAYS + 95)
+                         and pd.Timestamp(cached['Time'].max()) >= now - pd.Timedelta(days=25))
+            new = _yahoo_hourly(symbol, '1mo' if full_year else '1y')
+        else:
+            new = _binance_hourly(symbol, cached)
     except Exception as error:
         log_print(f"{symbol}: no hourly bars for the volume profile ({str(error).strip()[:120]})", level_of(error))
         return cached
@@ -2531,8 +2547,31 @@ def volume_profile(df, edges, keep=None):
     return spread_volume(low, high, volume, edges)   # no range (e.g. the first day): all at the price
 
 
-def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None):
-    """The chart of the shown values; volume_bars: the hourly bars of the volume profile (chart_volume_bars)."""
+def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None):
+    """The time spans of a chart in words: the shown values, the history of the zones (profile_df, the long history
+    they come from; without it LONG_HISTORY) and of the volume profile (profile: its number of values), equal spans
+    named together - 'Chart: 100 days · zones and volume profile: 250 days', 'Chart, zones and volume profile: 250
+    days'."""
+    unit = 'hours' if data_type == '100h' else 'days'
+    spans = {'Chart': shown}
+    if sr_zones and any(sr_zones):
+        spans['zones'] = (len(profile_df) if profile_df is not None and not profile_df.empty
+                          else LONG_HISTORY.get(data_type, shown))
+    if profile:
+        spans['volume profile'] = profile
+    groups = {}
+    for name, span in spans.items():
+        groups.setdefault(span, []).append(name)
+
+    def together(names):
+        return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+    return ' · '.join(f"{together(names)}: {span} {unit}" for span, names in groups.items())
+
+
+def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
+                  profile_df=None):
+    """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
+    hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
     if df is None or df.empty:
         raise ValueError("No chart possible without price data.")
     if df is not None and not df.empty:
@@ -2613,48 +2652,60 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         vp_share = 0.2
         ax1.set_xlim(-1, -1 + (len(df) + 1) / (1 - vp_share - 0.02))
 
-        # Volume profile (like TradingView "visible range"): volume per price row over the shown values, on the right
-        # in the background, the longest row 18 % of the chart width. Daily charts from hourly bars (volume_bars,
+        # Volume profile: volume per price row over the long history (profile_df: 250 days / 450 hours, the values
+        # the zones R1/S1 come from), drawn only inside the shown price range - TradingView's "fixed range" over
+        # 250 days, cut to the chart (the user's wish 20/12/2026: the profile fits the zones). On the right in the
+        # background, the longest shown row 18 % of the chart width. Daily charts from hourly bars (volume_bars,
         # chart_volume_bars), days without them over their daily range; without hourly bars the profile is marked
-        # as estimated. Rows: as many as the data carry (profile_rows, 40-150). Grey, the value area (70 % of the
-        # volume) a little darker, the row with the most volume (POC) a blue line.
+        # as estimated. Rows: as many as the data carry (profile_rows, 40-150 over the shown range, the same height
+        # beyond it). Grey, the value area (70 % of the volume) a little darker; the row with the most volume (POC) is
+        # the longest row, without a line or label (the user's wish 20/12/2026: no POC marks in the chart).
         sign, per_unit = chart_currency(df)   # the currency of the axis: euro, or the exchange's for a foreign stock
-        if 'Volume' in df.columns:
-            days = pd.to_datetime(df['Date']).dt.strftime('%Y-%m-%d') if 'Date' in df else pd.Series('', index=df.index)
+        source = profile_df if profile_df is not None and not profile_df.empty and 'Volume' in profile_df else df
+        if 'Volume' in source.columns:
+            days = (pd.to_datetime(source['Date']).dt.strftime('%Y-%m-%d') if 'Date' in source
+                    else pd.Series('', index=source.index))
             hourly = volume_bars is not None and len(volume_bars) > 0
-            covered = days.isin(set(volume_bars['Day'])).to_numpy() if hourly else np.zeros(len(df), bool)
+            covered = days.isin(set(volume_bars['Day'])).to_numpy() if hourly else np.zeros(len(source), bool)
             if hourly and data_type == '100h':
-                covered = np.ones(len(df), bool)   # hourly crypto: Binance's bars only (CoinGecko: 24-hour volume)
-            estimated = covered.mean() < 0.8 and (data_type == '100d' or 'PriceHigh' not in df)   # hourly stocks: own bars
-            own = [(h, l) for h, l in (('PriceHigh', 'PriceLow'), ('ProfileHigh', 'ProfileLow')) if h in df and l in df]
+                covered = np.ones(len(source), bool)   # hourly crypto: Binance's bars only (CoinGecko: 24-hour volume)
+            estimated = covered.mean() < 0.8 and (data_type == '100d' or 'PriceHigh' not in source)   # hourly stocks
+            own = [(h, l) for h, l in (('PriceHigh', 'PriceLow'), ('ProfileHigh', 'ProfileLow'))
+                   if h in source and l in source]
             if hourly and not estimated:
                 row_low, row_high = volume_bars['Low'], volume_bars['High']
             else:
-                row_low = df[own[0][1]] if own else np.minimum(df['Price'], df['Price'].shift(1).bfill())
-                row_high = df[own[0][0]] if own else np.maximum(df['Price'], df['Price'].shift(1).bfill())
-            edges = np.linspace(lower, upper, profile_rows(row_low, row_high, lower, upper) + 1)
-            profile = volume_profile(df, edges, keep=~covered)
+                previous = source['Price'].shift(1).bfill()
+                row_low = source[own[0][1]] if own else np.minimum(source['Price'], previous)
+                row_high = source[own[0][0]] if own else np.maximum(source['Price'], previous)
+            rows = profile_rows(row_low, row_high, lower, upper)
+            step = (upper - lower) / rows
+            prices = np.concatenate([np.asarray(values, float) for values in (row_low, row_high, source['Price'])])
+            prices = prices[np.isfinite(prices)]
+            # rows of the same height below and above the shown range (at most 4 times its rows on each side)
+            below = int(np.clip(np.ceil((lower - prices.min()) / step - 1e-9), 0, 4 * rows)) if len(prices) else 0
+            above = int(np.clip(np.ceil((prices.max() - upper) / step - 1e-9), 0, 4 * rows)) if len(prices) else 0
+            edges = lower + step * np.arange(-below, rows + above + 1)
+            profile = volume_profile(source, edges, keep=~covered)
             if hourly:
                 profile = profile + spread_volume(volume_bars['Low'], volume_bars['High'], volume_bars['Volume'], edges)
-            if profile.max() > 0:
+            shown = slice(below, below + rows)   # the rows of the shown price range
+            if profile.max() > 0 and profile[shown].max() > 0:
                 trans = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
-                poc, va_low, va_high = value_area(profile)
-                widths = profile / profile.max() * 0.18      # longest row 18 % of the chart width
-                vp_colors = ['#7d7d7d' if va_low <= i <= va_high else '#a6a6a6' for i in range(len(profile))]
-                ax1.barh(edges[:-1], widths, height=np.diff(edges), left=1 - widths, align='edge',  # no gaps, no edges
+                _, va_low, va_high = value_area(profile)
+                widths = profile[shown] / profile[shown].max() * 0.18      # longest shown row 18 % of the width
+                vp_colors = ['#7d7d7d' if va_low <= i <= va_high else '#a6a6a6' for i in range(below, below + rows)]
+                ax1.barh(edges[below:below + rows], widths, height=np.diff(edges[below:below + rows + 1]),
+                         left=1 - widths, align='edge',  # no gaps, no edges
                          color=vp_colors, alpha=0.55, linewidth=0, transform=trans, zorder=0)
-                poc_price = (edges[poc] + edges[poc + 1]) / 2
-                ax1.axhline(poc_price, color='#2f6fdf', linewidth=0.7, alpha=0.45, linestyle=(0, (6, 3)), zorder=0.9)
-                ax1.plot([1 - vp_share, 1], [poc_price, poc_price], transform=trans, color='#2f6fdf', linewidth=1.1,
-                         zorder=1)
-                ax1.text(0.997, poc_price, f"POC {human_format(poc_price * per_unit, None)}{sign}", transform=trans,
-                         fontsize=5.5,
-                         color='#2f6fdf', ha='right', va='bottom', zorder=6,
-                         bbox=dict(boxstyle='square,pad=0.1', facecolor='white', edgecolor='none', alpha=0.6))
                 if estimated:
                     ax1.text(0.997, 0.01, 'volume profile estimated\nfrom daily ranges' if own
                              else 'volume profile estimated\nfrom price changes', transform=ax1.transAxes, fontsize=5,
                              color='#777777', fontstyle='italic', ha='right', va='bottom', zorder=6)
+        # The time spans above the chart (the user's wish 20/12/2026): the shown line, and the zones and the volume
+        # profile when they come from a longer history, e.g. "Chart: 100 days · zones and volume profile: 250 days"
+        ax1.set_title(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None),
+                      loc='left', fontsize=6, color='#555555', pad=3)
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
         ax1.tick_params(axis='y', right=True, labelright=True, labelsize=6, labelcolor='#555555', length=2,
@@ -3303,6 +3354,7 @@ IMPLIED_FINAL = 2.5       # % a year after the first years (about inflation plus
 IMPLIED_YEARS = 10
 IMPLIED_RANGE = (-30.0, 60.0)   # searched growth in % a year; beyond it the text says "more than" / "less than"
 BASE_RATE_INFLATION = 2.0  # % a year: the base rates are after inflation, the implied growth is not
+IMPLIED_LOW_CASH = 0.5    # free cash flow below half the net income of the same period: an unusually low start
 USD_2015 = 1.4            # US consumer prices of today / 2015 (about): the size classes are in dollars of 2015
 # Mauboussin, Callahan & Majd, "The Base Rate Book" (Credit Suisse, 2016), exhibit 4: sales growth over 10 years
 # (a year, after inflation) of the 1,000 largest listed companies 1950-2015, by size. Per class: sales from (million
@@ -3322,6 +3374,34 @@ BASE_RATES = (
     (25000, 1.8, (0.1, 0.2, 0.8, 2.5, 9.0, 22.9, 37.1, 20.2, 5.8, 1.3, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0)),
     (50000, 1.1, (0.0, 0.3, 1.0, 3.1, 9.8, 26.9, 37.8, 17.2, 3.0, 0.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
 )
+
+
+def latest_free_cash(flows, income, trailing=None, trailing_net=None):
+    """(free cash flow, period end as 'YYYY-MM-DD', 'ttm' or 'year', net income of the same period) as the start of
+    the growth the price assumes: the last 12 months (Yahoo's trailing cash flow, `trailing`) when they end after the
+    last yearly accounts, otherwise the last year. One large US company 12/2026: the year 2025 positive, the 12
+    months to 30/09/2026 clearly negative - the older year made the price look as if it assumed 43 % a year. The net income of the 12
+    months comes from Yahoo's info (`trailing_net`), of a year from the income statement; None when missing.
+    (None, None, None, None) without a free cash flow."""
+    yearly = _yearly(flows, ('Free Cash Flow',))
+    recent = _yearly(trailing, ('Free Cash Flow',))
+    if recent and (not yearly or max(recent) > max(yearly)):
+        end = max(recent)
+        return recent[end], f"{end:%Y-%m-%d}", 'ttm', trailing_net
+    if not yearly:
+        return None, None, None, None
+    end = max(yearly)
+    net = _yearly(income, ('Net Income', 'Net Income Common Stockholders')).get(end)
+    return yearly[end], f"{end:%Y-%m-%d}", 'year', net
+
+
+def free_cash_period(figures):
+    """'the 12 months to 30/09/2026', 'the year to 31/12/2025' or 'the last year' (figures saved before
+    20/12/2026)."""
+    end, kind = figures.get('fcf_end'), figures.get('fcf_kind')
+    if not end or kind not in ('ttm', 'year'):
+        return 'the last year'
+    return f"the {'12 months' if kind == 'ttm' else 'year'} to {pd.Timestamp(end):%d/%m/%Y}"
 
 
 def implied_growth(cap, fcf, rate=IMPLIED_RETURN, final=IMPLIED_FINAL, years=IMPLIED_YEARS):
@@ -3382,16 +3462,21 @@ def implied_text(figures, prices=None):
     fcf, cap = figures.get('fcf'), figures.get('cap_books')
     if fcf is None or not cap:
         return None
+    period = free_cash_period(figures)
     if fcf <= 0:
-        return "growth the price assumes: not computable, free cash flow was negative last year"
+        return f"growth the price assumes: not computable, free cash flow was negative in {period}"
     growth = implied_growth(cap * (_change_since(prices, figures.get('time', 0)) or 1.0), fcf)
-    head = (f"growth the price assumes (rough: last year's free cash flow, an expected return of {IMPLIED_RETURN:.0f} % "
-            f"a year, {IMPLIED_FINAL} % a year after year {IMPLIED_YEARS}): ")
+    head = (f"growth the price assumes (rough: the free cash flow of {period}, an expected return of "
+            f"{IMPLIED_RETURN:.0f} % a year, {IMPLIED_FINAL} % a year after year {IMPLIED_YEARS}): ")
+    net = figures.get('fcf_net')
+    low = (f"; this free cash flow was only {fcf / net * 100:.0f} % of the net income of the same period (heavy "
+           f"investment, a cyclical low?), so the figure overstates the growth needed"
+           if net and net > 0 and fcf < IMPLIED_LOW_CASH * net else '')
     if growth == float('inf'):
         return head + (f"free cash flow more than {IMPLIED_RANGE[1]:+.0f} % a year for {IMPLIED_YEARS} years - "
-                       f"more than almost any company of its size reached")
+                       f"more than almost any company of its size reached") + low
     if growth == float('-inf'):
-        return head + f"free cash flow shrinking by more than {-IMPLIED_RANGE[0]:.0f} % a year"
+        return head + f"free cash flow shrinking by more than {-IMPLIED_RANGE[0]:.0f} % a year" + low
     text = head + f"free cash flow {growth:+.0f} % a year for {IMPLIED_YEARS} years"
     real = ((1 + growth / 100) / (1 + BASE_RATE_INFLATION / 100) - 1) * 100
     rate = base_rate(figures.get('sales_usd'), real)
@@ -3401,7 +3486,7 @@ def implied_text(figures, prices=None):
         text += (f"; base rate: {shown} % of companies with similar sales reached sales growth of at least "
                  f"{real:+.0f} % a year after inflation over 10 years (median {median:+.1f} %; Base Rate Book, "
                  f"1950-2015)")
-    return text
+    return text + low
 
 
 def _same_year(inc, bal, column):
@@ -3490,12 +3575,18 @@ def fetch_quality(symbol):
             price = 'loss'
         elif cap_books is not None:
             price = (cap_books + (info.get('totalDebt') or 0) - (info.get('totalCash') or 0)) / ebitda
-    cash = past = past_now = fcf = statement_ebitda = None
+    cash = past = past_now = fcf = fcf_end = fcf_kind = fcf_net = statement_ebitda = None
     if not financial:   # free cash flow and EV/EBITDA say little for banks and insurers
         try:   # two more requests; an error keeps the other figures
             flows = ticker.cashflow
             cash = cash_conversion(flows, inc)
-            fcf = _statement(flows, ('Free Cash Flow',))   # last year: the base of the growth the price assumes
+            try:   # the last 12 months (one more request); without them the last year
+                trailing = getattr(ticker, 'ttm_cashflow', None)
+            except Exception as error:
+                trailing = None
+                log_print(f"Free cash flow of the last 12 months of {symbol} not available: {error}", level_of(error))
+            # the start of the growth the price assumes
+            fcf, fcf_end, fcf_kind, fcf_net = latest_free_cash(flows, inc, trailing, info.get('netIncomeToCommon'))
             past = past_valuation(ticker.history(period='5y', auto_adjust=False)['Close'], inc, bal, cap_books)
             past_now = statement_valuation(inc, bal, cap_books)
             yearly = _yearly(inc, ('EBITDA', 'Normalized EBITDA'))
@@ -3524,7 +3615,7 @@ def fetch_quality(symbol):
             'profit_before': profit_before, 'safety_before': safety_before, 'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
             'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
             'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'past_now': past_now, 'fcf': fcf,
-            'cap_books': cap_books,
+            'fcf_end': fcf_end, 'fcf_kind': fcf_kind, 'fcf_net': fcf_net, 'cap_books': cap_books,
             'sales_usd': sales_usd}
 
 
@@ -5162,6 +5253,11 @@ def ai_buttons(asset_type, symbol):
     if claude_available():
         row.append(('🤖 Guide (API)', f"aidbtn|{asset}"))
     return [row]
+
+
+def year_button(asset_type, symbol):
+    """Button below /analyse: the chart of the 250 days the zones come from (main.year_chart)."""
+    return [[('1 year chart', f"year|{asset_type}|{symbol.lower()}")]]
 
 
 def claude_available():
