@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+- docs/alerts.md: the picture of the trading result is a sample with invented figures, in the current layout
+- Readme: a short animation of an alert on phone and watch (recorded with the demo alarm) instead of the still picture
+
 ## [0.1.28] – 2026-12-20
 
 ### Added

@@ -98,6 +98,10 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
+- **On `main` after 0.1.28** (docs only): `docs/casa_demo.gif` in the readme instead of
+  `docs/telegram_phone_watch.png` (the user's screen recording of the demo alarm inside their phone picture,
+  waits shortened; the user's own 720 x 900 version is the one in the repo, 9 MB), and the sample
+  `docs/trading_result.jpg`. The demo alarm was seen in Telegram in that recording (0.1.28 on the phone).
 - **Released in 0.1.28** (20/12/2026, the user's "Ja, 0.1.28"): **demo alarm** (the user's wish 20/12 "Demo Mode under settings, delayed, for the gif or
   to show the program"; the user chose the proposal with a fixed asset instead of a random one of assets.ini,
   because a recording is public): `main.demo_alarm` (DEMO_ASSET, `_daily_analysis(demo_name=...)` reads neither
@@ -146,8 +150,11 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   by risk information, rarity and plan discipline instead of return (the hurdle of t 4.4 cannot be passed by an
   edge of 1-3 points: backtesting.md "Limits of the method") - the next step there is a rule for warnings (a
   wider range of prices after the signal than usual), written down before it is run; pinned library versions for updates; no lock between the two processes'
-  writes to the INI files; no timeout of a Guide request; `docs/trading_result.jpg` shows euro amounts (ask the
-  user whether they are real).
+  writes to the INI files; no timeout of a Guide request. Done 20/12: `docs/trading_result.jpg` showed real
+  amounts (the user's word) and is now a sample drawn by `func.create_pnl_chart` from invented figures; the old
+  image is still in the git history (commit 59047c1) - removing it there needs a rewritten history and a forced
+  push, only on the user's word. `docs/example_summary.png` (tracked, linked nowhere) lists stocks by name, no
+  amounts - asked the user.
 - Phase band rising / sideways / falling above the chart (the user's idea 20/12, display only, beta;
   built behind `[beta] phases`): four rounds checked 20/12 with rules written down first (backtesting.md,
   `backtests/phase_strip.py`, prototype pictures only local). Rounds 1-2 (straight lines over 250 days) were
@@ -181,7 +188,6 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   chart 42) still passes. A pattern model only after stage 2: about 300-500 answers from the buttons, then a
   registered blind test against CaSa's rules.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
-- `docs/trading_result.jpg` still shows the old header with the big number (new screenshot needed).
 - CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish.
 - Growth bar "–" for nearly all stocks until the next daily stock analysis (Monday 14/12): the cached figures
   from before 11/12 have no revenue growth (Yahoo row 'Operating Revenue', fixed on 11/12) and no 'safety_before',

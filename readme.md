@@ -47,7 +47,7 @@ CaSa is free and open source. Trust matters when money is involved, so anyone ca
 
 Whatever you are saving for, CaSa helps you stay informed while you get on with your day. Ideas and feedback are welcome. See the [roadmap](docs/roadmap.md) for what is next.
 
-![CaSa alert in Telegram on iPhone and Apple Watch](docs/telegram_phone_watch.png)
+![A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)](docs/casa_demo.gif)
 
 ## How does CaSa work?
 

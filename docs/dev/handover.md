@@ -67,7 +67,7 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-0. The Pi takes 0.1.28 with `/update`; then try Settings -> Demo in Telegram (not seen there yet). Next: the point of the project review the
+0. 0.1.28 runs and the demo alarm was seen in Telegram (the user's recording, now `docs/casa_demo.gif` in the readme). Next: the point of the project review the
    user chooses (status.md "Open points"); for the alarms: a rule for warnings, written down first.
 1. The Pi takes 0.1.27 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and config.ini.bak. The short update link shows from the update after 0.1.26.

@@ -151,7 +151,7 @@ All images of the evening come as **one Telegram message** (an album: one notifi
 
 **Trading result · last 13 weeks** – once a week (Sunday 12:00, `config.ini` `[schedule]` `trading_result`) and with `/portfolio`: your profit or loss from sales, week by week (from `transactions.csv`, FIFO):
 
-![Trading result of the last 13 weeks: realised profit per week as bars](trading_result.jpg)
+![Trading result of the last 13 weeks: realised profit per week as bars (sample figures)](trading_result.jpg)
 
 - **Bars**: one bar per week (Monday to Sunday, "this wk" = the current week); full colour = realised from sales (green gain, red loss), the white lines split the bar into the single sales; the number above is the sum of the week
 - **Light bars with a dashed border** (only this week): the same profit or loss of your open positions if sold today, one part per asset
