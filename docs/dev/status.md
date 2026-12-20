@@ -153,8 +153,8 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   writes to the INI files; no timeout of a Guide request. Done 20/12: `docs/trading_result.jpg` showed real
   amounts (the user's word) and is now a sample drawn by `func.create_pnl_chart` from invented figures; the old
   image is still in the git history (commit 59047c1) - removing it there needs a rewritten history and a forced
-  push, only on the user's word. `docs/example_summary.png` (tracked, linked nowhere) lists stocks by name, no
-  amounts - asked the user.
+  push, only on the user's word. `docs/example_summary.png` (linked nowhere, a list of stocks by name) was
+  deleted on the user's word; it is in the history too.
 - Phase band rising / sideways / falling above the chart (the user's idea 20/12, display only, beta;
   built behind `[beta] phases`): four rounds checked 20/12 with rules written down first (backtesting.md,
   `backtests/phase_strip.py`, prototype pictures only local). Rounds 1-2 (straight lines over 250 days) were
