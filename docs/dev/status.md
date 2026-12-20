@@ -6,11 +6,12 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 - Newest tag: `v0.1.23` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
-- The user's Pi has no Git copy: it gets a new version only when `main.py`, `func.py`, `classes.py`,
-  `telegram_bot.py`, `quality_list.txt` and `requirements.txt` are copied over the share `Z:`, followed by a full
-  restart of the process (`sudo systemctl restart casa` or a reboot): `/restart` in Telegram starts the manager
-  again in the same process, so the old code stays in memory. Its packages fit the new `requirements.txt`
-  (pandas 3.1.2, checked 13/12).
+- The user's Pi runs the CaSa image since 20/12/2026 (a Git copy of `v0.1.22`, Python 3.13, service `casa`;
+  checked over `Z:`: `.git` there, every program file equal to the tag). So it updates itself: the daily check
+  (`update_check`, 19:30) or `/update` sends "New CaSa version" with the button "Update now" (`git checkout` of
+  the newest tag, pip, restart by the service, then "Update complete"); `casa-update` on the Pi does the same.
+  Copying over `Z:` is no longer needed. The check stays daily (the user's choice 20/12, not hourly): after a
+  release the user sends `/update`.
 - 0.1.23 (20/12/2026), not seen in real use yet:
   - Stage 1 of the data-quality review (20/12): signals only on finished trading days (`func.finished_days`,
     `live_state`, `live_text`, `price_is_intraday`), loss limit and sell-zone `Intraday` with the current price,

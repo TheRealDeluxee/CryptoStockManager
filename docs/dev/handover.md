@@ -18,8 +18,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 2. Current state
 
-- **Released: 0.1.23** (20/12/2026, tag `v0.1.23`). The Pi runs 0.1.21 (no `.git`: new code only by copying over
-  `Z:` on the user's word, then a full restart).
+- **Released: 0.1.23** (20/12/2026, tag `v0.1.23`). The Pi runs the CaSa image with 0.1.22 since 20/12 (a Git
+  copy, program files equal to the tag): the update button of the daily check (19:30) or `/update` brings 0.1.23.
 - **New in 0.1.23** (released 20/12/2026 on the user's word; everything in `CHANGELOG.md`):
   - stage 1 of the data-quality review: finished trading days (`func.finished_days`, `live_state`, `live_text`,
     `price_is_intraday`), loss limit and sell-zone `Intraday`, crypto plan stop on the 00:00 UTC close, VROC5 on
@@ -77,7 +77,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 - **CRLF files** (`main.py`, `telegram_bot.py`, `CHANGELOG.md`, `readme.md`, `status.md`, `tests/conftest.py`):
   patch with `newline=''`, check the endings with `file`.
 - **Running CaSa on the PC while the Pi runs** gives Telegram "Conflict"; use `/pause` on the Pi first.
-- **"/update brings the push to the Pi"** was wrong twice: the Pi has no Git copy, only copying over `Z:` works.
+- **The Pi takes releases, not pushes:** since 20/12 it runs the image (Git copy); the update button and
+  `casa-update` take the newest tag, never `main`. Before 20/12 it had no `.git` (copying over `Z:`).
 - **Private details in the dev docs:** check the added lines for holdings before every commit
   (`scratchpad/check_holdings.py`); VWCE.DE is the world-market yardstick, never "your" ETF.
 - **New `_ai_question` argument `extras`:** test lambdas with two arguments broke (TypeError); mocks need
@@ -98,6 +99,7 @@ Waiting for the user - ask, do not assume:
    answer, the charts with hourly bars on the Pi).
 2. A blind comparison of old and new Guide answers (a few real answers, about 1 USD) - only on the user's go.
 3. Stage 2 of the data-quality review (status.md) - only on the user's go.
-4. The Pi to the new code (copy over `Z:`, full restart) - only when the user asks.
+4. The Pi to 0.1.23: the user presses "Update now" (daily check 19:30 or `/update`); then check "Update
+   complete", the charts with hourly bars and "At a glance" in Telegram.
 5. Still open from before: the risk/return picture of the portfolio (roadmap), new screenshots for the docs,
    `/portfolio` alternatives, the next release only on "Yes, 0.1.x".
