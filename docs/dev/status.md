@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.29` (20/12/2026; the only version tag on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.30` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -109,7 +109,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   (main.py, casa-update). Backup of the old repository: `backup/casa_before_history_rewrite_2026-12-20.bundle`
   (private). GitHub may still serve the old commits by their id until it cleans up; only its support can purge
   them at once.
-- **On `main` after 0.1.29, uncommitted** (20/12): phase band - a text wider than its phase is shortened
+- **Released in 0.1.30** (20/12): phase band - a text wider than its phase is shortened
   (name without the change, then the arrow alone, then nothing; measured with the renderer in `func.draw_phases`;
   the user's picture of a 1-year chart with overlapping texts); the risk test of the warnings
   (`backtests/risk_warnings.py`, trials.csv, backtesting.md, backtests/README.md): no risk information. 766 tests.

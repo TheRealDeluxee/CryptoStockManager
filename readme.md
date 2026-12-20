@@ -87,9 +87,10 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.29** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.30** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- A short animation of an alert at the top of this page, recorded with the demo alarm
+- Phase band (beta): the texts no longer overlap in the 1-year chart
+- From 0.1.29: a short animation of an alert at the top of this page, recorded with the demo alarm
 - From 0.1.28: demo alarm (Settings → **Demo** or `/demo 30`), a sample alarm marked as a demo, to show or record CaSa
 - From 0.1.28: new page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it
 

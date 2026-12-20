@@ -67,9 +67,9 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-0. 0.1.29 is the only version tag on GitHub (history rewritten on 20/12/2026 to remove two old pictures, see status.md; old commit ids are gone, the backup bundle is in `backup/`). The Pi takes 0.1.29 with `/update` as usual. The demo alarm was seen in Telegram. Next: the point of the project review the
+0. 0.1.30 is the newest tag (phase band texts shortened); the tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026 to remove two old pictures, see status.md; old commit ids are gone, the backup bundle is in `backup/`). The Pi takes 0.1.30 with `/update` as usual (not checked on the Pi). The demo alarm was seen in Telegram. Next: the point of the project review the
    user chooses (status.md "Open points"). The warnings as risk information were tested on 20/12 and failed
-   (backtesting.md "Tests so far", `backtests/risk_warnings.py`, uncommitted with trials.csv and backtesting.md): do
+   (backtesting.md "Tests so far", `backtests/risk_warnings.py`): do
    not offer it again with another horizon or threshold.
 1. The Pi takes 0.1.27 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and config.ini.bak. The short update link shows from the update after 0.1.26.
