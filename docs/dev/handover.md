@@ -16,14 +16,14 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 - **Released: 0.1.25** (20/12/2026, tag `v0.1.25`); the Pi took it with "Update now" (the user's message
   "Update complete: CaSa 0.1.24 → 0.1.25"). The external review of 20/12 is done (decisions.md).
-- **Local, not committed** (`CHANGELOG.md` [Unreleased], status.md):
+- **Released: 0.1.26** (20/12/2026, tag `v0.1.26`, the user's "Ja, 0.1.26"), not on the Pi yet:
   - config.ini `[beta]` with `patterntraining` (was `[patterns] helptrainingpattern`, moved at the start with its
     value, config.ini.bak) and `phases`, both `no`; `cl.read_beta`;
   - the phase band above daily charts: new public module `phases.py` (stage it by name), `func.draw_phases`;
   - update messages with a short link "What's new in 0.1.x" (`main.changes_link`);
   - `docs/comparison.md` regraded (openness and proven effect split, CaSa 2.0, four products added);
   - roadmap tick for 0.1.25.
-- All 745 tests pass in the `.venv`. Nothing of the local work is seen in Telegram.
+- All 745 tests pass in the `.venv`. Nothing of 0.1.26 is seen in Telegram.
 
 ## 3. Files involved
 
@@ -56,9 +56,9 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-1. Commit of the local work only on the user's word (stage `phases.py` by name); a release only on
-   "Yes, 0.1.26". The short update link shows from the update after the one that brings it.
-2. After a release: switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.
+1. The Pi takes 0.1.26 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
+   and config.ini.bak. The short update link shows from the update after 0.1.26.
+2. Switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.
 3. The beta mark for the chart patterns (chart tag and the "Pattern:" line) is still open.
 4. Still open from before: data-quality stages 3 and 4, a blind comparison of old and new Guide answers (about
    1 USD, only on the user's go), the risk/return picture of the portfolio, new screenshots for the docs.

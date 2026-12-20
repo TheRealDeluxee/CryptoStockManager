@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.25` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.26` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -66,7 +66,10 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   Windows, the comparison list at night (log line the next morning). The image built on 12/12
   (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
 
-- 0.1.25 (20/12/2026, the user's "Ja, 0.1.25"): not on the Pi yet (the user sends `/update`), not seen in real
+- 0.1.26 (20/12/2026, the user's "Ja, 0.1.26"): not on the Pi yet (the user sends `/update`), not seen in real
+  use: the move of `[patterns]` to `[beta]` on the Pi's config.ini, the phase band with `phases = yes` in Telegram,
+  the short update link (shows from the update after 0.1.26).
+- 0.1.25 (20/12/2026, the user's "Ja, 0.1.25"): on the Pi since 20/12 ("Update complete"), not seen in real
   use: the data checks and `Data note` lines, no alarm on an old price, the volume without zeros, the chart line
   below the chart and the axis font, the two update messages, `sent_alarms.json` after a real restart, the
   dividends in the line "Market" on an ex-date. Backtest repairs of the external review (hurdle, baseline, method
@@ -95,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Local, not committed** (in `CHANGELOG.md` [Unreleased], after 0.1.25):
+- **Released in 0.1.26** (20/12/2026; nothing local after it):
   - config.ini `[beta]` (the user's wish 20/12: one place to switch on the features in test):
     `patterntraining` (before `[patterns] helptrainingpattern`, moved by `cl.update_config` with its value,
     config.ini.bak) and `phases`. Both `no` by default. `cl.read_beta`.

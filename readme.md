@@ -80,11 +80,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.25** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.26** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Prices are checked before any calculation (dates, doubled days, missing highs and lows, the age of the last price); each finding is a line `Data note: …`, and an old price sends no alarm
-- A restart, an update or a power cut no longer sends the alarms and reminders of the day again
-- Market comparison: against the DAX and other indices with dividends the stock counts its dividends too
+- New section `[beta]` in config.ini for features in test: `patterntraining` (the pattern buttons) and `phases`
+- Phases (beta): a band above daily charts with the rising, sideways and falling stretches of the shown days
+- Update messages link to the changes with a short "What's new in 0.1.x"
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

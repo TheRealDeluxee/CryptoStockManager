@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.26] – 2026-12-20
+
 ### Added
 - `[beta]` in config.ini for features in test, both off until switched on: `patterntraining` (the pattern buttons, before `[patterns] helptrainingpattern`, moved at the start with its value; the old file stays as config.ini.bak) and `phases`: a band above daily charts with the rising, sideways and falling stretches of the shown days, the newest one "Unknown" until it is 25 days old (display only)
 
