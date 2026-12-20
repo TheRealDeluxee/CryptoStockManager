@@ -87,11 +87,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.27** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.28** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- An error in a scheduled job no longer stops CaSa: Telegram says "Scheduled job failed: ..." and the next job runs
-- Without a network at the start the Telegram bot keeps trying to connect
-- From 0.1.26: section `[beta]` in config.ini with the phase band above daily charts (`phases = yes`)
+- Demo alarm: Settings → **Demo** (or `/demo 30`) sends a sample alarm after some seconds, marked as a demo, to show or record CaSa
+- New page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it
+- From 0.1.27: an error in a scheduled job no longer stops CaSa, and the bot keeps trying to connect at the start
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 

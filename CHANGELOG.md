@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.28] – 2026-12-20
+
 ### Added
 - Demo alarm: Settings → **Demo** (or `/demo 30`) sends a sample alarm after 10, 30 or 60 seconds, to show CaSa or to record it. One well-known stock with its real chart and figures, the first line "Demo – not a real signal"; nothing from your portfolio, plans or journal, and the Guide buttons below it only explain themselves
 - docs/backtest.md, linked under "Learn More": an article on the backtest of the alerts - how it was tested, the result per signal, the other ideas tried, the limits, what research says, and the conclusion (an alert is a notice, the Guide is further research, you decide)

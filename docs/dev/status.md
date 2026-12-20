@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.27` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.28` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -98,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
-- **On `main`, not released: demo alarm** (the user's wish 20/12 "Demo Mode under settings, delayed, for the gif or
+- **Released in 0.1.28** (20/12/2026, the user's "Ja, 0.1.28"): **demo alarm** (the user's wish 20/12 "Demo Mode under settings, delayed, for the gif or
   to show the program"; the user chose the proposal with a fixed asset instead of a random one of assets.ini,
   because a recording is public): `main.demo_alarm` (DEMO_ASSET, `_daily_analysis(demo_name=...)` reads neither
   assets.ini nor the transactions; trigger by the trend of the day, DEMO_TRIGGERS; prepared at once, sent at the
@@ -106,7 +106,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   below the demo only explain themselves: the real Guide file would hold the user's rules and plan).
   `tests/test_demo_alarm.py`, `tests/test_bot.py`. Tried on the PC with real prices without Telegram; not seen
   in Telegram.
-- **On `main`, not released** (after 0.1.27; `CHANGELOG.md` [Unreleased]; from the project review of 20/12, the
+- **Released in 0.1.28** (after 0.1.27; `CHANGELOG.md` [Unreleased]; from the project review of 20/12, the
   user's "Doku und backtest verbessern nach Bericht"): `common.overlap_t` and `common.needed_excess` as
   information in every backtest table (`tests/test_backtest_overlap.py`), `rejudge_alarms.py` run again (every
   decision as before); backtesting.md with "Limits of the method" and corrected statements; `docs/alerts.md`
