@@ -95,34 +95,26 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Local, not committed** (in `CHANGELOG.md` [Unreleased]):
-  - Stage 2 of the data-quality review (the user's go 20/12): `data_quality.py` in `get_stock`/`get_crypto`
-    (order, doubled days, future rows, high/low per day, volume NaN instead of 0 and volume signals off with
-    gaps, the age of the last price); the line "Data note" in alarms, `/analyse`, plan alerts, the AI
-    request and `/status`; old prices block today's alarms and the Guide request. Tests T03-T10, T16, T18 of
-    the review in `tests/test_data_quality.py`. Real check 20/12 with the assets of the user's file: 103 loads (daily and hourly) without a
-    note and without a missing volume; one real US chart with the currency line drawn on the PC. Not seen
-    in Telegram.
-  - The chart: the line with its time spans short, right-aligned below the chart ("100 day chart in USD, 250
-    day zones and volume profile"; the user's wishes 20/12), every axis label in the font of the zone labels;
-    no label "volume profile estimated" any more (the user's wish).
-  - Backtests: the release hurdle repaired (finding H1 of the external review 20/12, the user's go "Hürde
-    zuerst"): the deflated Sharpe ratio uses the spread under "no edge" (1 / weeks) instead of the spread over
-    the kinds of the running test; synthetic power check `backtests/power_check.py` and
-    `tests/test_backtest_power.py`. No earlier decision changes (backtesting.md). Then H2: the baseline
-    leaves out the days after each signal (`common.outside_windows`), the market figure is printed for
-    information; the eight alarms judged again (`backtests/rejudge_alarms.py`). Then M8: sent alarms and
-    reminders over a restart (`sent_alarms.json`), no journal row twice. Then M1: the stock's dividends count
-    against a market with dividends (DAX family, OBX, funds). Then M4: comparisons of two methods by the
-    difference with a 95 % range over weeks (`common.compare_methods`, `backtests/method_compare.py`). M5: the
-    missing result rows of 01/12 (ranking by 52-week high / momentum, earnings drift) written down. The other findings of the
-    review are asked one by one.
-  - An update sends two messages (the user's wish): the offer changes to "Updating", the start message
-    begins with "Update complete". Not seen in Telegram (the next release shows it).
+- **Local, not committed** (in `CHANGELOG.md` [Unreleased], after 0.1.25):
+  - config.ini `[beta]` (the user's wish 20/12: one place to switch on the features in test):
+    `patterntraining` (before `[patterns] helptrainingpattern`, moved by `cl.update_config` with its value,
+    config.ini.bak) and `phases`. Both `no` by default. `cl.read_beta`.
+  - The phase band above daily charts (`phases = yes`): new public module `phases.py` (round 4 of
+    `backtests/phase_strip.py`, T 6, S 20, copied unchanged; equal on 30 stocks), drawn by
+    `func.draw_phases` in the design of prototype 5 on the chart's long history (`profile_df`); nothing
+    without a daily range or 60 days. Tests `tests/test_phases.py`. Drawn on the PC for two real stocks;
+    not seen in Telegram.
+  - Update messages: a short link "What's new in 0.1.x" (`main.changes_link`) instead of the bare address
+    (the user's wish).
+  - `docs/comparison.md`: the signal grade split into openness (10 %) and proven effect (10 %), CaSa 2.0;
+    four products added (Portfolio Performance, getquin, Finanzfluss Copilot, Scalable Capital), facts of
+    TradingView, TradingAgents and Simply Wall St updated (as of 20/12/2026); "best overall solution for
+    this task" instead of "test winner".
+  - roadmap: "Keep known alarms after a full restart" ticked (0.1.25).
 
 ## Open points / ideas
-- Phase strip rising / sideways / falling below the chart (the user's idea 20/12, display only, marked beta;
-  not built): four rounds checked 20/12 with rules written down first (backtesting.md,
+- Phase band rising / sideways / falling above the chart (the user's idea 20/12, display only, beta;
+  built behind `[beta] phases`): four rounds checked 20/12 with rules written down first (backtesting.md,
   `backtests/phase_strip.py`, prototype pictures only local). Rounds 1-2 (straight lines over 250 days) were
   not stable. Round 3 (day by day from the swings of the closes) was stable but missed the eye check (68 %).
   Round 4 (ATR as a 250-day median, short pauses and short phases dropped, the newest phase "unclear" while
@@ -135,8 +127,8 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   turning point, a minimum length, an open newest part - are in round 4 already; GitHub projects
   (smart-money-concepts, Weinstein stage scripts, Pyquant fmcycle, HMM regimes) offer no stable
   rising/sideways/falling band.
-  Built only on the user's word. No signal filter: the sideways filter for Cross-EMA
-  had no edge (28/11/2026). The beta mark for the chart patterns (the user's wish) is still open.
+  Built 20/12 as a beta behind config.ini `[beta] phases = no` (the user's wish, see above). No signal filter: the
+  sideways filter for Cross-EMA had no edge (28/11/2026). The beta mark for the chart patterns (the user's wish) is still open.
 - Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stages 1 and 2
   done. Open, only on the user's go: stage 3 - `backtests/common.data_report` counts the issues of
   `df.attrs['quality']` per code (the backtests already get the checked data); stage 4 (low) - FX

@@ -100,6 +100,9 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 *Fake-out*: the price moves, but volume does not support the move.
 
 **Chart**
+- Above the chart (beta, with `phases = yes` in `[beta]` of config.ini, daily charts): a band with the rising,
+  sideways and falling stretches of the shown days, the newest one "Unknown" until it is 25 days old (display only,
+  [configuration.md](configuration.md))
 - Below the chart: the time it shows and, when longer, the time of the zones and the volume profile, e.g.
   "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the 1-year chart: "250 day chart, zones
   and volume profile"); a stock quoted outside the euro also names the currency of its prices, e.g. "100 day chart

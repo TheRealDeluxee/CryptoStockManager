@@ -2005,13 +2005,20 @@ SCHEDULE_SECTION = [
     QUALITY_LIST_LINE,
 ]
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
-PATTERN_TRAINING_SECTION = [
-    '[patterns]',
-    '# yes = buttons below daily charts: your verdict on a chart pattern (clear, borderline, wrong) or, when',
-    '# CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder pattern_labels to',
-    '# train a pattern model later. no = no buttons. After a change: /restart',
-    'helptrainingpattern = no',
+BETA_COMMENTS = [
+    '[beta]',
+    '# Features in test: yes = on, no = off. After a change: /restart',
+    '# patterntraining: buttons below daily charts - your verdict on a chart pattern (clear, borderline, wrong) or,',
+    '#   when CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder',
+    '#   pattern_labels to train a pattern model later',
+    '# phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days',
+    '#   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)',
 ]
+BETA_KEYS = ('patterntraining', 'phases')
+
+
+def beta_section(patterntraining='no', phases='no'):
+    return BETA_COMMENTS + [f'patterntraining = {patterntraining}', f'phases = {phases}']
 
 
 def _clock(text, key):
@@ -2049,7 +2056,7 @@ def update_config(path='config.ini'):
     """Bring an older config.ini up to date (at the start of CaSa), line by line so that the token, the key
     and all comments stay: [alarm] is renamed to [alertsconfig], total_loss_limit is added, [alerts] is
     created or completed, the old infos_for and test_mode are removed and an empty [anthropic] section is added,
-    and [patterns] with helptrainingpattern = no (the verdict buttons below chart patterns only on request).
+    and [beta] with the features in test, both off (an old [patterns] helptrainingpattern becomes patterntraining).
     Returns a list of what was changed."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
@@ -2119,12 +2126,28 @@ def update_config(path='config.ini'):
             last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
             lines.insert(last + 1, QUALITY_LIST_LINE)
             changes.append('[schedule] quality_list = 03:00 added (figures of the comparison list at night)')
-    if 'patterns' not in headers:   # 14/12/2026: the verdict buttons below chart patterns, off until switched on
+    if 'beta' not in headers:   # 20/12/2026: [beta] with the features in test; [patterns] (14/12) becomes part of it
+        start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[patterns]'), None)
+        value = 'no'
+        if start is not None:
+            shutil.copy(path, path + '.bak')   # the old file stays as config.ini.bak
+            end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
+            for line in lines[start + 1:end]:
+                key, _, rest = line.partition('=')
+                if key.strip().lower() == 'helptrainingpattern':
+                    value = rest.split('#')[0].split(';')[0].strip() or 'no'
+            while end > start + 1 and not lines[end - 1].strip():
+                end -= 1
+            del lines[start:end]
+            if start < len(lines) and not lines[start].strip():
+                del lines[start]
+            changes.append(f'[patterns] helptrainingpattern moved to [beta] patterntraining = {value} '
+                           '(the old file is kept as config.ini.bak)')
         while lines and not lines[-1].strip():
             lines.pop()
-        lines += [''] + PATTERN_TRAINING_SECTION
-        changes.append('section [patterns] added (helptrainingpattern = no: switch to yes to judge chart patterns '
-                       'with three buttons)')
+        lines += [''] + beta_section(value)
+        changes.append('section [beta] added: features in test, phases = no (switch to yes for the phase band above '
+                       'daily charts)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:
@@ -2450,16 +2473,24 @@ PATTERN_LABEL_HEADER = ['judged', 'id', 'type', 'symbol', 'name', 'pattern', 'st
                         'file']
 
 
-def read_help_training_pattern(path='config.ini'):
-    """config.ini [patterns] helptrainingpattern: True = the verdict buttons below chart patterns (missing = no).
-    A value other than yes/no (on/off, true/false, 1/0) raises ValueError."""
+def read_beta(path='config.ini'):
+    """config.ini [beta]: {'patterntraining': bool, 'phases': bool} (missing = no). A value other than yes/no
+    (on/off, true/false, 1/0) raises ValueError."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
-    try:
-        return config.getboolean('patterns', 'helptrainingpattern', fallback=False)
-    except ValueError:
-        raise ValueError(f"config.ini [patterns] helptrainingpattern must be yes or no, not "
-                         f"'{config.get('patterns', 'helptrainingpattern')}'.") from None
+    found = {}
+    for key in BETA_KEYS:
+        try:
+            found[key] = config.getboolean('beta', key, fallback=False)
+        except ValueError:
+            raise ValueError(f"config.ini [beta] {key} must be yes or no, not "
+                             f"'{config.get('beta', key)}'.") from None
+    return found
+
+
+def read_help_training_pattern(path='config.ini'):
+    """config.ini [beta] patterntraining: True = the verdict buttons below chart patterns."""
+    return read_beta(path)['patterntraining']
 
 
 def _clean_pending(pending):

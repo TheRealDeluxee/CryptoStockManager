@@ -342,6 +342,13 @@ in `tests/`) before it counts. The other way of the review (the spread over all 
 Sharpe value per trial that the old tests did not keep. No earlier decision changes: every test whose rule 10
 found an edge also failed the PBO or had no data report (method comparisons).
 
+**Features in test in config.ini [beta]** (20/12/2026, the user's wish: one place to switch on the test features,
+pattern training and phases). `[patterns] helptrainingpattern` became `[beta] patterntraining` (moved at the start,
+value kept, config.ini.bak); the phase band of round 4 (T6 S20, design of prototype 5 that the user approved: above
+the chart, light fills, line at the bottom, "? Unknown" for a newest phase under 25 days) is built in behind
+`phases = no`. It runs on the 250 days of the chart's long history; the tests worked through up to 350 days, so the
+oldest shown days can differ slightly - acceptable for a display in test.
+
 **Comparing two methods: a difference with a range** (20/12/2026, finding M4 of the external review, the user's
 go). Comparisons of two ways to compute the same signals used a flip of a rule-10 decision as their criterion, and
 such a flip can be chance. Now they are judged by the difference of the mean excess with a 95 % range from a

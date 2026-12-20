@@ -99,7 +99,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `pattern_labels`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
-| [Comparison with other tools](docs/comparison.md) | CaSa next to six open-source projects and five commercial apps, graded like a consumer test: what only CaSa combines and where others are better |
+| [Comparison with other tools](docs/comparison.md) | CaSa next to seven open-source projects and eight commercial apps, graded like a consumer test: what only CaSa combines and where others are better |
 
 ## Known Limitations
 

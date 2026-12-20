@@ -26,6 +26,7 @@ import yfinance as yf #Install
 warnings.filterwarnings('ignore', message=r'The inplace keyword .* is deprecated')
 
 import data_quality as dq   # checks of the loaded prices (stage 2 of the data-quality review)
+import phases   # beta: the phase band above daily charts
 import matplotlib #Install
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -45,7 +46,8 @@ total_loss_limit = -5.0   # loss limit alarm: total P&L of a position in % (conf
 coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
-help_training_pattern = False   # config.ini [patterns] helptrainingpattern: verdict buttons below chart patterns
+help_training_pattern = False   # config.ini [beta] patterntraining: verdict buttons below chart patterns
+beta_phases = False             # config.ini [beta] phases: the phase band above daily charts (phases.py)
 DIVIDEND_MAX_SHARE = 0.25   # a dividend above this share of the price is taken for a unit mistake of Yahoo
 
 # ── network problems: their own level NETWORK in logfile.txt and /status (the user's wish of 13/12/2026) ──
@@ -2616,6 +2618,50 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, c
     return ', '.join(parts)
 
 
+PHASE_STYLES = {'rising': ('#2e7d32', '#e3f1e4', '\u2197 Rising'), 'falling': ('#c62828', '#fae3e3', '\u2198 Falling'),
+                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways'), 'unclear': ('#6d6d6d', '#ececec', '? Unknown')}
+
+
+def draw_phases(fig, ax1, df, history):
+    """Beta (config.ini [beta] phases): one band above the price without gaps, a light fill per phase with a stronger
+    line at the bottom (towards the price), an arrow and the name, the change of a rise or fall of 22 days or more.
+    history: the long history of the chart ending on its last day (the phases need 250 days); nothing is drawn
+    without it or without a daily range."""
+    if history is None or history.empty or pd.Timestamp(history['Date'].iloc[-1]) != pd.Timestamp(df['Date'].iloc[-1]):
+        return
+    found = phases.chart_phases(history, len(df))
+    if not found:
+        return
+    from matplotlib.patches import FancyBboxPatch, Rectangle
+    band = ax1.inset_axes([0, 1.02, 1, 0.075], sharex=ax1)
+    band.set_ylim(0, 1)
+    band.axis('off')
+    box = ax1.get_position()
+    x_left, x_right = ax1.get_xlim()
+    aspect = (1 / (0.075 * box.height * fig.get_figheight())) / ((x_right - x_left) / (box.width * fig.get_figwidth()))
+    left, right = found[0][0] - 0.5, found[-1][1] + 0.5
+    outline = FancyBboxPatch((left, 0), right - left, 1, boxstyle="round,pad=0,rounding_size=1.2",
+                             mutation_aspect=aspect, facecolor='none', edgecolor='none', transform=band.transData)
+    band.add_patch(outline)
+    closes = df['Price'].to_numpy(float)
+    for first, last, label in found:
+        line, fill, name = PHASE_STYLES[label]
+        for patch in (Rectangle((first - 0.5, 0), last - first + 1, 1, facecolor=fill, edgecolor='none'),
+                      Rectangle((first - 0.5, 0), last - first + 1, 0.14, facecolor=line, edgecolor='none')):
+            band.add_patch(patch)
+            patch.set_clip_path(outline)
+        days = last - first + 1
+        text = name
+        if label in ('rising', 'falling') and days >= 22:
+            text = f"{name} \u00b7 {(closes[last] / closes[first] - 1) * 100:+.0f}%".replace('-', '\u2212')
+        if days < 12:
+            text = name.split()[0]
+        band.text((first + last) / 2, 0.57, text, ha='center', va='center', fontsize=7, fontweight='bold', color=line,
+                  clip_on=True)
+    band.text(-0.012, 0.55, 'phases\n(beta)', transform=band.transAxes, ha='right', va='center', fontsize=5.6,
+              color='0.45', style='italic', linespacing=0.95)
+
+
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
                   profile_df=None):
     """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
@@ -2956,6 +3002,9 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         for ax in (ax1, ax2, ax3):
             ax.tick_params(labelsize=7, labelcolor='#555555')
             plt.setp(ax.get_xticklabels() + ax.get_yticklabels(), fontweight='bold')
+
+        if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
+            draw_phases(fig, ax1, df, profile_df)
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)

@@ -55,7 +55,7 @@
 - [ ] **Position size suggestion**: Based on ATR, e.g. max. 2 % of the portfolio at risk per position.
 
 ## Reliability
-- [ ] **Keep known alarms after a full restart**: They are currently lost, so the same alarm can be sent twice.
+- [x] **Keep known alarms after a full restart**: sent alarms and today's reminders are kept in `sent_alarms.json` (0.1.25).
 - [x] **Health check**: A status line in the log every 6 hours, with a warning when an analysis is overdue or failing.
 
 ## Not planned

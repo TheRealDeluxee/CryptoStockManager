@@ -1,15 +1,15 @@
-# Compared: CaSa and eleven other tools for private investors
+# Compared: CaSa and fifteen other tools for private investors
 
-**Alert, explain, plan, check: which tool does the whole job? CaSa next to six open-source projects from GitHub and
-five commercial apps, graded like a consumer product test.**
+**Alert, explain, plan, check: which tool does the whole job? CaSa next to seven open-source projects from GitHub and
+eight commercial apps, graded like a consumer product test.**
 
 > **About this comparison.** This is CaSa's own comparison, written by CaSa's author in the style of a consumer
 > product test. It is not a test by an independent testing organisation. The criteria and their weights follow what
 > CaSa is made for: a private investor with stocks, ETFs and crypto who wants to be alerted, understand why, keep to
 > a plan and check the results. Tools made for another job score lower here without being bad tools; their
-> sub-grades show where they are better. Facts as of 13/12/2026, from the providers' plan and feature pages and the
-> projects' READMEs and source code. The paid plans were not used hands-on. Corrections are welcome as a
-> [GitHub issue](https://github.com/TheRealDeluxee/CryptoStockManager/issues).
+> sub-grades show where they are better. Facts as of 20/12/2026, from the providers' plan, feature and help pages,
+> press releases and the projects' READMEs, release notes and source code. The paid plans were not used hands-on.
+> Corrections are welcome as a [GitHub issue](https://github.com/TheRealDeluxee/CryptoStockManager/issues).
 
 ## Contents
 
@@ -23,33 +23,38 @@ five commercial apps, graded like a consumer product test.**
 
 ## Our advice
 
-> **Test winner: CaSa – GOOD (1.8).** The only tool in the comparison that does the whole job in one place: it
-> alerts you in Telegram with chart and reason, keeps your plan, says how good its signals really are and checks
-> its own calls. It runs at home, without a subscription.
+> **Best overall solution for this task: CaSa – GOOD (2.0).** The only tool in the comparison that does the whole job
+> in one place: it alerts you in Telegram with chart and reason, keeps your plan, says openly how good its signals
+> are and checks its own calls. It runs at home, without a subscription. Its weak point is the same honesty: its own
+> backtests found no signal with a proven edge, so "proven effect" is only satisfactory.
 >
 > **Best charts and data: TradingView – GOOD (2.5).** Its free plan is a good companion to CaSa when you want to
-> draw on a chart yourself.
+> draw on a chart yourself; the paid plans add AI Copilot and an MCP server for AI assistants.
 >
-> **Best portfolio overview: Parqet** (commercial, portfolio 1.2) and **Ghostfolio** (open source, portfolio 1.8):
-> many accounts, dividends and a clear view of the whole portfolio; Parqet also syncs with your broker. Neither
-> sends price alerts.
+> **Best research app with alerts: Simply Wall St – GOOD (2.5).** Your own "Narrative" with a fair value per stock,
+> and Smart Updates when it becomes actionable.
 >
-> **Trading by itself: freqtrade – SATISFACTORY (2.9).** A different job: it buys and sells crypto on its own. The
+> **Best portfolio overview: Parqet, getquin** (commercial) and **Ghostfolio, Portfolio Performance** (open source):
+> many accounts, dividends and a clear view of the whole portfolio. None of them sends alerts you set yourself.
+>
+> **Trading by itself: freqtrade – SATISFACTORY (3.1).** A different job: it buys and sells crypto on its own. The
 > strongest tool here for testing and running your own crypto strategy.
 
 ### Open source: CaSa clearly ahead
 
 Among the free projects, CaSa is the only one that alerts, explains, keeps your plan and checks its own signals.
 freqtrade tests and runs your own crypto strategy very well, but it trades by itself and does not know your stocks.
-AI Hedge Fund and TradingAgents research well with AI, but they send no alerts and do not know your holdings.
-Ghostfolio is the best portfolio tracker of this group, but without alerts or signals.
+AI Hedge Fund and TradingAgents research well with AI, but they send no alerts. TradingAgents now checks its own past
+decisions against the market, as CaSa's journals do. Ghostfolio and Portfolio Performance are the best portfolio
+trackers of this group, but without alerts or signals.
 
 ### Commercial apps: better data, only part of the job
 
-TradingView, Seeking Alpha and Simply Wall St each reach GOOD (2.5). They have the better data and charts, ratings
-within the sector or a public analysis model. None of them combines alerts with your own plan and tested signals.
-Each needs a subscription for its full features. Parqet gives the best overview of a portfolio, but has no price
-alerts or signals.
+Simply Wall St, Seeking Alpha and TradingView each reach GOOD (2.5). They have the better data and charts, ratings
+within the sector or a public analysis model. None of them combines alerts with your own plan and signals that say
+how they did. Each needs a subscription for its full features. Scalable Capital lets an AI assistant read your
+holdings and set price alerts, but only for its own broker. Parqet, getquin and Finanzfluss Copilot give the best
+overview of a portfolio, but have no price alerts you set yourself, and no signals.
 
 ## What only CaSa combines
 
@@ -69,90 +74,119 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 ## Where others are better
 
+- **Proven effect:** Seeking Alpha publishes how its quant ratings did. CaSa's backtests found no signal with a proven
+  edge, and it says so in every message.
 - **Data:** analyst estimates and price targets, more markets, faster prices (TradingView, Seeking Alpha). CaSa uses
   free data that can be a day late.
 - **Charts and search:** charts you can draw on, screeners over thousands of stocks (TradingView, TrendSpider). CaSa
   sends a finished chart as an image and analyses the assets you choose (about 30 stocks are recommended).
-- **Portfolio:** automatic sync with your broker (Parqet), many accounts (Parqet, Ghostfolio), an X-ray of the
-  whole portfolio (Parqet). In CaSa you record buys yourself with `/record`.
+- **Portfolio:** automatic sync with your broker or bank (Parqet, getquin, Finanzfluss Copilot), PDF import from many
+  brokers (Portfolio Performance), many accounts, an X-ray of the whole portfolio. In CaSa you record buys yourself
+  with `/record`.
+- **AI with your holdings in any assistant:** Scalable Capital, TradingView, Parqet and Portfolio Performance offer an
+  MCP server, so ChatGPT, Claude and others can read your data. CaSa's AI answers come in its own Telegram chat.
 - **Handling:** polished apps that need no setup (all commercial apps). CaSa needs a computer or a Raspberry Pi and
   your own Telegram bot; its settings are text files and Telegram menus, in English only.
 
 ## Test table: open-source projects
 
-| Product | Price | **Quality rating** | Alerts (25 %) | Signals you can trust (20 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
-|---|---|---|---|---|---|---|---|---|
-| **CaSa** | free ¹ | **GOOD (1.8)** | ++ (1.3) | ++ (1.2) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
-| **freqtrade** | free | **SATISFACTORY (2.9)** | + (2.3) | + (2.0) | ⊖ (4.0) | + (2.5) | ⊖ (4.0) | ○ (3.5) |
-| **AI Hedge Fund** | free ² | **SATISFACTORY (3.5)** | − not offered | ○ (2.8) | ⊖ (4.0) | + (2.5) | + (2.0) | ○ (3.5) |
-| **intelligent-trading-bot** | free | **SATISFACTORY (3.5)** | ○ (3.0) | + (2.5) | − not offered | ○ (3.0) | ⊖ (4.0) | ⊖ (4.0) |
-| **Ghostfolio** | free ³ | **ADEQUATE (3.6)** | − not offered | − not offered | + (1.8) | + (2.3) | ○ (3.5) | + (2.5) |
-| **Telegram Crypto Alerts** | free ⁴ | **ADEQUATE (3.8)** | + (2.5) | ⊖ (4.5) | − not offered | ○ (3.3) | − not offered | ○ (3.0) |
-| **TradingAgents** | free ² | **ADEQUATE (4.1)** | − not offered | − not offered | − not offered | + (2.0) | + (2.0) | ○ (3.0) |
+| Product | Price | **Quality rating** | Alerts (25 %) | Openness about signals (10 %) | Proven effect (10 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
+|---|---|---|---|---|---|---|---|---|---|
+| **CaSa** | free ¹ | **GOOD (2.0)** | ++ (1.3) | ++ (1.0) | ○ (3.5) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
+| **freqtrade** | free | **SATISFACTORY (3.1)** | + (2.3) | ++ (1.5) | ⊖ (4.0) | ⊖ (4.0) | + (2.5) | ⊖ (4.0) | ○ (3.5) |
+| **TradingAgents** | free ² | **SATISFACTORY (3.5)** | − not offered | + (2.5) | ⊖ (4.0) | ⊖ (4.0) | + (2.0) | + (2.0) | ○ (3.0) |
+| **Ghostfolio** | free ³ | **ADEQUATE (3.6)** | − not offered | − not offered | − not offered | + (1.8) | + (2.3) | ○ (3.5) | + (2.5) |
+| **intelligent-trading-bot** | free | **ADEQUATE (3.6)** | ○ (3.0) | + (2.0) | ⊖ (4.0) | − not offered | ○ (3.0) | ⊖ (4.0) | ⊖ (4.0) |
+| **AI Hedge Fund** | free ² | **ADEQUATE (3.7)** | − not offered | + (2.5) | ⊖ (4.5) | ⊖ (4.0) | + (2.5) | + (2.0) | ○ (3.5) |
+| **Portfolio Performance** | free ⁴ | **ADEQUATE (3.7)** | − not offered | − not offered | − not offered | ++ (1.5) | ○ (3.0) | ⊖ (4.0) | ○ (3.0) |
+| **Telegram Crypto Alerts** | free ⁵ | **ADEQUATE (3.8)** | + (2.5) | ⊖ (4.5) | ⊖ (4.5) | − not offered | ○ (3.3) | − not offered | ○ (3.0) |
 
 ¹ The AI answers through the Claude API are optional and cost about 0.30 USD (Sonnet) to 1.40 USD (Opus) each; the
 Guide as a file for ChatGPT or Claude in the browser is free.
-² Needs API keys: AI Hedge Fund for its data (Financial Datasets, paid) and a model; TradingAgents for Tauric or a
-model provider.
+² Needs API keys: AI Hedge Fund for its data (Financial Datasets, paid) and a model; TradingAgents for a model
+provider.
 ³ Free to run yourself (Docker); Ghostfolio Premium is a paid cloud offering.
-⁴ Free to run yourself; managed hosting by its author for a fee.
+⁴ The desktop program is free; the mobile app has an optional paid Premium for dashboards.
+⁵ Free to run yourself; managed hosting by its author for a fee.
 
 **In short:**
 
 - **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
-  ring, infos arrive silently. Every signal backtested, journals of its own calls. Your buys in euro for stocks, ETFs
-  and crypto, dividends, plans checked every hour; buys recorded by hand. Free data that can be a day late. Setup
-  with a Windows installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
+  ring, infos arrive silently. Every signal backtested and each message says whether it had an edge (none had a
+  proven one); journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
+  dividends, plans checked every hour; buys recorded by hand. Free data that can be a day late. Setup with a Windows
+  installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 - **freqtrade** – a crypto trading bot that buys and sells by itself. Controlled through Telegram or a web UI, with
   messages about its own trades. Backtesting, dry-run and tools that find lookahead bias; whether a strategy works
   is up to you. Live data from many exchanges, crypto only. FreqAI is machine learning for strategies, not an AI that
   explains. Docker or Python; strategies are written in Python.
-- **AI Hedge Fund** – AI investor agents, for learning only (its own words). Paper trading
-  with fake money and backtests show how its funds would have done; no alerts, your real holdings are not part of
-  it. Terminal app; data and model need API keys.
-- **intelligent-trading-bot** – machine-learning signals, mainly crypto. Short Telegram texts with a score; scripts
-  for backtests with walk-forward prediction. No portfolio. A framework: models must be trained, set up in
-  configuration files and Python.
+- **TradingAgents** – an AI research assistant in the terminal (version 1.0 since November 2026). Every figure in an
+  answer names its source. It settles each past decision against the S&P 500 after a fixed time and recalls the
+  lesson before the next analysis; a portfolio review works on holdings it has read. It does not trade and sends no
+  alerts.
 - **Ghostfolio** – a portfolio tracker as a web app. Transactions on several accounts, total return with dividends,
   checks for risks in the portfolio, import and export. No price alerts or signals in its feature list; an
   experimental server lets an AI client read the portfolio.
+- **intelligent-trading-bot** – machine-learning signals, mainly crypto. Short Telegram texts with a score; scripts
+  for backtests with walk-forward prediction. No portfolio. A framework: models must be trained, set up in
+  configuration files and Python.
+- **AI Hedge Fund** – AI investor agents, for learning only (its own words). Paper trading with fake money and
+  backtests show how its funds would have done; no alerts, your real holdings are not part of it. Terminal app; data
+  and model need API keys.
+- **Portfolio Performance** – a desktop program for your portfolio (Windows, Mac, Linux) with a mobile app. Imports
+  the PDF statements of many brokers, performance with dividends, many accounts. No price alerts or stop and target
+  prices. An experimental MCP endpoint (off by default) lets an AI assistant read and change parts of the data.
 - **Telegram Crypto Alerts** – crypto price and indicator alerts in Telegram (RSI, MACD, Bollinger Bands, averages;
   prices from Binance). Its README says nothing about what the indicator alerts are worth. No portfolio, no AI.
-- **TradingAgents** – an AI research agent in the terminal. Every figure in an answer names its source. No alerts,
-  no portfolio, no signals.
 
 ## Test table: commercial apps
 
-| Product | Price | **Quality rating** | Alerts (25 %) | Signals you can trust (20 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
-|---|---|---|---|---|---|---|---|---|
-| **CaSa** | free ¹ | **GOOD (1.8)** | ++ (1.3) | ++ (1.2) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
-| **Seeking Alpha** | about 300 USD a year ⁵ | **GOOD (2.5)** | ○ (3.0) | + (2.0) | ○ (3.0) | + (1.8) | ○ (3.0) | + (2.0) |
-| **Simply Wall St** | 0 to about 21.50 USD a month ⁵ | **GOOD (2.5)** | ○ (2.8) | ○ (2.8) | + (2.0) | + (2.0) | ○ (3.3) | + (1.8) |
-| **TradingView** | 0 to 199.95 € a month ⁶ | **GOOD (2.5)** | + (2.0) | ○ (3.3) | ○ (3.3) | ++ (1.2) | ○ (3.0) | + (1.8) |
-| **TrendSpider** | about 82 to 321 USD a month ⁷ | **SATISFACTORY (2.9)** | + (2.5) | + (2.5) | ⊖ (4.5) | + (2.0) | ○ (3.0) | ○ (3.0) |
-| **Parqet** | 0 to 29.99 € a month ⁶ | **SATISFACTORY (3.2)** | − not offered | − not offered | ++ (1.2) | + (2.3) | + (2.5) | ++ (1.5) |
+| Product | Price | **Quality rating** | Alerts (25 %) | Openness about signals (10 %) | Proven effect (10 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
+|---|---|---|---|---|---|---|---|---|---|
+| **CaSa** | free ¹ | **GOOD (2.0)** | ++ (1.3) | ++ (1.0) | ○ (3.5) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
+| **Seeking Alpha** | about 300 USD a year ⁶ | **GOOD (2.5)** | ○ (3.0) | + (2.0) | + (2.0) | ○ (3.0) | + (1.8) | ○ (3.0) | + (2.0) |
+| **Simply Wall St** | 0 to about 21.50 USD a month ⁶ | **GOOD (2.5)** | + (2.5) | + (2.5) | ⊖ (4.5) | + (1.8) | + (2.0) | ○ (3.0) | + (1.8) |
+| **TradingView** | 0 to 199.95 € a month ⁷ | **GOOD (2.5)** | + (2.0) | ○ (3.0) | ⊖ (4.5) | ○ (3.3) | ++ (1.2) | + (2.5) | + (1.8) |
+| **Scalable Capital** | app free ⁸ | **SATISFACTORY (2.9)** | ○ (3.0) | − not offered | − not offered | + (2.0) | + (2.5) | + (2.0) | ++ (1.5) |
+| **TrendSpider** | about 82 to 321 USD a month ⁹ | **SATISFACTORY (3.0)** | + (2.5) | + (2.0) | ⊖ (4.0) | ⊖ (4.5) | + (2.0) | ○ (3.0) | ○ (3.0) |
+| **getquin** | 0 to 149.99 € a year ⁷ | **SATISFACTORY (3.1)** | ⊖ (4.5) | − not offered | − not offered | ++ (1.3) | + (2.3) | + (2.0) | ++ (1.5) |
+| **Parqet** | 0 to 29.99 € a month ⁷ | **SATISFACTORY (3.2)** | − not offered | − not offered | − not offered | ++ (1.2) | + (2.3) | + (2.5) | ++ (1.5) |
+| **Finanzfluss Copilot** | 0 to 69.99 € a year ⁷ | **ADEQUATE (3.6)** | − not offered | − not offered | − not offered | ++ (1.5) | + (2.5) | − not offered | ++ (1.5) |
 
-⁵ From reviews. ⁶ From the pricing page, with yearly payment. ⁷ List price; the page showed discounts.
+⁶ From reviews. ⁷ From the pricing page, with yearly payment. ⁸ A broker: the app, its price alerts and quotes are
+free with an account; the page names no price for Agentic Investing, and the AI assistant has its own cost.
+⁹ List price; the page showed discounts.
 
 **In short:**
 
 - **Seeking Alpha** – ratings and research on US-listed stocks. Its quant ratings grade a stock within its sector,
   every day, and a page shows how they did. Analyst estimates and news. Alerts by e-mail on news and rating changes.
   The AI report is not checked by an editor and does not know your plan. Stocks outside the USA only as ADR.
-- **Simply Wall St** – the "snowflake": a public model of 30 pass/fail checks, data from S&P Global, worldwide. Its
-  fair value comes from a cash-flow model that reacts strongly to the assumed growth; we found no record of how its
-  scores did. Alerts on results, dividends, valuation and insider buys. Portfolio tracker (free: one portfolio with
-  10 holdings). Charlie AI, limited in every plan.
-- **TradingView** – the best charts and the widest coverage, screeners for stocks, ETFs and crypto. Alerts in the app,
-  by e-mail or a paid webhook (not in Telegram): 3 price alerts free, 20 to 1,000 in the paid plans, alerts on
-  indicators only in paid plans. A strategy tester for your own scripts; its ratings and automatic patterns come
-  without a record. AI Copilot only in the top plan, otherwise a paid add-on.
+- **Simply Wall St** – the "snowflake": a public model of 30 pass/fail checks, data from S&P Global, worldwide. Your
+  own Narrative per stock links a story to a forecast and a fair value; Smart Updates tell you when it becomes
+  actionable, and daily alerts cover results, dividends, valuation and insider trades. The Portfolio Command Center
+  (since February 2026) brings tracking, performance and risk together. Its fair value comes from a cash-flow model
+  that reacts strongly to the assumed growth; we found no record of how its scores did.
+- **TradingView** – the best charts and the widest coverage, screeners for stocks, ETFs and crypto. Alerts in the app
+  or by a paid webhook (not in Telegram): 3 price alerts free, 20 to 1,000 in the paid plans, alerts on indicators
+  only in paid plans. AI Copilot (included in the top plan, a paid add-on in the others) creates and changes alerts
+  and suggests them; an MCP server (public beta since September 2026, 10 to 500 requests a day in paid plans) lets AI
+  assistants read data and manage watchlists and alerts. A strategy tester for your own scripts; its ratings and
+  automatic patterns come without a record.
+- **Scalable Capital** – a broker. Price alerts by push in the app and the browser. Since August 2026 "Agentic
+  Investing": an AI assistant (ChatGPT, Claude and others) reads holdings and cash, sets price alerts, edits
+  watchlists and prepares orders, each order approved in the app. Only your holdings at Scalable; no signals.
 - **TrendSpider** – automatic chart patterns and trend lines, mainly US stocks. 10 to 400 alerts that expire after
   30 to 365 days; backtests of your own rules built in. We found no tracking of your own buys on its plan page.
   An AI assistant with 25 messages a month.
+- **getquin** – a portfolio app with broker sync for many providers. AI agents explain return, risk, dividends and
+  costs of your holdings (Premium and Wealth). No price alerts you set yourself, only automatic push messages on
+  large moves (its help page).
 - **Parqet** – a portfolio tracker in German. Split by sector, region and currency, an X-ray, a dividend
   calendar, automatic sync with your broker; your portfolio can be connected to Claude or ChatGPT. No price alerts
   in its plan table and no signals (not its job).
+- **Finanzfluss Copilot** – a portfolio and finance overview in German. Connects 350+ banks and brokers, PDF import,
+  dividend dashboard and calendar. We found no price alerts and no AI on its pages.
 
 ## Grading key
 
@@ -172,15 +206,20 @@ model provider.
 be alerted, understand why, keep to a plan, check the results?
 
 **Selection.** Open-source projects that send alerts, analyse with AI or track a portfolio, and whose source was
-read for CaSa on 13/12/2026; commercial apps whose plan pages could be read. Not in the test: Morningstar Investor and
-Aktienfinder (their pages gave no text, only reviews), TipRanks, getquin and CoinStats (not every criterion could be
-checked from their public pages).
+read for CaSa; commercial apps whose plan or help pages could be read, including portfolio apps and a broker that
+lets AI assistants work with your account. Not in the test: Morningstar Investor and Aktienfinder (their pages gave no
+text, only reviews), TipRanks and CoinStats (not every criterion could be checked from their public pages).
 
 **Alerts: 25 %.** Alerts on your phone about your assets: what a message contains (chart, reason, what to do), the
 channel, limits on the number of alerts and whether they expire.
 
-**Signals you can trust: 20 %.** Were the signals or ratings tested, does the tool show how they did, does it say when
-a signal has no proven edge, does it check its own calls against the market later?
+**Openness about signals: 10 %.** Does the tool explain how its signals or ratings are made, and does it say when a
+signal has no proven edge?
+
+**Proven effect: 10 %.** Is there evidence that the signals help: 1–1.5 for an edge shown on data not used to build
+the signal, with a public record; 2 for a public record of how the ratings did; 3.5 for signals that were tested
+without an edge and calls that are tracked against the market; 4–4.5 for untested signals or no record; 5 for no
+signals. A tool's own record counts, not the user's strategies.
 
 **Your portfolio and plan: 20 %.** Your buys with profit and loss, stocks and crypto together, dividends, a split of
 the portfolio, a plan with buy zone, sell zone and stop that is watched for you, import from a broker.
@@ -193,8 +232,9 @@ clear.
 **Handling: 10 %.** Setup, daily use, help texts, language.
 
 **Grades.** From 0.5 (very good) to 5.5 (poor); the quality rating is the weighted mean. A function a tool does not
-offer counts as poor (5.0), because the job then needs a second tool. No devaluations were used. The price is listed
-but not part of the quality rating.
+offer, or that we found nowhere on its pages, counts as poor (5.0), because the job then needs a second tool. No
+devaluations were used. The price is listed but not part of the quality rating.
 
-**Limits.** Graded from documentation, plan pages and source code, not from weeks of use. Prices as shown on
-13/12/2026, rounded. CaSa is graded by its own author. Every release of any tool can change the facts.
+**Limits.** Graded from documentation, plan and help pages, press releases and source code, not from weeks of use.
+Prices as shown on 20/12/2026, rounded. CaSa is graded by its own author. Every release of any tool can change the
+facts.

@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+- `[beta]` in config.ini for features in test, both off until switched on: `patterntraining` (the pattern buttons, before `[patterns] helptrainingpattern`, moved at the start with its value; the old file stays as config.ini.bak) and `phases`: a band above daily charts with the rising, sideways and falling stretches of the shown days, the newest one "Unknown" until it is 25 days old (display only)
+
+### Changed
+- Update messages: a short link "What's new in 0.1.x" instead of the bare GitHub address
+- docs/comparison.md: "Signals you can trust" split into openness about signals and proven effect (CaSa: 2.0 instead of 1.8, its backtests found no proven edge); Portfolio Performance, getquin, Finanzfluss Copilot and Scalable Capital added; TradingView, TradingAgents and Simply Wall St updated (facts as of 20/12/2026)
+
 ## [0.1.25] – 2026-12-20
 
 ### Added

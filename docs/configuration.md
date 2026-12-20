@@ -55,14 +55,22 @@ update_check    = 19:30                 # new CaSa version on GitHub
 trading_result  = Sunday 12:00          # trading result chart once a week (day and time)
 quality_list    = 03:00                 # figures of the comparison list (Profit, Safety, Price, Growth), each once a week
 
-[patterns]
-# yes = buttons below daily charts: your verdict on a chart pattern (clear, borderline, wrong) or, when
-# CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder pattern_labels to
-# train a pattern model later. no = no buttons. After a change: /restart
-helptrainingpattern = no
+[beta]
+# Features in test: yes = on, no = off. After a change: /restart
+# patterntraining: buttons below daily charts - your verdict on a chart pattern (clear, borderline, wrong) or,
+#   when CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder
+#   pattern_labels to train a pattern model later
+# phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days
+#   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)
+patterntraining = no
+phases = no
 ```
 
-**Helping to train patterns (`[patterns]`):** `helptrainingpattern = yes` puts buttons below the daily charts - three verdicts below a chart pattern, **There is a pattern** and **No pattern** below a chart without one (crypto too, where CaSa does not look for patterns); only who wants to take part switches it on (CaSa adds the section with `no`). The charts and their text are the same either way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatically).
+**Features in test (`[beta]`):** both are off until you switch them on (CaSa adds the section with `no`).
+
+**Phases (`phases = yes`):** a band above every daily chart (alarms, infos, `/analyse`, plan and date alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising**, **→ Sideways** or **↘ Falling**, with the change of a rise or fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still turn). A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low and ends after a fall of that size or 20 days without a new high; a pause of less than 15 days inside a trend and a trend of less than 25 days count as sideways. Hourly charts have no band. It describes what happened and forecasts nothing. How it was chosen: four rounds of tests with an eye check of real charts ([backtesting.md](dev/backtesting.md), "Phase strip").
+
+**Helping to train patterns (`patterntraining = yes`):** puts buttons below the daily charts - three verdicts below a chart pattern, **There is a pattern** and **No pattern** below a chart without one (crypto too, where CaSa does not look for patterns); only who wants to take part switches it on (CaSa adds the section with `no`). The charts and their text are the same either way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatically).
 
 **Times (`[schedule]`):** `daily_analysis` takes one or more times, separated by commas; the defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30). `trading_result` takes a weekday in English and a time (e.g. `Saturday 18:00`); CaSa adds the line at the start if it is missing. `quality_list`: at this time CaSa loads the yearly figures of its comparison list (330 large companies, `quality_list.txt`) that are older than 7 days – each company about once a week, about 20 minutes with a short pause between the companies so that Yahoo does not slow CaSa down; after 5 failures in a row the rest follows the next night. CaSa adds the line at the start if it is missing. On a PC that is switched off at night, set a time when it is on. CaSa adds the section at the start if it is missing; a wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply after `/restart`.
 
@@ -283,7 +291,7 @@ Wait        11    4/7   -0.8   -1.5
 
 ## pattern_labels (folder, created automatically)
 
-With `helptrainingpattern = yes` in `[patterns]` there are three buttons below every chart that shows a chart pattern (alarms, infos, `/analyse`, plan and date alerts): **Pattern: clear**, **borderline** and **wrong**. They ask about the pink pattern as it is drawn: is it a clear pattern of that name? When the chart is sent, CaSa keeps the closing prices the pattern was found in, its points and a copy of the image in `pattern_labels/pending`. A tap moves them with your verdict to `pattern_labels/clear`, `pattern_labels/borderline` or `pattern_labels/wrong` and adds one line to `pattern_labels/labels.csv`; the buttons then become one button with your answer, **Revise: clear**. Changed your mind? A tap on it takes the answer back (out of its folder and `labels.csv`) and shows the choices again. Below a daily chart without a pattern there are two buttons instead, **There is a pattern** and **No pattern** - also below crypto daily charts, in which CaSa does not look for patterns itself (its rules were not good enough there), so your answers are the only pattern data for crypto. Hourly charts get no buttons. **There is a pattern**: a tap shows the six patterns CaSa knows (Double Top, Double Bottom, Triple Top, Triple Bottom, Head and Shoulders, Inverse Head and Shoulders) and **Cancel**; the one you choose keeps the chart in `pattern_labels/missed` (verdict `missed`, no status, no points: CaSa did not see it). **No pattern** keeps it in `pattern_labels/no_pattern` (verdict `no_pattern`): a chart without a pattern, confirmed by you. The same chart below several messages of one analysis counts once. Charts you do not answer within 30 days are deleted from `pending`.
+With `patterntraining = yes` in `[beta]` there are three buttons below every chart that shows a chart pattern (alarms, infos, `/analyse`, plan and date alerts): **Pattern: clear**, **borderline** and **wrong**. They ask about the pink pattern as it is drawn: is it a clear pattern of that name? When the chart is sent, CaSa keeps the closing prices the pattern was found in, its points and a copy of the image in `pattern_labels/pending`. A tap moves them with your verdict to `pattern_labels/clear`, `pattern_labels/borderline` or `pattern_labels/wrong` and adds one line to `pattern_labels/labels.csv`; the buttons then become one button with your answer, **Revise: clear**. Changed your mind? A tap on it takes the answer back (out of its folder and `labels.csv`) and shows the choices again. Below a daily chart without a pattern there are two buttons instead, **There is a pattern** and **No pattern** - also below crypto daily charts, in which CaSa does not look for patterns itself (its rules were not good enough there), so your answers are the only pattern data for crypto. Hourly charts get no buttons. **There is a pattern**: a tap shows the six patterns CaSa knows (Double Top, Double Bottom, Triple Top, Triple Bottom, Head and Shoulders, Inverse Head and Shoulders) and **Cancel**; the one you choose keeps the chart in `pattern_labels/missed` (verdict `missed`, no status, no points: CaSa did not see it). **No pattern** keeps it in `pattern_labels/no_pattern` (verdict `no_pattern`): a chart without a pattern, confirmed by you. The same chart below several messages of one analysis counts once. Charts you do not answer within 30 days are deleted from `pending`.
 
 ```text
 judged;id;type;symbol;name;pattern;status;chart_date;verdict;file

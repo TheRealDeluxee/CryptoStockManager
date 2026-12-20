@@ -8,6 +8,7 @@
 | `main.py` | Main program: loads the files, schedules analyses, handles commands from the bot |
 | `classes.py` | `CryptoStock` class (data, transactions, analysis per asset), reading and writing `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv` and the two journals |
 | `func.py` | Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image |
+| `phases.py` | Beta: the rising, sideways and falling stretches of a daily chart for the band above it (`[beta] phases`; the method of `backtests/phase_strip.py`, round 4) |
 | `data_quality.py` | Checks of the loaded prices before any calculation (order, doubled days, future rows, daily high and low, missing volume, the age of the last price) and the line "Data note" |
 | `backtests/` | Scripts that test ideas before they become signals (not part of the program); method in `docs/dev/backtesting.md`, output only local in `backtests/results/` |
 | `telegram_bot.py` | Telegram bot, runs as a separate process: sends messages, forwards commands to `main.py` |

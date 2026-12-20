@@ -58,6 +58,12 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   the current price into the position, `alarm(live=...)` marks the loss limit `Intraday`, `live_text` writes
   the line "Figures on the close of ..."; `price_is_intraday` labels the sell-zone of a plan.
   `daily_prices` (with the current price, P&L) and `daily_closes` (finished days, plans) in `main.py`.
+- Features in test: config.ini `[beta]` (`cl.read_beta`: `patterntraining` -> `func.help_training_pattern`,
+  `phases` -> `func.beta_phases`; an old `[patterns]` helptrainingpattern is moved there by `cl.update_config`,
+  the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (round 4 of
+  `backtests/phase_strip.py`, T6 S20, copied unchanged and checked equal on 30 stocks) on the long history the
+  chart's volume profile gets (`profile_df`, 250 days), drawn by `func.draw_phases` in an inset above `ax1`; daily
+  charts only, nothing without a daily range or when the history ends on another day.
 - Data checks, stage 2 (20/12/2026): `data_quality.py` (pure functions, no network). `check_prices(df, kind,
   unit, now)` at the end of `get_stock` / `get_crypto` (so `backtests/common.load_prices` gets the same data):
   sort, rows after now + 1 day out, one row per local day (stocks, daily; else per time stamp), high/low per
@@ -172,7 +178,7 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 (`save_daily_results` / `load_daily_results`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
 reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day). Formats: [configuration.md](../configuration.md).
 `pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when
-`config.ini [patterns] helptrainingpattern = yes`, read by `cl.read_help_training_pattern` into
+`config.ini [beta] patterntraining = yes`, read by `cl.read_beta` into
 `func.help_training_pattern`; in
 `classes.plot_send` and `main.single_daily_analysis`): `cl.pattern_buttons` saves the values and the image of a
 sent chart in `pending/` (one per analysis run, deleted after 30 days); a tap (`telegram_bot._cb_pattern`,

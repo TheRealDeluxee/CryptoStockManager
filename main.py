@@ -673,6 +673,13 @@ GITHUB_REPO = "TheRealDeluxee/CryptoStockManager"
 UPDATE_DONE_FILE = "update_done.txt"   # written before the restart of an update, read and removed at the start
 
 
+def changes_link(version):
+    """Telegram HTML: a short link to the changes of a version (its CHANGELOG.md on GitHub) instead of the bare
+    address."""
+    url = f"https://github.com/{GITHUB_REPO}/blob/{version}/CHANGELOG.md"
+    return f'<a href="{html.escape(url)}">What\'s new in {html.escape(version.lstrip("v"))}</a>'
+
+
 def version_tuple(text):
     """'v0.1.13' or '0.1.13' -> (0, 1, 13); unknown parts count as 0."""
     return tuple(int(part) if part.isdigit() else 0 for part in text.lstrip('vV').split('.'))
@@ -934,8 +941,10 @@ class CryptoStockManager:
         func.coingecko_api_key = config.get('coingecko', 'api_key', fallback='').strip()
         func.anthropic_api_key = config.get('anthropic', 'api_key', fallback='').strip()
         func.anthropic_model = config.get('anthropic', 'model', fallback='').strip() or 'claude-opus-5-5'
-        # the verdict buttons below chart patterns: only for users who take part (a wrong value stops the start)
-        func.help_training_pattern = cl.read_help_training_pattern(config_file_path)
+        # features in test ([beta], a wrong value stops the start): the verdict buttons below chart patterns, only
+        # for users who take part; the phase band above daily charts
+        beta = cl.read_beta(config_file_path)
+        func.help_training_pattern, func.beta_phases = beta['patterntraining'], beta['phases']
         self.stock_update = False
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
@@ -1169,7 +1178,7 @@ class CryptoStockManager:
             return
         self.update_notified = newest
         text = (f"<b>New CaSa version {html.escape(newest)}</b> (running: {html.escape(VERSION)})\n"
-                f"Changes: github.com/{GITHUB_REPO}/blob/{html.escape(newest)}/CHANGELOG.md")
+                f"{changes_link(newest)}")
         if can_update_itself():
             func.pushover(text + "\nUpdate now? CaSa restarts afterwards (about 1 minute). Your files stay.",
                           html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]])
@@ -1194,7 +1203,7 @@ class CryptoStockManager:
         if version_tuple(VERSION) == version_tuple(wanted):
             func.log_print(f"Update complete: {old} -> {VERSION}")
             return (f"✅ <b>Update complete:</b> CaSa {html.escape(old)} → {html.escape(VERSION)}\n"
-                    f"Changes: github.com/{GITHUB_REPO}/blob/{html.escape(wanted)}/CHANGELOG.md")
+                    f"{changes_link(wanted)}")
         func.log_print(f"Update to {wanted} did not take effect, running {VERSION}", 'WARN')
         return (f"⚠ Update to {html.escape(wanted)} did not take effect: CaSa {html.escape(VERSION)} is running. "
                 "On the Pi: casa-update")
