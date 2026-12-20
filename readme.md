@@ -11,7 +11,13 @@
 
 **For long-term investors who want to stop checking prices all day.**
 
-CaSa watches your cryptocurrencies and stocks, analyses them with calculations on price and trading volume (technical indicators) and sends alerts, charts and daily summaries to **Telegram**. The same Telegram chat is used to control the program: run analyses on demand, record buys and sells, switch alarms on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
+CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram** message when something worth your attention happens.
+
+Each alert says in plain words what changed and, for stocks, how the asset did against its market. Charts and a daily summary help you keep track of your portfolio.
+
+From the same Telegram chat you run analyses on demand, record buys and sells, switch alerts on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
+
+Free and open source. No subscription. No automatic trading.
 
 ![A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)](docs/casa_demo.gif)
 

@@ -2773,7 +2773,7 @@ class CryptoStockManager:
 DEMO_ASSET = ('stock', 'AAPL', 'Apple')
 DEMO_MARK = 'Demo – not a real signal'
 # the trigger shown fits the chart of the day: above the 200-day average, otherwise (titles as in func.alarm)
-DEMO_TRIGGERS = ('Score > 8', '100-day low, the 12-day average turns up')
+DEMO_TRIGGERS = (func.SCORE8_TRIGGER, '100-day low, the 12-day average turns up')
 DEMO_MAX_WAIT = 120   # seconds the main loop may wait for the chosen moment
 
 job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)

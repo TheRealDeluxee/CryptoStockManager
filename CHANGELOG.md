@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+- docs/installation.md: a quick start for Windows in seven steps above the full guide
+
+### Changed
+- The trigger line of the signal Score>8 says it in words: "Several chart figures turned strong, price above the 200-day average" instead of "Score > 8" - next to "Price score 10/10" it read like one figure with two values. The signal keeps its name in the settings and tables
+- A word behind the price score says how to read it: weak (1–3), medium (4–7), strong (8–10), as the investment risk has one (`Price score 3/10 (weak) · Investment risk 6 of 7 (high)`)
+- When trend and price score seem to contradict each other (trend up with a weak score, trend down with a strong one), one sentence below the scores says that they look at different time spans
+- Without enough history for the price score the message says "not available yet" instead of showing the internal score
+- Readme: a shorter introduction that names ETFs and says "no automatic trading"
+- docs/alerts.md and Features: who gets a signal is described as the default that can be changed per signal (`all` or `portfolio_only`), assets are switched with `on`; Features says clearly that a sell-zone message can come during the trading day while the turn up and the stop need a finished daily close
+
 ## [0.1.32] – 2026-12-20
 
 ### Added

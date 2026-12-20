@@ -1003,3 +1003,15 @@ fluctuation of five years, and one number would hide which part is good or bad. 
 is loaded (`/analyse`, plan and date alerts; alarms would need five years of prices for every asset in every
 analysis). The closing block of these messages is "Risk" (`main.glance_html`); the Guide answer keeps "At a
 glance" (`glance_text`, named in the prompt rules: a change there would need a new template hash).
+
+**One score in the message, with a word (20/12/2026, a third review).** "Trigger: Score > 8" next to "Price
+score 10/10" read like one figure with two values. The internal score (-18..+18) is no longer named in a message:
+the trigger of Score>8 is written in words (`func.SCORE8_TRIGGER`), and without a rank the message says "not
+available yet" instead of the internal number. The signal keeps its name Score>8 in `[alerts]`, the journal and
+the tables (a rename would split the journal and the backtest tables). "Price score" was not renamed to "Price
+strength" as the review proposed: with the trigger in words the clash in the message is gone, and the name is in
+the docs, the evening summary and the Guide. A word behind the number (weak 1-3, medium 4-7, strong 8-10, the
+limits of the colours in the evening summary) answers "is a high number good?"; no coloured dots, as the user
+had the traffic lights taken out. A third line "Long-term trend" was not added: "In short" and the Trend
+paragraph say it. Only when trend and score clash (up and weak, down and strong) one sentence says that they
+look at different time spans; a fixed sentence on the risk was left out (the word "high" and the Risk block say it).

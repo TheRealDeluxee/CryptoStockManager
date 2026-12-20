@@ -15,6 +15,10 @@ amounts): the repo is public. Last update: 20/12/2026.
 ## 2. Current state
 
 - **Newest release: 0.1.32** (20/12/2026, tag `v0.1.32`, the user's "Ja, 0.1.32"). `main` is equal to it.
+- **After it on `main`, not released** (20/12/2026, CHANGELOG [Unreleased], a third review): the trigger
+  of Score>8 in words, a word behind the price score (weak, medium, strong), one sentence when trend and score
+  clash, "not available yet" without a rank; readme introduction, a quick start in installation.md, alerts.md
+  and features.md made exact. Reasons: decisions.md "One score in the message, with a word".
 - **New in 0.1.32:** the layout of the messages
   with one headline per paragraph (Trend, Price score, Market, Company, at the end "Risk"; price score and
   investment risk side by side), the stop message of a held asset without "sell", texts after a second review
@@ -90,7 +94,7 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 
 Waiting for the user - ask, do not assume:
 
-0. After the update to 0.1.32: look at a real `/analyse` and a plan
+0. Release the changes on `main` after 0.1.32 only on the user's word ("Yes, 0.1.x"). After the update to 0.1.32: look at a real `/analyse` and a plan
    alert in Telegram (the new headlines, the line with both scores). The demo animation in the readme and
    `docs/telegram_message.png` still show the old layout.
 1. The Pi takes 0.1.32 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)

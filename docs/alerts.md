@@ -15,11 +15,11 @@ same, without the first line.
 > **Demo – not a real signal**<br>
 > **Apple (AAPL)**<br>
 > *Lynch type: stalwart*<br>
-> Trigger: Score > 8 (100d) – worth a look
+> Trigger: Several chart figures turned strong, price above the 200-day average (100d) – worth a look
 >
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
-> **Price score 10/10**
+> **Price score 10/10 (strong)**
 >
 > **Trend (1, 2)**<br>
 > Apple's trend is up, with the price 8.7% above its rising 200-day average, closer to it than on 95% of the last
@@ -55,8 +55,10 @@ How to read it, from top to bottom (every short name, such as RSI14 or R1/S1, is
    you hold ("a warning" for one you only watch). It is never advice to buy or sell.
 2. **In short** – one plain sentence from the figures.
 3. **Price score** – how today's chart compares with the last 100 days of the same asset. A 10 is a strong chart,
-   not a good company and not a forecast. In `/analyse`, plan and date alerts the investment risk stands next to
-   it; the two are not added up, because they measure different things.
+   not a good company and not a forecast. A word says how to read the number: weak (1–3), medium (4–7) or strong
+   (8–10). In `/analyse`, plan and date alerts the investment risk stands next to it; the two are not added up,
+   because they measure different things. When trend and score seem to contradict each other (trend up, score
+   weak), one sentence below says so: the trend looks at 200 days, the score at the last days.
 4. **Headlines with sentences** – Trend, Price score, Market and Company. The numbers in brackets point to the
    lines of the list below. Only the figures under "Price score" (3–7) count for the score; trend, market and
    company are information next to it.
@@ -84,7 +86,7 @@ calculations and special cases are in the parts you can unfold.
 |---|---|
 | every hour | Crypto: 100-hour analysis (alarms and infos) and plan alerts (buy zone, target) |
 | 08:00 | Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart |
-| 09:30, 17:45 and 22:30 | Daily analysis of all assets with `1` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York |
+| 09:30, 17:45 and 22:30 | Daily analysis of all assets with `on` in `assets.ini` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York |
 | 19:00 | Evening summary: ranking and daily profit and loss (P&L) |
 | Sunday 12:00 | Trading result of the last 13 weeks (once a week) |
 | 19:30 | Check for a new CaSa version |
@@ -107,7 +109,7 @@ CaSa sends two kinds of messages, and you choose for every signal – separately
 | Signal | Switch | Default stocks; crypto; for | Meaning |
 |---|---|---|---|
 | Positive-5 | `positive5` | alarm; alarm; all | the 5-day trend line (ROC5: change of a straight line fitted through the last 5 closes, not the price change) rises above `seven_day_price_change` (first value above it); only above the 200-day average (SMA200) |
-| Score>8 | `score8` | info; alarm; all | Internal score (-18 to +18) rises above 8 for the first time (daily only); only above the SMA200 |
+| Score>8 | `score8` | info; alarm; all | CaSa's internal score (-18 to +18, the sum of the figures 3 to 7; not the price score 1–10 of the message) rises above 8 for the first time (daily only); only above the SMA200. The trigger line says it in words: "Several chart figures turned strong, price above the 200-day average" |
 | Oversold, turning up | `oversold` | alarm; off; all | After a strong sell-off (internal score -8 or lower within the last 10 days) the 12-day average turns up (daily only, no SMA200 filter, never marked as important) |
 | Trend turns down | `cross_ema_sell` | alarm; alarm; portfolio_only | The fast average of 12 days crosses the slow one of 26 days downwards (EMA: an average that weights recent days more) (daily only, only for assets you own) |
 | Loss limit | `loss_limit` | alarm; alarm; portfolio_only | The total P&L of a position you own (value vs. buy price with the oldest buy sold first - FIFO -, dividends included) falls below `total_loss_limit` in `[alertsconfig]` (e.g. -5 %), with the current price; on the day it crosses the limit, again after a recovery above it (daily only). A risk alarm for your own limit, not a forecast |
@@ -147,7 +149,7 @@ The defaults (alarm or info) say how loud a message is, not how good its signal 
 
 **Last line of an alarm or info:** for a stock or ETF with a target weight in `strategy.txt` the share against the target (`Share / Target: 3.0 % / 5 % (about 420 € below the target)`, above it with the shares: `Share / Target: 9.0 % / 5 % (about 840 € above the target: 4 of 9 shares)`); for **Bitcoin only** the Crypto Fear & Greed index of the day with its source, e.g. `Crypto Fear & Greed: 13 (Extreme Fear for 38 days, 20/12/2026; lower on 6 % of the days since 02/2018) · Source: Alternative.me` (0 = extreme fear, 100 = extreme greed; the mood of the whole crypto market, about half built from Bitcoin's own price and volume, so context only and no buy or sell signal: in the backtest of 20/12/2026 Bitcoin did not do better after a fall of the index below 20 than on an average day). Bitcoin's `/analyse` and its plan and date alerts show the same line (before the plan conditions); there the blocks **At a glance** and **Price levels** stand above it ([features](features.md)). Other cryptos and stocks do not get it. If Alternative.me does not answer, the line is left out.
 
-Buy alarms and infos are sent for all assets with `1` in `assets.ini`, also for watched assets you do not own yet (marked in the message). Sell alarms are only sent for assets you own. Alarm messages with a score above +5 (buy) or below -5 (sell) are marked as important.
+**Who gets a signal:** by default CaSa sends rise signals for every asset with `on` in `assets.ini`, also for assets you only watch (marked in the message), and most fall signals only for assets you hold. You can change this per signal: the third value in `config.ini` `[alerts]` is `all` or `portfolio_only` (the column "Default" in the table above; `/smart_alert_config`). Cross-EMA Sell and the loss limit need your position and always come only for assets you hold. An alarm is marked as important when the chart figures point clearly the same way (internal score above +5 for a rise signal, below −5 for a fall signal).
 
 **What the backtest measured** (60 trading days after the signal, bought at the next open, after costs; "excess" = points more than an average day of the same stock in the same years; for a sell signal a fall counts as plus; cases that overlap count once; t = how far the excess is from zero in units of its uncertainty, with the overlap of neighbouring weeks – below about 2 it is not told from chance, and CaSa's rule asks for far more because many signals were tried):
 
@@ -180,7 +182,7 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 
 - **Last line** of an alarm or info: `Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.` (sell-relevant alarms "Not a sell decision"; infos start at "No proven edge"). The figures behind it are in the table above
 - **In short**: the first line, one plain sentence from the figures below – the trend (figure 1), the price over the last five days and, for stocks, five days against the index (left out when the index is a day behind), e.g. "In short: Alphabet is in a downtrend and fell further over the last five days (−5.5%), 2.6 points worse than the S&P 500." It describes what happened, no forecast; not in the AI prompt (the Guide gets the figures themselves)
-- **Price score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %; hourly analysis: the last 100 hours). It stands alone below "In short" (in `/analyse`, plan and date alerts with the investment risk next to it: `Price score 3/10 · Investment risk 6 of 7 (high)`) and again as the headline of its own paragraph, "Price score 3/10 (3–7) – today's chart against the last 100 days": only the figures 3 to 7 count for it. The message has one short paragraph per headline, with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – **Trend** (1, 2: the 200-day average, room to resistance and support), **Price score** (3–7: RSI, 7-day average, momentum, volume), **Market** (8: against index and sector, and the chart pattern; "Chart pattern" without a market figure) and **Company** (9–12, stocks), e.g. "Take-Two's trend is up, with the price 10.2% above its rising 200-day average (1). There is more room to resistance than to support (2). / Take-Two's RSI is 60, below the usual overbought limit of 70 (3). The 7-day average price is in the middle of the last 100 days, despite very heavy trading (4, 5). Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). However, trading volume fell sharply (trend line −35.0%), making the rally less convincing (6, 7). / Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%). Over five days Take-Two did 4.2 points better than the S&P 500 (8). No chart pattern was found."
+- **Price score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the strongest 10 %; hourly analysis: the last 100 hours). It stands alone below "In short" with a word - weak (1–3), medium (4–7), strong (8–10) - (in `/analyse`, plan and date alerts with the investment risk next to it: `Price score 3/10 (weak) · Investment risk 6 of 7 (high)`; a trend up with a weak score, or a trend down with a strong one, gets one sentence below it: "The trend over 200 days is up, but the figures of the price score (3–7) are weaker than on most of the last 100 days."; with too little history: "not available yet") and again as the headline of its own paragraph, "Price score 3/10 (3–7) – today's chart against the last 100 days": only the figures 3 to 7 count for it. The message has one short paragraph per headline, with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – **Trend** (1, 2: the 200-day average, room to resistance and support), **Price score** (3–7: RSI, 7-day average, momentum, volume), **Market** (8: against index and sector, and the chart pattern; "Chart pattern" without a market figure) and **Company** (9–12, stocks), e.g. "Take-Two's trend is up, with the price 10.2% above its rising 200-day average (1). There is more room to resistance than to support (2). / Take-Two's RSI is 60, below the usual overbought limit of 70 (3). The 7-day average price is in the middle of the last 100 days, despite very heavy trading (4, 5). Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). However, trading volume fell sharply (trend line −35.0%), making the rally less convincing (6, 7). / Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%). Over five days Take-Two did 4.2 points better than the S&P 500 (8). No chart pattern was found."
 
   <details>
   <summary>How the sentences are built</summary>

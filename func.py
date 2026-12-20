@@ -4357,14 +4357,30 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             return f" ({', '.join(map(str, numbers))})" if numbers else ''
         return f" ({numbers[0]}–{numbers[-1]})"
 
-    score_name = f"Price score: {score}" if rank is None else f"Price score {rank}/10"
+    # without a rank (too little history) no number: the internal score (-18..+18) under the name of the price
+    # score (1-10) read like a second scale (review 20/12/2026); it stays inside CaSa (alarm rules, journal)
+    score_name = 'Price score' if rank is None else f"Price score {rank}/10"
+    score_note = ('not available yet: too little history' if rank is None
+                  else f"today's chart against the last 100 {unit}")
     titles = [f"<b>Trend{figure_range(figures[0])}</b>",
-              f"<b>{score_name}{figure_range(figures[1])}</b> – today's chart against the last 100 {unit}",
+              f"<b>{score_name}{figure_range(figures[1])}</b> – {score_note}",
               f"<b>{'Market' if figures[2] else 'Chart pattern'}{figure_range(figures[2])}</b>",
               f"<b>Company{figure_range(figures[3])}</b>"]
     # the two scores side by side below the first sentence, not as one number: the price score rates today's chart,
     # the investment risk the fluctuation of five years (risk: investment_risk(), only where it is loaded)
-    head = f"<b>{score_name}" + (f" · Investment risk {risk['class']} of 7 ({risk['word']})" if risk else '') + "</b>"
+    # a word behind each number, as the risk has one: is a high number good or bad? (review 20/12/2026; words,
+    # no coloured dots: the user's rule for Telegram). Limits as the colours of the evening summary.
+    score_word = '' if rank is None else 'weak' if rank <= 3 else 'strong' if rank >= 8 else 'medium'
+    head = ' · '.join(part for part in (f"{score_name} ({score_word})" if rank is not None else '',
+                                        f"Investment risk {risk['class']} of 7 ({risk['word']})" if risk else '')
+                      if part)
+    # only when trend and score seem to contradict each other (trend up with a weak score, trend down with a
+    # strong one): one sentence that says they measure different time spans (review 20/12/2026)
+    clash = ''
+    if rank is not None and trend_tone and score_word == ('weak' if trend_tone > 0 else 'strong'):
+        clash = (f"\nThe trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}, but the figures of the "
+                 f"price score{figure_range(figures[1])} are {score_word}er than on most of the last 100 {span}.")
+    head = f"<b>{head}</b>{clash}\n\n" if head else ''
     # In short: one plain first sentence from the figures below (trend of figure 1, the price over five values,
     # five days against the index): what happened, no forecast (outside review 12/12/2026: no core statement)
     short = None
@@ -4385,7 +4401,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             short += (f", in line with the {market['index']}" if abs(relative) <= 1.0 else
                       f", {abs(relative):.1f} points {'better' if relative > 0 else 'worse'} than the {market['index']}")
         short = f"In short: {short}."
-    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head + "\n\n"
+    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head
                + "\n\n".join(f"{title}\n" + html.escape(' '.join(sentences), quote=False)
                              for title, sentences in zip(titles, paragraphs) if sentences))
     # Figure blocks collapsed (Telegram "expandable blockquote", tap to open): the message stays short on the phone
@@ -4435,6 +4451,7 @@ ALERTS = {
                        'head and shoulders; daily stock charts only)',
                        'a chart pattern breaks down'),
 }
+SCORE8_TRIGGER = 'Several chart figures turned strong, price above the 200-day average'   # the trigger line of Score>8
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
 # Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
@@ -4565,7 +4582,9 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Score>8: first daily value above 8 (no proven edge for stocks or crypto, docs/dev/backtesting.md)
     if daily and uptrend and score > 8 and score_before() <= 8:
-        emit('score8', "141", "Buy", "Score > 8", value_ts,
+        # the trigger in words: "Score > 8" (the internal score) next to "Price score 10/10" read like one
+        # figure with two values (review 20/12/2026); the signal keeps its name Score>8 in the settings
+        emit('score8', "141", "Buy", SCORE8_TRIGGER, value_ts,
              None)
 
     # Turning points (since 0.1.14): Oversold, 100-day low and 100-day high are reported only when the price

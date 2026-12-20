@@ -36,7 +36,7 @@ type is unclear. More: [alerts](alerts.md).
 
 ### Trigger
 
-Example: `Trigger: Score > 8 (100d) – worth a look`. The trigger says what happened in the chart and caused the
+Example: `Trigger: Several chart figures turned strong, price above the 200-day average (100d) – worth a look`. The trigger says what happened in the chart and caused the
 message. The words at the end say what the signal asks of you: "worth a look" after a rise signal, "review your
 position" after a fall signal for an asset you hold, "a warning" for one you only watch. It is never advice to buy
 or sell. All triggers: [alerts](alerts.md).
@@ -49,18 +49,28 @@ yourself with `/analyse`.
 
 ### Score > 8
 
-A trigger: CaSa's internal score rose above 8 for the first time, while the price is above its 200-day average. The
-internal score runs from −18 to +18 and adds up the figures 3 to 7 of the list (RSI, 7-day average, momentum,
-volume). It is not the [price score](#price-score) from 1 to 10 that the message shows. In the
+The name of a signal in the settings and in the tables. In a message its trigger line says it in words: "Several
+chart figures turned strong, price above the 200-day average". Behind it is CaSa's internal score: it runs from
+−18 to +18, adds up the figures 3 to 7 of the list (RSI, 7-day average, momentum, volume) and rose above 8 for the
+first time. A message never shows this number; the [price score](#price-score) from 1 to 10 says how today's
+internal score ranks among the last 100 days. In the
 [backtest](#backtest) this signal had no proven [edge](#edge). More: [alerts](alerts.md).
 
 ## The two scores
 
 ### Price score
 
-Example: `Price score 3/10`. It compares today's chart with the last 100 days of the same asset (hourly analysis:
-the last 100 hours). 10 means: today's rating is among the strongest 10 % of this period. Only the figures 3 to 7
-count for it.
+Example: `Price score 3/10 (weak)`. It compares today's chart with the last 100 days of the same asset (hourly analysis:
+the last 100 hours). 10 means: today's rating is among the strongest 10 % of this period. The word says how to read
+the number: weak (1–3), medium (4–7), strong (8–10). Only the figures 3 to 7 count for it.
+
+| Figure | Range | A high number means |
+|---|---|---|
+| Price score | 1 to 10 | today's chart is strong compared with the last 100 days |
+| Investment risk | 1 to 7 | the price moved a lot over five years |
+
+A trend that is up with a weak score is no contradiction: the trend looks at 200 days, the score at the last
+days. The message says so in one sentence when it happens.
 
 What it does not mean: a score of 9/10 is not a 90 % chance that the price rises. It says nothing about the company
 and is no forecast. More: [alerts](alerts.md).

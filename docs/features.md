@@ -32,7 +32,7 @@ and can ask an AI for a second opinion. This page lists everything by topic; the
 - Every signal can be an **alarm**, an **info** or **off**, separately for stocks and crypto (`config.ini` `[alerts]` or `/smart_alert_config`): Positive-5, Score>8, Oversold, Cross-EMA Sell, Loss limit, Cross-EMA Buy, Negative-5, 100-day high, 100-day low, pattern breakout
 - Each alarm ends with a reminder, because no signal passed the backtest ([method, results and references](backtest.md)): "Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide." (infos without "buy" or "sell"); Oversold, 100-day low and 100-day high report at the turn of the 12-day average
 - Trend filter: Positive-5 and Score>8 only above the 200-day average
-- Buy alarms also for watched assets you do not own yet; sell alarms only for your portfolio
+- Who gets a signal can be set per signal (`all` or `portfolio_only`): by default rise signals also come for assets you only watch, most fall signals only for assets you hold
 - Duplicate filter: the same alarm is not sent twice in a row
 - Alarm journal: every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro, after costs, counted by week); on the 1st of each month a report shows how the alarms did compared with the backtest
 - Guide journal: every Guide verdict (Buy, Wait, Hold, ...) is stored with the price and checked 4 and 13 weeks later against the market (also for assets outside the alarm analysis); the monthly report shows per verdict whether Buy calls did better than Wait calls
@@ -78,7 +78,7 @@ goes to Anthropic.
   - Every AI analysis (Guide as a file or via the API) gets your current trading plan. The AI keeps it unless something changed; every change to buy-zone, sell-zone, stop-plan or the position building is given as old value → new value with its concrete trigger (e.g. a daily close below a support or a news item with date)
 - Important dates (earnings, central bank meetings, ...) in `events.ini`, via `/event_alert` or from a Guide answer (the dates block of the 🤖 Guide (File) answer pasted into the bot, or 📅 Save dates below the Guide (API)): reminder one day before, plus daily analysis
 - Two horizons per asset: a 3-month plan (below) and a 5-year view from the Guide (why to own it with the figure the reason rests on, e.g. sales growth or margin, how to build up, what would break the reason; CaSa checks the reason in the yearly accounts of stocks and reminds you to review it every 3 months; the Guide sees your saved reason and says which of its assumptions new news or figures changed)
-- Trading plans in `planalert.ini` or via `/plan_alert`: buy-zone, sell-zone, stop-plan and a note per asset. The zones are checked every hour, the stop at each daily close; the messages depend on whether you hold the asset and come with the daily analysis. The loss limit is apart from the plan (`total_loss_limit` in `config.ini`):
+- Trading plans in `planalert.ini` or via `/plan_alert`: buy-zone, sell-zone, stop-plan and a note per asset. CaSa checks your buy and sell zones every hour: a sell-zone message can arrive during the trading day. The "Turn up" after the buy zone and the stop need a finished daily close. The messages depend on whether you hold the asset, and each one comes with the chart and figures of the daily analysis. The loss limit is apart from the plan (`total_loss_limit` in `config.ini`):
 
   | What CaSa watches | When you get a message |
   |---|---|

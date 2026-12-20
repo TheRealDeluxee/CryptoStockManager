@@ -2,6 +2,20 @@
 
 [← back to the README](../readme.md)
 
+## Quick start for Windows
+
+| Step | What you do |
+|---|---|
+| 1 | Install **Telegram** on your phone |
+| 2 | Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot) |
+| 3 | Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat) and double-click it |
+| 4 | Answer the questions of the setup wizard (it asks for the token) |
+| 5 | Enter your first stock in the file `assets.ini` (the wizard names the folder) |
+| 6 | Start CaSa: double-click `start_casa.bat` |
+| 7 | Send `/demo 30` to your bot: a sample alarm arrives after 30 seconds |
+
+Each step in detail: [Windows: the setup wizard](#windows-the-setup-wizard). Words such as token or `assets.ini` are explained there and in the [glossary](glossary.md).
+
 ## Option A: Manual Installation (2–5 minutes on Windows)
 
 **Good for:** trying CaSa out, or running it on a computer you already have (Windows, Linux, a home server; macOS works by the same steps as Linux but is not tested). CaSa only runs while that computer is on.

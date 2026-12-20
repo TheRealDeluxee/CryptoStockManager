@@ -98,6 +98,11 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
+- **On `main` after 0.1.32, not released** (20/12/2026, a third review, the user's messages): the trigger of
+  Score>8 in words (`func.SCORE8_TRIGGER`, also the demo), a word behind the price score, the sentence when trend
+  and score clash, "not available yet" without a rank (`func.analysis_details`); readme introduction, quick start
+  in installation.md, alerts.md (`on`, who gets a signal), features.md (when plan messages come), glossary.md;
+  decisions.md. Not seen in Telegram.
 - **Released in 0.1.32** (20/12/2026, the user's "Ja, 0.1.32"): the layout of the
   messages with one headline per paragraph (Trend, Price score, Market, Company; `func.analysis_details` with the
   new argument `risk`, `main._daily_analysis`, `main.glance_html` "Risk"), the stop message of a held asset
