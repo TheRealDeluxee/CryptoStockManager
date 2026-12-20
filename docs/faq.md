@@ -1,0 +1,86 @@
+# Frequently Asked Questions
+
+[← back to the README](../readme.md)
+
+Short answers for a first look. Each one links to the page with the details.
+
+## Getting started
+
+**Is CaSa really free?**
+Yes. CaSa is open source (MIT license) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
+account and no subscription. Only the optional AI answer inside Telegram costs money: it needs your own Claude API
+key, and Anthropic bills each request.
+
+**Do I need programming experience?**
+No. On Windows a setup wizard asks a few questions; for a Raspberry Pi there is a ready image. After that you use
+CaSa in Telegram with buttons and commands. Your list of stocks and a few settings are plain text files.
+See [Installation](installation.md).
+
+**Do I need a Raspberry Pi?**
+No. CaSa runs on a Windows or Linux computer. A Raspberry Pi is the easy way to let it run day and night.
+
+**What happens when I switch off my computer?**
+CaSa stops watching. It sends nothing while the computer is off and analyses again after the next start.
+
+**Can I try CaSa before entering personal information?**
+Partly. CaSa needs your own Telegram bot to send you anything. Once it runs, `/demo` sends a sample alarm for a
+well-known stock, marked as a demo, without any holdings entered.
+
+**Can I use CaSa without entering my portfolio?**
+Yes. Alerts, charts and analyses work with the list of assets you want to watch. Your buys and sells are only needed
+for profit and loss, the evening summary and the loss limit.
+
+## Money and safety
+
+**Can CaSa access my bank account or broker?**
+No. CaSa has no connection to a bank or broker. You record your buys and sells yourself with `/record`.
+
+**Can CaSa buy or sell automatically?**
+No. CaSa never places trades. It sends messages; you decide and trade yourself.
+
+**Does CaSa protect me against losses?**
+No. The loss limit and the stop of your plan send a message when a price falls below your mark. Nothing is sold.
+
+## Alerts and figures
+
+**How reliable are the alerts?**
+In tests on ten years of past prices (backtests) no signal had a proven advantage over an ordinary day. An alert is a reason to look
+at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
+
+**Does a high score mean I should buy?**
+No. The price score from 1 to 10 compares today's chart with the last 100 days of the same asset. It says nothing
+about the company and does not forecast the price. See [Understanding alerts and charts](alerts.md).
+
+**What does the investment risk from 1 to 7 mean?**
+How much the price of the asset moved over the last five years: 1 is the lowest class, 7 the highest. CaSa
+calculates it from past prices; it is not the official risk class of a product, and a future loss can be larger.
+
+**Are prices updated in real time?**
+No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
+finished trading days: stocks three times a day, crypto also every hour. The buy zone and sell zone of your plan are
+checked every hour.
+
+## AI
+
+**Do I need ChatGPT or Claude?**
+No. Everything except the AI answers works without them.
+
+**Does using AI cost money?**
+The button **Guide (File)** creates a text file that you upload to an AI app of your choice; CaSa charges nothing
+and needs no key. The button **Guide (API)** answers inside Telegram and needs your own Claude API key; Anthropic
+bills each request. The table is in [Features](features.md#two-ways-to-ask-an-ai).
+
+**What does the AI get to see?**
+The request contains the figures of the asset and, to fit the answer to you, your position in it (quantity, average
+cost, profit or loss), your target weight, your plan and your own rules from `strategy.txt`. With Guide (File) you
+see the whole text before you upload it, and it goes to the AI app you choose. With Guide (API) it goes to Anthropic.
+
+## Your data
+
+**Where is my financial information stored?**
+In the folder `data` of your CaSa folder, on your own computer. There is no CaSa server. See
+[Configuration](configuration.md).
+
+**Who can see my Telegram messages?**
+You, in the chat with your own bot. CaSa only accepts commands from your chat. The messages travel through
+Telegram's servers; bot chats are not end-to-end encrypted.

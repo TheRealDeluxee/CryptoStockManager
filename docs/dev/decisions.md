@@ -979,3 +979,12 @@ European stock (closer to its R1), stayed for Oracle and SAP, and lies above the
 Hourly bars: Yahoo a year (then a month to add), Binance 260 days. Practitioners read a long profile with the
 long price line (where and when the volume formed), so `/analyse` also has the button "1 year chart": the 250
 days as one chart with the whole profile, only on request (no extra message below alarms).
+
+**Wording: signals neutral, the user's plan clear (20/12/2026).** An external review of the texts found "potential
+buy" next to "no proven edge" contradictory. Two kinds of messages are told apart: CaSa's own signals (no edge in
+the backtest) end with what the signal asks of you - "worth a look", "review your position", "a warning" for an
+asset only watched (`func.signal_word`) - never with buy or sell. Messages about the user's own plan may say what
+the user planned: the title names what happened ("Sell zone reached", "Ended before buying"), the sentence below
+names the planned action, and "Exit - sell, do not average down" stays as it is, because its purpose is to hold the
+user to their own stop in a weak moment. The review's longer sentences ("Your planned exit level has been breached")
+were not taken: too long for the trigger line and the watch, and harder to understand than "sell".

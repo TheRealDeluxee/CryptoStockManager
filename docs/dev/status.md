@@ -109,6 +109,24 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   (main.py, casa-update). Backup of the old repository: `backup/casa_before_history_rewrite_2026-12-20.bundle`
   (private). GitHub may still serve the old commits by their id until it cleans up; only its support can purge
   them at once.
+- **On `main` after 0.1.30** (20/12, docs only; an external review of the texts, the user's "Ja"): contradictions
+  corrected - readme: stocks three times a day on finished closes, Telegram named as the way of the messages;
+  comparison.md: "every price signal" (chart patterns tested apart, loss limit and plan are no signals), the stop
+  at the daily close; CHANGELOG: PATCH also brings features while at 0; roadmap example without "buy signal";
+  installation.md: macOS not tested, the step "Get CaSa" for Linux. Added on the user's word: `docs/faq.md` (16 questions,
+  linked in the readme), the task table above the commands, the table Guide (File) / Guide (API) in features.md
+  with what the request holds (position, target weight, plan, strategy.txt - read in `_ai_question`). Technical terms: explained in plain
+  words at the first use on each page, the term in brackets or the other way round (the user's rule 20/12; quoted
+  messages and code blocks are left as CaSa writes them). Layers (the user's word 20/12): "In short" on
+  features, commands, alerts and configuration; alerts.md opens with the demo alarm of 20/12 as an example and how
+  to read it, configuration.md with the least for two assets; 8 `<details>` blocks on each of the two pages hold
+  calculations and special cases - the headings and the settings stay outside (a link to an anchor must not land in
+  a closed block; closed text is not found by the browser's search). The text inside was moved, not rewritten. Not
+  looked at on GitHub after the push. Wording (the user's "Nach deinen Vorschlag" 20/12):
+  CaSa's signals neutral, the user's own plan clear - `func.signal_word` ends the trigger line ("worth a look",
+  "review your position", "a warning" when only watched) instead of "potential buy/sell"; plan titles "Sell zone
+  reached" and "Ended before buying"; "Exit" and "Partial sale" unchanged; the Guide task text names the new
+  titles (AI_PROMPT_TEMPLATE itself did not change, no new hash). Was open from that review: the wording "potential buy" / "Exit - sell" in the messages (a change of the program).
 - **Released in 0.1.30** (20/12): phase band - a text wider than its phase is shortened
   (name without the change, then the arrow alone, then nothing; measured with the renderer in `func.draw_phases`;
   the user's picture of a 1-year chart with overlapping texts); the risk test of the warnings

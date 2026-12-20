@@ -890,9 +890,9 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 # Messages:
 #   price at or below buy-zone   -> no message yet: CaSa notes it, the price may still fall
 #   after the buy-zone: daily close above it again and the 12-day average rising -> "Turn up"
-#   price at or above sell-zone  -> "Take partial profits" (only when you hold it); below your average
+#   price at or above sell-zone  -> "Sell zone reached" (only when you hold it); below your average
 #                                   cost "Partial sale", because it would be a loss
-#   daily close below stop-plan  -> "Setup cancelled" (not held) or "Exit" (held); the plan ends
+#   daily close below stop-plan  -> "Ended before buying" (not held) or "Exit" (held); the plan ends
 # Buy-zone and sell-zone: checked every hour (stocks Monday to Friday from 08:00), at most one message a day;
 # "Turn up": checked with the finished daily closing prices.
 # Stop-plan: checked with the finished daily closing prices since the start of the plan.
@@ -1797,7 +1797,7 @@ def weekly_pnl(rows, prices, weeks=13, today=None, dividends=None):
 
 
 # ── Alarm and info switches (config.ini [alerts]) ──────────────────────────
-# Alarms: signals with an advantage in the backtest ("Trigger: ... – potential buy/sell", recorded in the alarm journal).
+# Alarms: signals with an advantage in the backtest ("Trigger: ... – worth a look / review your position", recorded in the alarm journal).
 # Infos: notable events without a proven forecast ("Info", for your overview).
 # Value per entry: all | stock | crypto | off
 ALERTS = func.ALERTS
@@ -1816,7 +1816,7 @@ ALERTS_SECTION_HEADER = [
 _OLD_ALERTS_EXPLANATION = [
     '# Which signals CaSa sends, separately for stocks and crypto:',
     '#   name = <stocks>; <crypto>      each one of: alarm, info, off',
-    '#   alarm = message "Potential buy/sell", can be marked important, counted in the alarm journal',
+    '#   alarm = rings ("worth a look" / "review your position"), can be marked important, counted in the alarm journal',
     '#   info  = message "Info: ...", never important, not counted in the alarm journal',
     '#   off   = no message',
     '# The comment behind each line: what the signal means and how often the price moved in the expected',

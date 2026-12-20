@@ -3,11 +3,23 @@
 All notable changes to CaSa are documented here.
 Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
-- **PATCH** (0.1.**1**): bug fixes only
-- **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
+- **PATCH** (0.1.**1**): bug fixes and, while the version starts with 0, also new features that need nothing from you (CaSa converts its own files at the start)
+- **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
 ## [Unreleased]
+
+### Added
+- docs/faq.md, linked under "Learn More": short answers on costs, safety, the alerts and the score, AI and your data
+- docs/commands.md: a table "What would you like to do?" above the list of commands
+- docs/features.md: Guide (File) and Guide (API) side by side, and what data leaves your computer
+
+### Changed
+- Wording of the messages: an alarm no longer ends with "potential buy" or "potential sell" but with "worth a look" (rise signal) or "review your position" (fall signal; "a warning" for an asset you only watch) - no signal had a proven edge. Plan messages: "Sell zone reached" instead of "Take partial profits" as the title (the sentence below still names your plan), "Ended before buying" instead of "Setup cancelled". "Exit - sell, do not average down" stays: it is your own stop
+- docs/alerts.md and the FAQ say in plain words what the price score and the investment risk class mean and what they do not (the messages themselves are unchanged)
+- docs: a short summary ("In short") at the top of Features, Telegram commands, Alerts and Configuration; Alerts starts with a sample alarm and how to read it, Configuration with the least you need for two assets; on these two pages calculations and special cases can be unfolded
+- Readme and docs: technical terms are explained in plain words where a page first uses them (e.g. support and resistance, EMA, volume profile, P&L, backtest, edge)
+- Texts corrected where two pages said different things: stocks are analysed three times a day; the stop of a plan counts at the daily close; "every price signal" was backtested (chart patterns apart); macOS is not tested; the manual installation names the download step
 
 ## [0.1.30] – 2026-12-20
 

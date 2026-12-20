@@ -4433,6 +4433,15 @@ ALERT_KINDS = ('alarm', 'info', 'off')
 TURN_DAYS = 10   # Oversold / 100-day low / 100-day high: the extreme within the last 10 days, then the turn
 
 
+def signal_word(buy_sell, watched=False):
+    """The end of the trigger line of an alarm: what the signal asks of you, without the words buy or sell (no
+    signal had a proven edge in the backtest). A rise signal is "worth a look"; a fall signal asks you to review
+    your position, or is "a warning" for an asset you only watch."""
+    if buy_sell == 'Buy':
+        return 'worth a look'
+    return 'a warning' if watched else 'review your position'
+
+
 def decision_note(kind, buy_sell):
     """Short last line below an alarm or info: a signal is no decision, the AI buttons give more information, the
     user decides. Backtest of 12/2026 (backtests/all_alerts.py): no signal had a proven edge for stocks or crypto,
@@ -4482,11 +4491,11 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         priority = 1 if important and ((score > 5 and buy_sell == "Buy") or (score < -5 and buy_sell == "Sell")) else 0
         # Telegram HTML (bold/italic/monospace), therefore escape texts with html.escape
         message = (
-            # "potential": a signal to look at the asset, not a recommendation (see decision_note);
+            # signal_word: a signal to look at the asset, not a recommendation (see decision_note);
             # no separate kind line: the direction is part of the trigger line
             # header: the asset, then the kind of alarm, then what triggered it
             heading + lynch_line(quality_info) +
-            f"Trigger: {html.escape(indicator)} ({data_type}) – potential {buy_sell.lower()}\n{now_line}\n"
+            f"Trigger: {html.escape(indicator)} ({data_type}) – {signal_word(buy_sell, watch_list)}\n{now_line}\n"
             + details['message']
         )
         if watch_list:

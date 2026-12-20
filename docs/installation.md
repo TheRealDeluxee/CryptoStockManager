@@ -4,7 +4,7 @@
 
 ## Option A: Manual Installation (2–5 minutes on Windows)
 
-**Good for:** trying CaSa out, or running it on a computer you already have (Windows, Linux, macOS, a home server). CaSa only runs while that computer is on.
+**Good for:** trying CaSa out, or running it on a computer you already have (Windows, Linux, a home server; macOS works by the same steps as Linux but is not tested). CaSa only runs while that computer is on.
 
 ### Windows: the setup wizard
 
@@ -18,13 +18,14 @@ Later: after changes to `assets.ini` send `/restart` to the bot. To change the k
 
 ### Linux, macOS or by hand
 
-1. **Install Python 3.11 or newer** (tested with Python 3.13; pandas 3 needs 3.11)
-2. **Install the dependencies**: `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt`
-3. **Create a Telegram bot**
+1. **Install Python 3.11 or newer** (tested with Python 3.13; pandas 3 needs 3.11) and Git
+2. **Get CaSa**: `git clone https://github.com/TheRealDeluxee/CryptoStockManager.git`, then `cd CryptoStockManager` (the next steps run in this folder)
+3. **Install the dependencies**: `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt`
+4. **Create a Telegram bot**
    - Send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token
    - Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` – the number at `"chat":{"id":...}` is your chat id
-4. **Create `config.ini` and `assets.ini`** in the folder `data` of the program folder, or next to `main.py`: CaSa moves them to `data` at the start (see [Configuration](configuration.md#configuration))
-5. **Start CaSa**: `.venv/bin/python main.py`
+5. **Create `config.ini` and `assets.ini`** in the folder `data` of the program folder, or next to `main.py`: CaSa moves them to `data` at the start (see [Configuration](configuration.md#configuration))
+6. **Start CaSa**: `.venv/bin/python main.py`
 
 After the start, the bot sends the CaSa logo with a short message: the version, the number of monitored assets and the computer CaSa runs on (network name and operating system in two lines, e.g. `casa-pi` and `Debian GNU/Linux 13 (trixie)`). Send `/help` for all commands.
 

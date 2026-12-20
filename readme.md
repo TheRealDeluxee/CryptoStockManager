@@ -11,7 +11,7 @@
 
 **For long-term investors who want to stop checking prices all day.**
 
-CaSa watches your cryptocurrencies and stocks, analyses them with technical indicators and sends alerts, charts and daily summaries to **Telegram**. The same Telegram chat is used to control the program: run analyses on demand, record buys and sells, switch alarms on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
+CaSa watches your cryptocurrencies and stocks, analyses them with calculations on price and trading volume (technical indicators) and sends alerts, charts and daily summaries to **Telegram**. The same Telegram chat is used to control the program: run analyses on demand, record buys and sells, switch alarms on and off, plan important dates and, if you like, ask ChatGPT or Claude for a second opinion.
 
 ## Contents
 
@@ -29,6 +29,7 @@ CaSa watches your cryptocurrencies and stocks, analyses them with technical indi
   - [Project structure](docs/project-structure.md)
   - [Roadmap](docs/roadmap.md)
   - [Comparison with other tools](docs/comparison.md)
+  - [Frequently asked questions](docs/faq.md)
 - [Known Limitations](#known-limitations)
 - [Versioning](#versioning)
 - [License, Disclaimer and Links](#license)
@@ -55,12 +56,12 @@ Whatever you are saving for, CaSa helps you stay informed while you get on with 
 
 CaSa checks your chosen stocks and cryptocurrencies at scheduled times and sends the results to Telegram.
 
-- **Put moves in context.** CaSa analyses trend, momentum and trading volume. For stocks, it also compares performance with the index and sector.
+- **Put moves in context.** CaSa analyses the trend, how fast the price is rising or falling (momentum) and the trading volume. For stocks, it also compares performance with the index and sector.
 - **Understand the alert.** Each message shows what triggered it, with a chart, a short summary and a numbered list of the underlying figures.
 - **Choose what reaches you.** Set each signal to an alarm, an informational update or off, separately for stocks and crypto.
 - **Run it yourself.** CaSa runs on your Windows or Linux PC or a Raspberry Pi, with free market data from Yahoo Finance and CoinGecko. No CaSa account, no subscription.
 
-In the latest backtest no signal had a proven edge, and every message says so: a signal is a reason to look closer, the AI request gives more information, and the decision is always yours. An alarm journal records every alarm and reports monthly how the price moved afterwards compared with the market. See [alerts and backtests](docs/alerts.md) for results and limitations.
+In the latest test on past prices (backtest) no signal had a proven advantage over an ordinary day (edge), and every message says so: a signal is a reason to look closer, the AI request gives more information, and the decision is always yours. An alarm journal records every alarm and reports monthly how the price moved afterwards compared with the market. See [alerts and backtests](docs/alerts.md) for results and limitations.
 
 ## What does CaSa do?
 
@@ -70,7 +71,7 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 - **Dates:** earnings reminders and your own events.
 - **Optional AI:** a second opinion from ChatGPT or Claude; save a suggested plan with one tap.
 
-Your records stay on your computer; only optional Claude requests go to Anthropic (billed by Anthropic). All
+Your records stay on your computer. Messages and charts reach you through Telegram, and only optional Claude requests go to Anthropic (billed by Anthropic). All
 features: [docs/features.md](docs/features.md). CaSa provides signals and context, not investment advice. You decide
 how to act.
 
@@ -108,12 +109,13 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `pattern_labels`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |
+| [Frequently asked questions](docs/faq.md) | Short answers: costs, safety, what the alerts and the score mean, AI and where your data is |
 | [Comparison with other tools](docs/comparison.md) | CaSa next to seven open-source projects and eight commercial apps, graded like a consumer test: what only CaSa combines and where others are better |
 
 ## Known Limitations
 
 - Free market data: prices can be a day late, and crypto is analysed on closing prices only.
-- Stocks are analysed once a day, crypto also every hour.
+- Stocks are analysed three times a day (09:30, 17:45 and 22:30, your choice) on the closing prices of finished trading days; crypto also every hour.
 - No signal had a proven edge in the backtests; see [alerts and backtests](docs/alerts.md).
 - Details: [features, known limitations](docs/features.md#known-limitations).
 

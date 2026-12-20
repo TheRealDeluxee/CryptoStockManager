@@ -3,7 +3,7 @@
 [← back to the README](../readme.md)
 
 ## Usability
-- [ ] **One-line summary** at the top of every message, e.g. "🟢 Uptrend, strong buying interest – buy signal". The details follow below for anyone who wants them.
+- [ ] **One-line summary** at the top of every message, e.g. "Uptrend with strong buying interest, close to the resistance R1" - what happened, without a recommendation. The details follow below for anyone who wants them.
 - [x] **Easier score**: The −18…+18 score was hard to read. Now a score 1–10 with the assessments as traffic-light confirmation (🟢 🔴 🟡).
 - [x] **Simpler score blocks**: one compact numbered list with bars (position within the last 100 days) and plain names in the summary (200d trend, 7d trend, 5d mom.).
 - [ ] **`/explain` command**: Explains terms like RSI, SMA200 or neckline in two sentences.

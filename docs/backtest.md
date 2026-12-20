@@ -11,8 +11,9 @@ useful.**
 
 ## The question
 
-An alert like "100-day low, turning up" sounds like an opportunity. A "Cross-EMA Sell" sounds like a warning. The
-honest question is: **after such a signal, does the price really do better (or worse) than on any ordinary day?**
+An alert like "100-day low, turning up" sounds like an opportunity. A "Cross-EMA Sell" (the fast average of the
+price falls below the slow one) sounds like a warning. A backtest tries a signal on past prices. The honest question
+is: **after such a signal, does the price really do better (or worse) than on any ordinary day?**
 
 If the answer is yes, an alert is a recommendation. If it is no, an alert is a notice: "look here, something
 changed". That difference decides how you should use CaSa, so it was worth testing properly.

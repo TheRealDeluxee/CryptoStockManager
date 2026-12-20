@@ -26,7 +26,7 @@ eight commercial apps, graded like a consumer product test.**
 > **Best overall solution for this task: CaSa – GOOD (2.0).** The only tool in the comparison that does the whole job
 > in one place: it alerts you in Telegram with chart and reason, keeps your plan, says openly how good its signals
 > are and checks its own calls. It runs at home, without a subscription. Its weak point is the same honesty: its own
-> backtests found no signal with a proven edge, so "proven effect" is only satisfactory.
+> tests on past prices (backtests) found no signal with a proven advantage over an ordinary day (edge), so "proven effect" is only satisfactory.
 >
 > **Best charts and data: TradingView – GOOD (2.5).** Its free plan is a good companion to CaSa when you want to
 > draw on a chart yourself; the paid plans add AI Copilot and an MCP server for AI assistants.
@@ -62,13 +62,15 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
-2. **Signals that admit their limits.** Every signal was backtested ([method, results and
-   references](backtest.md)), and each message says whether it had an edge.
+2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
+   ([method, results and references](backtest.md)), and each message says whether it had an edge. The loss limit
+   and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
-3. **Your plan, not a generic one.** Buy zone, sell zone and stop are checked every hour. Your strategy and target
+3. **Your plan, not a generic one.** Buy zone and sell zone are checked every hour, the stop at each daily close.
+   Your strategy and target
    weights are part of every AI answer.
 4. **Stocks and crypto with your own buys.** Stocks at their home exchange, ETFs and crypto together, in euro, with
-   your buys, dividends and profit (FIFO).
+   your buys, dividends and profit (the oldest buy is sold first, FIFO).
 5. **At home and open.** CaSa runs on your PC or a Raspberry Pi. Your holdings and keys stay with you, and anyone can
    read the code.
 6. **No subscription.** The data sources are free. The AI is optional and paid per answer.
@@ -114,9 +116,9 @@ provider.
 **In short:**
 
 - **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
-  ring, infos arrive silently. Every signal backtested and each message says whether it had an edge (none had a
+  ring, infos arrive silently. Every price signal backtested and each message says whether it had an edge (none had a
   proven one); journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
-  dividends, plans checked every hour; buys recorded by hand. Free data that can be a day late. Setup with a Windows
+  dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
   installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 - **freqtrade** – a crypto trading bot that buys and sells by itself. Controlled through Telegram or a web UI, with
   messages about its own trades. Backtesting, dry-run and tools that find lookahead bias; whether a strategy works
