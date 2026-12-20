@@ -342,6 +342,14 @@ in `tests/`) before it counts. The other way of the review (the spread over all 
 Sharpe value per trial that the old tests did not keep. No earlier decision changes: every test whose rule 10
 found an edge also failed the PBO or had no data report (method comparisons).
 
+**A failing scheduled job must not end CaSa** (20/12/2026, first improvement of the project review of that
+day, the user's go). `schedule.run_pending()` was unguarded: one exception (e.g. a plan deleted in the bot while
+the hourly plan check ran) ended the program without a message, on Windows for good. Now `main.guarded`: log,
+one Telegram message a day per job, go on. Once a day, because an hourly job with a lasting cause would send 24
+messages. Not done: running a missed job again, and restarting a dead bot process from the main loop (bigger
+change; the Pi's service restarts CaSa). The bot retries its first connection without limit, since a Pi after a
+power cut is up before the router.
+
 **Features in test in config.ini [beta]** (20/12/2026, the user's wish: one place to switch on the test features,
 pattern training and phases). `[patterns] helptrainingpattern` became `[beta] patterntraining` (moved at the start,
 value kept, config.ini.bak); the phase band of round 4 (T6 S20, design of prototype 5 that the user approved: above

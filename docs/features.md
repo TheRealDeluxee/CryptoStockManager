@@ -61,6 +61,7 @@
 - Quarterly results: automatic reminder one day before for all stocks in the alarm analysis (date from Yahoo; ETFs have none), plus daily analysis
 
 **Operation**
+- An error in a scheduled job (analysis, plan check, summary, reminder) does not stop CaSa: Telegram says "Scheduled job failed: ..." (once a day per job), the details are in `logfile.txt`, and the next job runs as planned; without a network at the start the bot keeps trying to connect
 - `/status`: a health check with a checklist of what CaSa tests right now (bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last 3 weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions) and the 📄 Show log file button
 - `logfile.txt`: one line per event with date, time, level (INFO, WARNING, ERROR, CRITICAL) and message; errors that a library only shows in the console are written too; a health check line every 6 hours
 - The results of the last daily analysis are kept over a restart: `/portfolio` works right away

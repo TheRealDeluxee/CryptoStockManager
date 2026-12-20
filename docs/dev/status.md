@@ -98,7 +98,11 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Released in 0.1.26** (20/12/2026; nothing local after it):
+- **Local, not committed** (in `CHANGELOG.md` [Unreleased], after 0.1.26): scheduled jobs guarded
+  (`main.guarded`, one Telegram message a day per failing job) and the bot's start without a network
+  (`bootstrap_retries=-1`); `tests/test_guarded_jobs.py`. Not seen in real use. From the project review of
+  20/12 (private report in `_archiv/`); its other points are open, see "Open points".
+- **Released in 0.1.26** (20/12/2026):
   - config.ini `[beta]` (the user's wish 20/12: one place to switch on the features in test):
     `patterntraining` (before `[patterns] helptrainingpattern`, moved by `cl.update_config` with its value,
     config.ini.bak) and `phases`. Both `no` by default. `cl.read_beta`.
@@ -116,6 +120,16 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   - roadmap: "Keep known alarms after a full restart" ticked (0.1.25).
 
 ## Open points / ideas
+- Project review of 20/12/2026 (four independent reviewers and the chat; private report
+  `_archiv/Projektpruefung_2026-12-20.md`). Done: guarded jobs. Open, each only on the user's go:
+  permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), `.gitignore`
+  gaps at the root (`sent_alarms.json`, `pattern_labels/`, `logfile.*.txt`), a private repository for `tests/`,
+  `CLAUDE.md` and `evals/`; CLAUDE.md corrected and shortened, release and backtest as skills; the alarms judged
+  by risk information, rarity and plan discipline instead of return (the hurdle of t 4.4 cannot be passed by an
+  edge of 1-3 points: power below 1 %; weekly series overlap, `neutral` is a survivor list); `docs/alerts.md`
+  still shows the old 54-asset table; pinned library versions for updates; no lock between the two processes'
+  writes to the INI files; no timeout of a Guide request; `docs/trading_result.jpg` shows euro amounts (ask the
+  user whether they are real).
 - Phase band rising / sideways / falling above the chart (the user's idea 20/12, display only, beta;
   built behind `[beta] phases`): four rounds checked 20/12 with rules written down first (backtesting.md,
   `backtests/phase_strip.py`, prototype pictures only local). Rounds 1-2 (straight lines over 250 days) were

@@ -23,7 +23,12 @@ amounts): the repo is public. Last update: 20/12/2026.
   - update messages with a short link "What's new in 0.1.x" (`main.changes_link`);
   - `docs/comparison.md` regraded (openness and proven effect split, CaSa 2.0, four products added);
   - roadmap tick for 0.1.25.
-- All 745 tests pass in the `.venv`. Nothing of 0.1.26 is seen in Telegram.
+- **Local, not committed:** scheduled jobs guarded (`main.guarded`), the bot retries its first connection
+  (`telegram_bot.py`, `bootstrap_retries=-1`), `tests/test_guarded_jobs.py`; CHANGELOG [Unreleased].
+- **Project review of 20/12** (private: `_archiv/Projektpruefung_2026-12-20.md`): its open points are listed in
+  status.md "Open points"; the main one: stop searching a return edge, judge alarms by risk information, rarity
+  and plan discipline.
+- All 750 tests pass in the `.venv` (about 1 minute). Nothing of 0.1.26 is seen in Telegram.
 
 ## 3. Files involved
 
@@ -56,6 +61,7 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
+0. Commit of the guarded jobs only on the user's word; then the next point of the review the user chooses.
 1. The Pi takes 0.1.26 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and config.ini.bak. The short update link shows from the update after 0.1.26.
 2. Switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.

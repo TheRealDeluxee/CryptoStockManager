@@ -2562,7 +2562,9 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_error_handler(_on_error)
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.info(f"Telegram bot started (chat_id={chat_id})")
-    app.run_polling(stop_signals=None)
+    # bootstrap_retries=-1: without a network at the start (the Pi is faster than the router after a power cut)
+    # the bot keeps trying to connect instead of ending, which ended CaSa too; a wrong token still stops it
+    app.run_polling(stop_signals=None, bootstrap_retries=-1)
     logging.info("Telegram bot stopped")
 
 

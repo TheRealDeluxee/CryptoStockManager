@@ -58,6 +58,11 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   the current price into the position, `alarm(live=...)` marks the loss limit `Intraday`, `live_text` writes
   the line "Figures on the close of ..."; `price_is_intraday` labels the sell-zone of a plan.
   `daily_prices` (with the current price, P&L) and `daily_closes` (finished days, plans) in `main.py`.
+- Scheduled jobs: every `schedule...do(...)` in `main.run_program` gets `main.guarded(job)` (also the calls at
+  the start): an exception is logged with its traceback and sent once a day per job (`job_failures`), the loop
+  goes on. Telegram commands had their own `try` already. The bot process: `run_polling(bootstrap_retries=-1)`
+  retries network errors at the start for ever (a wrong token still raises); when the bot process ends later,
+  the main program still stops (systemd restarts it on the Pi).
 - Features in test: config.ini `[beta]` (`cl.read_beta`: `patterntraining` -> `func.help_training_pattern`,
   `phases` -> `func.beta_phases`; an old `[patterns]` helptrainingpattern is moved there by `cl.update_config`,
   the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (round 4 of

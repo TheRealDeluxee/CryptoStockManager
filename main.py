@@ -2724,6 +2724,33 @@ class CryptoStockManager:
         return False
 
 
+job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)
+
+
+def guarded(job, name=None):
+    """A scheduled job that cannot end CaSa: an error is written to the log with its traceback and reported in
+    Telegram (once a day per job, so an hourly job does not repeat it 24 times), then CaSa goes on with the next
+    job. Without it one failing job ended the whole program without a message (schedule.run_pending)."""
+    name = name or getattr(job, '__name__', 'job').replace('_', ' ')
+
+    def run(*args, **kwargs):
+        try:
+            return job(*args, **kwargs)
+        except Exception as error:
+            func.log_print(f"Scheduled job {name} failed:\n{traceback.format_exc()}", 'ERROR')
+            today = datetime.date.today()
+            if job_failures.get(name) != today:
+                job_failures[name] = today
+                try:
+                    func.pushover(f"\u26a0 Scheduled job failed: {name}\n{type(error).__name__}: {error}\n"
+                                  "CaSa keeps running; details in logfile.txt (/status).")
+                except Exception:
+                    func.log_print(f"The failure of {name} could not be reported:\n{traceback.format_exc()}", 'ERROR')
+            return None
+    run.__name__ = getattr(job, '__name__', 'job')
+    return run
+
+
 def run_program():
     # The user's files (config.ini, assets.ini, logfile.txt ...) are in the folder data, the working folder:
     # relative paths mean data, also when CaSa is started from another folder. Up to 0.1.18 they were in the
@@ -2775,32 +2802,35 @@ def run_program():
             manager.startup_message(manager.update_report())   # after an update: "Update complete" at its top
             schedule.clear()
             times = cl.read_schedule(manager.config_file_path)   # config.ini [schedule]
-            schedule.every().hour.do(manager.hundred_hour_analysis)
+            # every job guarded: an error in one of them is logged and reported, CaSa goes on (guarded)
+            daily_analysis, reminders = guarded(manager.hundred_day_analysis), guarded(manager.event_reminders)
+            plan_check, power = guarded(manager.plan_alert_check), guarded(manager.power_sample)
+            schedule.every().hour.do(guarded(manager.hundred_hour_analysis))
             for at in times['daily_analysis']:
-                schedule.every().day.at(at).do(manager.hundred_day_analysis)
-            schedule.every().day.at(times['evening_summary']).do(manager.send_summary)
+                schedule.every().day.at(at).do(daily_analysis)
+            schedule.every().day.at(times['evening_summary']).do(guarded(manager.send_summary))
             day, at = times['trading_result']   # e.g. Sunday 12:00
-            getattr(schedule.every(), day).at(at).do(manager.send_trading_result)
+            getattr(schedule.every(), day).at(at).do(guarded(manager.send_trading_result))
             # started after the second analysis time (default 17:45): the daily analysis runs at once
             if time.strftime('%H:%M') >= times['daily_analysis'][min(1, len(times['daily_analysis']) - 1)]:
-                manager.hundred_day_analysis()
+                daily_analysis()
             # Events from events.ini: checked daily
-            schedule.every().day.at(times['event_reminder']).do(manager.event_reminders)
+            schedule.every().day.at(times['event_reminder']).do(reminders)
             if time.strftime('%H:%M') >= times['event_reminder']:
-                manager.event_reminders()   # start after 08:00: catch up on today's reminders
+                reminders()   # start after 08:00: catch up on today's reminders
             # Plan alerts from planalert.ini: checked every hour and once at the start
-            schedule.every().hour.do(manager.plan_alert_check)
-            manager.plan_alert_check()
+            schedule.every().hour.do(plan_check)
+            plan_check()
             # Health check every 6 hours, only in logfile.txt (not sent to Telegram)
             manager.bot_alive = bot_process.is_alive
-            schedule.every(6).hours.do(manager.health_check)
+            schedule.every(6).hours.do(guarded(manager.health_check))
             # Raspberry Pi 5: power of the board every 5 minutes, summed up to watt-hours for /status
             if board_power() is not None:
-                manager.power_sample()
-                schedule.every(5).minutes.do(manager.power_sample)
-            schedule.every().day.at(times['update_check']).do(manager.check_for_update)
+                power()
+                schedule.every(5).minutes.do(power)
+            schedule.every().day.at(times['update_check']).do(guarded(manager.check_for_update))
             # figures of the comparison list (quality figures): at night, each stock about once a week
-            schedule.every().day.at(times['quality_list']).do(manager.update_quality_list)
+            schedule.every().day.at(times['quality_list']).do(guarded(manager.update_quality_list))
             while not restart:
                 if not bot_process.is_alive():
                     raise RuntimeError(f'Telegram bot has stopped (exit code {bot_process.exitcode}). '
