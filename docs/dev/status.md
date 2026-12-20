@@ -97,8 +97,26 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     USD, 250 day zones and volume profile", hours for hourly charts; every axis label in the font of the zone
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
-## On `main`, not released yet (goes into the next CHANGELOG entry)
-- **Released in 0.1.27** (20/12/2026, the user's "Ja, 0.1.27"; nothing local after it): scheduled jobs guarded
+## The last releases, and what is on `main` after them
+- **On `main`, not released: demo alarm** (the user's wish 20/12 "Demo Mode under settings, delayed, for the gif or
+  to show the program"; the user chose the proposal with a fixed asset instead of a random one of assets.ini,
+  because a recording is public): `main.demo_alarm` (DEMO_ASSET, `_daily_analysis(demo_name=...)` reads neither
+  assets.ini nor the transactions; trigger by the trend of the day, DEMO_TRIGGERS; prepared at once, sent at the
+  time `at`, at most 120 s), `telegram_bot._cmd_demo` / `_cb_demo` (Settings -> Demo, `/demo 45`; the buttons
+  below the demo only explain themselves: the real Guide file would hold the user's rules and plan).
+  `tests/test_demo_alarm.py`, `tests/test_bot.py`. Tried on the PC with real prices without Telegram; not seen
+  in Telegram.
+- **On `main`, not released** (after 0.1.27; `CHANGELOG.md` [Unreleased]; from the project review of 20/12, the
+  user's "Doku und backtest verbessern nach Bericht"): `common.overlap_t` and `common.needed_excess` as
+  information in every backtest table (`tests/test_backtest_overlap.py`), `rejudge_alarms.py` run again (every
+  decision as before); backtesting.md with "Limits of the method" and corrected statements; `docs/alerts.md`
+  with the current result table instead of the tables of 9 and 54 assets; CLAUDE.md facts corrected (private).
+  New user page `docs/backtest.md` (the user's wish 20/12: an article under "Learn More" with the results, the
+  literature read and the conclusion "an alert is no recommendation, the Guide is further research, you decide,
+  CaSa takes the watching off you"); it cites only sources noted as read in decisions.md / backtesting.md and
+  marks three read as summaries. Hudson & Urquhart (crypto trading rules) could not be read (Springer login,
+  Reading repository refuses) and is not cited.
+- **Released in 0.1.27** (20/12/2026, the user's "Ja, 0.1.27"): scheduled jobs guarded
   (`main.guarded`, one Telegram message a day per failing job) and the bot's start without a network
   (`bootstrap_retries=-1`); `tests/test_guarded_jobs.py`. Not seen in real use. From the project review of
   20/12 (private report in `_archiv/`); its other points are open, see "Open points".
@@ -124,10 +142,10 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   `_archiv/Projektpruefung_2026-12-20.md`). Done: guarded jobs. Open, each only on the user's go:
   permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), `.gitignore`
   gaps at the root (`sent_alarms.json`, `pattern_labels/`, `logfile.*.txt`), a private repository for `tests/`,
-  `CLAUDE.md` and `evals/`; CLAUDE.md corrected and shortened, release and backtest as skills; the alarms judged
+  `CLAUDE.md` and `evals/`; release and backtest as skills (the facts of CLAUDE.md are corrected); the alarms judged
   by risk information, rarity and plan discipline instead of return (the hurdle of t 4.4 cannot be passed by an
-  edge of 1-3 points: power below 1 %; weekly series overlap, `neutral` is a survivor list); `docs/alerts.md`
-  still shows the old 54-asset table; pinned library versions for updates; no lock between the two processes'
+  edge of 1-3 points: backtesting.md "Limits of the method") - the next step there is a rule for warnings (a
+  wider range of prices after the signal than usual), written down before it is run; pinned library versions for updates; no lock between the two processes'
   writes to the INI files; no timeout of a Guide request; `docs/trading_result.jpg` shows euro amounts (ask the
   user whether they are real).
 - Phase band rising / sideways / falling above the chart (the user's idea 20/12, display only, beta;

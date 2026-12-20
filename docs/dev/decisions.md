@@ -342,6 +342,27 @@ in `tests/`) before it counts. The other way of the review (the spread over all 
 Sharpe value per trial that the old tests did not keep. No earlier decision changes: every test whose rule 10
 found an edge also failed the PBO or had no data report (method comparisons).
 
+**Demo alarm: a fixed asset, a marked message, buttons that only explain** (20/12/2026, the user's wish; they
+asked whether a random asset of assets.ini would do). Not a random asset of the user: a recording is public and
+an alarm shows what is watched or held (position, target weight). So one well-known stock that is never read
+from assets.ini and counts as watched. The trigger is forced (today there is mostly no real one) and the first
+line says so - an unmarked sample would look like a buying opportunity and contradict docs/backtest.md. The
+Guide buttons do not send the real request: its file contains the user's own rules (strategy.txt) and plan, and
+the API costs money. The delay is waited in the main program after the chart is ready, so the message comes at
+the chosen moment (at most 120 s, the loop is blocked no longer than by an analysis). Not built: replaying a
+past day on which the signal really fired - more honest still, but the news, fundamentals and market figures of
+the message are today's, so the message would mix two dates.
+
+**Backtests: say what a test could have seen** (20/12/2026, project review, the user's "Doku und backtest
+verbessern nach Bericht"). Built: `t overlap` and `needed for DSR 0.95` as information, "Limits of the method" in
+backtesting.md, the current result table in docs/alerts.md. Not changed: the hurdle (t about 4.4 with the whole
+ledger), although it is stricter than Bailey & López de Prado ask for correlated trials - lowering it after
+seeing the results would be choosing the rule by the outcome, and nothing measured is near t 3 either. Not
+built: a rule for warnings (risk instead of return) and thresholds in the asset's own volatility; both change
+what an alarm is and need the user's decision. One claim of the review was not confirmed in the tables: after
+Negative-5 the column `mean worst %` is 4 points larger than the baseline in `neutral`, but for a fall signal
+that column is the highest point, not the lowest - it shows a wider range of prices, not deeper lows.
+
 **A failing scheduled job must not end CaSa** (20/12/2026, first improvement of the project review of that
 day, the user's go). `schedule.run_pending()` was unguarded: one exception (e.g. a plan deleted in the bot while
 the hourly plan check ran) ended the program without a message, on Windows for good. Now `main.guarded`: log,

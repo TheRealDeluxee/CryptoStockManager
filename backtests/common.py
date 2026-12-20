@@ -245,13 +245,48 @@ def clusters(cases):
     return cases.groupby('week')['excess'].mean().sort_index()
 
 
+def overlap_t(weekly, horizon):
+    """Information, decides nothing (docs/dev/backtesting.md "What a test can see"): the t value of the mean of
+    a weekly series (index: calendar weeks as periods, as `clusters` gives it) with a Newey-West standard error.
+    Results over `horizon` trading days of neighbouring weeks share most of their days, so the weeks are not
+    independent. Bartlett weights over horizon / 5 weeks; the autocovariances by calendar distance (a week
+    without a case is a gap). Never above the plain t in size. NaN with fewer than 3 weeks or no spread."""
+    series = pd.Series(weekly, dtype=float).dropna()
+    count = len(series)
+    if count < 3 or series.std(ddof=1) == 0:
+        return np.nan
+    plain = series.var(ddof=1) / count
+    if isinstance(series.index, pd.PeriodIndex):
+        series = series.reindex(pd.period_range(series.index.min(), series.index.max(), freq=series.index.freq))
+    deviation = (series - series.mean()).to_numpy(float)
+    lags = int(np.ceil(horizon / 5))
+    total = np.nansum(deviation ** 2) / count
+    for lag in range(1, min(lags, len(deviation) - 1) + 1):
+        products = deviation[lag:] * deviation[:-lag]
+        total += 2 * (1 - lag / (lags + 1)) * np.nansum(products) / count
+    variance = max(total / count, plain)
+    return float(np.nanmean(series) / np.sqrt(variance))
+
+
+def needed_excess(weekly, n_trials):
+    """Information, decides nothing: the mean weekly excess (points) this series would need for a deflated
+    Sharpe ratio of 0.95 with its number of weeks, its spread and n_trials - what the test could have seen.
+    Approximation without skewness and fat tails. NaN with fewer than 10 weeks."""
+    series = pd.Series(weekly, dtype=float).dropna()
+    if len(series) < 10 or series.std(ddof=1) == 0:
+        return np.nan
+    hurdle = expected_max_sharpe(n_trials, 1.0 / len(series)) + _norm_ppf(0.95) / np.sqrt(len(series) - 1)
+    return float(series.std(ddof=1) * hurdle)
+
+
 def evaluate(events, base, horizons=(20, 60)):
     """Table of a signal (rules 4-6, 10 and 13), NOT rounded (rule 10 decides on exact values; round only to
     print). Per horizon and part (all, first half, second half):
     described on all events: n, avg all % (after costs);
     validated on the independent cases (validation_cases): independent, clusters (weeks), right %, normal %,
-    avg %, normal avg %, excess % (mean over the weeks), t (of the weeks), median %, profit factor, largest
-    loss %, mean worst %, normal worst %."""
+    avg %, normal avg %, excess % (mean over the weeks), t (of the weeks), t overlap (information: with the
+    overlap of the weekly windows, overlap_t), median %, profit factor, largest loss %, mean worst %,
+    normal worst %."""
     rows = []
     if events.empty:
         return pd.DataFrame(rows)
@@ -271,6 +306,7 @@ def evaluate(events, base, horizons=(20, 60)):
                             'normal %': cases['normal_up'].mean() * 100, 'avg %': cases['signed'].mean(),
                             'normal avg %': cases['normal'].mean(), 'excess %': weekly.mean(),
                             't': weekly.mean() / weekly.std(ddof=1) * np.sqrt(len(weekly)) if len(weekly) > 2 and weekly.std(ddof=1) > 0 else np.nan,
+                            't overlap': overlap_t(weekly, horizon),
                             'median %': cases['signed'].median(),
                             'profit factor': gains / losses if losses else np.inf,
                             'largest loss %': cases['signed'].min(),
@@ -1004,6 +1040,10 @@ def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, ran
         print(f"\n== {title} · {kind} ==")
         print(table.round(2).to_string(index=False))
         print(f"rule 10: {rule10} · DSR ({n_trials} trials): {dsr:.2f} · decision: {decision}")
+        needed = needed_excess(series[kind], n_trials)
+        if np.isfinite(needed):   # information: what this test could have seen
+            print(f"needed for DSR 0.95: a mean weekly excess of about {needed:.1f} points "
+                  f"(measured {series[kind].mean():+.1f}, {len(series[kind])} weeks)")
         out[kind] = (table, decision)
     return out
 

@@ -62,7 +62,8 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
-2. **Signals that admit their limits.** Every signal was backtested, and each message says whether it had an edge.
+2. **Signals that admit their limits.** Every signal was backtested ([method, results and
+   references](backtest.md)), and each message says whether it had an edge.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
 3. **Your plan, not a generic one.** Buy zone, sell zone and stop are checked every hour. Your strategy and target
    weights are part of every AI answer.
@@ -75,7 +76,8 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 ## Where others are better
 
 - **Proven effect:** Seeking Alpha publishes how its quant ratings did. CaSa's backtests found no signal with a proven
-  edge, and it says so in every message.
+  edge, and it says so in every message. The method, the figures per signal and the research behind them are
+  public: [Do the alerts predict anything?](backtest.md)
 - **Data:** analyst estimates and price targets, more markets, faster prices (TradingView, Seeking Alpha). CaSa uses
   free data that can be a day late.
 - **Charts and search:** charts you can draw on, screeners over thousands of stocks (TradingView, TrendSpider). CaSa
@@ -219,7 +221,9 @@ signal has no proven edge?
 **Proven effect: 10 %.** Is there evidence that the signals help: 1–1.5 for an edge shown on data not used to build
 the signal, with a public record; 2 for a public record of how the ratings did; 3.5 for signals that were tested
 without an edge and calls that are tracked against the market; 4–4.5 for untested signals or no record; 5 for no
-signals. A tool's own record counts, not the user's strategies.
+signals. A tool's own record counts, not the user's strategies. CaSa's 3.5 rests on its published backtest
+([backtest.md](backtest.md)): eight alerts and nine further ideas tested on ten years of prices with rules fixed
+in advance, none with an edge.
 
 **Your portfolio and plan: 20 %.** Your buys with profit and loss, stocks and crypto together, dividends, a split of
 the portfolio, a plan with buy zone, sell zone and stop that is watched for you, import from a broker.

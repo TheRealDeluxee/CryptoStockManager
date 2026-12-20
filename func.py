@@ -4555,7 +4555,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
             emit('oversold', "151", "Buy", "Strong sell-off, the 12-day average turns up",
                  value_ts, None, important=False)
 
-    # Trend turns down: only for assets in your portfolio; the most stable signal since 2020
+    # Trend turns down: only for assets in your portfolio (no proven edge, docs/dev/backtesting.md)
     if daily and not watch_list and yesterday_EMA_diff_pct > 0 and current_EMA_diff_pct < 0:
         emit('cross_ema_sell', "201", "Sell", "12 < 26-day average", value_ts,
              None)

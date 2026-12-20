@@ -24,6 +24,7 @@ CaSa watches your cryptocurrencies and stocks, analyses them with technical indi
   - [Installation](docs/installation.md)
   - [Telegram commands](docs/commands.md)
   - [Understanding alerts and charts](docs/alerts.md)
+  - [Do the alerts predict anything? The backtest](docs/backtest.md)
   - [Configuration](docs/configuration.md)
   - [Project structure](docs/project-structure.md)
   - [Roadmap](docs/roadmap.md)
@@ -102,6 +103,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 | [Installation](docs/installation.md) | Option A: manual installation (2–5 minutes on Windows), to try CaSa out or run it on a computer you already have · Option B: CaSa image for the Raspberry Pi (about 20 minutes; hardware, step by step, daily use) |
 | [Telegram commands](docs/commands.md) | Every command with its options |
 | [Understanding alerts and charts](docs/alerts.md) | When CaSa sends what, score 1–10, the short sentences, figure list, chart, alarms and infos with their backtest results, evening summary and trading result |
+| [Do the alerts predict anything? The backtest](docs/backtest.md) | How CaSa's signals were tested on ten years of prices, the result per alert, what research says, and what an alert is therefore for: a notice, not a recommendation |
 | [Configuration](docs/configuration.md) | Your files in the folder `data`: `config.ini`, `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv`, `ai_prompt.txt`, `alarm_journal.csv`, `guide_journal.csv`, `pattern_labels`, `logfile.txt` |
 | [Project structure](docs/project-structure.md) | The program files and folders and what each one does |
 | [Roadmap](docs/roadmap.md) | What is planned next, what is done and what is not planned |

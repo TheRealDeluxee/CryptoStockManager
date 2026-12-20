@@ -572,12 +572,13 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/settings – one menu with four buttons:\n"
+        "/settings – one menu with five buttons:\n"
         "  Status (/status) – checklist of CaSa's functions, next runs\n"
         "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
         "  Restart (/restart) – restart the program\n"
         f"  Pause (/pause) – Telegram stops on this CaSa for 1 to {TELEGRAM_PAUSE_MAX} minutes: no commands, its "
         "messages follow afterwards; to test CaSa on a PC with the same bot\n"
+        "  Demo (/demo) – a sample alarm after 10, 30 or 60 seconds, marked as a demo, to show or record CaSa\n"
         "\n"
         "<b>Examples</b> (symbol or name from assets.ini)\n"
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
@@ -1795,7 +1796,8 @@ _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_
 _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the next runs", '_cmd_status'),
                   'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
                   'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
-                  'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause')}
+                  'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
+                  'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo')}
 
 
 async def _reply_menu(update, title, menu, prefix):
@@ -1838,6 +1840,64 @@ async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await _run_menu_choice(update, context, 'Settings', _SETTINGS_MENU)
+
+
+# ── Demo alarm (/demo, /settings -> Demo): a sample alarm after some seconds, to show CaSa or to record it ──
+DEMO_DELAYS = (10, 30, 60)   # seconds, as buttons
+DEMO_DELAY_MAX = 120         # typed: /demo 45 (main.DEMO_MAX_WAIT)
+DEMO_BUTTON_TEXT = {
+    'file': "Demo: below a real alarm this button sends the Guide request for the asset as a text file. Give it "
+            "to an AI app such as Claude or ChatGPT for a second opinion: the figures, the arguments for and "
+            "against and a plan. It costs nothing.",
+    'api': "Demo: below a real alarm this button asks Claude directly and answers here in the chat with a short "
+           "verdict, the reasons and a plan you can save (needs a Claude API key, billed by Anthropic)."}
+
+
+async def _queue_demo(message, context, seconds):
+    _cmdq(context.application).put({'cmd': 'demo_alarm', 'at': time.time() + seconds})
+    await message.reply_text(f"Demo alarm in about {seconds} seconds. It is a sample for a well-known stock, marked "
+                             "as a demo: not a real signal and nothing from your portfolio. If an analysis is "
+                             "running, it comes after it.")
+
+
+async def _cmd_demo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """/demo [seconds]: a sample alarm after that many seconds (main.demo_alarm). Without seconds it asks."""
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    if context.args:
+        try:
+            seconds = int(context.args[0].strip().lower().removesuffix('s'))
+        except ValueError:
+            seconds = -1
+        if not 0 <= seconds <= DEMO_DELAY_MAX:
+            await update.message.reply_text(f"Seconds from 0 to {DEMO_DELAY_MAX}, e.g. /demo 30")
+            return
+        await _queue_demo(update.message, context, seconds)
+        return
+    buttons = [InlineKeyboardButton(f'{seconds} s', callback_data=f'demo|{seconds}') for seconds in DEMO_DELAYS]
+    await update.message.reply_text(
+        "Demo alarm: after how many seconds? Time to start a recording or to lock the phone.\n"
+        "CaSa sends a sample alarm for a well-known stock with its real chart and figures. It is marked as a demo: "
+        "the signal did not happen, and nothing from your portfolio is shown.",
+        reply_markup=InlineKeyboardMarkup([buttons, [InlineKeyboardButton('✖ Cancel', callback_data='demo|cancel')]]))
+
+
+async def _cb_demo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Buttons of the demo: the delay, and the two buttons below the demo alarm (they only explain themselves)."""
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    choice = query.data.split('|', 1)[1]
+    if choice in DEMO_BUTTON_TEXT:
+        await query.message.reply_text(DEMO_BUTTON_TEXT[choice])
+    elif choice == 'cancel':
+        await query.edit_message_text('No demo alarm.')
+    elif choice.isdigit() and int(choice) <= DEMO_DELAY_MAX:
+        await query.edit_message_text(f'Demo alarm: {choice} s')
+        await _queue_demo(query.message, context, int(choice))
+    else:
+        await query.edit_message_text('Unknown choice.')
 
 
 # ── Telegram pause (/pause): CaSa on a PC can be tested with the same bot while this CaSa (e.g. the Pi) waits ──
@@ -2423,7 +2483,7 @@ async def _post_init(app: Application) -> None:
         BotCommand("portfolio", "Daily P&L and trading result"),
         BotCommand("record", "Record a buy or sale"),
         BotCommand("transactions", "All or one asset's transactions"),
-        BotCommand("settings", "Status, update, restart, pause"),   # /status, /update, /restart, /pause
+        BotCommand("settings", "Status, update, restart, pause, demo"),   # /status, /update, /restart, /pause, /demo
     ]
     try:
         await app.bot.set_my_commands(
@@ -2557,6 +2617,8 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
     app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
     app.add_handler(CommandHandler("pause", _cmd_pause))
+    app.add_handler(CommandHandler("demo", _cmd_demo))
+    app.add_handler(CallbackQueryHandler(_cb_demo, pattern=r"^demo\|"))
     app.add_handler(CallbackQueryHandler(_cb_pause, pattern=r"^pause\|"))
 
     app.add_error_handler(_on_error)

@@ -1,0 +1,184 @@
+# Do the alerts predict anything? What the backtest says
+
+**Short answer: no. CaSa's alerts tell you that something happened in a chart. They do not tell you what happens
+next. This page shows how that was tested, what came out, what research says about it, and why CaSa is still
+useful.**
+
+> **About this page.** CaSa's author tested CaSa's own signals, with the help of an AI assistant. It is not an
+> independent study and not investment advice. The scripts, the rules and every single test are public:
+> [backtests/](../backtests/README.md) and [the full method and result log](dev/backtesting.md). Figures as of
+> 20/12/2026.
+
+## The question
+
+An alert like "100-day low, turning up" sounds like an opportunity. A "Cross-EMA Sell" sounds like a warning. The
+honest question is: **after such a signal, does the price really do better (or worse) than on any ordinary day?**
+
+If the answer is yes, an alert is a recommendation. If it is no, an alert is a notice: "look here, something
+changed". That difference decides how you should use CaSa, so it was worth testing properly.
+
+## How it was tested
+
+A backtest is easy to do badly. Try enough ideas on the same prices and one of them will look brilliant by pure
+luck (Sullivan et al. 1999; Aronson 2006; Bailey et al. 2017). The rules below exist to keep that from
+happening. They were written down **before** each test was run. Sources are cited as author and year; the full
+list is at the end.
+
+- **As CaSa really sees it.** Every day of the last ten years is replayed with only the prices known on that day.
+  The buy is at the next day's open, and costs are taken off.
+- **Compared with an ordinary day of the same stock.** Stocks rise most of the time, so "the price rose after the
+  signal" proves nothing. What counts is the *excess*: how many points better than an average day of the same
+  stock in the same years.
+- **Two groups of stocks.** A neutral group of 102 large companies (the DAX 40 and large US companies) and a
+  private watch list of about 45 stocks. An idea has to work in both.
+- **Two halves.** The ten years are cut in two. An effect that shows up in only one half does not count.
+- **No double counting.** Signals that overlap in time count once, and a week with fifty signals counts like a
+  week with one. A market crash is one event, not fifty. Results over 60 days of neighbouring weeks still share
+  most of their days; the uncertainty is therefore widened with the standard correction for such series
+  (Newey & West 1987).
+- **A hurdle that grows with every attempt.** About 180 variants have been tried so far, and each is in a public
+  list. The more you try, the better the winner must be to count as more than luck. Three checks have to agree:
+  the deflated Sharpe ratio (Bailey & López de Prado 2014), the probability of backtest overfitting (Bailey et
+  al. 2017) and a comparison with randomly chosen days (the permutation test in Aronson 2006).
+
+## The result for the eight alerts
+
+Excess after 60 trading days, in points. For a sell signal a fall counts as plus. The value in brackets says how
+far the excess is from zero in units of its own uncertainty: below about 2 it cannot be told from chance, and
+because so many ideas were tried, CaSa's rule asks for more than 4.
+
+| Signal | Expected | Neutral group | Private watch list |
+|---|---|---|---|
+| Positive-5 | rise | −0.1 (−0.1) | +0.3 (0.1) |
+| Score>8 | rise | −0.3 (−0.3) | +0.2 (0.1) |
+| Oversold | rise | ±0.0 (0.0) | +0.5 (0.3) |
+| 100-day low | rise | +1.4 (1.4) | +0.8 (0.6) |
+| Cross-EMA Buy | rise | −1.5 (−1.8) | −2.1 (−1.9) |
+| Cross-EMA Sell | fall | −0.3 (−0.4) | +1.1 (1.0) |
+| Negative-5 | fall | −1.2 (−0.9) | +2.0 (1.1) |
+| 100-day high | fall | +0.7 (0.9) | +0.2 (0.1) |
+
+- **No signal passed.** On average the eight alerts are at zero: +0.4 points in one group, −0.1 in the other.
+- **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an
+  ordinary day.
+- **The best-looking signal dissolves.** The 100-day low shows +1.4 points. Compared with the other stocks bought
+  on the same day, +0.3 is left. It marks days after the whole market fell, in a list of companies that are large
+  today because they recovered.
+- **Crypto:** too few cases that do not overlap. No conclusion either way.
+
+## What else was tried
+
+The alerts were not the only idea. Each of these was tested with the same rules:
+
+| Idea | Result |
+|---|---|
+| Chart patterns (double bottom, head and shoulders, triple bottom; 126 stocks and ETFs, 507 trades; rules after Edwards & Magee 2019) | +1.4 % per trade, random days with the same exit +1.6 %. No edge, as Lo et al. (2000) lead one to expect |
+| Buying the dip against buying the trend turn, both with a stop | Nothing passed; as a portfolio it did not beat a plain index fund |
+| Pull-back to the rising 200-day average | 56.6 % right against 55.5 % on ordinary days. No edge |
+| Break of a resistance after a base at a support | No edge |
+| Steep rise without volume ("a fake?"), slow rise with rising volume | The price behaved as on ordinary days. No edge |
+| Ranking by 12-month momentum (Jegadeesh & Titman 1993) and by nearness to the 52-week high (George & Hwang 2004) | Worked in one half only. No edge; with 35 quarters and about 100 stocks the test is far smaller than the studies |
+| Drift after an earnings surprise | Too few cases in the first half, nothing in the second, as in Martineau (2022) |
+| Crypto Fear & Greed index below 20 | Too few cases; the few there are point the wrong way |
+| A filter that removes Cross-EMA signals in sideways markets | Removes most signals, the rest are no better |
+
+## What this result can and cannot say
+
+"No proven edge" is not the same as "proved useless". Three limits belong on the table:
+
+- **Ten years of daily prices are not much.** With this amount of data the test could only have seen an edge of
+  roughly 2 to 6 points in 60 days. A smaller one stays invisible, whether it exists or not.
+- **The neutral group is a list of winners.** Companies that are large today survived and mostly rose
+  (survivorship bias). That flatters every "buy after a fall" idea, and still none passed.
+- **The author tested their own program.** That is why the rules were fixed before each run, why every attempt is
+  counted, and why everything is public and can be run again.
+
+Even with a far lower hurdle nothing would have passed: no alert reaches even the usual threshold for a single
+test (about 2), let alone the 3 that Harvey et al. (2016) ask of a new finding.
+
+## What research says
+
+The result is not a surprise. It is what the literature predicts for signals of this kind.
+
+- **Technical trading rules.** Sullivan, Timmermann and White (1999) tested about 7,800 rules (moving averages, filters,
+  breakouts, support and resistance) on a hundred years of the Dow Jones and corrected for having searched
+  through so many. The best rules looked good until 1986 and showed nothing in the ten years after. Bajgrowicz and
+  Scaillet (2012) repeated the test with a newer method and with trading costs: an investor could not have picked the
+  future winners in advance, and after costs nothing was left. Aronson (2006) reaches the same verdict on 6,400
+  rules for the S&P 500 and explains why: search long enough and luck looks like skill.
+- **Chart patterns.** Lo, Mamaysky and Wang (2000) let a computer find ten classic patterns in 35 years of US
+  stock prices (1962-1996). The patterns do change the behaviour of prices in a measurable way, but the change is tiny, mostly in
+  how widely prices scatter and hardly in their direction, and double bottoms showed nothing on the main
+  exchanges. Edwards and Magee (2019), the classic textbook of patterns, calls true double tops rare and clear only
+  afterwards; its own evidence is one index without costs. CaSa's pattern test above fits both.
+- **Well-known effects fade.** The drift of prices after an earnings surprise was one of the best documented
+  effects in finance. Martineau (2022) shows that for all but the smallest US companies it has been gone since about
+  2006: prices now react on the day itself. Cederburg et al. (2020) find that portfolios steered by recent
+  volatility, impressive on paper, do not reliably beat their plain versions when they are run as an investor
+  really could.
+- **Why the hurdle must be high.** Bailey and López de Prado (2014) show how to work out the result that the best of N
+  attempts reaches by luck alone, and the paper on backtest overfitting (Bailey et al. 2017) shows how quickly a chosen "best"
+  strategy turns out to be the worst one out of sample. Harvey, Liu and Zhu (2016) count hundreds of published "factors"
+  and conclude that a new finding needs far stronger evidence than the usual threshold. CaSa's hurdle follows
+  these papers.
+- **Alerts can do harm.** Arnold, Pelster and Subrahmanyam (2022) studied push messages a broker sent after large price
+  moves: investors who received them took more risk afterwards. And in a field experiment by Larson, List and
+  Metcalfe (2016), professional traders who saw prices *less often* invested more calmly and earned more. For a tool
+  that sends alerts, this is the most important finding of all.
+
+## Conclusion: what CaSa is for
+
+**An alert is not a recommendation.** It is a notice that something changed in an asset you care about. That is
+why every alert ends with the same sentence: *"Not a buy decision: no proven edge in the backtest. More
+information: 🤖 Guide. You decide."*
+
+**The Guide is the next step, not the answer.** One tap gives you the research an alert cannot: the company's
+figures, its valuation against its sector, the news, your own plan and target weights, and the arguments for and
+against. It is a second opinion to read critically, not an order.
+
+**The decision stays with you.** No signal, no score and no AI answer in CaSa has earned the right to decide for
+you, and CaSa says so instead of pretending otherwise.
+
+**What CaSa really takes off your shoulders is the watching.** You do not have to open the broker app five times a
+day to know whether something happened. If nothing arrives, nothing needs you. If something arrives, you know
+what, you can read up on it in a minute, and you decide with a clear head. Looking less often is itself a good
+habit (Larson et al. 2016), and because alerts can push investors towards more risk (Arnold et al. 2022), CaSa
+sends few of them and ends each one with the reminder above. CaSa cannot tell you the future. It can take away the stress of watching and of
+not knowing what is going on.
+
+## Sources
+
+Read in full unless marked. "Summary only" means the abstract or a summary was read; "not read" means the work
+is named as the origin of a method or an effect and its content is known here only from textbooks or from the
+other sources.
+
+- Sullivan, R., Timmermann, A., White, H. (1999): *Data-Snooping, Technical Trading Rule Performance, and the
+  Bootstrap.* Journal of Finance 54.
+- Bajgrowicz, P., Scaillet, O. (2012): *Technical trading revisited: False discoveries, persistence tests, and
+  transaction costs.* Journal of Financial Economics 106.
+- Aronson, D. (2006): *Evidence-Based Technical Analysis.* Wiley. (Chapters 6 and 9.)
+- Lo, A., Mamaysky, H., Wang, J. (2000): *Foundations of Technical Analysis: Computational Algorithms,
+  Statistical Inference, and Empirical Implementation.* Journal of Finance 55.
+- Edwards, R., Magee, J., Bassetti, W. (2019): *Technical Analysis of Stock Trends.* 11th edition. (The chapters
+  on head and shoulders, double and triple tops, support and resistance, and stops.)
+- Martineau, C. (2022): *Rest in Peace Post-Earnings Announcement Drift.* Critical Finance Review 11.
+- Cederburg, S., O'Doherty, M., Wang, F., Yan, X. (2020): *On the performance of volatility-managed portfolios.*
+  Journal of Financial Economics 138.
+- Bailey, D., López de Prado, M. (2014): *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest
+  Overfitting, and Non-Normality.* Journal of Portfolio Management 40.
+- Bailey, D., Borwein, J., López de Prado, M., Zhu, Q. (2017): *The Probability of Backtest Overfitting.* Journal
+  of Computational Finance 20.
+- George, T., Hwang, C.-Y. (2004): *The 52-Week High and Momentum Investing.* Journal of Finance 59. (Not read.)
+- Harvey, C., Liu, Y., Zhu, H. (2016): *… and the Cross-Section of Expected Returns.* Review of Financial Studies
+  29. (Summary only.)
+- Jegadeesh, N., Titman, S. (1993): *Returns to Buying Winners and Selling Losers: Implications for Stock Market
+  Efficiency.* Journal of Finance 48. (Not read.)
+- Newey, W., West, K. (1987): *A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation
+  Consistent Covariance Matrix.* Econometrica 55. (Not read.)
+- Arnold, M., Pelster, M., Subrahmanyam, M. (2022): *Attention Triggers and Investors' Risk-Taking.* Journal of
+  Financial Economics 143. (Summary only.)
+- Larson, F., List, J., Metcalfe, R. (2016): *Can Myopic Loss Aversion Explain the Equity Premium Puzzle?
+  Evidence from a Natural Field Experiment with Professional Traders.* NBER Working Paper 22605. (Summary only.)
+
+More detail: [the table per signal and how to read an alert](alerts.md) ·
+[method, rules and every test](dev/backtesting.md) · [the scripts](../backtests/README.md)

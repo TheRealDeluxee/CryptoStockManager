@@ -25,6 +25,12 @@ amounts): the repo is public. Last update: 20/12/2026.
   - roadmap tick for 0.1.25.
 - **Released: 0.1.27** (20/12/2026, tag `v0.1.27`, the user's "Ja, 0.1.27"), not on the Pi yet: scheduled jobs guarded (`main.guarded`), the bot retries its first connection
   (`telegram_bot.py`, `bootstrap_retries=-1`), `tests/test_guarded_jobs.py`; CHANGELOG [Unreleased].
+- **On `main`, not released: demo alarm** (Settings -> Demo, `/demo`; `main.demo_alarm`,
+  `telegram_bot._cmd_demo`/`_cb_demo`; details in status.md). Not seen in Telegram yet.
+- **On `main`, not released** (after 0.1.27): `common.overlap_t`, `common.needed_excess`,
+  `tests/test_backtest_overlap.py`, backtesting.md "Limits of the method", docs/alerts.md with the current result
+  table, CLAUDE.md facts (private), CHANGELOG [Unreleased]; new `docs/backtest.md` (article, linked in the
+  readme under "Learn More").
 - **Project review of 20/12** (private: `_archiv/Projektpruefung_2026-12-20.md`): its open points are listed in
   status.md "Open points"; the main one: stop searching a return edge, judge alarms by risk information, rarity
   and plan discipline.
@@ -61,7 +67,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-0. Next: the point of the project review the user chooses (status.md "Open points").
+0. A release (0.1.28) only on the user's word; the Pi gets the demo alarm only with it. Next: the point of the project review the
+   user chooses (status.md "Open points"); for the alarms: a rule for warnings, written down first.
 1. The Pi takes 0.1.27 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and config.ini.bak. The short update link shows from the update after 0.1.26.
 2. Switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.

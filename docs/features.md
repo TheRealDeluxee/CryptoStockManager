@@ -26,7 +26,7 @@
   - **Your position**: value, profit or loss and share of your holdings; the loss to your stop-plan and in a fall like the largest of five years, in euro (without holdings: the planned loss from the buy-zone to the stop-plan)
   - **Price levels**: sell-zone, resistance, your average cost, the price now, support, buy-zone and stop-plan, highest first, each with its distance in % and in euro for your position, with the note that the stop-plan is a message after the daily close, not an order. Alarms do not get these blocks (they would need five years of prices for every asset in every analysis)
 - Every signal can be an **alarm**, an **info** or **off**, separately for stocks and crypto (`config.ini` `[alerts]` or `/smart_alert_config`): Positive-5, Score>8, Oversold, Cross-EMA Sell, Loss limit, Cross-EMA Buy, Negative-5, 100-day high, 100-day low, pattern breakout
-- Each alarm ends with a reminder: "Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide." (infos without "buy" or "sell"); Oversold, 100-day low and 100-day high report at the turn of the 12-day average
+- Each alarm ends with a reminder, because no signal passed the backtest ([method, results and references](backtest.md)): "Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide." (infos without "buy" or "sell"); Oversold, 100-day low and 100-day high report at the turn of the 12-day average
 - Trend filter: Positive-5 and Score>8 only above the 200-day average
 - Buy alarms also for watched assets you do not own yet; sell alarms only for your portfolio
 - Duplicate filter: the same alarm is not sent twice in a row
@@ -66,7 +66,7 @@
 - `logfile.txt`: one line per event with date, time, level (INFO, WARNING, ERROR, CRITICAL) and message; errors that a library only shows in the console are written too; a health check line every 6 hours
 - The results of the last daily analysis are kept over a restart: `/portfolio` works right away
 - Updates with `/update` and a daily check for a new release
-- `/settings`: Status, Update, Restart and Pause behind one menu item; Pause stops Telegram on this CaSa for 1 to 720 minutes (to test CaSa on a PC with the same bot), its messages follow afterwards
+- `/settings`: Status, Update, Restart, Pause and Demo behind one menu item; Pause stops Telegram on this CaSa for 1 to 720 minutes (to test CaSa on a PC with the same bot), its messages follow afterwards; Demo sends a sample alarm after 10, 30 or 60 seconds to show or record CaSa – one well-known stock with its real chart, marked "Demo – not a real signal", with nothing from your portfolio
 
 ## Known limitations
 

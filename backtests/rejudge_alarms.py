@@ -33,7 +33,7 @@ def main():
                 match = table[(table['horizon'] == max(HORIZONS)) & (table['part'] == part)]
                 row[f'excess {short}'] = match['excess %'].iloc[0] if len(match) and 'excess %' in match else np.nan
             match = table[(table['horizon'] == max(HORIZONS)) & (table['part'] == 'all')]
-            for column in ('t', 'market excess %', 'market t'):
+            for column in ('t', 't overlap', 'market excess %', 'market t'):
                 row[column] = match[column].iloc[0] if len(match) and column in match else np.nan
             old = before[(before['universe'] == universe_name) & (before['alarm'] == kind)]
             row['excess all before'] = old['excess all new'].iloc[0] if len(old) else np.nan

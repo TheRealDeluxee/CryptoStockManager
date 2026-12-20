@@ -42,7 +42,9 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
    - `assets`: the stocks of your `assets.ini` (the ones CaSa really watches; chosen today, so winners are
      over-represented),
    - `neutral`: a fixed list of large companies (DAX 40 and large US companies, see `backtests/common.py`),
-     not chosen by performance.
+     not chosen by today's performance of the single stock, but it is today's index list: companies that are
+     large now survived and mostly rose, so dips in them recovered more often than dips will in future members
+     (survivorship; it favours "buy after a low", see "Limits of the method").
    An idea should work in both.
 8. **Costs:** 0.2 % for buying and selling together, deducted from the signal's return. It covers fees and the
    normal spread, not worse fills in hectic markets (shared rules below, point 10).
@@ -53,8 +55,8 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
      the chosen variant beats what the best of N variants reaches by luck, corrected for the number of periods,
      skewness and fat tails. At least **0.95** counts as an edge. (Their example: a Sharpe ratio of 2.5 after
      100 trials is only 0.90 – no discovery.) The spread of the Sharpe ratios that luck alone gives is, since
-     20/12/2026, the spread under "no edge": 1 / (number of periods) (Bailey & López de Prado; Harvey, Liu & Zhu
-     work the same way). Before, it was the spread over the variants of the running test: an external review
+     20/12/2026, the spread under "no edge": 1 / (number of periods) (Bailey & López de Prado; Harvey,
+     Liu & Zhu correct for the number of tests too, but end at a lower hurdle of about t 3). Before, it was the spread over the variants of the running test: an external review
      showed with synthetic prices that a strong variant then raises its own hurdle to about its own Sharpe ratio
      (a built-in edge of 6 points in 60 days passed in 2 of 12 runs), and a test with one variant was not
      corrected at all. With about 180 trials the hurdle now is a t-value of about 4.4 of the weekly series.
@@ -67,7 +69,8 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
      script is lost, marked as such). A new test uses its own variants **plus all trials of the ledger** as N for
      the deflated Sharpe ratio, not only those of its idea: ideas from books or the strategy were already chosen
      by someone, and the same ten years of prices are used again and again (Aronson 2007, ch. 6 and 9). The
-     hurdle grows only slowly with N, so a test with many cases can still pass. Tests frozen before keep their
+     hurdle grows only slowly with N, but it is high: with ten years of prices an edge of 1-3 points cannot pass
+     it ("Limits of the method" below). Tests frozen before keep their
      planned number.
    - **Best next to the mean** (since 10/12/2026, `common.print_best_of_random`): the best variant is always
      shown with the mean of all variants; its true value is probably in between, because choosing the best
@@ -161,7 +164,54 @@ described on all signals: `n`, `avg all %`; validated on the independent cases: 
   at most 0 counts, PBO above 0.05 rejected); it picks the best variant by its mean (the paper allows any measure)
 - Bailey, López de Prado: "The Deflated Sharpe Ratio" (expected maximum Sharpe ratio of N trials, DSR ≥ 0.95)
 - alphalens (Quantopian, now stefan-jansen/alphalens-reloaded, Apache-2.0): IC, quantile returns, turnover
-- Aronson: "Evidence-Based Technical Analysis" (2006), chapter 6 data-mining bias – not read yet (only legal copies)
+- Aronson: "Evidence-Based Technical Analysis" (2006), chapters 6 and 9 (data-mining bias, Monte Carlo
+  permutation) – read 10/12/2026 (decisions.md)
+- Newey & West (1987): a standard error that allows for autocorrelation (`common.overlap_t`) – the formula is
+  textbook knowledge, the paper itself was not read
+- Sullivan, Timmermann & White (1999) and Bajgrowicz & Scaillet (2012), read in part on 20/12/2026 (project
+  review): about 7,800 rules of moving averages, filters, breakouts and support/resistance on the Dow Jones have
+  no edge out of sample after 1986 once the search is corrected for; the best rules could not have been chosen
+  in advance. The expected result for CaSa's signal family is therefore "no edge"
+
+## Limits of the method
+
+Written on 20/12/2026 after the project review (an independent recalculation on the saved events of
+`rejudge_alarms.py`; private report). None of this changes a rule or a decision; it says how to read "no edge".
+
+- **"No edge" means "no large edge", not "proved zero".** With about 180 trials the release needs a t value of
+  about 4.4 of the weekly series. With the weekly spread of the eight alarms that is a mean excess of roughly
+  2-5 points in `neutral` and 4-7 points in `assets` after 60 days. The line `needed for DSR 0.95` of every table
+  shows it since 20/12/2026; for the eight alarms, judged with their planned 24 trials (a t value of about 3.6),
+  it says 1.7-3.8 points in `neutral` and 3.0-6.2 in `assets`, against a measured −1.5 to +1.4 and −2.1 to +2.0. A true edge of 2 points passes both universes in fewer than 1 of 1,000 cases, one of
+  3 points in about 1 of 100. `power_check.py` is a best case: independent cases, about 600 per kind, one
+  universe, no random test.
+- **The measured values are at zero anyway.** The mean 60-day excess of the eight alarms is +0.4 points in
+  `assets` and −0.1 in `neutral`; no alarm reaches |t| 3; the largest value (Cross-EMA Buy) points the wrong way.
+  A lower hurdle would release nothing either.
+- **The hurdle is stricter than its source asks.** Bailey & López de Prado count *independent* trials; the trials
+  of the ledger share the same prices and similar rules, and the ledger also holds method comparisons and
+  subgroup rows. The 180 are an upper bound. A family-wise 5 % level for 180 independent tests would be about
+  t 3.5. Kept as it is: nothing measured is near either figure.
+- **The weekly t is too high.** Neighbouring weeks share most of a 60-day window. `t overlap` (information,
+  since 20/12/2026) allows for it and is the figure to read.
+- **The baseline of the same asset does not remove the market.** Signals bunch in sell-offs and rallies; the
+  column `market excess %` shows what is left against the other assets bought the same day. The one "economic
+  edge" of rule 10, the 100-day low, is +0.3 points there (t 0.5): timing of the market after a few sell-offs,
+  in a list of survivors, not a signal of the stock.
+- **Warnings are judged as trades.** Rule 10 asks a sell signal for a fall after costs (`avg %` above 0), in
+  stocks that rise about 5 % in 60 days on average. A warning that only says "more risk than usual" cannot pass
+  it; that would need its own rule (deeper lowest point or higher volatility than the baseline), written down
+  before it is run.
+- **Every week counts the same**, with one case or fifty. That guards against one crash week, and adds noise.
+- **The literature expects this result** (sources above): rules of this family on daily prices of large stocks
+  have had no edge out of sample since the 1980s. The better documented effects (12-month momentum, 52-week
+  high, quality) belong to baskets of hundreds of stocks over months and cannot be shown on ten years of Yahoo
+  prices of 50-100 survivors either (the ranking test of 01/12/2026 had 35 quarters).
+
+What follows from it (the review's advice, the user decides): no further search for a return edge in signals on
+one asset's daily prices - each new trial raises the hurdle and the power stays near zero. Alarms can be judged
+by what they can show instead: how rare they are, whether risk is higher after a warning, whether they serve the
+user's own plan.
 
 ## Data limits
 
@@ -216,8 +266,30 @@ described on all signals: `n`, `avg all %`; validated on the independent cases: 
 | 20/12/2026 | Repair of the release hurdle (finding H1 of the external review; rules written down before running): the DSR with the Sharpe spread under "no edge" instead of the spread over the kinds of the running test; power check on synthetic data; not a signal, no trial | 50 synthetic assets, 10 years, 8 kinds (one with a built-in edge), 179 trials, 12 seeds | **repaired**: a built-in edge of 4 or 6 points in 60 days is released in 12 of 12 runs (before: 0 of 12), 2 points in 1 of 12, 0 points never; none of the 84 kinds without an edge per level is released (before neither). Earlier tests: no decision changes - every test whose rule 10 found an edge also failed the PBO or had no data report (method comparisons); all others already failed rule 10 | `power_check.py`, `tests/test_backtest_power.py` |
 | 20/12/2026 | Baseline outside the signal windows, market figure (finding H2 of the external review; rules written down before running): the baseline of an asset without the days up to 60 after each of its signals; the result minus the mean of all assets bought the same day for information; then the eight alarms judged again on the saved events of `data_correction.py` (new), also with the repaired hurdle; no trial | synthetic prices (50 assets, 10 years, 3 signals per asset and year, drift of 6 points after each); `assets`, `neutral`, `crypto` | **repaired, no alarm changes**: the drift is measured as 6.8 points on average over 4 seeds (before 4.5; without a drift 0.1). The alarms: none released; the t-values of the excess stay below 3 (largest: 100-day low in `neutral`, +1.4 points, t 2.1, DSR 0.56, random test p 0.11). Rule 10 sees an economic edge for the 100-day low (`assets`, `neutral`) and in `crypto` for Cross-EMA Sell, Negative-5 and Score>8, but the DSR (at most 0.56) and the random test (p at least 0.11) do not. The market figure is small too (at most +2.6 points, t at most 2.2). The review's statement "no proven edge" holds with the repaired method | `power_check.py`, `rejudge_alarms.py` |
 | 20/12/2026 | Comparing two methods (finding M4 of the external review; rule written down before running): difference of the mean excess with a 95 % range over calendar weeks (`common.compare_methods`), checked on synthetic data, then the two currency comparisons of 20/12/2026 again (euro = A, trading currency = B), information only; no trial | synthetic (10 seeds); non-euro stocks of `assets` and `neutral`, `fresh_fx`; 60 days | **rule in force**: synthetic 3-point gain found 10/10, two sides without a difference 10/10 without one. Currency: no alarm measurably worse in the trading currency in 24 rows; 22 without a measurable difference, 2 better (Positive-5 in `neutral` +1.7 points, range +0.1 to +3.5; Cross-EMA Sell in `fresh_fx` +0.8, +0.1 to +1.4) - about what chance gives in 24 rows (1.2 expected). The flip that held back the first test (100-day low, `neutral`) is +0.3 points, range -0.9 to +1.5: no measurable difference. The switch to the trading currency stays | `method_compare.py`, `power_check.py` |
+| 20/12/2026 | What a test can see (project review; written down before the code): `t overlap` (Newey-West over 12 weeks) and `needed for DSR 0.95` as information in every table; checked on synthetic series; then `rejudge_alarms.py` again; no trial | the events of 20/12/2026, 60 days | every decision as before (none released). `t overlap` is lower than `t` everywhere, in `neutral` by about a third: 100-day low 2.14 → 1.44, 100-day high 1.44 → 0.88, Cross-EMA Buy −2.90 → −1.78; in `assets` Cross-EMA Buy −2.49 → −1.88, the others below 1.2. Needed with 24 trials: 1.7-3.8 points (`neutral`), 3.0-6.2 (`assets`); measured between −2.1 and +2.0. The tests could not have seen an edge of 1-3 points ("Limits of the method") | `common.overlap_t`, `common.needed_excess`, `rejudge_alarms.py` |
 
 ## Planned
+
+### What a test can see: overlap-robust t and the excess needed (written down on 20/12/2026, before the code)
+
+From the project review of 20/12/2026 (an independent recalculation on the saved events). Two figures for
+information; they change no decision, no rule and no hurdle, so this is no trial.
+
+- **`t overlap`** next to `t` in every table (`common.overlap_t`). The weekly excess series is not independent:
+  a 60-day result of one week shares most of its days with the next weeks (lag-1 autocorrelation 0.2-0.3 in
+  `neutral`), and the baseline of the same asset does not remove a market move. `t overlap` is the mean divided
+  by a Newey-West standard error with Bartlett weights over horizon / 5 weeks (12 for 60 days), the
+  autocovariances taken by calendar distance (weeks without a case are gaps, not neighbours); never larger than
+  the plain spread allows, i.e. `|t overlap| <= |t|`. Expected: lower t values, e.g. the 100-day low in
+  `neutral` from 2.14 to about 1.4.
+- **`needed`** in the decision line (`common.needed_excess`): the mean weekly excess this kind would need for
+  DSR 0.95 with its number of weeks, its weekly spread and the number of trials: spread x (expected best Sharpe
+  ratio of N trials under "no edge" + 1.645 / sqrt(weeks - 1)). An approximation (skewness and fat tails left
+  out). It says what the test could have seen: an alarm with `needed` 4 points cannot show an edge of 2.
+- Check: synthetic series with a known first-order autocorrelation (the robust standard error must be larger
+  than the plain one by about sqrt((1 + rho) / (1 - rho))), a series without it (about equal), and `needed`
+  against `deflated_sharpe` (a series shifted to `needed` gives a DSR of about 0.95). Then
+  `rejudge_alarms.py` again for the printed figures; the decisions must be the same as before.
 
 ### Comparing two methods (written down on 20/12/2026, before running)
 
@@ -458,8 +530,8 @@ proposed on 09/12/2026 (entry after the breakout or after the retest; exits A, C
   - Halves (rule 5) and the halves of the control days are split at the middle date of the price period.
   - Each variant (entry × exit × stop type) is its own sequence of trades; a signal while a trade of that variant
     is open is not bought (counted).
-  - The DSR uses the weekly excess over the control of each variant and the Sharpe variance over the 16 variants
-    of the universe; the PBO the monthly excess of the 16 variants.
+  - The DSR uses the weekly excess over the control of each variant (until 20/12/2026 with the Sharpe variance
+    over the 16 variants of the universe; since then with the variance under "no edge", rule 9); the PBO the monthly excess of the 16 variants.
 - **Known limits:** the 15 % / 30 % threshold and the 60-day window are one choice among many; Cross-EMA Buy
   had no edge at a fixed horizon before (0.1.5) – here it is tested as a trade with a stop and a trend exit.
 

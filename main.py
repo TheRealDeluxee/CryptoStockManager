@@ -1607,16 +1607,23 @@ class CryptoStockManager:
         cols = list(self.df_crypto_hh.columns)
         self.df_crypto_hh = pd.DataFrame(self._analyse_items(self.crypto_items_hh, '100h', 'crypto'), columns=cols)
 
-    def _daily_analysis(self, symbol, asset_type):
-        """Daily analysis of an asset from assets.ini for /analyse and /ai (without alarm)."""
-        entries = cl.read_assets()
-        key = (asset_type, symbol.lower())
-        if key not in entries:
-            raise ValueError(f"{symbol} is not in assets.ini ({asset_type}).")
-        name = entries[key]
+    def _daily_analysis(self, symbol, asset_type, demo_name=None):
+        """Daily analysis of an asset from assets.ini for /analyse and /ai (without alarm). demo_name (the demo
+        alarm): the asset need not be in assets.ini and counts as watched - no transactions are read, so a demo
+        never shows a position."""
+        if demo_name is None:
+            entries = cl.read_assets()
+            key = (asset_type, symbol.lower())
+            if key not in entries:
+                raise ValueError(f"{symbol} is not in assets.ini ({asset_type}).")
+            name = entries[key]
+        else:
+            name = demo_name
         symbol = symbol.upper() if asset_type == 'stock' else symbol.lower()
         # Separate object: changes neither analysis nor alarm states.
-        item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
+        item = cl.CryptoStock(symbol, name, asset_type)
+        if demo_name is None:
+            item = cl.apply_transactions(item, cl.read_transactions())
         # close-based figures on finished trading days only; the running day is the current price (item.live)
         loaded = item.get_API_data('100d')
         item.quality = dq.report_of(loaded)   # data_quality: the note line; old prices: no AI request
@@ -1708,6 +1715,36 @@ class CryptoStockManager:
                                    os.path.join(func.output_dir, image_name + '.png'))
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None)
+
+    def demo_alarm(self, at=None):
+        """/settings -> Demo: a sample alarm to show CaSa or to record it. The real analysis and chart of
+        DEMO_ASSET (a well-known stock, never taken from assets.ini, treated as watched: nothing of the user's
+        portfolio, plans or targets can appear), with a trigger that did NOT happen (one that fits the trend of the day,
+        DEMO_TRIGGERS) - so the first line says it is a demo. Prepared at once, sent at the time `at` (seconds since the epoch, at most DEMO_MAX_WAIT from
+        now), so the moment can be recorded. Writes no journal, no sent alarm and no plan. The buttons look like
+        those of an alarm; a tap only explains them (telegram_bot._cb_demo): no file with the user's rules, no
+        paid request."""
+        asset_type, symbol, demo_name = DEMO_ASSET
+        name, symbol, item, df, full, sr_zones, details = self._daily_analysis(symbol, asset_type, demo_name)
+        now = func.live_text(df, item.live, asset_type)
+        now_line = f"<i>{html.escape(now)}</i>\n" if now else ''
+        uptrend = 'SMA200' in df and df['Price'].iloc[-1] > df['SMA200'].iloc[-1]
+        trigger = DEMO_TRIGGERS[0 if uptrend else 1]
+        message = (f"<b>{html.escape(DEMO_MARK)}</b>\n"
+                   f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality'))
+                   + f"Trigger: {html.escape(trigger)} (100d) – potential buy\n{now_line}\n" + details['message']
+                   + "\n\n<i>Watched asset – not in your portfolio.</i>"
+                   + f"\n\n<i>{html.escape(func.decision_note('alarm', 'Buy'))}</i>")
+        image_name = 'demo_' + uuid.uuid4().hex
+        func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
+                           func.chart_volume_bars(full, asset_type, symbol, '100d'), profile_df=full)
+        row = [('🤖 Guide (File)', 'demo|file')]
+        if func.claude_available():
+            row.append(('🤖 Guide (API)', 'demo|api'))
+        wait = (at or 0) - time.time()
+        if 0 < wait <= DEMO_MAX_WAIT:
+            time.sleep(wait)
+        func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row])
 
     def year_chart(self, symbol, asset_type):
         """Button "1 year chart" below /analyse: the chart of the long history the zones R1/S1 come from (250 days,
@@ -2674,6 +2711,8 @@ class CryptoStockManager:
             self.single_daily_analysis(command['symbol'], command['type'], ask_ai=True)
         elif action == 'year_chart':
             self.year_chart(command['symbol'], command['type'])
+        elif action == 'demo_alarm':
+            self.demo_alarm(command.get('at'))
         elif action == 'ai':
             self.ai_prompt(command['symbol'], command['type'], command.get('language', 'en'))
         elif action in ('ai_decision', 'ai_plan'):
@@ -2723,6 +2762,13 @@ class CryptoStockManager:
             raise ValueError(f'Unknown command: {action}')
         return False
 
+
+# Demo alarm (/settings -> Demo): a fixed, well-known stock - never one from assets.ini, the recording may be public
+DEMO_ASSET = ('stock', 'AAPL', 'Apple')
+DEMO_MARK = 'Demo – not a real signal'
+# the trigger shown fits the chart of the day: above the 200-day average, otherwise (titles as in func.alarm)
+DEMO_TRIGGERS = ('Score > 8', '100-day low, the 12-day average turns up')
+DEMO_MAX_WAIT = 120   # seconds the main loop may wait for the chosen moment
 
 job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)
 
