@@ -96,7 +96,11 @@ Your bot sends "CaSa started" within a minute. Keys and passwords appear neither
 1. Explorer → **This PC** → **Map network drive**
 2. Folder: `\\casa-pi\Python` (or with the IP of the Pi: `\\192.168.x.x\Python`)
 3. Tick **Connect using different credentials** → **Finish**
-4. User `casa-user`, the password from the wizard (step 2/4), tick **Remember my credentials**
+4. User `casa-user`, the password from the wizard (step 2/4), tick **Remember my credentials** (picture below). A
+   yellow note that guest access is blocked is normal at the first connection: Windows tried your Windows user, which
+   the Pi does not know – enter `casa-user` and the password there
+
+   ![Windows asks for the user name and password of the network drive casa-pi](windows_credentials.png)
 
 The drive shows your CaSa folder (`/home/casa-user/Python` on the Pi); your files are in its folder `data`: `config.ini`, `assets.ini`, `transactions.csv`, `logfile.txt`, `plots` …
 
