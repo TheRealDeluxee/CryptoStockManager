@@ -101,11 +101,12 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.31** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.32** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- Messages without "buy" or "sell" for CaSa's own signals: an alarm ends with "worth a look" or "review your position"
-- New page [Frequently asked questions](docs/faq.md); the long pages start with a short summary and an example
-- From 0.1.30: phase band (beta): the texts no longer overlap in the 1-year chart
+- Messages with a headline per paragraph: Trend, Price score, Market and Company; the price score stands above the figures that count for it, in `/analyse` with the investment risk next to it
+- New page [Glossary](docs/glossary.md): the short names of the messages (RSI14, R1/S1, FIFO, Lynch type ...) in plain words
+- The stop message of a plan names what happened and leaves the decision to you
+- From 0.1.31: messages without "buy" or "sell" for CaSa's own signals; new page [Frequently asked questions](docs/faq.md)
 - From 0.1.28: demo alarm (Settings → **Demo** or `/demo 30`), a sample alarm marked as a demo, to show or record CaSa
 - From 0.1.28: new page [Do the alerts predict anything?](docs/backtest.md): the backtest of the alerts, its limits and the research behind it
 

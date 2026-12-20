@@ -14,14 +14,14 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 2. Current state
 
-- **Newest release: 0.1.31** (20/12/2026, tag `v0.1.31`).
-- **After it on `main`, not released** (20/12/2026, CHANGELOG [Unreleased]): the layout of the messages
+- **Newest release: 0.1.32** (20/12/2026, tag `v0.1.32`, the user's "Ja, 0.1.32"). `main` is equal to it.
+- **New in 0.1.32:** the layout of the messages
   with one headline per paragraph (Trend, Price score, Market, Company, at the end "Risk"; price score and
   investment risk side by side), the stop message of a held asset without "sell", texts after a second review
   (backtest.md, faq.md, features.md), the new `docs/glossary.md` and "A typical day with CaSa" in the readme.
   Not seen in Telegram.
 - **On the Pi: 0.1.25** is the last version confirmed there ("Update complete: CaSa 0.1.24 → 0.1.25"). The Pi
-  takes the newest tag with `/update`; 0.1.26 to 0.1.31 are not checked on the Pi.
+  takes the newest tag with `/update`; 0.1.26 to 0.1.32 are not checked on the Pi.
 - **The tags before 0.1.29 are gone from GitHub:** the history was rewritten on 20/12/2026 to remove two old
   pictures, so all old commit ids are gone. The backup bundle is in `backup/` (private); the Pi image is under
   the release `pi-image-2`. Details in status.md.
@@ -40,7 +40,7 @@ amounts): the repo is public. Last update: 20/12/2026.
   (`overlap_t`, `needed_excess`), `docs/backtest.md`.
 - 0.1.29: `main.py` and `casa-update` (`git fetch --tags --force`), `.gitignore`.
 - 0.1.30: `func.py` (`draw_phases` shortens texts), `backtests/risk_warnings.py`.
-- Unreleased: `func.py` (`analysis_details` with `risk`, the headlines), `main.py` (`_daily_analysis`,
+- 0.1.32: `func.py` (`analysis_details` with `risk`, the headlines), `main.py` (`_daily_analysis`,
   `glance_html`, `_plan_stop`), `docs/glossary.md`, `faq.md`, `backtest.md`, `features.md`, `alerts.md`,
   `commands.md`, `configuration.md`, readme, `tests/test_analysis.py`, `test_plans.py`, `test_ai_risk.py`.
 - 0.1.31: `func.py` (`signal_word`), `docs/faq.md`, `docs/alerts.md`, `configuration.md`, `features.md`,
@@ -65,7 +65,7 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 - **0.1.31:** neutral wording of the messages ("worth a look" / "review your position" instead of "potential
   buy/sell", plan titles "Sell zone reached" and "Ended before buying"; decisions.md); `docs/faq.md`; "In
   short", examples and `<details>` in the docs; terms explained at first use.
-- **Unreleased:** see point 2; the reasons are in decisions.md ("Layout of the messages", "Wording").
+- **0.1.32:** see point 2; the reasons are in decisions.md ("Layout of the messages", "Wording").
 
 ## 5. What failed and why (do not repeat)
 
@@ -90,10 +90,10 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 
 Waiting for the user - ask, do not assume:
 
-0. Release the changes on `main` only on the user's word ("Yes, 0.1.x"); then look at a real `/analyse` and a plan
+0. After the update to 0.1.32: look at a real `/analyse` and a plan
    alert in Telegram (the new headlines, the line with both scores). The demo animation in the readme and
    `docs/telegram_message.png` still show the old layout.
-1. The Pi takes 0.1.31 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
+1. The Pi takes 0.1.32 with `/update`; check that config.ini there has `[beta] patterntraining = yes` (moved)
    and that config.ini.bak exists.
 2. Switch on `phases = yes` on the Pi and look at real alarm and `/analyse` charts in Telegram.
 3. Look at `docs/alerts.md` and `docs/configuration.md` on GitHub once in a browser.

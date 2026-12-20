@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.32] – 2026-12-20
+
 ### Added
 - Readme: "A typical day with CaSa" below "Why CaSa?" - the reminder at 08:00, a signal after the European close, the evening summary and the check after the US close
 - docs/glossary.md, linked under "Learn More", in the FAQ and in docs/alerts.md: the short names of the messages in plain words (Lynch type, trigger, 100d/100h, Score > 8, price score, investment risk, every line of the figure list, FIFO, P&L, loss limit, the plan's prices, backtest, edge)

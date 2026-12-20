@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.31` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.32` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -98,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
-- **On `main`, not released** (20/12/2026, after 0.1.31): the layout of the
+- **Released in 0.1.32** (20/12/2026, the user's "Ja, 0.1.32"): the layout of the
   messages with one headline per paragraph (Trend, Price score, Market, Company; `func.analysis_details` with the
   new argument `risk`, `main._daily_analysis`, `main.glance_html` "Risk"), the stop message of a held asset
   (`main._plan_stop`), and texts after a second review: docs/backtest.md (first sentence, "recommendation"),
