@@ -101,7 +101,7 @@ def run():
     table, cases = matched_table(records, middle)
     weekly = clusters(cases)
     n_trials = trials_total(1, TEST)
-    dsr = deflated_sharpe(weekly, n_trials, 0.0)
+    dsr = deflated_sharpe(weekly, n_trials)   # spread under "no edge" (since 20/12/2026; was 0 = no correction)
     random = best_of_random({KIND: trade_pools(records)})
     print_best_of_random(random, TEST)
     rule10 = verdict(table)

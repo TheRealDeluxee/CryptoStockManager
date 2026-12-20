@@ -1514,12 +1514,19 @@ async def _cb_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     action, _, version = query.data.partition('|')
-    await query.edit_message_reply_markup(reply_markup=None)   # no second tap
     if action == 'updno':
-        await query.message.reply_text('Not updated. Later on the Pi: casa-update')
-        return
-    _cmdq(context.application).put({'cmd': 'update', 'version': version})
-    await query.message.reply_text(f'Updating to {version} … (1–3 minutes)')
+        status = 'Not updated. Later: /update, or casa-update on the Pi.'
+    else:
+        _cmdq(context.application).put({'cmd': 'update', 'version': version})
+        status = f'⏳ Updating to {html.escape(version)} … the start message follows in 1–3 minutes.'
+    # the message itself says what happens, without the buttons (no second tap) - no extra message (the user's
+    # wish 20/12/2026: an update sends two messages, this one and the start message with the result)
+    try:
+        await query.edit_message_text(f"{query.message.text_html}\n\n{status}", parse_mode='HTML',
+                                      link_preview_options=LinkPreviewOptions(is_disabled=True))
+    except BadRequest:   # e.g. too old to change: the buttons go, the status as a reply
+        await query.edit_message_reply_markup(reply_markup=None)
+        await query.message.reply_text(status, parse_mode='HTML')
 
 
 # ── Guided plan: asset -> buy-zone -> sell-zone -> stop-plan -> note -> save (state in context.user_data) ──

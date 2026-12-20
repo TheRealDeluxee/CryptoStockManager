@@ -181,8 +181,6 @@ def run(universe_name):
         table, cases = matched_table(group.to_dict('records'), middle)
         tables[variant] = table
         weekly[variant] = clusters(cases) if not cases.empty else pd.Series(dtype=float)
-    sharpes = [x.mean() / x.std(ddof=1) for x in weekly.values() if len(x) > 2 and x.std(ddof=1) > 0]
-    variance = float(np.var(sharpes, ddof=1)) if len(sharpes) > 1 else 0.0
     monthly = pd.DataFrame({k: x.groupby(x.index.asfreq('M')).mean() for k, x in weekly.items() if len(x)}).fillna(0.0)
     pbo_value = pbo(monthly)
     print(f"\nPBO over {monthly.shape[1]} variants (monthly excess over the control): {pbo_value:.2f}")
@@ -200,7 +198,7 @@ def run(universe_name):
         records = group.to_dict('records')
         table = tables[variant]
         rule10 = verdict(table)
-        dsr = deflated_sharpe(weekly[variant], N_TRIALS, variance)
+        dsr = deflated_sharpe(weekly[variant], N_TRIALS)   # spread under "no edge" (since 20/12/2026)
         decision = release(rule10, dsr, pbo_value, report)
         print(f"\n== {universe_name} · {variant} ==")
         print(f"not bought: {not_bought[variant][0]} (entry at or below the stop), "

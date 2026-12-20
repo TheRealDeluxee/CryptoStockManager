@@ -260,7 +260,7 @@ Placeholders in curly brackets such as `{name}`, `{price}`, `{support}`, `{botto
 
 ## alarm_journal.csv (created automatically)
 
-Every sent alarm is recorded with date, asset, alarm, price and score. After 20 and after 60 trading days (crypto: days) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_20`, `excess_60`; stocks: their leading index as in the analysis, crypto: Bitcoin, both in euro; Bitcoin itself has no market to compare with, `index` = `-`). This shows over time whether the alarms also work on new data and not only in the backtest. On the 1st of each month the report comes with the evening summary:
+Every sent alarm is recorded with date, asset, alarm, price and score, the same alarm of the same asset, period and day once. After 20 and after 60 trading days (crypto: days) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_20`, `excess_60`; stocks: their leading index as in the analysis, crypto: Bitcoin, both in euro; Bitcoin itself has no market to compare with, `index` = `-`). Against a market that includes dividends (DAX, MDAX, SDAX, TecDAX, OBX, a fund) the comparison counts the dividends of the stock in between too; the change in % (`return_20`, `return_60`) is the price alone. This shows over time whether the alarms also work on new data and not only in the backtest. On the 1st of each month the report comes with the evening summary:
 
 ```text
 Alarm            n  weeks    20d    60d  test
@@ -271,7 +271,7 @@ Oversold        17    2/3   +1.4   +2.0  +1.2
 
 ## guide_journal.csv (created automatically)
 
-Every answer of the 🤖 Guide (API) is recorded with its verdict (the first word of the short verdict: Buy, Wait, Hold, Add, Reduce or Postpone), whether you held the asset, the last close CaSa has for it (date and price) and the Claude model that answered. A second answer for the same asset and the same close replaces the first, so asking twice on one day counts once. 4 and 13 weeks later (the first close on or after that day) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_4w`, `excess_13w`; as in the alarm journal: stocks their leading index, crypto Bitcoin, both in euro). On the 1st of each month the report follows the alarm journal:
+Every answer of the 🤖 Guide (API) is recorded with its verdict (the first word of the short verdict: Buy, Wait, Hold, Add, Reduce or Postpone), whether you held the asset, the last close CaSa has for it (date and price) and the Claude model that answered. A second answer for the same asset and the same close replaces the first, so asking twice on one day counts once. 4 and 13 weeks later (the first close on or after that day) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_4w`, `excess_13w`; as in the alarm journal: stocks their leading index, crypto Bitcoin, both in euro, dividends counted against a market with dividends). On the 1st of each month the report follows the alarm journal:
 
 ```text
 Verdict      n  weeks     4w    13w
@@ -325,4 +325,4 @@ Useful searches, e.g. on a Raspberry Pi: `grep -a "CaSa 0" logfile.txt | tail` (
 
 The button **🗑 Clear log file** below `/status` empties `logfile.txt` and removes `logfile.old.txt` after a question (it cannot be undone; tap **📄 Show log file** first to keep a copy). The new log starts with the line "Log file cleared with the button below /status.", and `/status` counts errors from then on.
 
-`config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files and `daily_results.pkl` (the last daily analysis, so that `/portfolio` works right after a restart) contain personal data and are excluded from Git via `.gitignore`.
+`config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files, `daily_results.pkl` (the last daily analysis, so that `/portfolio` works right after a restart) and `sent_alarms.json` (the alarms and today's date reminders already sent, so that a restart sends nothing twice) contain personal data and are excluded from Git via `.gitignore`.

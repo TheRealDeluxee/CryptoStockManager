@@ -13,10 +13,14 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `momentum.py` | momentum ranking 12-1 and 6-1 months |
 | `cyclical_alarms.py` | the alarms for cyclical and other stocks; rough Lynch types from Yahoo |
 | `rank_52w_momentum.py` | planned: ranking by nearness to the 52-week high, momentum 12-1, both |
-| `base_breakout.py` | planned: base at the support, then a close above the resistance; as trades A/B/C |
+| `base_breakout.py` | base at the support, then a close above the resistance; as trades A/B/C/D (run 20/12/2026: no edge) |
 | `earnings_drift.py` | planned: drift after a positive or negative earnings surprise |
 | `slope_volume.py` | price slope and volume (20/12/2026): a steep rise with falling or rising volume, a slow rise with rising volume, on CaSa's own ranks of ROC5 and VROC5 |
+| `phase_strip.py` | not a signal: the phase strip of the chart (rising / sideways / falling, the user's idea 20/12/2026), how stable it is from day to day (four rounds of variants), blind eye checks of 30 charts and charts with the strip for the user |
 | `quality_data.py`, `quality_filter.py`, `quality_retest.py` | planned: quality figures as known at the time (SEC data, US companies), the filter alone, then with the retest pattern, stop and depot |
+| `power_check.py` | not a signal: synthetic events with and without a built-in edge; the release rule (`common.judge`) must find the edge and nothing else (external review 20/12/2026, finding H1); used by `tests/test_backtest_power.py`, run directly it prints the share released over 12 seeds |
+| `method_compare.py` | not a signal: the two currency comparisons of 20/12/2026 again with the rule for comparing two methods (difference per alarm with a 95 % range over weeks, `common.compare_methods`) |
+| `rejudge_alarms.py` | not a signal: the eight alarms judged again on the saved events of `data_correction.py` after the repairs of the external review (release hurdle, baseline outside the signal windows, market figure) |
 | `dip_vs_trend.py` | buying after a clear fall vs. at the trend turn (Cross-EMA Buy), both with a stop; exits Cross-EMA Sell or 60 days; 16 trials; runs the function tests and the data check first |
 | `rsi_method.py` | the RSI with Wilder's smoothing vs. simple 14-day means for Score>8 and Oversold (check before the switch on 12/12/2026); 4 trials |
 | `pattern_compare.py` | CaSa's chart patterns vs. [stock-pattern](https://github.com/BennyThadikaran/stock-pattern) (double bottom/top, head and shoulders), detected and at the breakout; 4 trials. stock-pattern (GPL-3) is not included: download it and pass the path of its `src/utils.py`; `strict_run`, `strict`, `strict_blind`: the stricter CaSa patterns of 12/12/2026 against the old ones; 2 more trials |

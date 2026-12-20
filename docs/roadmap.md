@@ -17,7 +17,7 @@
 
 ## Backtesting
 - [x] **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule change can be checked against historical data.
-- [x] **Hit rate in alarm messages**: every alarm and info ends with e.g. "Backtest: price rose in 57 % of cases (after 20 days)". Helps users judge how reliable a signal is.
+- [x] **Backtest result in alarm messages**: every alarm and info ends with the result of the backtest. No signal has a proven edge for stocks or crypto, so the line says so ("no proven edge in the backtest") and points to the 🤖 Guide; you decide.
 
 ## Indicators & charts
 - [ ] **ATR-based stop-loss suggestion**, e.g. "Stop around 142 € (2× ATR)". Adapts the stop to how much the asset usually moves. (The AI already gets the ATR14 and compares the stop distance with it.)

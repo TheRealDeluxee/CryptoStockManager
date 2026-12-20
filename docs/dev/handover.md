@@ -10,8 +10,8 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 - CaSa: alerts, charts and an AI Guide in Telegram for stocks, ETFs, commodities and crypto.
 - Current focus:
-  - clean data: signals only on finished trading days, Yahoo's gaps and filler rows handled (data-quality review
-    of 20/12, stage 1 done, stage 2 open);
+  - clean data: signals only on finished trading days, Yahoo's gaps and filler rows handled, the loaded prices
+    checked before any calculation (data-quality review of 20/12, stages 1 and 2 done, 3 and 4 open);
   - a Guide a beginner understands, with risk in plain numbers that CaSa computes (the AI explains, it does not
     estimate amounts);
   - honest backtests (Aronson: count every trial, random test of the best).
@@ -20,6 +20,17 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 - **Released: 0.1.24** (20/12/2026, tag `v0.1.24`, the user's "Ja, 0.1.24"); the Pi runs 0.1.23 since 20/12
   13:15 and gets 0.1.24 by `/update` and the button "Update now".
+- **Local, not committed (20/12, after 0.1.24; `CHANGELOG.md` [Unreleased]):**
+  - stage 2 of the data checks: new module `data_quality.py` (public; stage it by name), called at the end of
+    `get_stock` / `get_crypto`; report in `df.attrs['quality']`, `item.quality`; the line "Data note" in alarms
+    (`cl.with_note`), `/analyse`, plan alerts, the AI request (after `last_day`) and `/status`
+    (`data_notes`); old prices block today's alarms and the Guide request (`dq.Blocked`); volume NaN instead
+    of 0, `calc_indicator_fuctions` sets the volume indicators NaN with gaps. Real check: 103 loads of the
+    user's assets without a note;
+  - `func.span_title(currency=)`: a chart in the prices of a foreign exchange names its currency; no label
+    "volume profile estimated" any more;
+  - an update sends two messages: `_cb_update` edits the offer, `update_casa` is silent on success,
+    `update_report()` goes to the top of `startup_message(update)`.
 - **New in 0.1.24:** the chart's volume profile counts the 250 days / 450 hours of the zones and
   shows the rows of the chart's prices (the user's wish; `plot_and_save(profile_df=)`, `CryptoStock.profile_history`,
   Yahoo hourly bars for a year, Binance 260 days; status.md, decisions.md), and the button "1 year chart" below
@@ -49,7 +60,7 @@ amounts): the repo is public. Last update: 20/12/2026.
     second one on 81 new non-euro stocks (`currency_basis.py fresh`) hit no criterion, so it is switched on
     (`func.exchange_prices`; money stays in euro at each day's rate), with the user's idea: the chart in the
     exchange's currency, the euro value in the legend.
-- All 702 tests pass in the `.venv` (pandas 3.1; local only). New: `tests/test_ai_risk.py`,
+- All 725 tests pass in the `.venv` (pandas 3.1; local only). New: `tests/test_ai_risk.py`,
   `tests/test_backtest_fear_greed.py`, `tests/test_data_quality.py`, `tests/test_volume_profile.py`, `tests/test_exchange_prices.py`.
 - Nothing of the local work is seen in real use (Telegram, a real Guide answer).
 
@@ -97,25 +108,45 @@ amounts): the repo is public. Last update: 20/12/2026.
   it, a second `def` silently replaces the first.
 - **Ideas without an edge** (chart pattern breakouts, pull-back to the 200-day average, sideways filters,
   Cross-EMA Buy, Negative-5, 100-day low/high, dip buying, trend turn with a stop, Crypto Fear & Greed below 20
-  or its recovery, a steep or slow rise with or without volume (slope ranks, 20/12)): do not offer them as
-  signals.
+  or its recovery, a steep or slow rise with or without volume (slope ranks, 20/12), a base at support and
+  then a close above resistance (20/12)): do not offer them as signals.
 
 ## 6. Next step
 
-In work (the user's list of 20/12/2026, after the release of 0.1.24):
-
-1. Stage 2 of the data-quality review (`_archiv/data_quality/`, DQ-04 to DQ-07: sort, duplicates, future and
-   stale rows, OHLC repair, missing volume) - the user's go of 20/12.
-2. Fewer messages at an update (the user's wish of 20/12: six messages today).
-3. `backtests/base_breakout.py` again (the entry rule, registered 01/12; its first result was never recorded):
-   the run of 20/12 stopped at an empty 52-week window (fixed), running again; record the result.
+Done 20/12 after the release of 0.1.24 (the user's list): stage 2 of the data checks, two update messages,
+the currency above a foreign chart (all local, not committed), `backtests/base_breakout.py` again (no edge,
+recorded).
 
 Waiting for the user - ask, do not assume:
 
-4. 0.1.24 is released (tag pushed 20/12/2026); the Pi gets it by `/update`. Not seen in real use: the 1-year
+0. Commit of the local work only on the user's word (`data_quality.py` is new: stage it by name); a release
+   only on "Yes, 0.1.25". The two update messages show only from the update after the one that brings them.
+4. 0.1.24 is released (tag pushed 20/12/2026); the Pi runs it since 14:11 (logfile). Not seen in real use: the 1-year
    chart, the 250-day profile, the 12-month growth base and the world-market question in a real Guide answer.
-5. A blind comparison of old and new Guide answers (a few real answers, about 1 USD) - only on the user's go.
-6. On the Pi: check an alarm chart with hourly bars, a chart of a non-euro stock and "At a glance"
+5. Phase strip below the chart (beta): round 4 of 20/12 (`phase_strip.py`, T 6, S 20) fits the user's five
+   examples and 81 % of the blind eye check, but fails the right-edge limit (2.75 newest changes in 60 days,
+   limit 2) only through its grey "unclear" step: not built (status.md, backtesting.md). The user's design:
+   one band above the price, no gaps, light fills with a line at the bottom, arrows, the grey newest part named "Unknown" (prototype `phase_proto5.py`
+   in the scratchpad, pictures in results/phase_strip/proto5). Bull/bear rules and other projects read: nothing to
+   add (status.md). Built into CaSa the same day (not committed): the chart line short and below the chart ("100 day
+   chart in USD, 250 day zones and volume profile"), every axis label in the font of R1/S1. The user decides: build it as it is (beta) or leave it. The beta mark for the chart patterns (chart tag and the "Pattern:"
+   line) is still open.
+   External review of 20/12 (a Claude Doc of the user): the user goes through its proposals one by one. Done:
+   H1, the release hurdle (spread under "no edge", `backtests/power_check.py`, `tests/test_backtest_power.py`,
+   backtesting.md, decisions.md) and H2, the baseline outside the signal windows (`common.outside_windows`,
+   market figure for information; the eight alarms judged again with `backtests/rejudge_alarms.py`: none
+   released, all t below 3). The user said no (20/12) to tests in the repo with GitHub Actions and to a waiting
+   time before the Pi takes a new version and to a lock file. Done (M8): sent alarms and today's reminders
+   in `data/sent_alarms.json` (`cl.save_sent` / `cl.read_sent`), the journal skips a repeat of the same day.
+   Splits in plans and the journal: the user said no. Done (M1): the stock's dividends count against a market
+   with dividends (`func.with_dividends`, `func.total_return`, both journals). M3 (a cleaned score in a backtest): the user said no.
+   Done (M4): comparisons of two methods by the difference with a 95 % range over weeks
+   (`common.compare_methods`); the currency comparisons rechecked: no alarm worse in the trading currency.
+   Done (M5): the result rows of the ranking test and the earnings drift of 01/12 written down from the saved files
+   (both no edge). N2 (stale texts) corrected (comment of Score>8, roadmap, file sizes in CLAUDE.md); N1 (unused
+   code): the user said no (20/12). The review is done.
+6. A blind comparison of old and new Guide answers (a few real answers, about 1 USD) - only on the user's go.
+7. On the Pi: check an alarm chart with hourly bars, a chart of a non-euro stock and "At a glance"
    in Telegram (crypto daily analysis from 20/12 17:45, the first stock run Monday 21/12 09:30).
-5. Still open from before: the risk/return picture of the portfolio (roadmap), new screenshots for the docs,
+8. Still open from before: the risk/return picture of the portfolio (roadmap), new screenshots for the docs,
    `/portfolio` alternatives, the next release only on "Yes, 0.1.x".

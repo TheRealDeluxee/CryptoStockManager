@@ -80,11 +80,11 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.24** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.25** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
-- `/analyse`: the button **1 year chart** shows the 250 trading days the zones R1/S1 come from, with the volume profile of the whole time
-- Chart: the volume profile counts the same 250 days (hourly chart: 450 hours) as the zones; above each chart the time spans it covers
-- Guide: the growth the price assumes starts from the free cash flow of the last 12 months and warns when it was unusually low; the 5-year plan of a single stock says why it rather than more of the world stock market
+- Prices are checked before any calculation (dates, doubled days, missing highs and lows, the age of the last price); each finding is a line `Data note: …`, and an old price sends no alarm
+- A restart, an update or a power cut no longer sends the alarms and reminders of the day again
+- Market comparison: against the DAX and other indices with dividends the stock counts its dividends too
 
 Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
@@ -106,7 +106,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 - The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes hourly and daily candles from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
 - The hourly analysis is only scheduled for crypto; stocks are analysed daily.
 - `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
-- The program remembers sent alarms and date reminders only while it is running; after a full restart (not `/restart`), an alarm or reminder of the same day can be sent again.
+- Sent alarms and date reminders are kept in `data/sent_alarms.json`: after a restart, an update or a power cut the same alarm of the same day is not sent again. If the file is missing or damaged, an alarm of the day can come once more.
 - Quarterly results dates come from Yahoo. Right after a report Yahoo often does not know the next date yet; it is picked up automatically as soon as it is announced. Some stocks (e.g. BAE Systems) have no date on Yahoo.
 - While an analysis is running, Telegram commands are processed afterwards.
 

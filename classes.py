@@ -9,6 +9,7 @@ import shutil
 import tempfile
 import uuid
 
+import data_quality as dq
 import func
 import numpy as np
 import pandas as pd
@@ -72,6 +73,7 @@ class CryptoStock:
         self.params_crypto_stock = ''
         self.dividends = pd.Series(dtype=float)   # stocks: dividend per share in EUR by ex-date (get_API_data)
         self.live = None   # daily analysis: the running trading day, the current price (func.finished_days)
+        self.quality = dq.Report()   # the check of the loaded prices (data_quality), set by process_data
 
         # Grouped state container for many related attributes
         self.state = GroupedState()
@@ -200,6 +202,7 @@ class CryptoStock:
 
         if df is None or df.empty or len(df) < 26:
             raise ValueError(f"Not enough price data for {self.symbol} (at least 26 values required).")
+        self.quality = dq.report_of(df)   # data_quality: the note line; old prices block today's alarms
 
         # Close-based figures (indicators, score, zones, patterns, alarms) on finished trading days only; the bar of
         # a running day is the current price (self.live): position, loss limit and the line "price now ... intraday"
@@ -229,6 +232,10 @@ class CryptoStock:
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live)
         alarms_filter = func.filter(alarms, self.state)
+        if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
+            func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
+                           f"{self.quality.note()}", 'WARN')
+            alarms_filter = {}
 
         # Return the cut data so that chart and summary use the same 100 values.
         return df, alarms_filter
@@ -258,7 +265,8 @@ class CryptoStock:
                                               getattr(self, 'pattern_prices', None),
                                               os.path.join(func.output_dir, image_name + '.png'))
             button = button + pattern_row
-            func.pushover_image(image_name, with_last_line(info['msg'], last_line), info['priority'],
+            message = with_note(info['msg'], dq.note(getattr(self, 'quality', None)))   # data_quality
+            func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
                                 delete_after_send=True, html_format=True, buttons=button,
                                 silent=info.get('kind') == 'info')   # an info without a sound on the phone
 
@@ -314,6 +322,13 @@ def position_pnl(asset_type, symbol, name, rows, closes, dividends=None):
     asset = apply_transactions(CryptoStock(symbol, name, asset_type), rows)
     df = pd.DataFrame({'Date': pd.to_datetime(closes.index), 'Price': closes.to_numpy(float)})
     return pnl_fields(func.position_balances(asset.state, df, dividends))
+
+
+def with_note(message, note):
+    """The message with the data note of data_quality in italics at its end (unchanged without a note)."""
+    if not note:
+        return message
+    return message.rstrip('\n') + f"\n<i>{html.escape(note)}</i>"
 
 
 def with_last_line(message, line):
@@ -2185,6 +2200,40 @@ def set_alert_setting(key, asset_type, kind, path='config.ini'):
     _write_lines(path, lines)
 
 
+# ── Sent alarms and reminders (sent_alarms.json) ──────────────────────────
+SENT_PATH = 'sent_alarms.json'   # what was sent, so that a restart (update, power cut) sends nothing twice
+
+
+def save_sent(items, events_done, path=SENT_PATH, today=None):
+    """items: [(period 'hh'/'hd', CryptoStock)] - the value of each alarm last sent per asset and period
+    (state.alarm_prev, the day of the alarm) and the reminders of today (events_done)."""
+    alarms = {}
+    for period, item in items:
+        values = {str(code): float(info['value']) for code, info in item.state.alarm_prev.items()
+                  if isinstance(info, dict) and isinstance(info.get('value'), (int, float, np.integer, np.floating))}
+        if values:
+            alarms[f"{period}|{item.type}|{item.symbol.lower()}"] = values
+    day = (today or datetime.now().date()).isoformat()
+    _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms}, indent=1)])
+
+
+def read_sent(path=SENT_PATH, today=None):
+    """({(period, type, symbol lower): alarm_prev}, events_done) of sent_alarms.json; the reminders only of the same
+    day. A missing or damaged file: nothing (as before, an alarm of the day can come again)."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            saved = json.load(file)
+        alarms = {tuple(key.split('|', 2)): {code: {'value': float(value)} for code, value in values.items()}
+                  for key, values in saved.get('alarms', {}).items() if key.count('|') == 2}
+        same_day = saved.get('day') == (today or datetime.now().date()).isoformat()
+        return alarms, set(saved.get('events', [])) if same_day else set()
+    except FileNotFoundError:
+        return {}, set()
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        func.log_print(f"{path} not read, alarms of today can come again: {error}", 'WARN')
+        return {}, set()
+
+
 # ── Alarm journal (alarm_journal.csv) ──────────────────────────────────────
 # Every sent alarm with its price; 20 and 60 values (trading days for stocks, days for crypto) later the
 # result is filled in, also compared with the market. This shows over time whether the alarms also work on new data, not only in the backtest.
@@ -2242,21 +2291,32 @@ def update_journal_header(path=JOURNAL_PATH):
 
 
 def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH):
-    """Record one sent alarm (the market to compare with is looked up with the first result)."""
+    """Record one sent alarm (the market to compare with is looked up with the first result). The same alarm of
+    the same asset, period and day is recorded once (e.g. sent again after a restart). Returns True if recorded."""
     rows = read_journal(path)
-    rows.append({'date': pd.Timestamp(date).strftime('%d/%m/%Y'), 'time': datetime.now().strftime('%H:%M'),
+    day = pd.Timestamp(date).strftime('%d/%m/%Y')
+    if any(row['date'] == day and row['type'] == asset_type and row['symbol'] == symbol.lower()
+           and row['code'] == str(code) and row['period'] == period for row in rows):
+        return False
+    rows.append({'date': day, 'time': datetime.now().strftime('%H:%M'),
                  'type': asset_type, 'symbol': symbol.lower(), 'name': ' '.join(str(name).replace(';', ',').split()),
                  'code': code, 'alarm': ALARM_NAMES.get(code, code), 'direction': 'buy' if code.startswith('1') else 'sell',
                  'period': period, 'price': f"{float(price):.6g}", 'score': score, 'watched': int(bool(watched))})
     _write_journal(rows, path)
+    return True
 
 
-def _journal_excess(row, start, end_day, change, benchmark):
-    """Change of the asset minus the change of its market over the same days (both in euro), '' if unknown."""
+def _journal_excess(row, start, end_day, change, benchmark, dividends=None):
+    """Change of the asset minus the change of its market over the same days (both in euro), '' if unknown. A market
+    with dividends (DAX, a fund ...; func.with_dividends): the dividends of the asset in between count too."""
     if row['index'] == NO_INDEX:
         return f"{change:.2f}"
     if not row['index']:
         return ''
+    if dividends is not None and len(dividends) and func.with_dividends(row['index']):
+        days = pd.to_datetime(dividends.index)
+        paid = float(dividends[(days > start) & (days <= end_day)].sum())
+        change += paid / float(row['price']) * 100
     try:
         closes = benchmark(row['index'])
         before, after = closes[closes.index <= start], closes[closes.index <= end_day]
@@ -2268,10 +2328,11 @@ def _journal_excess(row, start, end_day, change, benchmark):
         return ''
 
 
-def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None):
+def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None, dividends=None):
     """Fill in the results of open alarms once 20 and 60 later prices exist: the change and the change
     compared with the market. prices: {(type, symbol lower): daily price series}; benchmark(ticker): daily
-    closes of the market in euro; index_of(type, symbol): ticker of the market ('-' for none).
+    closes of the market in euro; index_of(type, symbol): ticker of the market ('-' for none); dividends:
+    {(type, symbol lower): dividend per share in euro by ex-date} (counted against a market with dividends).
     Returns the number of results filled in now."""
     benchmark = benchmark or func.benchmark_eur_closes
     index_of = index_of or func.journal_index
@@ -2301,7 +2362,8 @@ def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None):
                 if horizon == 20:
                     row['hit'] = int(change > 0 if row['direction'] == 'buy' else change < 0)
                 done += 1
-            row[f'excess_{horizon}'] = _journal_excess(row, start, end_day, change, benchmark)
+            row[f'excess_{horizon}'] = _journal_excess(row, start, end_day, change, benchmark,
+                                                       (dividends or {}).get((row['type'], row['symbol'])))
             changed = True
     if changed:
         _write_journal(rows, path)
@@ -2609,7 +2671,7 @@ def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, mode
     _write_guide_journal(rows, path)
 
 
-def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_of=None):
+def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_of=None, dividends=None):
     """Fill in the results of Guide verdicts once a close 4 and 13 weeks later exists: the change and the
     change compared with the market (as journal_update). prices: {(type, symbol lower): daily price series}.
     Returns the number of results filled in now."""
@@ -2638,7 +2700,8 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
             if not row[f'return_{weeks}w']:
                 row[f'price_{weeks}w'], row[f'return_{weeks}w'] = f"{end:.6g}", f"{change:.2f}"
                 done += 1
-            row[f'excess_{weeks}w'] = _journal_excess(row, start, end_day, change, benchmark)
+            row[f'excess_{weeks}w'] = _journal_excess(row, start, end_day, change, benchmark,
+                                                      (dividends or {}).get((row['type'], row['symbol'])))
             changed = True
     if changed:
         _write_guide_journal(rows, path)

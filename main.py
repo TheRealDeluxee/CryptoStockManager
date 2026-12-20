@@ -28,12 +28,13 @@ import pandas as pd
 import requests
 import schedule
 import classes as cl
+import data_quality as dq
 import func
 import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.24"
+VERSION = "0.1.25"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -939,6 +940,7 @@ class CryptoStockManager:
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
         self.last_runs = {}   # "crypto 100h" -> (time, ok, total)
+        self.data_notes = {}   # (type, symbol, data type) -> (name, data note of the last run) for /status
         self.alarms_sent = 0
         self.energy_wh, self.power_last = 0.0, None   # Raspberry Pi 5: energy since the start, last (time, watts)
         self.bot_alive = lambda: True   # replaced by the bot process check in run_program()
@@ -961,7 +963,8 @@ class CryptoStockManager:
         # the same without the current price of a running day: closes of finished trading days only (plans)
         self.daily_closes = {}
         self.daily_dividends = {}   # (type, symbol lower) -> dividend per share in EUR by ex-date (stocks)
-        self.events_done = set()   # events already reminded today (in memory only)
+        # alarms and reminders already sent (sent_alarms.json): a restart sends nothing twice
+        self.sent_saved, self.events_done = cl.read_sent()
         self.update_notified = None   # newest GitHub version already announced
         self.exit_for_update = False   # after "Update now": end, the service starts the new version
         self.missing_held_notified = set()   # held assets missing in assets.ini, already reported in Telegram
@@ -973,6 +976,15 @@ class CryptoStockManager:
         self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
         self.guide_answered = {}   # (type, symbol) -> time the last Guide (API) request for it was done
         self.load_daily_results()   # the last daily analysis before the start, until the next one
+
+    def save_sent(self):
+        """Alarms and reminders sent so far to sent_alarms.json (read again at the next start)."""
+        items = [('hh', item) for item in self.crypto_items_hh + self.stock_items_hh] + \
+                [('hd', item) for item in self.crypto_items_hd + self.stock_items_hd]
+        try:
+            cl.save_sent(items, self.events_done)
+        except Exception as error:   # never stops the analysis
+            func.log_print(f"Sent alarms not saved: {error}", 'WARN')
 
     def save_daily_results(self):
         """The results of the daily analysis to daily_results.pkl, for the time after a restart."""
@@ -1020,10 +1032,12 @@ class CryptoStockManager:
             item_hd = copy.deepcopy(item_hh)
             key = (asset_type, symbol.lower())
             # Reloading after /buy must not send known alarms again.
-            if key in old_hh:
-                item_hh.state.alarm_prev = copy.deepcopy(old_hh[key].state.alarm_prev)
-            if key in old_hd:
-                item_hd.state.alarm_prev = copy.deepcopy(old_hd[key].state.alarm_prev)
+            # After a start: the alarms sent before it (sent_alarms.json).
+            saved = getattr(self, 'sent_saved', {})
+            item_hh.state.alarm_prev = copy.deepcopy(old_hh[key].state.alarm_prev if key in old_hh
+                                                     else saved.get(('hh',) + key, {}))
+            item_hd.state.alarm_prev = copy.deepcopy(old_hd[key].state.alarm_prev if key in old_hd
+                                                     else saved.get(('hd',) + key, {}))
             if asset_type == 'crypto':
                 crypto_hh.append(item_hh)
                 crypto_hd.append(item_hd)
@@ -1095,6 +1109,12 @@ class CryptoStockManager:
                 if df is None:
                     raise func.no_data(item.symbol)
                 df, alarms = item.process_data(df, data_type)  # df is cut to 100 values afterwards
+                note_key = (item.type, item.symbol.lower(), data_type)   # data_quality: shown in /status
+                note = dq.note(getattr(item, 'quality', None))
+                if note:
+                    self.__dict__.setdefault('data_notes', {})[note_key] = (item.search, note)
+                else:
+                    self.__dict__.setdefault('data_notes', {}).pop(note_key, None)
                 if data_type == '100d':
                     key = (item.type, item.symbol.lower())
                     self.daily_prices[key] = cl.daily_prices(df, item.live)   # with the current price (P&L)
@@ -1118,6 +1138,8 @@ class CryptoStockManager:
                 # One failed asset must not block the others.
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", 'ERROR')
                 failed.append(f"{item.search}: {error}")
+        if analysed:
+            self.save_sent()
         # Status line for monitoring: one per run
         if items:
             self.last_runs[f"{label} {data_type}".strip()] = (time.time(), len(results), len(items))
@@ -1156,27 +1178,26 @@ class CryptoStockManager:
                           html_format=True)
         func.log_print(f"New CaSa version on GitHub: {newest} (running {VERSION})")
 
-    def report_update(self):
-        """After the restart of an update: one message "Update complete" with the old and new version
-        (only then, not after a normal start)."""
+    def update_report(self):
+        """After the restart of an update: the first lines of the start message, "Update complete" with the old and
+        new version and the link to the changes (one message instead of two since 20/12/2026); '' after a normal
+        start."""
         if not os.path.exists(UPDATE_DONE_FILE):
-            return
+            return ''
         try:
             with open(UPDATE_DONE_FILE, encoding='utf-8') as file:
                 old, _, wanted = file.read().strip().partition('|')
             os.remove(UPDATE_DONE_FILE)
         except OSError as error:
             func.log_print(f"Update note could not be read: {error}", 'WARN')
-            return
+            return ''
         if version_tuple(VERSION) == version_tuple(wanted):
-            func.pushover(f"✅ <b>Update complete:</b> CaSa {html.escape(old)} → {html.escape(VERSION)}\n"
-                          f"Changes: github.com/{GITHUB_REPO}/blob/{html.escape(wanted)}/CHANGELOG.md",
-                          html_format=True)
             func.log_print(f"Update complete: {old} -> {VERSION}")
-        else:
-            func.pushover(f"⚠ Update to {wanted} did not take effect: CaSa {VERSION} is running. "
-                          "On the Pi: casa-update")
-            func.log_print(f"Update to {wanted} did not take effect, running {VERSION}", 'WARN')
+            return (f"✅ <b>Update complete:</b> CaSa {html.escape(old)} → {html.escape(VERSION)}\n"
+                    f"Changes: github.com/{GITHUB_REPO}/blob/{html.escape(wanted)}/CHANGELOG.md")
+        func.log_print(f"Update to {wanted} did not take effect, running {VERSION}", 'WARN')
+        return (f"⚠ Update to {html.escape(wanted)} did not take effect: CaSa {html.escape(VERSION)} is running. "
+                "On the Pi: casa-update")
 
     def update_casa(self, version):
         """Button "Update now": the given release from GitHub, the Python packages, then CaSa ends and the
@@ -1229,8 +1250,8 @@ class CryptoStockManager:
                 file.write(f"{VERSION}|{version}\n")
         except OSError as error:
             func.log_print(f"Update note could not be written: {error}", 'WARN')
+        # no message here: the tapped message says "Updating", the start message of the new version the result
         func.log_print(f"Updated from {VERSION} to {version}; CaSa ends, the service starts the new version")
-        func.pushover(f"CaSa {version} installed. Restarting – the start message follows in about 1 minute.")
         self.exit_for_update = True
         return True
 
@@ -1276,6 +1297,11 @@ class CryptoStockManager:
             text = f"{name} {time.strftime('%H:%M' if today else '%d/%m %H:%M', stamp)}, {ok}/{total} ok"
             overdue = key in limits and now - when > limits[key] * 3600
             checks.append(('warn', text + (', overdue' if overdue else '')) if ok < total or overdue else ('ok', text))
+        # the check of the loaded prices in the last runs (data_quality): one line per asset with a note
+        notes = sorted(set(getattr(self, 'data_notes', {}).values()))
+        checks += [('warn', f"Prices {name}: {text.removeprefix('Data note: ')}") for name, text in notes]
+        if self.last_runs and not notes:
+            checks.append(('ok', 'Price data without notes'))
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
         crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
         if crypto > max_crypto or stock > MAX_STOCKS:   # the counts are in the head, as in the start message
@@ -1517,7 +1543,7 @@ class CryptoStockManager:
             self._load_daily_prices(row['type'], row['symbol'], row['name'])
         for label, update in (('Alarm journal', cl.journal_update), ('Guide journal', cl.guide_journal_update)):
             try:
-                done = update(self.daily_prices)
+                done = update(self.daily_prices, dividends=getattr(self, 'daily_dividends', {}))
             except (OSError, ValueError) as error:
                 func.log_print(f"{label} could not be updated: {error}", func.level_of(error))
                 continue
@@ -1583,7 +1609,9 @@ class CryptoStockManager:
         # Separate object: changes neither analysis nor alarm states.
         item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
         # close-based figures on finished trading days only; the running day is the current price (item.live)
-        full, item.live = func.finished_days(item.get_API_data('100d'))
+        loaded = item.get_API_data('100d')
+        item.quality = dq.report_of(loaded)   # data_quality: the note line; old prices: no AI request
+        full, item.live = func.finished_days(loaded)
         eur = full   # euro at each day's rate: the position, profit, day change
         full = func.exchange_prices(full)   # stocks: the analysis on the exchange's prices at one rate
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
@@ -1631,6 +1659,8 @@ class CryptoStockManager:
         # while the trading day runs: the figures stand on the last close, the price is the current one
         now = func.live_text(df, item.live, asset_type)
         now_line = f"<i>{html.escape(now)}</i>\n" if now else ''
+        note = item.quality.note()   # data_quality: what was cleaned, an old last price
+        now_line += f"<i>{html.escape(note)}</i>\n" if note else ''
         # Telegram HTML as for the alarms (bold/italic/monospace)
         if trigger:
             title, text = trigger
@@ -1703,6 +1733,8 @@ class CryptoStockManager:
     def _ai_question(self, symbol, asset_type, extras=None):
         """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""
         name, symbol, item, df, full, sr_zones, details = self._daily_analysis(symbol, asset_type)
+        if item.quality.blocks('today'):   # an answer on old prices would be wrong (and a paid one wasted)
+            raise dq.Blocked(f"Guide for {name}: no AI request - {item.quality.note()}")
         question = update_ai_prompt()
         try:
             strategy = cl.read_strategy()[1]   # your own rules for the AI (strategy.txt [strategy])
@@ -1925,7 +1957,8 @@ class CryptoStockManager:
             'tax': tax, 'source': source,
             'date': time.strftime('%d/%m/%Y %H:%M'),
             # the last completed trading day of the data (a report on Saturday still has Friday's close)
-            'last_day': last_day_text(df, asset_type),
+            'last_day': last_day_text(df, asset_type) + (f" ({item.quality.note().rstrip('.')})"
+                                                         if item.quality.note() else ''),
             'volume_basis': volume_basis(asset_type),
             'position': position, 'current_plan': current_plan,
             # also in the currency of the exchange: news and analyst targets of US stocks are in USD
@@ -1974,7 +2007,11 @@ class CryptoStockManager:
         """/ai_prompt: the complete Guide request (the same text as /ai_api_guide sends) as one text file to share
         with an AI app (Claude, ChatGPT ...): no API costs, and no splitting (about 30,000 characters, Telegram allows 4096).
         language: the language of the answer (see guide_request)."""
-        name, symbol, question = self._ai_question(symbol, asset_type)
+        try:
+            name, symbol, question = self._ai_question(symbol, asset_type)
+        except dq.Blocked as error:
+            func.pushover(str(error))
+            return
         file_name = re.sub(r'\W+', '_', f"CaSa {name}").strip('_') + time.strftime('_%Y-%m-%d.txt')
         func.pushover_file(file_name, guide_request(question, plan_command=f"/plan_alert {symbol}",
                                                     event_command=f"/event_alert {symbol}", language=language,
@@ -1999,7 +2036,11 @@ class CryptoStockManager:
             func.pushover(func.CLAUDE_NO_KEY)
             return
         extras = {}
-        name, symbol, question = self._ai_question(symbol, asset_type, extras)
+        try:
+            name, symbol, question = self._ai_question(symbol, asset_type, extras)
+        except dq.Blocked as error:   # old prices: nothing sent to the API, nothing paid
+            func.pushover(str(error))
+            return
         try:
             # up to AI_API_SEARCHES searches: news, long-term trend and customer industries need several (the market move is in A)
             answer, usage = func.claude(guide_request(question, language=language), web_search=True, with_usage=True,
@@ -2282,6 +2323,7 @@ class CryptoStockManager:
             if event['date'] != tomorrow or key in self.events_done:
                 continue
             self.events_done.add(key)
+            self.save_sent()
             text = f" – {html.escape(event['text'])}" if event['text'] else ''
             trigger = f"Trigger: Event tomorrow, {event['date'].strftime('%A, %d/%m/%Y')}{text}"
             self._alert_with_analysis(event['symbol'], event['type'], event['name'], 'Event tomorrow', trigger)
@@ -2572,16 +2614,19 @@ class CryptoStockManager:
             if date != tomorrow or key in self.events_done or (symbol.lower(), date) in planned:
                 continue
             self.events_done.add(key)
+            self.save_sent()
             trigger = "Trigger: Quarterly results tomorrow"
             self._alert_with_analysis(symbol, asset_type, name, 'Quarterly results tomorrow', trigger)
 
-    def startup_message(self):
-        """Short start message: version, assets in the analysis, the computer CaSa runs on."""
+    def startup_message(self, update=''):
+        """Short start message: version, assets in the analysis, the computer CaSa runs on. update: the result of an
+        update at the top (update_report), so an update ends with this one message."""
         crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
         # Recommended maximum for the free APIs: CoinGecko 8 (with own key 12), Yahoo 30
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
-        lines = [f"<b>CaSa started</b> · version {html.escape(str(self.version))}",
-                 f"{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"]
+        lines = ([update, ''] if update else []) + [
+            f"<b>CaSa started</b> · version {html.escape(str(self.version))}",
+            f"{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"]
         if crypto > max_crypto:
             hint = '' if func.coingecko_api_key else ' (with a free CoinGecko key in config.ini: 12)'
             lines.append(f"⚠ More cryptos than recommended: max. {max_crypto}{hint}, otherwise analyses may fail")
@@ -2718,8 +2763,7 @@ def run_program():
                                      args=(notify_q, command_q), daemon=True)
             bot_process.start()
             manager.moved_files, moved = moved, []   # named once in the start message
-            manager.startup_message()
-            manager.report_update()   # only after an update: "Update complete"
+            manager.startup_message(manager.update_report())   # after an update: "Update complete" at its top
             schedule.clear()
             times = cl.read_schedule(manager.config_file_path)   # config.ini [schedule]
             schedule.every().hour.do(manager.hundred_hour_analysis)

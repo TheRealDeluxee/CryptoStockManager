@@ -24,6 +24,8 @@ import yfinance as yf #Install
 # one notice is hidden (CaSa's own code does not use inplace), all other warnings stay visible.
 # Must come after "import yfinance": yfinance switches its own deprecation warnings on when imported.
 warnings.filterwarnings('ignore', message=r'The inplace keyword .* is deprecated')
+
+import data_quality as dq   # checks of the loaded prices (stage 2 of the data-quality review)
 import matplotlib #Install
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -194,7 +196,7 @@ def get_stock(symbol, period):
         df = _drop_filler_rows(symbol, df)
         if df.empty:
             return None
-    df = df.assign(Volume=df['Volume'].fillna(0)) if 'Volume' in df else df
+    # a missing volume stays unknown (NaN), not 0 = no trade (data_quality: volume signals off when too many)
 
     if 'Date' not in df.columns:
         df['Date'] = df.index
@@ -226,11 +228,16 @@ def get_stock(symbol, period):
     columns_to_drop = ['Close', 'Adj Close', 'Open', 'High', 'Low', 'Dividends', 'Stock Splits', 'Capital Gains']
     df_dropped = df_inverted.drop(columns=[col for col in columns_to_drop if col in df_inverted.columns])
     
+    # order, doubled days, rows from the future, high/low, volume gaps, the age of the last price
+    df_dropped, report = dq.check_prices(df_dropped, 'stock', 'days' if interval == '1d' else 'hours')
+    if df_dropped.empty:
+        return None
+    df_dropped.attrs['quality'] = report
     df_dropped.attrs['currency'] = native_currency   # for the values in brackets in the chart (native_text)
     # The daily bar of a running trading day is the current price, not a close (finished_days)
     if interval == '1d':
         metadata = stock.get_history_metadata() or {}
-        df_dropped.attrs['provisional'] = running_day(df.index[-1], metadata)
+        df_dropped.attrs['provisional'] = running_day(pd.Timestamp(df_dropped['Date'].iloc[-1]), metadata)
         df_dropped.attrs['as_of'] = market_time(metadata) if df_dropped.attrs['provisional'] else None
     return df_dropped
 
@@ -585,12 +592,16 @@ def get_crypto(symbol, params_historical):
     volumes = pd.DataFrame(data.get('total_volumes', []), columns=['Timestamp', 'Volume'])
     df = prices.merge(volumes, on='Timestamp', how='left')
     df['Date'] = coingecko_days(pd.to_datetime(df.pop('Timestamp'), unit='ms', utc=True).dt.tz_localize(None))
-    df['Volume'] = df['Volume'].fillna(0)
-    df = df.sort_values('Date').drop_duplicates('Date', keep='last')  # cut_to_window() cuts it later
+    # a missing volume stays unknown (NaN); order, doubled time stamps, rows from the future, volume gaps and the
+    # age of the last price: data_quality (cut_to_window() cuts the history later)
     df = df[['Date', 'Price', 'Volume']].reset_index(drop=True)
+    daily = len(df) >= 3 and df['Date'].sort_values().diff().median() >= pd.Timedelta(hours=20)
+    df, report = dq.check_prices(df, 'crypto', 'days' if daily else 'hours')
+    if df.empty:
+        return None
+    df.attrs['quality'] = report
     # Daily data: the last value is the current price (with its time, not midnight), not the close of a UTC day
     last = pd.Timestamp(df['Date'].iloc[-1])
-    daily = len(df) >= 3 and df['Date'].diff().median() >= pd.Timedelta(hours=20)
     df.attrs['provisional'] = bool(daily and last != last.normalize())
     df.attrs['as_of'] = last.tz_localize('UTC') if df.attrs['provisional'] else None
     return df
@@ -724,9 +735,11 @@ def binance_check(first=None):
 def calc_indicator_fuctions(df):
     if df is None or df.empty or len(df) < 26:
         raise ValueError("At least 26 price values are required.")
-    for column in ('Price', 'Volume'):
-        if column not in df or not np.isfinite(df[column].astype(float)).all():
-            raise ValueError(f"Missing or invalid values in {column}.")
+    if 'Price' not in df or not np.isfinite(df['Price'].astype(float)).all():
+        raise ValueError("Missing or invalid values in Price.")
+    # a missing volume is unknown (NaN): its indicators are NaN for those days, the score rates them neutral
+    if 'Volume' not in df or np.isinf(df['Volume'].astype(float)).any():
+        raise ValueError("Missing or invalid values in Volume.")
     if (df['Price'] <= 0).any() or (df['Volume'] < 0).any():
         raise ValueError("Prices must be positive and volumes at least zero.")
    
@@ -769,6 +782,11 @@ def calc_indicator_fuctions(df):
 
     # SMA200 as trend filter for the buy alarms (needs the long history, empty with less than 200 values)
     df['SMA200'] = df['Price'].rolling(200).mean()
+
+    # too many of the last 20 values without volume (data_quality): the volume signals are off, the score rates
+    # them neutral (score_signals) and the price signals run on
+    if not dq.volume_usable(df['Volume']):
+        df[list(dq.VOLUME_COLUMNS)] = np.nan
 
     return df
 
@@ -862,7 +880,7 @@ def formation_signals(df, order=5, recent=30):
     df is the long history with indicators. Closing price, RSI and volume only."""
     p = df['Price'].to_numpy(float)
     rsi = df['RSI14'].to_numpy(float)
-    v = df['Volume'].to_numpy(float)
+    v = np.nan_to_num(df['Volume'].to_numpy(float))   # an unknown volume (NaN) is no high volume
     ema = df['Fast EMA'].to_numpy(float)
     n = len(p)
     # Pivot points; the latest ones need only 2 values after them so that fresh lows/highs count
@@ -1290,6 +1308,27 @@ def yahoo_info(symbol):
     return info
 
 
+# Indices whose value at Yahoo includes the dividends (performance indices); every fund (ticker without "^")
+# too, loaded with its dividends (index_closes). The others are price indices (S&P 500, CAC 40, FTSE MIB ...).
+TOTAL_RETURN_INDICES = {'^GDAXI', '^MDAXI', '^SDAXI', '^TECDAX', 'OBX.OL'}
+PRICE_TICKERS = {'FTSEMIB.MI', 'BTC-EUR', '-'}
+
+
+def with_dividends(ticker):
+    """True when the market includes dividends: then the stock compared with it counts its dividends too
+    (external review 20/12/2026, M1), e.g. a German stock against the DAX."""
+    ticker = str(ticker or '').upper()
+    return bool(ticker) and (ticker in TOTAL_RETURN_INDICES or (not ticker.startswith('^') and ticker not in PRICE_TICKERS))
+
+
+def total_return(prices, dividends):
+    """Price series with each dividend reinvested on its ex-date (prices and dividends in the same unit, same
+    index; dividends 0 on other days)."""
+    prices = prices.astype(float)
+    factor = (1 + dividends.fillna(0).astype(float) / prices).fillna(1.0)   # (close + dividend) / close
+    return prices * factor.cumprod()
+
+
 def index_closes(ticker):
     """Daily closes of an index or ETF (2 years, its own currency, local calendar days), kept for one hour."""
     cached = _closes_cache.get(ticker)
@@ -1435,7 +1474,8 @@ def market_context(asset_type, symbol, full):
     """Today's move of a stock compared with its leading index and its sector ETF (from the same calendar
     days, the stock in the currency of its exchange). None for crypto or without data.
     Returns a dict: index, index_1d, index_5d, sector, sector_1d, sector_5d, asset_1d, asset_5d,
-    relative_5d (percentage points vs. the index), higher (relative strength higher than on x % of the last
+    relative_5d (percentage points vs. the index; the stock with its dividends when the index includes them,
+    with_dividends), higher (relative strength higher than on x % of the last
     100 days), verdict ('in line with the market', 'weaker than the market', 'stronger than the market'),
     day (the compared day), stale (True when the stock has newer days than the index: Yahoo sends some indices
     a day late, e.g. the Nikkei in the European evening - then the comparison is for an earlier day)."""
@@ -1443,8 +1483,11 @@ def market_context(asset_type, symbol, full):
         return None
     try:
         column = 'PriceNative' if 'PriceNative' in full else 'Price'
-        asset = pd.Series(full[column].to_numpy(float), index=local_days(full['Date'])).groupby(level=0).last()
         ticker, name = market_index(symbol)
+        prices = full[column].astype(float)
+        if with_dividends(ticker) and 'Dividend' in full and 'Price' in full:   # the same in the unit of `column`
+            prices = total_return(prices, full['Dividend'].astype(float) * prices / full['Price'].astype(float))
+        asset = pd.Series(prices.to_numpy(float), index=local_days(full['Date'])).groupby(level=0).last()
         index = index_closes(ticker)
         if index is None:
             return None
@@ -2466,7 +2509,7 @@ def chart_volume_bars(df, asset_type, symbol, data_type):
     price / Binance's close (daily charts per UTC day, scaled to CoinGecko's volume of the day; hourly charts one
     factor for all and Binance's own volume - CoinGecko's hourly volume is a rolling 24-hour sum); a day more than
     10 % off is left out (another coin). Hourly stock charts: None (their own bars have high and low). None without
-    hourly bars: the profile then uses the daily ranges (marked as estimated)."""
+    hourly bars: the profile then uses the daily ranges."""
     if (asset_type == 'stock' and data_type != '100d') or asset_type not in ('stock', 'crypto') or df is None \
             or df.empty or 'Date' not in df:
         return None
@@ -2547,13 +2590,15 @@ def volume_profile(df, edges, keep=None):
     return spread_volume(low, high, volume, edges)   # no range (e.g. the first day): all at the price
 
 
-def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None):
-    """The time spans of a chart in words: the shown values, the history of the zones (profile_df, the long history
-    they come from; without it LONG_HISTORY) and of the volume profile (profile: its number of values), equal spans
-    named together - 'Chart: 100 days · zones and volume profile: 250 days', 'Chart, zones and volume profile: 250
-    days'."""
-    unit = 'hours' if data_type == '100h' else 'days'
-    spans = {'Chart': shown}
+def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, currency=None):
+    """The time spans of a chart in words, for the line below it (short, the user's wish 20/12/2026): the shown
+    values, the history of the zones (profile_df, the long history they come from; without it LONG_HISTORY) and of
+    the volume profile (profile: its number of values), equal spans named together - '100 day chart, 250 day zones
+    and volume profile', '250 day chart, zones and volume profile'. currency: the currency of a chart in the prices
+    of a foreign exchange (chart_currency), named after the chart - '100 day chart in USD, ...'; None for a chart in
+    euro."""
+    unit = 'hour' if data_type == '100h' else 'day'
+    spans = {'chart': shown}
     if sr_zones and any(sr_zones):
         spans['zones'] = (len(profile_df) if profile_df is not None and not profile_df.empty
                           else LONG_HISTORY.get(data_type, shown))
@@ -2565,7 +2610,10 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None):
 
     def together(names):
         return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
-    return ' · '.join(f"{together(names)}: {span} {unit}" for span, names in groups.items())
+    parts = [f"{span} {unit} {together(names)}" for span, names in groups.items()]   # the chart's group first
+    if currency:
+        parts[0] += f" in {currency}"
+    return ', '.join(parts)
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
@@ -2618,7 +2666,11 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         ax3.grid(False)  # volume bars are easier to see without vertical lines
 
         ax2.yaxis.set_major_locator(MaxNLocator(nbins=4))
-        ax2.yaxis.set_major_formatter(mticker.PercentFormatter())
+        def pct_text(value, pos=None):   # written like the zone labels: +10%, -2.5%, 0%
+            if abs(value) < 1e-9:
+                return '0%'
+            return f"{value:+.0f}%" if abs(value - round(value)) < 1e-6 else f"{value:+.1f}%"
+        ax2.yaxis.set_major_formatter(mticker.FuncFormatter(pct_text))
         # Show the percentage axis on the left, hide the price axis.
         ax2.yaxis.tick_left()
         ax1.tick_params(axis='y', left=False, labelleft=False)
@@ -2656,8 +2708,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # the zones R1/S1 come from), drawn only inside the shown price range - TradingView's "fixed range" over
         # 250 days, cut to the chart (the user's wish 20/12/2026: the profile fits the zones). On the right in the
         # background, the longest shown row 18 % of the chart width. Daily charts from hourly bars (volume_bars,
-        # chart_volume_bars), days without them over their daily range; without hourly bars the profile is marked
-        # as estimated. Rows: as many as the data carry (profile_rows, 40-150 over the shown range, the same height
+        # chart_volume_bars), days without them over their daily range (no label for that since 20/12/2026, the
+        # user's wish). Rows: as many as the data carry (profile_rows, 40-150 over the shown range, the same height
         # beyond it). Grey, the value area (70 % of the volume) a little darker; the row with the most volume (POC) is
         # the longest row, without a line or label (the user's wish 20/12/2026: no POC marks in the chart).
         sign, per_unit = chart_currency(df)   # the currency of the axis: euro, or the exchange's for a foreign stock
@@ -2698,17 +2750,15 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 ax1.barh(edges[below:below + rows], widths, height=np.diff(edges[below:below + rows + 1]),
                          left=1 - widths, align='edge',  # no gaps, no edges
                          color=vp_colors, alpha=0.55, linewidth=0, transform=trans, zorder=0)
-                if estimated:
-                    ax1.text(0.997, 0.01, 'volume profile estimated\nfrom daily ranges' if own
-                             else 'volume profile estimated\nfrom price changes', transform=ax1.transAxes, fontsize=5,
-                             color='#777777', fontstyle='italic', ha='right', va='bottom', zorder=6)
-        # The time spans above the chart (the user's wish 20/12/2026): the shown line, and the zones and the volume
-        # profile when they come from a longer history, e.g. "Chart: 100 days · zones and volume profile: 250 days"
-        ax1.set_title(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None),
-                      loc='left', fontsize=6, color='#555555', pad=3)
+        # The time spans below the chart (the user's wish 20/12/2026, short): the shown line, and the zones and the
+        # volume profile when they come from a longer history, e.g. "100 day chart in USD, 250 day zones and volume
+        # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
+        ax3.set_xlabel(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
+                                  df.attrs.get('currency') if per_unit != 1.0 else None),
+                       loc='right', fontsize=6, color='#555555', labelpad=4)
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
-        ax1.tick_params(axis='y', right=True, labelright=True, labelsize=6, labelcolor='#555555', length=2,
+        ax1.tick_params(axis='y', right=True, labelright=True, labelsize=7, labelcolor='#555555', length=2,
                         color='#999999')
         if per_unit == 1.0:
             ax1.yaxis.set_major_locator(MaxNLocator(nbins=5))
@@ -2885,13 +2935,11 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                  bbox=dict(boxstyle='round,pad=0.3', facecolor='black', edgecolor='none'))
         pct_label(ax2, current_pct, current_pct, 'black', 'A')
         # hide axis labels right next to the tags (price, R1, S1) so that they do not overlap
-        percent = mticker.PercentFormatter()
-        percent.set_axis(ax2.yaxis)
         span = max_remap - min_remap
         to_pct = lambda price: linear_remap(price, lower, upper, min_remap, max_remap)
         tag_pcts = [current_pct] + [to_pct(price) for price in tag_prices]
         ax2.yaxis.set_major_formatter(mticker.FuncFormatter(
-            lambda value, pos: '' if any(abs(value - t) < 0.06 * span for t in tag_pcts) else percent(value, pos)))
+            lambda value, pos: '' if any(abs(value - t) < 0.06 * span for t in tag_pcts) else pct_text(value)))
 
         if 'Volume' in df.columns:
             colors = ['green' if close > open_val else 'red'
@@ -2903,6 +2951,11 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                     color=colors, alpha=0.7, linewidth=0)
 
             ax3.margins(x=0.01)  # some margin so that nothing is cut off
+
+        # every axis label in the font of the zone labels R1/S1 (the user's wish 20/12/2026): bold, 7 points, grey
+        for ax in (ax1, ax2, ax3):
+            ax.tick_params(labelsize=7, labelcolor='#555555')
+            plt.setp(ax.get_xticklabels() + ax.get_yticklabels(), fontweight='bold')
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
@@ -4432,7 +4485,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         emit('positive5', "121", "Buy", f"5-day trend line {roc_now:+.1f} % > +{seven_day_price_change:g} %", value_ts,
              None)
 
-    # Score>8: first daily value above 8 (crypto: +7.6 % vs. an average day after 20 days; stocks: no advantage)
+    # Score>8: first daily value above 8 (no proven edge for stocks or crypto, docs/dev/backtesting.md)
     if daily and uptrend and score > 8 and score_before() <= 8:
         emit('score8', "141", "Buy", "Score > 8", value_ts,
              None)

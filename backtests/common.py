@@ -172,19 +172,55 @@ def _within(dates, start, end):
     return mask
 
 
+_MARKET = {}
+
+
+def market_results(base, horizon):
+    """The market figure of the event study (external review 20/12/2026, H2; information only): per day the
+    mean result of all assets of the universe bought that day (`baseline` values r<horizon>, in %)."""
+    key = (id(base), len(base), horizon)
+    if key not in _MARKET:
+        frames = [b[['date', f'r{horizon}']] for b in base.values() if f'r{horizon}' in b]
+        joined = pd.concat(frames).dropna() if frames else pd.DataFrame(columns=['date', f'r{horizon}'])
+        _MARKET.clear()
+        _MARKET[key] = joined.groupby(pd.to_datetime(joined['date']))[f'r{horizon}'].mean()
+    return _MARKET[key]
+
+
+MIN_NORMAL_DAYS = 250   # fewer baseline days left outside the signal windows: all days count (as before)
+
+
+def outside_windows(b, events, horizon):
+    """Rule 2a since 20/12/2026 (external review, H2): the baseline days of one asset without the days from each
+    of its events up to `horizon` trading days after it - otherwise a real edge raises its own baseline. A signal
+    so frequent that fewer than MIN_NORMAL_DAYS days are left keeps all days (a mean of a few days is noise)."""
+    if events.empty:
+        return b
+    dates = pd.to_datetime(b['date']).to_numpy()
+    keep = np.ones(len(b), bool)
+    for start in np.searchsorted(dates, pd.to_datetime(events['date']).to_numpy()):
+        keep[start:start + horizon] = False
+    left = b[keep]
+    return left if left[f'r{horizon}'].notna().sum() >= MIN_NORMAL_DAYS else b
+
+
 def validation_cases(events, base, horizon, start=None, end=None):
     """Rules 4, 6 and 10: the cases that decide. Only events that do not overlap per asset (independent_cases),
     each compared with the baseline of the same asset over the same part of the period, executed the same way
-    (next open) and with the same costs. Columns: date, asset, week, signed (result in the expected direction
-    after costs), normal (average of the baseline after costs), normal_up (share of baseline days that end
-    in the expected direction after costs), worst / normal_worst (lowest point in between), excess = signed -
-    normal. Cases on the same calendar week (several stocks on one market day) form one cluster (`clusters`)."""
+    (next open) and with the same costs; the baseline leaves out the days from each event of `events` on that
+    asset up to `horizon` days after it (since 20/12/2026, outside_windows). Columns: date, asset, week, signed
+    (result in the expected direction after costs), normal (average of the baseline after costs), normal_up
+    (share of baseline days that end in the expected direction after costs), worst / normal_worst (lowest point
+    in between), excess = signed - normal, market_excess = the result minus the mean of all assets bought the
+    same day (information, market_results). Cases on the same calendar week (several stocks on one market day)
+    form one cluster (`clusters`)."""
     chosen = independent_cases(events[_within(events['date'], start, end)], horizon)
+    market = market_results(base, horizon)
     rows, cache = [], {}
     for _, case in chosen.iterrows():
         key = (case['asset'], case['sign'])
         if key not in cache:
-            b = base[case['asset']]
+            b = outside_windows(base[case['asset']], events[events['asset'] == case['asset']], horizon)
             b = b[_within(b['date'], start, end)].dropna(subset=[f'r{horizon}'])
             signed_base = b[f'r{horizon}'] * case['sign'] - COSTS
             worst_base = b[f'low{horizon}'] if case['sign'] > 0 else -b[f'high{horizon}']
@@ -196,7 +232,8 @@ def validation_cases(events, base, horizon, start=None, end=None):
         rows.append({'date': case['date'], 'asset': case['asset'], 'week': pd.Timestamp(case['date']).to_period('W'),
                      'sign': case['sign'], 'signed': signed, 'normal': normal, 'normal_up': normal_up,
                      'worst': case.get(f'worst{horizon}', np.nan), 'normal_worst': normal_worst,
-                     'excess': signed - normal})
+                     'excess': signed - normal,
+                     'market_excess': case['sign'] * (case[f'r{horizon}'] - market.get(pd.Timestamp(case['date']), np.nan))})
     return pd.DataFrame(rows)
 
 
@@ -238,6 +275,10 @@ def evaluate(events, base, horizons=(20, 60)):
                             'profit factor': gains / losses if losses else np.inf,
                             'largest loss %': cases['signed'].min(),
                             'mean worst %': cases['worst'].mean(), 'normal worst %': cases['normal_worst'].mean()})
+                market = cases.dropna(subset=['market_excess']).groupby('week')['market_excess'].mean()
+                if len(market) > 2 and market.std(ddof=1) > 0:   # information (H2), does not decide
+                    row.update({'market excess %': market.mean(),
+                                'market t': market.mean() / market.std(ddof=1) * np.sqrt(len(market))})
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -433,14 +474,19 @@ def expected_max_sharpe(n_trials, sharpe_variance):
                                              + EULER_GAMMA * _norm_ppf(1 - 1 / (n_trials * np.e))))
 
 
-def deflated_sharpe(returns, n_trials, sharpe_variance):
+def deflated_sharpe(returns, n_trials, sharpe_variance=None):
     """Rule 9: probability (0..1) that the true Sharpe ratio of the chosen variant is above what the best of
     n_trials variants reaches by luck, corrected for the number of periods, skewness and fat tails.
     returns: the per-period results of the chosen variant (e.g. monthly best-third-minus-all in %).
+    sharpe_variance: the spread of the Sharpe ratios that luck gives; None (since 20/12/2026, the external
+    review's finding H1) = the spread under "no edge", 1 / number of periods. The spread over the variants of one
+    test let a strong variant raise its own hurdle and did not correct a test with one variant at all.
     At least 0.95 counts as an edge."""
     r = pd.Series(returns, dtype=float).dropna()
     if len(r) < 10 or r.std(ddof=1) == 0:
         return np.nan
+    if sharpe_variance is None:
+        sharpe_variance = 1.0 / len(r)
     sharpe = r.mean() / r.std(ddof=1)
     skew, kurt = float(r.skew()), float(r.kurt()) + 3   # pandas gives excess kurtosis
     threshold = expected_max_sharpe(n_trials, sharpe_variance)
@@ -571,14 +617,15 @@ def trade_pools(trades):
 
 def event_pools(events, base, horizon):
     """best_of_random input for events (rules 4 and 6): the independent cases of the whole period; pool = the
-    baseline days of the same asset with the same direction (one shared array per asset); key = asset and date."""
+    baseline days of the same asset with the same direction, outside the signal windows like the baseline (one
+    shared array per asset); key = asset and date."""
     cases = validation_cases(events, base, horizon)
     if cases.empty:
         return pd.DataFrame(columns=['key', 'week', 'excess', 'pool'])
     shared, pools = {}, []
     for asset, sign in zip(cases['asset'], cases['sign']):
         if (asset, sign) not in shared:
-            b = base[asset].dropna(subset=[f'r{horizon}'])
+            b = outside_windows(base[asset], events[events['asset'] == asset], horizon).dropna(subset=[f'r{horizon}'])
             shared[(asset, sign)] = (b[f'r{horizon}'] * sign - COSTS).to_numpy(float)
         pools.append(shared[(asset, sign)])
     return cases.assign(key=list(zip(cases['asset'], cases['date'])), pool=pools)
@@ -929,8 +976,8 @@ def release(rule10, dsr, pbo_value=None, data=None, random_p=None):
 def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, random_test=True):
     """Rules 9 and 10 for all kinds of one test: prints per kind the table (rounded only for printing), the
     rule 10 verdict, the deflated Sharpe ratio of the weekly excess series of the longest horizon (n_trials as
-    planned in docs/dev/backtesting.md - for a new test trials_total(); Sharpe variance over the kinds of this
-    test, same frequency) and the final decision. use_pbo: the kinds are variants of one idea -> PBO over the
+    planned in docs/dev/backtesting.md - for a new test trials_total(); Sharpe variance under "no edge", see
+    deflated_sharpe) and the final decision. use_pbo: the kinds are variants of one idea -> PBO over the
     monthly excess of each kind. random_test: the best of the kinds against the best of the kinds on random
     baseline days (best_of_random, printed with the mean of all kinds); each kind needs p <= 0.05.
     Returns {kind: (table, decision)}."""
@@ -939,8 +986,6 @@ def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, ran
     for kind, group in events.groupby('kind'):
         tables[kind] = evaluate(group, base, horizons)
         series[kind] = clusters(validation_cases(group, base, horizon))
-    sharpes = [x.mean() / x.std(ddof=1) for x in series.values() if len(x) > 2 and x.std(ddof=1) > 0]
-    variance = float(np.var(sharpes, ddof=1)) if len(sharpes) > 1 else 0.0
     pbo_value = None
     if use_pbo and len(series) > 1:
         monthly = pd.DataFrame({k: x.groupby(x.index.asfreq('M')).mean() for k, x in series.items()}).fillna(0.0)
@@ -953,7 +998,7 @@ def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, ran
     out = {}
     for kind, table in tables.items():
         rule10 = verdict(table)
-        dsr = deflated_sharpe(series[kind], n_trials, variance)
+        dsr = deflated_sharpe(series[kind], n_trials)
         random_p = random['p'].get(kind, np.nan) if random else (np.nan if random_test else None)
         decision = release(rule10, dsr, pbo_value, data, random_p)
         print(f"\n== {title} · {kind} ==")
@@ -1288,3 +1333,33 @@ def split_jumps(prices, shares, splits, limit=50.0):
             if abs(change) > limit:
                 jumps.append((pd.Timestamp(day), change))
     return jumps
+
+
+COMPARE_DRAWS = 2000
+
+
+def compare_methods(events_a, base_a, events_b, base_b, horizon, draws=COMPARE_DRAWS, seed=0, min_cases=30):
+    """Two ways to compute the same signals (docs/dev/backtesting.md "Comparing two methods", external review M4):
+    per side the independent cases (validation_cases), the difference B minus A of the mean excess and its 95 %
+    range from a bootstrap over the calendar weeks with a case on either side (the same weeks for both sides).
+    Returns {n a, n b, excess a %, excess b %, difference %, low %, high %, verdict}."""
+    sides = [validation_cases(events, base, horizon) for events, base in ((events_a, base_a), (events_b, base_b))]
+    row = {'n a': len(sides[0]), 'n b': len(sides[1]),
+           'excess a %': sides[0]['excess'].mean() if len(sides[0]) else np.nan,
+           'excess b %': sides[1]['excess'].mean() if len(sides[1]) else np.nan}
+    if min(len(side) for side in sides) < min_cases:
+        return dict(row, **{'difference %': np.nan, 'low %': np.nan, 'high %': np.nan,
+                            'verdict': 'too few independent cases - no conclusion'})
+    weeks = sorted(set(sides[0]['week'].astype(str)) | set(sides[1]['week'].astype(str)))
+    sums, counts = [], []
+    for side in sides:
+        grouped = side.groupby(side['week'].astype(str))['excess']
+        sums.append(grouped.sum().reindex(weeks, fill_value=0.0).to_numpy(float))
+        counts.append(grouped.count().reindex(weeks, fill_value=0).to_numpy(float))
+    rng = np.random.default_rng(seed)
+    drawn = rng.integers(0, len(weeks), size=(draws, len(weeks)))
+    means = [sums[i][drawn].sum(axis=1) / np.maximum(counts[i][drawn].sum(axis=1), 1) for i in (0, 1)]
+    low, high = np.percentile(means[1] - means[0], [2.5, 97.5])
+    verdict = ('B better' if low > 0 else 'B worse' if high < 0 else 'no measurable difference')
+    return dict(row, **{'difference %': row['excess b %'] - row['excess a %'], 'low %': low, 'high %': high,
+                        'verdict': verdict})

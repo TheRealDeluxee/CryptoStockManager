@@ -58,6 +58,21 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   the current price into the position, `alarm(live=...)` marks the loss limit `Intraday`, `live_text` writes
   the line "Figures on the close of ..."; `price_is_intraday` labels the sell-zone of a plan.
   `daily_prices` (with the current price, P&L) and `daily_closes` (finished days, plans) in `main.py`.
+- Data checks, stage 2 (20/12/2026): `data_quality.py` (pure functions, no network). `check_prices(df, kind,
+  unit, now)` at the end of `get_stock` / `get_crypto` (so `backtests/common.load_prices` gets the same data):
+  sort, rows after now + 1 day out, one row per local day (stocks, daily; else per time stamp), high/low per
+  row (missing or beyond `WICK_SPIKE` -> the body, inside the body -> corrected, `WICK_TOLERANCE` for the euro
+  rounding), volume gaps (`volume_usable`: > 20 % of the last 20 zero/NaN, assets without any volume excluded),
+  the age of the last price (stocks `np.busday_count`, crypto from the end of the labelled UTC day). Returns
+  `(clean, Report)`; the report goes to `df.attrs['quality']`. `Report.level/blocks/note` with the scopes
+  price, wicks, volume, today. `calc_indicator_fuctions` needs finite prices only (volume may be NaN) and sets
+  `VOLUME_COLUMNS` to NaN when `volume_usable` is false. `process_data` / `_daily_analysis` keep the report in
+  `item.quality`; `blocks('today')` empties the alarms (log WARN) and makes `_ai_question` raise `dq.Blocked`
+  (`ai_api` / `ai_prompt` send its text, no API call). The note: `cl.with_note` (alarms), below the trigger in
+  `single_daily_analysis`, after `last_day` in the AI request, `data_notes` -> `_status_checks`.
+- Update messages (20/12/2026): `_cb_update` edits the offer (`text_html` + status, no buttons; a reply only
+  when Telegram refuses the edit); `update_casa` sends nothing on success; `update_report()` returns the result
+  for the top of `startup_message(update)`.
 - Indicators and score: `score_signals`, `calc_stat_limits`, `analysis_details` (score 1–10, traffic
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
@@ -154,7 +169,8 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 (`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `guide_journal.csv`, `ai_prompt.txt`,
 `logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
 `func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
-(`save_daily_results` / `load_daily_results`). Formats: [configuration.md](../configuration.md).
+(`save_daily_results` / `load_daily_results`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
+reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day). Formats: [configuration.md](../configuration.md).
 `pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when
 `config.ini [patterns] helptrainingpattern = yes`, read by `cl.read_help_training_pattern` into
 `func.help_training_pattern`; in

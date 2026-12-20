@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.24` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.25` (20/12/2026). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -40,7 +40,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     volume, 40-150 rows (`profile_rows`), value area and POC line (`value_area`), "estimated from daily ranges"
     without hourly bars; R1/S1 as a band across the chart (the zone's core: `core_low`/`core_high`), R2/S2 as dashed
     lines (`next` in the zone dicts), prices on the right axis. Tests `tests/test_volume_profile.py`.
-    Checked with real charts on the PC (Oracle, SAP, Bitcoin daily and hourly, Microsoft hourly); not seen in
+    Checked with real charts on the PC (Oracle, SAP, Bitcoin daily and hourly, a US stock hourly); not seen in
     Telegram, not on the Pi (the first chart of each asset loads its hourly bars, about 0.3 s).
   - Analysis in the trading currency (the user's question 20/12): the first registered comparison held it back
     (one rule-10 decision from edge to no edge), a second one on 81 new non-euro stocks (the user's wish) hit no
@@ -66,6 +66,11 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   Windows, the comparison list at night (log line the next morning). The image built on 12/12
   (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
 
+- 0.1.25 (20/12/2026, the user's "Ja, 0.1.25"): not on the Pi yet (the user sends `/update`), not seen in real
+  use: the data checks and `Data note` lines, no alarm on an old price, the volume without zeros, the chart line
+  below the chart and the axis font, the two update messages, `sent_alarms.json` after a real restart, the
+  dividends in the line "Market" on an ex-date. Backtest repairs of the external review (hurdle, baseline, method
+  comparison) are not part of the program.
 - 0.1.24 (20/12/2026, the user's "Ja, 0.1.24"): not on the Pi yet (the user sends `/update`), not seen in
   real use:
   - Volume profile over the long history of the zones (250 days / 450 hours, the user's wish 20/12): rows of the
@@ -85,22 +90,58 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     Guide answer.
   - Backtest `backtests/slope_volume.py` (the user's idea, slopes and volume): no edge, nothing built
     (backtesting.md, decisions.md).
-  - Above each chart its time spans (`func.span_title`, the user's wish): "Chart: 100 days · zones and volume
-    profile: 250 days", hours for hourly charts, one span for the 1-year chart.
+  - Below each chart its time spans (`func.span_title`, the user's wish, short since 20/12): "100 day chart in
+    USD, 250 day zones and volume profile", hours for hourly charts; every axis label in the font of the zone
+    labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- Nothing yet.
+- **Local, not committed** (in `CHANGELOG.md` [Unreleased]):
+  - Stage 2 of the data-quality review (the user's go 20/12): `data_quality.py` in `get_stock`/`get_crypto`
+    (order, doubled days, future rows, high/low per day, volume NaN instead of 0 and volume signals off with
+    gaps, the age of the last price); the line "Data note" in alarms, `/analyse`, plan alerts, the AI
+    request and `/status`; old prices block today's alarms and the Guide request. Tests T03-T10, T16, T18 of
+    the review in `tests/test_data_quality.py`. Real check 20/12 with the assets of the user's file: 103 loads (daily and hourly) without a
+    note and without a missing volume; one real US chart with the currency line drawn on the PC. Not seen
+    in Telegram.
+  - The chart: the line with its time spans short, right-aligned below the chart ("100 day chart in USD, 250
+    day zones and volume profile"; the user's wishes 20/12), every axis label in the font of the zone labels;
+    no label "volume profile estimated" any more (the user's wish).
+  - Backtests: the release hurdle repaired (finding H1 of the external review 20/12, the user's go "Hürde
+    zuerst"): the deflated Sharpe ratio uses the spread under "no edge" (1 / weeks) instead of the spread over
+    the kinds of the running test; synthetic power check `backtests/power_check.py` and
+    `tests/test_backtest_power.py`. No earlier decision changes (backtesting.md). Then H2: the baseline
+    leaves out the days after each signal (`common.outside_windows`), the market figure is printed for
+    information; the eight alarms judged again (`backtests/rejudge_alarms.py`). Then M8: sent alarms and
+    reminders over a restart (`sent_alarms.json`), no journal row twice. Then M1: the stock's dividends count
+    against a market with dividends (DAX family, OBX, funds). Then M4: comparisons of two methods by the
+    difference with a 95 % range over weeks (`common.compare_methods`, `backtests/method_compare.py`). M5: the
+    missing result rows of 01/12 (ranking by 52-week high / momentum, earnings drift) written down. The other findings of the
+    review are asked one by one.
+  - An update sends two messages (the user's wish): the offer changes to "Updating", the start message
+    begins with "Update complete". Not seen in Telegram (the next release shows it).
 
 ## Open points / ideas
-- `backtests/base_breakout.py` (base at support, then a close above resistance - the entry rule of many
-  strategies; registered 01/12/2026, 12 trials in the ledger) ran on 01/12/2026 (result files local), but its
-  result was never written into backtesting.md. To do: run it again with today's code and record it (no new
-  trial).
-- Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stage 1 done
-  (local, above). Stage 2 waits for the user's go: medium - duplicate/unsorted/future/stale stock rows, no
-  OHLC check (one missing high switches every wick off), missing volume -> 0, backtests without these checks;
-  low - FX `merge_asof(nearest)` (no measurable effect), crypto details, silent 0.0 values. Proposed:
-  `data_quality.py` (OK/WARNING/ERROR by scope: price, volume, wicks, today, fx) in `get_stock`/`get_crypto`.
+- Phase strip rising / sideways / falling below the chart (the user's idea 20/12, display only, marked beta;
+  not built): four rounds checked 20/12 with rules written down first (backtesting.md,
+  `backtests/phase_strip.py`, prototype pictures only local). Rounds 1-2 (straight lines over 250 days) were
+  not stable. Round 3 (day by day from the swings of the closes) was stable but missed the eye check (68 %).
+  Round 4 (ATR as a 250-day median, short pauses and short phases dropped, the newest phase "unclear" while
+  younger than 25 days) meets the eye check (81 % with T 6, S 20) and the user's five examples, but its
+  newest label changes 2.75 times in 60 days (limit 2), because each new phase first shows "unclear" (1.4
+  without that step). The user's design (20/12, prototype only): one band above the price without gaps,
+  light fills with a stronger line at the bottom (towards the price), an arrow before the name. Read 20/12: the classic bull/bear rules (Lunde-Timmermann: 20 % from the last turning point;
+  Pagan-Sossounov: monthly data, phases of at least 4 months; only through a summary in a Toronto working
+  paper, the papers are paywalled) are too coarse for 100 days, and their ideas - a threshold from the last
+  turning point, a minimum length, an open newest part - are in round 4 already; GitHub projects
+  (smart-money-concepts, Weinstein stage scripts, Pyquant fmcycle, HMM regimes) offer no stable
+  rising/sideways/falling band.
+  Built only on the user's word. No signal filter: the sideways filter for Cross-EMA
+  had no edge (28/11/2026). The beta mark for the chart patterns (the user's wish) is still open.
+- Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stages 1 and 2
+  done. Open, only on the user's go: stage 3 - `backtests/common.data_report` counts the issues of
+  `df.attrs['quality']` per code (the backtests already get the checked data); stage 4 (low) - FX
+  `merge_asof(nearest)` (no measurable effect), a crypto row without price (today the asset stops), a
+  one-day move > 40 % named, silent 0.0 values.
 - Raspberry Pi Imager 2.x (20/12, the user's test of the image): customisation (user, password, Wi-Fi, SSH) is
   only offered for images that declare support (`init_format` in a repository JSON), not for "Use custom" -
   the step is greyed out, and the image (pi-gen, no password for casa-user) cannot be used headless without it.

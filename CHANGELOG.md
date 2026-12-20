@@ -7,6 +7,22 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+## [0.1.25] – 2026-12-20
+
+### Added
+- Checks of the loaded prices before any calculation: rows in date order, a day that Yahoo gives twice merged, rows dated in the future left out, a missing or implausible daily high or low replaced by the day's open and close for that day only, the age of the last price. Each finding is one line `Data note: …` in the message, in the AI request and in `/status`
+- A last price more than 10 working days old (crypto: 2 days) sends no alarms and no Guide request; chart, value and summary stay, with the note
+
+### Changed
+- A missing volume stays unknown instead of 0 (no trade); with too many gaps in the last 20 days the volume signals are off and the score rates them neutral, the price signals run on
+- Chart: the line with its time spans is shorter and stands below the chart, e.g. "100 day chart in USD, 250 day zones and volume profile" (a stock quoted outside the euro names the currency of its prices); every axis label in the font of the zone labels R1/S1
+- Chart: no label "volume profile estimated …" any more when the profile comes from the daily ranges
+- Sent alarms and today's date reminders are kept over a restart, an update or a power cut (`sent_alarms.json`, private): the same alarm of the same day is not sent twice, and the alarm journal records it once
+- Market comparison (line "Market", vsIndex, the alarm and Guide journals): against an index that includes dividends (DAX, MDAX, SDAX, TecDAX, OBX) or a fund the stock counts its dividends too; it no longer looks weaker than the market on its ex-date
+- Update: two messages instead of five - the message with **⬆ Update now** shows that the update runs, the start message of the new version begins with "✅ Update complete"
+
 ## [0.1.24] – 2026-12-20
 
 ### Added

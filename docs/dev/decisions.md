@@ -20,6 +20,13 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   a prompt to review, not a timing tool (AAII, Rotblut 2014). What it can give: risk context (higher volatility
   at both extremes) and discipline - fear alone is no reason to sell, and none to buy. The surveys (15 % of the
   method) are paused and the formulas are not published.
+- **The close above resistance after a base is no proven entry** (20/12/2026, `backtests/base_breakout.py`,
+  registered 01/12/2026, its first run never written down): a touch of the support zone S1 within 60 days,
+  then the first close half a daily range above R1 - the entry rule of many strategies and the user's - gave
+  no edge over an average day of the same stock after 60 days (assets -3.2 / +1.0 points in the halves,
+  neutral -0.4 / -1.1), neither did the break alone. Nothing changes in CaSa; the Guide keeps following the
+  user's strategy, which says itself that its rules are not proven. Waiting for the break costs room to the
+  stop (the user's AI review of 20/12), and this test does not show a benefit that pays for it.
 - **No slope ranks in the score** (20/12/2026, `backtests/slope_volume.py`, the user's idea): the score already
   ranks the 5-day slope of the price (ROC5) and of the volume (VROC5); slopes of the other figures would count
   the same move again. The user's two hypotheses were tested on CaSa's own ranks, written down before running:
@@ -29,6 +36,28 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   "possible fake-out" wording of the score is description, not a tested warning.
 - **Crypto Fear & Greed stays background** (20/12/2026, `backtests/fear_greed.py`): for Bitcoin neither a fall of the index below 20 nor its recovery above 25 showed an edge (too few independent cases: 20 and 19 weeks of the 60 needed; described: after 60 days 9-12 points worse than an average Bitcoin day, also against days of the same market phase). The line stays information; do not offer it as a signal again without new data.
 - **AI evaluation: CaSa computes the risk, the AI explains it** (20/12/2026, the user's go after the review of their concept). (1) Risk class 1-7 = the limits of the EU PRIIPs classes (0.5/5/12/20/30/80 % a year) applied to the plain volatility of the daily closes in EUR over five years: CaSa's own class, not a product's official one. Volatility, downside deviation and expected shortfall ranked the assets almost alike (Spearman 0.99) and volatility was the most persistent between the first and the last five years (0.73; the largest fall 0.11). As in the EU rule a class changes only after four month ends in another class: check of 124 assets of the backtest price files, 0.18 -> 0.13 changes per asset and year, the most 9 -> 3 in five years. Less than two years of history: no class. (2) The yardstick is the world stock market, VWCE.DE (FTSE All-World, in EUR): "x times as volatile" (Finanztest's idea of a factor against the world market). (3) Stocks: the OFR Financial Stress Index (free CSV of the US Office of Financial Research, about two business days late) instead of CNN's Fear & Greed (no official access); its words come from the percentile since 2000, because its median is about -1.3, not 0. (4) The position in euro only from CaSa's figures (stop-plan, the largest fall); the AI must not estimate other amounts. (5) Price levels as text lines, not a second picture: exact numbers, the chart already draws support and resistance. (6) No risk block below alarms: it needs five years of prices per asset in every daily run; `/analyse`, plan and date alerts and the Guide have it. (7) The Guide (API) gets the block from CaSa after the short verdict (the AI is told not to repeat it); the File version asks the AI app to write it, keeps Details to six subsections and moves the blocks to an appendix. (8) The short verdict ends with a review date. A blind comparison of old and new Guide answers costs API money: only with the user's word. The risk/return picture of the whole portfolio is left for later (roadmap).
+- **Data checks before any calculation, by scope** (20/12/2026, stage 2 of the data-quality review, the user's
+  go): one module `data_quality.py` with pure functions at the end of `get_stock` / `get_crypto`, so live runs
+  and backtests see the same data. A finding names what it touches instead of stopping the asset: WARNING =
+  cleaned and named (doubled day -> the last value, a future row out, high/low repaired per day), ERROR =
+  that scope is off (volume: the volume signals rated neutral; today: no alarms and no AI request, while
+  chart, value and summary stay - an old price is still the best value of a position). Thresholds from the
+  review's scan: stock prices > 5 working days old named, > 10 block (holidays and Golden Week reach 5);
+  crypto > 2 days after the end of its last UTC day; volume off with > 20 % of the last 20 values zero or
+  missing (one large DAX stock had about 13 % filler days in 2025, cleaned by the filler rule); a wick above
+  2x the body is a bad tick (only the wick goes, the day stays). A missing volume stays NaN: 0 means no trade
+  and made the gaps invisible. Indices and exchange rates never have volume: no note. Not built: a second
+  price source, z-scores on returns (fire on real news days), a market calendar, a switch per threshold.
+  Real check 20/12 with the assets of the user's file (daily and hourly): see status.md.
+- **An update sends two messages** (20/12/2026, the user's wish): the offer with "⬆ Update now" changes in
+  place to "⏳ Updating …" (no reply, no "installed" message) and the start message of the new version begins
+  with "✅ Update complete" (before: offer, reply, "installed. Restarting", start message, "Update complete").
+  Failures keep their own message. `/update` keeps its short "Looking for …" reply: the check can wait behind
+  a running analysis.
+- **The chart names its currency** (20/12/2026, the user's question): a chart in the prices of a foreign
+  exchange says so in the line below it ("100 day chart in USD, …"; first above the chart, shortened and moved
+  down on the user's wish the same day); a euro chart says nothing (the default). Before, only the axis signs and the legend showed it. The label "volume profile estimated from
+  daily ranges" is gone (the user's wish the same day): the profile is only to look at, the docs explain it.
 - **Finished trading days for signals, the current price for price alarms** (20/12/2026, stage 1 of the
   data-quality review, the user's rules): indicators, score, zones, patterns and every close-based alarm use only
   finished days; a running day (exchange hours + 15 minutes, crypto until 00:00 UTC) is cut off with
@@ -302,6 +331,45 @@ all variants; its true value is probably in between. (3) A random test of the be
 permutation over the matched control or baseline days) in addition to the DSR, which assumes a distribution;
 p <= 0.05 for a release. (4) 30 independent weeks in each half instead of 15: the number of observations is the
 strongest factor against luck. Frozen tests keep their trial numbers; the random test is information there.
+
+**Release hurdle: the spread under "no edge"** (20/12/2026, finding H1 of an external review, the user's go).
+The deflated Sharpe ratio needs the spread of the Sharpe ratios that luck gives. CaSa took it from the kinds of the
+running test, but the number of trials from the whole ledger: a strong kind then raised its own hurdle to about
+its own Sharpe ratio, and a test with one kind had a spread of 0 and no correction at all. Now the spread under
+"no edge", 1 / number of weekly values (the null case of Bailey & López de Prado); with about 180 trials that is
+a t-value of about 4.4 - strict, but reachable. Checked with synthetic prices (`backtests/power_check.py`, a test
+in `tests/`) before it counts. The other way of the review (the spread over all trials of the ledger) needs a
+Sharpe value per trial that the old tests did not keep. No earlier decision changes: every test whose rule 10
+found an edge also failed the PBO or had no data report (method comparisons).
+
+**Comparing two methods: a difference with a range** (20/12/2026, finding M4 of the external review, the user's
+go). Comparisons of two ways to compute the same signals used a flip of a rule-10 decision as their criterion, and
+such a flip can be chance. Now they are judged by the difference of the mean excess with a 95 % range from a
+bootstrap over calendar weeks (`common.compare_methods`, rule in backtesting.md "Comparing two methods"); a range
+with 0 inside means no measurable difference.
+
+**Dividends in the market comparison** (20/12/2026, finding M1 of the external review, the user's go). Stock
+prices are loaded without dividends (`auto_adjust=False`), but DAX, MDAX, SDAX, TecDAX and OBX are performance indices
+at Yahoo and the funds (sector ETFs, MSCI World) come with their dividends: a German stock looked weaker than the
+market on every ex-date, by its dividend. Now the side of the stock counts its dividends when the market does
+(`func.with_dividends`; in `market_context` as a reinvested series, `func.total_return`; in both journals the
+dividends between start and end). Against price indices (S&P 500, CAC 40, FTSE 100 ...) nothing changes; the
+journals' `return_*` stays the price change. Results already filled in are kept.
+
+**Sent alarms over a restart** (20/12/2026, finding M8 of the external review, the user's go). Since the Pi
+updates itself by a button, CaSa restarts more often, and a restart sent the alarms of the day again and recorded
+them twice in the alarm journal. Now `sent_alarms.json` keeps the value (the day) of each alarm last sent per asset
+and period and today's reminders; it is written after each analysis run and read at the start. JSON and not the
+pickle of the daily results: small, readable, and a damaged file only means an alarm can come once more. The journal
+also skips the same alarm of the same asset, period and day, so the statistics count it once even without the file.
+
+**Baseline outside the signal windows; market figure for information** (20/12/2026, finding H2 of the
+external review, the user's go). The baseline of an asset contained the days right after its signals, so a real
+edge raised its own baseline: on synthetic prices a drift of 6 points was measured as about 4.5. Now those days are
+left out (`common.outside_windows`; with fewer than 250 days left all days count, a mean of a few days is noise),
+and the drift is measured as about 6.8. The review's second proposal, the market-adjusted result of the event study,
+is printed next to it but does not decide: it is a different question (better than the market, not better than
+the asset's normal day), and changing what decides needs its own registration.
 
 **Guide journal** (10/12/2026). The model comparison judges how the Guide writes, not whether its calls are
 right. Like the alarm journal, every Guide verdict is now stored with the last close and compared with the
