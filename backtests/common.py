@@ -62,7 +62,8 @@ def universe(name):
 def load_prices(assets, cache_name, period='10y', min_days=400):
     """{ticker: (name, DataFrame of func.get_stock)} – prices in EUR with high/low and volume; cached for a day."""
     func, _ = setup()
-    path = os.path.join(RESULTS, f"prices_{cache_name}_v2.pkl")   # v2: with DividendEUR
+    # v2: with DividendEUR; v3 (20/12/2026): without Yahoo's filler rows (func.filler_rows) and a running day
+    path = os.path.join(RESULTS, f"prices_{cache_name}_v3.pkl")
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < 86400:
         with open(path, 'rb') as file:
             return pickle.load(file)
@@ -76,7 +77,7 @@ def load_prices(assets, cache_name, period='10y', min_days=400):
         if df is None or len(df) < min_days:
             print(f"skip {ticker}: too short", flush=True)
             continue
-        df = df.reset_index(drop=True)
+        df = func.finished_days(df)[0].reset_index(drop=True)   # a running trading day has no close yet
         df['Date'] = pd.to_datetime(df['Date']).dt.tz_localize(None).dt.normalize()
         df['DividendEUR'] = _dividends_eur(ticker, df)
         data[ticker] = (name, df)

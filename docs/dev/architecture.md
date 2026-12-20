@@ -24,6 +24,13 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `cl.plan_long_text`); `guide_request` adds the Guide task (one text for both ways); `ai_prompt` (as a text file, `func.pushover_file`; its plan block starts with `/plan_alert <symbol>`,
   read by `cl.split_plan_command` and `cl.parse_plan_block`), `ai_api`
   (Claude API with `AI_API_TASKS['decision'|'plan']`), `save_ai_plan`.
+- Risk at a glance (20/12/2026): `_risk_view` (price now, the plan from `find_plan`, the share from
+  `portfolio_share`) -> `personal_risk` (euro to stop-plan, the planned loss without holdings, a fall like the
+  largest of five years); `glance_lines` + `ladder_lines` -> `glance_html` in `single_daily_analysis` (before
+  Bitcoin's Fear & Greed line) and `glance_text`, which `_ai_question` puts into `extras['glance']` and `ai_api`
+  inserts after the short verdict (`with_glance`; the journal keeps the AI's text). Part A of the prompt:
+  `personal_prompt_text`, `func.risk_prompt_text`, `func.stress_prompt_text` / `fear_greed_prompt_text`. The File
+  request swaps `GLANCE_API_RULE` for `GLANCE_FILE_RULE` and adds `FILE_DETAILS` and `FILE_BLOCK_PLACES`.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
 - Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi; only a tag `v<n>.<n>.<n>`;
@@ -32,11 +39,24 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `telegram_bot._cb_ai_language`) is older than `guide_answered[(type, symbol)]` (end of the last request).
 
 ## Data and analysis (`func.py`)
+- Stocks quoted outside the euro (20/12/2026): `exchange_prices` right after `finished_days` (in `classes.process_data` and `main._daily_analysis`) gives the analysis the prices of the exchange times the last rate; the euro frame at each day's rate goes to `calc_state_fuctions(eur=)` and `live_state` (position, profit, day change), `PriceEUR` keeps it for the AI's euro day change, `chart_currency` sets the chart's axis.
 - Prices: `get_stock` (Yahoo, converted to EUR with `_fx_rates` per local day; an empty answer while Yahoo can
   be reached waits `YAHOO_EMPTY_WAITS` and gives up after the third), `get_crypto` (CoinGecko); `crypto_day_range` adds the daily high/low of Binance's public day candles to a crypto
-  chart, only for `volume_profile` (not for the analysis). The pair is the third field of the crypto line in
+  chart, only for `volume_profile` (not for the analysis). `chart_volume_bars` gives the chart's hourly bars for the
+  profile (`hourly_bars`: Yahoo 1h for stocks, Binance 1h klines for crypto, cache `data/hourly_bars/`, refreshed
+  after an hour), in the chart's prices and each day scaled to its daily volume; `plot_and_save(volume_bars=...)`
+  spreads them (`spread_volume`, rows by `profile_rows`, `value_area`). The pair is the third field of the crypto line in
   `assets.ini` (`cl.read_binance_pairs` -> `func.binance_pairs_ini`); `load_config_items` fills empty ones with
   `cl.fill_binance_pairs` (`func.find_binance_pairs`: tickers of all cryptos in one CoinGecko request, then Binance).
+- Data quality (20/12/2026): `filler_rows` / `_drop_filler_rows` leave out Yahoo's days without trading in daily
+  data (open = high = low = close = the close before, volume 0; only for data with volume). `get_stock` and
+  `get_crypto` mark a running trading day in `df.attrs` (`provisional`, `as_of`; `running_day` with
+  `currentTradingPeriod` + `RUNNING_DAY_DELAY`, without it today counts as running; crypto: a last value not at
+  midnight). `finished_days(df)` returns the finished days and `live` (date, price, as_of): `process_data`,
+  `_daily_analysis`, the plan closes and `backtests/common.load_prices` use only finished days; `live_state` puts
+  the current price into the position, `alarm(live=...)` marks the loss limit `Intraday`, `live_text` writes
+  the line "Figures on the close of ..."; `price_is_intraday` labels the sell-zone of a plan.
+  `daily_prices` (with the current price, P&L) and `daily_closes` (finished days, plans) in `main.py`.
 - Indicators and score: `score_signals`, `calc_stat_limits`, `analysis_details` (score 1–10, traffic
   lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
@@ -55,6 +75,12 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
 - Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
+- Risk and mood (20/12/2026): `long_prices` (Yahoo, 10 years requested, the last six kept: daily closes in EUR,
+  finished days, no filler rows; crypto only with `YAHOO_CRYPTO`; kept a day), `risk_figures`,
+  `class_of_volatility` (`RISK_CLASS_LIMITS`), `steady_class` (four-month rule), `investment_risk` (+ the world
+  ETF `WORLD_MARKET`), `risk_prompt_text`, `risk_short`; `fear_greed_history` (Alternative.me `limit=0`, kept an
+  hour), `fear_greed_facts`, `fear_greed_line` / `_short` / `_prompt_text`; `financial_stress` (OFR FSI CSV, kept
+  12 hours), `stress_facts`, `stress_word` (percentile since 2000), `stress_prompt_text`, `stress_short`.
 
 ## Files and portfolio (`classes.py`)
 - `CryptoStock` (data, FIFO buys/sells, state), `apply_transactions`.

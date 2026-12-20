@@ -17,3 +17,6 @@ date;test;trials;counted;script
 12/12/2026;Pattern recognition: CaSa vs. stock-pattern;4;planned: 2 tools x 2 events (detected, breakout);pattern_compare.py
 12/12/2026;Stricter chart patterns;2;planned: 2 events (forming, breakout) of the new rules;pattern_compare.py strict
 12/12/2026;Chart patterns with the user's exit;1;planned: up breakouts, exit Cross-EMA Sell, stop at the pattern low (close_alert);pattern_exit.py
+20/12/2026;Crypto Fear & Greed (below 20, recovery above 25);2;planned: 2 variants, Bitcoin, 60 days;fear_greed.py
+20/12/2026;Analysis in the trading currency (stocks);1;held back: a rule-10 decision from edge to no edge (100-day low, neutral non-euro);currency_basis.py
+20/12/2026;Analysis in the trading currency, second test on new data (fresh_fx);1;switched: no criterion hit on 81 new non-euro stocks, no measurable difference;currency_basis.py fresh

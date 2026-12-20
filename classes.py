@@ -71,6 +71,7 @@ class CryptoStock:
         self.type = crypto_or_stock
         self.params_crypto_stock = ''
         self.dividends = pd.Series(dtype=float)   # stocks: dividend per share in EUR by ex-date (get_API_data)
+        self.live = None   # daily analysis: the running trading day, the current price (func.finished_days)
 
         # Grouped state container for many related attributes
         self.state = GroupedState()
@@ -200,6 +201,11 @@ class CryptoStock:
         if df is None or df.empty or len(df) < 26:
             raise ValueError(f"Not enough price data for {self.symbol} (at least 26 values required).")
 
+        # Close-based figures (indicators, score, zones, patterns, alarms) on finished trading days only; the bar of
+        # a running day is the current price (self.live): position, loss limit and the line "price now ... intraday"
+        df, self.live = func.finished_days(df) if data_type == '100d' else (df, None)
+        eur = df   # euro at each day's rate: the position, profit, day change
+        df = func.exchange_prices(df)   # stocks: the analysis on the exchange's prices at one rate
         df = func.indicators_long(df, data_type)   # the long history: 250 days / 450 hours
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
         searched = func.pattern_charts(self.type, data_type == '100d')
@@ -212,10 +218,13 @@ class CryptoStock:
         quality_info = (func.quality(self.symbol, self.search, func.quality_peers, prices=df)
                         if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
-        self.state = func.calc_state_fuctions(self.state, df, self.dividends if data_type == '100d' else None)
+        eur = eur[eur['Date'].isin(df['Date'])]
+        self.state = func.calc_state_fuctions(self.state, df, self.dividends if data_type == '100d' else None, eur=eur)
+        self.state = func.live_state(self.state, eur, self.live, self.dividends)   # the current price of a running day
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
-                                                                            ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower())
+                                                                            ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
+                                                                            live=self.live)
         alarms_filter = func.filter(alarms, self.state)
 
         # Return the cut data so that chart and summary use the same 100 values.
@@ -229,11 +238,13 @@ class CryptoStock:
             last_line = func.fear_greed_line()
         if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
             df = func.crypto_day_range(df, self.symbol)
+        volume_bars = func.chart_volume_bars(df, self.type, self.symbol, data_type)   # hourly bars: finer profile
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
-            func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern)
+            func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
+                               volume_bars)
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
@@ -264,7 +275,8 @@ class CryptoStock:
     def get_summary(self, df):
         return {
             'Name': self.search,
-            'Piece [€]': round(float(df['Price'].iloc[-1]), 2),
+            # the current price, also while the trading day runs (the figures stand on the last close)
+            'Piece [€]': round(float(self.live['price'] if self.live else df['Price'].iloc[-1]), 2),
             '7d P&L [%]': round(self.state.current_seven_days_slope_pct, 2),
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             'Rating': self.state.score_rank or 0,   # score 1-10 (0 = not available)
@@ -1530,8 +1542,15 @@ def dividend_payments(rows, dividends):
     return sorted(payments, key=lambda payment: payment['date'])
 
 
-def daily_prices(df):
-    """Closing price per calendar day from an analysis DataFrame (Date, Price); time zone and time of day removed."""
+def daily_prices(df, live=None):
+    """Closing price per calendar day from an analysis DataFrame (Date, Price); time zone and time of day removed.
+    live: the running day (func.finished_days), its current price as the last value (for the P&L, not for plans).
+    A stock analysed on the prices of its exchange (func.exchange_prices): its euro prices at each day's rate."""
+    if 'PriceEUR' in df:
+        df = df[['Date', 'PriceEUR']].rename(columns={'PriceEUR': 'Price'})
+    if live is not None:
+        df = pd.concat([df[['Date', 'Price']], pd.DataFrame({'Date': [live['date']], 'Price': [live['price']]})],
+                       ignore_index=True)
     # local calendar day of the exchange (tz_convert to UTC would date a Xetra close on the day before)
     series = pd.Series(df['Price'].to_numpy(float), index=func.local_days(df['Date']))
     return series.groupby(level=0).last()   # CoinGecko: midnight value and the current value on the same day

@@ -2,6 +2,37 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Big players weighed by the evidence** (20/12/2026, the user's question whether the Guide looks at Cathie Wood and Warren Buffett; research read the same day): opportunistic insider purchases carry information (Cohen, Malloy & Pomorski 2012, full text: 0.82 % a month value-weighted for opportunistic trades, about zero for routine ones; Lakonishok & Lee 2001: purchases, not sales; German directors' dealings after spreads hardly, Dickgiesser & Kaserer 2008); copying Berkshire's disclosed buys beat the S&P 500 in 1976-2006 with a shrinking reaction (Martin & Puthenpurackal 2008); hedge funds' hidden positions beat their disclosed ones (Agarwal et al. 2013), a 13F is up to 45 days late and shows longs only (SEC FAQ); no study found that following ARK's trades or celebrity managers helps. The Guide keeps the check but weighs it so; Citadel and Bridgewater left the examples. No own data source for insiders yet (roadmap: insider trades).
+- **Guide: checks without a result only named** (20/12/2026, the user's wish: "say that you analysed it, but nothing relevant happened"): before, a point that changed nothing was left out silently, so the reader could not tell whether it was checked; describing every check (as the File Details did) made the text long. Now a short last section "Checked, nothing relevant" names such checks (e.g. big investors) without details; a check that failed stays under "Still open".
+- **What Fear & Greed is made of** (20/12/2026, descriptive, no returns, so no trial; script in the session scratchpad, data = `backtests/results/fear_greed_history.csv` and the BTC-EUR price file of 12/12/2026):
+  Bitcoin's own price figures of the day before explain 74 % of the index's daily ups and downs since 2018
+  (linear; distance from the 200-day average alone 56 %, 30-day change 50 %, fall from the 365-day high 49 %;
+  first half 75 %, second half 82 %). 95 % of the extreme-fear days (below 20; 378 days in 19 phases, median 34
+  days, up to 79) were below the 200-day average, median -48 % from the 365-day high, with a higher volatility
+  (72 % against 52 % a year); extreme greed (above 80; 149 days, 7 phases) never was. So the index mostly repeats
+  what CaSa's figures already show; the rest (social media, dominance, searches) is about half its spread. The
+  prompt now says this instead of only the weights of the method. Research read the same day agrees: price alone
+  explains about 75 % of the level, the correlation with the past 30 days is 0.72 and with the next 30 days 0.12,
+  and two "buy fear" rules lost against buy and hold (Shah, QuantInsti 2026); forecasts with past data only were
+  worse than the plain average and extreme greed, not fear, came before the highest returns - momentum, not a
+  reversal (Szeberenyi & Kovacs, Digital Finance 2026); investor sentiment works mainly across speculative, hard
+  to value stocks and over longer horizons, not as timing of one asset (Baker & Wurgler 2006); survey extremes are
+  a prompt to review, not a timing tool (AAII, Rotblut 2014). What it can give: risk context (higher volatility
+  at both extremes) and discipline - fear alone is no reason to sell, and none to buy. The surveys (15 % of the
+  method) are paused and the formulas are not published.
+- **Crypto Fear & Greed stays background** (20/12/2026, `backtests/fear_greed.py`): for Bitcoin neither a fall of the index below 20 nor its recovery above 25 showed an edge (too few independent cases: 20 and 19 weeks of the 60 needed; described: after 60 days 9-12 points worse than an average Bitcoin day, also against days of the same market phase). The line stays information; do not offer it as a signal again without new data.
+- **AI evaluation: CaSa computes the risk, the AI explains it** (20/12/2026, the user's go after the review of their concept). (1) Risk class 1-7 = the limits of the EU PRIIPs classes (0.5/5/12/20/30/80 % a year) applied to the plain volatility of the daily closes in EUR over five years: CaSa's own class, not a product's official one. Volatility, downside deviation and expected shortfall ranked the assets almost alike (Spearman 0.99) and volatility was the most persistent between the first and the last five years (0.73; the largest fall 0.11). As in the EU rule a class changes only after four month ends in another class: check of 124 assets of the backtest price files, 0.18 -> 0.13 changes per asset and year, the most 9 -> 3 in five years. Less than two years of history: no class. (2) The yardstick is the world stock market, VWCE.DE (FTSE All-World, in EUR): "x times as volatile" (Finanztest's idea of a factor against the world market). (3) Stocks: the OFR Financial Stress Index (free CSV of the US Office of Financial Research, about two business days late) instead of CNN's Fear & Greed (no official access); its words come from the percentile since 2000, because its median is about -1.3, not 0. (4) The position in euro only from CaSa's figures (stop-plan, the largest fall); the AI must not estimate other amounts. (5) Price levels as text lines, not a second picture: exact numbers, the chart already draws support and resistance. (6) No risk block below alarms: it needs five years of prices per asset in every daily run; `/analyse`, plan and date alerts and the Guide have it. (7) The Guide (API) gets the block from CaSa after the short verdict (the AI is told not to repeat it); the File version asks the AI app to write it, keeps Details to six subsections and moves the blocks to an appendix. (8) The short verdict ends with a review date. A blind comparison of old and new Guide answers costs API money: only with the user's word. The risk/return picture of the whole portfolio is left for later (roadmap).
+- **Finished trading days for signals, the current price for price alarms** (20/12/2026, stage 1 of the
+  data-quality review, the user's rules): indicators, score, zones, patterns and every close-based alarm use only
+  finished days; a running day (exchange hours + 15 minutes, crypto until 00:00 UTC) is cut off with
+  `func.finished_days`. Missing trading hours count as a running day ("to be safe"). Loss limit and sell-zone
+  keep the current price and are marked `Intraday`; position and P&L use the current price. Crypto plan stop:
+  the 00:00 UTC close (before: the last analysed price of a day). Price ROC5 keeps its basis (start of the
+  line, so the ±10 % thresholds of Positive-5/Negative-5 keep their meaning; a start ≤ 0 falls back to the mean);
+  VROC5 is measured on the mean, because a volume line often starts near or below zero. Hourly data is not cut.
+  The alarm backtest again with old and new code on the same prices (`backtests/data_correction.py`): no
+  decision of rule 10 changed; Score>8 about 2 % fewer signals; the excess after 60 days moved by at most
+  0.4 points for stocks.
 - **No "Buy zone" message** (after 0.1.14): a plan reports only the turn ("Turn up"), not the price entering
   the buy-zone; the status `buy_zone` is still kept because "Turn up" needs it. Reason: the user wants a
   message only when the price turns. Not backtested for plans.
@@ -772,3 +803,47 @@ charts). Nothing speaks against crypto patterns in theory (the same crowd behavi
 crypto patterns are rare (about 0.5 per coin and year), the coins move with Bitcoin and crypto has no real closing
 price. Each answer keeps `type` and `searched`, so a later model can be tested with and without crypto. Hourly
 charts stay without buttons (patterns far smaller than in the books).
+
+**Volume profile from hourly bars, zones as bands** (20/12/2026, the user compared CaSa's chart with TradingView's
+Oracle profile: finer rows, clear peaks). Measured first (SAP, Microsoft, Nestle, VWCE, Bitcoin; 100/250/480 days):
+a profile from daily ranges matches one from hourly bars at 24 rows (correlation 0.98) but less with finer rows
+(100 rows 0.95, worst 0.81): finer rows from daily ranges draw peaks that are not in the data. Hourly bars match
+5-minute bars at 100-150 rows (0.98, worst 0.96). So daily charts use hourly bars (Yahoo 1h for stocks, 730 days
+available; Binance 1h for crypto; free, cached per asset in `data/hourly_bars/`), each day scaled to its full daily
+volume: Yahoo's hourly bars miss the auctions (median share of the day's volume: SAP 0.51, Nestle 0.48, Microsoft
+0.73, Oracle 0.86; expiry days less), so unscaled they would underweight auction-heavy days. Rows: a row about a third
+of a bar's median range, 40-150 (TradingView picks its lower timeframe so that it has under 5000 bars and does not
+document its rows; Sierra Chart uses 2 ticks a row and calls a profile from daily bars an estimation). The value area
+(70 %, grown from the POC by the larger neighbouring row) and the POC line as TradingView. No high/low-volume nodes:
+every threshold found was arbitrary and a free test of volume-based levels found no edge (0 of 20 significant), so
+the profile stays a picture and is not used by alarms, score or AI. Without hourly bars the daily ranges as before,
+marked "estimated". Zones: nearby pivots can make a zone wide (Oracle's R1 118-134 EUR), a 13 % block across the
+chart hid the price, so the band shows the core (centre ± half a median daily range, inside the zone); alarms and
+texts keep the zone and its centre. R2/S2 as thin lines: only for orientation, the backtests tested R1/S1.
+
+**Analysis stays in euro at each day's rate** (20/12/2026, the user's question: the whole evaluation in the
+currency of the exchange and euro only in the last step; then the chart in that currency with the euro values in the
+legend). Right in principle: an exchange-rate move is not a price move (Oracle: EUR/USD moved 9.5 % in 100 days; its
+250-day volume profile in euro at each day's rate and in dollars correlated only 0.56), and the chart would show the
+levels traders watch. Written down before running (backtesting.md): switch on principle, held back if the run shows
+it worse by two fixed criteria. One criterion was hit - a decision of rule 10 from edge to no edge (100-day low,
+neutral, non-euro stocks; the opposite in assets) - so CaSa was not switched, although the excess was higher in 11
+of the 16 non-euro rows and no alarm is released either way. The switch was built on trial (one rate for the
+analysis: the exchange's prices times the last rate; position, profit and day change in euro at each day's rate;
+the AI's euro day change; the chart axis in the exchange's currency) and taken out again; it is kept locally in
+`backtests/results/currency_basis_held_back/`. The chart in the exchange's currency needs it (the zones are found on
+the euro line), so the chart stays in euro too, the exchange's price below it in the legend. Trying again would be a
+new trial, on data not used here (rule 21).
+
+**Analysis in the trading currency after all** (20/12/2026, the user's wish after the entry above: a new test on new
+data). Registered before any of its prices was loaded (backtesting.md): the same comparison and the same two criteria
+on 81 stocks outside the euro that no CaSa test had used (US, UK, Japan, Canada, Hong Kong, Australia; not the
+hold-out stocks of rule 21: their non-euro part is mostly Swiss and Danish, a weak test of the exchange rate, and they
+stay for final tests of alarms), with "this run decides". No criterion was hit and the differences were small both
+ways, so CaSa switched on principle: stocks quoted outside the euro are analysed on the prices of their exchange
+(`func.exchange_prices`: the exchange's prices times the last rate, so today's price is the euro price), and the chart
+shows that currency on its axis and first in the legend (the user's idea), the euro value below. What is money stays
+in euro at each day's rate: position, profit and loss, the day change, the weekly P&L and the plans' closes
+(`calc_state_fuctions(eur=)`, `live_state`, `cl.daily_prices` on `PriceEUR`), the AI's euro day change, the risk
+class (`long_prices`). Crypto stays on CoinGecko's euro prices (a dollar analysis would need another source). The
+first test's result stays as reported.

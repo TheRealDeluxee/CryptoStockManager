@@ -1,6 +1,6 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 14/12/2026.
+Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
 - Newest tag: `v0.1.22` (14/12/2026). `/update`, `casa-update` and the installers take the newest tag;
@@ -30,19 +30,47 @@ Update this file when a task ends or the plan changes. Last update: 14/12/2026.
   (`image/deploy/casa-raspberry-pi.img.xz`) contains 0.1.19: not flashed, not uploaded to the release `pi-image`.
 
 ## On `main`, not released yet (goes into the next CHANGELOG entry)
-- Nothing yet.
+- **Committed and pushed on 20/12/2026, not released** (in `CHANGELOG.md` [Unreleased]):
+  - Stage 1 of the data-quality review (20/12): signals only on finished trading days (`func.finished_days`,
+    `live_state`, `live_text`, `price_is_intraday`), loss limit and sell-zone `Intraday` with the current price,
+    the crypto plan stop on the 00:00 UTC close, VROC5 on the mean, Yahoo's filler rows dropped; tests
+    `tests/test_data_quality.py`. Backtest again (`backtests/data_correction.py`): no decision of rule 10
+    changed. Not seen in real use.
+  - AI evaluation (20/12, the user's go after the review of their concept, `_archiv/ki_auswertung/`): risk class
+    1-7 with the four-month rule, the factor against VWCE.DE, the largest fall of five years, the OFR stress
+    index for stocks, the Fear & Greed history, the position in euro, "At a glance" and "Price levels" in
+    `/analyse`, plan and date alerts and the Guide (API); prompt part A (old template hash added), the short
+    verdict with a review date, the File appendix; tests `tests/test_ai_risk.py`. Fear & Greed backtest
+    (`backtests/fear_greed.py`): stays background. Not seen in real use: the blocks in Telegram, a real Guide
+    answer with the new rules (a blind old/new comparison costs API money - only on the user's word), the new
+    downloads (Yahoo 10 years per asset once a day, VWCE.DE, the OFR CSV, the whole Fear & Greed history).
+  - Not built from that review: the risk/return picture of the whole portfolio (roadmap); a picture of the price
+    levels (text lines instead, decisions.md).
+  - Guide: a check without a relevant result (e.g. big investors) is only named in a short last section "Checked,
+    nothing relevant" (the user's wish 20/12); Bitcoin's Fear & Greed prompt line says what CaSa measured (74 %
+    of its daily moves follow Bitcoin's own price); big players weighed by the evidence (insider purchases count
+    most, index funds, 13F changes and ARK's daily trades hardly). Not seen in a real answer.
+  - Chart (the user's wish 20/12 after comparing with TradingView; measurements and pictures local in
+    `backtests/results/volume_profile/`): the volume profile from hourly bars (`hourly_bars`: Yahoo 1h for
+    stocks, Binance 1h for crypto, cache `data/hourly_bars/`; `chart_volume_bars`), each day scaled to its full
+    volume, 40-150 rows (`profile_rows`), value area and POC line (`value_area`), "estimated from daily ranges"
+    without hourly bars; R1/S1 as a band across the chart (the zone's core: `core_low`/`core_high`), R2/S2 as dashed
+    lines (`next` in the zone dicts), prices on the right axis. Tests `tests/test_volume_profile.py`.
+    Checked with real charts on the PC (Oracle, SAP, Bitcoin daily and hourly, Microsoft hourly); not seen in
+    Telegram, not on the Pi (the first chart of each asset loads its hourly bars, about 0.3 s).
+  - Analysis in the trading currency (the user's question 20/12): the first registered comparison held it back
+    (one rule-10 decision from edge to no edge), a second one on 81 new non-euro stocks (the user's wish) hit no
+    criterion, so stocks quoted outside the euro are now analysed on the prices of their exchange
+    (`func.exchange_prices`), the chart in that currency with the euro in the legend; money (position, P&L, plans,
+    risk class) stays in euro at each day's rate. Tests `tests/test_exchange_prices.py`. Checked with real charts on
+    the PC; not seen in Telegram, not in a real Guide answer.
 
 ## Open points / ideas
-- Data-quality review (20/12, the user's request, analysis only, no code changed; report and reproduction
-  scripts local in `_archiv/data_quality/`): high - VROC5 (`func.ROC5`) turns its sign when the regression line
-  starts at or below zero ([10,10,10,10,200] -> -543 %); Yahoo filler rows (O=H=L=C=previous close, volume 0)
-  on real trading days count as days (one large Xetra stock: 33 days in 2025); the running trading day (09:30/17:45 runs,
-  /check, /analyse) counts as a close, its part-day volume pushes the volume signals down and the AI request
-  calls it "close". Medium - duplicate/unsorted/future/stale stock rows, no OHLC check (one missing high switches
-  every wick off), missing volume -> 0, backtests without these checks. Low - FX `merge_asof(nearest)` (no
-  measurable effect), crypto details, silent 0.0 values. Proposed: `data_quality.py` (OK/WARNING/ERROR by scope:
-  price, volume, wicks, today, fx) in `get_stock`/`get_crypto`, so live runs and backtests share it; stage 1 =
-  the three high findings. Waits for the user's go.
+- Data-quality review (20/12, report and reproduction scripts local in `_archiv/data_quality/`): stage 1 done
+  (local, above). Stage 2 waits for the user's go: medium - duplicate/unsorted/future/stale stock rows, no
+  OHLC check (one missing high switches every wick off), missing volume -> 0, backtests without these checks;
+  low - FX `merge_asof(nearest)` (no measurable effect), crypto details, silent 0.0 values. Proposed:
+  `data_quality.py` (OK/WARNING/ERROR by scope: price, volume, wicks, today, fx) in `get_stock`/`get_crypto`.
 - Raspberry Pi Imager 2.x (20/12, the user's test of the image): customisation (user, password, Wi-Fi, SSH) is
   only offered for images that declare support (`init_format` in a repository JSON), not for "Use custom" -
   the step is greyed out, and the image (pi-gen, no password for casa-user) cannot be used headless without it.

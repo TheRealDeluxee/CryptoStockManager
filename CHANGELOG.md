@@ -7,6 +7,30 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): new features; while the version starts with 0, this can also include changes to commands or files
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Added
+- **At a glance** at the end of `/analyse`, plan and date alerts and below the short verdict of the Guide (API): CaSa's own risk class 1–7 (the limits of the EU risk classes applied to the volatility of five years of daily closes in EUR; a class changes only after four months in another class), how many times as volatile as the world stock market (FTSE All-World, VWCE.DE), the largest fall of five years; for stocks the OFR Financial Stress Index; your position with the loss to stop-plan and in a fall like the largest of five years, in euro
+- **Price levels**: sell-zone, resistance, your average cost, the price now, support, buy-zone and stop-plan, highest first, with the distance in % and in euro for your position
+- AI prompt part A: the lines Personal risk, Investment risk and Market stress and mood (placeholders `{personal_risk}`, `{investment_risk}`, `{stress}`); an unchanged `ai_prompt.txt` is updated
+
+### Changed
+- Crypto Fear & Greed line: how many days the index has been in the same zone and how often it was lower since 2018
+- Guide: the short verdict (at most 80 words) ends with when to check again – a condition and a date at the latest; the File version adds At a glance, keeps Details to at most six subsections and puts the plan block, the dates block, the last close and the sources into an appendix at the end
+- Guide: checks that brought nothing relevant (e.g. big investors) are no longer described; a short last section "Checked, nothing relevant" names them
+- Guide: big players weighed by the evidence - insider purchases outside the usual pattern count most, a new Berkshire position a little; index funds, hedge-fund 13F changes and ARK's daily trades are mentioned only when unusually large
+- AI prompt for Bitcoin: the Fear & Greed line says what CaSa measured - about three quarters of its daily ups and downs follow Bitcoin's own price, and after a fall below 20 Bitcoin did no better over 60 days than on an average day
+- Signals, score and figures use only finished trading days: the price of a running day (a stock during the trading hours of its exchange and 15 minutes after the close; crypto until 00:00 UTC; without trading hours from Yahoo: today) is no longer taken as a close. The value of the position and the daily P&L still use the current price; messages during a running day name the last close and the current price (`Figures on the close of … · price now … (intraday 15:02)`)
+- Loss limit and the sell-zone of a plan stay price alarms with the current price and are marked `Intraday` while the trading day runs
+- Stop-plan and turn up of crypto plans: the close at 00:00 UTC of each day (CoinGecko's value at midnight), no longer the last analysed price of a day
+- Chart: the volume profile is built from hourly bars (stocks from Yahoo, crypto from Binance; kept in `data/hourly_bars/`) with as many rows as the data carry (40–150) instead of 24 rows from daily ranges; no gaps and no black ticks, the value area (70 % of the volume) darker, the price with the most volume (POC) as a blue line; without hourly bars it says "estimated from daily ranges"
+- Chart: R1/S1 as a light band across the chart (the core of the zone), the next zones R2/S2 as thin dashed lines with lighter tags; prices on the right axis
+- Stocks quoted outside the euro: signals, support/resistance, patterns, score and the chart use the prices of their exchange, converted with one rate (today's), so an exchange-rate move is no longer taken for a price move; the chart shows the exchange's currency on its axis and first in the legend, the euro value below; position, profit and loss stay in EUR at each day's rate
+
+### Fixed
+- VROC5 (volume trend over 5 days) is measured against the average volume of the 5 days: a sudden high volume could give a negative value and lower the score
+- Days that Yahoo fills without trading (open = high = low = close = the close before, volume 0) are left out of the daily data; they lowered averages, volume figures and RSI
+
 ## [0.1.22] – 2026-12-14
 
 ### Changed

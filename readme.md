@@ -58,11 +58,12 @@ In the latest backtest no signal had a proven edge, and every message says so: a
 
 - **Market alerts:** notifications when your chosen signals are triggered.
 - **Plans and limits:** alerts for buy zones, sell zones, stop levels and position loss limits. CaSa never places trades.
+- **Risk in plain numbers:** `/analyse`, plan alerts and the Guide show a risk class from 1 to 7 based on five years of prices, compared with the world stock market, and what your position would lose at its stop or in a fall like the largest of five years, in euro.
 - **Portfolio tracking:** record purchases and sales in Telegram and receive evening summaries of your holdings and profit or loss.
 - **Dates and reminders:** upcoming earnings where dates are available, plus your own events.
 - **Optional AI research:** the Guide request as one file for ChatGPT or Claude (🤖 Guide (File)), the answer in English, German or French. With your own Claude API key, Claude interprets CaSa's data, researches relevant news and the industries driving demand for a company's products and services, and suggests plans directly in Telegram. Save a suggested plan or the coming dates with one tap. Each API answer shows its usage cost.
 
-Prices are displayed in EUR. Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
+Prices are displayed in EUR (the chart of a stock quoted outside the euro in the currency of its exchange, the euro values in the legend). Portfolio records are stored locally; commands and notifications pass through Telegram. Optional Claude API requests send asset analysis and position details to Anthropic. API usage is billed separately by Anthropic.
 
 CaSa provides signals and context, not investment advice. You decide how to act.
 
@@ -103,7 +104,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md)
 
 ## Known Limitations
 
-- The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes the daily high and low from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
+- The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes hourly and daily candles from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
 - The hourly analysis is only scheduled for crypto; stocks are analysed daily.
 - `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
 - The program remembers sent alarms and date reminders only while it is running; after a full restart (not `/restart`), an alarm or reminder of the same day can be sent again.
@@ -128,7 +129,7 @@ This application generates alerts based on technical indicators and market data 
 
 - [Telegram BotFather](https://t.me/BotFather) — create a Telegram bot
 - [CoinGecko](https://www.coingecko.com) — cryptocurrency market data
-- [Binance](https://www.binance.com) — daily high and low of cryptocurrencies for the chart's volume profile (public data, no account)
+- [Binance](https://www.binance.com) — hourly and daily candles of cryptocurrencies for the chart's volume profile (public data, no account)
 - [Yahoo Finance](https://finance.yahoo.com) — stock market data
 - [Claude Console](https://console.anthropic.com) — optional Claude API key for Guide (API)
 - [Raspberry Pi Imager 1.8.5](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) — writes the CaSa image to the microSD card (Option B); the Imager 2 has no settings for an own image

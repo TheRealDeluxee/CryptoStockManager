@@ -4,7 +4,7 @@
 
 | File | Purpose |
 |---|---|
-| `data/` | Your own files: settings, assets, transactions, plans, journals, your verdicts on chart patterns, the log and the charts. Never on GitHub, never touched by an update; CaSa works in this folder (formats in [Configuration](configuration.md)) |
+| `data/` | Your own files: settings, assets, transactions, plans, journals, your verdicts on chart patterns, the hourly bars of the volume profile, the log and the charts. Never on GitHub, never touched by an update; CaSa works in this folder (formats in [Configuration](configuration.md)) |
 | `main.py` | Main program: loads the files, schedules analyses, handles commands from the bot |
 | `classes.py` | `CryptoStock` class (data, transactions, analysis per asset), reading and writing `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv` and the two journals |
 | `func.py` | Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image |

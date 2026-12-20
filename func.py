@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import random
 import math
 import html
+import io
 import json
 import logging
 import re
@@ -189,6 +190,10 @@ def get_stock(symbol, period):
         df = df[~missing]
         if df.empty:
             return None
+    if interval == '1d':
+        df = _drop_filler_rows(symbol, df)
+        if df.empty:
+            return None
     df = df.assign(Volume=df['Volume'].fillna(0)) if 'Volume' in df else df
 
     if 'Date' not in df.columns:
@@ -222,6 +227,11 @@ def get_stock(symbol, period):
     df_dropped = df_inverted.drop(columns=[col for col in columns_to_drop if col in df_inverted.columns])
     
     df_dropped.attrs['currency'] = native_currency   # for the values in brackets in the chart (native_text)
+    # The daily bar of a running trading day is the current price, not a close (finished_days)
+    if interval == '1d':
+        metadata = stock.get_history_metadata() or {}
+        df_dropped.attrs['provisional'] = running_day(df.index[-1], metadata)
+        df_dropped.attrs['as_of'] = market_time(metadata) if df_dropped.attrs['provisional'] else None
     return df_dropped
 
 
@@ -246,6 +256,164 @@ def _fill_today(stock, symbol, df):
             df.loc[df.index[-1], column] = price
     log_print(f"Yahoo {symbol}: no closing price yet for {day:%d/%m/%Y}, current price {price:.2f} used")
     return df
+
+
+_filler_logged = {}   # symbol -> (number, last day) of the filler rows already in the log: once, not every run
+
+
+def filler_rows(df):
+    """Yahoo's filler rows of a daily history (Open, High, Low, Close, Volume): a trading day without data of the
+    exchange that comes as open = high = low = close = the close before and volume 0 (data-quality review 20/12/2026:
+    33 normal trading days of one DAX stock in 2025, one of another). Counted as a day it shows a move of 0 % and the
+    next day twice the move, lowers the volume averages and would be a price nobody traded at in the backtests. Only
+    for values with volume (at least half of the days): indices and exchange rates have none. True = filler row."""
+    needed = ('Open', 'High', 'Low', 'Close', 'Volume')
+    if len(df) < 2 or any(column not in df for column in needed):
+        return pd.Series(False, index=df.index)
+    volume = df['Volume'].fillna(0)
+    if (volume > 0).mean() < 0.5:
+        return pd.Series(False, index=df.index)
+    close = df['Close'].astype(float)
+
+    def same(a, b):
+        return pd.Series(np.isclose(a.astype(float), b.astype(float), rtol=1e-9, atol=0), index=df.index)
+
+    flat = same(df['Open'], close) & same(df['High'], close) & same(df['Low'], close)
+    return flat & (volume == 0) & same(close, close.shift(1))
+
+
+def _drop_filler_rows(symbol, df):
+    """The daily history without Yahoo's filler rows (filler_rows); one line in the log per change, not every run."""
+    filler = filler_rows(df)
+    if not filler.any():
+        return df
+    days = pd.to_datetime(df.index[filler])
+    note = (int(filler.sum()), f"{days[-1]:%d/%m/%Y}")
+    if _filler_logged.get(symbol) != note:
+        _filler_logged[symbol] = note
+        log_print(f"Yahoo {symbol}: {note[0]} day(s) without trading data left out (open = high = low = close = the "
+                  f"close before, volume 0; the last on {note[1]})", 'WARN')
+    return df[~filler]
+
+
+RUNNING_DAY_DELAY = pd.Timedelta(minutes=15)   # after the end of trading, until Yahoo's close of the day is final
+
+
+def _stamp(value, zone='UTC'):
+    """A time of Yahoo's metadata (Timestamp, or seconds since 1970 in older yfinance) as Timestamp in `zone`."""
+    if value is None:
+        return None
+    try:
+        stamp = (pd.Timestamp(value, unit='s', tz='UTC') if isinstance(value, (int, float, np.integer, np.floating))
+                 else pd.Timestamp(value))
+    except (TypeError, ValueError):
+        return None
+    if pd.isna(stamp):
+        return None
+    return (stamp.tz_localize('UTC') if stamp.tz is None else stamp).tz_convert(zone)
+
+
+def running_day(day, metadata, now=None):
+    """True when the daily bar of `day` (Yahoo's time stamp of the bar, in the exchange's time zone) can still change:
+    it is today at the exchange and its regular trading has not ended at least RUNNING_DAY_DELAY ago. The end is the
+    time of day of Yahoo's regular trading period of the request (metadata currentTradingPeriod; on a weekend it is
+    Friday's - checked 20/12/2026: SAP.DE 17:30 Europe/Berlin, MSFT 16:00 America/New_York, 2222.SR 15:00 on a
+    Sunday) on the day of the bar. Without the trading hours today's bar counts as running, to be safe."""
+    metadata = metadata or {}
+    day = pd.Timestamp(day)
+    zone = day.tz if day.tz is not None else (metadata.get('exchangeTimezoneName') or 'UTC')
+    if day.tz is None:
+        day = day.tz_localize(zone)
+    now = pd.Timestamp.now(tz=zone) if now is None else _stamp(now, zone)
+    if day.date() != now.date():
+        return day.date() > now.date()   # an earlier day is finished; a later one (the PC's clock behind) is not
+    try:
+        end = _stamp(metadata['currentTradingPeriod']['regular']['end'], zone)
+    except (KeyError, TypeError):
+        end = None
+    if end is None:
+        return True
+    end = pd.Timestamp.combine(day.date(), end.time()).tz_localize(zone)
+    return now < end + RUNNING_DAY_DELAY
+
+
+def market_time(metadata):
+    """Time of the last price in Yahoo's metadata (regularMarketTime) in UTC; now when it is missing."""
+    return _stamp((metadata or {}).get('regularMarketTime')) or pd.Timestamp.now(tz='UTC')
+
+
+def exchange_prices(df):
+    """The bars of a stock for the analysis: the prices of its exchange (PriceNative, open/high/low with the day's
+    factor) times one rate, the last bar's - so the last price is the euro price and every older one what it would
+    be worth at that rate. Signals, zones, patterns, score and the chart then follow the stock's own market as on
+    its exchange (an exchange-rate move is not a price move); the position, profit and day change use the euro
+    prices at each day's rate (calc_state_fuctions eur=; kept as PriceEUR for the AI's day change in euro).
+    Without PriceNative or in euro df stays as it is.
+    Decided 20/12/2026 after a registered comparison (backtesting.md: "Analysis in the trading currency")."""
+    if df is None or df.empty or 'PriceNative' not in df:
+        return df
+    native = df['PriceNative'].to_numpy(float)
+    price = df['Price'].to_numpy(float)
+    if not np.isfinite(native[-1]) or not native[-1] or np.nanmax(np.abs(price / native - 1)) <= 0.001:
+        return df
+    factor = native / price * (price[-1] / native[-1])
+    out = df.copy()
+    out['PriceEUR'] = df['Price']
+    for column in ('Price', 'PriceHigh', 'PriceLow', 'PriceOpen'):
+        if column in out:
+            out[column] = df[column].to_numpy(float) * factor
+    return out
+
+
+def finished_days(df):
+    """(the finished days, the running day or None). Close-based figures - indicators, score, support and resistance,
+    chart patterns and the alarms built on them - use only finished trading days (the user's rule, 20/12/2026). The
+    daily bar of a running day (marked by get_stock/get_crypto: attrs 'provisional') is the current price: a dict with
+    date, price (EUR), native price and the time of the price (as_of, UTC) for the price alarms, the position and the
+    texts ("intraday")."""
+    if df is None or len(df) < 2 or not df.attrs.get('provisional'):
+        return df, None
+    row = df.iloc[-1]
+    native = row['PriceNative'] if 'PriceNative' in df else None
+    live = {'date': pd.Timestamp(row['Date']), 'price': float(row['Price']),
+            'native': float(native) if native is not None and pd.notna(native) else None,
+            'as_of': df.attrs.get('as_of') or pd.Timestamp.now(tz='UTC')}
+    finished = df.iloc[:-1].reset_index(drop=True)
+    finished.attrs = {**df.attrs, 'provisional': False, 'as_of': None}
+    return finished, live
+
+
+def local_time(stamp):
+    """A time stamp in the time zone of the computer CaSa runs on (a time without zone counts as UTC)."""
+    stamp = pd.Timestamp(stamp)
+    return (stamp.tz_localize('UTC') if stamp.tz is None else stamp).tz_convert(datetime.now().astimezone().tzinfo)
+
+
+def live_text(df, live, asset_type=None):
+    """One line for the messages while a trading day runs: the figures stand on the last close, the price is the
+    current one, e.g. 'Figures on the close of Thu 17/12/2026 · price now 71.20 € (+0.8 %, intraday 15:02)';
+    '' without a running day."""
+    if live is None or df is None or df.empty:
+        return ''
+    close = float(df['Price'].iloc[-1])
+    change = (live['price'] / close - 1) * 100 if close else 0.0
+    utc = ' (UTC day)' if asset_type == 'crypto' else ''
+    return (f"Figures on the close of {pd.Timestamp(df['Date'].iloc[-1]):%a %d/%m/%Y}{utc} · price now "
+            f"{format_euro(live['price'])} ({change:+.1f} %, intraday {local_time(live['as_of']):%H:%M})")
+
+
+def price_is_intraday(symbol, asset_type, now=None):
+    """Whether the current price of a price alarm is a price of a running trading day (then marked "intraday"): crypto
+    always (it trades around the clock; its day closes at 00:00 UTC), a stock when its last trade is from today at its
+    exchange and the regular trading has not ended (running_day). Without Yahoo's metadata: intraday, to be safe."""
+    if asset_type == 'crypto':
+        return True
+    try:
+        metadata = yf.Ticker(symbol).get_history_metadata() or {}
+    except Exception:
+        return True
+    traded = _stamp(metadata.get('regularMarketTime'), metadata.get('exchangeTimezoneName') or 'UTC')
+    return True if traded is None else running_day(traded.normalize(), metadata, now)
 
 
 _fx_cache = {}   # (currency, period) -> (time, daily rates): one request per currency and hour, not per stock
@@ -419,7 +587,13 @@ def get_crypto(symbol, params_historical):
     df['Date'] = coingecko_days(pd.to_datetime(df.pop('Timestamp'), unit='ms', utc=True).dt.tz_localize(None))
     df['Volume'] = df['Volume'].fillna(0)
     df = df.sort_values('Date').drop_duplicates('Date', keep='last')  # cut_to_window() cuts it later
-    return df[['Date', 'Price', 'Volume']].reset_index(drop=True)
+    df = df[['Date', 'Price', 'Volume']].reset_index(drop=True)
+    # Daily data: the last value is the current price (with its time, not midnight), not the close of a UTC day
+    last = pd.Timestamp(df['Date'].iloc[-1])
+    daily = len(df) >= 3 and df['Date'].diff().median() >= pd.Timedelta(hours=20)
+    df.attrs['provisional'] = bool(daily and last != last.normalize())
+    df.attrs['as_of'] = last.tz_localize('UTC') if df.attrs['provisional'] else None
+    return df
 
 
 _coin_tickers = {}    # CoinGecko id -> ticker (solana -> SOL), '' when CoinGecko has none (for the run)
@@ -587,8 +761,8 @@ def calc_indicator_fuctions(df):
     # Calculate rolling 5-day slope percentage
     df['ROC5'] = ROC5(df, 'Price', window=5)
 
-    # Calculate rolling 5-day slope percentage
-    df['VROC5'] = ROC5(df, 'Volume', window=5)
+    # Calculate rolling 5-day slope percentage of the volume, relative to the mean volume of the five values (ROC5)
+    df['VROC5'] = ROC5(df, 'Volume', window=5, basis='mean')
 
     # Calculate bollinger bands
     df['BB_Mid'], df['BB_Upper'], df['BB_Lower'] = bollinger_bands(df, 'Price', window=20)
@@ -659,12 +833,21 @@ def support_resistance(df, order=5):
         zone['low'], zone['high'] = zone['low'] * (1 - width / 2), zone['high'] * (1 + width / 2)
         zone['center'] = (zone['low'] + zone['high']) / 2
 
-    # Nearest zone above/below the price; its strength (touches) is shown in the legend
+    # The core of a zone for the chart's band: its centre ± half a typical daily range (crypto without high/low:
+    # half the zone width), within the zone - nearby pivots can make a zone wide (Oracle's R1 118-134 EUR, 20/12/2026)
+    day_range = float(np.median((highs - lows) / p)) if has_wicks else width
+    for zone in zones:
+        half = 0.5 * (day_range if day_range > 0 else width) * zone['center']
+        zone['core_low'] = max(zone['low'], zone['center'] - half)
+        zone['core_high'] = min(zone['high'], zone['center'] + half)
+
+    # Nearest zone above/below the price; its strength (touches) is shown in the legend. The next one beyond
+    # ('next': R2/S2) only for the chart's thin line.
     price = p[-1]
-    above = [zone for zone in zones if zone['low'] > price]
-    below = [zone for zone in zones if zone['high'] < price]
-    resistance = min(above, key=lambda zone: zone['low']) if above else None
-    support = max(below, key=lambda zone: zone['high']) if below else None
+    above = sorted([zone for zone in zones if zone['low'] > price], key=lambda zone: zone['low'])
+    below = sorted([zone for zone in zones if zone['high'] < price], key=lambda zone: -zone['high'])
+    resistance = dict(above[0], next=above[1] if len(above) > 1 else None) if above else None
+    support = dict(below[0], next=below[1] if len(below) > 1 else None) if below else None
 
     # Fallback: high/low of the loaded period (touches = 0)
     if resistance is None and highs.max() > price:
@@ -1421,48 +1604,364 @@ def bitcoin_dominance():
     return value
 
 
-_fear_greed_cache = []   # [time, (value, classification, day)]
+_fear_greed_cache = []   # [time, [(UTC day, value, classification), newest first]]
 
 
-def crypto_fear_greed():
-    """Crypto Fear & Greed index of Alternative.me (api.alternative.me/fng, free, no key): one value a day from
-    0 = extreme fear to 100 = extreme greed for the whole crypto market, built from volatility, momentum and
-    volume, social media, Bitcoin dominance and search trends. (value, classification, day) or None; kept for
-    an hour. CaSa shows it only for Bitcoin, always with the source."""
+def fear_greed_history():
+    """All daily values of the Crypto Fear & Greed index of Alternative.me (api.alternative.me/fng, free, no key;
+    one request with limit=0, since 01/02/2018): one value a day from 0 = extreme fear to 100 = extreme greed for the
+    whole crypto market. About half of it is Bitcoin's own price (volatility and drawdowns 25 %, momentum and volume
+    25 %), the rest social media, surveys (paused), Bitcoin dominance and search trends (methodology page, checked
+    20/12/2026). [(UTC day, value, classification)] newest first, or None; kept for an hour. CaSa shows it only for
+    Bitcoin, always with the source (Alternative.me asks for it next to the value)."""
     if _fear_greed_cache and time.time() - _fear_greed_cache[0] < 3600:
         return _fear_greed_cache[1]
     try:
-        response = requests.get('https://api.alternative.me/fng/?limit=1', timeout=10)
+        response = requests.get('https://api.alternative.me/fng/?limit=0', timeout=20)
         response.raise_for_status()
-        data = response.json()['data'][0]
-        day = (datetime(1970, 1, 1) + timedelta(seconds=int(data['timestamp']))).date()   # UTC day
-        index = (int(data['value']), str(data['value_classification']), day)
+        history = sorted(((datetime(1970, 1, 1) + timedelta(seconds=int(row['timestamp']))).date(),   # UTC day
+                          int(row['value']), str(row['value_classification']))
+                         for row in response.json()['data'])[::-1]
+        if not history:
+            raise ValueError('no values')
     except Exception as error:   # extra information: never stops an alarm or the prompt
         log_print(f"Crypto Fear & Greed index not available: {error}", level_of(error))
         return None
-    _fear_greed_cache[:] = [time.time(), index]
-    return index
+    _fear_greed_cache[:] = [time.time(), history]
+    return history
+
+
+def crypto_fear_greed():
+    """Today's value of the Crypto Fear & Greed index (fear_greed_history): (value, classification, UTC day) or
+    None."""
+    history = fear_greed_history()
+    if not history:
+        return None
+    day, value, label = history[0]
+    return value, label, day
+
+
+def fear_greed_facts():
+    """Today's value of the index with what describes it (no forecast): how many days in a row it has had the same
+    classification (calendar days, since), its value 7, 30 and 90 days before, and on what share of all days since
+    the start of the history it was lower. Only today's value when the history is not there; None without a value."""
+    history = fear_greed_history()
+    if not history:
+        index = crypto_fear_greed()
+        if index is None:
+            return None
+        value, label, day = index
+        return {'value': value, 'label': label, 'day': day, 'days': None}
+    day, value, label = history[0]
+    since = day
+    for older_day, _, older_label in history[1:]:
+        if older_label != label:
+            break
+        since = older_day
+    by_day = {row_day: row_value for row_day, row_value, _ in history}
+
+    def before(days):   # the value on that day, or the latest one before it (the history has two small gaps)
+        target = day - timedelta(days=days)
+        earlier = [row_day for row_day in by_day if row_day <= target]
+        return by_day[max(earlier)] if earlier else None
+
+    values = np.array([row_value for _, row_value, _ in history], dtype=float)
+    return {'value': value, 'label': label, 'day': day, 'days': (day - since).days + 1, 'since': since,
+            'before': {days: before(days) for days in (7, 30, 90)}, 'lower': float((values < value).mean() * 100),
+            'start': history[-1][0]}
 
 
 def fear_greed_line():
-    """Last line of a Bitcoin alarm, e.g. 'Crypto Fear & Greed: 25 (Extreme Fear, 09/12/2026) · Source:
-    Alternative.me'; '' if not available."""
-    index = crypto_fear_greed()
-    if index is None:
+    """Last line of a Bitcoin alarm, e.g. 'Crypto Fear & Greed: 13 (Extreme Fear for 37 days, 20/12/2026; lower
+    on 6 % of the days since 02/2018) · Source: Alternative.me'; '' if not available."""
+    facts = fear_greed_facts()
+    if facts is None:
         return ''
-    value, label, day = index
-    return f"Crypto Fear & Greed: {value} ({label}, {day:%d/%m/%Y}) · Source: Alternative.me"
+    if facts['days'] is None:
+        return f"Crypto Fear & Greed: {facts['value']} ({facts['label']}, {facts['day']:%d/%m/%Y}) · Source: Alternative.me"
+    return (f"Crypto Fear & Greed: {facts['value']} ({facts['label']} for {plural(facts['days'], 'day')}, "
+            f"{facts['day']:%d/%m/%Y}; lower on {facts['lower']:.0f} % of the days since {facts['start']:%m/%Y}) "
+            f"· Source: Alternative.me")
+
+
+def fear_greed_short():
+    """The index in a few words for 'At a glance', e.g. 'Crypto Fear & Greed 13 – Extreme Fear for 37 days; lower on
+    6 % of the days since 2018 (Alternative.me)'; '' if not available."""
+    facts = fear_greed_facts()
+    if facts is None:
+        return ''
+    if facts['days'] is None:
+        return f"Crypto Fear & Greed {facts['value']} – {facts['label']} (Alternative.me, {facts['day']:%d/%m/%Y})"
+    return (f"Crypto Fear & Greed {facts['value']} – {facts['label']} for {plural(facts['days'], 'day')}; lower on "
+            f"{facts['lower']:.0f} % of the days since {facts['start']:%Y} (Alternative.me)")
 
 
 def fear_greed_prompt_text():
-    """The index for the AI prompt (Bitcoin only), with source, date and how to use it."""
-    index = crypto_fear_greed()
-    if index is None:
+    """The index for the AI prompt (Bitcoin only), with source, date, its course and how to use it."""
+    facts = fear_greed_facts()
+    if facts is None:
         return 'Crypto Fear & Greed index (source: Alternative.me): not available'
-    value, label, day = index
-    return (f"Crypto Fear & Greed index (source: Alternative.me, value of {day:%d/%m/%Y}): {value} = {label} "
-            f"(0 = extreme fear, 100 = extreme greed); the mood of the whole crypto market, partly built from price, "
-            f"volatility and volume - context only, not an independent confirmation and no buy or sell signal")
+    text = (f"Crypto Fear & Greed index (source: Alternative.me, value of {facts['day']:%d/%m/%Y}): {facts['value']} = "
+            f"{facts['label']} (0 = extreme fear, 100 = extreme greed)")
+    if facts['days'] is not None:
+        earlier = ', '.join(f"{days} days before {value}" for days, value in facts['before'].items() if value is not None)
+        text += (f"; {facts['label']} for {plural(facts['days'], 'day')} in a row (since {facts['since']:%d/%m/%Y})"
+                 + (f"; {earlier}" if earlier else '')
+                 + f"; lower on {facts['lower']:.0f} % of the days since {facts['start']:%d/%m/%Y}")
+    # CaSa's checks of 20/12/2026 (decisions.md): Bitcoin's own 30-day change, distance from the 200-day average and fall
+    # from the 365-day high explain 74 % of the index's daily ups and downs since 2018; backtests/fear_greed.py
+    return (text + "; the mood of the whole crypto market: about three quarters of its daily ups and downs follow "
+            "Bitcoin's own price (its change, its distance from the 200-day average, its fall from the high; CaSa's "
+            "check since 2018), and after a fall below 20 Bitcoin did no better over the next 60 days than on an "
+            "average day (CaSa's backtest since 2018) - context only, not an independent confirmation and no buy or "
+            "sell signal")
+
+
+def plural(number, word):
+    """'1 day', '37 days'."""
+    return f"{number} {word}{'' if number == 1 else 's'}"
+
+
+# OFR Financial Stress Index (Office of Financial Research of the US Treasury; data-source check of 20/12/2026): a
+# free CSV without a key, daily since 2000, about two business days behind, a US government work (no copyright, the
+# source is named). 33 market figures; 0 = average stress since 2000, above 0 more. The parts add up to the total,
+# once by kind (credit, equity valuation, funding, safe assets, volatility) and once by region.
+OFR_FSI_URL = 'https://www.financialresearch.gov/financial-stress-index/data/fsi.csv'
+OFR_REGIONS = ('United States', 'Other advanced economies', 'Emerging markets')
+_stress_cache = []   # [time, DataFrame]
+
+
+def financial_stress():
+    """The OFR Financial Stress Index as a DataFrame (index: day; columns 'OFR FSI' and its parts), kept for 12
+    hours; None if not available."""
+    if _stress_cache and time.time() - _stress_cache[0] < 12 * 3600:
+        return _stress_cache[1]
+    try:
+        response = requests.get(OFR_FSI_URL, timeout=30, headers={'User-Agent': 'CaSa (private analysis tool)'})
+        response.raise_for_status()
+        data = pd.read_csv(io.StringIO(response.text))
+        data['Date'] = pd.to_datetime(data['Date'])
+        data = data.set_index('Date').sort_index()
+        for column in ('OFR FSI',) + OFR_REGIONS:
+            data[column] = pd.to_numeric(data[column], errors='coerce')
+        data = data.dropna(subset=['OFR FSI'])
+        if len(data) < 250:
+            raise ValueError(f"only {len(data)} values")
+    except Exception as error:   # extra information: never stops the analysis or the prompt
+        log_print(f"OFR Financial Stress Index not available: {error}", level_of(error))
+        return None
+    _stress_cache[:] = [time.time(), data]
+    return data
+
+
+def stress_facts():
+    """Today's value of the OFR Financial Stress Index (its latest day) with its value 20 values before, on what
+    share of the days since the start it was lower, and the parts of the three regions; None if not available."""
+    data = financial_stress()
+    if data is None or data.empty:
+        return None
+    total = data['OFR FSI']
+    value = float(total.iloc[-1])
+    return {'value': value, 'day': pd.Timestamp(total.index[-1]),
+            'before': float(total.iloc[-21]) if len(total) > 20 else None,
+            'lower': float((total < value).mean() * 100), 'start': pd.Timestamp(total.index[0]),
+            'regions': {region: float(data[region].iloc[-1]) for region in OFR_REGIONS
+                        if region in data and pd.notna(data[region].iloc[-1])}}
+
+
+def stress_word(lower):
+    """The stress in words by its rank since 2000 (lower = share of the days with a lower value), not by its sign:
+    crises pull the average up, so half of all days lie below about -1.3 (checked 20/12/2026)."""
+    return ('high stress' if lower >= 90 else 'raised stress' if lower >= 75 else 'low stress' if lower <= 25
+            else 'normal stress')
+
+
+def stress_prompt_text():
+    """The OFR index for the AI prompt (stocks, ETFs, commodities)."""
+    facts = stress_facts()
+    if facts is None:
+        return 'OFR Financial Stress Index: not available'
+    regions = ', '.join(f"{region} {value:+.2f}" for region, value in facts['regions'].items())
+    before = f"; 20 values before {facts['before']:+.2f}" if facts['before'] is not None else ''
+    return (f"OFR Financial Stress Index (source: Office of Financial Research, value of {facts['day']:%d/%m/%Y}, about "
+            f"two business days behind): {facts['value']:+.2f} (0 = average since {facts['start']:%Y}, above 0 more "
+            f"stress; 33 figures of credit, equity valuation, funding, safe assets and volatility){before}; lower on "
+            f"{facts['lower']:.0f} % of the days since {facts['start']:%Y} = {stress_word(facts['lower'])}"
+            + (f"; parts by region: {regions}" if regions else '')
+            + " - the whole financial market, context only, no buy or sell signal")
+
+
+def stress_short():
+    """The OFR index in a few words for 'At a glance'; '' if not available."""
+    facts = stress_facts()
+    if facts is None:
+        return ''
+    return (f"{stress_word(facts['lower']).capitalize()} (OFR Financial Stress Index {facts['value']:+.1f}; lower on "
+            f"{facts['lower']:.0f} % of the days since {facts['start']:%Y}; {facts['day']:%d/%m/%Y})")
+
+
+# Investment risk of an asset (AI evaluation, 20/12/2026): the fluctuation of the daily closes in EUR over five years,
+# sorted into the seven EU risk classes (PRIIPs SRI, Delegated Regulation (EU) 2017/653, Annex II: the limits of the
+# yearly VaR-equivalent volatility). CaSa applies the limits to the plain volatility: a property of the asset, not the
+# official class of a product. In CaSa's data (131 assets, 2016-2026) volatility, downside deviation and expected
+# shortfall gave the same order (rank correlation 0.99), and only volatility stayed stable from one five-year period to
+# the next (0.73; the largest fall 0.11, the return -0.12): one figure, no forecast of a return.
+RISK_YEARS = 5
+RISK_MIN_YEARS = 2   # shorter histories get no class
+# A class changes only after the volatility was in another class for four month ends in a row (the EU rule against
+# flickering). Check of 20/12/2026 (124 assets, month ends of five years): without the rule the class changed 0.18
+# times per asset and year, up to 9 times in five years for a value on a limit; with it 0.13 times, at most 3.
+RISK_HOLD_MONTHS = 4
+RISK_STEADY_MONTHS = 12   # the month ends looked at for the rule
+RISK_CLASS_LIMITS = (0.5, 5.0, 12.0, 20.0, 30.0, 80.0)   # % a year: class 1 below 0.5, class 7 from 80
+RISK_CLASS_WORDS = ('lowest', 'low', 'medium-low', 'medium', 'medium-high', 'high', 'highest')   # as in the EU texts
+WORLD_MARKET = 'VWCE.DE'   # the comparison: FTSE All-World (Finanztest's idea: class 7 of 12 = the world market)
+WORLD_MARKET_NAME = 'the world stock market (FTSE All-World, VWCE.DE)'
+_long_cache = {}   # ticker -> (time, prices or None), kept for a day
+
+
+def long_prices(asset_type, symbol):
+    """Daily closes in EUR of the last RISK_YEARS + 1 years from Yahoo (finished trading days, without filler rows;
+    the year more for the four-month rule of the class), as a Series by day; kept for a day. Cryptos only those in
+    YAHOO_CRYPTO (CoinGecko's free API has one year). None if not available."""
+    ticker = symbol if asset_type == 'stock' else YAHOO_CRYPTO.get(symbol.lower())
+    if not ticker:
+        return None
+    cached = _long_cache.get(ticker)
+    if cached and time.time() - cached[0] < 86400:
+        return cached[1]
+    prices = None
+    try:
+        stock = yf.Ticker(ticker)
+        hist = stock.history(period='10y', interval='1d', timeout=20, auto_adjust=False)   # no '6y' at Yahoo
+        hist = hist[hist['Close'] > 0]
+        hist = _drop_filler_rows(ticker, hist)
+        if not hist.empty:
+            prices = stock_prices_in_eur(stock, hist, '10y')
+            day = pd.Timestamp(hist.index[-1])
+            # a running day is no close: crypto by the UTC day, stocks by the trading hours (running_day)
+            running = (day.date() >= pd.Timestamp.now(tz='UTC').date() if asset_type == 'crypto'
+                       else running_day(day, stock.get_history_metadata()))
+            if running:
+                prices = prices.iloc[:-1]
+            prices.index = pd.DatetimeIndex(local_days(hist.index[:len(prices)]))
+            prices = prices[prices.index > prices.index[-1] - pd.DateOffset(years=RISK_YEARS + 1)]
+    except Exception as error:   # extra information: never stops the analysis or the prompt
+        log_print(f"Five-year history of {ticker} not available: {error}", level_of(error))
+        prices = None
+    _long_cache[ticker] = (time.time(), prices)
+    return prices
+
+
+def class_of_volatility(volatility):
+    """Risk class 1-7 of a volatility in % a year (RISK_CLASS_LIMITS; a value on a limit belongs to the higher class,
+    as in the EU rule)."""
+    return 1 + sum(volatility >= limit for limit in RISK_CLASS_LIMITS)
+
+
+def risk_figures(prices):
+    """Figures of a price history (daily closes in EUR): volatility a year in % (log returns, as many values a year
+    as the history has: about 252 for stocks, 365 for crypto), the largest fall from a high in % with its days,
+    the fluctuation of the last 20 values against the whole history, the risk class 1-7 and its word.
+    None when the history is shorter than RISK_MIN_YEARS."""
+    prices = prices.dropna().astype(float)
+    prices = prices[prices > 0]
+    if len(prices) < 250:
+        return None
+    years = (pd.Timestamp(prices.index[-1]) - pd.Timestamp(prices.index[0])).days / 365.25
+    if years < RISK_MIN_YEARS:
+        return None
+    returns = np.log(prices).diff().dropna()
+    volatility = float(returns.std() * math.sqrt(len(returns) / years) * 100)
+    falls = prices / prices.cummax() - 1
+    low_day = falls.idxmin()
+    high_day = prices.loc[:low_day].idxmax()
+    risk_class = class_of_volatility(volatility)
+    return {'volatility': volatility, 'fall': float(falls.min() * 100), 'high_day': pd.Timestamp(high_day),
+            'low_day': pd.Timestamp(low_day), 'years': years, 'class': risk_class,
+            'word': RISK_CLASS_WORDS[risk_class - 1],
+            'recent': float(returns.tail(20).std() / returns.std()) if returns.std() > 0 else None,
+            'last_day': pd.Timestamp(prices.index[-1])}
+
+
+def last_years(prices, years=RISK_YEARS):
+    """The values of the last `years` years of a Series by day."""
+    return prices[prices.index > prices.index[-1] - pd.DateOffset(years=years)]
+
+
+def steady_class(prices):
+    """The risk class with the EU rule against flickering: the class of the five-year window at each month end of
+    the last RISK_STEADY_MONTHS months and today; the class shown changes only after RISK_HOLD_MONTHS of them in a row
+    had another class. None without a class."""
+    end = prices.index[-1]
+    points = [day for day in pd.date_range(end - pd.DateOffset(months=RISK_STEADY_MONTHS), end, freq='ME')
+              if day < end] + [end]
+    classes = []
+    for point in points:
+        figures = risk_figures(last_years(prices[prices.index <= point]))
+        if figures:
+            classes.append(figures['class'])
+    if not classes:
+        return None
+    shown, streak = classes[0], 0
+    for value in classes[1:]:
+        streak = streak + 1 if value != shown else 0
+        if streak >= RISK_HOLD_MONTHS:
+            shown, streak = value, 0
+    return shown
+
+
+def investment_risk(asset_type, symbol):
+    """risk_figures() of the last five years plus the class with the four-month rule ('class'; 'raw_class' = the class
+    of today's window alone) and the comparison with the world stock market ('world': its volatility, 'factor': how
+    many times as volatile); None without a long enough history."""
+    prices = long_prices(asset_type, symbol)
+    risk = risk_figures(last_years(prices)) if prices is not None and len(prices) else None
+    if risk is None:
+        return None
+    risk['raw_class'] = risk['class']
+    risk['class'] = steady_class(prices) or risk['class']
+    risk['word'] = RISK_CLASS_WORDS[risk['class'] - 1]
+    world = None if (asset_type == 'stock' and symbol.upper() == WORLD_MARKET) else long_prices('stock', WORLD_MARKET)
+    world_risk = risk_figures(last_years(world)) if world is not None and len(world) else None
+    if asset_type == 'stock' and symbol.upper() == WORLD_MARKET:
+        world_risk = risk
+    risk['world'] = world_risk['volatility'] if world_risk else None
+    risk['factor'] = risk['volatility'] / world_risk['volatility'] if world_risk and world_risk['volatility'] else None
+    return risk
+
+
+def risk_prompt_text(risk):
+    """The investment risk for the AI prompt."""
+    if risk is None:
+        return 'not available (no daily history of at least two years)'
+    text = (f"class {risk['class']} of 7 ({risk['word']}) - CaSa's own class: the limits of the EU risk classes "
+            f"(PRIIPs) applied to the volatility of the daily closes in EUR over the last {risk['years']:.1f} years, "
+            f"not the official class of a product: {risk['volatility']:.0f} % a year")
+    if risk.get('raw_class', risk['class']) != risk['class']:
+        text += (f" (today's five years alone would give class {risk['raw_class']}; as in the EU rule a class changes "
+                 f"only after four months in a row)")
+    if risk['factor'] is not None:
+        text += (f", {risk['factor']:.1f} times as volatile as {WORLD_MARKET_NAME}: {risk['world']:.0f} %"
+                 if abs(risk['factor'] - 1) > 0.05 else f", about as volatile as {WORLD_MARKET_NAME}")
+    text += (f"; largest fall {risk['fall']:.0f} % (from the high of {risk['high_day']:%d/%m/%Y} to "
+             f"{risk['low_day']:%d/%m/%Y})")
+    if risk['recent'] is not None:
+        text += f"; last 20 days {risk['recent']:.1f} times its usual daily fluctuation of these years"
+    return text
+
+
+def risk_short(risk):
+    """The investment risk in a few words for 'At a glance', e.g. '6 of 7 (high) · 3.6 times as volatile as the world
+    stock market · largest fall in 5 years -66 %'; '' without it."""
+    if risk is None:
+        return ''
+    parts = [f"{risk['class']} of 7 ({risk['word']})"]
+    if risk['factor'] is not None:
+        parts.append(f"{risk['factor']:.1f} times as volatile as the world stock market"
+                     if abs(risk['factor'] - 1) > 0.05 else 'about as volatile as the world stock market')
+    parts.append(f"largest fall in {risk['years']:.0f} years {risk['fall']:.0f} %")
+    return ' · '.join(parts)
 
 
 def crypto_market_text(name, prices=None, bitcoin_prices=None):
@@ -1596,9 +2095,11 @@ def position_balances(state, df, dividends=None):
     return state
 
 
-def calc_state_fuctions(state, df, dividends=None):
+def calc_state_fuctions(state, df, dividends=None, eur=None):
     # update balances and indicators into grouped state
     # dividends: dividend per share in EUR by ex-date (dividends_per_share), stocks only
+    # eur: the same days in euro at each day's rate (stocks analysed on exchange_prices): position, profit, day change
+    prices = eur if eur is not None and len(eur) >= 3 else df
 
     # Guard: need at least 3 rows for -1, -2, -3 indexing
     if df is None or df.empty or len(df) < 3:
@@ -1607,16 +2108,16 @@ def calc_state_fuctions(state, df, dividends=None):
 
     # Safe reads of prices/emas
     try:
-        last_price = float(df['Price'].iloc[-1])
-        prev_price = float(df['Price'].iloc[-2])
-        prev2_price = float(df['Price'].iloc[-3])
+        last_price = float(prices['Price'].iloc[-1])
+        prev_price = float(prices['Price'].iloc[-2])
+        prev2_price = float(prices['Price'].iloc[-3])
     except Exception as e:
         log_print(f"calc_state_fuctions: Price read error: {e}", 'WARN')
         return state
 
     amount = float(getattr(state, 'amount_crypto_stock', 0) or 0)
     buy_balance = float(getattr(state, 'buy_balance_eur', 0) or 0)
-    position_balances(state, df, dividends)   # value, day and total P&L, dividends
+    position_balances(state, prices, dividends)   # value, day and total P&L, dividends
 
     # price change pct (guard divide by zero)
     state.current_one_day_price_change_pct = (last_price - prev_price) / prev_price * 100 if prev_price else 0.0
@@ -1646,6 +2147,20 @@ def calc_state_fuctions(state, df, dividends=None):
     return state
         
 
+def live_state(state, df, live, dividends=None):
+    """The position with the current price of a running day (finished_days): value, day and total P&L, and the day
+    change against the last close (the loss limit is a price alarm). Everything else in the state stays that of the
+    finished days."""
+    if live is None or df is None or df.empty:
+        return state
+    close = float(df['Price'].iloc[-1])
+    rows = pd.DataFrame({'Date': [df['Date'].iloc[-1], live['date']], 'Price': [close, live['price']]})
+    position_balances(state, rows, dividends)
+    state.yesterday_one_day_price_change_pct = getattr(state, 'current_one_day_price_change_pct', 0.0)
+    state.current_one_day_price_change_pct = (live['price'] / close - 1) * 100 if close else 0.0
+    return state
+
+
 def bollinger_bands(df, column='Price', window=20, num_std=2):
     sma = df[column].rolling(window=window).mean()
     rstd = df[column].rolling(window=window).std()
@@ -1654,10 +2169,16 @@ def bollinger_bands(df, column='Price', window=20, num_std=2):
     return sma, upper_band, lower_band
 
 
-def ROC5(df, column='Price', window=7):
+def ROC5(df, column='Price', window=7, basis='start'):
     """
     Calculate rolling slope percentage for a given column over a specified window.
     Returns a Series with the percentage change based on linear regression slope.
+    basis 'start' (the price, "5-day trend line +X %"): the rise of the regression line relative to its start. A start
+    at or below zero (only when the price rises to several times its level within the window) is measured relative to
+    the mean instead, so that the sign stays the sign of the slope.
+    basis 'mean' (the volume, VROC5): relative to the mean of the window. One day with a high volume pulls the start
+    of the line to near or below zero: relative to the start [10, 10, 10, 10, 200] gave -543 % and [0, 0, 0, 0, 100]
+    -400 % (data-quality review 20/12/2026); relative to the mean they are +317 % and +400 %.
     """
     if column not in df.columns:
         return pd.Series(index=df.index, dtype=float)
@@ -1671,10 +2192,12 @@ def ROC5(df, column='Price', window=7):
     x_centered = np.arange(window) - (window - 1) / 2
     windows = np.lib.stride_tricks.sliding_window_view(y, window)    # one row per window
     slope = windows @ x_centered / (x_centered ** 2).sum()           # a window with NaN gives NaN
-    y_start = windows.mean(axis=1) - slope * (window - 1) / 2        # regression line at x = 0
-    y_end = y_start + slope * (window - 1)                           # regression line at x = window-1
+    mean = windows.mean(axis=1)
+    rise = slope * (window - 1)                                      # regression line from x = 0 to x = window-1
+    y_start = mean - rise / 2                                        # regression line at x = 0
     with np.errstate(divide='ignore', invalid='ignore'):
-        slope_pct = np.where(y_start == 0, np.nan, (y_end / y_start - 1) * 100)
+        of_mean = np.where(mean > 0, rise / mean * 100, np.nan)
+        slope_pct = of_mean if basis == 'mean' else np.where(y_start > 0, rise / y_start * 100, of_mean)
 
     rolling_slope = np.full(len(y), np.nan)
     rolling_slope[window - 1:] = slope_pct
@@ -1774,15 +2297,229 @@ def human_format_euro(num, pos):
     return human_format(num, pos) + '€'
 
 
-def volume_profile(df, edges):
+def chart_currency(df):
+    """(sign, units per euro) of the prices a chart shows: the currency of the exchange for a stock quoted outside
+    the euro (its bars are exchange_prices: the exchange's prices at one rate, so the drawn line is the line of the
+    exchange), else ('€', 1.0)."""
+    currency = df.attrs.get('currency', 'EUR')
+    if currency == 'EUR' or 'PriceNative' not in df or df.empty:
+        return '€', 1.0
+    per_euro = float(df['PriceNative'].iloc[-1]) / float(df['Price'].iloc[-1]) if df['Price'].iloc[-1] else 0.0
+    if not per_euro > 0 or not np.isfinite(per_euro):
+        return '€', 1.0
+    sign = CURRENCY_SIGNS.get(currency, currency)
+    return (sign if len(sign) == 1 else ' ' + sign), per_euro
+
+
+VOLUME_ROWS = (40, 150)   # volume profile: rows between these, a row about a third of a typical bar's range
+VALUE_AREA = 0.70         # share of the volume in the value area (TradingView, Market Profile)
+HOURLY_DIR = 'hourly_bars'   # cache of hourly bars for the volume profile (in the data folder, private)
+HOURLY_FRESH = 3600          # seconds: a younger cache file is used as it is
+HOURLY_KEEP_DAYS = 760       # older hourly bars are dropped from the cache
+HOURLY_CRYPTO_DAYS = 150     # Binance: hourly candles loaded the first time (about 100 shown days and more)
+
+
+def spread_volume(low, high, volume, edges):
+    """Volume per price row: each bar's volume spread evenly from its low to its high, a bar without range all at
+    its price. Volume outside the edges is left out."""
+    low, high = np.asarray(low, float), np.asarray(high, float)
+    volume = np.nan_to_num(np.asarray(volume, float))
+    width = high - low
+    overlap = np.clip(np.minimum(edges[1:], high[:, None]) - np.maximum(edges[:-1], low[:, None]), 0, None)
+    share = np.divide(overlap, width[:, None], out=np.zeros_like(overlap), where=width[:, None] > 0)
+    flat = ~(width > 0)
+    return (volume[:, None] * share).sum(axis=0) + np.histogram(low[flat], bins=edges, weights=volume[flat])[0]
+
+
+def profile_rows(low, high, lower, upper):
+    """Rows of the volume profile the data can carry: a row about a third of a bar's typical (median) range, between
+    40 and 150. Measured 20/12/2026 (SAP, Microsoft, Nestle, VWCE, Bitcoin): daily bars match a profile from hourly
+    bars at 24 rows (0.98) but less at 100-150 rows (0.95, worst 0.80): finer rows from daily bars show peaks that
+    are not there; hourly bars match 5-minute bars at 100-150 rows (0.98)."""
+    low, high = np.asarray(low, float), np.asarray(high, float)
+    middle = (low + high) / 2
+    known = np.isfinite(low) & np.isfinite(high) & (middle > 0)
+    typical = float(np.median((high[known] - low[known]) / middle[known])) if known.any() else 0.0
+    centre = (lower + upper) / 2
+    if not typical > 0 or not centre > 0 or not upper > lower:
+        return VOLUME_ROWS[0]
+    return int(np.clip(np.ceil((upper - lower) / (typical / 3 * centre)), *VOLUME_ROWS))
+
+
+def value_area(profile, share=VALUE_AREA):
+    """(POC row, lowest row, highest row) of the value area: from the row with the most volume (point of control)
+    the larger of the two neighbouring rows is added until the area holds 70 % of the volume (as TradingView; a tie
+    goes to the row above)."""
+    profile = np.asarray(profile, float)
+    poc = int(np.argmax(profile))
+    low = high = poc
+    total, inside = profile.sum(), profile[poc]
+    while inside < share * total and (low > 0 or high < len(profile) - 1):
+        up = profile[high + 1] if high < len(profile) - 1 else -1.0
+        down = profile[low - 1] if low > 0 else -1.0
+        if up >= down:
+            high += 1
+            inside += up
+        else:
+            low -= 1
+            inside += down
+    return poc, low, high
+
+
+def _yahoo_hourly(symbol):
+    """Yahoo's hourly bars of the last 6 months in the currency of the exchange (pence as pounds, as PriceNative)."""
+    ticker = yf.Ticker(symbol)
+    hist = ticker.history(period='6mo', interval='1h', auto_adjust=False, timeout=20)
+    if hist is None or hist.empty:
+        return None
+    unit = 0.01 if ticker.get_history_metadata().get('currency') in ('GBp', 'GBX') else 1.0
+    index = pd.DatetimeIndex(hist.index)
+    utc = index.tz_convert('UTC').tz_localize(None) if index.tz is not None else index
+    return pd.DataFrame({'Time': utc, 'Day': index.strftime('%Y-%m-%d'),   # Day: the exchange's own date
+                         'High': hist['High'].to_numpy(float) * unit, 'Low': hist['Low'].to_numpy(float) * unit,
+                         'Close': hist['Close'].to_numpy(float) * unit,
+                         'Volume': hist['Volume'].fillna(0).to_numpy(float)}).dropna(subset=['High', 'Low'])
+
+
+def _binance_hourly(coin, cached):
+    """Binance's public hourly candles of the coin's pair (free, no key, 1000 per request), from the last cached hour
+    on (the first time 150 days); Day is the UTC date, as CoinGecko's daily values."""
+    pair = _binance_pair(coin)
+    if pair is None:
+        return None
+    if cached is not None and not cached.empty:
+        start = int(pd.Timestamp(cached['Time'].max()).value // 10**6)
+    else:
+        start = int((pd.Timestamp.now(tz='UTC') - pd.Timedelta(days=HOURLY_CRYPTO_DAYS)).value // 10**6)
+    rows = []
+    for _ in range(6):   # at most 6000 hours (250 days)
+        response = requests.get('https://api.binance.com/api/v3/klines', timeout=20,
+                                params={'symbol': pair, 'interval': '1h', 'startTime': start, 'limit': 1000})
+        response.raise_for_status()
+        batch = response.json()
+        rows += batch
+        if len(batch) < 1000:
+            break
+        start = int(batch[-1][0]) + 3_600_000
+    if not rows:
+        return None
+    candles = pd.DataFrame([row[:6] for row in rows], columns=['Open time', 'Open', 'High', 'Low', 'Close', 'Volume'])
+    times = pd.to_datetime(candles['Open time'].astype('int64'), unit='ms')
+    return pd.DataFrame({'Time': times, 'Day': times.dt.strftime('%Y-%m-%d'),
+                         'High': candles['High'].astype(float), 'Low': candles['Low'].astype(float),
+                         'Close': candles['Close'].astype(float), 'Volume': candles['Volume'].astype(float)})
+
+
+def hourly_bars(asset_type, symbol):
+    """Hourly bars (Time in UTC, Day, High, Low, Close, Volume) in the currency of their source, for the volume
+    profile: stocks from Yahoo (the last 6 months), crypto from Binance's candles of the coin's pair. Kept in
+    hourly_bars/ in the data folder: a file younger than an hour is used as it is, otherwise the new bars are added
+    (bars older than 760 days dropped). None without bars: the chart then spreads each day over its daily range."""
+    path = os.path.join(HOURLY_DIR, re.sub(r'[^A-Za-z0-9._-]', '_', f"{asset_type}_{symbol}") + '.csv')
+    cached = None
+    if os.path.exists(path):
+        try:
+            cached = pd.read_csv(path, parse_dates=['Time'], dtype={'Day': str})
+        except (OSError, ValueError) as error:
+            log_print(f"{symbol}: hourly bars of the cache unreadable ({str(error).strip()[:120]})", 'WARN')
+        if cached is not None and time.time() - os.path.getmtime(path) < HOURLY_FRESH:
+            return cached
+    try:
+        new = _yahoo_hourly(symbol) if asset_type == 'stock' else _binance_hourly(symbol, cached)
+    except Exception as error:
+        log_print(f"{symbol}: no hourly bars for the volume profile ({str(error).strip()[:120]})", level_of(error))
+        return cached
+    if new is None or new.empty:
+        return cached
+    bars = new if cached is None or cached.empty else pd.concat([cached, new], ignore_index=True)
+    bars = bars.drop_duplicates('Time', keep='last').sort_values('Time')
+    bars = bars[bars['Time'] >= bars['Time'].max() - pd.Timedelta(days=HOURLY_KEEP_DAYS)].reset_index(drop=True)
+    try:
+        os.makedirs(HOURLY_DIR, exist_ok=True)
+        bars.to_csv(path, index=False)
+    except OSError as error:
+        log_print(f"{symbol}: hourly bars not saved ({str(error).strip()[:120]})", 'WARN')
+    return bars
+
+
+def chart_volume_bars(df, asset_type, symbol, data_type):
+    """The hourly bars of the shown values for the chart's volume profile, in the chart's prices: Low, High, Volume,
+    Day. Stocks (daily charts): Yahoo's hourly bars with the day's factor of the chart (its price / the price of the
+    exchange), each day scaled to the day's full volume - Yahoo's hourly bars miss the opening and closing auctions
+    (SAP about half of the day's volume, Oracle 86 %, 20/12/2026). Crypto: Binance's hourly candles with CoinGecko's
+    price / Binance's close (daily charts per UTC day, scaled to CoinGecko's volume of the day; hourly charts one
+    factor for all and Binance's own volume - CoinGecko's hourly volume is a rolling 24-hour sum); a day more than
+    10 % off is left out (another coin). Hourly stock charts: None (their own bars have high and low). None without
+    hourly bars: the profile then uses the daily ranges (marked as estimated)."""
+    if (asset_type == 'stock' and data_type != '100d') or asset_type not in ('stock', 'crypto') or df is None \
+            or df.empty or 'Date' not in df:
+        return None
+    bars = hourly_bars(asset_type, symbol)
+    if bars is None or bars.empty:
+        return None
+    bars = bars.dropna(subset=['High', 'Low', 'Close'])
+    dates = pd.to_datetime(df['Date'])
+    days = pd.Series(dates.dt.strftime('%Y-%m-%d').to_numpy(), index=df.index)
+    if data_type == '100h':
+        start, end = dates.min() - pd.Timedelta(hours=1), dates.max()
+        times = pd.to_datetime(bars['Time'])
+        if dates.dt.tz is not None:
+            start, end = start.tz_convert('UTC').tz_localize(None), end.tz_convert('UTC').tz_localize(None)
+        bars = bars[(times >= start) & (times <= end)]
+        if bars.empty:
+            return None
+        hours = dates.dt.tz_convert('UTC').dt.tz_localize(None) if dates.dt.tz is not None else dates
+        closes = bars.set_index(pd.to_datetime(bars['Time']).dt.floor('h'))['Close']
+        closes = closes[~closes.index.duplicated(keep='last')]
+        matched = closes.reindex(hours.dt.floor('h').to_numpy()).to_numpy()
+        factor = df['Price'].to_numpy(float) / matched
+        factor = factor[np.isfinite(factor)]
+        if not len(factor) or not 0.6 < np.median(factor) < 1.4:
+            return None
+        middle = float(np.median(factor))
+        return pd.DataFrame({'Low': bars['Low'].to_numpy() * middle, 'High': bars['High'].to_numpy() * middle,
+                             'Volume': bars['Volume'].to_numpy(float), 'Day': bars['Day'].to_numpy()})
+    bars = bars[bars['Day'].isin(set(days))]
+    if bars.empty:
+        return None
+    if asset_type == 'stock':
+        if 'PriceNative' not in df:
+            return None
+        factors = (df['Price'] / df['PriceNative']).groupby(days).last()
+    else:
+        closes = bars.groupby('Day')['Close'].last()
+        factors = df['Price'].groupby(days).last() / closes.reindex(df['Price'].groupby(days).last().index)
+        middle = np.nanmedian(factors.to_numpy(float)) if factors.notna().any() else np.nan
+        if not 0.6 < middle < 1.4:
+            log_print(f"Binance {symbol}: the price does not fit CoinGecko's, the volume profile uses the daily "
+                      f"ranges", 'WARN')
+            return None
+        factors = factors[(factors / middle - 1).abs() <= 0.1]
+    factor = bars['Day'].map(factors).to_numpy(float)
+    day_volume = df['Volume'].groupby(days).sum() if 'Volume' in df else None
+    bar_sum = bars.groupby('Day')['Volume'].transform('sum').to_numpy(float)
+    full = bars['Day'].map(day_volume).to_numpy(float) if day_volume is not None else bar_sum
+    weight = np.divide(full, bar_sum, out=np.zeros_like(bar_sum), where=bar_sum > 0)
+    keep = np.isfinite(factor) & (bar_sum > 0) & np.isfinite(weight)
+    if not keep.any():
+        return None
+    return pd.DataFrame({'Low': bars['Low'].to_numpy()[keep] * factor[keep],
+                         'High': bars['High'].to_numpy()[keep] * factor[keep],
+                         'Volume': bars['Volume'].to_numpy(float)[keep] * weight[keep],
+                         'Day': bars['Day'].to_numpy()[keep]})
+
+
+def volume_profile(df, edges, keep=None):
     """Volume per price row (like TradingView's volume profile): each day's volume spread evenly over the
     prices it traded at, from the day's low to its high (stocks: PriceHigh/PriceLow; crypto: ProfileHigh/
     ProfileLow from Binance, crypto_day_range); without them from the previous close to the close. Volume outside
-    the edges is left out.
+    the edges is left out. keep: the days to count (the others have hourly bars), their previous close from df.
     The closing price alone (until 12/12/2026) put a whole day into one row: about 4 days per row looked random
     next to TradingView (Snowflake, 100 days: 6 of 24 rows empty, similarity to hourly bars 0.81, now 0.98)."""
     price = df['Price'].to_numpy(float)
     volume = df['Volume'].to_numpy(float)
+    if keep is not None:
+        volume = np.where(keep, volume, 0.0)
     previous = np.concatenate((price[:1], price[:-1]))
     low, high = np.minimum(price, previous), np.maximum(price, previous)
     for high_column, low_column in (('PriceHigh', 'PriceLow'), ('ProfileHigh', 'ProfileLow')):
@@ -1791,14 +2528,11 @@ def volume_profile(df, edges):
             known = np.isfinite(day_high) & np.isfinite(day_low)
             low = np.where(known, np.minimum(day_low, price), low)
             high = np.where(known, np.maximum(day_high, price), high)
-    width = high - low
-    overlap = np.clip(np.minimum(edges[1:], high[:, None]) - np.maximum(edges[:-1], low[:, None]), 0, None)
-    share = np.divide(overlap, width[:, None], out=np.zeros_like(overlap), where=width[:, None] > 0)
-    flat = width <= 0   # no range (e.g. the first day without a previous close): all at the price
-    return (volume[:, None] * share).sum(axis=0) + np.histogram(price[flat], bins=edges, weights=volume[flat])[0]
+    return spread_volume(low, high, volume, edges)   # no range (e.g. the first day): all at the price
 
 
-def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None):
+def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None):
+    """The chart of the shown values; volume_bars: the hourly bars of the volume profile (chart_volume_bars)."""
     if df is None or df.empty:
         raise ValueError("No chart possible without price data.")
     if df is not None and not df.empty:
@@ -1879,24 +2613,61 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         vp_share = 0.2
         ax1.set_xlim(-1, -1 + (len(df) + 1) / (1 - vp_share - 0.02))
 
-        # Volume profile (like TradingView "visible range", 24 rows): volume per price level,
-        # on the right in the background. Width as share of the chart width, height in euro.
+        # Volume profile (like TradingView "visible range"): volume per price row over the shown values, on the right
+        # in the background, the longest row 18 % of the chart width. Daily charts from hourly bars (volume_bars,
+        # chart_volume_bars), days without them over their daily range; without hourly bars the profile is marked
+        # as estimated. Rows: as many as the data carry (profile_rows, 40-150). Grey, the value area (70 % of the
+        # volume) a little darker, the row with the most volume (POC) a blue line.
+        sign, per_unit = chart_currency(df)   # the currency of the axis: euro, or the exchange's for a foreign stock
         if 'Volume' in df.columns:
-            edges = np.linspace(lower, upper, 25)
-            profile = volume_profile(df, edges)
+            days = pd.to_datetime(df['Date']).dt.strftime('%Y-%m-%d') if 'Date' in df else pd.Series('', index=df.index)
+            hourly = volume_bars is not None and len(volume_bars) > 0
+            covered = days.isin(set(volume_bars['Day'])).to_numpy() if hourly else np.zeros(len(df), bool)
+            if hourly and data_type == '100h':
+                covered = np.ones(len(df), bool)   # hourly crypto: Binance's bars only (CoinGecko: 24-hour volume)
+            estimated = covered.mean() < 0.8 and (data_type == '100d' or 'PriceHigh' not in df)   # hourly stocks: own bars
+            own = [(h, l) for h, l in (('PriceHigh', 'PriceLow'), ('ProfileHigh', 'ProfileLow')) if h in df and l in df]
+            if hourly and not estimated:
+                row_low, row_high = volume_bars['Low'], volume_bars['High']
+            else:
+                row_low = df[own[0][1]] if own else np.minimum(df['Price'], df['Price'].shift(1).bfill())
+                row_high = df[own[0][0]] if own else np.maximum(df['Price'], df['Price'].shift(1).bfill())
+            edges = np.linspace(lower, upper, profile_rows(row_low, row_high, lower, upper) + 1)
+            profile = volume_profile(df, edges, keep=~covered)
+            if hourly:
+                profile = profile + spread_volume(volume_bars['Low'], volume_bars['High'], volume_bars['Volume'], edges)
             if profile.max() > 0:
                 trans = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
-                widths = profile / profile.max() * vp_share      # longest bar fills the free area
-                vp_colors = ['0.45' if i == profile.argmax() else '0.6' for i in range(len(profile))]  # POC slightly darker
-                ax1.barh(edges[:-1], widths, height=np.diff(edges) * 0.9, left=1 - widths, align='edge',  # aligned to the right edge
-                         color=vp_colors, alpha=0.3, linewidth=0, transform=trans, zorder=0)
-                # Black tick at the end of each bar: length stays visible below labels.
-                filled = profile > 0
-                ax1.vlines((1 - widths)[filled], edges[:-1][filled], (edges[:-1] + np.diff(edges) * 0.9)[filled],
-                           colors='black', linewidth=0.8, transform=trans, zorder=6)
+                poc, va_low, va_high = value_area(profile)
+                widths = profile / profile.max() * 0.18      # longest row 18 % of the chart width
+                vp_colors = ['#7d7d7d' if va_low <= i <= va_high else '#a6a6a6' for i in range(len(profile))]
+                ax1.barh(edges[:-1], widths, height=np.diff(edges), left=1 - widths, align='edge',  # no gaps, no edges
+                         color=vp_colors, alpha=0.55, linewidth=0, transform=trans, zorder=0)
+                poc_price = (edges[poc] + edges[poc + 1]) / 2
+                ax1.axhline(poc_price, color='#2f6fdf', linewidth=0.7, alpha=0.45, linestyle=(0, (6, 3)), zorder=0.9)
+                ax1.plot([1 - vp_share, 1], [poc_price, poc_price], transform=trans, color='#2f6fdf', linewidth=1.1,
+                         zorder=1)
+                ax1.text(0.997, poc_price, f"POC {human_format(poc_price * per_unit, None)}{sign}", transform=trans,
+                         fontsize=5.5,
+                         color='#2f6fdf', ha='right', va='bottom', zorder=6,
+                         bbox=dict(boxstyle='square,pad=0.1', facecolor='white', edgecolor='none', alpha=0.6))
+                if estimated:
+                    ax1.text(0.997, 0.01, 'volume profile estimated\nfrom daily ranges' if own
+                             else 'volume profile estimated\nfrom price changes', transform=ax1.transAxes, fontsize=5,
+                             color='#777777', fontstyle='italic', ha='right', va='bottom', zorder=6)
+        # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
+        # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
+        ax1.tick_params(axis='y', right=True, labelright=True, labelsize=6, labelcolor='#555555', length=2,
+                        color='#999999')
+        if per_unit == 1.0:
+            ax1.yaxis.set_major_locator(MaxNLocator(nbins=5))
+        else:   # round prices of the exchange (e.g. 100 $, 120 $)
+            ticks = MaxNLocator(nbins=5).tick_values(lower * per_unit, upper * per_unit)
+            ax1.set_yticks([tick / per_unit for tick in ticks if lower <= tick / per_unit <= upper])
+        ax1.yaxis.set_major_formatter(mticker.FuncFormatter(lambda value, pos: human_format(value * per_unit, pos) + sign))
 
-        # Support/resistance: short band (about 1 cm) at the left edge, number (R1/S1) as a tag
-        # outside the chart next to the percentage axis, details in the legend at the top right.
+        # Support/resistance: a light band across the chart (the zone's core), the number (R1/S1) as a tag
+        # outside the chart next to the percentage axis, details in the legend at the bottom right; R2/S2 thin lines.
         # Current price: the values in the legend (first line "A"), on the axis only a short black tag "A",
         # so that the chart keeps its width
         price_now = df['Price'].iloc[-1]
@@ -1904,7 +2675,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # the percentages stand left of the tags A, R1 and S1, the legend only has the prices (the price in the
         # asset's own currency on a second line: the legend stays narrow in the space bottom right)
         # legend entries: (tag text, tag colour, price text)
-        handles = [('A', 'black', format_euro(price_now) + (f"\n{native_now}" if native_now else ''))]
+        # a stock quoted outside the euro: first the price of its exchange (as the axis), the euro value below
+        handles = [('A', 'black', f"{native_now}\n{format_euro(price_now)}" if native_now else format_euro(price_now))]
 
         def pct_label(axis, y, value, color, tag_text):
             # percentage left of a tag on the axis (offset by the width of the tag)
@@ -1914,25 +2686,26 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                           fontsize=7, color=color, fontweight='bold', annotation_clip=False, zorder=10)
         tag_prices = []   # prices of the R1/S1 tags: axis labels next to them are hidden
         zone_tags = {}    # 'R1'/'S1' -> (tag text, percentage label, price of the zone): to keep T in order
-        ax_width_cm = ax1.get_position().width * fig.get_figwidth() * 2.54
-        stub = min(1.0 / ax_width_cm, 0.2)   # 1 cm as share of the chart width
         outside = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
         if sr_zones is not None:
             for zone, name in zip(sr_zones, ('R1', 'S1')):
                 if zone is None:
                     continue
                 color = '#c0392b' if name == 'R1' else '#1e8449'
-                alpha = 0.22 if zone['touches'] >= 2 else 0.12   # weak zone (1 touch) lighter
+                alpha = 0.13 if zone['touches'] >= 2 else 0.08   # weak zone (1 touch) lighter
                 native = native_text(df, zone['center'])
-                text = human_format_euro(zone['center'], None)
+                text = native or human_format_euro(zone['center'], None)   # first the currency of the axis
                 if zone['touches']:
                     text += f" · {zone['touches']}×"
                 else:
                     text += " · period high" if name == 'R1' else " · period low"
-                text += f"\n{native}" if native else ''
+                text += f"\n{human_format_euro(zone['center'], None)}" if native else ''
                 tag = dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none')
                 if zone['high'] >= lower and zone['low'] <= upper:
-                    ax1.axhspan(zone['low'], zone['high'], xmax=stub, color=color, alpha=alpha + 0.15, linewidth=0, zorder=0.5)
+                    # a light band across the chart and the volume profile: the core of the zone (its centre ± half a
+                    # typical daily range; nearby pivots can make the zone itself much wider)
+                    ax1.axhspan(zone.get('core_low', zone['low']), zone.get('core_high', zone['high']), color=color,
+                                alpha=alpha, linewidth=0, zorder=0.5)
                     y = min(max(zone['center'], lower), upper)
                     ax1.text(-0.01, y, name, transform=outside, fontsize=7, color='white', fontweight='bold',
                              va='center', ha='right', zorder=10, clip_on=False, bbox=tag)
@@ -1955,6 +2728,19 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 zone_tags[name] = (tag_text, pct_label(ax1, y, axis_pct, color, tag_text.get_text()), zone['center'])
                 tag_prices.append(y)
                 handles.append((name, color, text))
+                # the next zone beyond (R2/S2): a thin dashed line with a lighter tag, only inside the chart
+                further = zone.get('next')
+                if further and lower < further['center'] < upper:
+                    second = name[0] + '2'
+                    ax1.axhline(further['center'], color=color, linewidth=0.8, alpha=0.6, linestyle=(0, (4, 3)),
+                                zorder=0.6)
+                    if all(abs(further['center'] - other) >= gap for other in tag_prices + [price_now]):
+                        ax1.text(-0.01, further['center'], second, transform=outside, fontsize=7, color='white',
+                                 fontweight='bold', va='center', ha='right', zorder=10, clip_on=False,
+                                 bbox=dict(tag, alpha=0.55))
+                        further_pct = (further['center'] / df['Price'].iloc[-1] * (1 + dev_now / 100) - 1) * 100
+                        pct_label(ax1, further['center'], further_pct, color, second).set_alpha(0.7)
+                        tag_prices.append(further['center'])
 
         # Chart pattern (chart_pattern): pink, solid and thick so that it stands out from the dotted EMAs
         if pattern is not None:
@@ -3470,7 +4256,10 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, rank=None, sr_zones=None, asset_type=None,
-          yesterday_profit_pct=None, market=None, quality_info=None, ticker=None):
+          yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None):
+    """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
+    price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
+    marked "Intraday" while the day runs."""
 
     alarms = {}
     tech_indicators = None  
@@ -3486,6 +4275,8 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # header line 1 as in all messages with a chart: "Name (TICKER)" (ticker missing: only the name)
     heading = f"<b>{html.escape(f'{symbol} ({ticker})' if ticker else symbol)}</b>\n"
+    # while the day runs: the figures stand on the last close, the price is the current one
+    now_line = f"<i>{html.escape(live_text(df, live, asset_type))}</i>\n" if live is not None else ''
 
     def create_alarm(code, buy_sell, indicator, value, important=True):
         # important=False: never high priority (signal without proven advantage in the backtest)
@@ -3496,7 +4287,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
             # no separate kind line: the direction is part of the trigger line
             # header: the asset, then the kind of alarm, then what triggered it
             heading + lynch_line(quality_info) +
-            f"Trigger: {html.escape(indicator)} ({data_type}) – potential {buy_sell.lower()}\n\n"
+            f"Trigger: {html.escape(indicator)} ({data_type}) – potential {buy_sell.lower()}\n{now_line}\n"
             + details['message']
         )
         if watch_list:
@@ -3512,7 +4303,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         # Info: a notable event (no buy/sell wording, never important, not counted in the alarm journal)
         # header: the asset, then "Info", then what triggered it (as the alarms)
         message = (heading + lynch_line(quality_info) +
-                   f"Trigger: {html.escape(title)} ({data_type})\n\n" + details['message']
+                   f"Trigger: {html.escape(title)} ({data_type})\n{now_line}\n" + details['message']
                    + f"\n\n<i>{html.escape(note)}</i>")
         if watch_list:
             message += "\n<i>Watched asset – not in your portfolio.</i>"
@@ -3578,10 +4369,13 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Loss limit: the total P&L of an own position (value vs. FIFO buy price) falls below your limit
     # (config.ini [alertsconfig] total_loss_limit) - on the day it crosses the limit, again after a recovery above it
+    # A price alarm: while the day runs with the current price (live_state), marked "Intraday", value = that day
     if daily and not watch_list and yesterday_profit_pct is not None \
             and current_profit_pct < total_loss_limit <= yesterday_profit_pct:
-        emit('loss_limit', "211", "Sell", f"Total P&L {current_profit_pct:+.1f} % < {total_loss_limit:g} %",
-             value_ts, f"Your position is now more than {abs(total_loss_limit):g} % below your buy price (FIFO). "
+        emit('loss_limit', "211", "Sell",
+             f"{'Intraday: total' if live is not None else 'Total'} P&L {current_profit_pct:+.1f} % < {total_loss_limit:g} %",
+             int(pd.Timestamp(live['date']).normalize().timestamp()) if live is not None else value_ts,
+             f"Your position is now more than {abs(total_loss_limit):g} % below your buy price (FIFO). "
              "Check your plan: stop loss, hold or buy more? Risk alarm for your own limit, not a forecast.")
 
     if daily and yesterday_EMA_diff_pct < 0 and current_EMA_diff_pct > 0:

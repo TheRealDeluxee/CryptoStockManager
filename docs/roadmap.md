@@ -41,7 +41,9 @@
 - [x] **Delete dates directly in Telegram**: Remove entries from `events.ini` via chat.
 
 ## Data & sentiment
-- [x] **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed index of Alternative.me (with the source). Not for other cryptos (it describes the whole crypto market) and not for stocks (only an unofficial CNN source).
+- [x] **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed index of Alternative.me (with the source, the days in the same zone and how often it was lower since 2018). Not for other cryptos (it describes the whole crypto market); for stocks the OFR Financial Stress Index instead (CNN's index has no official access). Background only: no proven edge in the backtest.
+- [x] **Risk at a glance**: risk class 1–7 from five years of prices, compared with the world stock market, the loss to stop-plan and in a fall like the largest of five years in euro, and the price levels of the plan (`/analyse`, plan and date alerts, Guide).
+- [ ] **Risk and return of the whole portfolio**: one picture of all holdings (risk class against return), as proposed in the review of 20/12/2026.
 - [ ] **Google Trends**: Search interest as a sentiment indicator, especially for crypto. A `google_trends` function already exists but is not used yet; `pytrends` is not installed by default (`python -m pip install pytrends`).
 - [ ] **Alarm for unusual news volume**: Triggers when an asset gets far more news than usual (source: yfinance `Ticker.news`). It shows that something is happening, not in which direction.
 - [ ] **Insider trades**: Purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US stocks, Directors' Dealings for German stocks. Large insider purchases are a documented signal.

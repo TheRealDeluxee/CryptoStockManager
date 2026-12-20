@@ -53,6 +53,9 @@ EUR prices from {source}; compare levels only with this source.
 - Position: {position}
 - My current trading plan: {current_plan}
 - Plan check: {plan_check}
+- Personal risk: {personal_risk}
+- Investment risk: {investment_risk}
+- Market stress and mood: {stress}
 - Price: {price} · 1 day {day} · 7-day trend {week}
 - Largest one-day move in the last 10 days: {largest_move}
 - Daily closes of the last 10 values (oldest first): {closes}
@@ -98,7 +101,7 @@ C. Rules
 - {evidence}
 
 D. Output
-1. Decision in three sentences: (1) {decision}, the long-term trend from the 50- and 200-week averages in A (is today a pull-back within it or a break of it?), both market phases, main reason. (2) Support/resistance in euro; bottom/top formation only if decisive. (3) Program score from A; risk and confidence (high/medium/low).
+1. Decision in three sentences: (1) {decision}, the long-term trend from the 50- and 200-week averages in A (is today a pull-back within it or a break of it?), both market phases, main reason. (2) Support/resistance in euro; bottom/top formation only if decisive. (3) Program score and investment risk class from A; confidence (high/medium/low).
 2. Decision drivers: max. four points (technicals, news, valuation): what is proven and what it means for me.
 3. Trading plan table (scenario | observable signal | my action):
 {plan}
@@ -109,6 +112,7 @@ D. Output
 # Earlier default templates (SHA-256 of the text): an unchanged template with one of them is replaced by
 # the current one. Your own changes are never overwritten.
 OLD_AI_PROMPT_HASHES = {
+    'f8fca6f77cd0906a2fbfcd2b5aaa8f43d6f80d9f62e36c82ec39815a1ead4708',   # before the risk lines (AI evaluation 20/12/2026)
     'cd0e9906282afdfddb0460315860c716857af4065c01a312dfa74214c21be480',   # before the retest direction and the flow periods
     'b701d4775ae65ad6f4078232a7ea0159cceb44c0edd0e8f83cbaadd55205947e',   # before the quality line
     'd1e2b611158317a4a773e7cb1731b04a95dc5e4d97f52dbbb17484d1a83e716e',   # 0.1.8 - 0.1.10
@@ -150,25 +154,32 @@ def volume_basis(asset_type):
 
 
 def last_day_text(df, asset_type):
-    """End of the data for part A: for stocks the last trading day; crypto trades all day, so the last daily
-    close (00:00 UTC) and the time of the current price, e.g. 'Tuesday 08/12/2026 (UTC day) plus the current
-    price of 09/12/2026 20:30 UTC'."""
+    """End of the data for part A: the last finished trading day (func.finished_days; the current price of a running
+    day is in the price line). Crypto trades all day, its day closes at 00:00 UTC: 'Tuesday 08/12/2026 (UTC day)';
+    data that still ends with a current price name its time, e.g. '... (UTC day) plus the current price of
+    09/12/2026 20:30 UTC'."""
     last = pd.Timestamp(df['Date'].iloc[-1])
-    if asset_type != 'crypto' or len(df) < 2 or last == last.normalize():
+    if asset_type != 'crypto':
         return f"{last:%A %d/%m/%Y}"
+    if len(df) < 2 or last == last.normalize():
+        return f"{last:%A %d/%m/%Y} (UTC day)"
     close = pd.Timestamp(df['Date'].iloc[-2])
     return f"{close:%A %d/%m/%Y} (UTC day) plus the current price of {last:%d/%m/%Y %H:%M} UTC"
 
 
-def closes_text(df, count=10):
+def closes_text(df, count=10, live=None):
     """The last daily closes in EUR, oldest first, e.g. '30/11 50,123.45 · ... · 09/12 now 45,685.57': enough for
-    the AI to see a move up and a retest. A value that is not a daily close (crypto, current price) says 'now'."""
+    the AI to see a move up and a retest. A value that is not a daily close (crypto, current price) says 'now', as the
+    current price of a running day (live, func.finished_days) after the closes. A stock quoted outside the euro: the
+    prices of its exchange at today's rate (func.exchange_prices), so an exchange-rate move is not a price move."""
     rows = df.tail(count)
     parts = []
     for day, price in zip(pd.to_datetime(rows['Date']), rows['Price'].astype(float)):
         now = ' now' if day != day.normalize() else ''
         parts.append(f"{day:%d/%m}{now} {price:,.2f}")
-    return ' · '.join(parts) + ' (EUR)'
+    if live is not None:
+        parts.append(f"{pd.Timestamp(live['date']):%d/%m} now {live['price']:,.2f}")
+    return ' · '.join(parts) + (" (EUR at today's exchange rate)" if 'PriceEUR' in df else ' (EUR)')
 
 
 def atr_text(full, price):
@@ -227,6 +238,181 @@ def plan_check_text(plan, price, resistance, support, state):
     return check, rr
 
 
+def find_plan(symbol, asset_type):
+    """The plan of an asset in planalert.ini, None without one."""
+    return next((plan for plan in cl.read_plans()
+                 if plan['symbol'] == symbol.lower() and plan['type'] == asset_type), None)
+
+
+def portfolio_share(key, value):
+    """Share of a position in % of all positions in CaSa (stocks, ETFs and crypto, values of the last analysis);
+    None while not every held asset has been analysed yet (e.g. just after the start)."""
+    try:
+        held = cl.held_assets(cl.read_transactions())
+    except (OSError, ValueError):
+        return None
+    values = dict(cl.position_values)
+    values[key] = value
+    if not held or not set(held) <= set(values):
+        return None
+    total = sum(values[asset] for asset in held)
+    return value / total * 100 if total > 0 else None
+
+
+def personal_risk(state, plan, risk, price, share=None):
+    """CaSa's own euro figures of a position, no forecast (AI evaluation, 20/12/2026): value and share of the portfolio,
+    the loss to the stop-plan of an active plan and in a fall like the largest of the last five years (risk:
+    func.investment_risk). Without holdings: the planned loss from the top of the buy-zone to the stop-plan in %."""
+    held = not state.watch_list and state.amount_crypto_stock > 0
+    active = plan if plan is not None and plan.get('status') != 'ended' else None
+    stop = active['stop'] if active else None
+    result = {'held': held, 'price': price, 'qty': state.amount_crypto_stock if held else 0.0,
+              'value': state.current_balance_eur if held else 0.0, 'cost': state.zero_line if held else None,
+              'pnl_pct': state.current_profit_pct if held else None, 'share': share if held else None,
+              'plan': active, 'stop': stop, 'stop_pct': None, 'stop_eur': None, 'entry': None, 'entry_pct': None,
+              'fall': risk['fall'] if risk else None, 'fall_years': risk['years'] if risk else None, 'fall_eur': None}
+    if stop is not None and price > 0:
+        result['stop_pct'] = (stop / price - 1) * 100
+        result['stop_eur'] = result['qty'] * (stop - price) if held else None
+    if held and risk:
+        result['fall_eur'] = result['value'] * risk['fall'] / 100
+    top = cl.plan_zone_top(active) if active else None
+    if not held and top and stop is not None:
+        result['entry'], result['entry_pct'] = top, (stop / top - 1) * 100
+    return result
+
+
+def signed_euro(value):
+    """'+46.10 €', '-26.40 €'."""
+    return ('+' if value > 0 else '') + func.format_euro(value)
+
+
+def personal_prompt_text(risk):
+    """The line 'Personal risk' of part A."""
+    euro = func.format_euro
+    if not risk['held']:
+        if risk['entry'] is not None:
+            return (f"no holdings, no money at risk yet; planned loss from the top of the buy-zone ({euro(risk['entry'])})"
+                    f" to stop-plan ({euro(risk['stop'])}): {risk['entry_pct']:+.1f} %")
+        return 'no holdings, no money at risk yet'
+    parts = [f"value {euro(risk['value'])}" + (f" = {risk['share']:.1f} % of my holdings in CaSa (stocks, ETFs and crypto)"
+                                              if risk['share'] is not None else '')]
+    if risk['stop'] is None:
+        parts.append('no stop-plan')
+    elif risk['stop'] >= risk['price']:
+        parts.append(f"the price is already at or below stop-plan ({euro(risk['stop'])})")
+    else:
+        parts.append(f"to stop-plan ({euro(risk['stop'])}) {risk['stop_pct']:+.1f} % = {signed_euro(risk['stop_eur'])} "
+                     f"(checked on the daily close: after a price gap the loss can be larger)")
+    if risk['fall_eur'] is not None:
+        parts.append(f"a fall like the largest of the last {risk['fall_years']:.0f} years ({risk['fall']:.0f} %) would "
+                     f"cost about {signed_euro(risk['fall_eur'])}")
+    return '; '.join(parts)
+
+
+GLANCE_STOP_NOTE = ("The stop-plan is a message after the daily close, not an order: after a price gap the loss can be "
+                    "larger.")
+
+
+def glance_lines(asset_type, symbol, investment, personal, mood=True):
+    """'At a glance' (AI evaluation, 20/12/2026): at most four lines of CaSa's own figures - investment risk, market
+    stress (stocks) or mood (Bitcoin only, mood=False leaves it out), the position and its loss to the stop-plan and
+    in a fall like the largest of the last five years. [] without any of them."""
+    euro = func.format_euro
+    lines = []
+    short = func.risk_short(investment)
+    if short:
+        lines.append(f"Investment risk: {short}")
+    if asset_type == 'stock':
+        stress = func.stress_short()
+        if stress:
+            lines.append(f"Market stress: {stress}")
+    elif mood and symbol.lower() == 'bitcoin':
+        fear = func.fear_greed_short()
+        if fear:
+            lines.append(f"Mood: {fear}")
+    if personal['held']:
+        share = f" · {personal['share']:.1f} % of your portfolio" if personal['share'] is not None else ''
+        lines.append(f"Your position: {euro(personal['value'])} ({personal['pnl_pct']:+.1f} %){share}")
+        if personal['stop'] is None:
+            loss = 'No stop-plan'
+        elif personal['stop'] >= personal['price']:
+            loss = 'The price is already at or below stop-plan'
+        else:
+            loss = f"Loss to stop-plan {signed_euro(personal['stop_eur'])} ({personal['stop_pct']:+.1f} %)"
+        if personal['fall_eur'] is not None:
+            loss += (f" · in a fall like the largest of {personal['fall_years']:.0f} years: "
+                     f"{signed_euro(personal['fall_eur'])}")
+        lines.append(loss)
+    elif personal['entry'] is not None:
+        lines.append(f"Your plan: from the top of the buy-zone to stop-plan {personal['entry_pct']:+.1f} %")
+    return lines
+
+
+def ladder_lines(personal, resistance, support):
+    """Price levels (AI evaluation, 20/12/2026: the personal chance and risk as a simple ladder, highest first): the
+    plan's sell-zone, top of the buy-zone and stop-plan, resistance and support, your average cost and the price now,
+    each with its distance in % and, with holdings, the change of your position's value in euro. No fair value and no
+    price target. [] without holdings and without an active plan."""
+    plan = personal['plan']
+    if not personal['held'] and plan is None:
+        return []
+    price = personal['price']
+    levels = [('Price now', price)]
+    if plan is not None:
+        top = cl.plan_zone_top(plan)
+        levels += [(label, value) for label, value in (('Sell-zone', plan['target']), ('Buy-zone (top)', top),
+                                                       ('Stop-plan', plan['stop'])) if value is not None]
+    if resistance:
+        levels.append(('Resistance', resistance['center']))
+    if support:
+        levels.append(('Support', support['center']))
+    if personal['held'] and personal['cost']:
+        levels.append(('Your avg. cost', personal['cost']))
+    lines = []
+    for label, value in sorted(levels, key=lambda level: -level[1]):
+        if label == 'Price now':
+            lines.append(f"{label} {func.format_euro(value)}")
+            continue
+        change = (f", {signed_euro(personal['qty'] * (value - price))}" if personal['held'] else '')
+        lines.append(f"{label} {func.format_euro(value)} ({(value / price - 1) * 100:+.1f} %{change})")
+    if plan is not None and plan['stop'] is not None:
+        lines.append(GLANCE_STOP_NOTE)
+    return lines
+
+
+def glance_text(glance, ladder):
+    """'At a glance' and the price levels as plain text lines for the Guide answer ('# ' = bold headline)."""
+    parts = []
+    if glance:
+        parts.append('# At a glance\n' + '\n'.join(glance))
+    if ladder:
+        parts.append('# Price levels\n' + '\n'.join(ladder))
+    return '\n\n'.join(parts)
+
+
+def glance_html(glance, ladder):
+    """'At a glance' and the price levels for /analyse and plan alerts (Telegram HTML)."""
+    parts = []
+    if glance:
+        parts.append('<b>At a glance</b>\n' + html.escape('\n'.join(glance), quote=False))
+    if ladder:
+        parts.append('<b>Price levels</b>\n' + html.escape('\n'.join(ladder), quote=False))
+    return '\n\n'.join(parts)
+
+
+def with_glance(text, glance):
+    """The Guide answer with CaSa's 'At a glance' block after its first section (the short verdict)."""
+    if not glance:
+        return text
+    lines = text.strip().split('\n')
+    heads = [number for number, line in enumerate(lines) if line.strip().startswith('#')]
+    if len(heads) < 2:
+        return text.strip() + '\n\n' + glance
+    at = heads[1]
+    return '\n'.join(lines[:at]).rstrip() + '\n\n' + glance + '\n\n' + '\n'.join(lines[at:])
+
+
 AI_API_SEARCHES = 20   # web searches per Guide answer (each about 1 cent; 5 were too few for news, trend, market, sectors;
 #                        12 were used up in a quarter of the Guides, and a search batch over the limit fails as a whole)
 # /ai_api_guide (also /ai_api_plan): the filled prompt template plus this task (instead of the full answer D).
@@ -238,7 +424,7 @@ E. Answer for this request (replaces D): a short guide for a beginner without st
 
 RESEARCH
 Use the web search before answering (see B), always including a similar earlier event of the company and the price reaction after it; never write that no news check was done. Do the full check in the background; the visible answer stays short. Stop when the main reason, the strongest counter-evidence and the next event are supported. You have at most 20 web searches, failed ones included: combine related topics in one search, the most important first (latest results or news, the cause of the largest move, the dates), and never start more searches at once than you have left - a batch over the limit fails as a whole.
-Also check briefly what the big players did in the last 4 weeks: for crypto large wallet movements, exchange inflows and outflows, ETF flows and purchases or sales of large holders (e.g. Strategy, Tether, BlackRock, Fidelity); for stocks insider purchases and sales, large funds or well-known investors building up or selling (e.g. 13F filings, BlackRock, Buffett/Berkshire, Citadel, Bridgewater, ARK), share buybacks; for both, statements of central banks (Fed, ECB, Bank of Japan) or politicians that clearly moved the market. Only reported facts with date and source; a filing describes the end of the quarter, not today.
+Also check briefly what the big players did in the last 4 weeks: for crypto large wallet movements, exchange inflows and outflows, ETF flows and purchases or sales of large holders (e.g. Strategy, Tether, BlackRock, Fidelity); for stocks insider purchases and sales (US Form 4, German directors' dealings), large funds or well-known investors building up or selling (e.g. 13F filings, Buffett/Berkshire, ARK), share buybacks; for both, statements of central banks (Fed, ECB, Bank of Japan) or politicians that clearly moved the market. Weigh them by what research found: purchases by insiders outside their usual yearly pattern, above all by several insiders, carry the most information, a new Berkshire position a little; routine or planned insider sales, position changes of index funds (e.g. BlackRock, Vanguard), hedge-fund 13F changes (up to 45 days after the quarter end, long positions only) and ARK's daily trades are mostly noise - mention them only when unusually large. Only reported facts with date and source; a filing describes the end of the quarter, not today.
 
 READING THE DATA
 - A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable decision or plan: without holdings choose Wait, with holdings "Postpone a new decision, because ..." (not Hold, which would sound like a reasoned recommendation); do not derive exact levels from such data. Name the affected figure and its date first: one doubtful figure (e.g. a one-day change of another day) does not make the rest of the price series unusable - keep using the unaffected data and mark only what depends on the affected figure. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
@@ -250,11 +436,12 @@ READING THE DATA
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
 - "Room up vs. down" divides the room to resistance by the distance to support: it is not the reward and risk of a trade, and support is no loss limit - leave it out unless it changes what I should do.
 - Analyst price targets are opinions, not proof of value.
+- Investment risk is CaSa's own class from the fluctuation of the last five years (the limits of the EU risk classes applied to it, not the official class of a product): it says how much the asset moves, it stays fairly stable over the years and it forecasts no return - for single stocks more fluctuation did not bring more return. The largest fall is history, a reminder of what can happen. Market stress and the Fear & Greed index describe the whole market, not this asset: background only - extreme fear makes an asset neither cheaper nor less risky, and neither replaces the entry rules of my strategy.
 - The quality line comes from the last yearly accounts (profit and safety also from the year before) and is ranked against about 100 large US and European companies (a fixed list, not my stocks): use it to judge whether a company is robust enough to recover from a drop and whether it is getting stronger or weaker (for a turnaround the improvement is the point; for a cyclical rising figures can also mean a late cycle), not as a timing signal (the studies behind it measure about 12 months; the change helped mainly with small companies). Free cash flow far below the net income over the years means much of the profit does not arrive as money (heavy investment or profits on paper - say which, if known). EV/EBITDA against these companies compares different businesses: one that needs much capital (high depreciation) or earns little on it deserves a lower multiple, one that books its research or marketing as costs looks dearer than it is - so a low EV/EBITDA is cheap only with similar profit and growth; EV/EBITDA at past year-ends shows whether the stock is cheap against its own past. The growth the price assumes shows what is priced in already: where few companies of that size ever grew so fast (base rate), the price needs strong evidence (orders, results, a lasting advantage) and a disappointment costs much; where it assumes little growth, a solid business can be cheap. It is rough: with a steady margin free cash flow grows about as fast as sales (a rising margin needs less), and it overstates what is needed when last year's free cash flow was unusually low (heavy investment, a cyclical low, a financing arm - see free cash flow / net income). Prices move when these expectations change: the analysts' estimates and their change in 90 days show the direction (a fall with cut estimates follows the business; a large fall while they hold is worth a closer look, not a buy signal by itself - estimates are often too optimistic and come late).
 - The distance to the all-time high (in Long-term trend) is context, not a target: a price far below its peak can stay there for years. Bitcoin dominance is today's value only, so do not describe a trend in it; whether an altcoin is stronger or weaker than Bitcoin comes from its change against Bitcoin in A.
 
 POSITION AND PLAN
-Use Position, My current trading plan and Plan check as given and answer each warning of Plan check; never invent holdings, plans or stops. An ended plan stays ended - later good news does not undo a stop; a new setup is a new plan. An active plan keeps every value - also the position building (size and number of buys) - unless a concrete trigger justifies a change (e.g. a daily close below a support, a news item with date, a broken trend), written as "old value -> new value, because <trigger>". A daily close below stop-plan cancels an unbought setup or means an exit for holdings. If today's price already meets a condition of an active plan, say so and whether that is intended.
+Use Position, My current trading plan and Plan check as given and answer each warning of Plan check; never invent holdings, plans or stops. Personal risk gives my position in euro (its share of my holdings, the loss to stop-plan and in a fall like the largest of the last five years): use these amounts as given and never estimate others; whether a loss is bearable follows from my strategy's loss budget. An ended plan stays ended - later good news does not undo a stop; a new setup is a new plan. An active plan keeps every value - also the position building (size and number of buys) - unless a concrete trigger justifies a change (e.g. a daily close below a support, a news item with date, a broken trend), written as "old value -> new value, because <trigger>". A daily close below stop-plan cancels an unbought setup or means an exit for holdings. If today's price already meets a condition of an active plan, say so and whether that is intended.
 If Position names my long-term buying strategy (Share / Target), the target weight is my own decision for this asset's share of my stocks and ETFs. Below the target, the euro amount is what is missing to reach it: judge only when and how to fill this gap; buying more than that is never part of the strategy. Above the target, CaSa gives the excess in euro and in shares: buy nothing and judge whether, when and in which steps to sell it. The excess answers how much at most; whether and when follow from the outlook, the risk and the exit, and keeping it for now is a possible answer too. A step names how many shares to sell, how many remain, roughly what share that leaves and why this number; without a reason for a partial number give the whole excess and say that the steps are my choice. The share counts only what is recorded in CaSa: say so once when the decision rests on it.
 
 DECISION
@@ -265,13 +452,14 @@ PLAN
 Only when justified, in EUR from CaSa's price series. Give the planned risk: the distance from the buy-zone (a new buy) or today's price (holdings) to the stop-plan in % - the further loss from here, never my gain or loss since buying - and compare it with the typical daily range in CaSa's data (the average distance between the daily high and low of the last 14 days) and give the distance in daily ranges (e.g. "about 1.5 typical daily moves"): a stop within about one daily range can be hit by normal moves - a rough guide, not a tested rule and no forecast that it will be hit. If my strategy gives a loss budget, the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount. A wide stop alone is no reason against a plan (a wider stop means a smaller first buy); judge a stop by the price structure it rests on. With holdings stop-plan is the exit for the whole position: CaSa watches one stop per asset, so a later add uses it too or needs a new plan. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup. In the buy-zone I only watch the asset (the price may still fall there); only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan, sell-zone and a sale today with my average cost from Position: a sale below it is a loss - say so once in one sentence and call it a partial sale instead of partial profits (a fact for me, no reason for or against selling); a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. My program watches the three prices and sends by itself: "Turn up", "Take partial profits" (price at or above sell-zone, only when I hold it; below my average cost it is called "Partial sale") and "Setup cancelled" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
 
 FORM
-English, at most 350 words without the plan block, fewer when possible; the short verdict at most 60 words. Sections start with "# " and a headline: the short verdict with its own headline of at most eight words that states the decision and the fact behind it (a rumour stays a rumour, e.g. "# Wait: reports of a deal are not confirmed"), the four sections below it with the fixed headlines of the layout. Few paragraphs: one or two per section, each of two to four sentences; a short list only for concrete steps. No table, links or disclaimer; sources as name and date in brackets.
-The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? It holds only what is relevant or serious for judging this asset - which points these are differs from asset to asset: what supports, contradicts or changes the decision, the risk or the plan. Do every check of this request; the points in the sections below are candidates with their place, not a list to fill: leave out a point that changes nothing, without a sentence that it was left out. Always in it: the decision with its main reason, the strongest counter-evidence, the condition for checking again, a warning about my plan or the data that changes the decision, the plan block or "No plan:", and the 5-year view. Layout - five sections, nothing folded (I read it on the phone):
-1. Short verdict - the first section, understandable on its own: a headline with the decision and its main reason (e.g. "# Wait: no clear move up from the bottom yet"; the name of the asset is already above it), then two or three short sentences: what I do today (Buy, Wait, Hold, Add, Reduce or Postpone), the main reason and what would have to change for a new decision. A data conflict that changes the decision or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
+English, at most 350 words without the plan block, fewer when possible; the short verdict at most 80 words. Sections start with "# " and a headline: the short verdict with its own headline of at most eight words that states the decision and the fact behind it (a rumour stays a rumour, e.g. "# Wait: reports of a deal are not confirmed"), the four sections below it with the fixed headlines of the layout. Few paragraphs: one or two per section, each of two to four sentences; a short list only for concrete steps. No table, links or disclaimer; sources as name and date in brackets.
+The visible answer answers four questions: What do I do today? Why? What speaks against it? When do I check again? It holds only what is relevant or serious for judging this asset - which points these are differs from asset to asset: what supports, contradicts or changes the decision, the risk or the plan. Do every check of this request; the points in the sections below are candidates with their place, not a list to fill: a point that changes nothing gets no sentence there and is only named in the last section (6). Always in it: the decision with its main reason, the strongest counter-evidence, the condition for checking again, a warning about my plan or the data that changes the decision, the plan block or "No plan:", and the 5-year view. CaSa shows "At a glance" itself below your short verdict: the investment risk, the market stress or the mood, my position and its loss to stop-plan in euro, and the price levels of my plan. Do not repeat these figures; name them only where they change the decision. Layout - five sections and, when needed, a short sixth, nothing folded (I read it on the phone):
+1. Short verdict - the first section, understandable on its own: a headline with the decision and its main reason (e.g. "# Wait: no clear move up from the bottom yet"; the name of the asset is already above it), then three or four short sentences: what I do today (Buy, Wait, Hold, Add, Reduce or Postpone), the main reason, and as the last sentence when I check again - the condition for reassessing (see DECISION) and a date by which I check again at the latest (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "Check again at a daily close above 46,304 € or on 15/01/2027 at the latest." A data conflict that changes the decision or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
 2. "# Why", at most two paragraphs, with the points that carry the decision for this asset: with holdings why to keep the position (apart from adding); for a stock its type in plain words (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower") and in one sentence what its price already assumes (the growth the price assumes against the base rate); the long-term trend from the 50- and 200-week averages as a clear statement (e.g. "a dip within a rising long-term trend" or "a break of it"); the news or business behind it (for an ETF or a cryptocurrency the market or network) and the findings from CaSa's data, the market only as supported; a similar earlier event (e.g. the last big launch or a similar result) with how the price moved in the 4 weeks after it, only when reliably found; big players only when large holders, funds or insiders did something notable in the last 4 weeks, with whether it supports or contradicts the decision (never a buy or sell signal on its own); rates and dollar in one or two sentences, only when they change the decision.
 3. "# What speaks against it", one paragraph: the strongest counter-evidence and the main remaining uncertainty (e.g. what would bring back a risk the rise rests on); with holdings what would change the decision. Then, if there are any, the confirmed dates of the next 4 weeks that can change the situation as the dates block below. As the last line "Still open: ..." when needed (see Style).
 4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks: which part CaSa's data already shows (with dates and prices) and which confirmation is still missing; keep "not there" (CaSa's data shows the opposite, e.g. no zone has been broken) apart from "not shown by CaSa's data" (the data cannot show it), e.g. "Your entry pattern is not complete: the lows at ... € and ... € suggest a possible base, but CaSa's data does not yet show a clear rise from it (no daily close above the resistance at ... €)." Then in a second paragraph the condition for checking again and why the level matters, with holdings when an add would be allowed, the stop and its distance, what CaSa watches for me (buy-zone, sell-zone and stop-plan on the daily close, the turn up after the buy-zone) and what I have to check myself; then the block below for a justified new plan or a justified change, otherwise one sentence starting with "No plan:".
 5. "# 5-year plan" - for an investment, not trading: would I want to own it for five years given its type (a cyclical rarely through a whole downturn, a turnaround only small), why (the business, not the chart: the figure the reason moves - sales growth, profit margin, the investment it needs or its risk - and whether the price already assumes it; a reason that moves none of them is no reason), how to build up slowly and what would break the reason, as a figure where possible. A long horizon does not replace the entry rules of my strategy: the first buy waits for them and each further buy needs its own condition - no fixed buys every quarter that ignore them. If it is no long-term investment (e.g. a pure speculation or a company in danger), one sentence starting with "No 5-year plan:". Check the long-term reason yourself also when my strategy gives none; limits only I can set (e.g. a maximum crypto share or a loss budget) are named once as missing, never as the only reason for no plan. For an ETF or a cryptocurrency the reason is the market or network, not a company. With a buying strategy in Position, end this section with one clear sentence on the missing amount: buy all of it now, buy a first part now (amount in EUR) and the rest later (when or after which event), or buy nothing yet (why, and what has to change first); above the target the same for the excess: sell all of it, sell a part (number of shares) and the rest later, or keep it for now. Base it on the 5-year reason and today's risk; a share below the target alone does not justify buying at any price, a share above it alone does not justify selling at any price. If this differs from What to do today, explain the difference in one sentence (e.g. small long-term purchases while the 3-month plan says Wait).
+6. "# Checked, nothing relevant", only when needed: one or two short sentences without details or sources that name the checks of this request you did that brought nothing for this judgement, e.g. "Big players and insiders in the last 4 weeks, rates and dollar: checked, nothing that changes the judgement." A check that failed or could not be done belongs in "Still open".
 Style: never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". No jargon or abbreviations (EPS, P/E, EMA, SMA, RSI, ATR, higher low, holds, breakout, tranche, neckline) - use plain words such as "profit per share", "200-day average", "a close above resistance", "small first purchase". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search): name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
 
 A plan as exactly this block after its short explanation:
@@ -382,7 +570,21 @@ FILE_SEARCH_RULE = ("Do the full check: the short answer stays short, everything
 FILE_DETAILS = """
 
 DETAILS (only in this request)
-After the 5-year plan, one more section "# Details" to read later: what stands behind the short answer and helps to check it, as long as it is useful. It goes deeper than the short answer instead of repeating it: every check of this request with its result (also those left out above because they changed nothing), the news and results with date and source (links allowed here), the figures from CaSa's data you used and how you read them, the scenarios for the next three months with what would show each one, and what you searched but did not find. Subheadings, short lists and tables are allowed here, in plain words as above. The limits of FORM (words, key figures, no tables or links) apply to the short answer only; it keeps its form and stands on its own: whoever reads only the short answer knows what to do."""
+After the short answer (the 5-year plan, or "Checked, nothing relevant" when there is one), one more section "# Details" to read later: what stands behind the short answer and helps to check it. It goes deeper than the short answer instead of repeating it, as connected text in at most six subsections with their own headlines, only those that matter for this asset (e.g. the business and its latest results, the news and the cause of the largest move, the price in CaSa's data, the market and rates, the risks with the scenarios for the next three months and what would show each one, the 5-year reason): every check whose result matters for the judgement, with that result (a check without one stays a name in "Checked, nothing relevant"), the news and results with date and source (links allowed here), the figures from CaSa's data you used and how you read them, and what you searched but did not find. Each subsection rests on figures from CaSa's data or on dated sources; leave out what rests on neither. Short lists and tables are allowed here, in plain words as above.
+At the very end, one more section "# Appendix": the plan block and the dates block (in this request they stand here; where their sections above would have them, one sentence says that they are in the appendix), the close CaSa's data end with, and the sources with date and link. The limits of FORM (words, key figures, no tables or links) apply to the short answer only; it keeps its form and stands on its own: whoever reads only the short answer knows what to do."""
+# "At a glance": CaSa adds it to the API answer itself (with_glance); in the file the AI app writes it from part A
+GLANCE_API_RULE = ('CaSa shows "At a glance" itself below your short verdict: the investment risk, the market stress or '
+                   'the mood, my position and its loss to stop-plan in euro, and the price levels of my plan. Do not '
+                   'repeat these figures; name them only where they change the decision. ')
+GLANCE_FILE_RULE = ('Below the short verdict, one more section "# At a glance" with at most four short lines from '
+                    "CaSa's data, figures unchanged (the word limit and the limit of key figures do not apply to it): the "
+                    'investment risk (class, compared with the world stock market, largest fall), the market stress or '
+                    'the mood, my position (value and share of my holdings) and its loss to stop-plan and in a fall like '
+                    'the largest of the last five years; leave out a line without data. ')
+# in the file the plan and dates blocks stand in the appendix (FILE_DETAILS)
+FILE_BLOCK_PLACES = (('block after its short explanation', 'block in the appendix at the end (see DETAILS)'),
+                     ('block inside "What speaks against it", before "Still open"',
+                      'block in the appendix at the end (see DETAILS)'))
 
 
 # The answer language of the Guide, asked by the bot before each Guide (the user's wish of 13/12/2026): the request
@@ -404,11 +606,14 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
     details (file only): no limit on web searches and a section "# Details" below the short answer."""
     question, task = without_output_part(question, AI_API_TASKS['decision'])
     if details:
-        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE) + FILE_DETAILS
+        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE).replace(GLANCE_API_RULE, GLANCE_FILE_RULE) + FILE_DETAILS
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
     if event_command:
         task = task.replace(EVENT_BLOCK_HEAD, EVENT_COMMAND_HEAD.format(command=event_command))
+    if details:
+        for old, new in FILE_BLOCK_PLACES:
+            task = task.replace(old, new)
     note = GUIDE_LANGUAGE_NOTE.format(language=GUIDE_LANGUAGES[language]) if language in GUIDE_LANGUAGES else ''
     return question + task + note
 
@@ -753,6 +958,8 @@ class CryptoStockManager:
         # Kept when assets are reloaded and on days without stock analysis (weekend).
         self.daily_prices = {}   # (type, symbol lower) -> price per day
         self.daily_prices_day = {}   # (type, symbol lower) -> day daily_prices was loaded (see _plan_closes)
+        # the same without the current price of a running day: closes of finished trading days only (plans)
+        self.daily_closes = {}
         self.daily_dividends = {}   # (type, symbol lower) -> dividend per share in EUR by ex-date (stocks)
         self.events_done = set()   # events already reminded today (in memory only)
         self.update_notified = None   # newest GitHub version already announced
@@ -889,9 +1096,11 @@ class CryptoStockManager:
                     raise func.no_data(item.symbol)
                 df, alarms = item.process_data(df, data_type)  # df is cut to 100 values afterwards
                 if data_type == '100d':
-                    self.daily_prices[(item.type, item.symbol.lower())] = cl.daily_prices(df)
-                    self.daily_prices_day[(item.type, item.symbol.lower())] = datetime.date.today()
-                    self.daily_dividends[(item.type, item.symbol.lower())] = item.dividends
+                    key = (item.type, item.symbol.lower())
+                    self.daily_prices[key] = cl.daily_prices(df, item.live)   # with the current price (P&L)
+                    self.__dict__.setdefault('daily_closes', {})[key] = cl.daily_prices(df)   # finished days (plans)
+                    self.daily_prices_day[key] = datetime.date.today()
+                    self.daily_dividends[key] = item.dividends
                 analysed.append((item, df, alarms))
             except Exception as error:
                 # One failed asset must not block the others.
@@ -1269,9 +1478,12 @@ class CryptoStockManager:
         for code, info in alarms.items():
             if info.get('kind') == 'info':
                 continue   # infos are not alarms: not part of the hit-rate statistics
+            # the loss limit is a price alarm: the day and price of a running day (the others: the last close)
+            live = getattr(item, 'live', None) if code == '211' else None
             try:
-                cl.journal_add(item.type, item.symbol, item.search, code, data_type, df['Date'].iloc[-1],
-                               df['Price'].iloc[-1], item.state.score, item.state.watch_list)
+                cl.journal_add(item.type, item.symbol, item.search, code, data_type,
+                               live['date'] if live else df['Date'].iloc[-1],
+                               live['price'] if live else df['Price'].iloc[-1], item.state.score, item.state.watch_list)
             except (OSError, ValueError) as error:
                 func.log_print(f"Alarm journal: {item.symbol} {code} not recorded: {error}", 'WARN')
 
@@ -1370,12 +1582,17 @@ class CryptoStockManager:
         symbol = symbol.upper() if asset_type == 'stock' else symbol.lower()
         # Separate object: changes neither analysis nor alarm states.
         item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
-        full = item.get_API_data('100d')
+        # close-based figures on finished trading days only; the running day is the current price (item.live)
+        full, item.live = func.finished_days(item.get_API_data('100d'))
+        eur = full   # euro at each day's rate: the position, profit, day change
+        full = func.exchange_prices(full)   # stocks: the analysis on the exchange's prices at one rate
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
         item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
         df = func.cut_to_window(full)
-        item.state = func.calc_state_fuctions(item.state, df, item.dividends)
+        window_eur = eur[eur['Date'].isin(df['Date'])]
+        item.state = func.calc_state_fuctions(item.state, df, item.dividends, eur=window_eur)
+        item.state = func.live_state(item.state, window_eur, item.live, item.dividends)   # position: current price
         item.state.score_rank = func.score_rank(full)
         market = func.market_context(asset_type, symbol, full)   # stocks: compared with index and sector
         if not func.quality_peers:
@@ -1385,7 +1602,24 @@ class CryptoStockManager:
                                         name=name, quality_info=quality_info, asset_type=asset_type)
         details['market'] = market
         details['quality'] = quality_info
+        details['risk'] = func.investment_risk(asset_type, symbol)   # five years: class and largest fall
         return name, symbol, item, df, full, sr_zones, details
+
+    def _risk_view(self, symbol, asset_type, item, df, sr_zones, details, plan=False):
+        """personal_risk() of an asset for "At a glance" and the price levels (the current price, the plan from
+        planalert.ini unless one is given); None without price data."""
+        if df is None or df.empty:
+            return None
+        price = float(item.live['price']) if item.live is not None else float(df['Price'].iloc[-1])
+        if plan is False:
+            try:
+                plan = find_plan(symbol, asset_type)
+            except (OSError, ValueError, configparser.Error):
+                plan = None
+        state = item.state
+        share = (None if state.watch_list else
+                 portfolio_share((asset_type, symbol.lower()), state.current_balance_eur))
+        return personal_risk(state, plan, details.get('risk'), price, share)
 
     def single_daily_analysis(self, symbol, asset_type, ask_ai=False, trigger=None, buttons=None, priority=0,
                               footer=''):
@@ -1394,26 +1628,35 @@ class CryptoStockManager:
         the top, its buttons (rows of (label, data)) and the AI buttons. footer: HTML at the end of the message
         (e.g. the conditions of a plan)."""
         name, symbol, item, df, full, sr_zones, details = self._daily_analysis(symbol, asset_type)
+        # while the trading day runs: the figures stand on the last close, the price is the current one
+        now = func.live_text(df, item.live, asset_type)
+        now_line = f"<i>{html.escape(now)}</i>\n" if now else ''
         # Telegram HTML as for the alarms (bold/italic/monospace)
         if trigger:
             title, text = trigger
             # header like the alarms: the asset, below it the trigger (it starts with its title)
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality'))
-                       + f"{text}\n\n" + details['message'])
+                       + f"{text}\n{now_line}\n" + details['message'])
             ask_ai = True
         else:
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality')) +
-                       f"Trigger: Manual request (100d)\n\n" + details['message'])
+                       f"Trigger: Manual request (100d)\n{now_line}\n" + details['message'])
         if not item.state.watch_list and asset_type == 'crypto':   # tax-free after one year in Germany (crypto only)
             message += "\n\n" + html.escape(f"Amount >1 year: {item.state.amount_older_than_one_year:.2f} "
                                            f"({item.state.amount_older_than_one_year_pct:.2f} %)")
+        view = self._risk_view(symbol, asset_type, item, df, sr_zones, details)
+        if view:   # the Fear & Greed index of Bitcoin stays the last line (below), not in "At a glance"
+            block = glance_html(glance_lines(asset_type, symbol, details.get('risk'), view, mood=False),
+                                ladder_lines(view, *(sr_zones or (None, None))))
+            message += "\n\n" + block if block else ''
         if asset_type == 'crypto' and symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
             message = cl.with_last_line(message, func.fear_greed_line())
         if footer:
             message += "\n\n" + footer
         image_name = 'manual_' + uuid.uuid4().hex
         chart = func.crypto_day_range(df, symbol) if asset_type == 'crypto' else df   # Binance high/low: profile
-        func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern)
+        func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
+                           func.chart_volume_bars(chart, asset_type, symbol, '100d'))   # hourly bars: finer profile
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol) if ask_ai else [])
         # helptrainingpattern = yes: the verdict buttons below a pattern, "There is a pattern" and "No pattern" below
         # a daily chart without one, crypto too (pattern_labels, the user's own training data)
@@ -1422,8 +1665,8 @@ class CryptoStockManager:
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None)
 
-    def _ai_question(self, symbol, asset_type):
-        """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text)."""
+    def _ai_question(self, symbol, asset_type, extras=None):
+        """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""
         name, symbol, item, df, full, sr_zones, details = self._daily_analysis(symbol, asset_type)
         question = update_ai_prompt()
         try:
@@ -1537,17 +1780,34 @@ class CryptoStockManager:
         # Price in the currency of the exchange: the day change in EUR and in that currency (exchange rate effect)
         currency = df.attrs.get('currency', 'EUR') if asset_type == 'stock' else 'EUR'
         native = df['PriceNative'].astype(float) if currency != 'EUR' and 'PriceNative' in df else None
+        # 1 day: the change of the last finished day (the state has the change of a running day, func.live_state)
+        closes = df['PriceEUR' if 'PriceEUR' in df else 'Price'].astype(float)   # euro at each day's rate
+        close_day = (closes.iloc[-1] / closes.iloc[-2] - 1) * 100 if len(closes) > 1 and closes.iloc[-2] else 0.0
         if native is not None and len(native) > 1 and native.iloc[-1] > 0 and native.iloc[-2] > 0:
             price_text = (f"{func.format_euro(price)} ({func.native_text(df, price)}, "
                           f"EUR/{currency} {native.iloc[-1] / price:.4f})")
-            day_text = (f"{pct(item.state.current_one_day_price_change_pct)} (EUR) / "
+            day_text = (f"{pct(close_day)} (EUR) / "
                         f"{pct((native.iloc[-1] / native.iloc[-2] - 1) * 100)} ({currency})")
         else:
             native = None
             price_text = func.format_euro(price)
-            day_text = pct(item.state.current_one_day_price_change_pct)
+            day_text = pct(close_day)
+        if item.live is not None:   # the figures stand on the last close; the price of the running day after it
+            price_text += (f"; now {func.format_euro(item.live['price'])} "
+                           f"({pct((item.live['price'] / price - 1) * 100)} since that close, "
+                           f"{func.local_time(item.live['as_of']):%d/%m/%Y %H:%M}, trading day not finished)")
         largest_move = largest_move_text(df, native, currency)
         plan_check, plan_rr = plan_check_text(current, price, resistance, support, state)
+        # CaSa's own risk figures (AI evaluation, 20/12/2026): five years of the asset, the position in euro, the market
+        investment = details.get('risk')
+        personal = self._risk_view(symbol, asset_type, item, df, sr_zones, details, plan=current)
+        if asset_type == 'stock':
+            stress = func.stress_prompt_text()
+        elif symbol == 'bitcoin':   # Fear & Greed of Alternative.me: only for Bitcoin
+            stress = func.fear_greed_prompt_text()
+        else:
+            stress = ('Crypto Fear & Greed index: not given for this coin (CaSa shows the mood of the whole crypto '
+                      'market only with Bitcoin)')
 
         # Alarms and infos that the analysis would send today for this asset (with your [alerts] settings)
         state = item.state
@@ -1556,7 +1816,7 @@ class CryptoStockManager:
             today_alarms, _, _ = func.alarm(df, name, state.watch_list, state.current_profit_pct,
                                             state.amount_older_than_one_year, state.amount_older_than_one_year_pct,
                                             '100d', state.pattern, state.score_rank, sr_zones, asset_type,
-                                            yesterday_profit_pct=state.yesterday_profit_pct)
+                                            yesterday_profit_pct=state.yesterday_profit_pct, live=item.live)
             signals = '; '.join(f"{labels.get(code, (code, ''))[0]} ({info.get('kind', 'alarm')}: "
                                 f"{labels.get(code, (code, '?'))[1]})"
                                 for code, info in today_alarms.items()) or 'none'
@@ -1579,8 +1839,6 @@ class CryptoStockManager:
         if asset_type == 'crypto':   # Bitcoin dominance and, for altcoins, the strength against Bitcoin
             market += '; ' + func.crypto_market_text(name, None if symbol == 'bitcoin' else full['Price'],
                                                      market_prices)
-        if asset_type == 'crypto' and symbol == 'bitcoin':   # Fear & Greed of Alternative.me: only for Bitcoin
-            market += '; ' + func.fear_greed_prompt_text()
 
         # stocks: intraday high/low (as on TradingView), crypto: closing prices
         high = full['PriceHigh'].max() if 'PriceHigh' in full else full['Price'].max()
@@ -1656,8 +1914,10 @@ class CryptoStockManager:
             'bottom': bottom_text, 'top': top_text, 'research': research,
             'phase': phase, 'market_name': market_name, 'market': market,
             'signals': signals, 'evidence': AI_EVIDENCE[asset_type],
-            'closes': closes_text(df), 'atr': atr_text(full, price), 'strategy': strategy or 'none given',
+            'closes': closes_text(df, live=item.live), 'atr': atr_text(full, price), 'strategy': strategy or 'none given',
             'macro': func.macro_text(),
+            'personal_risk': personal_prompt_text(personal), 'investment_risk': func.risk_prompt_text(investment),
+            'stress': stress,
         }
         # Simple replace instead of format(): other {brackets} in the file do no harm this way.
         own_template = '{current_plan}' not in question
@@ -1670,6 +1930,9 @@ class CryptoStockManager:
             question = (question.strip() + f"\n\nMy current trading plan: {current_plan}. Keep it unless something "
                         "changed; every change to buy-zone, sell-zone, stop-plan or the position building as "
                         "'old value -> new value, because <concrete trigger>'.")
+        if extras is not None:   # the Guide answer: CaSa's own figures below the short verdict
+            extras['glance'] = glance_text(glance_lines(asset_type, symbol, investment, personal),
+                                           ladder_lines(personal, resistance, support))
         return name, symbol, question.strip()
 
     def ai_prompt(self, symbol, asset_type, language='en'):
@@ -1700,7 +1963,8 @@ class CryptoStockManager:
         if not func.claude_available():
             func.pushover(func.CLAUDE_NO_KEY)
             return
-        name, symbol, question = self._ai_question(symbol, asset_type)
+        extras = {}
+        name, symbol, question = self._ai_question(symbol, asset_type, extras)
         try:
             # up to AI_API_SEARCHES searches: news, long-term trend and customer industries need several (the market move is in A)
             answer, usage = func.claude(guide_request(question, language=language), web_search=True, with_usage=True,
@@ -1724,6 +1988,7 @@ class CryptoStockManager:
             self.pending_events[date_key] = {'symbol': symbol, 'name': name, 'items': dates}
             buttons = [[('📅 Save dates', f'aievok|{date_key}')]] + buttons
         self._journal_guide(asset_type, symbol, name, text, held, usage)
+        text = with_glance(text, extras.get('glance', ''))   # CaSa's own figures below the short verdict
         head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
             send_guide(head, text, f"\n{footer}", buttons)
@@ -2040,7 +2305,9 @@ class CryptoStockManager:
             if status == 'target' and is_held:
                 qty, cost = cl.open_lots(transactions).get((plan['type'], plan['symbol']), (0.0, 0.0))
                 average = cost / qty if qty > 0 else 0.0   # average cost of what you still hold
-                trigger = f"Price {now} ≥ sell-zone {func.format_euro(plan['target'])}"
+                # a price alarm: the current price, marked "Intraday" while the trading day runs
+                price_word = 'Intraday: price' if func.price_is_intraday(symbol, plan['type']) else 'Price'
+                trigger = f"{price_word} {now} ≥ sell-zone {func.format_euro(plan['target'])}"
                 if price < average:   # a sell-zone below your average cost: no profit to take
                     title = 'Partial sale'
                     action = (f"Sell a part as planned. The price is below your average cost "
@@ -2063,22 +2330,35 @@ class CryptoStockManager:
         func.log_print(f"Plan alerts: {checked} of {len(plans)} checked, {messages} messages")
 
     def _plan_closes(self, plan, symbol, today):
-        """Finished daily closes of the plan's asset: the days before today. From the daily analysis, for stocks
-        only when it ran today: a stock price loaded on an earlier day can be an intraday price of that day (the
-        17:45 price of a US stock is not its close), so the closes are loaded again then, once a day (plan_closes).
-        Crypto: the analysis runs every day; its last price of a day counts as that day's close, as in the charts.
-        Raises ValueError when no prices come."""
+        """Finished daily closes of the plan's asset: the days before today, closes of finished trading days only
+        (daily_closes; func.finished_days cuts off the running day). Stocks: from the daily analysis when it ran
+        today, otherwise loaded again once a day (plan_closes). Crypto: the close at 00:00 UTC of each UTC day
+        (CoinGecko's midnight value; the user's rule of 20/12/2026 - before, the last analysed price of a day
+        counted); `today` is then the UTC day, and while the close of the UTC day before is missing the closes are
+        loaded again, at most once an hour. Raises ValueError when no prices come."""
         key = (plan['type'], plan['symbol'])
-        closes = self.daily_prices.get(key)
-        if closes is None or closes.empty or \
-                (plan['type'] == 'stock' and self.__dict__.setdefault('daily_prices_day', {}).get(key) != today):
-            day, closes = self.__dict__.setdefault('plan_closes', {}).get(key, (None, None))
-            if day != today:
+        crypto = plan['type'] == 'crypto'
+        daily_closes = self.__dict__.setdefault('daily_closes', {})
+        closes = daily_closes.get(key)
+        if crypto:
+            today = datetime.datetime.now(datetime.timezone.utc).date()
+            fresh = closes is not None and not closes.empty and \
+                closes.index[-1].date() >= today - datetime.timedelta(days=1)
+            stamp = time.strftime('%Y-%m-%d %H')   # one load per hour at most
+        else:
+            fresh = closes is not None and not closes.empty and \
+                self.__dict__.setdefault('daily_prices_day', {}).get(key) == today
+            stamp = today                           # one load per day
+        if not fresh:
+            loaded, closes = self.__dict__.setdefault('plan_closes', {}).get(key, (None, None))
+            if loaded != stamp:
                 df = cl.CryptoStock(symbol, plan['name'], plan['type']).get_API_data('100d')
                 if df is None:
                     raise func.no_data(symbol)
-                closes = cl.daily_prices(df)
-                self.plan_closes[key] = (today, closes)
+                closes = cl.daily_prices(func.finished_days(df)[0])
+                self.plan_closes[key] = (stamp, closes)
+                if crypto:   # the next hourly check uses them (the analysis replaces them at its next run)
+                    daily_closes[key] = closes
         return closes[closes.index.date < today]
 
     def _plan_turn(self, plan, symbol, is_held):
