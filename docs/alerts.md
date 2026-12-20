@@ -234,14 +234,14 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 *Fake-out*: the price moves, but volume does not support the move.
 
 **Chart**
-- Above the chart (beta, with `phases = yes` in `[beta]` of config.ini, daily charts): a band with the rising,
-  sideways and falling stretches of the shown days, the newest one "Unknown" until it is 25 days old (display only,
+- Above the chart (beta, with `phases = yes` in `[beta]` of config.ini, daily charts): a flat band with the rising,
+  sideways and falling stretches of the shown days, each as wide as its days and in a light colour, the newest one "Unknown" until it is 25 days old (display only,
   [configuration.md](configuration.md))
 - Below the chart: the time it shows and, when longer, the time of the zones and the volume profile (how much was traded at each price), e.g.
   "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the 1-year chart: "250 day chart, zones
   and volume profile"); a stock quoted outside the euro also names the currency of its prices, e.g. "100 day chart
   in USD, …" (the euro values are in the legend)
-- Black line: price; dotted lines: fast/slow EMA; grey band: Bollinger Bands (the usual range of the price around its 20-day average)
+- Black line: price; dotted lines: fast/slow EMA; two thin grey lines with a light grey area between them: Bollinger Bands (the usual range of the price around its 20-day average)
 - Triangles: EMA crossovers; dots: 100-day high (red) and low (green) of the fast EMA (hidden when a chart pattern is drawn)
 - **R1 / S1**: nearest resistance above and support below the price, as a light band across the chart and the volume profile (the core of the zone: its centre ± half a normal day's range; stronger colour = at least 2 touches) with a tag outside the chart (▲/▼ = zone outside the visible range); left of the tag its value on the axis scale in % (like A: from your average buy price), the prices in the legend at the bottom right; the distance from today's price is in the sentences and the figure list
 - **Chart pattern** (pink): pattern line with labels and its name ("Possible double bottom" while it is only forming), the pattern points at the closing prices, the neckline as dashed line as thick as the pattern with the label "Neckline" (for a triple top or bottom from its lowest trough or highest peak; the Pattern line explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond it), star at the breakout; no target line or tag (the patterns had no edge in the backtests).

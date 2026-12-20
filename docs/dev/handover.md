@@ -103,6 +103,9 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 
 Waiting for the user - ask, do not assume:
 
+- On `main` after 0.1.34, not released: the flatter phase band and the Bollinger Bands as thin lines (`func.py`,
+  alerts.md, configuration.md, CHANGELOG "Unreleased"); commit only on the user's word.
+
 - First: finish the backtest of the volume correction (`python backtests/volume_correction.py compare`, result
   into backtesting.md and README of backtests; 0.1.34 was released before the result, on the user's word), then
   commit only on the user's word.

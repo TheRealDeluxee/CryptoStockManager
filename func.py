@@ -2618,13 +2618,16 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, c
     return ', '.join(parts)
 
 
+# per phase: colour of the text, light colour of the background, text
 PHASE_STYLES = {'rising': ('#2e7d32', '#e3f1e4', '\u2197 Rising'), 'falling': ('#c62828', '#fae3e3', '\u2198 Falling'),
                 'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways'), 'unclear': ('#6d6d6d', '#ececec', '? Unknown')}
+PHASE_BAND_HEIGHT = 0.05   # of the chart's height (0.075 with the dark lower edge until 0.1.34)
 
 
 def draw_phases(fig, ax1, df, history):
-    """Beta (config.ini [beta] phases): one band above the price without gaps, a light fill per phase with a stronger
-    line at the bottom (towards the price), an arrow and the name, the change of a rise or fall of 22 days or more.
+    """Beta (config.ini [beta] phases): one flat band above the price, the phases side by side without gaps, each
+    as wide as its days, with a light background colour, an arrow and the name, the change of a rise or fall of 22
+    days or more (the user's design of 20/12/2026: flatter and calmer, no dark lower edge, no rounded ends).
     A text that is wider than its phase is shortened: without the change, then the arrow alone, then nothing (the
     1-year chart has many narrow phases).
     history: the long history of the chart ending on its last day (the phases need 250 days); nothing is drawn
@@ -2634,38 +2637,34 @@ def draw_phases(fig, ax1, df, history):
     found = phases.chart_phases(history, len(df))
     if not found:
         return
-    from matplotlib.patches import FancyBboxPatch, Rectangle
-    band = ax1.inset_axes([0, 1.02, 1, 0.075], sharex=ax1)
+    from matplotlib.patches import Rectangle
+    band = ax1.inset_axes([0, 1.02, 1, PHASE_BAND_HEIGHT], sharex=ax1)
     band.set_ylim(0, 1)
     band.axis('off')
     box = ax1.get_position()
     x_left, x_right = ax1.get_xlim()
-    aspect = (1 / (0.075 * box.height * fig.get_figheight())) / ((x_right - x_left) / (box.width * fig.get_figwidth()))
-    left, right = found[0][0] - 0.5, found[-1][1] + 0.5
-    outline = FancyBboxPatch((left, 0), right - left, 1, boxstyle="round,pad=0,rounding_size=1.2",
-                             mutation_aspect=aspect, facecolor='none', edgecolor='none', transform=band.transData)
-    band.add_patch(outline)
     closes = df['Price'].to_numpy(float)
     renderer = fig.canvas.get_renderer()
     per_day = box.width * fig.get_figwidth() * fig.dpi / (x_right - x_left)      # pixels of one day in the band
     for first, last, label in found:
         line, fill, name = PHASE_STYLES[label]
-        for patch in (Rectangle((first - 0.5, 0), last - first + 1, 1, facecolor=fill, edgecolor='none'),
-                      Rectangle((first - 0.5, 0), last - first + 1, 0.14, facecolor=line, edgecolor='none')):
-            band.add_patch(patch)
-            patch.set_clip_path(outline)
+        # no edge around a phase; a thin grey line where one ends and the next begins (the user, 20/12/2026: the
+        # light colours alone did not show the ends well)
+        if first != found[0][0]:
+            band.plot([first - 0.5, first - 0.5], [0, 1], color='0.5', linewidth=0.6, solid_capstyle='butt', zorder=3)
+        band.add_patch(Rectangle((first - 0.5, 0), last - first + 1, 1, facecolor=fill, edgecolor='none', linewidth=0))
         days = last - first + 1
         texts = [name, name.split()[0], '']                      # longest first: the first that fits is shown
         if label in ('rising', 'falling') and days >= 22:
             texts.insert(0, f"{name} \u00b7 {(closes[last] / closes[first] - 1) * 100:+.0f}%".replace('-', '\u2212'))
-        shown = band.text((first + last) / 2, 0.57, '', ha='center', va='center', fontsize=7, fontweight='bold',
-                          color=line, clip_on=True)
+        shown = band.text((first + last) / 2, 0.47, '', ha='center', va='center', fontsize=6.5, color=line,
+                          clip_on=True)
         for text in texts:
             shown.set_text(text)
             if not text or shown.get_window_extent(renderer).width <= days * per_day - 4:
                 break
-    band.text(-0.012, 0.55, 'phases\n(beta)', transform=band.transAxes, ha='right', va='center', fontsize=5.6,
-              color='0.45', style='italic', linespacing=0.95)
+    band.text(-0.012, 0.5, 'phases (beta)', transform=band.transAxes, ha='right', va='center', fontsize=5,
+              color='0.45', style='italic')
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
@@ -2734,9 +2733,14 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             df['BB_Lower'], 
             df['BB_Upper'], 
             color='grey', 
-            alpha=0.2, 
+            alpha=0.1, 
+            linewidth=0,
             label='Bollinger range'
         )
+        # the two bands as thin solid grey lines over a lighter fill (the user's design of 20/12/2026): the range
+        # stays visible without competing with the black price line or the red area below the buy price
+        for column in ('BB_Upper', 'BB_Lower'):
+            ax1.plot(x, df[column], color='0.62', linewidth=0.8, linestyle='-', zorder=1.5)
         # Include the price, otherwise a breakout from the band is cut off.
         lower = min(df['BB_Lower'].min(), df['Price'].min())
         upper = max(df['BB_Upper'].max(), df['Price'].max())

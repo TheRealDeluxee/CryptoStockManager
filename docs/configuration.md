@@ -89,7 +89,7 @@ phases = no
 
 **Features in test (`[beta]`):** both are off until you switch them on (CaSa adds the section with `no`).
 
-**Phases (`phases = yes`):** a band above every daily chart (alarms, infos, `/analyse`, plan and date alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising**, **→ Sideways** or **↘ Falling**, with the change of a rise or fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still turn). A text that is wider than its stretch is shortened: without the change, then the arrow alone.
+**Phases (`phases = yes`):** a flat band above every daily chart (alarms, infos, `/analyse`, plan and date alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways** (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still turn). A text that is wider than its stretch is shortened: without the change, then the arrow alone.
 
 <details>
 <summary>How a phase is found</summary>
