@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.33] – 2026-12-20
+
 ### Added
 - docs/installation.md: a quick start for Windows in seven steps above the full guide
 

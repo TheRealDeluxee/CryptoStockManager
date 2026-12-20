@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.32` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.33` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -98,7 +98,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
-- **On `main` after 0.1.32, not released** (20/12/2026, a third review, the user's messages): the trigger of
+- **Released in 0.1.33** (20/12/2026, the user's "Ja, 0.1.33"; a third review, the user's messages): the trigger of
   Score>8 in words (`func.SCORE8_TRIGGER`, also the demo), a word behind the price score, the sentence when trend
   and score clash, "not available yet" without a rank (`func.analysis_details`); readme introduction, quick start
   in installation.md, alerts.md (`on`, who gets a signal), features.md (when plan messages come), glossary.md;
