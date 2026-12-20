@@ -67,11 +67,12 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 Waiting for the user - ask, do not assume:
 
-0. On `main` after 0.1.30 (not released, the Pi does not have it): the wording of the messages ("worth a look" /
+0. Released in 0.1.31 (the Pi takes it with `/update`; not checked on the Pi): the wording of the messages ("worth a look" /
    "review your position" instead of "potential buy/sell", plan titles "Sell zone reached" and "Ended before
    buying"; decisions.md), `docs/faq.md`, the layers of the docs ("In short", examples, `<details>` on alerts.md and
-   configuration.md) and terms explained at first use. Look at alerts.md and configuration.md on GitHub once: the
-   folded blocks inside lists were not seen rendered. 0.1.30 is the newest tag (phase band texts shortened); the tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026 to remove two old pictures, see status.md; old commit ids are gone, the backup bundle is in `backup/`). The Pi takes 0.1.30 with `/update` as usual (not checked on the Pi). The demo alarm was seen in Telegram. Next: the point of the project review the
+   configuration.md) and terms explained at first use. Look at alerts.md and configuration.md on GitHub once in a
+   browser (the rendered HTML from GitHub's API was checked: 16 folded blocks, none as raw text). 0.1.31 is the
+   newest tag (phase band texts shortened); the tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026 to remove two old pictures, see status.md; old commit ids are gone, the backup bundle is in `backup/`). The Pi takes 0.1.30 with `/update` as usual (not checked on the Pi). The demo alarm was seen in Telegram. Next: the point of the project review the
    user chooses (status.md "Open points"). The warnings as risk information were tested on 20/12 and failed
    (backtesting.md "Tests so far", `backtests/risk_warnings.py`): do
    not offer it again with another horizon or threshold.

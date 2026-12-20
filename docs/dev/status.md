@@ -3,7 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 20/12/2026.
 
 ## Released
-- Newest tag: `v0.1.30` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
+- Newest tag: `v0.1.31` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
@@ -109,7 +109,7 @@ Update this file when a task ends or the plan changes. Last update: 20/12/2026.
   (main.py, casa-update). Backup of the old repository: `backup/casa_before_history_rewrite_2026-12-20.bundle`
   (private). GitHub may still serve the old commits by their id until it cleans up; only its support can purge
   them at once.
-- **On `main` after 0.1.30** (20/12, docs only; an external review of the texts, the user's "Ja"): contradictions
+- **Released in 0.1.31** (20/12; an external review of the texts, the user's "Ja"): contradictions
   corrected - readme: stocks three times a day on finished closes, Telegram named as the way of the messages;
   comparison.md: "every price signal" (chart patterns tested apart, loss limit and plan are no signals), the stop
   at the daily close; CHANGELOG: PATCH also brings features while at 0; roadmap example without "buy signal";

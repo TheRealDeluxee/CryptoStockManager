@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.31] – 2026-12-20
+
 ### Added
 - docs/faq.md, linked under "Learn More": short answers on costs, safety, the alerts and the score, AI and your data
 - docs/commands.md: a table "What would you like to do?" above the list of commands
