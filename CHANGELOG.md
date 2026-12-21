@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b5] – 2026-12-21 (beta)
+
+### Fixed
+
+- `/event_alert`: a dates block pasted with its code formatting (as copied from a Guide answer) got no answer, because Telegram does not see a command in it. CaSa now reads it like a typed command, as it already did for `/plan_alert`
+
 ## [0.1.38b4] – 2026-12-21 (beta)
 
 ### Added

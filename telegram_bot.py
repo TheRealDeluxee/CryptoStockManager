@@ -2225,11 +2225,13 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Typed answers during the guided /buy or /sell (amount, quantity, other date) or the guided plan;
     # other texts are ignored
-    if update.message is not None and (update.message.text or '').lstrip('` \n').startswith('/plan_alert'):
-        # a plan block pasted with its formatting (code): Telegram does not see a command in it
-        context.args = update.message.text.strip('` \n').split()[1:]
-        await _cmd_plan(update, context)
-        return
+    pasted = (update.message.text or '').strip('` \n') if update.message is not None else ''
+    for command, handler in (('/plan_alert', _cmd_plan), ('/event_alert', _cmd_event)):
+        # a plan or dates block pasted with its formatting (code): Telegram does not see a command in it
+        if pasted.split()[:1] == [command]:
+            context.args = pasted.split()[1:]
+            await handler(update, context)
+            return
     asked = context.user_data.get('pause')
     if asked and update.message is not None and _authorized(update, context.application.bot_data['chat_id']):
         if (any(context.user_data.get(other) for other in ('event', 'plan', 'trade', 'strategy'))

@@ -15,16 +15,16 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b4** (tag `beta-0.1.38b4`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b5** (tag `beta-0.1.38b5`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
-  the Guide's source links, the backtest release with the overlap. What each version changed: `CHANGELOG.md`.
-- `main` is two commits after the beta tag (only the readme animation and these notes); nothing else is
-  unreleased. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
+  the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
+  `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
+- `main` is at the beta tag; nothing is unreleased. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
   233 frames, 28.6 s, 720x900); the readme describes it in the alt text.
-- **On the Pi: 0.1.36** is the last version seen there, with `[beta] betaupdates = yes`. Not seen: the way
-  0.1.36 -> 0.1.37 -> beta by the update button, and what the versions since 0.1.26 changed (the list is in
+- **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
+  button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
-- **807 tests pass** in the `.venv` (21/12/2026, about 1 minute).
+- **808 tests pass** in the `.venv` (21/12/2026, about 1 minute).
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; backup bundle in the private
   `backup/`, details in status.md).
 
@@ -69,8 +69,9 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume:
 
 1. The readme animation on the GitHub page was not looked at in a browser.
-2. GitHub protection for `main` and the tags (asked twice, no answer); two-factor sign-in only the user can
-   check.
+2. GitHub: the rule sets "Protect main" and "Protect tags" are active since 21/12/2026 (no delete, no forced
+   push, no moved tag; nobody exempt - switch a rule set off in the settings before deleting a tag). Open:
+   two-factor sign-in, only the user can check it.
 3. The rest of the re-check (status.md "Open findings"): tests into a private repository, a lock file for the
    packages, dead code, the outdated Serena notes, `--force` in the update.
 4. Guide: no real answer was read since the task changed (length, "you", source links). Ask before a paid call

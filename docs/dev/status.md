@@ -6,6 +6,9 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 - 0.1.37 (21/12/2026, stable, tag `v0.1.37` on a side commit of 0.1.36, merged into `main` with "ours"): the
   update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on the Pi with the first
   beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
+- 0.1.38b5 (21/12/2026, beta, tag `beta-0.1.38b5`): a dates block pasted as code reaches `/event_alert`
+  (`telegram_bot._on_text`, as for `/plan_alert`). The user's block got no answer on the Pi; that the code
+  formatting was the cause is likely, not seen. Not seen in Telegram.
 - 0.1.38b4 (21/12/2026, beta, tag `beta-0.1.38b4`): stock splits in plans and both journals, the Guide's source
   links and four sentences of its task, the backtest release with the overlap, the new animation. Not seen on
   the Pi or in Telegram; no real Guide answer since the change.
@@ -253,9 +256,12 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
   - Releases outrun use (H4): 16 versions in 17 hours, the first beta could not be installed by the button.
     Proposal: only betas until the user has seen one on the Pi; a beta becomes stable when its "not seen" list
     is empty.
-  - GitHub (NEU-1): no ruleset, `main` not protected (GitHub API, 21/12); the update fetches tags with
-    `--force`, so a moved tag is taken without a hint. Proposal: protect tags and `main` (no overwrite, no
-    delete), two-factor sign-in, drop `--force` (a moved tag then stops the update with an error).
+  - GitHub (NEU-1), partly done on 21/12/2026: two rule sets are active (repository settings, "Rules"):
+    "Protect main" (no delete, no forced push) and "Protect tags" (all tags: no delete, no move). Nobody
+    is exempt, also not the owner: to delete a tag or rewrite history, switch the rule set off first and on
+    again afterwards. Read back from the API; a forbidden push was not tried. Still open: two-factor
+    sign-in (only the user can check it); the update fetches tags with `--force` (without it a moved tag
+    stops the update with an error).
   - Tests and CLAUDE.md only local (H3): no automatic check on GitHub. Before publishing tests: look for
     private data in them.
   - Backtest baseline (H2 rest): **tried and taken back on 21/12** - a comparison without the days before a
