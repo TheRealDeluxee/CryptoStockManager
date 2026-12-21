@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b3] – 2026-12-21 (beta)
+
+### Added
+- Chart: the legend at the bottom right shows your average buy price as "E" for an asset you hold (only there, no line in the chart)
+
 ## [0.1.38b2] – 2026-12-21 (beta)
 
 ### Changed

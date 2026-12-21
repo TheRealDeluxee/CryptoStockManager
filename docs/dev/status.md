@@ -6,6 +6,8 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 - 0.1.37 (21/12/2026, stable, tag `v0.1.37` on a side commit of 0.1.36, merged into `main` with "ours"): the
   update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on the Pi with the first
   beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
+- 0.1.38b3 (21/12/2026, beta, tag `beta-0.1.38b3`): the chart legend shows the average buy price as a grey
+  tag "E" for a held asset (`func.plot_and_save`, only in the legend). Seen on one rendered chart.
 - 0.1.38b2 (21/12/2026, beta, tag `beta-0.1.38b2`, the user's wishes after the first messages of 0.1.36): the
   price levels only with the plan's prices, no block without a plan (`main.ladder_lines`); the investment risk
   and market stress lines inside the folded explanation, the own position open under "Your position"

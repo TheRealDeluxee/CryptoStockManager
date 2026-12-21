@@ -2847,6 +2847,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # legend entries: (tag text, tag colour, price text)
         # a stock quoted outside the euro: first the price of its exchange (as the axis), the euro value below
         handles = [('A', 'black', f"{native_now}\n{format_euro(price_now)}" if native_now else format_euro(price_now))]
+        if zero_line is not None and zero_line != 0:
+            # E = your average buy price ("Einstand"), only here (the user 21/12/2026): the chart has no line or tag
+            # for it, the price line changes its colour there
+            native_cost = native_text(df, zero_line)
+            handles.append(('E', '#555555', f"{native_cost}\n{format_euro(zero_line)}" if native_cost
+                            else format_euro(zero_line)))
 
         def pct_label(axis, y, value, color, tag_text):
             # percentage left of a tag on the axis (offset by the width of the tag)
