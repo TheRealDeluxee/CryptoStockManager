@@ -2063,6 +2063,21 @@ def stored_risk(asset_type, symbol, max_age_days=RISK_FILE_DAYS):
     return risk, note
 
 
+RISK_WAIT_NOTE = ('The night data of this asset is not loaded yet: CaSa loads five years of prices first, so this '
+                  'can take about a minute longer.')
+
+
+def risk_is_stored(asset_type, symbol, max_age_days=1):
+    """True when RISK_FILE has an entry of the asset that is young enough, so stored_risk() loads nothing. Reads
+    the file itself: the Telegram bot is another process than the one that writes it."""
+    try:
+        with open(RISK_FILE, encoding='utf-8') as file:
+            entry = json.load(file).get(f"{asset_type}|{symbol.lower()}")
+        return bool(entry) and time.time() - entry.get('time', 0) < max_age_days * 86400
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+
+
 def update_risks(assets, pause=RISK_PAUSE):
     """Night job and first start: the investment risk of all `assets` [(type, symbol)] into RISK_FILE ->
     (number with a class, number without, number failed, seconds). Entries of assets that left assets.ini go."""
@@ -4619,8 +4634,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     head = [f"{glossary_link('Chart score', 'chart-score')}: "
             + (f"{rank}/10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
     company_line = company_summary(quality_info) if quality_info and not hourly else None
-    if company_line:   # information only, said in the line itself: it is no score and rates no alarm
-        head.append(f"{glossary_link('Company', 'company')} (info only): {html.escape(company_line['line'])}")
+    if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
+        # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
+        head.append(f"{glossary_link('Company', 'company')}: {html.escape(company_line['line'])}")
     if risk:
         head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
     elif risk_note:

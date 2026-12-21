@@ -20,7 +20,7 @@ same, without the first line.
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart score](glossary.md#chart-score): 10/10 (high)**<br>
-> **[Company](glossary.md#company) (info only): strong quality, high valuation**<br>
+> **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment risk](glossary.md#investment-risk): 5 of 7 (medium-high risk)**
 >
 > ```
@@ -63,7 +63,7 @@ How to read it, from top to bottom (the underlined words in a message open their
    and not a forecast. The **investment risk** stands in the line below it in every message
    (`6 of 7 (high risk)`); the two are not added up, because they measure different things. For a stock the
    line **Company** stands between them: two words for the four company lines of the table, one for the
-   quality of the business and one for its valuation. It is information only, as the line itself says.
+   quality of the business and one for its valuation. It is information only, no third score.
 4. **The table** – every figure with its value, a bar for its position within the last 100 days, and a colour
    (green = good for the asset, yellow = neutral, red = bad).
 5. **What do these indicators mean?** – folded; tap it to open. One description per line of the table, under
@@ -89,7 +89,7 @@ comparison with the world stock market and the largest fall under the headline "
 "At a glance" of the Guide. "Investment risk: not available" means that CaSa could not compute a class: the
 asset has less than two years of prices, or Yahoo did not answer.
 
-**Company (info only): strong quality, high valuation** means: among the large companies of its sector the
+**Company: strong quality, high valuation** means: among the large companies of its sector the
 business ranks high on profit, safety and growth taken together, and its price is high against its earnings. It
 does not mean "buy" or "too expensive": in CaSa's test (2023–2026) the company figures did not tell good alarms
 from bad ones. The line changes no alarm and no score; the limits of the words are in the

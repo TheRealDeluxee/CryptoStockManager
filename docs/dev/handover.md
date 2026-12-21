@@ -15,19 +15,22 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b8** (tag `beta-0.1.38b8`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b9** (tag `beta-0.1.38b9`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
 - b6: the paragraph "Why is the chart score" removed from the messages (`func.analysis_details`, the user's
   word). **b7 (21/12/2026):** unused code removed; exact package versions in
   `requirements.txt` (one file, the user's wish); the market figure as a condition of the backtest release;
-  the line "Company (info only)" in the head of stock messages. `main` is at the beta tag. It becomes stable
+  the line "Company" in the head of stock messages. `main` is at the beta tag. It becomes stable
   only when the user has seen it on the Pi. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
   233 frames, 28.6 s, 720x900); the readme describes it in the alt text.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
+- **b9 (21/12/2026):** the reply to `/analyse` says when the night data of the asset is missing; the line
+  Company without "(info only)". **On the Pi: 0.1.38b8** (a real `/analyse` of a stock seen in Telegram by
+  the user: Company line, table order, risk class, block Risk).
 - **b8 (21/12/2026):** the investment risk in every alarm, from the file
   `data/risk_cache.json` that a night job writes (`func.stored_risk`, `update_risks`, `main.update_risks`,
   `classes.process_data`; decisions.md "The investment risk in every alarm"). `main` is at the beta tag.
@@ -56,7 +59,7 @@ the repo is public. Last update: 21/12/2026.
 - Four points of the external re-check: unused code removed (N1); exact package versions (M7); a backtest
   release needs the market figure in both halves, the power check decides like `judge` (H2 rest; all 24 alarm
   decisions stay "not released"); tests on GitHub (H3) scanned for private data, the rest waits for the user.
-- Stocks get a line "Company (info only): strong quality, high valuation" between chart score and investment
+- Stocks get a line "Company: strong quality, high valuation" between chart score and investment
   risk; it changes no alarm and no score (decisions.md "The line Company is information").
 - The names "Chart score" and "Investment risk" stay (the user's decision): do not offer a rename again.
 

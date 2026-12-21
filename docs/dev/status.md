@@ -3,9 +3,13 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
+- 0.1.38b9 (21/12/2026, beta, tag `beta-0.1.38b9`; not seen in Telegram): the reply to `/analyse` names a
+  missing entry of the risk file (`telegram_bot._queued_reply`, `func.risk_is_stored`, `RISK_WAIT_NOTE`); the
+  line Company without "(info only)" (the user's word).
 - 0.1.38b8 (21/12/2026, beta, tag `beta-0.1.38b8`; not seen on the Pi or in Telegram): the investment risk in
   every alarm, from `data/risk_cache.json` that a night job writes. The time of the night job on the Pi is
-  not measured yet (its log names it).
+  not measured yet (its log names it). Seen by the user in Telegram on the Pi (21/12/2026): `/analyse` of a
+  stock with the Company line, the table order, the risk class and the block Risk; an alarm was not seen.
 - 0.1.38b7 (21/12/2026, beta, tag `beta-0.1.38b7`; not seen on the Pi or in Telegram): the line "Company (info
   only)" in the head of stock messages and the table order Profit, Safety, Growth, Price; exact package
   versions in `requirements.txt` (an update on the Pi with them was not seen); the market figure as a condition

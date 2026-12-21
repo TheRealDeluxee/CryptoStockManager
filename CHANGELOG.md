@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b9] – 2026-12-21 (beta)
+
+### Changed
+
+- The line "Company" in the head of a stock message no longer says "(info only)"; that these figures did not tell good alarms from bad ones stays in the folded part
+- `/analyse`: the reply "Daily analysis for … queued" says when the night data of the asset is not loaded yet and the answer can therefore take about a minute longer
+
 ## [0.1.38b8] – 2026-12-21 (beta)
 
 ### Changed

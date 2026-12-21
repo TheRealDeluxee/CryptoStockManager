@@ -99,7 +99,7 @@ that there are less than two years of prices or that Yahoo did not answer. More:
 
 ### Company
 
-Example: `Company (info only): strong quality, high valuation`. Stocks only, in the daily analysis. Two words for the four lines [Profit, Safety, Growth and Price](#profit-safety-price-growth) of the figure list, so you do not have to read four bars. It is no third score and is not added to the other two.
+Example: `Company: strong quality, high valuation`. Stocks only, in the daily analysis. Two words for the four lines [Profit, Safety, Growth and Price](#profit-safety-price-growth) of the figure list, so you do not have to read four bars. It is no third score and is not added to the other two.
 
 | Word | From | Limits |
 |---|---|---|

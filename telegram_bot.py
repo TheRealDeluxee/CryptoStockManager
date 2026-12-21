@@ -680,7 +680,7 @@ async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     # The main program does the calculation.
     _cmdq(app).put({'cmd': 'check', 'symbol': symbol, 'type': asset_type})
-    await update.message.reply_text(_BUTTON_REPLIES['check'].format(name=name))
+    await update.message.reply_text(_queued_reply('check', name, asset_type, symbol))
 
 
 async def _reply_asset_buttons(update, cmd, question):
@@ -702,6 +702,18 @@ _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
                                   'if it has a real chance … (about 1 minute)',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
+
+
+def _queued_reply(cmd, name, asset_type, symbol):
+    """The reply to a started job. /analyse: with a note when the investment risk of the asset is not in the
+    file of the night job yet (a new asset, the first day), because the answer then takes longer (the user,
+    21/12/2026)."""
+    text = _BUTTON_REPLIES[cmd].format(name=name)
+    if cmd == 'check' and not func.risk_is_stored(asset_type, symbol):
+        text += '\n' + func.RISK_WAIT_NOTE
+    return text
+
+
 _AI_QUESTIONS = {'ai': 'Guide (File) for which asset?', 'ai_decision': 'Guide for which asset?',
                  'ai_plan': 'Plan for which asset?'}
 # The answer language, asked before each Guide (the user's wish of 13/12/2026); the request stays English, the
@@ -754,7 +766,7 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
     # Remove the buttons so that nothing is started twice by accident
-    await query.edit_message_text(_BUTTON_REPLIES[cmd].format(name=name))
+    await query.edit_message_text(_queued_reply(cmd, name, asset_type, symbol))
 
 
 # aipbtn: the Plan (API) button of messages before the Guide included the plan - now the same as the Guide
