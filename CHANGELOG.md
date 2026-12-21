@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b7] – 2026-12-21 (beta)
+
 ### Added
 
 - Stocks: a line "Company (info only)" in the head of alarms, `/analyse`, plan and date alerts, e.g. "strong quality, high valuation": two words for the four company lines (Profit, Safety, Growth, Price). The same words stand as headlines over these lines in the folded part. Information only: it changes no alarm and no score, and the message says that these figures did not tell good alarms from bad ones in CaSa's test

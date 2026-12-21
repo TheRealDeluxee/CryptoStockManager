@@ -15,15 +15,15 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b6** (tag `beta-0.1.38b6`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b7** (tag `beta-0.1.38b7`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
 - b6: the paragraph "Why is the chart score" removed from the messages (`func.analysis_details`, the user's
-  word). **Unreleased on `main`, not pushed (21/12/2026):** unused code removed; exact package versions in
+  word). **b7 (21/12/2026):** unused code removed; exact package versions in
   `requirements.txt` (one file, the user's wish); the market figure as a condition of the backtest release;
-  not committed yet: the line "Company (info only)" in the head of stock messages and a made-up example
-  booking in `docs/configuration.md`. All of it is meant for ONE beta (0.1.38b7). The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
+  the line "Company (info only)" in the head of stock messages. `main` is at the beta tag. It becomes stable
+  only when the user has seen it on the Pi. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
   233 frames, 28.6 s, 720x900); the readme describes it in the alt text.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
@@ -79,9 +79,9 @@ Waiting for the user - ask, do not assume:
 2. GitHub: the rule sets "Protect main" and "Protect tags" are active since 21/12/2026 (no delete, no forced
    push, no moved tag; nobody exempt - switch a rule set off in the settings before deleting a tag). Open:
    two-factor sign-in, only the user can check it.
-3. Ask before every commit of the Company line, before every push and before the beta 0.1.38b7 (show what
-   goes out). Tests on GitHub: the user chooses public or a private second repository (also for CLAUDE.md),
-   then the workflow. Still open from the re-check: the outdated Serena notes, `--force` in the update.
+3. Ask before every push and show what goes out. The tests and CLAUDE.md belong in a private second
+   repository (the user's decision of 21/12/2026; its state is in status.md "Open findings"). Still open from
+   the re-check: the outdated Serena notes, `--force` in the update.
 4. Guide: no real answer was read since the task changed (length, "you", source links). Ask before a paid call
    (about 0.30 USD with Sonnet) and say how the model is chosen; an Opus comparison only after that. Facts that
    differ between two runs are not fixed.
