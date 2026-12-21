@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b8] – 2026-12-21 (beta)
+
+### Changed
+
+- The investment risk (class 1–7) stands below the chart score in every alarm and info, also for watched assets and in the hourly alarms of cryptos; before only in `/analyse`, plan and date alerts. The folded part has the block "Risk" with the comparison with the world stock market and the largest fall of five years
+- CaSa computes the investment risk of all assets once a night and keeps it in `data/risk_cache.json`; it survives a restart, and an alarm loads nothing for it. Without a class the line says "not available" (with the reason when the price history is too short), and the alarm is sent anyway
+
 ## [0.1.38b7] – 2026-12-21 (beta)
 
 ### Added

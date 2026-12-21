@@ -94,7 +94,8 @@ and is no forecast. More: [alerts](alerts.md).
 Example: `Investment risk 6 of 7 (high)`. How much the price of the asset moved over the last five years: 1 is the
 lowest class, 7 the highest. It is CaSa's own estimate from past prices, not the official risk class of a product,
 and a future loss can be larger. Chart score and investment risk stand side by side and are not added up: one rates
-today's chart, the other the swings of five years. More: [features](features.md).
+today's chart, the other the swings of five years. The line stands in every message; `not available` means
+that there are less than two years of prices or that Yahoo did not answer. More: [features](features.md).
 
 ### Company
 

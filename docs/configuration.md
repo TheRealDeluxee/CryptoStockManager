@@ -74,7 +74,7 @@ evening_summary = 19:00                 # ranking and daily P&L
 event_reminder  = 08:00                 # tomorrow's dates (events.ini) and quarterly results
 update_check    = 19:30                 # new CaSa version on GitHub
 trading_result  = Sunday 12:00          # trading result chart once a week (day and time)
-quality_list    = 03:00                 # figures of the comparison list (Profit, Safety, Price, Growth), each once a week
+quality_list    = 03:00                 # night job: the investment risk of your assets, then the comparison list (Profit, Safety, Price, Growth), each company once a week
 
 [beta]
 # Features in test: yes = on, no = off. After a change: /restart

@@ -1866,11 +1866,14 @@ def long_prices(asset_type, symbol):
     if cached and time.time() - cached[0] < 86400:
         return cached[1]
     prices = None
+    _long_errors.discard(ticker)
     try:
         stock = yf.Ticker(ticker)
         hist = stock.history(period='10y', interval='1d', timeout=20, auto_adjust=False)   # no '6y' at Yahoo
         hist = hist[hist['Close'] > 0]
         hist = _drop_filler_rows(ticker, hist)
+        if hist.empty:   # yfinance answers a failed request with an empty table
+            _long_errors.add(ticker)
         if not hist.empty:
             prices = stock_prices_in_eur(stock, hist, '10y')
             day = pd.Timestamp(hist.index[-1])
@@ -1884,6 +1887,7 @@ def long_prices(asset_type, symbol):
     except Exception as error:   # extra information: never stops the analysis or the prompt
         log_print(f"Five-year history of {ticker} not available: {error}", level_of(error))
         prices = None
+        _long_errors.add(ticker)
     _long_cache[ticker] = (time.time(), prices)
     return prices
 
@@ -1964,6 +1968,132 @@ def investment_risk(asset_type, symbol):
     risk['world'] = world_risk['volatility'] if world_risk else None
     risk['factor'] = risk['volatility'] / world_risk['volatility'] if world_risk and world_risk['volatility'] else None
     return risk
+
+
+# The investment risk of every asset is kept in a file (the user, 21/12/2026: the class stands in every alarm, also
+# for a watched asset; before, _long_cache lived in memory only and alarms did not get the class). It is computed
+# once a night for all assets of assets.ini (update_risks); alarms read the file and load nothing during the day,
+# except for an asset that is missing or older than RISK_FILE_DAYS: that one is computed once and written. The
+# computation itself (investment_risk) is unchanged; the file holds its result, not a second way to the class.
+RISK_FILE = 'risk_cache.json'   # in data: it names the user's assets, never committed
+RISK_FILE_DAYS = 3              # alarms: an older entry is computed again
+RISK_RETRY_SECONDS = 3600       # after a failed load: not again for an hour (an alarm must not wait every time)
+RISK_PAUSE = 1                  # seconds between two assets of the night job (Yahoo slows down fast requests)
+RISK_NO_HISTORY = 'not available (less than two years of prices)'
+RISK_NO_SOURCE = 'not available (no long price history for this coin)'
+RISK_FAILED = 'not available'
+_risk_file = {'path': None, 'entries': {}, 'failed': {}}   # the file in memory; 'failed': key -> time of the try
+_long_errors = set()   # tickers whose last load from Yahoo failed (long_prices)
+_RISK_DAYS = ('high_day', 'low_day', 'last_day')
+
+
+def _risk_entries():
+    """The entries of RISK_FILE: {'type|symbol': {'time', 'risk' or None, 'note'}}; read once per folder."""
+    path = os.path.abspath(RISK_FILE)
+    if _risk_file['path'] != path:
+        try:
+            with open(RISK_FILE, encoding='utf-8') as file:
+                entries = json.load(file)
+            if not isinstance(entries, dict):
+                entries = {}
+        except (OSError, ValueError):
+            entries = {}
+        _risk_file.update(path=path, entries=entries, failed={})
+    return _risk_file['entries']
+
+
+def _save_risks():
+    try:
+        with open(RISK_FILE + '.tmp', 'w', encoding='utf-8') as file:
+            json.dump(_risk_entries(), file)
+        os.replace(RISK_FILE + '.tmp', RISK_FILE)
+    except OSError as error:
+        log_print(f"{RISK_FILE} could not be written: {error}", 'WARN')
+
+
+def _risk_from_file(entry):
+    risk = entry.get('risk')
+    if risk is None:
+        return None
+    risk = dict(risk)
+    for key in _RISK_DAYS:
+        risk[key] = pd.Timestamp(risk[key])
+    return risk
+
+
+def compute_risk(asset_type, symbol):
+    """investment_risk() now, written into RISK_FILE -> (risk or None, note). note: '' with a class, RISK_NO_HISTORY
+    or RISK_NO_SOURCE when there is none to compute (kept in the file, tried again at night), RISK_FAILED when
+    Yahoo did not answer (nothing written: an older entry stays, and alarms do not try again for an hour)."""
+    key = f"{asset_type}|{symbol.lower()}"
+    entries = _risk_entries()
+    ticker = symbol if asset_type == 'stock' else YAHOO_CRYPTO.get(symbol.lower())
+    try:
+        risk = investment_risk(asset_type, symbol)
+    except Exception as error:   # extra information: never stops an alarm
+        log_print(f"Investment risk of {symbol} not computed: {error}", level_of(error))
+        risk = None
+        if ticker:
+            _long_errors.add(ticker)
+    if risk is None and ticker and ticker in _long_errors:
+        _risk_file['failed'][key] = time.time()
+        return None, RISK_FAILED
+    note = '' if risk else RISK_NO_HISTORY if ticker else RISK_NO_SOURCE
+    stored = None
+    if risk:
+        stored = {name: (value.strftime('%Y-%m-%d') if name in _RISK_DAYS else value) for name, value in risk.items()}
+    entries[key] = {'time': time.time(), 'risk': stored, 'note': note}
+    _risk_file['failed'].pop(key, None)
+    return risk, note
+
+
+def stored_risk(asset_type, symbol, max_age_days=RISK_FILE_DAYS):
+    """The investment risk of an asset from RISK_FILE -> (risk as investment_risk() or None, note for the line
+    "Investment risk: ..." without a class, '' with one). An entry that is missing or older than max_age_days is
+    computed once and written; after a failed load "not available" for RISK_RETRY_SECONDS without a new try."""
+    key = f"{asset_type}|{symbol.lower()}"
+    entry = _risk_entries().get(key)
+    if entry and time.time() - entry.get('time', 0) < max_age_days * 86400:
+        return _risk_from_file(entry), entry.get('note', '')
+    if time.time() - _risk_file['failed'].get(key, 0) < RISK_RETRY_SECONDS:
+        return None, RISK_FAILED
+    risk, note = compute_risk(asset_type, symbol)
+    if note != RISK_FAILED:
+        _save_risks()
+    return risk, note
+
+
+def update_risks(assets, pause=RISK_PAUSE):
+    """Night job and first start: the investment risk of all `assets` [(type, symbol)] into RISK_FILE ->
+    (number with a class, number without, number failed, seconds). Entries of assets that left assets.ini go."""
+    started = time.time()
+    entries = _risk_entries()
+    counts = {'': 0, RISK_FAILED: 0}
+    keys = set()
+    for number, (asset_type, symbol) in enumerate(assets):
+        keys.add(f"{asset_type}|{symbol.lower()}")
+        if number and pause:
+            time.sleep(pause)
+        note = compute_risk(asset_type, symbol)[1]
+        counts[note if note in counts else 'none'] = counts.get(note if note in counts else 'none', 0) + 1
+    for key in [key for key in entries if key not in keys]:
+        del entries[key]
+    _save_risks()
+    return counts[''], counts.get('none', 0), counts[RISK_FAILED], time.time() - started
+
+
+def risk_folded(risk):
+    """The block "Risk" of an alarm for the folded part: the class with the world market and the largest fall."""
+    return '<b>Risk</b>\n' + html.escape(f"Investment risk: {risk_short(risk)}", quote=False) if risk else ''
+
+
+def with_folded(message, folded):
+    """`folded` at the end of the folded explanation of a message (without one: below the message)."""
+    close = '</blockquote>'
+    if folded and close in message:
+        start = message.index(close)
+        return message[:start] + '\n\n' + folded + message[start:]
+    return message + ('\n\n' + folded if folded else '')
 
 
 def risk_prompt_text(risk):
@@ -4077,9 +4207,10 @@ def percentile_bar(percent, label='>{:.0f}%', tone=0):
 
 
 def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
-                     asset_type=None, risk=None):
+                     asset_type=None, risk=None, risk_note=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
-    risk: investment_risk() of the asset, shown next to the chart score (/analyse, plan and date alerts).
+    risk: investment_risk() of the asset, shown below the chart score in every message (stored_risk);
+    risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
     rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
@@ -4492,6 +4623,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         head.append(f"{glossary_link('Company', 'company')} (info only): {html.escape(company_line['line'])}")
     if risk:
         head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
+    elif risk_note:
+        head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {html.escape(risk_note)}")
     head = "<b>" + "\n".join(head) + "</b>"
     # In short: what happened, no forecast - trend of line 1, the price over five values, five days against the
     # index; a second sentence when falling volume weakens the move
@@ -4608,7 +4741,8 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, rank=None, sr_zones=None, asset_type=None,
-          yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None):
+          yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
+          risk_note=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
     price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
     marked "Intraday" while the day runs."""
@@ -4619,7 +4753,9 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     details = analysis_details(df, pattern, rank, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
-                               name=symbol, asset_type=asset_type)
+                               name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note)
+    # the class in the head (analysis_details), the comparison and the largest fall in the folded part
+    details['message'] = with_folded(details['message'], risk_folded(risk))
     score = details['score']
     tech_indicators = details['quantiles']
     current_EMA_diff_pct = (df['Fast EMA'].iloc[-1] - df['Slow EMA'].iloc[-1]) / df['Slow EMA'].iloc[-1] * 100

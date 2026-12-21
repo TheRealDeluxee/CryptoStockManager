@@ -20,7 +20,8 @@ same, without the first line.
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart score](glossary.md#chart-score): 10/10 (high)**<br>
-> **[Company](glossary.md#company) (info only): strong quality, high valuation**
+> **[Company](glossary.md#company) (info only): strong quality, high valuation**<br>
+> **[Investment risk](glossary.md#investment-risk): 5 of 7 (medium-high risk)**
 >
 > ```
 > 01 vsSMA200   +8.7% 🟩⬜️⬜️⬜️⬜️ >5%
@@ -59,7 +60,7 @@ How to read it, from top to bottom (the underlined words in a message open their
 2. **In short** – one or two plain sentences from the figures: what happened, no forecast.
 3. **Chart score** – how today's chart figures compare with the last 100 days of the same asset, with a word for
    the number: low (1–3), medium (4–7) or high (8–10). A high score is not a strong price, not a good company
-   and not a forecast. In `/analyse`, plan and date alerts the **investment risk** stands in the line below it
+   and not a forecast. The **investment risk** stands in the line below it in every message
    (`6 of 7 (high risk)`); the two are not added up, because they measure different things. For a stock the
    line **Company** stands between them: two words for the four company lines of the table, one for the
    quality of the business and one for its valuation. It is information only, as the line itself says.
@@ -83,8 +84,10 @@ confirmed turn of the price, and it does not say whether the company is a good i
 
 **Investment risk: 6 of 7 (high)** means: the price of this asset moved a lot over the last five years. It is CaSa's
 own estimate from past prices, not the official risk class of a product, and a future loss can be larger. The line
-stands next to the chart score and under the headline "Risk" in `/analyse`, plan and date alerts, and in "At a
-glance" of the Guide.
+stands below the chart score of every message - alarms and infos, `/analyse`, plan and date alerts -, with the
+comparison with the world stock market and the largest fall under the headline "Risk" in the folded part, and in
+"At a glance" of the Guide. "Investment risk: not available" means that CaSa could not compute a class: the
+asset has less than two years of prices, or Yahoo did not answer.
 
 **Company (info only): strong quality, high valuation** means: among the large companies of its sector the
 business ranks high on profit, safety and growth taken together, and its price is high against its earnings. It

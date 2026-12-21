@@ -15,7 +15,7 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b7** (tag `beta-0.1.38b7`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b8** (tag `beta-0.1.38b8`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
@@ -28,7 +28,13 @@ the repo is public. Last update: 21/12/2026.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
-- **819 tests pass** in the `.venv` (21/12/2026, about 1 minute).
+- **b8 (21/12/2026):** the investment risk in every alarm, from the file
+  `data/risk_cache.json` that a night job writes (`func.stored_risk`, `update_risks`, `main.update_risks`,
+  `classes.process_data`; decisions.md "The investment risk in every alarm"). `main` is at the beta tag.
+  On the PC the first run took 77 seconds for about 50 assets; on the Pi it was not measured.
+- **827 tests pass** in the `.venv` (21/12/2026, about 1 minute). The tests, `pytest.ini` and `CLAUDE.md` are
+  in a private second repository (Git store `.git-private` in this folder, see `CLAUDE.md`); its workflow runs
+  them on GitHub against `main` (first run: all passed with Python 3.13 and 3.11).
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; backup bundle in the private
   `backup/`, details in status.md).
 
@@ -79,9 +85,10 @@ Waiting for the user - ask, do not assume:
 2. GitHub: the rule sets "Protect main" and "Protect tags" are active since 21/12/2026 (no delete, no forced
    push, no moved tag; nobody exempt - switch a rule set off in the settings before deleting a tag). Open:
    two-factor sign-in, only the user can check it.
-3. Ask before every push and show what goes out. The tests and CLAUDE.md belong in a private second
-   repository (the user's decision of 21/12/2026; its state is in status.md "Open findings"). Still open from
-   the re-check: the outdated Serena notes, `--force` in the update.
+3. Ask before every commit, push, tag and copy to the Pi, and show what goes out (the user's rule for the
+   risk task). After the beta with the risk file: read the time of the night job from the Pi's log ("Investment
+   risk of N assets ... seconds") and tell the user. Still open from the re-check: the outdated Serena notes,
+   `--force` in the update.
 4. Guide: no real answer was read since the task changed (length, "you", source links). Ask before a paid call
    (about 0.30 USD with Sonnet) and say how the model is chosen; an Opus comparison only after that. Facts that
    differ between two runs are not fixed.

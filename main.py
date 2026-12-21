@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.38b7"
+VERSION = "0.1.38b8"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -1924,6 +1924,19 @@ class CryptoStockManager:
         except Exception as error:
             func.log_print(f"Comparison list could not be updated: {error}", 'WARN')
 
+    def update_risks(self, first=False):
+        """Night job (config.ini [schedule] quality_list, before the comparison list) and the first start without
+        the file: the investment risk of every asset of assets.ini into func.RISK_FILE, with the time it took
+        in the log. The alarms read the file (func.stored_risk). An error never stops CaSa."""
+        try:
+            assets = sorted(cl.read_assets())
+            found, none, failed, seconds = func.update_risks(assets)
+            func.log_print(f"Investment risk {'(first start, no file yet) ' if first else ''}of {len(assets)} assets: "
+                           f"{found} with a class, {none} without a long price history, {failed} not loaded - "
+                           f"{seconds:.0f} seconds", 'WARN' if failed else 'INFO')
+        except Exception as error:
+            func.log_print(f"Investment risk could not be updated: {error}", 'WARN')
+
     def hundred_hour_analysis(self):
         # As before: automatic hourly analysis only for cryptocurrencies.
         cols = list(self.df_crypto_hh.columns)
@@ -1964,9 +1977,13 @@ class CryptoStockManager:
         if not func.quality_peers:
             func.quality_peers = func.read_quality_list()
         quality_info = func.quality(symbol, name, func.quality_peers, prices=full) if asset_type == 'stock' else None
-        risk = func.investment_risk(asset_type, symbol)   # five years: class and largest fall
+        # five years: class and largest fall - from the file of the night job, at most a day old here (the same
+        # class as in the alarms); the demo asset is not in the user's file
+        risk, risk_note = ((func.investment_risk(asset_type, symbol), '') if demo_name is not None
+                           else func.stored_risk(asset_type, symbol, max_age_days=1))
         details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
-                                        name=name, quality_info=quality_info, asset_type=asset_type, risk=risk)
+                                        name=name, quality_info=quality_info, asset_type=asset_type, risk=risk,
+                                        risk_note=risk_note)
         details['market'] = market
         details['quality'] = quality_info
         details['risk'] = risk
@@ -2054,7 +2071,8 @@ class CryptoStockManager:
         trigger = DEMO_TRIGGERS[0 if uptrend else 1]
         message = (f"<b>{html.escape(DEMO_MARK)}</b>\n"
                    f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality'))
-                   + f"Trigger: {html.escape(trigger)} (100d) – {func.signal_word('Buy', True)}\n{now_line}\n" + details['message']
+                   + f"Trigger: {html.escape(trigger)} (100d) – {func.signal_word('Buy', True)}\n{now_line}\n"
+                   + func.with_folded(details['message'], func.risk_folded(details.get('risk')))   # as an alarm
                    + "\n\n<i>Watched asset – not in your portfolio.</i>"
                    + f"\n\n<i>{html.escape(func.decision_note('alarm', 'Buy'))}</i>")
         image_name = 'demo_' + uuid.uuid4().hex
@@ -3269,6 +3287,8 @@ def run_program():
             # every job guarded: an error in one of them is logged and reported, CaSa goes on (guarded)
             daily_analysis, reminders = guarded(manager.hundred_day_analysis), guarded(manager.event_reminders)
             plan_check, power = guarded(manager.plan_alert_check), guarded(manager.power_sample)
+            if not os.path.exists(func.RISK_FILE):   # the first start with the file: before the first alarm
+                manager.update_risks(first=True)
             schedule.every().hour.do(guarded(manager.hundred_hour_analysis))
             for at in times['daily_analysis']:
                 schedule.every().day.at(at).do(daily_analysis)
@@ -3294,6 +3314,7 @@ def run_program():
                 schedule.every(5).minutes.do(power)
             schedule.every().day.at(times['update_check']).do(guarded(manager.check_for_update))
             # figures of the comparison list (quality figures): at night, each stock about once a week
+            schedule.every().day.at(times['quality_list']).do(guarded(manager.update_risks))   # about a minute
             schedule.every().day.at(times['quality_list']).do(guarded(manager.update_quality_list))
             while not restart:
                 if not bot_process.is_alive():

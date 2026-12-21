@@ -93,7 +93,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   bank and loaded again once; `_strength` = profit and Altman Z'' of one year, also the year before, with the
   balance sheet of the same year-end (`_same_year`); `cash_conversion`, `past_valuation`, `statement_valuation` = EV/EBITDA now on the same
   rows of the accounts) cached by `quality_figures` in
-  `fundamentals_cache.json` (7 days); the comparison group is `quality_list.txt` (`read_quality_list`,
+  `fundamentals_cache.json` (7 days; the investment risk of the user's assets is kept the same way in
+  `risk_cache.json`: `update_risks` at night, `stored_risk` for alarms, `/analyse` and the Guide); the comparison group is `quality_list.txt` (`read_quality_list`,
   loaded at night by `refresh_quality_list`); `quality` ranks within the stock's sector (fewer than
   `QUALITY_MIN_PEERS` with the figure: all companies of the list, `groups` per figure; banks' EV/EBITDA never
   counts), moves `price` and `past_now` to today's price (`_at_today_price` with the saved `ebitda` /

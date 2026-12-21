@@ -227,9 +227,10 @@ class CryptoStock:
         self.state = func.calc_state_fuctions(self.state, df, self.dividends if data_type == '100d' else None, eur=eur)
         self.state = func.live_state(self.state, eur, self.live, self.dividends)   # the current price of a running day
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
+        risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
-                                                                            live=self.live)
+                                                                            live=self.live, risk=risk, risk_note=risk_note)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
