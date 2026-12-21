@@ -710,10 +710,15 @@ _GUIDE_LANGUAGES = {'en': 'English', 'de': 'Deutsch', 'fr': 'Français'}
 _LANGUAGE_CMDS = {'f': 'ai', 'a': 'ai_decision'}
 
 
-def _language_question(cmd, asset_type, symbol, name):
-    """The question before a Guide: in which language the answer comes. Returns (text, buttons)."""
+def _language_question(cmd, asset_type, symbol, name, origin=None):
+    """The question before a Guide: in which language the answer comes. Returns (text, buttons).
+    origin: the number of the plan alert whose Guide button was tapped (func.ai_buttons) - the Guide then knows
+    which alert it belongs to, also when a later alert came. Left out when the button data would get too long."""
     code = 'f' if cmd == 'ai' else 'a'
-    buttons = [[InlineKeyboardButton(label, callback_data=f'ail|{code}|{language}|{asset_type}|{symbol}')
+    tail = f'|{int(origin)}' if origin else ''
+    if len(f'ail|{code}|de|{asset_type}|{symbol}{tail}'.encode()) > 64:   # Telegram's limit for button data
+        tail = ''
+    buttons = [[InlineKeyboardButton(label, callback_data=f'ail|{code}|{language}|{asset_type}|{symbol}{tail}')
                 for language, label in _GUIDE_LANGUAGES.items()]]
     return (f"{'Guide (File)' if cmd == 'ai' else 'Guide'} for {name}: answer in which language?",
             InlineKeyboardMarkup(buttons))
@@ -764,6 +769,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.answer()
         return
     button, asset_type, symbol = query.data.split('|', 2)
+    symbol, _, origin = symbol.partition('|')   # a plan alert: its number (func.ai_buttons)
     cmd = _AI_BUTTONS[button]
     if cmd != 'ai' and not _claude_key_set():   # key removed since the alarm was sent
         await query.answer(func.CLAUDE_NO_KEY[:200], show_alert=True)
@@ -774,7 +780,8 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.answer(f'Error: {error}'[:200], show_alert=True)
         return
     await query.answer()
-    text, markup = _language_question(cmd, asset_type, symbol, name)   # the alarm message stays as it is
+    text, markup = _language_question(cmd, asset_type, symbol, name,   # the alarm message stays as it is
+                                      int(origin) if origin.isdigit() else None)
     await query.message.reply_text(text, reply_markup=markup)
 
 
@@ -800,6 +807,7 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if not _authorized(update, app.bot_data['chat_id']):
         return
     _, code, language, asset_type, symbol = query.data.split('|', 4)
+    symbol, _, origin = symbol.partition('|')   # the time of the message the Guide was asked from (optional)
     cmd = _LANGUAGE_CMDS[code]
     if cmd != 'ai' and not _claude_key_set():   # key removed in the meantime
         await query.edit_message_text(func.CLAUDE_NO_KEY)
@@ -810,6 +818,8 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.edit_message_text(f'Error: {error}')
         return
     command = {'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language}
+    if origin.isdigit():
+        command['origin'] = int(origin)
     if cmd != 'ai':   # the paid Guide: the time of the tap, so that a double tap is not answered twice (main.py)
         command['asked'] = time.time()
     _cmdq(app).put(command)
@@ -1478,8 +1488,9 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if block:
             asset_type, symbol, _, _ = _find_asset(block[0])
             values = cl.parse_plan_block(block[1])
-            name, _, replaced = cl.add_plan(symbol, values['support'], 0, values['target'], values['stop'],
-                                            values['note'], thesis=values['thesis'] or None, breaks=values['breaks'])
+            new = {'symbol': symbol, 'support': values['support'], 'max_entry': 0.0, 'target': values['target'],
+                   'stop': values['stop'], 'note': values['note'], 'thesis': values['thesis'] or None,
+                   'breaks': values['breaks']}
         else:
             asset_type, symbol, _, rest = _find_asset(list(args), allow_rest=True)
             if len(rest) < 3:
@@ -1487,7 +1498,27 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 return
             value = lambda text: None if text.strip() in ('-', '') else cl.parse_price(text)
             support, target, stop = value(rest[0]), value(rest[1]), value(rest[2])
-            name, _, replaced = cl.add_plan(symbol, support, 0, target, stop, ' '.join(rest[3:]))
+            cl.check_plan(support, 0, target, stop)
+            new = {'symbol': symbol, 'support': support, 'max_entry': 0.0, 'target': target, 'stop': stop,
+                   'note': ' '.join(rest[3:]), 'thesis': None, 'breaks': None}
+        # an active plan is never replaced silently: the same plan again saves nothing (start and status
+        # stay), a different one shows old -> new and asks
+        old = next((p for p in cl.read_plans() if p['symbol'] == symbol.lower()), None)
+        if old and old['status'] != 'ended':
+            changes = cl.plan_changes(old, new)
+            if not changes:
+                await update.message.reply_text(f"Plan unchanged: {old['name']} already has exactly this plan. "
+                                                "Nothing saved.")
+                return
+            context.user_data['plan_replace'] = dict(new, base=cl.plan_signature(old))
+            await update.message.reply_text(
+                f"This replaces your current plan for {old['name']} (it starts again today):\n"
+                + '\n'.join(changes),
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✅ Replace plan', callback_data='plg|replace'),
+                                                    InlineKeyboardButton('Keep the old plan', callback_data='plg|keep')]]))
+            return
+        name, _, replaced = cl.add_plan(symbol, new['support'], 0, new['target'], new['stop'], new['note'],
+                                        thesis=new['thesis'], breaks=new['breaks'])
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {error}\nNot saved.\n\n{PLAN_FORMAT}')
         return
@@ -1614,6 +1645,23 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 price = 'Current price not available right now.'
             await query.edit_message_text(f"New plan: {name}\n{price}")
             await _plan_ask(query.message, plan, 'support')
+        elif action in ('replace', 'keep'):   # the answer to "This replaces your current plan" (/plan_alert)
+            new = context.user_data.pop('plan_replace', None)
+            if new is None:
+                await query.edit_message_text('This question is no longer active. Send the plan again.')
+            elif action == 'keep':
+                await query.edit_message_text('Nothing changed: your plan stays as it is.')
+            else:
+                saved = next((p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower()), None)
+                if cl.plan_signature(saved) != new['base']:   # changed in between (e.g. by a Guide answer)
+                    await query.edit_message_text('Not saved: your plan was changed in the meantime. '
+                                                  'Show it with /plan_alert and send the new plan again.')
+                    return
+                name, _, _ = cl.add_plan(new['symbol'], new['support'], 0, new['target'], new['stop'], new['note'],
+                                         thesis=new['thesis'], breaks=new['breaks'])
+                _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
+                saved = next(p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower())
+                await query.edit_message_text(f"Plan replaced: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}")
         elif not plan:
             await query.edit_message_text('This input is no longer active. Start again with /plan_alert.')
         elif action == 'skip':

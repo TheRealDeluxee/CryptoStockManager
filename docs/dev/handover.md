@@ -24,8 +24,7 @@ amounts): the repo is public. Last update: 21/12/2026.
   `>100%`, "Price score" renamed to "Chart score" (the user's yes), no word behind it but a sentence "Raises the score: …", a new trigger text of Score>8,
   the market paragraph with its time spans, relative company sentences (`func.quality`), docs and CHANGELOG
   "Unreleased". Reasons: decisions.md "The score: volume needs a direction". The backtest of the correction
-  (`backtests/volume_correction.py`, rule in backtesting.md) was started; its result row in backtesting.md
-  "Tests so far" and `backtests/README.md` is written only when `compare` has run.
+  (`backtests/volume_correction.py`) changed no decision (backtesting.md "Tests so far", 21/12/2026).
 - **New in 0.1.33** (a third review): the trigger
   of Score>8 in words, a word behind the price score (weak, medium, strong), one sentence when trend and score
   clash, "not available yet" without a rank; readme introduction, a quick start in installation.md, alerts.md
@@ -107,14 +106,49 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 
 Waiting for the user - ask, do not assume:
 
+- Guide, steps 1 to 3 are built and not committed (the user: "noch nicht committen"): editorial rules,
+  follow-up, plan protection, and on 21/12/2026 the opportunity rating, the price condition, potential and
+  ratio from CaSa, the alert of a Guide button, the journal method 2 (decisions.md "Guide: an opportunity
+  rating instead of decision words", status.md). The user checks the two request files for one asset (built
+  without an API call by a script in the scratchpad, in a copy of the data) and then decides on two paid
+  answers (about 1.4 USD each with Opus, 0.3 USD with Sonnet): ask before any API call. Open after that: read
+  the real answers for the rating line, neutral wording and length.
+- First two real Guide answers with the new request (21/12/2026, Sonnet, one stock, initial and an invented
+  follow-up, in a private copy; 0.30 and 0.33 USD, 47 and 55 s, 9 searches each; files in the private
+  `data/guide_preview/`). Worked: the line "Opportunity:" was read both times, no buy/hold advice, the follow-up
+  named the alert it was opened from and gave "Plan change: old -> new", plan and event blocks were parsed.
+  Weak, not fixed yet: sources only as a name in brackets (the `sources` list of the usage stayed empty); "I
+  check it myself" (the model copies the first person of the request); `breaks-if = growth below 0` next to
+  "below about 20%" in the text; angle brackets around an explained term reached the message; 646 and 841 words;
+  terms without explanation (Altman Z'', net revenue retention); the two runs differed on facts (insider sales,
+  reaction after the results, macro dates offered to save in one run and called unchecked in the other). No fact
+  was checked against the web by hand. The user decides what to change before an Opus comparison.
+- Beta 0.1.37b1 is released (21/12/2026, tag `beta-0.1.37b1`, `main` is at it): the Guide, chart, layout and
+  journal work. The user's Pi runs 0.1.36 with `betaupdates = yes`; the update to the beta was not seen yet.
+  The stable 0.1.37 follows on "Yes, 0.1.37" (then also "Latest Version" in the readme).
+- The user wants the first two real answers with Sonnet (initial and follow-up for one asset), after checking
+  the request files; an Opus comparison only after that. The Guide runs with the model of config.ini: tell the
+  user how the model is chosen for these two calls before starting them.
+- Chart (21/12/2026, the user's design after two previews): the price line of an own position is red below
+  the buy price and black above it, the coloured area is gone (`func.split_at_level`, `func.plot_and_save`: both
+  the line "Price" on ax1 and "Deviation (%)" on ax2 are drawn in two parts); the EMA lines are more
+  transparent (alpha 0.55), the line at the buy price and the vertical date lines are gone. Seen on one rendered chart, not
+  in Telegram; not committed.
+- Not committed, after 0.1.35: the new message layout (21/12/2026: table visible, one description per line
+  folded, decisions.md "Layout of the messages: the table visible") and the result of the volume backtest.
+  Look at it in Telegram before a release: the links and the folded part were only checked as text.
+- Open from the review of a message: the Lynch type "turnaround" for a fast grower with losses
+  (`func.lynch_type` checks the loss before the growth); line 4 counts a level with its volume like a
+  direction (a change of the score: rule in backtesting.md first).
 
-- First: finish the backtest of the volume correction (`python backtests/volume_correction.py compare`, result
-  into backtesting.md and README of backtests; 0.1.34 was released before the result, on the user's word), then
-  commit only on the user's word.
+
+- The backtest of the volume correction is done (21/12/2026, backtesting.md "Tests so far"): no decision
+  changed, Score>8 about 12 % fewer signals. Result written, not committed.
 - Asked, not answered: fold the paragraphs of automatic alarms; a
   test of the score groups 1-3, 4-6, 9-10 (rules first; a return edge is unlikely, the risk per group is the
-  question); the clean-up of the tests (one test fails from 26/12/2026: `tests/test_data_quality.py`,
-  `test_get_stock_merges_a_doubled_day_and_keeps_the_report`).
+  question); the rest of the test clean-up (done 20/12/2026: the test that failed from 26/12/2026,
+  the shared Yahoo info, `/status` without this computer's disk and packages, two empty lines, a tighter
+  portfolio check; not done: the tests on the wording of the AI prompt, weak chart tests, possible duplicates).
 
 0. After the update to 0.1.35: look at a real `/analyse` and a plan
    alert in Telegram (the new headlines, the line with both scores). The demo animation in the readme and

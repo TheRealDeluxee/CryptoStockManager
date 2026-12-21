@@ -24,6 +24,7 @@ Thumbs.db
 /alarm_journal.csv
 /alarm_journal.csv.bak
 /guide_journal.csv
+/plan_meta.json
 /ai_prompt.txt
 /ai_prompt.old.txt
 /logfile*.txt

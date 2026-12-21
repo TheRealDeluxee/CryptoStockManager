@@ -19,23 +19,7 @@ same, without the first line.
 >
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
-> **Chart score 10/10**
->
-> **Trend (1, 2)**<br>
-> Apple's trend is up, with the price 8.7% above its rising 200-day average, closer to it than on 95% of the last
-> 100 days (1). There is about as much room to resistance as to support (2).
->
-> **Chart score 10/10 (3–7)** – today's chart against the last 100 days<br>
-> Apple's RSI is 45, above the usual oversold limit of 30, but lower than on 83% of the last 100 days (3). … two
-> more sentences on the 7-day average and on momentum (4–7) … Raises the score: the RSI and the 5-day move with
-> its volume. No effect: the 7-day average with its volume.
->
-> **Market (8)**<br>
-> … Apple against its index and its sector on the last trading day and over five days, and whether a chart
-> pattern was found …
->
-> **Company (9–12)**<br>
-> … profitability, safety, valuation and growth …
+> **[Chart score](glossary.md#chart-score): 10/10 (high)**
 >
 > ```
 > 01 vsSMA200   +8.7% 🟩⬜️⬜️⬜️⬜️ >5%
@@ -45,36 +29,56 @@ same, without the first line.
 > 12 Growth      +15% 🟨🟨🟨⬜️⬜️ >52%
 > ```
 >
+> **What do these indicators mean?** (folded: tap to open)<br>
+> **Trend and price levels**<br>
+> (1) [vsSMA200](glossary.md#vssma200) – positive: Apple's trend is up, with the price 8.7% above its rising
+> 200-day average, closer to it than on 95% of the last 100 days. For an anti-cyclical entry a price far above
+> its average is less attractive.<br>
+> (2) [R1/S1](glossary.md#r1s1) – neutral: There is about as much room to resistance as to support (1.0:1).
+> Information only: a good ratio did not lead to better results in CaSa's backtest.<br>
+> **Price and trading volume (the chart score)**<br>
+> (3) [RSI14](glossary.md#rsi14) – positive: Apple's RSI is 45, above the usual oversold limit of 30, but lower
+> than on 83% of the last 100 days. A low RSI raises the chart score: the price fell a lot lately. That is no
+> confirmed turn.<br>
+> … one line each for 4 to 12, under the headlines "Market comparison" and "Company" …
+>
+> **Why is the chart score 10/10?**<br>
+> It rates the lines 3 to 7 against the last 100 days. Raises the score: the RSI and the 5-day move with its
+> volume. No effect: the 7-day average with its volume.
+>
 > *Watched asset – not in your portfolio.*
 >
 > *Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File). You decide.*
 
-How to read it, from top to bottom (every short name, such as RSI14 or R1/S1, is in the
+How to read it, from top to bottom (the underlined words in a message open their part of the
 [glossary](glossary.md)):
 
-1. **Name and trigger** – which asset, and what happened in its chart. The end of the line says what the
-   signal asks of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset
-   you hold ("a warning" for one you only watch). It is never advice to buy or sell.
-2. **In short** – one plain sentence from the figures.
-3. **Chart score** – how today's chart compares with the last 100 days of the same asset. A 10 is a strong chart,
-   not a good company and not a forecast. A word says how to read the number: weak (1–3), medium (4–7) or strong
-   (8–10). In `/analyse`, plan and date alerts the investment risk stands next to it; the two are not added up,
-   because they measure different things. When trend and score seem to contradict each other (trend up, score
-   low), one sentence below says so: the trend looks at 200 days, the score at the last days.
-4. **Headlines with sentences** – Trend, Chart score, Market and Company. The numbers in brackets point to the
-   lines of the list below. Only the figures under "Chart score" (3–7) count for the score; trend, market and
-   company are information next to it. The last sentence under "Chart score" says what raises and what lowers
-   the score today.
-5. **The list** – the figure, a bar for its position within the last 100 days, and a colour (green = good for the
-   asset, red = bad).
-6. **Last line** – the reminder that the decision is yours.
+1. **Name, Lynch type and trigger** – which asset, and what happened in its chart. The end of the trigger line
+   says what the signal asks of you: "worth a look" after a rise signal, "review your position" after a fall
+   signal for an asset you hold ("a warning" for one you only watch). It is never advice to buy or sell.
+2. **In short** – one or two plain sentences from the figures: what happened, no forecast.
+3. **Chart score** – how today's chart figures compare with the last 100 days of the same asset, with a word for
+   the number: low (1–3), medium (4–7) or high (8–10). A high score is not a strong price, not a good company
+   and not a forecast. In `/analyse`, plan and date alerts the **investment risk** stands in the line below it
+   (`6 of 7 (high risk)`); the two are not added up, because they measure different things.
+4. **The table** – every figure with its value, a bar for its position within the last 100 days, and a colour
+   (green = good for the asset, yellow = neutral, red = bad).
+5. **What do these indicators mean?** – folded; tap it to open. One description per line of the table, under
+   the same number: the value, where it stands, a rating in a word (the colour of its bar: positive, neutral,
+   negative, or "no rating" without data) and what it means. Trend and entry are told apart: a price far above
+   its 200-day average is good for the trend and less attractive for an anti-cyclical entry; a fall is
+   interesting only after a bottom and a confirmed recovery.
+6. **Why is the chart score …?** – only the lines 3 to 7 count for the score. The sentence says what raises and
+   what lowers it today. When trend and score seem to contradict each other (trend up, score low), one more
+   sentence says that the score rates the last few days, not the trend.
+7. **Last lines** – your position or plan where there is one, and the reminder that the decision is yours.
 
 ### Two figures that are easy to misread
 
 **Chart score 9/10** means: today's chart figures rate higher than on most of the last 100 days of this asset (in
 the hourly analysis of cryptocurrencies: the last 100 hours). A rising price with heavy trading raises the score,
 and so does a low RSI after a fall. A high score can therefore stand above a price that fell: read the sentence
-"Raises the score: …" in its paragraph. The score does not mean a 90% chance that the price rises, it is no
+"Raises the score: …" below the table. The score does not mean a 90% chance that the price rises, it is no
 confirmed turn of the price, and it does not say whether the company is a good investment.
 
 **Investment risk: 6 of 7 (high)** means: the price of this asset moved a lot over the last five years. It is CaSa's
@@ -187,7 +191,7 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
 
 - **Last line** of an alarm or info: `Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.` (sell-relevant alarms "Not a sell decision"; infos start at "No proven edge"). The figures behind it are in the table above
 - **In short**: the first line, one plain sentence from the figures below – the trend (figure 1), the price over the last five days and, for stocks, five days against the index (left out when the index is a day behind), e.g. "In short: Alphabet is in a downtrend and fell further over the last five days (−5.5%), 2.6 points worse than the S&P 500." It describes what happened, no forecast; not in the AI prompt (the Guide gets the figures themselves)
-- **Chart score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the highest 10 %; hourly analysis: the last 100 hours). It stands alone below "In short" (in `/analyse`, plan and date alerts with the investment risk next to it: `Chart score 3/10 · Investment risk 6 of 7 (high)`; a trend up with a score of 1–3, or a trend down with a score of 8–10, gets one sentence below it: "The trend over 200 days is up, but the chart score (3–7) is lower than on most of the last 100 days: it rates the last few days, not the trend."; with too little history: "not available yet") and again as the headline of its own paragraph, "Chart score 3/10 (3–7) – today's chart against the last 100 days": only the figures 3 to 7 count for it. The message has one short paragraph per headline, with the name of the asset and real numbers, each sentence with the numbers of its figures in brackets – **Trend** (1, 2: the 200-day average, room to resistance and support), **Chart score** (3–7: RSI, 7-day average, momentum, volume), **Market** (8: against index and sector, and the chart pattern; "Chart pattern" without a market figure) and **Company** (9–12, stocks), e.g. "Take-Two's trend is up, with the price 10.2% above its rising 200-day average (1). There is more room to resistance than to support (2). / Take-Two's RSI is 60, below the usual overbought limit of 70 (3). The 7-day average price is in the middle of the last 100 days, despite very heavy trading (4, 5). Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). However, trading volume fell sharply (trend line −35.0%), making the rally less convincing (6, 7). Raises the score: the 5-day move with its volume. Lowers it: the RSI. No effect: the 7-day average with its volume. / On the last trading day Take-Two moved in line with the S&P 500 (+1.6%) and the Communication sector (+2.0%). Over five days Take-Two (+9.1%) did 4.2 points better than the S&P 500 (+4.9%) (8). No chart pattern was found." The sentence "Raises the score: …" names the three parts of the score: the RSI (a low one raises it), the 7-day average with its volume and the 5-day move with its volume. Volume strengthens the direction of the price; when the price has no clear direction, volume counts nothing.
+- **Chart score 1–10**: today's rating compared with the last 100 days of the same asset (10 = among the highest 10 %; hourly analysis: the last 100 hours), with a word for the number: low (1–3), medium (4–7), high (8–10); with too little history "not available yet". In `/analyse`, plan and date alerts the investment risk stands in the line below it: `Chart score: 3/10 (low)` / `Investment risk: 6 of 7 (high risk)`. Then the whole table, and below it - folded - one description per line with the same number, under four headlines: **Trend and price levels** (1, 2: the 200-day average, room to resistance and support), **Price and trading volume (the chart score)** (3–7: RSI, 7-day average, momentum, volume), **Market comparison** (8: one sentence on the last trading day, then five days against the index) and **Company** (9–12, stocks); the chart pattern closes the folded part. Each description has the value, its place among the last 100 values or in the comparison list, a rating in a word and its meaning, e.g. "(6) ROC5 – positive: Momentum is now strong: the trend line of the last five days points 10.3% up (price +9.1%). It raises the chart score." and "(7) VROC5 – negative: However, trading volume fell sharply (trend line −35.0%), making the rally less convincing. Less trading takes the points of line 6 away: the move is less convincing." Below the folded part **Why is the chart score 3/10?** names the three parts of the score in words - the RSI (a low one raises it), the 7-day average with its volume and the 5-day move with its volume - as "Raises the score: … Lowers it: … No effect: …". Volume strengthens the direction of the price; when the price has no clear direction, volume counts nothing. A trend up with a score of 1–3, or a trend down with a score of 8–10, gets one more sentence: "The trend over 200 days is up; the score rates the last few days, not the trend."
 
   <details>
   <summary>How the sentences are built</summary>
@@ -214,7 +218,7 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
   <details>
   <summary>The two sentences, the four lines and where the figures come from</summary>
 
-  Then two plain sentences such as "… earns more gross profit on its assets than most large Technology companies (9) and has a low estimated insolvency risk (10). Measured by EV/EBITDA (company value against earnings before interest, tax, depreciation and amortisation), it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x) (11), and its revenue grew 65% last year, better than most large Technology companies (12)." (each number right after its statement; profit, price and growth are positions in the comparison list, not absolute verdicts, and the insolvency risk is the estimate of a model; the sector has the same name as in the market paragraph; the words say what the colour says: cheaper or better for a green bar, more expensive or worse for a red one, "but" between a good and a bad part; without a position "not compared"; the past year-ends: cheaper or more expensive when more than 10 % away from their median, otherwise "about as expensive as" – both values from the yearly accounts, so the value now can differ from the Price line, which uses Yahoo's last 12 months; it is an addition: against its own past a valuation mostly shows how the mood of the market changed) and four lines – **Profit** (gross profit / total assets), **Safety** (Altman Z'': safe above 2.6, grey 1.1–2.6, risk below), **Price** (EV/EBITDA, more bar = cheaper; "loss" with an operating loss; it compares different businesses: one with many factories and machines has a lower EV/EBITDA at the same value, so a low figure alone does not prove a stock cheap) and **Growth** (revenue growth of the last year). Here the bar shows the position among the large companies of the same sector in CaSa's comparison list, about 30 per sector (`quality_list.txt`, 330 companies listed in the USA or European, the same for everyone; the stock itself is left out), because sectors have different normal margins, growth and valuations (a utility is never as profitable per asset as a software company), e.g. `>97%` = more profitable than 97 % of them, not the last 100 days. From the yearly accounts at Yahoo, loaded again after 7 days (the list's at night, see `quality_list` in [Configuration](configuration.md)); not for ETFs and crypto. Financial companies: card, payment and data companies (Visa, Mastercard, PayPal, S&P Global) get all four lines; exchanges with a clearing house (Deutsche Börse, CME) show "exchange" in Profit and Safety (the margins of their members are on their balance sheet); banks, insurers and asset managers show "bank" in Profit, Safety and Price (EV/EBITDA does not fit them). When fewer than 10 companies of the sector have a figure (Visa: its sector in the list are mostly banks), the bar compares with all companies of the list and the words say "large companies". Price uses today's price (the yearly figures are kept up to 7 days). The AI request gets more figures that are not in the message: Profit and Safety a year before (is the company getting stronger or weaker?), free cash flow / net income over the last years (does the profit arrive as money?), EV/EBITDA at each past year-end (cheap against its own past, not only against other companies; rough, from year-end prices; the message shows only their median) and the growth the price assumes (how fast free cash flow would have to grow for 10 years at an expected return of 8 % a year, and how many companies of that size reached such sales growth from 1950 to 2015; rough, from last year's free cash flow). It says whether a company is robust enough to recover from a drop – the studies behind it measure about 12 months, so it is no timing signal
+  Then one description per line such as "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns.", "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee." and "(11) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)." With an operating loss line 11 has no rating and says that EV/EBITDA cannot tell whether the stock is cheap or expensive; a high insolvency risk next to such a loss gets the note that losses weigh heavily in this model. In full: "… and its revenue grew 65% last year, better than most large Technology companies (12)." (each number right after its statement; profit, price and growth are positions in the comparison list, not absolute verdicts, and the insolvency risk is the estimate of a model; the sector has the same name as in the market paragraph; the words say what the colour says: cheaper or better for a green bar, more expensive or worse for a red one, "but" between a good and a bad part; without a position "not compared"; the past year-ends: cheaper or more expensive when more than 10 % away from their median, otherwise "about as expensive as" – both values from the yearly accounts, so the value now can differ from the Price line, which uses Yahoo's last 12 months; it is an addition: against its own past a valuation mostly shows how the mood of the market changed) and four lines – **Profit** (gross profit / total assets), **Safety** (Altman Z'': safe above 2.6, grey 1.1–2.6, risk below), **Price** (EV/EBITDA, more bar = cheaper; "loss" with an operating loss; it compares different businesses: one with many factories and machines has a lower EV/EBITDA at the same value, so a low figure alone does not prove a stock cheap) and **Growth** (revenue growth of the last year). Here the bar shows the position among the large companies of the same sector in CaSa's comparison list, about 30 per sector (`quality_list.txt`, 330 companies listed in the USA or European, the same for everyone; the stock itself is left out), because sectors have different normal margins, growth and valuations (a utility is never as profitable per asset as a software company), e.g. `>97%` = more profitable than 97 % of them, not the last 100 days. From the yearly accounts at Yahoo, loaded again after 7 days (the list's at night, see `quality_list` in [Configuration](configuration.md)); not for ETFs and crypto. Financial companies: card, payment and data companies (Visa, Mastercard, PayPal, S&P Global) get all four lines; exchanges with a clearing house (Deutsche Börse, CME) show "exchange" in Profit and Safety (the margins of their members are on their balance sheet); banks, insurers and asset managers show "bank" in Profit, Safety and Price (EV/EBITDA does not fit them). When fewer than 10 companies of the sector have a figure (Visa: its sector in the list are mostly banks), the bar compares with all companies of the list and the words say "large companies". Price uses today's price (the yearly figures are kept up to 7 days). The AI request gets more figures that are not in the message: Profit and Safety a year before (is the company getting stronger or weaker?), free cash flow / net income over the last years (does the profit arrive as money?), EV/EBITDA at each past year-end (cheap against its own past, not only against other companies; rough, from year-end prices; the message shows only their median) and the growth the price assumes (how fast free cash flow would have to grow for 10 years at an expected return of 8 % a year, and how many companies of that size reached such sales growth from 1950 to 2015; rough, from last year's free cash flow). It says whether a company is robust enough to recover from a drop – the studies behind it measure about 12 months, so it is no timing signal
 
   </details>
 - **Figures** below the summary: one compact numbered list without headers (1 vsSMA200: distance to the 200-day average, 2 R1/S1: room to resistance and support, 3 RSI14: how strongly the price rose compared with how it fell over 14 days, 4 SMA7 and 5 VMA7: the 7-day averages of price and volume, 6 ROC5 and 7 VROC5: their 5-day trend lines; without support/resistance zones R1/S1 is left out and the numbers move up), then the line "Pattern: …"
@@ -271,7 +275,7 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
   use it
 - Right axis: prices in euro; a stock quoted outside the euro in the currency of its exchange, as on TradingView (CaSa analyses it on these prices, converted with today's rate; the euro values are in the legend)
 - Left axis: deviation in % from your average buy price (or from the average price if you don't own the asset)
-- Background (own positions): in profit green above your average buy price, in loss red below it, the other side white; watched assets grey
+- Price line (own positions): red below your average buy price, black above it, on a white background; the 0% mark of the left axis is your buy price. Watched assets: a black line on a grey background
 
 ## Evening summary (19:00)
 

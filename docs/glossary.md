@@ -60,8 +60,8 @@ internal score ranks among the last 100 days. In the
 
 ### Chart score
 
-Example: `Chart score 3/10`. It compares today's chart figures with the last 100 days of the same asset (hourly
-analysis: the last 100 hours). 10 means: today's rating is among the highest 10 % of this period. Only the figures
+Example: `Chart score: 3/10 (low)`. It compares today's chart figures with the last 100 days of the same asset (hourly
+analysis: the last 100 hours). 10 means: today's rating is among the highest 10 % of this period. The word names the number: low (1–3), medium (4–7), high (8–10) - not the price and not the company. Only the figures
 3 to 7 count for it, in three parts:
 
 | Part | Raises the score | Lowers the score |
@@ -71,7 +71,7 @@ analysis: the last 100 hours). 10 means: today's rating is among the highest 10 
 | 5-day move with its volume | a rise on rising volume | a fall on rising volume |
 
 Volume strengthens the direction of the price. Without a clear direction it counts nothing, and with low volume
-the move counts nothing. The last sentence of the paragraph names today's parts: "Raises the score: … Lowers
+the move counts nothing. Below the table the message names today's parts: "Raises the score: … Lowers
 it: … No effect: …".
 
 The score mixes two things: a price that is rising, and a price that fell so far that the RSI is low. A high

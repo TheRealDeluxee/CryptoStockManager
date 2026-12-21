@@ -9,6 +9,29 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.37b1] – 2026-12-21 (beta)
+
+### Added
+- Guide, follow-up: when an asset already has a plan or an earlier Guide answer, the Guide says what was expected, what happened since, what that confirms or refutes and what is still open. For this CaSa keeps, in the new file `plan_meta.json`, the price and time when a plan was saved, the plan's last message with day and trigger and the prices of the plan it replaced (`planalert.ini` is unchanged, so an older version still reads it), and passes the last Guide verdict and your saved dates (also those of the last 14 days). A plan that stays as it is gets "Plan unchanged:" instead of a new plan
+- Plans are not overwritten silently: `/plan_alert` and "Save as plan" show old → new first and `/plan_alert` asks (Replace plan / Keep the old plan); the same plan again saves nothing; a Guide answer written before the plan was changed does not overwrite it
+
+- Guide, opportunity rating: the Guide rates the situation for the next three months as Attractive, Balanced, Unattractive or Insufficient data instead of answering Buy, Wait, Hold, Add or Reduce - a judgement from four questions (business, valuation, room up, risk), never an instruction; a ratio above 1 alone does not make a situation attractive. "At a glance" shows it with CaSa's own lines: `Price condition` (No plan, Not yet met, Met, Invalidated, Unable to verify) and, with a stop-plan, `Potential`, `Downside to stop`, `Risk distance` in daily ranges and `Potential/risk ratio` - computed by CaSa, also for a suggested plan
+- A Guide opened from the button of an older plan alert keeps that alert: every plan alert has a number of its own in its Guide button, the answer starts from exactly this alert and names what happened since; when CaSa no longer has the alert (the plan was replaced), the answer says so and links nothing
+- The Guide request leaves out rules that cannot apply: no crypto rules for a stock, no company rules (quality line, Lynch type, insiders) for a cryptocurrency or an ETF, no follow-up rules for a first answer, no buying-strategy rules without one
+- Guide journal, method 2: `guide_journal.csv` records the rating, first answer or follow-up, the price condition, the ratio, the lowest and highest close on the way to the 4- and 13-week result, for stocks also the lowest low and highest high inside the trading days, and whether a daily close fell below the stop-plan of that day's plan within 13 weeks; the report shows the ratings with the average interim loss, counts repeats and says how many plans would have ended on the way. Old rows stay (method 1, their own table); the file is converted at the start, the old one is kept as `guide_journal.csv.bak`
+- A saved plan keeps the Guide's rating of the day it was saved (`plan_meta.json`; Guide (File): optional line `rating =` in the plan block)
+
+### Changed
+- Guide: the two middle sections get their own headline for the asset instead of "Why" and "What speaks against it"; one main judgement runs through the answer; a term of CaSa's messages may follow its plain description once in brackets ("fell unusually fast lately (RSI 28)")
+- New layout of every analysis message: "In short", then `Chart score: 3/10 (low)` and - in `/analyse`, plan and date alerts - `Investment risk: 6 of 7 (high risk)` below each other, then the whole table of figures, visible. The paragraphs of sentences moved into a folded part "What do these indicators mean?": one description per line of the table under the same number, with the value, where it stands, a rating in a word (positive, neutral, negative: the colour of its bar) and what it means. Below it "Why is the chart score 3/10?" says what raises and lowers the score today
+- Chart of an own position: the price line is red below your average buy price and black above it; the red or green area and the line at the buy price are gone. The two EMA lines are lighter, and the vertical lines at the date marks are gone
+- The chart score has a word again, for the number: low (1–3), medium (4–7), high (8–10)
+- Trend and entry are told apart in line 1: a price far above its 200-day average is good for the trend and less attractive for an anti-cyclical entry; a fall is interesting only after a bottom and a confirmed recovery
+- Lynch type, Chart score, Investment risk and the name of each line link to their part of the glossary
+- Company lines: an operating loss says that EV/EBITDA cannot tell whether the stock is cheap or expensive ("no rating"); a high insolvency risk next to such a loss says that losses weigh heavily in this model
+- The market figure vsIndex is shown in percentage points (`+7.9pp`)
+- The start message and `/status` name the update channel only while a beta version runs; with a stable version the line is left out, also with `betaupdates = yes` (`/update` still names the channel)
+
 ## [0.1.36] – 2026-12-21
 
 ### Added

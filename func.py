@@ -2668,6 +2668,25 @@ def draw_phases(fig, ax1, df, history):
               color='0.45', style='italic')
 
 
+LOSS_LINE_COLOR = '#c62828'   # the price line below the buy price
+
+
+def split_at_level(x, values, level):
+    """A line in two parts for two colours -> (x, the values at or above the level, the values at or below it):
+    with a point on the level wherever the line crosses it, and NaN (a gap) where the other part runs."""
+    x, values = np.asarray(x, dtype=float), np.asarray(values, dtype=float)
+    xs, ys = [], []
+    for i in range(len(x)):
+        if i and (values[i - 1] - level) * (values[i] - level) < 0:
+            share = (level - values[i - 1]) / (values[i] - values[i - 1])
+            xs.append(x[i - 1] + share * (x[i] - x[i - 1]))
+            ys.append(level)
+        xs.append(x[i])
+        ys.append(values[i])
+    ys = np.array(ys)
+    return np.array(xs), np.where(ys >= level, ys, np.nan), np.where(ys <= level, ys, np.nan)
+
+
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
                   profile_df=None):
     """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
@@ -2687,10 +2706,10 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
     #-----------Background
         df_min, df_max = df['Price'].min(), df['Price'].max()
         if zero_line is not None and zero_line != 0:
-            ax1.set_facecolor('white')   # only the side of the buy price the price is on gets a colour (below)
+            # no line at the buy price (the user's design of 21/12/2026): the price line changes its colour there
+            # and the left axis has its 0 % mark
+            ax1.set_facecolor('white')
             df['Percentage Deviation'] = df['Price']/zero_line * 100 - 100
-            if df_min <= zero_line <= df_max:
-                ax1.axhline(y=zero_line, linewidth=1, linestyle='-', color='0.5', label=f'Buy at {round(zero_line,2)}€')
         else:
             ax1.set_facecolor('#f0f0f0')
             mean_price = df['Price'].mean()
@@ -2709,7 +2728,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             ax.xaxis.set_major_locator(mticker.FixedLocator(ticks))
             ax.xaxis.set_major_formatter(mticker.FuncFormatter(
                 lambda value, pos: dates.iloc[int(round(value))].strftime('%b %d') if int(round(value)) in labeled else ''))
-            ax.grid(True, axis='x', color='black', alpha=0.4)
+            ax.grid(False)   # no vertical lines at the date marks (the user's design of 21/12/2026)
             ax.spines['top'].set_visible(False)
             ax.spines['bottom'].set_visible(False)
             ax.spines['left'].set_visible(False)
@@ -2739,7 +2758,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             label='Bollinger range'
         )
         # the two bands as thin solid grey lines over a lighter fill (the user's design of 20/12/2026): the range
-        # stays visible without competing with the black price line or the red area below the buy price
+        # stays visible without competing with the price line
         for column in ('BB_Upper', 'BB_Lower'):
             ax1.plot(x, df[column], color='0.62', linewidth=0.8, linestyle='-', zorder=1.5)
         # Include the price, otherwise a breakout from the band is cut off.
@@ -2749,13 +2768,6 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             padding = max(abs(lower) * 0.01, 0.01)
             lower, upper = lower - padding, upper + padding
         ax1.set_ylim(lower, upper)
-        if zero_line is not None and zero_line != 0:
-            # own position: in profit green above the buy price, in loss red below it, the other side white
-            if zero_line < df['Price'].iloc[-1]:
-                if zero_line < upper:
-                    ax1.axhspan(max(zero_line, lower), upper, color='#d0f0d0', linewidth=0, zorder=0)
-            elif zero_line > lower:
-                ax1.axhspan(lower, min(zero_line, upper), color='#f0d0d0', linewidth=0, zorder=0)
 
         # Keep 20% of the width free on the right so that the volume profile does not cover the price.
         vp_share = 0.2
@@ -2812,7 +2824,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
         ax3.set_xlabel(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
                                   df.attrs.get('currency') if per_unit != 1.0 else None),
-                       loc='right', fontsize=6, color='#555555', labelpad=4)
+                       loc='right', fontsize=6, color='#555555', labelpad=10)   # a little below the date marks
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
         ax1.tick_params(axis='y', right=True, labelright=True, labelsize=7, labelcolor='#555555', length=2,
@@ -2972,16 +2984,29 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             min_remap, max_remap = min_remap - 1, max_remap + 1
         ax2.set_ylim(min_remap, max_remap)
         
-        ax1.plot(x, df['Price'], label='Price', color='k', linewidth=1.5)
-        ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color='green')
-        ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color='red')
+        # own position (the user's design of 21/12/2026): the price line is red below the buy price and black
+        # above it, no coloured area; the same for the line of the percentage axis, where 0 % is the buy price
+        own = zero_line is not None and zero_line != 0
+        if own:
+            xs, above, below = split_at_level(x, df['Price'], zero_line)
+            ax1.plot(xs, above, label='Price', color='k', linewidth=1.5)
+            ax1.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.5)
+        else:
+            ax1.plot(x, df['Price'], label='Price', color='k', linewidth=1.5)
+        ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color='green', alpha=0.55)
+        ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color='red', alpha=0.55)
         if pattern is None:   # with a chart pattern: no turning points and max/min, the pattern is easier to see
             ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=10, color='green', label='Buy')
             ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=10, color='red', label='Sell')
             ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=7, color='red', label='Max')   # 100-value maximum
             ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=7, color='green', label='Min')   # 100-value minimum
 
-        ax2.plot(x, df['Percentage Deviation'], color='k', linewidth=1.0, label='Deviation (%)')
+        if own:
+            xs, above, below = split_at_level(x, df['Percentage Deviation'], 0.0)
+            ax2.plot(xs, above, color='k', linewidth=1.0, label='Deviation (%)')
+            ax2.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.0)
+        else:
+            ax2.plot(x, df['Percentage Deviation'], color='k', linewidth=1.0, label='Deviation (%)')
 
         # Current price as a short tag "A" on the percentage axis (like TradingView), values in the legend
         current_pct = df['Percentage Deviation'].iloc[-1]
@@ -4006,6 +4031,26 @@ def quality(symbol, name, peers, prices=None):
         value = own.get(key)
         return f", a year before {text.format(value)}" if isinstance(value, (int, float)) else ''
 
+    # one description per line of the table (the folded part of the message): the value, where it stands, what
+    # it means. The same words as the two sentences above
+    if financial:
+        why = (f"{name} runs a clearing house that holds the money of its members on its balance sheet"
+               if financial == 'exchange' else f"{name} is a bank, insurer or asset manager")
+        about_profit = about_safety = f"{why}, so this figure is not compared"
+    else:
+        about_profit = (f"Gross profit is {profit:.0f}% of total assets, "
+                        + {'high': 'more than at most', 'low': 'less than at most',
+                           'average': 'about as much as at'}[profit_level] + f" {groups['profit']}"
+                        if profit_level in ('high', 'low', 'average') else f"{name} {earns}")
+        about_safety = ('No insolvency risk figure is reported' if zone is None else
+                        f"The Altman Z''-score is {safety:.1f}: a "
+                        f"{ {'safe': 'low', 'grey': 'moderate', 'risk': 'high'}[zone]} estimated insolvency risk")
+        if zone == 'risk' and price == 'loss':   # Z'' counts retained earnings and EBIT per total assets
+            about_safety += ' (losses weigh heavily in this model, also with much cash)'
+    about_price = ('EBITDA is negative, so EV/EBITDA says nothing: CaSa cannot tell from it whether the stock is '
+                   'cheap or expensive' if price == 'loss' else
+                   f"Measured by EV/EBITDA, {cost}" if isinstance(price, (int, float)) else cost[0].upper() + cost[1:])
+    descriptions = [about_profit, about_safety, about_price, grew[0].upper() + grew[1:]]
     sentences = [(first, [0, 1]), (second, [2, 3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
@@ -4020,7 +4065,8 @@ def quality(symbol, name, peers, prices=None):
          'exchange': "exchange with a clearing house (its members' margins are on its balance sheet): profit and "
                      "safety figures not applicable"}.get(financial),
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
-    return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'ai': ai or 'not available',
+    return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'descriptions': descriptions,
+            'ai': ai or 'not available',
             'count': len(others), 'lynch': kind, 'group': groups['profit']}
 
 
@@ -4053,7 +4099,15 @@ def lynch_line(quality_info):
     kind = (quality_info or {}).get('lynch')
     if not kind:
         return ''
-    return f"<i>Lynch type: {html.escape(kind)}</i>\n"
+    return f"<i>{glossary_link('Lynch type', 'lynch-type')}: {html.escape(kind)}</i>\n"
+
+
+GLOSSARY_URL = 'https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/glossary.md'
+
+
+def glossary_link(text, anchor):
+    """A term of the messages as a link to its part of docs/glossary.md (Telegram HTML)."""
+    return f'<a href="{GLOSSARY_URL}#{anchor}">{html.escape(text)}</a>'
 
 
 
@@ -4363,71 +4417,136 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                             else f". Over five days {actor}{mine5} did {abs(relative):.1f} points "
                                  f"{'better' if relative > 0 else 'worse'} than the {market['index']}{theirs5}")
         market_tone = 1 if relative > 1 else -1 if relative < -1 else 0
-        groups.append((2, market_sentence, [row('vsIndex', f"{relative:+.1f}%", market['higher'], tone=market_tone)]))
+        groups.append((2, market_sentence, [row('vsIndex', f"{relative:+.1f}pp", market['higher'], tone=market_tone)]))
     if quality_info and not hourly:
         # Quality (yearly accounts): its own paragraph, the bars = position in the comparison list
         for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
             groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
-    numbered, paragraphs, figures = [], [[], [], [], []], [[], [], [], []]
+    # ---- the message (the user's layout of 21/12/2026): "In short", both scores below each other with a word, the
+    # whole table visible, then - folded - one description per line with the same number, then why the score is
+    # what it is. Each description: the value, where it stands, a rating (the colour of its bar in a word) and what
+    # it means; trend, entry and a confirmed turn are told apart (a price far above its average is good for the
+    # trend and less attractive for an anti-cyclical entry). No advice from a single figure.
+    numbered = []
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
     digits = len(str(sum(len(rows) for _, _, rows in groups)))
-    for part, sentence, rows in groups:
-        numbers = list(range(len(numbered) + 1, len(numbered) + len(rows) + 1))
-        figures[part] += numbers
-        numbered += [f"{number:0{digits}d} {text}" for number, text in zip(numbers, rows)]
-        if '[[0]]' in sentence:   # numbers inside the sentence, right after the statement they belong to
-            for index, number in enumerate(numbers):
-                sentence = sentence.replace(f"[[{index}]]", f"({number})")   # as in the other sentences: (9)
-            sentence = re.sub(r'\((\d+)\) \((\d+)\)', r'(\1, \2)', sentence)   # two in a row: (9, 10)
-            paragraphs[part].append(f"{sentence}.")
-        else:
-            paragraphs[part].append(f"{sentence} ({', '.join(map(str, numbers))}).")
-    if pattern_sentence:
-        paragraphs[2].append(pattern_sentence)
-    paragraphs[1].append(counts)
-    blocks = [f"<pre>{html.escape(chr(10).join(numbered))}</pre>"]
-    # no line that explains the squares below the list: the user had it taken out again (12/12/2026, "can be
-    # deleted"); the sentences above name the figure numbers
-    if pattern:
-        blocks.append(f"<b>Pattern:</b> {html.escape(pattern_text)}")
-    # One headline per paragraph with the numbers of its figures (the user's layout 20/12/2026): only the figures
-    # of the second paragraph (RSI14 to VROC5) count for the chart score, so the score stands above them alone -
-    # above all paragraphs "Chart score 3/10" read like a contradiction to "the trend is up". The company has its
-    # own headline (outside review 12/12/2026: "Score 1/10" read like a bad company next to high profits).
-    def figure_range(numbers):   # " (1)", " (1, 2)", " (3–7)"
-        if len(numbers) <= 2:
-            return f" ({', '.join(map(str, numbers))})" if numbers else ''
-        return f" ({numbers[0]}–{numbers[-1]})"
+    for _, _, rows in groups:
+        numbered += [f"{number:0{digits}d} {line_text}"
+                     for number, line_text in enumerate(rows, len(numbered) + 1)]
 
-    # without a rank (too little history) no number: the internal score (-18..+18) under the name of the price
-    # score (1-10) read like a second scale (review 20/12/2026); it stays inside CaSa (alarm rules, journal)
-    # "Chart score", until 0.1.33 "Price score": it rates RSI, momentum and volume of the chart, not the price -
-    # a high number above a falling price read like an error (the user's yes, 20/12/2026)
-    score_name = 'Chart score' if rank is None else f"Chart score {rank}/10"
-    score_note = ('not available yet: too little history' if rank is None
-                  else f"today's chart against the last 100 {unit}")
-    titles = [f"<b>Trend{figure_range(figures[0])}</b>",
-              f"<b>{score_name}{figure_range(figures[1])}</b> – {score_note}",
-              f"<b>{'Market' if figures[2] else 'Chart pattern'}{figure_range(figures[2])}</b>",
-              f"<b>Company{figure_range(figures[3])}</b>"]
-    # the two scores side by side below the first sentence, not as one number: the chart score rates today's chart,
-    # the investment risk the fluctuation of five years (risk: investment_risk(), only where it is loaded)
-    # no word behind the chart score (0.1.33 had weak/medium/strong): a low RSI and heavy volume also raise it, so
-    # "10/10 (strong)" stood above a falling price (review 20/12/2026); the paragraph says what raises it
+    rating = {1: 'positive', 0: 'neutral', -1: 'negative', None: 'no rating'}
+    notes = []   # (group, label, glossary anchor, tone, sentence, meaning) - one per line of the table, same order
+
+    def volume_meaning(price, amount, line_number):
+        if amount > 0 and price:
+            return (f"More trading strengthens line {line_number} in its direction; it does not say whether buyers "
+                    f"or sellers drive it.")
+        if amount > 0:
+            return f"Line {line_number} has no clear direction, so the volume counts nothing for the score."
+        if amount < 0 and price:
+            return f"Less trading takes the points of line {line_number} away: the move is less convincing."
+        return 'No effect on the chart score.'
+
+    trend_known = math.isfinite(sma200)
+    notes.append(('Trend and price levels', 'vsSMA200', 'vssma200', trend_tone if trend_known else None,
+                  long_sentence,
+                  'For an anti-cyclical entry a price far above its average is less attractive.'
+                  if trend_tone > 0 else
+                  'A fall interests an anti-cyclical buyer only after a bottom and a confirmed '
+                  'recovery.' if trend_tone < 0 else
+                  'The direction is open.' if trend_known else 'The trend cannot be rated yet.'))
+    if rr:
+        with_ratio = rr['resistance'] is not None and rr['support'] is not None and shown_ratio is not None
+        notes.append(('Trend and price levels', 'R1/S1', 'r1s1', rr_tone if with_ratio else None,
+                      f"{rr_sentence} ({rr['ratio']:.1f}:1)" if with_ratio else rr_sentence,
+                      'Information only: a good ratio did not lead to better results in CaSa\'s backtest.'
+                      if with_ratio else 'Without both levels there is no ratio.'))
+    part = 'Price and trading volume (the chart score)'
+    notes.append((part, 'RSI14', 'rsi14', sign(signals['RSI14']), rsi_sentence,
+                  'A low RSI raises the chart score: the price fell a lot lately. That is no confirmed turn.'
+                  if signals['RSI14'] > 0 else
+                  'A high RSI lowers the chart score: after a strong rise a pullback is more likely.'
+                  if signals['RSI14'] < 0 else 'Neither overbought nor oversold: no effect on the chart score.'))
+    sma7_now = df['SMA7'].iloc[-1] if 'SMA7' in df else float('nan')
+    vma7_now = df['VMA7'].iloc[-1] if 'VMA7' in df else float('nan')
+    level = {-3: 'very low', -2: 'low', -1: 'a little low', 0: 'normal', 1: 'a little high', 2: 'high', 3: 'very high'}
+    notes.append((part, 'SMA7', 'sma7-and-vma7', sign(direction),
+                  seven.replace('average price', f"average price ({format_euro_short(sma7_now)})", 1)
+                  if math.isfinite(sma7_now) else seven,
+                  'A high level raises the chart score.' if direction > 0 else
+                  f"A low level lowers the chart score, also after a rise of a few {span}." if direction < 0 else
+                  'No effect on the chart score.'))
+    notes.append((part, 'VMA7', 'sma7-and-vma7',
+                  volume_tone(direction, volume) if math.isfinite(quantiles['VMA7']) else None,
+                  (f"The average trading volume of seven {span} ({human_format(vma7_now, None)}) is "
+                   f"{level.get(volume, 'normal')} for the last 100 {span}") if math.isfinite(quantiles['VMA7'])
+                  else 'No trading volume is available',
+                  volume_meaning(direction, volume, len(notes)) if math.isfinite(quantiles['VMA7'])
+                  else 'The volume cannot be rated.'))
+    notes.append((part, 'ROC5', 'roc5-and-vroc5', sign(push), momentum_sentence,
+                  'It raises the chart score.' if push > 0 else 'It lowers the chart score.' if push < 0 else
+                  'No effect on the chart score.'))
+    notes.append((part, 'VROC5', 'roc5-and-vroc5',
+                  volume_tone(push, flow) if math.isfinite(quantiles['VROC5']) else None,
+                  volume_sentence if math.isfinite(quantiles['VROC5']) else 'No trading volume is available',
+                  volume_meaning(push, flow, len(notes)) if math.isfinite(quantiles['VROC5'])
+                  else 'The volume cannot be rated.'))
+    day_sentence = None
+    if market and not hourly:
+        day_sentence, five = market_sentence.split('. Over five days', 1)
+        notes.append(('Market comparison', 'vsIndex', 'vsindex', market_tone,
+                      f"Over five days{five}",
+                      'Information only.'))
+    if quality_info and not hourly:
+        company = (('Profit', {1: 'The business earns well on what it owns.', -1: 'The business earns little on what it owns.'}),
+                   ('Safety', {1: 'A good sign, no guarantee.', -1: 'A warning sign of a model, no forecast.'}),
+                   ('Price', {1: 'A low valuation leaves room, but does not prove a stock cheap.',
+                                          -1: 'A high valuation needs growth to justify it.'}),
+                   ('Growth', {1: 'The business grows faster than its peers.',
+                               -1: 'The business grows more slowly than its peers.'}))
+        for index, (label, meanings) in enumerate(company):
+            shown_value, tone_now = quality_info['rows'][index][1], quality_info['rows'][index][4]
+            unrated = shown_value in ('no data', 'loss', 'bank', 'exchange')
+            notes.append(('Company', label, 'profit-safety-price-growth', None if unrated else tone_now,
+                          quality_info['descriptions'][index],
+                          'This figure cannot be rated.' if unrated else meanings.get(tone_now, 'Neither good nor bad.')))
+    lines_text, group_now = [], None
+    for number, (group, label, anchor, tone_now, sentence, meaning) in enumerate(notes, 1):
+        if group != group_now:
+            lines_text.append(('' if group_now is None else '\n') + f"<b>{html.escape(group)}</b>")
+            group_now = group
+            if group == 'Market comparison' and day_sentence:   # one day, not a line of the table
+                lines_text.append(html.escape(f"{day_sentence}.", quote=False))
+        lines_text.append(f"({number}) {glossary_link(label, anchor)} – {rating[tone_now]}: "
+                          + html.escape(f"{sentence.rstrip('.')}. {meaning}", quote=False))
+    if pattern_sentence:
+        lines_text.append('\n' + html.escape(pattern_sentence, quote=False))
+    described = "<b>What do these indicators mean?</b>\n" + "\n".join(lines_text)
+    if len(notes) != len(numbered):   # never a description with the number of another line
+        raise ValueError(f"{len(notes)} descriptions for {len(numbered)} lines of the table")
+
+    # the two scores below each other, each with a word. The chart score: low (1-3), medium (4-7), high (8-10) - a
+    # word for the number, not for the price ("strong" stood above a falling price, 0.1.33)
     score_word = '' if rank is None else 'low' if rank <= 3 else 'high' if rank >= 8 else 'medium'
-    head = ' · '.join(part for part in (score_name if rank is not None else '',
-                                        f"Investment risk {risk['class']} of 7 ({risk['word']})" if risk else '')
-                      if part)
-    # only when trend and score seem to contradict each other (trend up with a low score, trend down with a
-    # high one): one sentence that says they measure different time spans (review 20/12/2026)
-    clash = ''
-    if rank is not None and trend_tone and score_word == ('low' if trend_tone > 0 else 'high'):
-        clash = (f"\nThe trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}, but the chart score"
-                 f"{figure_range(figures[1])} is {score_word}er than on most of the last 100 {span}: it rates "
-                 f"the last few {span}, not the trend.")
-    head = f"<b>{head}</b>{clash}\n\n" if head else ''
-    # In short: one plain first sentence from the figures below (trend of figure 1, the price over five values,
-    # five days against the index): what happened, no forecast (outside review 12/12/2026: no core statement)
+    head = [f"{glossary_link('Chart score', 'chart-score')}: "
+            + (f"{rank}/10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
+    if risk:
+        head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
+    head = "<b>" + "\n".join(head) + "</b>"
+    # why the score is what it is: the lines 3 to 7 against the last 100 values, what raises and lowers it today,
+    # and one sentence when trend and score seem to contradict each other (they look at different time spans)
+    why = ''
+    if rank is not None:
+        first_line, last_line = notes.index(next(n for n in notes if n[1] == 'RSI14')) + 1, 0
+        last_line = first_line + 4
+        why = (f"\n\n<b>Why is the chart score {rank}/10?</b>\n"
+               + html.escape(f"It rates the lines {first_line} to {last_line} against the last 100 {unit}. {counts}",
+                             quote=False))
+        if trend_tone and score_word == ('low' if trend_tone > 0 else 'high'):
+            why += html.escape(f" The trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}; the score "
+                               f"rates the last few {span}, not the trend.", quote=False)
+    # In short: what happened, no forecast - trend of line 1, the price over five values, five days against the
+    # index; a second sentence when falling volume weakens the move
     short = None
     if math.isfinite(price5):
         moved = 0 if abs(price5) < 0.5 else 1 if price5 > 0 else -1
@@ -4441,17 +4560,18 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                      + ('and moved little' if moved == 0 else f"and {verb} further" if moved == trend_tone
                         else f"but {verb}"))
         short += f" over the last five {span} ({signed(price5)})"
-        if market and not hourly and not market.get('stale'):   # a day behind: the market paragraph names the day
+        if market and not hourly and not market.get('stale'):   # a day behind: the market part names the day
             relative = market['relative_5d']
             short += (f", in line with the {market['index']}" if abs(relative) <= 1.0 else
                       f", {abs(relative):.1f} points {'better' if relative > 0 else 'worse'} than the {market['index']}")
         short = f"In short: {short}."
-    summary = ((html.escape(short, quote=False) + "\n\n" if short else '') + head
-               + "\n\n".join(f"{title}\n" + html.escape(' '.join(sentences), quote=False)
-                             for title, sentences in zip(titles, paragraphs) if sentences))
-    # Figure blocks collapsed (Telegram "expandable blockquote", tap to open): the message stays short on the phone
-    details = "\n\n".join(blocks)
-    message = summary + "\n\n<blockquote expandable>" + details + "</blockquote>"
+        if push and flow < 0:
+            short += f" Falling trading volume makes the {move} less convincing."
+    summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
+    table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
+    message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>{why}"
+    if pattern:
+        message += f"\n\n<b>Pattern:</b> {html.escape(pattern_text)}"
     # assessments without header (e.g. for the /ai prompt)
     texts = {'rsi': rsi_text, 'trend': text3.split(': ', 1)[-1], 'short': text2.split(': ', 1)[-1],
              'pattern': pattern_text}
@@ -5446,10 +5566,14 @@ def claude_notes(usage):
     return ''.join(f"{line}\n" for line in lines)
 
 
-def ai_buttons(asset_type, symbol):
+def ai_buttons(asset_type, symbol, alert=None):
     """Buttons below alarms, infos and /analyse: 🤖 Guide (File) (as /ai_prompt); with a Claude API key also
     🤖 Guide (API) (as /ai_api_guide: decision and, when sensible, a plan to save)."""
+    # alert: the number of a plan alert (its time, plan_meta.json) - the Guide then knows which alert it was
+    # opened from, also weeks later; left out when the button data would pass Telegram's 64 bytes
     asset = f"{asset_type}|{symbol.lower()}"
+    if alert and len(f"aidbtn|{asset}|{int(alert)}".encode()) <= 64:
+        asset += f"|{int(alert)}"
     row = [('🤖 Guide (File)', f"aibtn|{asset}")]
     if claude_available():
         row.append(('🤖 Guide (API)', f"aidbtn|{asset}"))

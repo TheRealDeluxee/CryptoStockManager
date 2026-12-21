@@ -3,6 +3,10 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
+- 0.1.37b1 (21/12/2026, beta, tag `beta-0.1.37b1`): the Guide work (rating, follow-up, plan protection,
+  journal method 2), the new message layout, the chart of an own position; `main.channel_lines` names the
+  channel only while a beta runs (the user's wish after the first start message of 0.1.36). Not seen in
+  Telegram yet: the message layout, the update of a Pi to a beta tag.
 - 0.1.36 (21/12/2026): beta and stable versions (`main.version_key`, `release_tags`, `check_for_update`,
   `cl.read_beta` with `betaupdates`; a beta tag is `beta-0.1.37b1`, never `v…b1`). Tested with replaced GitHub
   answers; no real beta tag exists yet, the update button with such a tag was not run on a Pi.
@@ -101,6 +105,31 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     labels (bold, 7 points, grey; the percent axis written like them, "+10%").
 
 ## The last releases, and what is on `main` after them
+- **Not committed, after 0.1.35 (21/12/2026, the user's rules for the messages):** the new layout in
+  `func.analysis_details` (table visible, `notes` with one description per line folded, "Why is the chart
+  score", the word low/medium/high, `glossary_link`, `GLOSSARY_URL`), `func.quality` (`descriptions`),
+  `func.lynch_line` (link), vsIndex in `pp`. Docs: alerts.md, features.md, glossary.md, CHANGELOG,
+  decisions.md. The result of the volume backtest in backtesting.md. Not seen in Telegram.
+- **Not committed, Guide (21/12/2026):** follow-up of a plan (`plan_meta.json`, `cl.set_plan_meta`,
+  `plan_follow_up`, `last_guide_text`, `saved_dates_text` in main.py), protection of plans (`cl.plan_changes`,
+  `cl.plan_signature`, the question in `/plan_alert`, the check in `save_ai_plan`), editorial rules in
+  `AI_API_TASKS`. No real Guide answer was requested with the new text (costs money): the wording is untested.
+- **Not committed, Guide step 3 (21/12/2026):** the opportunity rating instead of the decision words (line
+  `Opportunity: ...`, `cl.guide_rating`, `main.RATING_LINE` in "At a glance"), the price condition and the
+  potential/risk lines computed by CaSa (`price_condition`, `potential_risk`, `potential_lines`,
+  `potential_prompt_text`), the alert a Guide button belongs to (`origin_text`; the bot passes the time of the
+  message in the language buttons, `plan_meta.json` keeps the last six alerts of a plan), the Guide journal
+  method 2 (`cl.update_guide_journal_header`, columns method, kind, condition, ratio, low and high), `rating =`
+  in the plan block. The Guide task was read as a whole afterwards (duplicates merged; 27,096 characters in
+  0.1.35, 32,132 now). Tested with replaced AI answers only; two request files for one asset were built
+  without an API call. No real answer yet: whether the model keeps the rating line and the neutral wording is
+  open. After the user's review the same day: the alert number in the Guide button instead of the sending time
+  (`func.ai_buttons(alert=)`, `_plan_message`, `origin_text`), journal columns `stop`, `stop_hit`, `daylow_*`,
+  `dayhigh_*` (`cl.daily_ranges`, `self.daily_ranges`), the Guide task without passages that cannot apply
+  (`GUIDE_OPTIONAL`, `guide_request(context=)`).
+- **Not committed, chart (21/12/2026, the user's design):** own positions: price line red below the buy price
+  and black above it (`func.split_at_level`), no coloured area, no line at the buy price, EMA lines alpha
+  0.55, no vertical lines at the date marks. Seen on one rendered chart, not in Telegram.
 - **Released in 0.1.35 (the user's "Ja, 0.1.35"; 20/12/2026, the user's design):** the phase band flatter (`func.PHASE_BAND_HEIGHT`
   0.05, no dark lower edge, no rounded outline, text not bold, a thin line between two phases; `func.draw_phases`), the Bollinger Bands as two
   thin grey lines over a lighter fill (`func.plot_and_save`). Looked at on one rendered chart, not in Telegram.

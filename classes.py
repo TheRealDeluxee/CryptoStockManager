@@ -1010,7 +1010,60 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
                       'note': ' '.join(values.get('note', '').split()), 'start': start,
                       'status': status, 'status_text': status_text, 'thesis': thesis, 'breaks': breaks,
                       'review': review, 'long_status': ' '.join(values.get('long-status', '').split())})
+    meta = read_plan_meta(_plan_meta_path(path))
+    for plan in plans:   # what CaSa keeps next to the plan, only while it belongs to these prices
+        entry = meta.get(plan['symbol'], {})
+        own = entry if entry.get('prices') == _plan_prices(plan) else {}
+        plan.update(ref_price=own.get('ref_price'), ref_time=own.get('ref_time', ''),
+                    last_alert=own.get('last_alert', ''), rating=own.get('rating', ''),
+                    alerts=[alert for alert in own.get('alerts', []) if isinstance(alert, dict)],
+                    previous=entry.get('previous'))
     return sorted(plans, key=lambda plan: plan['name'].lower())
+
+
+# What CaSa keeps next to a plan for the Guide's follow-up: the price and time of its first check, its last
+# message, and the prices of the plan it replaced. In its own file, never in planalert.ini: CaSa up to 0.1.35
+# refuses a plan with a line it does not know, and after a step back to it the plans must still be read.
+PLAN_META_FILE = 'plan_meta.json'
+
+
+def _plan_meta_path(path=PLAN_FILE):
+    return os.path.join(os.path.dirname(path), PLAN_META_FILE)
+
+
+def _plan_prices(plan):
+    """The three prices of a plan as a list (buy-zone as its upper end): what a meta entry belongs to."""
+    top = None if plan.get('support') is None else plan['support'] * (1 + (plan.get('max_entry') or 0) / 100)
+    return [None if value is None else round(float(value), 6) for value in (top, plan.get('target'), plan.get('stop'))]
+
+
+def read_plan_meta(path=PLAN_META_FILE):
+    """plan_meta.json as {symbol: entry}; {} when it is missing or damaged (it only holds extras)."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            data = json.load(file)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_plan_meta(meta, path):
+    with open(path, 'w', encoding='utf-8') as file:
+        json.dump(meta, file, indent=1, ensure_ascii=False)
+
+
+def set_plan_meta(plan, path=PLAN_FILE, **values):
+    """Keep values for a plan (ref_price, ref_time, last_alert, rating). An entry that belongs to other prices
+    (the plan was changed by hand) starts again; the plan before it stays."""
+    meta_path = _plan_meta_path(path)
+    meta = read_plan_meta(meta_path)
+    entry = meta.get(plan['symbol'], {})
+    if entry.get('prices') != _plan_prices(plan):
+        entry = {key: entry[key] for key in ('previous',) if key in entry}
+        entry['prices'] = _plan_prices(plan)
+    entry.update(values)
+    meta[plan['symbol']] = entry
+    _write_plan_meta(meta, meta_path)
 
 
 def plan_zone_top(plan):
@@ -1034,6 +1087,37 @@ def plan_text(plan):
     if plan['stop'] is not None:
         parts.append(f"stop-plan < {func.format_euro(plan['stop'])} (daily close)")
     return ' · '.join(parts)
+
+
+def plan_changes(old, new):
+    """What a new plan would change in the plan it replaces: lines such as 'stop-plan: 95.00 € → 101.00 €',
+    [] when nothing changes. A new plan without a 5-year view keeps the old one (see add_plan)."""
+    euro = lambda value: 'none' if value is None else func.format_euro(value)
+    same = lambda a, b: (a is None and b is None) or (a is not None and b is not None and abs(a - b) < 0.005)
+    top = lambda plan: None if plan.get('support') is None else plan['support'] * (1 + (plan.get('max_entry') or 0) / 100)
+    lines = [f"{label}: {euro(before)} → {euro(after)}"
+             for label, before, after in (('buy-zone', top(old), top(new)),
+                                          ('sell-zone', old.get('target'), new.get('target')),
+                                          ('stop-plan', old.get('stop'), new.get('stop')))
+             if not same(before, after)]
+    words = lambda text: ' '.join((text or '').split())
+    if words(old.get('note')) != words(new.get('note')):
+        lines.append(f"note: {words(old.get('note')) or 'none'} → {words(new.get('note')) or 'none'}")
+    if words(new.get('thesis')) and words(new.get('thesis')) != words(old.get('thesis')):
+        lines.append(f"5-year reason: {words(old.get('thesis')) or 'none'} → {words(new.get('thesis'))}")
+    if words(new.get('thesis')) and list(new.get('breaks') or ()) != list(old.get('breaks') or ()):
+        lines.append(f"breaks if: {', '.join(old.get('breaks') or ()) or 'none'} → "
+                     f"{', '.join(new.get('breaks') or ()) or 'none'}")
+    return lines
+
+
+def plan_signature(plan):
+    """What identifies the saved plan of an asset (None without one): a Guide answer may only replace the plan
+    it was written for. The status is left out: CaSa changes it by itself."""
+    if plan is None:
+        return None
+    return (plan.get('support'), plan.get('target'), plan.get('stop'), plan.get('note'), plan.get('start'),
+            plan.get('thesis'))
 
 
 def plan_long_text(plan):
@@ -1085,7 +1169,7 @@ def plan_lines(shown_symbol, support, max_entry, target, stop, note, start, stat
 
 
 def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, assets_path="assets.ini", today=None,
-             thesis=None, breaks=None):
+             thesis=None, breaks=None, ref_price=None, rating=None):
     """Save a plan (for /plan_alert); an existing plan of the same asset is replaced.
     thesis/breaks: the 5-year view; None keeps the 5-year view of the plan that is replaced (a new 3-month plan
     from /plan_alert does not delete it). The file is created with explanations if missing.
@@ -1123,7 +1207,29 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
         while lines and not lines[-1].strip():
             lines.pop()
         lines += [''] + new
+    try:   # the plan that is replaced stays for the Guide's comparison (extras: must never stop the saving)
+        before = next((plan for plan in read_plans(path, assets_path) if plan['symbol'] == symbol), None)
+    except (OSError, ValueError, configparser.Error):
+        before = None
     _write_lines(path, lines)
+    try:
+        meta_path = _plan_meta_path(path)
+        meta = read_plan_meta(meta_path)
+        new_plan = {'support': support, 'max_entry': max_entry, 'target': target, 'stop': stop}
+        entry = {'prices': _plan_prices(new_plan)}
+        if ref_price:
+            entry.update(ref_price=float(ref_price), ref_time=f"{datetime.now():%d/%m/%Y %H:%M}")
+        if rating:
+            entry['rating'] = rating
+        if before is not None:
+            entry['previous'] = {'text': plan_text(before), 'start': f"{before['start']:%d/%m/%Y}" if before['start'] else '',
+                                 'status': before['status_text'], 'ref_price': before.get('ref_price'),
+                                 'ref_time': before.get('ref_time', ''), 'replaced': f"{today:%d/%m/%Y}"}
+        if entry != {'prices': entry['prices']} or symbol in meta:
+            meta[symbol] = entry
+            _write_plan_meta(meta, meta_path)
+    except (OSError, ValueError, TypeError):
+        pass
     return assets[(asset_type, symbol)], asset_type, replaced
 
 
@@ -1146,12 +1252,15 @@ def parse_plan_block(block):
             'note': ' '.join(values.get('note', '').split()),
             # 5-year view (optional): the reason to own it and the conditions CaSa can check
             'thesis': ' '.join(values.get('thesis-5y', '').split()),
-            'breaks': parse_breaks(values.get('breaks-if', ''))}
+            'breaks': parse_breaks(values.get('breaks-if', '')),
+            # the Guide's opportunity rating for this plan (optional; an unknown word is left out)
+            'rating': guide_rating(f"Opportunity: {values.get('rating', '')}") or ''}
     check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'], long_term=bool(plan['thesis']))
     return plan
 
 
-_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if)\s*=', re.IGNORECASE)
+_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if|rating)\s*=',
+                             re.IGNORECASE)
 
 
 def split_plan_command(text):
@@ -1181,6 +1290,9 @@ def delete_plan(symbol, path=PLAN_FILE):
     removed = lines[start:end]
     del lines[start:end]
     _write_lines(path, lines)
+    meta = read_plan_meta(_plan_meta_path(path))
+    if meta.pop(symbol.strip().lower(), None) is not None:   # the extras of the plan go with it
+        _write_plan_meta(meta, _plan_meta_path(path))
     return removed
 
 
@@ -1291,7 +1403,7 @@ ASSETS_HEADER = [
 DATA_DIR = 'data'   # the user's files, apart from the program files (an update never touches this folder)
 # Up to 0.1.18 in the program folder. Also their copies (.bak) and the charts (plots) move.
 USER_FILES = ('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'valuealert.ini',
-              'valuealert.old.ini', 'transactions.csv', 'alarm_journal.csv', 'guide_journal.csv',
+              'valuealert.old.ini', 'transactions.csv', 'alarm_journal.csv', 'guide_journal.csv', 'plan_meta.json',
               'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
               'fundamentals_cache.json', 'daily_results.pkl', 'plots')
 
@@ -1575,6 +1687,23 @@ def daily_prices(df, live=None):
     # local calendar day of the exchange (tz_convert to UTC would date a Xetra close on the day before)
     series = pd.Series(df['Price'].to_numpy(float), index=func.local_days(df['Date']))
     return series.groupby(level=0).last()   # CoinGecko: midnight value and the current value on the same day
+
+
+def daily_ranges(df):
+    """Low and high inside each trading day in euro (columns low, high; index as daily_prices) from an analysis
+    DataFrame with PriceLow/PriceHigh (stocks), None without them (crypto: one price per day). With prices of
+    the exchange (PriceEUR) the day's range is scaled to the euro close. A day whose range does not contain its
+    close (bad data) stays empty."""
+    if not {'PriceLow', 'PriceHigh', 'Price', 'Date'} <= set(df.columns):
+        return None
+    price = df['Price'].to_numpy(float)
+    euro = df['PriceEUR'].to_numpy(float) if 'PriceEUR' in df else price
+    with np.errstate(divide='ignore', invalid='ignore'):
+        low, high = df['PriceLow'].to_numpy(float) / price, df['PriceHigh'].to_numpy(float) / price
+    bad = ~((low <= 1.0001) & (high >= 0.9999) & (low > 0))
+    low, high = np.where(bad, np.nan, low * euro), np.where(bad, np.nan, high * euro)
+    frame = pd.DataFrame({'low': low, 'high': high}, index=func.local_days(df['Date']))
+    return frame.groupby(level=0).agg({'low': 'min', 'high': 'max'})
 
 
 def pnl_history(rows, prices, days=100, today=None):
@@ -2665,8 +2794,18 @@ def revise_pattern_label(pattern_id, folder=PATTERN_LABEL_DIR):
 # asset and of its market is filled in. This shows over time whether the Guide's calls (Buy, Wait, ...) tell
 # good and bad moments apart - like the alarm journal for the alarms.
 GUIDE_JOURNAL_PATH = 'guide_journal.csv'
-GUIDE_JOURNAL_HEADER = ['date', 'time', 'type', 'symbol', 'name', 'verdict', 'held', 'price', 'model', 'index',
-                        'price_4w', 'return_4w', 'excess_4w', 'price_13w', 'return_13w', 'excess_13w']
+GUIDE_JOURNAL_HEADER_0135 = ['date', 'time', 'type', 'symbol', 'name', 'verdict', 'held', 'price', 'model', 'index',
+                             'price_4w', 'return_4w', 'excess_4w', 'price_13w', 'return_13w', 'excess_13w']
+# From 0.1.36: method (1 = the decision words Buy, Wait ..., 2 = the opportunity rating), kind (initial or
+# follow-up), the price condition and the potential/risk ratio at the time of the answer, and the lowest and
+# highest close on the way to each result (in % of the price of the answer).
+# stop: stop-plan of the active plan at the answer; stop_hit: the day of the first daily close below it within 13
+# weeks ('no' when none came). low/high: closes; daylow/dayhigh: the lows and highs inside the trading days
+# (stocks; empty where CaSa has only one price per day, e.g. crypto).
+GUIDE_JOURNAL_HEADER = GUIDE_JOURNAL_HEADER_0135 + ['method', 'kind', 'condition', 'ratio', 'low_4w', 'high_4w',
+                                                    'low_13w', 'high_13w', 'stop', 'stop_hit', 'daylow_4w',
+                                                    'dayhigh_4w', 'daylow_13w', 'dayhigh_13w']
+GUIDE_RATINGS = ('Attractive', 'Balanced', 'Unattractive', 'Insufficient data')   # method 2
 GUIDE_WEEKS = (4, 13)   # calendar weeks after the verdict: the first close on or after that day counts
 GUIDE_VERDICTS = ('Buy', 'Add', 'Wait', 'Hold', 'Reduce', 'Postpone')   # the decision words of the Guide task
 
@@ -2680,6 +2819,32 @@ def guide_verdict(text):
             word = words[0].strip('*,.:').capitalize() if words else ''
             return word if word in GUIDE_VERDICTS else None
     return None
+
+
+def guide_rating(text):
+    """The opportunity rating of a Guide answer: its line 'Opportunity: Attractive' (also bold or as a list
+    item) -> 'Attractive'; None without such a line or with another word."""
+    match = re.search(r'^[\s*_>#-]*Opportunity[*_]*\s*:\s*[*_]*\s*([A-Za-z ]+)', text or '', re.IGNORECASE | re.MULTILINE)
+    word = ' '.join(match.group(1).split()).lower() if match else ''
+    return next((rating for rating in GUIDE_RATINGS if rating.lower() == word), None)
+
+
+def update_guide_journal_header(path=GUIDE_JOURNAL_PATH):
+    """guide_journal.csv of 0.1.35 and before -> the columns of method 2; its rows are method 1 and stay as they
+    are. The old file is kept as guide_journal.csv.bak. Returns True when the file was converted."""
+    try:
+        with open(path, encoding='utf-8-sig', newline='') as file:
+            text = file.read()
+    except FileNotFoundError:
+        return False
+    if text.partition('\n')[0].rstrip('\r') != ';'.join(GUIDE_JOURNAL_HEADER_0135):
+        return False
+    rows = list(csv.DictReader(text.splitlines(), delimiter=';'))
+    for row in rows:
+        row['method'] = '1'
+    _write_text(path + '.bak', text)
+    _write_guide_journal(rows, path)
+    return True
 
 
 def read_guide_journal(path=GUIDE_JOURNAL_PATH):
@@ -2699,21 +2864,31 @@ def _write_guide_journal(rows, path):
                  [';'.join(str(row.get(column, '')) for column in GUIDE_JOURNAL_HEADER) for row in rows])
 
 
-def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, model, path=GUIDE_JOURNAL_PATH):
+def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, model, path=GUIDE_JOURNAL_PATH,
+                      method=1, kind='', condition='', ratio=None, stop=None):
     """Record one Guide verdict with the last close CaSa has for the asset (date and price of that close).
-    A second verdict for the same asset and close replaces the first: only the latest decision counts."""
+    A second verdict for the same asset and close replaces the first: only the latest decision counts.
+    method 2: verdict is the opportunity rating; kind 'initial' or 'follow-up', condition the price condition
+    and ratio the potential/risk ratio at that time (None without a risk level), stop the stop-plan of the
+    active plan (None without one)."""
     day = pd.Timestamp(date).strftime('%d/%m/%Y')
     rows = [row for row in read_guide_journal(path)
             if (row['date'], row['type'], row['symbol']) != (day, asset_type, symbol.lower())]
     rows.append({'date': day, 'time': datetime.now().strftime('%H:%M'), 'type': asset_type, 'symbol': symbol.lower(),
                  'name': ' '.join(str(name).replace(';', ',').split()), 'verdict': verdict, 'held': int(bool(held)),
-                 'price': f"{float(price):.6g}", 'model': str(model).replace(';', ',')})
+                 'price': f"{float(price):.6g}", 'model': str(model).replace(';', ','), 'method': str(method),
+                 'kind': kind, 'condition': condition, 'ratio': '' if ratio is None else f"{ratio:.2f}",
+                 'stop': '' if stop is None else f"{float(stop):.6g}"})
     _write_guide_journal(rows, path)
 
 
-def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_of=None, dividends=None):
+def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_of=None, dividends=None,
+                         ranges=None):
     """Fill in the results of Guide verdicts once a close 4 and 13 weeks later exists: the change and the
     change compared with the market (as journal_update). prices: {(type, symbol lower): daily price series}.
+    ranges: {(type, symbol lower): daily_ranges} - the lowest low and highest high inside the trading days on the
+    way (daylow, dayhigh), where CaSa has them. A row with a stop gets stop_hit: the day of the first daily close
+    below it within 13 weeks, 'no' once the 13 weeks passed without one.
     Returns the number of results filled in now."""
     benchmark = benchmark or func.benchmark_eur_closes
     index_of = index_of or func.journal_index
@@ -2722,6 +2897,15 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
     for row in rows:
         series = prices.get((row['type'], row['symbol']))
         start = pd.to_datetime(row['date'], format='%d/%m/%Y')
+        if row.get('stop') and not row.get('stop_hit') and series is not None and not series.empty \
+                and series.index[0] <= start:
+            last = start + pd.Timedelta(weeks=max(GUIDE_WEEKS))
+            way = series[(series.index > start) & (series.index <= last)].astype(float)
+            below = way[way < float(row['stop'])]
+            if not below.empty:
+                row['stop_hit'], changed = f"{below.index[0]:%d/%m/%Y}", True
+            elif series.index[-1] >= last:
+                row['stop_hit'], changed = 'no', True
         for weeks in GUIDE_WEEKS:
             due = start + pd.Timedelta(weeks=weeks)
             # the series must reach back to the due day, otherwise its first later close is not the next one
@@ -2740,6 +2924,17 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
             if not row[f'return_{weeks}w']:
                 row[f'price_{weeks}w'], row[f'return_{weeks}w'] = f"{end:.6g}", f"{change:.2f}"
                 done += 1
+            if not row.get(f'low_{weeks}w'):   # the way there: lowest and highest close after the answer
+                way = series[(series.index > start) & (series.index <= end_day)].astype(float)
+                if not way.empty:
+                    row[f'low_{weeks}w'] = f"{(way.min() / float(row['price']) - 1) * 100:.2f}"
+                    row[f'high_{weeks}w'] = f"{(way.max() / float(row['price']) - 1) * 100:.2f}"
+                days = (ranges or {}).get((row['type'], row['symbol']))
+                if days is not None and not days.empty:
+                    days = days[(days.index > start) & (days.index <= end_day)]
+                    if not days.empty and days['low'].notna().any() and days['high'].notna().any():
+                        row[f'daylow_{weeks}w'] = f"{(days['low'].min() / float(row['price']) - 1) * 100:.2f}"
+                        row[f'dayhigh_{weeks}w'] = f"{(days['high'].max() / float(row['price']) - 1) * 100:.2f}"
             row[f'excess_{weeks}w'] = _journal_excess(row, start, end_day, change, benchmark,
                                                       (dividends or {}).get((row['type'], row['symbol'])))
             changed = True
@@ -2756,8 +2951,9 @@ def guide_journal_stats(path=GUIDE_JOURNAL_PATH):
     stats = {}
     final = max(GUIDE_WEEKS)
     for row in rows:
-        entry = stats.setdefault(row['verdict'], {'count': 0, 'weeks': set(), 'waiting': 0,
-                                                  'cases': {w: {} for w in GUIDE_WEEKS}})
+        entry = stats.setdefault(row['verdict'], {'count': 0, 'weeks': set(), 'waiting': 0, 'assets': set(),
+                                                  'cases': {w: {} for w in GUIDE_WEEKS}, 'lows': {}})
+        entry['assets'].add((row['type'], row['symbol']))
         entry['count'] += 1
         week = pd.to_datetime(row['date'], format='%d/%m/%Y').isocalendar()[:2]
         entry['weeks'].add(week)
@@ -2765,8 +2961,13 @@ def guide_journal_stats(path=GUIDE_JOURNAL_PATH):
         for weeks in GUIDE_WEEKS:
             if row[f'excess_{weeks}w']:
                 entry['cases'][weeks].setdefault(week, []).append(float(row[f'excess_{weeks}w']))
+        if row.get(f'low_{final}w'):
+            entry['lows'].setdefault(week, []).append(float(row[f'low_{final}w']))
     for entry in stats.values():
         entry['weeks'] = len(entry['weeks'])
+        entry['assets'] = len(entry['assets'])
+        lows = [sum(values) / len(values) for values in entry.pop('lows').values()]
+        entry['low'] = sum(lows) / len(lows) if lows else None   # mean lowest close on the way to the last result
         for weeks in GUIDE_WEEKS:
             weekly = [sum(values) / len(values) for values in entry['cases'][weeks].values()]
             entry[f'done_{weeks}w'] = len(weekly)
@@ -2783,19 +2984,45 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
         return ''
     final = max(GUIDE_WEEKS)
     number = lambda value: f"{value:+.1f}" if value is not None else '–'
-    lines = [f"{'Verdict':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}"]
-    for verdict in [v for v in GUIDE_VERDICTS if v in stats] + sorted(set(stats) - set(GUIDE_VERDICTS)):
-        e = stats[verdict]
-        weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
-        lines.append(f"{verdict[:10]:<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
-                     f"{number(e['excess_13w']):>7}")
+    short = {'Unattractive': 'Unattract.', 'Insufficient data': 'No data'}
+    rated = [rating for rating in GUIDE_RATINGS if rating in stats]   # method 2: the opportunity rating
+    words = [v for v in GUIDE_VERDICTS if v in stats] + sorted(set(stats) - set(GUIDE_VERDICTS) - set(rated))
+    lines = []
+    if rated:
+        lines.append(f"{'Rating':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}{'low':>7}")
+        for rating in rated:
+            e = stats[rating]
+            weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
+            lines.append(f"{short.get(rating, rating):<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
+                         f"{number(e['excess_13w']):>7}{number(e['low']):>7}")
+    if words:
+        lines += ([''] if rated else []) + [f"{'Verdict':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}"]
+        for verdict in words:
+            e = stats[verdict]
+            weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
+            lines.append(f"{verdict[:10]:<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
+                         f"{number(e['excess_13w']):>7}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Guide journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
             f"n = Guide answers (a second answer for the same asset and close replaces the first). weeks = weeks "
             f"with a {final}-week result / weeks with answers (answers of one week count once). 4w / 13w = "
             f"average change of the asset 4 and 13 weeks after the answer compared with its market (stocks: "
-            f"their index, crypto: Bitcoin, both in euro), in percentage points. Useful calls show Buy and Add "
-            f"above Wait, and Reduce below Hold.\n{waiting} answers still waiting for their {final}-week result.")
+            f"their index, crypto: Bitcoin, both in euro), in percentage points."
+            + (f" low = the average lowest close on the way to the {final}-week result, in % of the price of the "
+               f"answer. A useful rating shows Attractive above Balanced above Unattractive." if rated else '')
+            + (" Verdict = the decision words of the answers up to 0.1.35: useful calls show Buy and Add above "
+               "Wait, and Reduce below Hold." if words else '')
+            + f"\n{waiting} answers still waiting for their {final}-week result.")
+    stops = [row.get('stop_hit') for row in read_guide_journal(path)
+             if row.get('method') == '2' and row.get('stop') and row.get('stop_hit')]
+    if stops:   # a good end result can hide a plan that ended on the way
+        text += (f"\nStop-plan: {sum(hit != 'no' for hit in stops)} of {len(stops)} rated answers with a stop-plan "
+                 f"saw a daily close below it within {final} weeks (the plan would have ended).")
+    if rated:   # several answers for one asset follow the same price: they are not independent cases
+        repeated = sum(stats[rating]['count'] - stats[rating]['assets'] for rating in rated)
+        if repeated:
+            text += (f"\n{repeated} rated answers are repeats for an asset with the same rating: their results "
+                     f"overlap and count for less than their number.")
     if min(e[f'done_{final}w'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per verdict "
                  f"before drawing conclusions.</i>")
