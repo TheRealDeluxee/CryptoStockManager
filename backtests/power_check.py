@@ -53,9 +53,11 @@ def decisions(events, base, old_spread=False):
                                  data=DATA_OK).startswith('RELEASED') for kind in tables}
 
 
-def drift_prices(edge, seed, assets=ASSETS, years=YEARS, per_year=3):
+def drift_prices(edge, seed, assets=ASSETS, years=YEARS, per_year=3, apart=False):
     """(events, base) from synthetic prices (H2): random daily changes, about `per_year` signals per asset and
-    year, each followed by a drift of `edge` % over the next HORIZON days; the baseline from the same prices."""
+    year, each followed by a drift of `edge` % over the next HORIZON days; the baseline from the same prices.
+    apart: the signals of an asset are at least HORIZON days apart (the re-check's case of 21/12/2026: a known
+    limit - a day far from the last signal is then close to the next one and carries its drift)."""
     rng = np.random.default_rng(seed)
     n = 252 * years
     dates = pd.bdate_range('2014-01-01', periods=n)
@@ -63,6 +65,12 @@ def drift_prices(edge, seed, assets=ASSETS, years=YEARS, per_year=3):
     for a in range(assets):
         steps = rng.normal(0.0003, 0.015, n)
         signals = np.sort(rng.choice(np.arange(10, n - HORIZON - 2), size=per_year * years, replace=False))
+        if apart:
+            signals, t = [], int(rng.integers(10, 80))
+            while t < n - HORIZON - 2:
+                signals.append(t)
+                t += HORIZON + int(rng.integers(0, 2 * (252 // per_year - HORIZON) + 1))
+            signals = np.array(signals)
         for t in signals:
             steps[t + 1:t + 1 + HORIZON] += np.log(1 + edge / 100) / HORIZON
         close = 100 * np.exp(np.cumsum(steps))
@@ -109,9 +117,10 @@ def study(seeds=12):
     print(f"method comparison over 10 seeds: 3 points better found {sum(f[0] == 'B better' for f in found)}/10, "
           f"no difference found {sum(f[1] == 'no measurable difference' for f in found)}/10")
     for edge in (0, 6):
-        found = [measured_drift(*drift_prices(edge, seed)) for seed in range(4)]
-        print(f"drift of {edge} points after the signals: measured now {np.mean([f[0] for f in found]):.2f}, "
-              f"before {np.mean([f[1] for f in found]):.2f} (4 seeds)")
+        for apart in (False, True):
+            found = [measured_drift(*drift_prices(edge, seed, apart=apart)) for seed in range(4)]
+            print(f"drift of {edge} points, signals {'at least 60 days apart (known limit)' if apart else 'at random days'}: "
+                  f"measured now {np.mean([f[0] for f in found]):.2f}, before {np.mean([f[1] for f in found]):.2f} (4 seeds)")
 
 
 if __name__ == '__main__':

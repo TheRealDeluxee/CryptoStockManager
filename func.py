@@ -5551,9 +5551,27 @@ def claude_usage_text(usage):
     return ' · '.join(parts)
 
 
+def named_sources(text, results):
+    """The pages of the web search whose publisher the answer names (the Guide writes its sources as a name in
+    brackets, without a link): (url, title) of every result whose site name stands in the text as a word, e.g.
+    'reuters' of reuters.com or 'snowflake' of investors.snowflake.com. In the order of the search, each page
+    once."""
+    lower, chosen = (text or '').lower(), []
+    for url, title in results:
+        parts = urllib.parse.urlparse(url).netloc.lower().removeprefix('www.').split('.')
+        if len(parts) < 2:
+            continue
+        label = parts[-3] if len(parts) > 2 and parts[-2] in ('co', 'com', 'org', 'net') else parts[-2]
+        if len(label) >= 3 and re.search(rf'(?<![a-z0-9]){re.escape(label)}(?![a-z0-9])', lower) \
+                and (url, title) not in chosen:
+            chosen.append((url, title))
+    return chosen
+
+
 def claude_notes(usage):
     """Lines below a Claude answer (Telegram HTML), only when there is something to say: the answer was cut off,
-    web searches failed (Claude may have answered without the news), the pages Claude cited (by site, at most 6)."""
+    web searches failed (Claude may have answered without the news), the pages Claude cited (by site, at most 6) -
+    without citations the pages of the search whose publisher the answer names (usage['sources_named'])."""
     lines = []
     if usage.get('cut_off'):
         lines.append('Note: the answer was cut off at its length limit; its end is missing.')
@@ -5568,7 +5586,7 @@ def claude_notes(usage):
             sites.append(site)
             links.append(f'<a href="{html.escape(url, quote=True)}">{html.escape(site)}</a>')
     if links:
-        lines.append('Sources: ' + ', '.join(links))
+        lines.append(('Sources named in the answer: ' if usage.get('sources_named') else 'Sources: ') + ', '.join(links))
     return ''.join(f"{line}\n" for line in lines)
 
 
@@ -5643,6 +5661,7 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
     start = time.time()
     texts, tokens_in, tokens_out, searches, cost, models = [], 0, 0, 0, 0.0, []
     sources, failed = [], []   # (url, title) cited in the answer; error codes of failed web searches
+    results = []               # (url, title) of every page the web searches returned
     try:
         client = anthropic.Anthropic(api_key=anthropic_api_key)   # retries 429/5xx itself
         for _ in range(4):   # a long web search can pause the answer: send it back so that Claude continues
@@ -5659,6 +5678,9 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
                 elif 'tool' in block.type:   # server_tool_use, web_search_tool_result ...: start again after it
                     texts, sources = [], []
                     error = getattr(block, 'content', None)
+                    if isinstance(error, (list, tuple)):   # the pages of a search that worked
+                        results += [(page.url, getattr(page, 'title', None)) for page in error
+                                    if getattr(page, 'url', None)]
                     # a search that failed (not the limit of max_searches): Claude may answer without the news
                     if getattr(error, 'type', '') == 'web_search_tool_result_error' and \
                             getattr(error, 'error_code', '') != 'max_uses_exceeded':
@@ -5702,11 +5724,14 @@ def claude(prompt, system=None, max_tokens=16000, effort='medium', web_search=Fa
               + (" (cut off at max_tokens)" if response.stop_reason == 'max_tokens' else '')
               + (" (still paused after 4 parts)" if response.stop_reason == 'pause_turn' else ''))
     text = ''.join(texts).strip()
+    named = not sources   # no citation: the pages of the search whose publisher the answer names
+    if named:
+        sources = named_sources(text, results)
     if with_usage:
         return text, {'tokens_in': tokens_in, 'tokens_out': tokens_out, 'searches': searches, 'cost': cost,
                       'seconds': time.time() - start, 'models': models,
                       'cut_off': response.stop_reason in ('max_tokens', 'pause_turn'), 'search_errors': failed,
-                      'sources': sources}
+                      'sources': sources, 'sources_named': named and bool(sources)}
     return text
 
 

@@ -31,6 +31,8 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
    (a very frequent signal with fewer than 250 days left keeps all days). Next to it, for information only, the
    market figure of the event study (`market excess %`, `market t`): the result minus the mean of all assets of
    the universe bought the same day.
+   The days *before* an event stay in the baseline: leaving them out uses the future (tried on 21/12/2026,
+   see "The release counts the overlap" below).
 5. **Two halves:** the result is shown for the first and the second half of the period. An edge that shows up in
    one half only counts as no edge.
 6. **Independent cases decide** (`common.validation_cases`): all signals are only *described* (`n`,
@@ -90,7 +92,8 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
     only extra information: many small gains can be wiped out by a few large losses.
     **Release** (`common.release`, `common.judge`): an alarm only when rule 10 finds an edge **and** the deflated
     Sharpe ratio of the weekly excess series is at least 0.95 (number of trials as planned, Sharpe variance
-    under "no edge", rule 9) **and**, where computed, the PBO is at most 0.05 **and**
+    under "no edge", rule 9; since 21/12/2026 the weeks counted with their overlap,
+    `common.effective_weeks`) **and**, where computed, the PBO is at most 0.05 **and**
     (since 10/12/2026, `common.judge` and new tests) the random test of rule 9 gives p at most 0.05. The DSR
     alone only shows that the result is not a lucky pick among the variants, not that it beats the baseline.
     Otherwise the idea stays information (or nothing), never an alarm.
@@ -369,6 +372,40 @@ points (90 % of 6) with the new baseline; for information the old baseline's fig
 Then the eight alarms of the program are run again (`all_alerts.py`, universes `assets`, `neutral`, `crypto`)
 with the repaired hurdle and the new baseline: a decision that changes is reported; nothing is released or
 switched on without the user's word. No new trial: the alarms are the same, only the measurement is corrected.
+
+### The release counts the overlap; the days before a signal stay (21/12/2026)
+
+From the external re-check of 21/12/2026 (H2 rest, NEU-2), the user's go of 21/12/2026. No new signal, no trial.
+Written down before the code; the first part was tried, failed on real data and was taken back.
+
+**Kept: overlap in the release** (NEU-2; `common.effective_weeks`, used by `judge`). The 60-day results of
+neighbouring weeks share most of their days, so the weeks are not independent. The DSR and `needed` count the
+weeks as weeks x (t overlap / t)^2 - both the spread of the Sharpe ratio under "no edge" (1 / weeks) and the
+root in the DSR; never more than the plain number. Scripts that call `deflated_sharpe` themselves
+(`dip_vs_trend.py`, `pattern_exit.py`, `rank_52w_momentum.py`) keep their figure until they are run again.
+Check (`tests/test_backtest_power.py`): a weekly series with a first-order autocorrelation of 0.5 gets a lower
+DSR than with the plain count, a series without one the same within 0.02. The eight alarms again from the
+saved events (`rejudge_alarms.py`): the weeks count as 45 to 75 % of their number (e.g. 277 as 142), the
+needed excess rises (stocks 2.5 to 8 points), **no decision changes, nothing is released.**
+
+**Tried and taken back: a comparison without the days before a signal** (H2 rest). The re-check is right that
+the baseline still contains the `horizon` days before each event, whose result reaches into the signal window:
+on synthetic prices with a built-in drift of 6 points and signals at least 60 days apart (about 3 a year) the
+own baseline measures 1.7. Two repairs were built: (1) the mean of the assets with no event within one horizon
+before or after the day - for such a signal no asset is left; (2) the universe's result read at "no signal
+window in the next `horizon` days" (a line through all assets, result against the share of those days inside a
+window). (2) passed the synthetic check (5.8 of 6; 0.3 and -0.4 without a drift) and **failed on the real
+events**: Cross-EMA Sell +12.3 points with t 11.5 in `assets` and +7.5 with t 16 in `neutral`, Score>8 +5.6
+and +3.7 - where the own baseline, the plain market figure and the random test (p 0.75 to 1.0) all show
+nothing. The reason is look-ahead: in the synthetic prices a signal comes by chance, in real prices it is
+caused by the price move the comparison is about. An asset "without a sell signal in the next 60 days" is one
+that did not fall. Any rule that leaves out days because a signal follows them selects by the outcome.
+So rule 4 stays as it is since 20/12 (the days after an event are left out, the days before it stay), the
+plain market figure stays information, and the synthetic case is a known limit (test
+`test_known_limit_a_regular_frequent_signal_is_measured_too_small`): a signal that comes regularly and often
+is measured too small, because a day far from the last signal is close to the next one. For a trader that is
+also true: buying on such a day is nearly as good as waiting for the signal. Do not offer this repair again.
+(The figures of the failed attempt: local `rejudge_clear_market_failed.csv`, not kept in the repository.)
 
 ### Repair of the release hurdle (written down on 20/12/2026, before running)
 

@@ -1616,6 +1616,66 @@ def read_transactions(path="transactions.csv"):
     return rows
 
 
+def split_ratio(asset_type, symbol, day):
+    """New shares per old share from all stock splits with an ex-date after `day` (10.0 after a 10:1 split, 1.0
+    without one, for crypto and when Yahoo gives no usable figure). Yahoo's prices are per today's share, so a
+    price CaSa stored on `day` is divided by this ratio before it is compared with them."""
+    if asset_type != 'stock':
+        return 1.0
+    splits = func.stock_splits(symbol)
+    if splits is None or splits.empty:
+        return 1.0
+    ratio = float(splits[splits.index > pd.Timestamp(day)].prod())
+    return ratio if np.isfinite(ratio) and ratio > 0 else 1.0
+
+
+def split_text(ratio):
+    """'10:1' for 10 new shares per old one, '1:10' for a reverse split."""
+    return f"{ratio:g}:1" if ratio >= 1 else f"1:{1 / ratio:g}"
+
+
+def split_adjust_plans(path=PLAN_FILE, assets_path="assets.ini", today=None):
+    """Stock splits and plans (external review M2, 21/12/2026): after a split Yahoo's prices are per new share,
+    the prices of a plan would still be per old share - after a 10:1 split every close would lie below the
+    stop-plan. A stock plan whose prices CaSa has seen (its entry in plan_meta.json belongs to exactly these
+    prices and has the day of the first check) gets buy-zone, sell-zone and stop-plan divided by the ratio of the
+    splits after that day; the old file stays as planalert.ini.bak. A plan changed by hand since then is left
+    alone: its prices may already be the new ones. Returns [{'plan', 'ratio', 'changes': [(key, old, new)]}]."""
+    today = today or datetime.now().date()
+    meta_path = _plan_meta_path(path)
+    meta = read_plan_meta(meta_path)
+    done = []
+    for plan in read_plans(path, assets_path):
+        entry = meta.get(plan['symbol'], {})
+        seen = entry.get('split_until') or str(entry.get('ref_time', ''))[:10]
+        if plan['type'] != 'stock' or entry.get('prices') != _plan_prices(plan) or not seen:
+            continue
+        try:
+            ratio = split_ratio('stock', plan['symbol'], datetime.strptime(seen, '%d/%m/%Y'))
+        except ValueError:
+            continue
+        if ratio == 1.0:
+            continue
+        changes = []
+        for key, field in (('buy-zone', 'support'), ('sell-zone', 'target'), ('stop-plan', 'stop')):
+            if plan[field] is not None:
+                changes.append((key, field, plan[field], float(_plan_number(plan[field] / ratio))))
+        if not changes:
+            continue
+        if not done:
+            shutil.copy(path, path + '.bak')   # the file before the first conversion of this run
+        for key, field, old, new in changes:
+            set_plan_value(plan['key'], key, _plan_number(new), path)
+        entry['prices'] = _plan_prices(dict(plan, **{field: new for _, field, _, new in changes}))
+        if entry.get('ref_price'):   # the price of the first check, for the Guide's follow-up
+            entry['ref_price'] = float(entry['ref_price']) / ratio
+        entry['split_until'] = f"{today:%d/%m/%Y}"
+        meta[plan['symbol']] = entry
+        _write_plan_meta(meta, meta_path)
+        done.append({'plan': plan, 'ratio': ratio, 'changes': [(key, old, new) for key, _, old, new in changes]})
+    return done
+
+
 def split_adjusted(rows):
     """Trades in today's shares (ChatGPT review F10, 13/12/2026): Yahoo's prices and dividends are per today's
     share, so the quantity of a buy or sale before a stock split is multiplied by the split ratio (by both ratios
@@ -2511,7 +2571,8 @@ def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None, div
                 except Exception as error:   # tried again at the next update
                     func.log_print(f"Alarm journal: no market for {row['symbol']} ({error})", func.level_of(error))
             end_day, end = later.index[horizon - 1], float(later.iloc[horizon - 1])
-            change = (end / float(row['price']) - 1) * 100
+            # the alarm's price in today's shares: the later prices are per share after a stock split
+            change = (end / (float(row['price']) / split_ratio(row['type'], row['symbol'], start)) - 1) * 100
             if not row[f'return_{horizon}']:
                 row[f'price_{horizon}'], row[f'return_{horizon}'] = f"{end:.6g}", f"{change:.2f}"
                 if horizon == 20:
@@ -2897,11 +2958,15 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
     for row in rows:
         series = prices.get((row['type'], row['symbol']))
         start = pd.to_datetime(row['date'], format='%d/%m/%Y')
-        if row.get('stop') and not row.get('stop_hit') and series is not None and not series.empty \
-                and series.index[0] <= start:
+        if series is None or series.empty:
+            continue
+        # price and stop of the answer in today's shares: the later prices are per share after a stock split
+        ratio = split_ratio(row['type'], row['symbol'], start)
+        base = float(row['price']) / ratio
+        if row.get('stop') and not row.get('stop_hit') and series.index[0] <= start:
             last = start + pd.Timedelta(weeks=max(GUIDE_WEEKS))
             way = series[(series.index > start) & (series.index <= last)].astype(float)
-            below = way[way < float(row['stop'])]
+            below = way[way < float(row['stop']) / ratio]
             if not below.empty:
                 row['stop_hit'], changed = f"{below.index[0]:%d/%m/%Y}", True
             elif series.index[-1] >= last:
@@ -2920,21 +2985,21 @@ def guide_journal_update(prices, path=GUIDE_JOURNAL_PATH, benchmark=None, index_
                 except Exception as error:   # tried again at the next update
                     func.log_print(f"Guide journal: no market for {row['symbol']} ({error})", func.level_of(error))
             end_day, end = later.index[0], float(later.iloc[0])
-            change = (end / float(row['price']) - 1) * 100
+            change = (end / base - 1) * 100
             if not row[f'return_{weeks}w']:
                 row[f'price_{weeks}w'], row[f'return_{weeks}w'] = f"{end:.6g}", f"{change:.2f}"
                 done += 1
             if not row.get(f'low_{weeks}w'):   # the way there: lowest and highest close after the answer
                 way = series[(series.index > start) & (series.index <= end_day)].astype(float)
                 if not way.empty:
-                    row[f'low_{weeks}w'] = f"{(way.min() / float(row['price']) - 1) * 100:.2f}"
-                    row[f'high_{weeks}w'] = f"{(way.max() / float(row['price']) - 1) * 100:.2f}"
+                    row[f'low_{weeks}w'] = f"{(way.min() / base - 1) * 100:.2f}"
+                    row[f'high_{weeks}w'] = f"{(way.max() / base - 1) * 100:.2f}"
                 days = (ranges or {}).get((row['type'], row['symbol']))
                 if days is not None and not days.empty:
                     days = days[(days.index > start) & (days.index <= end_day)]
                     if not days.empty and days['low'].notna().any() and days['high'].notna().any():
-                        row[f'daylow_{weeks}w'] = f"{(days['low'].min() / float(row['price']) - 1) * 100:.2f}"
-                        row[f'dayhigh_{weeks}w'] = f"{(days['high'].max() / float(row['price']) - 1) * 100:.2f}"
+                        row[f'daylow_{weeks}w'] = f"{(days['low'].min() / base - 1) * 100:.2f}"
+                        row[f'dayhigh_{weeks}w'] = f"{(days['high'].max() / base - 1) * 100:.2f}"
             row[f'excess_{weeks}w'] = _journal_excess(row, start, end_day, change, benchmark,
                                                       (dividends or {}).get((row['type'], row['symbol'])))
             changed = True

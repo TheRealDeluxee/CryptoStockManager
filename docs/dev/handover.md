@@ -15,7 +15,8 @@ amounts): the repo is public. Last update: 21/12/2026.
 ## 2. Current state
 
 - **Newest stable release: 0.1.37** (21/12/2026, tag `v0.1.37`): 0.1.36 plus the update button for beta tags.
-  **Newest beta: 0.1.38b3** (tag `beta-0.1.38b3`, `main` is at it; b3: "E" = average buy price in the chart
+  **Newest beta: 0.1.38b4** (tag `beta-0.1.38b4`, `main` is at it; b4: splits in plans and journals, Guide
+  source links, backtest overlap). Before it 0.1.38b3 (b3: "E" = average buy price in the chart
   legend). Before it 0.1.38b2: the Guide, chart and journal work
   (0.1.38b1) and a shorter end of `/analyse` and the plan alerts (b2: price levels only for a plan, the
   general risk lines folded; the reason: the chart already shows resistance, support and the average cost).
@@ -39,8 +40,8 @@ amounts): the repo is public. Last update: 21/12/2026.
   investment risk side by side), the stop message of a held asset without "sell", texts after a second review
   (backtest.md, faq.md, features.md), the new `docs/glossary.md` and "A typical day with CaSa" in the readme.
   Not seen in Telegram.
-- **On the Pi: 0.1.25** is the last version confirmed there ("Update complete: CaSa 0.1.24 → 0.1.25"). The Pi
-  takes the newest tag with `/update`; 0.1.26 to 0.1.35 are not checked on the Pi.
+- **On the Pi: 0.1.36** is the last version seen there (the user's start message of 21/12/2026). What the
+  versions 0.1.26 to 0.1.38b3 changed was not looked at on the Pi one by one; status.md lists it as not seen.
 - **The tags before 0.1.29 are gone from GitHub:** the history was rewritten on 20/12/2026 to remove two old
   pictures, so all old commit ids are gone. The backup bundle is in `backup/` (private); the Pi image is under
   the release `pi-image-2`. Details in status.md.
@@ -107,7 +108,21 @@ All released on 20/12/2026; the full lists are in `CHANGELOG.md`.
 - **The project review of 20/12** (private: `_archiv/Projektpruefung_2026-12-20.md`): stop searching a return
   edge; judge alarms by risk information, rarity and plan discipline (rarity and plan discipline are untested).
 
+- **A comparison that leaves out days because a signal follows them** (backtest, 21/12/2026): it uses the
+  future. It passed the check on synthetic prices (signals by chance) and gave nonsense on real events (a
+  signal is caused by the move). After a change of the measurement always judge the real alarms again before
+  believing the synthetic check.
+- **A higher word limit for the Guide** made the answers longer (13/12/2026, a test reminds of it): keep 350.
+
 ## 6. Next step
+
+**State of 21/12/2026, afternoon - released as beta 0.1.38b4, 807 tests pass:**
+stock splits in plans and both journals; the backtest release with the overlap (the market comparison was
+tried and taken back, see point 5 and backtesting.md); the Guide's source links and four sentences of its task
+(untested with a real answer - ask before a paid call); a new `docs/casa_typical_day.gif` from the user (186
+frames, 21.5 s, with a Guide scene) and its description in the readme; the open findings of the re-check in
+status.md. The user's order of the remaining points: GitHub protection (asked, no answer yet), tests into a
+private repository, handover.md shorter.
 
 Waiting for the user - ask, do not assume:
 

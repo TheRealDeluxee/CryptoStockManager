@@ -261,6 +261,8 @@ review    = 28/02/2027
 | `stop-plan` | A daily close below this price ends the plan (may be the same as `buy-zone`) |
 | `note` | Your own conditions in words – CaSa does not check them |
 | `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, target or ended |
+
+**Stock splits:** after a split the prices are per new share. CaSa converts the three prices of your plan (10:1: a tenth), sends one message with the old and the new prices and keeps the plan before it as `planalert.ini.bak`. If you already typed new prices yourself, CaSa changes nothing.
 | `thesis-5y` | 5-year view (optional, also alone without prices): why you want to own it for five years and how to build up – an investment, not trading |
 | `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures) – `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of the large companies of its sector in CaSa's comparison list and lower than the year before); comma-separated or empty |
 | `review` | Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results) |

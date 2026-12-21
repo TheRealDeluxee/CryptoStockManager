@@ -61,7 +61,7 @@ Whatever you are saving for, CaSa helps you stay informed while you get on with 
 ### A typical day with CaSa
 
 <p align="center">
-  <img src="docs/casa_typical_day.gif" width="405" alt="A clock runs through a day with CaSa. 08:00, before work: a reminder that a company reports its results tomorrow. 17:45, after Europe closes: a stock turns up after a fall. 19:00: the evening summary with the result of the day. 22:30, after the US close: the US stocks were checked, no signal, no message.">
+  <img src="docs/casa_typical_day.gif" width="405" alt="A clock runs through a day with CaSa. 08:00, before work: a reminder that a company reports its results tomorrow. 17:45, after Europe closes: a stock turns up after a fall. Then the AI Guide rates the situation. 19:00: the evening summary with the result of the day. 22:30, after the US close: the US stocks were checked, no signal, no message.">
 </p>
 
 This is an example with the times CaSa starts with. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).

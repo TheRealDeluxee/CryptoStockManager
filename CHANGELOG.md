@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b4] – 2026-12-21 (beta)
+
+### Added
+- Stock splits and plans: after a split CaSa converts buy-zone, sell-zone and stop-plan of a plan to the new shares and tells you (the plan before it stays as `planalert.ini.bak`); a plan you changed by hand since CaSa last saw it is left alone
+- Guide (API): below the answer "Sources named in the answer" with links to the pages of the web search whose publisher the answer names, when the answer carries no citations
+
+### Changed
+- Guide: the answer addresses you as "you", names a source as publisher and date, keeps a share of the 350 words per section, and says when a break it names is not one of the three CaSa checks
+- Readme: the animation "A typical day with CaSa" with the Guide's assessment
+- Backtests: the release counts the overlap of the weekly results (fewer independent weeks, a higher hurdle); no decision on the alarms changed
+
+### Fixed
+- Alarm journal and Guide journal: a result after a stock split is computed from the start price in today's shares (a 10:1 split was booked as -90 %; the Guide journal also saw a broken stop)
+
 ## [0.1.38b3] – 2026-12-21 (beta)
 
 ### Added

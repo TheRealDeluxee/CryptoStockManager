@@ -6,6 +6,9 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 - 0.1.37 (21/12/2026, stable, tag `v0.1.37` on a side commit of 0.1.36, merged into `main` with "ours"): the
   update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on the Pi with the first
   beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
+- 0.1.38b4 (21/12/2026, beta, tag `beta-0.1.38b4`): stock splits in plans and both journals, the Guide's source
+  links and four sentences of its task, the backtest release with the overlap, the new animation. Not seen on
+  the Pi or in Telegram; no real Guide answer since the change.
 - 0.1.38b3 (21/12/2026, beta, tag `beta-0.1.38b3`): the chart legend shows the average buy price as a grey
   tag "E" for a held asset (`func.plot_and_save`, only in the legend). Seen on one rendered chart.
 - 0.1.38b2 (21/12/2026, beta, tag `beta-0.1.38b2`, the user's wishes after the first messages of 0.1.36): the
@@ -245,6 +248,36 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
   - roadmap: "Keep known alarms after a full restart" ticked (0.1.25).
 
 ## Open points / ideas
+- **Open findings of the external re-check of 21/12/2026** (checked against the code the same day; nothing of it
+  is built, each only on the user's go):
+  - Releases outrun use (H4): 16 versions in 17 hours, the first beta could not be installed by the button.
+    Proposal: only betas until the user has seen one on the Pi; a beta becomes stable when its "not seen" list
+    is empty.
+  - GitHub (NEU-1): no ruleset, `main` not protected (GitHub API, 21/12); the update fetches tags with
+    `--force`, so a moved tag is taken without a hint. Proposal: protect tags and `main` (no overwrite, no
+    delete), two-factor sign-in, drop `--force` (a moved tag then stops the update with an error).
+  - Tests and CLAUDE.md only local (H3): no automatic check on GitHub. Before publishing tests: look for
+    private data in them.
+  - Backtest baseline (H2 rest): **tried and taken back on 21/12** - a comparison without the days before a
+    signal passed the synthetic check and failed on the real events (look-ahead: Cross-EMA Sell +12 points, t
+    11.5). Rule 4 stays; backtesting.md "The release counts the overlap". Do not offer it again.
+  - Backtest release (NEU-2): **done in 0.1.38b4** - `judge` counts the weeks with their overlap
+    (`common.effective_weeks`); the eight alarms again: no decision changed.
+  - Splits (M2): **done in 0.1.38b4** - `cl.split_adjust_plans` (plans, with a message and a backup),
+    `cl.split_ratio` in both journal updates. Not seen with a real split.
+  - Score (rest of M3): the 5-day slope counts twice, "trend" is the height of the price, the fixed 10 % limit.
+  - One data source, open package versions (M7): the update runs `pip install --upgrade`, no lock file.
+  - Unused code (N1): columns Mom10, VMom10, VWMA20, Fast EMA Slope, Diff EMA; `google_trends`, `load_csv`,
+    `save_csv` in func.py; the field `promt` in classes.py; `ALARM_BACKTEST_EXCESS` is empty, so the column
+    "test" of the monthly report stays empty.
+  - Phase band (NEU-3): built as a beta although its own rule ended four times with "not built" - a known
+    exception on the user's wish (display only, off by default, the chart says "phases (beta)").
+  - Guide (NEU-5): **partly done in 0.1.38b4** - links for the sources the answer names
+    (`func.named_sources`), and four merged sentences of the task (address "you", source as publisher and
+    date, a share of the 350 words per section, a named break outside the three of `breaks-if`). No paid call
+    since: whether the answers got shorter is not known. Still open: the two runs differed on facts.
+  - Notes: handover.md is far longer than its own rule of six short points; `.serena/memories/` is of
+    26/11/2026 and outdated (private, the user decides about deleting it).
 - Project review of 20/12/2026 (four independent reviewers and the chat; private report
   `_archiv/Projektpruefung_2026-12-20.md`). Done: guarded jobs. Open, each only on the user's go:
   permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), a private repository for `tests/`,

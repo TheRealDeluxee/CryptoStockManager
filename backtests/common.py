@@ -193,7 +193,10 @@ MIN_NORMAL_DAYS = 250   # fewer baseline days left outside the signal windows: a
 def outside_windows(b, events, horizon):
     """Rule 2a since 20/12/2026 (external review, H2): the baseline days of one asset without the days from each
     of its events up to `horizon` trading days after it - otherwise a real edge raises its own baseline. A signal
-    so frequent that fewer than MIN_NORMAL_DAYS days are left keeps all days (a mean of a few days is noise)."""
+    so frequent that fewer than MIN_NORMAL_DAYS days are left keeps all days (a mean of a few days is noise).
+    The days before an event stay (tried and taken back on 21/12/2026): leaving them out, or comparing with
+    assets that have no event in the days to come, uses the future - an event is caused by the price move the
+    comparison is about (docs/dev/backtesting.md "Limits of the method")."""
     if events.empty:
         return b
     dates = pd.to_datetime(b['date']).to_numpy()
@@ -268,14 +271,29 @@ def overlap_t(weekly, horizon):
     return float(np.nanmean(series) / np.sqrt(variance))
 
 
-def needed_excess(weekly, n_trials):
+def effective_weeks(weekly, horizon):
+    """Since 21/12/2026 (external re-check, NEU-2): the number of weeks of a weekly series that count as
+    independent - weeks x (t overlap / t)^2, never more than the plain number, at least 2. The plain number
+    when the overlap t cannot be computed."""
+    series = pd.Series(weekly, dtype=float).dropna()
+    count = len(series)
+    robust = overlap_t(weekly, horizon)
+    if count < 3 or not np.isfinite(robust) or series.mean() == 0:
+        return float(count)
+    plain = series.mean() / series.std(ddof=1) * np.sqrt(count)
+    return float(min(count, max(2.0, count * (robust / plain) ** 2)))
+
+
+def needed_excess(weekly, n_trials, periods=None):
     """Information, decides nothing: the mean weekly excess (points) this series would need for a deflated
-    Sharpe ratio of 0.95 with its number of weeks, its spread and n_trials - what the test could have seen.
+    Sharpe ratio of 0.95 with its number of weeks (periods: the number that counts, effective_weeks), its spread
+    and n_trials - what the test could have seen.
     Approximation without skewness and fat tails. NaN with fewer than 10 weeks."""
     series = pd.Series(weekly, dtype=float).dropna()
     if len(series) < 10 or series.std(ddof=1) == 0:
         return np.nan
-    hurdle = expected_max_sharpe(n_trials, 1.0 / len(series)) + _norm_ppf(0.95) / np.sqrt(len(series) - 1)
+    count = max(2.0, min(len(series), periods or len(series)))
+    hurdle = expected_max_sharpe(n_trials, 1.0 / count) + _norm_ppf(0.95) / np.sqrt(count - 1)
     return float(series.std(ddof=1) * hurdle)
 
 
@@ -284,8 +302,8 @@ def evaluate(events, base, horizons=(20, 60)):
     print). Per horizon and part (all, first half, second half):
     described on all events: n, avg all % (after costs);
     validated on the independent cases (validation_cases): independent, clusters (weeks), right %, normal %,
-    avg %, normal avg %, excess % (mean over the weeks), t (of the weeks), t overlap (information: with the
-    overlap of the weekly windows, overlap_t), median %, profit factor, largest loss %, mean worst %,
+    avg %, normal avg %, excess % (mean over the weeks), t (of the weeks), t overlap (with the overlap of the
+    weekly windows, overlap_t; judge counts the weeks with it), median %, profit factor, largest loss %, mean worst %,
     normal worst %."""
     rows = []
     if events.empty:
@@ -510,24 +528,26 @@ def expected_max_sharpe(n_trials, sharpe_variance):
                                              + EULER_GAMMA * _norm_ppf(1 - 1 / (n_trials * np.e))))
 
 
-def deflated_sharpe(returns, n_trials, sharpe_variance=None):
+def deflated_sharpe(returns, n_trials, sharpe_variance=None, periods=None):
     """Rule 9: probability (0..1) that the true Sharpe ratio of the chosen variant is above what the best of
     n_trials variants reaches by luck, corrected for the number of periods, skewness and fat tails.
     returns: the per-period results of the chosen variant (e.g. monthly best-third-minus-all in %).
     sharpe_variance: the spread of the Sharpe ratios that luck gives; None (since 20/12/2026, the external
     review's finding H1) = the spread under "no edge", 1 / number of periods. The spread over the variants of one
     test let a strong variant raise its own hurdle and did not correct a test with one variant at all.
-    At least 0.95 counts as an edge."""
+    periods: the number of periods that count as independent (effective_weeks; since 21/12/2026, NEU-2), None =
+    all of them. At least 0.95 counts as an edge."""
     r = pd.Series(returns, dtype=float).dropna()
     if len(r) < 10 or r.std(ddof=1) == 0:
         return np.nan
+    count = max(2.0, min(len(r), periods or len(r)))
     if sharpe_variance is None:
-        sharpe_variance = 1.0 / len(r)
+        sharpe_variance = 1.0 / count
     sharpe = r.mean() / r.std(ddof=1)
     skew, kurt = float(r.skew()), float(r.kurt()) + 3   # pandas gives excess kurtosis
     threshold = expected_max_sharpe(n_trials, sharpe_variance)
     denominator = np.sqrt(max(1e-12, 1 - skew * sharpe + (kurt - 1) / 4 * sharpe ** 2))
-    return _norm_cdf((sharpe - threshold) * np.sqrt(len(r) - 1) / denominator)
+    return _norm_cdf((sharpe - threshold) * np.sqrt(count - 1) / denominator)
 
 
 def pbo(matrix, pieces=16):
@@ -1034,16 +1054,17 @@ def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, ran
     out = {}
     for kind, table in tables.items():
         rule10 = verdict(table)
-        dsr = deflated_sharpe(series[kind], n_trials)
+        weeks = effective_weeks(series[kind], horizon)   # the overlap of the weekly windows counts (NEU-2)
+        dsr = deflated_sharpe(series[kind], n_trials, periods=weeks)
         random_p = random['p'].get(kind, np.nan) if random else (np.nan if random_test else None)
         decision = release(rule10, dsr, pbo_value, data, random_p)
         print(f"\n== {title} · {kind} ==")
         print(table.round(2).to_string(index=False))
         print(f"rule 10: {rule10} · DSR ({n_trials} trials): {dsr:.2f} · decision: {decision}")
-        needed = needed_excess(series[kind], n_trials)
+        needed = needed_excess(series[kind], n_trials, weeks)
         if np.isfinite(needed):   # information: what this test could have seen
             print(f"needed for DSR 0.95: a mean weekly excess of about {needed:.1f} points "
-                  f"(measured {series[kind].mean():+.1f}, {len(series[kind])} weeks)")
+                  f"(measured {series[kind].mean():+.1f}, {len(series[kind])} weeks, counted as {weeks:.0f})")
         out[kind] = (table, decision)
     return out
 
