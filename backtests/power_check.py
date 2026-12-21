@@ -39,8 +39,9 @@ def synthetic(edge, seed, assets=ASSETS, years=YEARS, kinds=KINDS):
 
 
 def decisions(events, base, old_spread=False):
-    """{kind: released?} as common.judge decides (rule 10, DSR, data report; no PBO, no random test). old_spread:
-    the Sharpe spread over the kinds of the test, as before 20/12/2026."""
+    """{kind: released?} as common.judge decides (rule 10, the market figure, the DSR with the weeks counted
+    with their overlap, data report; no PBO, no random test). old_spread: the Sharpe spread over the kinds of
+    the test and the plain number of weeks, as before 20/12/2026."""
     series, tables = {}, {}
     for kind, group in events.groupby('kind'):
         tables[kind] = common.evaluate(group, base, (HORIZON,))
@@ -49,8 +50,33 @@ def decisions(events, base, old_spread=False):
     if old_spread:
         sharpes = [x.mean() / x.std(ddof=1) for x in series.values() if len(x) > 2 and x.std(ddof=1) > 0]
         variance = float(np.var(sharpes, ddof=1)) if len(sharpes) > 1 else 0.0
-    return {kind: common.release(common.verdict(tables[kind]), common.deflated_sharpe(series[kind], TRIALS, variance),
-                                 data=DATA_OK).startswith('RELEASED') for kind in tables}
+    found = {}
+    for kind, table in tables.items():
+        rule10 = common.verdict(table)
+        weeks = None if old_spread else common.effective_weeks(series[kind], HORIZON)
+        dsr = common.deflated_sharpe(series[kind], TRIALS, variance, periods=weeks)
+        market = None if old_spread else common.market_check(table, rule10)
+        found[kind] = common.release(rule10, dsr, data=DATA_OK, market=market).startswith('RELEASED')
+    return found
+
+
+def market_only(seed, lift=6.0, assets=ASSETS, years=YEARS):
+    """(events, base): a signal without an edge of its own that fires when the market is about to rise (H2
+    rest, 21/12/2026). All assets share one market result per day (mean 0); the kind 'k0' fires on days whose
+    market result is about `lift` points above the mean, its own result is the market plus noise. Against an
+    ordinary day of the same asset it looks like an edge of `lift` points, against the market like none."""
+    rng = np.random.default_rng(seed)
+    dates = pd.bdate_range('2014-01-01', periods=252 * years)
+    market = rng.normal(0.0, 8.0, len(dates))
+    market -= market.mean()
+    good = np.flatnonzero((market > lift - 4) & (market < lift + 4) & (np.arange(len(dates)) < len(dates) - HORIZON))
+    rows = []
+    for a in range(assets):
+        for t in np.sort(rng.choice(good, size=12, replace=False)):
+            rows.append({'asset': f'A{a}', 't': int(t), 'date': dates[t], 'kind': 'k0', 'sign': 1,
+                         f'r{HORIZON}': market[t] + rng.normal(0.0, SPREAD)})
+    frame = pd.DataFrame({'date': dates, f'r{HORIZON}': market, f'low{HORIZON}': 0.0, f'high{HORIZON}': 0.0})
+    return pd.DataFrame(rows), {f'A{a}': frame for a in range(assets)}
 
 
 def drift_prices(edge, seed, assets=ASSETS, years=YEARS, per_year=3, apart=False):
@@ -113,6 +139,10 @@ def study(seeds=12):
                 counts[old][1] += sum(found[k] for k in found if k != 'k0')
         print(f"edge {edge} points: released now {counts[False][0]}/{seeds} (no-edge kinds {counts[False][1]}/"
               f"{seeds * (KINDS - 1)}), before {counts[True][0]}/{seeds} (no-edge kinds {counts[True][1]})")
+    released = sum(decisions(*market_only(seed))['k0'] for seed in range(seeds))
+    own = np.mean([common.validation_cases(*market_only(seed), HORIZON)['excess'].mean() for seed in range(4)])
+    print(f"a signal that only rises with the market ({own:+.1f} points over its own baseline): released "
+          f"{released}/{seeds}")
     found = [method_check(seed) for seed in range(10)]
     print(f"method comparison over 10 seeds: 3 points better found {sum(f[0] == 'B better' for f in found)}/10, "
           f"no difference found {sum(f[1] == 'no measurable difference' for f in found)}/10")

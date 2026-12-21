@@ -215,7 +215,7 @@ def validation_cases(events, base, horizon, start=None, end=None):
     (result in the expected direction after costs), normal (average of the baseline after costs), normal_up
     (share of baseline days that end in the expected direction after costs), worst / normal_worst (lowest point
     in between), excess = signed - normal, market_excess = the result minus the mean of all assets bought the
-    same day (information, market_results). Cases on the same calendar week (several stocks on one market day)
+    same day (market_results; a condition of the release since 21/12/2026, market_check). Cases on the same calendar week (several stocks on one market day)
     form one cluster (`clusters`)."""
     chosen = independent_cases(events[_within(events['date'], start, end)], horizon)
     market = market_results(base, horizon)
@@ -330,7 +330,7 @@ def evaluate(events, base, horizons=(20, 60)):
                             'largest loss %': cases['signed'].min(),
                             'mean worst %': cases['worst'].mean(), 'normal worst %': cases['normal_worst'].mean()})
                 market = cases.dropna(subset=['market_excess']).groupby('week')['market_excess'].mean()
-                if len(market) > 2 and market.std(ddof=1) > 0:   # information (H2), does not decide
+                if len(market) > 2 and market.std(ddof=1) > 0:   # market_check reads it (since 21/12/2026)
                     row.update({'market excess %': market.mean(),
                                 'market t': market.mean() / market.std(ddof=1) * np.sqrt(len(market))})
             rows.append(row)
@@ -1004,20 +1004,44 @@ def data_ok(report):
     return report['missing asset-months'] / report['expected asset-months'] * 100 <= DATA_MAX_MISSING
 
 
-def release(rule10, dsr, pbo_value=None, data=None, random_p=None):
+def market_check(table, rule10):
+    """Since 21/12/2026 (external re-check, H2 rest; docs/dev/backtesting.md "The market figure as a condition
+    of the release"): True when an edge of rule 10 also holds against the market, otherwise the reason. In both
+    halves the market figure of the longest horizon (`market excess %`, evaluate) must be at least 1 point for
+    an economic edge and not below -0.5 for a risk edge - the limits of rule 10. A half without the figure
+    counts as not passed. Without an edge of rule 10 there is nothing to check (True)."""
+    if not rule10.endswith('edge in both halves') or rule10.startswith('no'):
+        return True
+    limit = 1.0 if rule10.startswith('economic') else -0.5
+    rows = table[table['horizon'] == table['horizon'].max()].set_index('part')
+    values = [float(rows.loc[part].get('market excess %', np.nan)) if part in rows.index else np.nan
+              for part in ('first half', 'second half')]
+    if not all(np.isfinite(value) for value in values):
+        return 'market figure not computable in both halves'
+    if min(values) < limit:
+        return f"market excess {min(values):+.1f} < {limit:g} in one half"
+    return True
+
+
+def release(rule10, dsr, pbo_value=None, data=None, random_p=None, market=None):
     """The final decision (rules 9, 10, shared rules point 2): an alarm only when rule 10 finds an edge AND the
     deflated Sharpe ratio is at least 0.95 AND (when computed) the PBO is at most 0.05 AND (when computed, since
     10/12/2026) the random test of the best variant gives p at most 0.05 AND a data report shows that the data
-    requirements are met (data_ok). Since 09/12/2026 no release without a data report."""
+    requirements are met (data_ok). Since 09/12/2026 no release without a data report. market: the result of
+    market_check (True or the reason it failed; None = not computed, no gate - scripts that were not run
+    again)."""
     edge = rule10.endswith('edge in both halves') and not rule10.startswith('no')
     dsr_ok = dsr is not None and np.isfinite(dsr) and dsr >= 0.95
     pbo_ok = pbo_value is None or (np.isfinite(pbo_value) and pbo_value <= 0.05)
     random_ok = random_p is None or (np.isfinite(random_p) and random_p <= 0.05)
     data_passed = data_ok(data)
-    if edge and dsr_ok and pbo_ok and random_ok and data_passed:
+    market_ok = market is None or market is True
+    if edge and dsr_ok and pbo_ok and random_ok and data_passed and market_ok:
         return 'RELEASED (rule 10, DSR, PBO, data passed)' if random_p is None else \
             'RELEASED (rule 10, DSR, PBO, random test, data passed)'
     reasons = [] if edge else [f'rule 10: {rule10}']
+    if not market_ok:
+        reasons.append(str(market))
     if not data_passed:
         reasons.append('preliminary: data requirements not met' if data else 'no data report')
     if not dsr_ok:
@@ -1057,7 +1081,7 @@ def judge(events, base, horizons, n_trials, title, use_pbo=False, data=None, ran
         weeks = effective_weeks(series[kind], horizon)   # the overlap of the weekly windows counts (NEU-2)
         dsr = deflated_sharpe(series[kind], n_trials, periods=weeks)
         random_p = random['p'].get(kind, np.nan) if random else (np.nan if random_test else None)
-        decision = release(rule10, dsr, pbo_value, data, random_p)
+        decision = release(rule10, dsr, pbo_value, data, random_p, market_check(table, rule10))
         print(f"\n== {title} · {kind} ==")
         print(table.round(2).to_string(index=False))
         print(f"rule 10: {rule10} · DSR ({n_trials} trials): {dsr:.2f} · decision: {decision}")

@@ -270,6 +270,10 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     stops the update with an error).
   - Tests and CLAUDE.md only local (H3): no automatic check on GitHub. Before publishing tests: look for
     private data in them.
+  - Backtest, market figure (H2 rest), **done 21/12/2026**: a release now also needs the market figure in both
+    halves (`common.market_check`, rule in backtesting.md before the code); the power check decides like
+    `judge` (overlap, market); a signal that only rises with the market is released 0/12, an edge of 6 points
+    12/12; all 24 alarm decisions stay "not released". Four older scripts keep their figure until run again.
   - Backtest baseline (H2 rest): **tried and taken back on 21/12** - a comparison without the days before a
     signal passed the synthetic check and failed on the real events (look-ahead: Cross-EMA Sell +12 points, t
     11.5). Rule 4 stays; backtesting.md "The release counts the overlap". Do not offer it again.

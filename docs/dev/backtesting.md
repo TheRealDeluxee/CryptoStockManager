@@ -29,7 +29,8 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
    Since 20/12/2026 (external review, H2; `common.outside_windows`) the baseline leaves out the days from each
    event of the test on that asset up to one horizon after it, so a real edge does not raise its own baseline
    (a very frequent signal with fewer than 250 days left keeps all days). Next to it, for information only, the
-   market figure of the event study (`market excess %`, `market t`): the result minus the mean of all assets of
+   market figure of the event study (`market excess %`, `market t`; since 21/12/2026 a condition of the release,
+   see "The market figure as a condition of the release"): the result minus the mean of all assets of
    the universe bought the same day.
    The days *before* an event stay in the baseline: leaving them out uses the future (tried on 21/12/2026,
    see "The release counts the overlap" below).
@@ -441,6 +442,14 @@ at least 10 of 12 seeds, an edge of 0 in none.
 **Then** the eight alarms again from the saved events (`rejudge_alarms.py`); every changed decision is
 reported to the user, nothing is switched on or off without the user's word. Expected: no change, because no
 alarm is released today.
+
+**Result (21/12/2026, after the code; `common.market_check`, `release(..., market=)`, `judge`).** Power check
+over 12 seeds, now with the overlap and the market condition: an edge of 0 points released 0/12, of 2 points
+1/12, of 4 points 11/12, of 6 points 12/12; kinds without an edge 0/84. The signal that only rises with the
+market (+5.4 points over its own baseline) released 0/12 - rule 10 alone calls it an economic edge in both
+halves. The eight alarms again (`rejudge_alarms.py`): no figure changed, **all 24 decisions stay "not
+released"**; in 4 of them the text now also names the market figure (e.g. crypto Score>8: market excess
++0.0 in one half).
 
 **Noted, not changed:** `dip_vs_trend.py`, `pattern_exit.py`, `rank_52w_momentum.py` and `risk_warnings.py`
 call `deflated_sharpe` without the overlap and `release` without the market figure; they keep their results
