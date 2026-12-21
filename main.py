@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.37b1"
+VERSION = "0.1.38b1"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -1504,9 +1504,10 @@ class CryptoStockManager:
                           f"has {platform.python_version()}. Raspberry Pi: install the new CaSa image. "
                           f"CaSa keeps running with {VERSION}.")
             return False
-        if not re.fullmatch(r'v\d+\.\d+\.\d+', str(version)):   # only a version tag goes to "git checkout"
+        # only a version tag goes to "git checkout": v0.1.20 or a beta tag such as beta-0.1.37b1
+        if not re.fullmatch(r'v\d+\.\d+\.\d+|' + BETA_TAG + r'\d+\.\d+\.\d+b\d+', str(version)):
             func.log_print(f"Update not started: {version!r} is not a version such as v0.1.20", 'WARN')
-            func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20.")
+            func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20 or beta-0.1.37b1.")
             return False
         folder = os.path.dirname(os.path.abspath(__file__))
 

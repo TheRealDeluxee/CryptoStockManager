@@ -9,7 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.37b1] – 2026-12-21 (beta)
+## [0.1.38b1] – 2026-12-21 (beta)
 
 ### Added
 - Guide, follow-up: when an asset already has a plan or an earlier Guide answer, the Guide says what was expected, what happened since, what that confirms or refutes and what is still open. For this CaSa keeps, in the new file `plan_meta.json`, the price and time when a plan was saved, the plan's last message with day and trigger and the prices of the plan it replaced (`planalert.ini` is unchanged, so an older version still reads it), and passes the last Guide verdict and your saved dates (also those of the last 14 days). A plan that stays as it is gets "Plan unchanged:" instead of a new plan
@@ -30,6 +30,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - Lynch type, Chart score, Investment risk and the name of each line link to their part of the glossary
 - Company lines: an operating loss says that EV/EBITDA cannot tell whether the stock is cheap or expensive ("no rating"); a high insolvency risk next to such a loss says that losses weigh heavily in this model
 - The market figure vsIndex is shown in percentage points (`+7.9pp`)
+- (in 0.1.37) The start message and `/status` name the update channel only while a beta version runs; with a stable version the line is left out, also with `betaupdates = yes` (`/update` still names the channel)
+
+## [0.1.37] – 2026-12-21
+
+### Fixed
+- The button **⬆ Update now** refused a beta version ("is not a version such as v0.1.20"): it now accepts beta tags such as `beta-0.1.38b1`
+
+### Changed
 - The start message and `/status` name the update channel only while a beta version runs; with a stable version the line is left out, also with `betaupdates = yes` (`/update` still names the channel)
 
 ## [0.1.36] – 2026-12-21

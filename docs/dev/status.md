@@ -3,7 +3,11 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
-- 0.1.37b1 (21/12/2026, beta, tag `beta-0.1.37b1`): the Guide work (rating, follow-up, plan protection,
+- 0.1.37 (21/12/2026, stable, tag `v0.1.37` on a side commit of 0.1.36, merged into `main` with "ours"): the
+  update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on the Pi with the first
+  beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
+- 0.1.38b1 (21/12/2026, beta, tag `beta-0.1.38b1`; first released as 0.1.37b1, which no installation could
+  load by the button and which is older than the stable 0.1.37): the Guide work (rating, follow-up, plan protection,
   journal method 2), the new message layout, the chart of an own position; `main.channel_lines` names the
   channel only while a beta runs (the user's wish after the first start message of 0.1.36). Not seen in
   Telegram yet: the message layout, the update of a Pi to a beta tag.

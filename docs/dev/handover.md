@@ -14,7 +14,9 @@ amounts): the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest release: 0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
+- **Newest stable release: 0.1.37** (21/12/2026, tag `v0.1.37`): 0.1.36 plus the update button for beta tags.
+  **Newest beta: 0.1.38b1** (tag `beta-0.1.38b1`, `main` is at it): the Guide, chart and journal work.
+- **0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
   (`[beta] betaupdates = yes`, tags `beta-0.1.37b1`; decisions.md "Beta and stable versions"). Not seen on
   the Pi: an update to a beta tag.
 - **New in 0.1.35:** the phase band flatter with thin lines between the phases, the Bollinger Bands as thin
@@ -123,8 +125,11 @@ Waiting for the user - ask, do not assume:
   terms without explanation (Altman Z'', net revenue retention); the two runs differed on facts (insider sales,
   reaction after the results, macro dates offered to save in one run and called unchecked in the other). No fact
   was checked against the web by hand. The user decides what to change before an Opus comparison.
-- Beta 0.1.37b1 is released (21/12/2026, tag `beta-0.1.37b1`, `main` is at it): the Guide, chart, layout and
-  journal work. The user's Pi runs 0.1.36 with `betaupdates = yes`; the update to the beta was not seen yet.
+- Beta 0.1.38b1 is released (21/12/2026, `main` is at it): the Guide, chart, layout and journal work. It was
+  0.1.37b1 first: the update button of 0.1.36 refused the beta tag (a check in `update_casa` that was not
+  read before the release - read a path to its end before saying it is free), so the stable 0.1.37 carries
+  the fix and the beta got the next number. The user's Pi: 0.1.36 with `betaupdates = yes`; the way
+  0.1.36 -> 0.1.37 -> beta 0.1.38b1 by the button was not seen yet.
   The stable 0.1.37 follows on "Yes, 0.1.37" (then also "Latest Version" in the readme).
 - The user wants the first two real answers with Sonnet (initial and follow-up for one asset), after checking
   the request files; an Opus comparison only after that. The Guide runs with the model of config.ini: tell the
