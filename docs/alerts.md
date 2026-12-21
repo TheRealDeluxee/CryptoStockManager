@@ -42,10 +42,6 @@ same, without the first line.
 > confirmed turn.<br>
 > … one line each for 4 to 12, under the headlines "Market comparison" and "Company" …
 >
-> **Why is the chart score 10/10?**<br>
-> It rates the lines 3 to 7 against the last 100 days. Raises the score: the RSI and the 5-day move with its
-> volume. No effect: the 7-day average with its volume.
->
 > *Watched asset – not in your portfolio.*
 >
 > *Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File). You decide.*
@@ -68,17 +64,15 @@ How to read it, from top to bottom (the underlined words in a message open their
    negative, or "no rating" without data) and what it means. Trend and entry are told apart: a price far above
    its 200-day average is good for the trend and less attractive for an anti-cyclical entry; a fall is
    interesting only after a bottom and a confirmed recovery.
-6. **Why is the chart score …?** – only the lines 3 to 7 count for the score. The sentence says what raises and
-   what lowers it today. When trend and score seem to contradict each other (trend up, score low), one more
-   sentence says that the score rates the last few days, not the trend.
-7. **Last lines** – your position or plan where there is one, and the reminder that the decision is yours.
+   Only the lines 3 to 7 count for the chart score; each of them says whether it raises or lowers it today.
+6. **Last lines** – your position or plan where there is one, and the reminder that the decision is yours.
 
 ### Two figures that are easy to misread
 
 **Chart score 9/10** means: today's chart figures rate higher than on most of the last 100 days of this asset (in
 the hourly analysis of cryptocurrencies: the last 100 hours). A rising price with heavy trading raises the score,
-and so does a low RSI after a fall. A high score can therefore stand above a price that fell: read the sentence
-"Raises the score: …" below the table. The score does not mean a 90% chance that the price rises, it is no
+and so does a low RSI after a fall. A high score can therefore stand above a price that fell: read the
+lines 3 to 7 of the descriptions. The score does not mean a 90% chance that the price rises, it is no
 confirmed turn of the price, and it does not say whether the company is a good investment.
 
 **Investment risk: 6 of 7 (high)** means: the price of this asset moved a lot over the last five years. It is CaSa's

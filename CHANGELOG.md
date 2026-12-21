@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b6] – 2026-12-21 (beta)
+
+### Changed
+
+- Messages: the paragraph "Why is the chart score …?" below the table is gone. The descriptions of the lines of the score still say whether each raises or lowers it today, and the [glossary](docs/glossary.md#chart-score) explains the score
+
 ## [0.1.38b5] – 2026-12-21 (beta)
 
 ### Fixed

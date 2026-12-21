@@ -6,6 +6,10 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 - 0.1.37 (21/12/2026, stable, tag `v0.1.37` on a side commit of 0.1.36, merged into `main` with "ours"): the
   update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on the Pi with the first
   beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
+- 0.1.38b6 (21/12/2026, beta, tag `beta-0.1.38b6`; not seen in Telegram): the paragraph "Why is the chart score …?" left the messages
+  (`func.analysis_details`; the user: it is in the glossary), with it the sentence about trend and score
+  looking at different time spans. Asked and not done: renaming "Chart score" ("Chart strength" would
+  be wrong, a low RSI after a fall raises the score).
 - 0.1.38b5 (21/12/2026, beta, tag `beta-0.1.38b5`): a dates block pasted as code reaches `/event_alert`
   (`telegram_bot._on_text`, as for `/plan_alert`). The user's block got no answer on the Pi; that the code
   formatting was the cause is likely, not seen. Not seen in Telegram.

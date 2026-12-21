@@ -71,8 +71,8 @@ analysis: the last 100 hours). 10 means: today's rating is among the highest 10 
 | 5-day move with its volume | a rise on rising volume | a fall on rising volume |
 
 Volume strengthens the direction of the price. Without a clear direction it counts nothing, and with low volume
-the move counts nothing. Below the table the message names today's parts: "Raises the score: … Lowers
-it: … No effect: …".
+the move counts nothing. In the message, the descriptions of the lines 3 to 7 say what raises or lowers the
+score today.
 
 The score mixes two things: a price that is rising, and a price that fell so far that the RSI is low. A high
 score can therefore stand above a falling price. It is no confirmed turn of the price: for that CaSa has its own
@@ -84,7 +84,7 @@ signals, which wait until the 12-day average turns up.
 | Investment risk | 1 to 7 | the price moved a lot over five years |
 
 A trend that is up with a low score is no contradiction: the trend looks at 200 days, the score at the last
-days. The message says so in one sentence when it happens.
+days.
 
 What it does not mean: a score of 9/10 is not a 90 % chance that the price rises. It says nothing about the company
 and is no forecast. More: [alerts](alerts.md).

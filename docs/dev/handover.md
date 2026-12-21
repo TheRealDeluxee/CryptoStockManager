@@ -15,11 +15,12 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b5** (tag `beta-0.1.38b5`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b6** (tag `beta-0.1.38b6`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
-- `main` is at the beta tag; nothing is unreleased. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
+- b6: the paragraph "Why is the chart score" removed from the messages (`func.analysis_details`, the user's
+  word). `main` is at the beta tag; nothing is unreleased. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
   233 frames, 28.6 s, 720x900); the readme describes it in the alt text.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in

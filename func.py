@@ -4359,19 +4359,6 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         volume_sentence = f"However, trading volume fell{how}{vline}, making the {move} less convincing"
     else:
         volume_sentence = f"Trading volume fell{how}{vline}"
-    # what the score is made of today, in words: a number of 10 with a falling price needs its reason next to it
-    # (review 20/12/2026). The three parts as in score_only: RSI; 7-day average with its volume; 5-day move
-    # (counted twice) with its volume
-    points = {'the RSI': part_rsi, f"the 7-{span[:-1]} average with its volume": tech_analyse3(direction, volume, 0)[1],
-              f"the 5-{span[:-1]} move with its volume": tech_analyse2(push, flow, 0)[1] + push}
-    def listed(names):
-        return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
-    sides = [(label, [key for key, value in points.items() if test(value)]) for label, test in
-             (('Raises the score', lambda v: v > 0), ('Lowers it', lambda v: v < 0), ('No effect', lambda v: v == 0))]
-    sides = [(label, names) for label, names in sides if names]
-    if sides and sides[0][0] != 'Raises the score':   # the first part names the score
-        sides[0] = ({'Lowers it': 'Lowers the score', 'No effect': 'No effect on the score'}[sides[0][0]], sides[0][1])
-    counts = '. '.join(f"{label}: {listed(names)}" for label, names in sides) + '.'
     groups += [
         # colours: the effect of each figure on the score (RSI inverted: low = green)
         (1, rsi_sentence, [line('RSI14', sign(signals['RSI14']))]),
@@ -4429,8 +4416,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
             groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
     # ---- the message (the user's layout of 21/12/2026): "In short", both scores below each other with a word, the
-    # whole table visible, then - folded - one description per line with the same number, then why the score is
-    # what it is. Each description: the value, where it stands, a rating (the colour of its bar in a word) and what
+    # whole table visible, then - folded - one description per line with the same number (what moves the
+    # score today stands in the lines of the score; a paragraph "Why is the chart score" below it was
+    # removed on the user's word: the glossary explains the score). Each description: the value, where it stands, a rating (the colour of its bar in a word) and what
     # it means; trend, entry and a confirmed turn are told apart (a price far above its average is good for the
     # trend and less attractive for an anti-cyclical entry). No advice from a single figure.
     numbered = []
@@ -4539,18 +4527,6 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     if risk:
         head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
     head = "<b>" + "\n".join(head) + "</b>"
-    # why the score is what it is: the lines 3 to 7 against the last 100 values, what raises and lowers it today,
-    # and one sentence when trend and score seem to contradict each other (they look at different time spans)
-    why = ''
-    if rank is not None:
-        first_line, last_line = notes.index(next(n for n in notes if n[1] == 'RSI14')) + 1, 0
-        last_line = first_line + 4
-        why = (f"\n\n<b>Why is the chart score {rank}/10?</b>\n"
-               + html.escape(f"It rates the lines {first_line} to {last_line} against the last 100 {unit}. {counts}",
-                             quote=False))
-        if trend_tone and score_word == ('low' if trend_tone > 0 else 'high'):
-            why += html.escape(f" The trend over 200 {span} is {'up' if trend_tone > 0 else 'down'}; the score "
-                               f"rates the last few {span}, not the trend.", quote=False)
     # In short: what happened, no forecast - trend of line 1, the price over five values, five days against the
     # index; a second sentence when falling volume weakens the move
     short = None
@@ -4575,7 +4551,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             short += f" Falling trading volume makes the {move} less convincing."
     summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
     table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
-    message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>{why}"
+    message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
     if pattern:
         message += f"\n\n<b>Pattern:</b> {html.escape(pattern_text)}"
     # assessments without header (e.g. for the /ai prompt)
