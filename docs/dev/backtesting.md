@@ -407,6 +407,45 @@ is measured too small, because a day far from the last signal is close to the ne
 also true: buying on such a day is nearly as good as waiting for the signal. Do not offer this repair again.
 (The figures of the failed attempt: local `rejudge_clear_market_failed.csv`, not kept in the repository.)
 
+### The market figure as a condition of the release (written down on 21/12/2026, before the code and the run)
+
+From the external re-check of 21/12/2026 (H2 rest), the user's go of 21/12/2026. No new signal, no trial: the
+release gets one more condition, so it can only become stricter.
+
+**Rule.** An alarm is released only when it also holds against the market. Next to rule 10 (the asset's own
+baseline), the market figure of the longest horizon (`market excess %`: the result in the alarm direction minus
+the mean of all assets of the universe bought on the same day, mean over the calendar weeks) must be, in both
+halves of the period,
+
+- at least 1 point when rule 10 found an economic edge (the same limit as rule 10),
+- not below -0.5 points when rule 10 found a risk edge (the same limit as rule 10).
+
+A half without a market figure (fewer than three weeks, or no other asset on the day) counts as not passed.
+The days before a signal stay in every comparison (tried and taken back, see the section above): the market
+figure compares assets on the same day and selects nothing by what follows.
+
+**Why.** The own baseline answers "better than an ordinary day of this asset". A signal that fires when the
+whole market is about to rise passes it without any edge of its own; the market figure is then near zero.
+
+**Known cost.** In a small universe the market mean is mostly the asset itself: for crypto (few coins) a
+release becomes close to impossible. That is accepted: a signal that cannot be told from its market is not
+released.
+
+**Check before the run** (`backtests/power_check.py`, `tests/test_backtest_power.py`): (1) `decisions()` of
+the power check counts the weeks with their overlap as `judge` does (it did not since 21/12/2026, so the check
+did not test the rule in force); (2) a synthetic signal that rises only with the market (all assets share a
+market move, the signal fires before the strong ones; about 6 points over the own baseline, none over the
+market) must not be released in any of 12 seeds; (3) a built-in own edge of 6 points must still be released in
+at least 10 of 12 seeds, an edge of 0 in none.
+
+**Then** the eight alarms again from the saved events (`rejudge_alarms.py`); every changed decision is
+reported to the user, nothing is switched on or off without the user's word. Expected: no change, because no
+alarm is released today.
+
+**Noted, not changed:** `dip_vs_trend.py`, `pattern_exit.py`, `rank_52w_momentum.py` and `risk_warnings.py`
+call `deflated_sharpe` without the overlap and `release` without the market figure; they keep their results
+until they are run again, and then use both.
+
 ### Repair of the release hurdle (written down on 20/12/2026, before running)
 
 The external review of 20/12/2026 (finding H1) showed that `common.judge` took the spread of the Sharpe ratios
