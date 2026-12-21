@@ -752,23 +752,12 @@ def calc_indicator_fuctions(df):
     df['Signal'] = 0.0
     df['Signal'] = np.where(df['Fast EMA'] > df['Slow EMA'], 1.0, 0.0)
     df['Position'] = df['Signal'].diff()
-    df['Diff EMA'] = df['Fast EMA'] - df['Slow EMA']
 
     # Min and max are calculated later in cut_to_window() on the 100 values.
-
-    # Calculate the slope of Fast EMA
-    df['Fast EMA Slope'] = df['Fast EMA'].diff()
 
     # Calculate RSI14
     df['RSI14'] = calculate_rsi(df, window=14)
 
-    # Calculate Momentum
-    df['Mom10'] = calculate_momentum(df, 'Price', window=10)
-    # Calculate Volume Momentum
-    df['VMom10'] = calculate_momentum(df, 'Volume', window=10)
-
-    # Calculate VWMA20
-    df['VWMA20'] = calculate_vwma(df, window=20)
     # Calculate SMA20
     df['SMA7'] = calculate_ma(df, 'Price', window=7)
     # Calculate VMA20
@@ -2249,46 +2238,6 @@ def ROC5(df, column='Price', window=7, basis='start'):
     rolling_slope[window - 1:] = slope_pct
     return pd.Series(rolling_slope, index=df.index)
 
-def save_csv(df, path=None, index=False, date_cols=()):
-    d = df.copy()
-    # convert date columns to DD.MM.YYYY
-    for c in date_cols:
-        if c in d:
-            d[c] = pd.to_datetime(d[c], errors='coerce').dt.strftime('%d.%m.%Y')
-    # save with German separator and encoding
-    return d.to_csv(
-        path,
-        sep=";",
-        decimal=",",
-        index=index,
-        encoding="utf-8-sig",
-        lineterminator="\n"
-    )
-
-def load_csv(path, index=False):
-    df = pd.read_csv(
-        path,
-        sep=";",
-        decimal=",",
-        index_col=0 if index else None,
-        encoding="utf-8-sig",
-        lineterminator="\n"
-    )
-
-    # create Date first
-    df["Price"] = df["Close"]
-    df["Date"] = pd.to_datetime(df["Close time"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
-
-    # then drop columns and return
-    columns_to_drop = [
-        "Open time", "Open", "High", "Low", "Close", "Close time",
-        "Quote asset volume", "Number of trades",
-        "Taker buy base asset volume", "Taker buy quote asset volume", "Ignore"
-    ]
-    df = df.drop(columns=[c for c in columns_to_drop if c in df.columns])
-
-    return df
-
 def calculate_ma(df, column, window=20):
     if column not in df.columns:
         return pd.Series(index=df.index, dtype=float)
@@ -2321,16 +2270,6 @@ def calculate_rsi(df, window=14):
     # An unchanged price has a neutral RSI instead of 0/0 (= NaN).
     return rsi.mask((avg_gain == 0) & (avg_loss == 0), 50.0)
 
-
-def calculate_momentum(df, column, window=10):
-    momentum = df[column] - df[column].shift(window)
-    return momentum
-
-def calculate_vwma(df, window=20):
-    if 'Volume' not in df.columns:
-        return pd.Series(index=df.index, dtype=float)
-    pv = df['Price'] * df['Volume']
-    return pv.rolling(window=window).sum() / df['Volume'].rolling(window=window).sum()
 
 def human_format(num, pos):
     magnitude = 0
@@ -3119,37 +3058,6 @@ def pushover_album(images, message: str):
                             'output_dir': output_dir, 'delete_after_send': True, 'html': False})
     else:
         log_message('album', message)
-
-def google_trends(search):
-    # currently not used by CaSa: pytrends is imported only here, so it is no longer a required package
-    # (install it with "python -m pip install pytrends" before using this function)
-    from pytrends.request import TrendReq
-
-    for i in range(5):
-        try:
-            pytrends = TrendReq(hl='en-US', tz=360) 
-            break
-        except Exception as e:
-            infos = {'tries': int(i), 'function': __name__,'exception': e}
-            msg = "Script try number %(tries)s to %(function)s \n\n%(exception)s" %infos
-            pushover(msg)
-            if i == 4:
-                raise
-            time.sleep(300)
-    
-    kw_list = [search] # List of keywords to get data
-    pytrends.build_payload(kw_list, cat=0, timeframe='today 12-m') # Trend for 12 months
-    data = pytrends.interest_over_time() 
-    data = data.reset_index() 
-
-    df = pd.DataFrame()
-    df = pd.DataFrame(columns=['Date', 'Interest'])
-    df['Date'] = data['date']
-    df['Interest'] = data[search]
-
-    if len(df) < 2:
-        raise ValueError('Not enough Google Trends data.')
-    return df['Interest'].iloc[-1], df['Interest'].iloc[-2]
 
 def seven_day_slope_pct(df, current):
 

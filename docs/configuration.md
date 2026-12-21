@@ -349,11 +349,11 @@ Placeholders in curly brackets such as `{name}`, `{price}`, `{support}`, `{botto
 Every sent alarm is recorded with date, asset, alarm, price and score, the same alarm of the same asset, period and day once. After 20 and after 60 trading days (crypto: days) CaSa fills in the price, the change in % and the change compared with the market over the same days (`excess_20`, `excess_60`; stocks: their leading index as in the analysis, crypto: Bitcoin, both in euro; Bitcoin itself has no market to compare with, `index` = `-`). Against a market that includes dividends (DAX, MDAX, SDAX, TecDAX, OBX, a fund) the comparison counts the dividends of the stock in between too; the change in % (`return_20`, `return_60`) is the price alone. This shows over time whether the alarms also work on new data and not only in the backtest. On the 1st of each month the report comes with the evening summary:
 
 ```text
-Alarm            n  weeks    20d    60d  test
-Oversold        17    2/3   +1.4   +2.0  +1.2
+Alarm            n  weeks    20d    60d
+Oversold        17    2/3   +1.4   +2.0
 ```
 
-`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market), `test` = the same after 60 days in the backtest (compared with a normal day of the asset). Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
+`n` = alarms, `weeks` = weeks with a 60-day result / weeks with alarms (alarms of one calendar week count once, as their mean: they often come from the same market move), `20d` / `60d` = average change compared with the market after 0.2 % costs in percentage points (+ = better than the market; sell alarms: + = fell more than the market). Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
 
 ## guide_journal.csv (created automatically)
 

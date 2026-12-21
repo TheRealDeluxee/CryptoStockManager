@@ -47,7 +47,6 @@ class GroupedState:
     # EMA / indicators
     current_EMA_diff_pct: float = 0
     fgi: str = ''
-    promt: str = ''
 
     # alarms / bookkeeping
     seven_day_alarms: List[Any] = field(default_factory=list)
@@ -2466,9 +2465,6 @@ ALARM_NAMES = {'121': 'Positive-5', '141': 'Score>8', '151': 'Oversold', '201': 
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
-# Backtest (backtests/all_alerts.py): excess over a normal day of the same asset after 60 days, after costs,
-# in the alarm direction (percentage points). Filled in from the run with the method of 01/12/2026.
-ALARM_BACKTEST_EXCESS = {}
 
 
 def read_journal(path=JOURNAL_PATH):
@@ -2611,7 +2607,6 @@ def journal_stats(path=JOURNAL_PATH):
             entry[f'done_{horizon}'] = len(weekly)
             entry[f'excess_{horizon}'] = sum(weekly) / len(weekly) if weekly else None
         del entry['cases']
-        entry['backtest'] = ALARM_BACKTEST_EXCESS.get(code)
     first = min((pd.to_datetime(row['date'], format='%d/%m/%Y') for row in rows), default=None)
     return stats, first
 
@@ -2624,20 +2619,19 @@ def journal_report(path=JOURNAL_PATH):
     final = max(JOURNAL_HORIZONS)
     order = [code for code in ALARM_NAMES if code in stats] + sorted(set(stats) - set(ALARM_NAMES))
     number = lambda value: f"{value:+.1f}" if value is not None else '–'
-    lines = [f"{'Alarm':<15}{'n':>3}{'weeks':>7}{'20d':>7}{'60d':>7}{'test':>6}"]
+    lines = [f"{'Alarm':<15}{'n':>3}{'weeks':>7}{'20d':>7}{'60d':>7}"]
     for code in order:
         e = stats[code]
         weeks = f"{e[f'done_{final}']}/{e['weeks']}"
         lines.append(f"{e['alarm'][:15]:<15}{e['count']:>3}{weeks:>7}{number(e['excess_20']):>7}"
-                     f"{number(e['excess_60']):>7}{number(e['backtest']):>6}")
+                     f"{number(e['excess_60']):>7}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Alarm journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
             f"n = alarms. weeks = weeks with a {final}-day result / weeks with alarms (alarms of one week count "
             f"once: they often come from the same market move). 20d / 60d = average change after 20 and 60 "
             f"trading days (crypto: days) compared with the market (stocks: their index, crypto: Bitcoin, both "
             f"in euro), after {JOURNAL_COSTS:g} % costs, in percentage points: + = better than the market (sell "
-            f"alarms: + = fell more than the market). test = the same after 60 days in the backtest, compared "
-            f"with a normal day of the asset.\n"
+            f"alarms: + = fell more than the market).\n"
             f"{waiting} alarms still waiting for their {final}-day result.")
     if min(e[f'done_{final}'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "

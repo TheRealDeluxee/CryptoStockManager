@@ -8,8 +8,10 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
   beta: "is not a version such as v0.1.20"); the channel line only while a beta runs.
 - 0.1.38b6 (21/12/2026, beta, tag `beta-0.1.38b6`; not seen in Telegram): the paragraph "Why is the chart score …?" left the messages
   (`func.analysis_details`; the user: it is in the glossary), with it the sentence about trend and score
-  looking at different time spans. Asked and not done: renaming "Chart score" ("Chart strength" would
-  be wrong, a low RSI after a fall raises the score).
+  looking at different time spans. Decided by the user on 21/12/2026: the names "Chart score" and
+  "Investment risk" stay, although a high number is good in one and bad in the other ("Chart strength"
+  would be wrong: a low RSI after a fall raises the score; an inverted "Investment score" would read like a
+  verdict on the investment). Do not offer a rename again.
 - 0.1.38b5 (21/12/2026, beta, tag `beta-0.1.38b5`): a dates block pasted as code reaches `/event_alert`
   (`telegram_bot._on_text`, as for `/plan_alert`). The user's block got no answer on the Pi; that the code
   formatting was the cause is likely, not seen. Not seen in Telegram.
@@ -277,7 +279,7 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     `cl.split_ratio` in both journal updates. Not seen with a real split.
   - Score (rest of M3): the 5-day slope counts twice, "trend" is the height of the price, the fixed 10 % limit.
   - One data source, open package versions (M7): the update runs `pip install --upgrade`, no lock file.
-  - Unused code (N1): columns Mom10, VMom10, VWMA20, Fast EMA Slope, Diff EMA; `google_trends`, `load_csv`,
+  - Unused code (N1), **done 21/12/2026** (removed, also the column "test"): columns Mom10, VMom10, VWMA20, Fast EMA Slope, Diff EMA; `google_trends`, `load_csv`,
     `save_csv` in func.py; the field `promt` in classes.py; `ALARM_BACKTEST_EXCESS` is empty, so the column
     "test" of the monthly report stays empty.
   - Phase band (NEU-3): built as a beta although its own rule ended four times with "not built" - a known

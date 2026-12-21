@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- The monthly report of the alarm journal has no column "test" any more: it was always empty, because no alarm passed the backtest
+- Unused code removed: five indicator columns that nothing read (Diff EMA, Fast EMA Slope, Mom10, VMom10, VWMA20), the functions `google_trends`, `load_csv` and `save_csv`, a field of the asset data
+
 ## [0.1.38b6] – 2026-12-21 (beta)
 
 ### Changed

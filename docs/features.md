@@ -37,7 +37,7 @@ and can ask an AI for a second opinion. This page lists everything by topic; the
 - Trend filter: Positive-5 and Score>8 only above the 200-day average
 - Who gets a signal can be set per signal (`all` or `portfolio_only`): by default rise signals also come for assets you only watch, most fall signals only for assets you hold
 - Duplicate filter: the same alarm is not sent twice in a row
-- Alarm journal: every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro, after costs, counted by week); on the 1st of each month a report shows how the alarms did compared with the backtest
+- Alarm journal: every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro, after costs, counted by week); on the 1st of each month a report shows how the alarms did
 - Guide journal: every opportunity rating of the Guide (Attractive, Balanced, Unattractive, Insufficient data) is stored with the price, the price condition and the potential/risk ratio and checked 4 and 13 weeks later against the market, with the lowest and highest close on the way (also for assets outside the alarm analysis); the monthly report shows per rating whether attractive situations did better than balanced and unattractive ones
 
 **Charts and Messages**

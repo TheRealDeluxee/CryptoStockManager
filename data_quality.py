@@ -33,7 +33,7 @@ VOLUME_DAYS = 20                             # the last values whose volume is c
 VOLUME_GAP_SHARE = 0.2                       # more of them without volume: volume signals off
 WICK_SPIKE = 2.0                             # high above 2x the body (low below half of it): a bad tick
 WICK_TOLERANCE = 1e-6                        # relative: the euro conversion moves a price by a rounding error
-VOLUME_COLUMNS = ('VMA7', 'VROC5', 'VMom10', 'VWMA20')   # the indicators of the volume (calc_indicator_fuctions)
+VOLUME_COLUMNS = ('VMA7', 'VROC5')   # the indicators of the volume (calc_indicator_fuctions)
 
 
 @dataclass
