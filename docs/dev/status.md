@@ -276,8 +276,9 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     (`func.named_sources`), and four merged sentences of the task (address "you", source as publisher and
     date, a share of the 350 words per section, a named break outside the three of `breaks-if`). No paid call
     since: whether the answers got shorter is not known. Still open: the two runs differed on facts.
-  - Notes: handover.md is far longer than its own rule of six short points; `.serena/memories/` is of
-    26/11/2026 and outdated (private, the user decides about deleting it).
+  - Notes: handover.md was shortened on 21/12/2026 (from 13.7 KB to about 6 KB; history only in
+    `CHANGELOG.md`). Still open: `.serena/memories/` is of 26/11/2026 and outdated (private, the user
+    decides about deleting it).
 - Project review of 20/12/2026 (four independent reviewers and the chat; private report
   `_archiv/Projektpruefung_2026-12-20.md`). Done: guarded jobs. Open, each only on the user's go:
   permission rules in `.claude/settings.json` (ask before commit/push, no reading of config.ini), a private repository for `tests/`,
