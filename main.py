@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.36"
+VERSION = "0.1.37"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -747,16 +747,17 @@ def newest_release(beta=False):
 
 
 def channel_lines(version=None, beta_channel=None):
-    """Lines for the start message and /status about the update channel: none for a stable version on the stable
-    channel (nothing to know), otherwise the channel and what it means."""
+    """Lines for the start message and /status about the update channel: none while a stable version runs (also
+    on the beta channel: nothing differs until a beta is loaded; /update names the channel), otherwise the channel
+    and what it means."""
     version = VERSION if version is None else version
     beta_channel = func.beta_updates if beta_channel is None else beta_channel
+    if not is_beta(version):
+        return []
     if beta_channel:
-        return ['Update channel: beta (config.ini [beta] betaupdates = yes)'] + (
-            ['You are using a preview version: some features may still change.'] if is_beta(version) else [])
-    if is_beta(version):
-        return ['Update channel: stable. This beta version stays until a newer stable version comes.']
-    return []
+        return ['Update channel: beta (config.ini [beta] betaupdates = yes)',
+                'You are using a preview version: some features may still change.']
+    return ['Update channel: stable. This beta version stays until a newer stable version comes.']
 
 
 def version_text(version=None):
@@ -1310,9 +1311,10 @@ class CryptoStockManager:
                           f"has {platform.python_version()}. Raspberry Pi: install the new CaSa image. "
                           f"CaSa keeps running with {VERSION}.")
             return False
-        if not re.fullmatch(r'v\d+\.\d+\.\d+', str(version)):   # only a version tag goes to "git checkout"
+        # only a version tag goes to "git checkout": v0.1.20 or a beta tag such as beta-0.1.37b1
+        if not re.fullmatch(r'v\d+\.\d+\.\d+|' + BETA_TAG + r'\d+\.\d+\.\d+b\d+', str(version)):
             func.log_print(f"Update not started: {version!r} is not a version such as v0.1.20", 'WARN')
-            func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20.")
+            func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20 or beta-0.1.37b1.")
             return False
         folder = os.path.dirname(os.path.abspath(__file__))
 

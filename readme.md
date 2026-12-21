@@ -107,7 +107,7 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.36** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.37** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
 - Calmer charts: the Bollinger Bands as two thin grey lines, the phase band (beta) flatter with a thin line between two phases
 - From 0.1.36: beta versions for those who want new functions earlier (`betaupdates = yes` in `config.ini`, see [Configuration](docs/configuration.md)); everyone else gets stable versions only

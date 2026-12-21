@@ -3,6 +3,8 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
+- 0.1.37 (21/12/2026): the update button accepts beta tags (`update_casa` let only `v0.1.x` through, found on
+  the Pi with the first beta); the update channel line only while a beta runs (`main.channel_lines`).
 - 0.1.36 (21/12/2026): beta and stable versions (`main.version_key`, `release_tags`, `check_for_update`,
   `cl.read_beta` with `betaupdates`; a beta tag is `beta-0.1.37b1`, never `v…b1`). Tested with replaced GitHub
   answers; no real beta tag exists yet, the update button with such a tag was not run on a Pi.

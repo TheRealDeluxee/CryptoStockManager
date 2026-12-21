@@ -83,7 +83,7 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 #   pattern_labels to train a pattern model later
 # phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days
 #   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)
-# betaupdates: yes = the update check also offers beta versions (e.g. 0.1.37b1): new functions earlier,
+# betaupdates: yes = the update check also offers beta versions (e.g. 0.1.38b1): new functions earlier,
 #   they may still change or have errors; no = only stable versions
 patterntraining = no
 phases = no
@@ -92,7 +92,7 @@ betaupdates = no
 
 **Features in test (`[beta]`):** both are off until you switch them on (CaSa adds the section with `no`).
 
-**Beta versions (`betaupdates = yes`):** CaSa has stable versions (`0.1.37`) and, before them, beta versions (`0.1.37b1`, `0.1.37b2` ...) with new functions to try out. Without this line, with `no` or with a value CaSa cannot read you only get stable versions. With `yes` the update check (daily and `/update`) offers the newest version of all - a beta, and later the stable version that follows it. CaSa never goes back to an older version and never offers the running one again; if you switch back to `no` while a beta runs, it stays until a newer stable version comes. The start message and `/status` show `(beta)` behind the version and the update channel. Add the line yourself to an existing `config.ini` (CaSa does not change the file for it), then `/restart`. Back to a stable version at once: on the Pi `casa-update v0.1.36` (the version you want), on Windows `install_casa.bat`, which always takes the newest stable version. Your files stay; the changes of a beta name the files it converts and what an older version does with them.
+**Beta versions (`betaupdates = yes`):** CaSa has stable versions (`0.1.38`) and, before them, beta versions (`0.1.38b1`, `0.1.38b2` ...) with new functions to try out. Without this line, with `no` or with a value CaSa cannot read you only get stable versions. With `yes` the update check (daily and `/update`) offers the newest version of all - a beta, and later the stable version that follows it. CaSa never goes back to an older version and never offers the running one again; if you switch back to `no` while a beta runs, it stays until a newer stable version comes. While a beta version runs, the start message and `/status` show `(beta)` behind the version and the update channel; `/update` always names the channel. Add the line yourself to an existing `config.ini` (CaSa does not change the file for it), then `/restart`. Back to a stable version at once: on the Pi `casa-update v0.1.37` (the version you want), on Windows `install_casa.bat`, which always takes the newest stable version. Your files stay; the changes of a beta name the files it converts and what an older version does with them.
 
 **Phases (`phases = yes`):** a flat band above every daily chart (alarms, infos, `/analyse`, plan and date alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways** (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still turn). A text that is wider than its stretch is shortened: without the change, then the arrow alone.
 

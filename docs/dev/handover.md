@@ -14,7 +14,8 @@ amounts): the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest release: 0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
+- **Newest stable release: 0.1.37** (21/12/2026, tag `v0.1.37`): 0.1.36 plus the update button for beta tags.
+- **0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
   (`[beta] betaupdates = yes`, tags `beta-0.1.37b1`; decisions.md "Beta and stable versions"). Not seen on
   the Pi: an update to a beta tag.
 - **New in 0.1.35:** the phase band flatter with thin lines between the phases, the Bollinger Bands as thin

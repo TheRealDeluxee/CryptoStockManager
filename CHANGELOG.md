@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.37] – 2026-12-21
+
+### Fixed
+- The button **⬆ Update now** refused a beta version ("is not a version such as v0.1.20"): it now accepts beta tags such as `beta-0.1.38b1`
+
+### Changed
+- The start message and `/status` name the update channel only while a beta version runs; with a stable version the line is left out, also with `betaupdates = yes` (`/update` still names the channel)
+
 ## [0.1.36] – 2026-12-21
 
 ### Added
