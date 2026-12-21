@@ -1033,9 +1033,11 @@ REQUIREMENTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 're
 def version_checks(path=REQUIREMENTS_FILE):
     """/status, two lines (state, text) in the user's words: Python and the packages of requirements.txt.
     Python: 3.11 or newer (pandas 3). Packages: ⚠ with the names when one is missing (optional ones, marked "optional" in their
-    comment, do not count), does not fit requirements.txt, or when PyPI has a newer release that requirements.txt
-    allows (no pre-release, python-telegram-bot not 23): the installer, casa-update and the update button install it.
-    When PyPI does not answer, only requirements.txt is checked (a note in the log)."""
+    comment, do not count), does not fit requirements.txt, or is not the version of constraints.txt next to it
+    (the exact versions CaSa was tested with: the installer, casa-update and the update button install them; a
+    newer release on PyPI is then no point to check). A package without such a line: ⚠ when PyPI has a newer
+    release that requirements.txt allows (no pre-release, python-telegram-bot not 23). When PyPI does not
+    answer, only the files are checked (a note in the log)."""
     python = (('ok', 'Python version ok') if sys.version_info >= (3, 11)
               else ('warn', f"Python {platform.python_version()}, needs 3.11 or newer"))
     try:
@@ -1043,12 +1045,24 @@ def version_checks(path=REQUIREMENTS_FILE):
         from packaging.version import Version
         with open(path, encoding='utf-8') as file:
             lines = [(line.split('#')[0].strip(), 'optional' in line) for line in file]
-    except (ImportError, OSError) as error:
+        pins = {}   # constraints.txt: name -> the exact version for this Python
+        constraints = os.path.join(os.path.dirname(os.path.abspath(path)), 'constraints.txt')
+        if os.path.exists(constraints):
+            with open(constraints, encoding='utf-8') as file:
+                for line in file:
+                    line = line.split('#')[0].strip()
+                    if not line or line.startswith('-'):
+                        continue
+                    pin = Requirement(line)
+                    exact = [spec.version for spec in pin.specifier if spec.operator == '==']
+                    if exact and (pin.marker is None or pin.marker.evaluate()):
+                        pins[pin.name.lower().replace('_', '-')] = exact[0]
+    except (ImportError, OSError, ValueError) as error:
         func.log_print(f"Packages not checked: {error}", 'WARN')
         return [python, ('warn', 'Libs not checked')]
     problems, newer, unknown = [], [], False
     for text, optional in lines:
-        if not text:
+        if not text or text.startswith('-'):   # an option of pip, e.g. "-c constraints.txt"
             continue
         requirement = Requirement(text)
         name = requirement.name
@@ -1060,6 +1074,11 @@ def version_checks(path=REQUIREMENTS_FILE):
             continue
         if not requirement.specifier.contains(installed, prereleases=True):
             problems.append(f"{name} {installed} (needs {requirement.specifier})")
+            continue
+        pinned = pins.get(name.lower().replace('_', '-'))
+        if pinned:   # the tested version counts, not the newest on PyPI
+            if Version(installed) != Version(pinned):
+                newer.append(name)
             continue
         try:
             allowed = list(requirement.specifier.filter(func.pypi_releases(name)))   # without pre-releases

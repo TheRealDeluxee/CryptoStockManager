@@ -1,3 +1,5 @@
+# what CaSa needs (ranges); constraints.txt next to this file holds the exact, tested versions
+-c constraints.txt
 matplotlib>=3.9,<4
 numpy>=2.0,<3
 pandas>=3.0,<4    # needs Python 3.11 or newer

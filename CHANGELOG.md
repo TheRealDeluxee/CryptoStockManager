@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- Python packages: every installation and update now installs the exact versions CaSa was tested with (new file `constraints.txt`, read by `requirements.txt`) instead of the newest ones, so an update brings no untested package. `/status` compares with these versions and no longer reports a newer release on PyPI
 - The monthly report of the alarm journal has no column "test" any more: it was always empty, because no alarm passed the backtest
 - Unused code removed: five indicator columns that nothing read (Diff EMA, Fast EMA Slope, Mom10, VMom10, VWMA20), the functions `google_trends`, `load_csv` and `save_csv`, a field of the asset data
 
