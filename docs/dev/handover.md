@@ -4,7 +4,7 @@ Read this first in a new session; overwrite it at the end of every session (six 
 stay in the other files: [status.md](status.md) (state, not seen yet, open points), [decisions.md](decisions.md)
 (why), [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet
 vs. Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names,
-amounts): the repo is public. Last update: 20/12/2026.
+amounts): the repo is public. Last update: 21/12/2026.
 
 ## 1. Goal
 
@@ -14,7 +14,9 @@ amounts): the repo is public. Last update: 20/12/2026.
 
 ## 2. Current state
 
-- **Newest release: 0.1.35** (20/12/2026, tag `v0.1.35`, the user's "Ja, 0.1.35"). `main` is equal to it.
+- **Newest release: 0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
+  (`[beta] betaupdates = yes`, tags `beta-0.1.37b1`; decisions.md "Beta and stable versions"). Not seen on
+  the Pi: an update to a beta tag.
 - **New in 0.1.35:** the phase band flatter with thin lines between the phases, the Bollinger Bands as thin
   lines (`func.draw_phases`, `func.plot_and_save`). Seen on one rendered chart, not in Telegram.
 - **New in 0.1.34** (two more reviews of a message, the user's "Ja"): the score no

@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.35"
+VERSION = "0.1.36"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -679,22 +679,90 @@ def changes_link(version):
     """Telegram HTML: a short link to the changes of a version (its CHANGELOG.md on GitHub) instead of the bare
     address."""
     url = f"https://github.com/{GITHUB_REPO}/blob/{version}/CHANGELOG.md"
-    return f'<a href="{html.escape(url)}">What\'s new in {html.escape(version.lstrip("v"))}</a>'
+    return f'<a href="{html.escape(url)}">What\'s new in {html.escape(version_name(version))}</a>'
 
 
-def version_tuple(text):
-    """'v0.1.13' or '0.1.13' -> (0, 1, 13); unknown parts count as 0."""
-    return tuple(int(part) if part.isdigit() else 0 for part in text.lstrip('vV').split('.'))
+# Stable and beta versions (21/12/2026). A beta is written 0.1.36b1, 0.1.36b2 ... and comes before its stable
+# version 0.1.36 (the order of Python's PEP 440). Tags: a stable version 'v0.1.36', a beta 'beta-0.1.36b1' - not
+# 'v0.1.36b1', because everything that takes the newest 'v*' tag (CaSa up to 0.1.35, casa-update and casa-setup
+# on the Pi, install_casa.bat) must never see a beta.
+BETA_TAG = 'beta-'
+VERSION_FORM = re.compile(r'[vV]?(\d+(?:\.\d+)*)(?:b(\d+))?')
 
 
-def newest_release():
-    """Newest version tag on GitHub (e.g. 'v0.1.13'), None if not reachable."""
-    try:
-        response = requests.get(f"https://api.github.com/repos/{GITHUB_REPO}/tags", timeout=20)
-        tags = [tag['name'] for tag in response.json() if str(tag.get('name', '')).startswith('v')]
-    except (requests.RequestException, ValueError, TypeError, KeyError):
+def version_key(text):
+    """A version or tag as a value to compare: '0.1.35' < 'beta-0.1.36b1' < '0.1.36b2' < 'v0.1.36' < '0.1.37b1'
+    ('0.1' equals '0.1.0'). None for any other text."""
+    text = str(text).strip()
+    match = VERSION_FORM.fullmatch(text[len(BETA_TAG):] if text.startswith(BETA_TAG) else text)
+    if not match:
         return None
-    return max(tags, key=version_tuple) if tags else None
+    release = [int(part) for part in match.group(1).split('.')]
+    while len(release) > 1 and release[-1] == 0:
+        release.pop()
+    beta = match.group(2)
+    return (tuple(release), 0, int(beta)) if beta is not None else (tuple(release), 1, 0)
+
+
+def is_beta(text):
+    """True for a beta version or tag (0.1.36b1, beta-0.1.36b1)."""
+    key = version_key(text)
+    return key is not None and key[1] == 0
+
+
+def version_name(text):
+    """A tag as the version it holds: 'v0.1.36' -> '0.1.36', 'beta-0.1.36b1' -> '0.1.36b1'."""
+    text = str(text)
+    return text[len(BETA_TAG):] if text.startswith(BETA_TAG) else text.lstrip('vV')
+
+
+def version_tag(version):
+    """The tag of a version: '0.1.36' -> 'v0.1.36', '0.1.36b1' -> 'beta-0.1.36b1'."""
+    return (BETA_TAG if is_beta(version) else 'v') + version_name(version)
+
+
+def release_tags():
+    """The newest tags on GitHub -> (stable, beta), each None when there is none; None if GitHub is not
+    reachable. Only well-formed tags count: 'v' with a stable version, 'beta-' with a beta version."""
+    try:
+        response = requests.get(f"https://api.github.com/repos/{GITHUB_REPO}/tags", params={'per_page': 100},
+                                timeout=20)
+        names = [str(tag.get('name', '')) for tag in response.json()]
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError):
+        return None
+    stable = [name for name in names if name.startswith('v') and version_key(name) and not is_beta(name)]
+    beta = [name for name in names if name.startswith(BETA_TAG) and is_beta(name)]
+    return (max(stable, key=version_key) if stable else None, max(beta, key=version_key) if beta else None)
+
+
+def newest_release(beta=False):
+    """Newest version tag on GitHub for an update channel, None if not reachable or without a release.
+    beta=False: the newest stable version ('v0.1.36'). beta=True: the newest of all, beta or stable - so the
+    beta channel also gets a stable version that is newer than its beta."""
+    found = release_tags()
+    if not found:
+        return None
+    offered = [tag for tag in (found if beta else found[:1]) if tag]
+    return max(offered, key=version_key) if offered else None
+
+
+def channel_lines(version=None, beta_channel=None):
+    """Lines for the start message and /status about the update channel: none for a stable version on the stable
+    channel (nothing to know), otherwise the channel and what it means."""
+    version = VERSION if version is None else version
+    beta_channel = func.beta_updates if beta_channel is None else beta_channel
+    if beta_channel:
+        return ['Update channel: beta (config.ini [beta] betaupdates = yes)'] + (
+            ['You are using a preview version: some features may still change.'] if is_beta(version) else [])
+    if is_beta(version):
+        return ['Update channel: stable. This beta version stays until a newer stable version comes.']
+    return []
+
+
+def version_text(version=None):
+    """'0.1.36' or '0.1.36b1 (beta)'."""
+    version = VERSION if version is None else version
+    return f"{version} (beta)" if is_beta(version) else str(version)
 
 
 def can_update_itself():
@@ -947,6 +1015,7 @@ class CryptoStockManager:
         # for users who take part; the phase band above daily charts
         beta = cl.read_beta(config_file_path)
         func.help_training_pattern, func.beta_phases = beta['patterntraining'], beta['phases']
+        func.beta_updates = beta['betaupdates']   # the update check also offers beta versions
         self.stock_update = False
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
@@ -1168,19 +1237,35 @@ class CryptoStockManager:
         """Daily (and with /update): is there a newer CaSa release on GitHub? The daily check sends one message
         per new version; /update always answers (also "up to date"). With the button "Update now" when CaSa
         can update itself (CaSa image), otherwise how to update."""
-        newest = newest_release()
-        if manual and not newest:
-            func.pushover(f"GitHub not reachable – no update check possible. Running: CaSa {VERSION}")
+        found = release_tags()
+        if manual and not found:
+            func.pushover(f"GitHub not reachable – no update check possible. Running: CaSa {version_text()}")
             return
-        if manual and version_tuple(newest) <= version_tuple(VERSION):
-            func.pushover(f"CaSa {VERSION} is up to date (newest on GitHub: {newest}).")
+        # the channel: stable versions only, with [beta] betaupdates = yes the newest of all; never an older
+        # version and never the running one again
+        offered = [tag for tag in ((found if func.beta_updates else found[:1]) if found else ()) if tag]
+        newest = max(offered, key=version_key) if offered else None
+        current = not newest or version_key(newest) <= version_key(VERSION)
+        if manual and current:
+            name = lambda tag: version_name(tag) if tag else 'none'
+            if func.beta_updates:
+                func.pushover(f"CaSa {version_text()} is up to date.\nUpdate channel: beta\n"
+                              f"Latest stable: {name(found[0])}\nLatest beta: {name(found[1])}")
+            elif is_beta(VERSION):
+                func.pushover(f"CaSa {version_text()} is newer than the latest stable version "
+                              f"({name(found[0])}).\nUpdate channel: stable. It stays until a newer stable "
+                              f"version comes.")
+            else:
+                func.pushover(f"CaSa {VERSION} is up to date (newest on GitHub: {name(found[0])}).\n"
+                              f"Update channel: stable")
             return
-        if not newest or version_tuple(newest) <= version_tuple(VERSION) or (newest == self.update_notified
-                                                                              and not manual):
+        if current or (newest == self.update_notified and not manual):
             return
         self.update_notified = newest
-        text = (f"<b>New CaSa version {html.escape(newest)}</b> (running: {html.escape(VERSION)})\n"
-                f"{changes_link(newest)}")
+        kind = 'beta version' if is_beta(newest) else 'version'
+        text = (f"<b>New CaSa {kind} {html.escape(version_name(newest))}</b> (running: "
+                f"{html.escape(version_text())})\n{changes_link(newest)}"
+                + ("\nA preview: some features may still change." if is_beta(newest) else ''))
         if can_update_itself():
             func.pushover(text + "\nUpdate now? CaSa restarts afterwards (about 1 minute). Your files stay.",
                           html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]])
@@ -1202,7 +1287,7 @@ class CryptoStockManager:
         except OSError as error:
             func.log_print(f"Update note could not be read: {error}", 'WARN')
             return ''
-        if version_tuple(VERSION) == version_tuple(wanted):
+        if version_key(VERSION) == version_key(wanted):
             func.log_print(f"Update complete: {old} -> {VERSION}")
             return (f"✅ <b>Update complete:</b> CaSa {html.escape(old)} → {html.escape(VERSION)}\n"
                     f"{changes_link(wanted)}")
@@ -1253,7 +1338,7 @@ class CryptoStockManager:
                     else:
                         func.log_print(f"Update: going back to {VERSION} failed", 'CRITICAL')
                         note = (f"Going back to {VERSION} failed too: CaSa keeps running, but a restart may start "
-                                f"other program files. On the Pi: casa-update v{VERSION}")
+                                f"other program files. On the Pi: casa-update {version_tag(VERSION)}")
                 func.pushover(f"Update to {version} failed: {detail}\n{note}")
                 return False
         try:   # the new version reports "Update complete" after its start
@@ -1421,7 +1506,8 @@ class CryptoStockManager:
                 next_runs[name] = job.next_run
         host, system = system_name()   # the head as in the start message
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
-        lines = [f"<b>CaSa status</b> · version {html.escape(str(self.version))}",
+        lines = [f"<b>CaSa status</b> · version {html.escape(version_text(str(self.version)))}",
+                 *channel_lines(str(self.version)),
                  f"{len(self.crypto_items_hd)}/{max_crypto} crypto, {len(self.stock_items_hd)}/{MAX_STOCKS} stocks",
                  f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}", '', '<b>Checklist</b>']
         marks = {'ok': '✅', 'warn': '⚠', 'off': '➖'}
@@ -2677,7 +2763,8 @@ class CryptoStockManager:
         # Recommended maximum for the free APIs: CoinGecko 8 (with own key 12), Yahoo 30
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
         lines = ([update, ''] if update else []) + [
-            f"<b>CaSa started</b> · version {html.escape(str(self.version))}",
+            f"<b>CaSa started</b> · version {html.escape(version_text(str(self.version)))}",
+            *channel_lines(str(self.version)),
             f"{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"]
         if crypto > max_crypto:
             hint = '' if func.coingecko_api_key else ' (with a free CoinGecko key in config.ini: 12)'

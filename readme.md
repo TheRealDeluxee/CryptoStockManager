@@ -107,9 +107,10 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Latest Version
 
-**Version 0.1.35** – all changes in [CHANGELOG.md](CHANGELOG.md)
+**Version 0.1.36** – all changes in [CHANGELOG.md](CHANGELOG.md)
 
 - Calmer charts: the Bollinger Bands as two thin grey lines, the phase band (beta) flatter with a thin line between two phases
+- From 0.1.36: beta versions for those who want new functions earlier (`betaupdates = yes` in `config.ini`, see [Configuration](docs/configuration.md)); everyone else gets stable versions only
 - From 0.1.34: the score is now called **Chart score** and says what raises and lowers it today; heavy trading without a clear price direction no longer raises it
 - From 0.1.34: clearer sentences on the market (each number with its time span) and on the company (compared with its sector, both valuation figures named)
 - From 0.1.32: messages with a headline per paragraph (Trend, Chart score, Market, Company); new page [Glossary](docs/glossary.md): the short names of the messages in plain words

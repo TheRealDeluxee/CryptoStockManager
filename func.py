@@ -47,6 +47,7 @@ coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
 help_training_pattern = False   # config.ini [beta] patterntraining: verdict buttons below chart patterns
+beta_updates = False   # config.ini [beta] betaupdates: yes = the update check also offers beta versions
 beta_phases = False             # config.ini [beta] phases: the phase band above daily charts (phases.py)
 DIVIDEND_MAX_SHARE = 0.25   # a dividend above this share of the price is taken for a unit mistake of Yahoo
 

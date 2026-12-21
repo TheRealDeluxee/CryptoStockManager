@@ -2013,12 +2013,15 @@ BETA_COMMENTS = [
     '#   pattern_labels to train a pattern model later',
     '# phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days',
     '#   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)',
+    '# betaupdates: yes = the update check also offers beta versions (e.g. 0.1.36b1): new functions earlier,',
+    '#   they may still change or have errors; no = only stable versions',
 ]
-BETA_KEYS = ('patterntraining', 'phases')
+BETA_KEYS = ('patterntraining', 'phases', 'betaupdates')
 
 
-def beta_section(patterntraining='no', phases='no'):
-    return BETA_COMMENTS + [f'patterntraining = {patterntraining}', f'phases = {phases}']
+def beta_section(patterntraining='no', phases='no', betaupdates='no'):
+    return BETA_COMMENTS + [f'patterntraining = {patterntraining}', f'phases = {phases}',
+                            f'betaupdates = {betaupdates}']
 
 
 def _clock(text, key):
@@ -2474,8 +2477,9 @@ PATTERN_LABEL_HEADER = ['judged', 'id', 'type', 'symbol', 'name', 'pattern', 'st
 
 
 def read_beta(path='config.ini'):
-    """config.ini [beta]: {'patterntraining': bool, 'phases': bool} (missing = no). A value other than yes/no
-    (on/off, true/false, 1/0) raises ValueError."""
+    """config.ini [beta]: {'patterntraining': bool, 'phases': bool, 'betaupdates': bool} (missing = no). A value
+    other than yes/no (on/off, true/false, 1/0) raises ValueError - except for betaupdates: an unreadable value
+    there means the stable versions (the safe side) and is only logged."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     found = {}
@@ -2483,6 +2487,11 @@ def read_beta(path='config.ini'):
         try:
             found[key] = config.getboolean('beta', key, fallback=False)
         except ValueError:
+            if key == 'betaupdates':
+                func.log_print(f"config.ini [beta] betaupdates must be yes or no, not "
+                               f"'{config.get('beta', key)}': only stable versions are offered", 'WARN')
+                found[key] = False
+                continue
             raise ValueError(f"config.ini [beta] {key} must be yes or no, not "
                              f"'{config.get('beta', key)}'.") from None
     return found

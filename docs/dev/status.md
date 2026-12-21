@@ -1,8 +1,11 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 20/12/2026.
+Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
+- 0.1.36 (21/12/2026): beta and stable versions (`main.version_key`, `release_tags`, `check_for_update`,
+  `cl.read_beta` with `betaupdates`; a beta tag is `beta-0.1.37b1`, never `v…b1`). Tested with replaced GitHub
+  answers; no real beta tag exists yet, the update button with such a tag was not run on a Pi.
 - Newest tag: `v0.1.35` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
   `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.

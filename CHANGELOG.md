@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.36] – 2026-12-21
+
+### Added
+- Beta and stable versions: a beta is called `0.1.37b1`, `0.1.37b2` ... and comes before its stable version `0.1.37`. Everyone gets stable versions only; with `betaupdates = yes` in `[beta]` of `config.ini` the update check also offers beta versions and, later, the stable version that follows. Never a step back to an older version. The start message, `/status` and `/update` show `(beta)` and the update channel
+
 ## [0.1.35] – 2026-12-20
 
 ### Changed
