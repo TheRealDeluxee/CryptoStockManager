@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b2] – 2026-12-21 (beta)
+
+### Changed
+- **Price levels** below `/analyse`, plan and date alerts and the Guide answer: only the prices of your plan (sell-zone, buy-zone, stop-plan) around the price now. Resistance, support and your average cost are left out - they are in the chart - so an asset without a plan has no such block
+- `/analyse`, plan and date alerts: the lines on the investment risk and the market stress moved into the folded **What do these indicators mean?**; your position (value, loss to the stop-plan) stays open at the end under **Your position**
+
 ## [0.1.38b1] – 2026-12-21 (beta)
 
 ### Added

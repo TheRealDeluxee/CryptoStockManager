@@ -15,7 +15,9 @@ amounts): the repo is public. Last update: 21/12/2026.
 ## 2. Current state
 
 - **Newest stable release: 0.1.37** (21/12/2026, tag `v0.1.37`): 0.1.36 plus the update button for beta tags.
-  **Newest beta: 0.1.38b1** (tag `beta-0.1.38b1`, `main` is at it): the Guide, chart and journal work.
+  **Newest beta: 0.1.38b2** (tag `beta-0.1.38b2`, `main` is at it): the Guide, chart and journal work
+  (0.1.38b1) and a shorter end of `/analyse` and the plan alerts (b2: price levels only for a plan, the
+  general risk lines folded; the reason: the chart already shows resistance, support and the average cost).
 - **0.1.36** (21/12/2026, tag `v0.1.36`): only the update channel for beta versions
   (`[beta] betaupdates = yes`, tags `beta-0.1.37b1`; decisions.md "Beta and stable versions"). Not seen on
   the Pi: an update to a beta tag.

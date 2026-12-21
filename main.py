@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.38b1"
+VERSION = "0.1.38b2"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
@@ -505,26 +505,20 @@ def glance_lines(asset_type, symbol, investment, personal, mood=True, overview=N
     return lines
 
 
-def ladder_lines(personal, resistance, support):
-    """Price levels (AI evaluation, 20/12/2026: the personal chance and risk as a simple ladder, highest first): the
-    plan's sell-zone, top of the buy-zone and stop-plan, resistance and support, your average cost and the price now,
-    each with its distance in % and, with holdings, the change of your position's value in euro. No fair value and no
-    price target. [] without holdings and without an active plan."""
+def ladder_lines(personal):
+    """Price levels: the prices of your plan as a simple ladder, highest first - sell-zone, top of the buy-zone and
+    stop-plan around the price now, each with its distance in % and, with holdings, the change of your position's
+    value in euro. Resistance, support and the average cost are left out (the user 21/12/2026: they are in the
+    chart), so there is no block without a plan. No fair value and no price target."""
     plan = personal['plan']
-    if not personal['held'] and plan is None:
+    if plan is None:
         return []
     price = personal['price']
-    levels = [('Price now', price)]
-    if plan is not None:
-        top = cl.plan_zone_top(plan)
-        levels += [(label, value) for label, value in (('Sell-zone', plan['target']), ('Buy-zone (top)', top),
-                                                       ('Stop-plan', plan['stop'])) if value is not None]
-    if resistance:
-        levels.append(('Resistance', resistance['center']))
-    if support:
-        levels.append(('Support', support['center']))
-    if personal['held'] and personal['cost']:
-        levels.append(('Your avg. cost', personal['cost']))
+    levels = [(label, value) for label, value in (('Sell-zone', plan['target']), ('Buy-zone (top)', cl.plan_zone_top(plan)),
+                                                  ('Stop-plan', plan['stop'])) if value is not None]
+    if not levels:
+        return []
+    levels.append(('Price now', price))
     lines = []
     for label, value in sorted(levels, key=lambda level: -level[1]):
         if label == 'Price now':
@@ -547,16 +541,37 @@ def glance_text(glance, ladder):
     return '\n\n'.join(parts)
 
 
+GENERAL_RISK = ('Investment risk:', 'Market stress:', 'Mood:')   # the same for everyone: background
+
+
 def glance_html(glance, ladder):
-    """'At a glance' and the price levels for /analyse and plan alerts (Telegram HTML). The headline there is
-    "Risk": the block closes the message below Trend, Chart score, Market and Company (the Guide answer keeps
-    "At a glance", glance_text)."""
+    """The risk lines and the price levels for /analyse and plan alerts (Telegram HTML) -> (folded, open).
+    folded: "Risk" with the lines that are the same for everyone (risk class, market stress) - they go into the
+    folded "What do these indicators mean?" (the user 21/12/2026: the class is in the head of the message, the
+    rest is background). open: your position or plan and the price levels, at the end of the message. The Guide
+    answer keeps all of it in "At a glance" (glance_text)."""
+    general = [line for line in glance if line.startswith(GENERAL_RISK)]
+    own = [line for line in glance if not line.startswith(GENERAL_RISK)]
+    folded = '<b>Risk</b>\n' + html.escape('\n'.join(general), quote=False) if general else ''
     parts = []
-    if glance:
-        parts.append('<b>Risk</b>\n' + html.escape('\n'.join(glance), quote=False))
+    if own:
+        headline = 'Your position' if own[0].startswith('Your position') else 'Your plan'
+        parts.append(f'<b>{headline}</b>\n' + html.escape('\n'.join(own), quote=False))
     if ladder:
         parts.append('<b>Price levels</b>\n' + html.escape('\n'.join(ladder), quote=False))
-    return '\n\n'.join(parts)
+    return folded, '\n\n'.join(parts)
+
+
+def with_risk(message, folded, shown):
+    """Put the folded risk lines at the end of the folded explanation of the message (without one: below the
+    message) and the open lines below the message."""
+    close = '</blockquote>'
+    if folded and close in message:
+        start = message.index(close)
+        message = message[:start] + '\n\n' + folded + message[start:]
+    elif folded:
+        message += '\n\n' + folded
+    return message + ('\n\n' + shown if shown else '')
 
 
 def with_glance(text, glance):
@@ -1988,9 +2003,8 @@ class CryptoStockManager:
                                            f"({item.state.amount_older_than_one_year_pct:.2f} %)")
         view = self._risk_view(symbol, asset_type, item, df, sr_zones, details)
         if view:   # the Fear & Greed index of Bitcoin stays the last line (below), not in "At a glance"
-            block = glance_html(glance_lines(asset_type, symbol, details.get('risk'), view, mood=False),
-                                ladder_lines(view, *(sr_zones or (None, None))))
-            message += "\n\n" + block if block else ''
+            message = with_risk(message, *glance_html(
+                glance_lines(asset_type, symbol, details.get('risk'), view, mood=False), ladder_lines(view)))
         if asset_type == 'crypto' and symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
             message = cl.with_last_line(message, func.fear_greed_line())
         if footer:
@@ -2358,7 +2372,7 @@ class CryptoStockManager:
         if extras is not None:   # the Guide answer: CaSa's own figures below the short verdict
             overview = [f"Price condition: {condition[0]} ({condition[1]})"] + potential_lines(found)
             extras['glance'] = glance_text(glance_lines(asset_type, symbol, investment, personal, overview=overview),
-                                           ladder_lines(personal, resistance, support))
+                                           ladder_lines(personal))
             extras['context'] = {'crypto': asset_type == 'crypto',
                                  'company': asset_type == 'stock' and not (commodity or etf),
                                  'follow_up': current is not None or bool(earlier) or '(passed)' in saved_dates,
