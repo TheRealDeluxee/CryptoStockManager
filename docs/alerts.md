@@ -19,14 +19,15 @@ same, without the first line.
 >
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
-> **[Chart score](glossary.md#chart-score): 10/10 (high)**
+> **[Chart score](glossary.md#chart-score): 10/10 (high)**<br>
+> **[Company](glossary.md#company) (info only): strong quality, high valuation**
 >
 > ```
 > 01 vsSMA200   +8.7% 🟩⬜️⬜️⬜️⬜️ >5%
 > 02 R1/S1      1.0:1 🟨🟨⬜️⬜️⬜️ 50%↑
 > 03 RSI14       45.4 🟩⬜️⬜️⬜️⬜️ >17%
 > …
-> 12 Growth      +15% 🟨🟨🟨⬜️⬜️ >52%
+> 12 Price        28x 🟥⬜️⬜️⬜️⬜️ >12%
 > ```
 >
 > **What do these indicators mean?** (folded: tap to open)<br>
@@ -40,7 +41,10 @@ same, without the first line.
 > (3) [RSI14](glossary.md#rsi14) – positive: Apple's RSI is 45, above the usual oversold limit of 30, but lower
 > than on 83% of the last 100 days. A low RSI raises the chart score: the price fell a lot lately. That is no
 > confirmed turn.<br>
-> … one line each for 4 to 12, under the headlines "Market comparison" and "Company" …
+> … one line each for 4 to 12, under the headlines "Market comparison", "Company quality – strong (71 of 100
+> within large Technology companies)" and "Company valuation – high" …<br>
+> The company figures describe the business. In CaSa's test (2023–2026) they did not tell good alarms from bad
+> ones.
 >
 > *Watched asset – not in your portfolio.*
 >
@@ -56,7 +60,9 @@ How to read it, from top to bottom (the underlined words in a message open their
 3. **Chart score** – how today's chart figures compare with the last 100 days of the same asset, with a word for
    the number: low (1–3), medium (4–7) or high (8–10). A high score is not a strong price, not a good company
    and not a forecast. In `/analyse`, plan and date alerts the **investment risk** stands in the line below it
-   (`6 of 7 (high risk)`); the two are not added up, because they measure different things.
+   (`6 of 7 (high risk)`); the two are not added up, because they measure different things. For a stock the
+   line **Company** stands between them: two words for the four company lines of the table, one for the
+   quality of the business and one for its valuation. It is information only, as the line itself says.
 4. **The table** – every figure with its value, a bar for its position within the last 100 days, and a colour
    (green = good for the asset, yellow = neutral, red = bad).
 5. **What do these indicators mean?** – folded; tap it to open. One description per line of the table, under
@@ -67,7 +73,7 @@ How to read it, from top to bottom (the underlined words in a message open their
    Only the lines 3 to 7 count for the chart score; each of them says whether it raises or lowers it today.
 6. **Last lines** – your position or plan where there is one, and the reminder that the decision is yours.
 
-### Two figures that are easy to misread
+### Three lines that are easy to misread
 
 **Chart score 9/10** means: today's chart figures rate higher than on most of the last 100 days of this asset (in
 the hourly analysis of cryptocurrencies: the last 100 hours). A rising price with heavy trading raises the score,
@@ -79,6 +85,12 @@ confirmed turn of the price, and it does not say whether the company is a good i
 own estimate from past prices, not the official risk class of a product, and a future loss can be larger. The line
 stands next to the chart score and under the headline "Risk" in `/analyse`, plan and date alerts, and in "At a
 glance" of the Guide.
+
+**Company (info only): strong quality, high valuation** means: among the large companies of its sector the
+business ranks high on profit, safety and growth taken together, and its price is high against its earnings. It
+does not mean "buy" or "too expensive": in CaSa's test (2023–2026) the company figures did not tell good alarms
+from bad ones. The line changes no alarm and no score; the limits of the words are in the
+[glossary](glossary.md#company).
 
 Below the message: the chart and the buttons for the AI Guide. The rest of this page explains each part; the
 calculations and special cases are in the parts you can unfold.
@@ -210,9 +222,11 @@ Below every alarm and info a **🤖 Guide (File)** button sends the `/ai_prompt`
   left out when unclear. The AI Guide judges the type more exactly from the business.
 
   <details>
-  <summary>The two sentences, the four lines and where the figures come from</summary>
+  <summary>The line Company, the four lines and where the figures come from</summary>
 
-  Then one description per line such as "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns.", "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee." and "(11) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)." With an operating loss line 11 has no rating and says that EV/EBITDA cannot tell whether the stock is cheap or expensive; a high insolvency risk next to such a loss gets the note that losses weigh heavily in this model. In full: "… and its revenue grew 65% last year, better than most large Technology companies (12)." (each number right after its statement; profit, price and growth are positions in the comparison list, not absolute verdicts, and the insolvency risk is the estimate of a model; the sector has the same name as in the market paragraph; the words say what the colour says: cheaper or better for a green bar, more expensive or worse for a red one, "but" between a good and a bad part; without a position "not compared"; the past year-ends: cheaper or more expensive when more than 10 % away from their median, otherwise "about as expensive as" – both values from the yearly accounts, so the value now can differ from the Price line, which uses Yahoo's last 12 months; it is an addition: against its own past a valuation mostly shows how the mood of the market changed) and four lines – **Profit** (gross profit / total assets), **Safety** (Altman Z'': safe above 2.6, grey 1.1–2.6, risk below), **Price** (EV/EBITDA, more bar = cheaper; "loss" with an operating loss; it compares different businesses: one with many factories and machines has a lower EV/EBITDA at the same value, so a low figure alone does not prove a stock cheap) and **Growth** (revenue growth of the last year). Here the bar shows the position among the large companies of the same sector in CaSa's comparison list, about 30 per sector (`quality_list.txt`, 330 companies listed in the USA or European, the same for everyone; the stock itself is left out), because sectors have different normal margins, growth and valuations (a utility is never as profitable per asset as a software company), e.g. `>97%` = more profitable than 97 % of them, not the last 100 days. From the yearly accounts at Yahoo, loaded again after 7 days (the list's at night, see `quality_list` in [Configuration](configuration.md)); not for ETFs and crypto. Financial companies: card, payment and data companies (Visa, Mastercard, PayPal, S&P Global) get all four lines; exchanges with a clearing house (Deutsche Börse, CME) show "exchange" in Profit and Safety (the margins of their members are on their balance sheet); banks, insurers and asset managers show "bank" in Profit, Safety and Price (EV/EBITDA does not fit them). When fewer than 10 companies of the sector have a figure (Visa: its sector in the list are mostly banks), the bar compares with all companies of the list and the words say "large companies". Price uses today's price (the yearly figures are kept up to 7 days). The AI request gets more figures that are not in the message: Profit and Safety a year before (is the company getting stronger or weaker?), free cash flow / net income over the last years (does the profit arrive as money?), EV/EBITDA at each past year-end (cheap against its own past, not only against other companies; rough, from year-end prices; the message shows only their median) and the growth the price assumes (how fast free cash flow would have to grow for 10 years at an expected return of 8 % a year, and how many companies of that size reached such sales growth from 1950 to 2015; rough, from last year's free cash flow). It says whether a company is robust enough to recover from a drop – the studies behind it measure about 12 months, so it is no timing signal
+  In the head the line **Company** (two words: the quality from the mean position of Profit, Safety and Growth in the sector - 60 and above strong, 40 and below weak, at least two of the three -, "(weak balance sheet)" when Safety is in its risk zone, and the valuation from the position of Price - cheaper than 67 % low, than 33 % or fewer high; "not rated (bank)" for banks, insurers and asset managers). In the folded part the same two words as headlines over their lines ("Company quality – strong (71 of 100 within large Technology companies)" over Profit, Safety and Growth, "Company valuation – high" over Price), and below them the sentence that the figures did not tell good alarms from bad ones in CaSa's test.
+
+  Then one description per line such as "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns.", "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee." and "(12) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)." With an operating loss line 12 has no rating and says that EV/EBITDA cannot tell whether the stock is cheap or expensive; a high insolvency risk next to such a loss gets the note that losses weigh heavily in this model. Line 11: "Growth – positive: Its revenue grew 65% last year, better than most large Technology companies." (profit, price and growth are positions in the comparison list, not absolute verdicts, and the insolvency risk is the estimate of a model; the sector has the same name as in the market paragraph; the words say what the colour says: cheaper or better for a green bar, more expensive or worse for a red one; without a position "not compared"; the past year-ends: cheaper or more expensive when more than 10 % away from their median, otherwise "about as expensive as" – both values from the yearly accounts, so the value now can differ from the Price line, which uses Yahoo's last 12 months; it is an addition: against its own past a valuation mostly shows how the mood of the market changed) and four lines – **Profit** (gross profit / total assets), **Safety** (Altman Z'': safe above 2.6, grey 1.1–2.6, risk below), **Growth** (revenue growth of the last year) and **Price** (EV/EBITDA, more bar = cheaper; "loss" with an operating loss; it compares different businesses: one with many factories and machines has a lower EV/EBITDA at the same value, so a low figure alone does not prove a stock cheap). Here the bar shows the position among the large companies of the same sector in CaSa's comparison list, about 30 per sector (`quality_list.txt`, 330 companies listed in the USA or European, the same for everyone; the stock itself is left out), because sectors have different normal margins, growth and valuations (a utility is never as profitable per asset as a software company), e.g. `>97%` = more profitable than 97 % of them, not the last 100 days. From the yearly accounts at Yahoo, loaded again after 7 days (the list's at night, see `quality_list` in [Configuration](configuration.md)); not for ETFs and crypto. Financial companies: card, payment and data companies (Visa, Mastercard, PayPal, S&P Global) get all four lines; exchanges with a clearing house (Deutsche Börse, CME) show "exchange" in Profit and Safety (the margins of their members are on their balance sheet); banks, insurers and asset managers show "bank" in Profit, Safety and Price (EV/EBITDA does not fit them). When fewer than 10 companies of the sector have a figure (Visa: its sector in the list are mostly banks), the bar compares with all companies of the list and the words say "large companies". Price uses today's price (the yearly figures are kept up to 7 days). The AI request gets more figures that are not in the message: Profit and Safety a year before (is the company getting stronger or weaker?), free cash flow / net income over the last years (does the profit arrive as money?), EV/EBITDA at each past year-end (cheap against its own past, not only against other companies; rough, from year-end prices; the message shows only their median) and the growth the price assumes (how fast free cash flow would have to grow for 10 years at an expected return of 8 % a year, and how many companies of that size reached such sales growth from 1950 to 2015; rough, from last year's free cash flow). It says whether a company is robust enough to recover from a drop – the studies behind it measure about 12 months, so it is no timing signal
 
   </details>
 - **Figures** below the summary: one compact numbered list without headers (1 vsSMA200: distance to the 200-day average, 2 R1/S1: room to resistance and support, 3 RSI14: how strongly the price rose compared with how it fell over 14 days, 4 SMA7 and 5 VMA7: the 7-day averages of price and volume, 6 ROC5 and 7 VROC5: their 5-day trend lines; without support/resistance zones R1/S1 is left out and the numbers move up), then the line "Pattern: …"

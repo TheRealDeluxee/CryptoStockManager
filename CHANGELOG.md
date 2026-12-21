@@ -9,8 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- Stocks: a line "Company (info only)" in the head of alarms, `/analyse`, plan and date alerts, e.g. "strong quality, high valuation": two words for the four company lines (Profit, Safety, Growth, Price). The same words stand as headlines over these lines in the folded part. Information only: it changes no alarm and no score, and the message says that these figures did not tell good alarms from bad ones in CaSa's test
+
 ### Changed
 
+- The company lines of the table stand in the order Profit, Safety, Growth, Price (quality first, then the valuation)
 - Backtests: an alarm is released only when it also holds against the market on the same days, not only against an ordinary day of the same asset. No decision changed: no alarm is released
 - Python packages: every installation and update now installs the exact versions CaSa was tested with (they now stand in `requirements.txt`) instead of the newest ones, so an update brings no untested package. `/status` compares with these versions and no longer reports a newer release on PyPI
 - The monthly report of the alarm journal has no column "test" any more: it was always empty, because no alarm passed the backtest

@@ -312,14 +312,14 @@ Written by `/record` (buy, sell, sell all); the columns are the same as on a bro
 ```
 type;symbol;name;action;qty;price;net amount;date;wallet
 crypto;bitcoin;Bitcoin;buy;0.01;;500.0;01/01/2024;
-stock;TTWO;Take-Two;buy;15;200.00;3012.40;18/11/2026;ING
-stock;TTWO;Take-Two;sell;11;188.10;2059.03;09/11/2026;ING
+stock;ACME;Acme;buy;10;150.00;1507.50;02/03/2026;ING
+stock;ACME;Acme;sell;4;160.25;633.10;09/03/2026;ING
 ```
 
 - `qty`: quantity (shares or coins), as on your statement. After a stock split you change nothing: CaSa counts a buy or sale before the split in today's shares (Yahoo's prices and dividends are per today's share; the splits come from Yahoo), e.g. 10 shares bought before Nvidia's 10:1 split count as 100. A sale after the split is entered in new shares, as the broker shows it.
 - `price` (optional): price per unit in EUR from your statement (ING: "Kurs"). Empty = not known.
 - `net amount`: what you paid for a buy **including the fee** or received for a sale **after the fee**, in EUR (ING: "Gegenwert" or "Endbetrag"). Also for stocks quoted in USD or another currency: CaSa compares it with the price converted to EUR, so profit and loss already contain the fees.
-- The fee follows from both: buy = net amount − quantity × price (3012.40 − 15 × 200.00 = 12.40), sale = quantity × price − net amount. It is shown and summed in `/transactions`. A buy below or a sale above quantity × price is rejected (more than one cent apart).
+- The fee follows from both: buy = net amount − quantity × price (1507.50 − 10 × 150.00 = 7.50), sale = quantity × price − net amount. It is shown and summed in `/transactions`. A buy below or a sale above quantity × price is rejected (more than one cent apart).
 - `wallet` (optional): broker or wallet, e.g. `ING` or `Bitvavo`, only for your overview.
 - Dates as `DD/MM/YYYY` or `DD.MM.YYYY`; completely empty lines (e.g. `;;;;;;;;` from a spreadsheet) are ignored.
 

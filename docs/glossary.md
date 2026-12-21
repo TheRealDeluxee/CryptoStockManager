@@ -7,7 +7,7 @@ what it does not mean, and links to the page with the details.
 
 - The first lines: [Lynch type](#lynch-type) · [Trigger](#trigger) · [100d and 100h](#100d-and-100h) ·
   [Score > 8](#score--8)
-- The two scores: [Chart score](#chart-score) · [Investment risk](#investment-risk)
+- The two scores: [Chart score](#chart-score) · [Investment risk](#investment-risk); between them, for stocks, the line [Company](#company)
 - The figure list: [vsSMA200](#vssma200) · [R1/S1](#r1s1) · [RSI14](#rsi14) · [SMA7 and VMA7](#sma7-and-vma7) ·
   [ROC5 and VROC5](#roc5-and-vroc5) · [vsIndex](#vsindex) · [Profit, Safety, Price, Growth](#profit-safety-price-growth)
   · [The bars](#the-bars)
@@ -96,6 +96,19 @@ lowest class, 7 the highest. It is CaSa's own estimate from past prices, not the
 and a future loss can be larger. Chart score and investment risk stand side by side and are not added up: one rates
 today's chart, the other the swings of five years. More: [features](features.md).
 
+### Company
+
+Example: `Company (info only): strong quality, high valuation`. Stocks only, in the daily analysis. Two words for the four lines [Profit, Safety, Growth and Price](#profit-safety-price-growth) of the figure list, so you do not have to read four bars. It is no third score and is not added to the other two.
+
+| Word | From | Limits |
+|---|---|---|
+| strong, average or weak quality | the mean position of Profit, Safety and Growth among the large companies of the same sector (0 to 100; at least two of the three) | 60 and above strong, 40 and below weak |
+| low, average or high valuation | the position of Price (EV/EBITDA) in the same comparison | cheaper than 67 % or more: low; cheaper than 33 % or fewer: high |
+
+`(weak balance sheet)` stands behind the quality when Safety is in its "risk" zone: a mean must not hide that. `n/a` means the figures are missing (valuation also with an operating loss); a bank, insurer or asset manager shows `not rated (bank)`, because three of the four figures do not fit it.
+
+What it does not mean: "strong quality" is no reason to buy and "low valuation" does not prove a stock cheap. The line describes the business. In CaSa's test (2023–2026) these figures did not tell good alarms from bad ones, so the line starts, stops and rates no alarm and is part of no score.
+
 ## The figure list
 
 Each line has a number. The sentences above the list name these numbers in brackets.
@@ -137,15 +150,16 @@ Stocks only: the change of the stock over five days minus that of its index (e.g
 
 ### Profit, Safety, Price, Growth
 
-Stocks only, from the yearly accounts. The bars of Profit, Price and Growth compare the stock with large companies
-of the same sector; Safety has fixed limits:
+Stocks only, from the yearly accounts, in the order of the message: the three quality lines, then the valuation.
+The bars of Profit, Growth and Price compare the stock with large companies of the same sector; Safety has fixed
+limits. The line [Company](#company) in the head sums them up in two words:
 
 | Line | What it is |
 |---|---|
 | Profit | gross profit divided by everything the company owns (total assets) |
 | Safety | the Altman Z''-score, a model's estimate of the insolvency risk, no guarantee: "safe" above 2.6, "risk" below 1.1 |
-| Price | the valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ |
 | Growth | revenue growth of the last year |
+| Price | the valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ |
 
 ### The bars
 

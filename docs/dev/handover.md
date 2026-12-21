@@ -20,33 +20,39 @@ the repo is public. Last update: 21/12/2026.
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
 - b6: the paragraph "Why is the chart score" removed from the messages (`func.analysis_details`, the user's
-  word). `main` is at the beta tag; nothing is unreleased. The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
+  word). **Unreleased on `main`, not pushed (21/12/2026):** unused code removed; exact package versions in
+  `requirements.txt` (one file, the user's wish); the market figure as a condition of the backtest release;
+  not committed yet: the line "Company (info only)" in the head of stock messages and a made-up example
+  booking in `docs/configuration.md`. All of it is meant for ONE beta (0.1.38b7). The animation `docs/casa_typical_day.gif` is the user's (a timeline of the markets, seven steps,
   233 frames, 28.6 s, 720x900); the readme describes it in the alt text.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
-- **808 tests pass** in the `.venv` (21/12/2026, about 1 minute).
+- **819 tests pass** in the `.venv` (21/12/2026, about 1 minute).
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; backup bundle in the private
   `backup/`, details in status.md).
 
 ## 3. Files involved (last session)
 
-- `classes.py`: `split_ratio`, `split_text`, `split_adjust_plans`, `journal_update`, `guide_journal_update`.
-- `main.py`: `_plan_splits` (at the start of `plan_alert_check`), the Guide task `AI_API_TASKS`.
-- `func.py`: `named_sources`, `claude`, `claude_notes`.
-- `backtests/common.py`: `effective_weeks`, `deflated_sharpe`, `needed_excess`, `judge`;
-  `backtests/power_check.py`.
-- Docs: `backtesting.md`, `decisions.md`, `status.md`, `docs/configuration.md`, `docs/commands.md`, readme.
-- Tests (private): `tests/test_plans.py`, `test_backtest_power.py`, `test_claude.py`, `test_ai_api.py`.
+- `func.py`: `quality` (order Profit, Safety, Growth, Price; `shares`, `zone`), `company_summary`,
+  `COMPANY_NOTE`, `analysis_details` (head line, two headlines in the folded part).
+- `main.py`: `version_checks` (compares with the exact versions of `requirements.txt`).
+- `backtests/common.py`: `market_check`, `release(..., market=)`, `judge`; `backtests/power_check.py`:
+  `decisions`, `market_only`.
+- `requirements.txt` (exact versions; `constraints.txt` existed for a few hours and is gone).
+- Docs: `glossary.md` (section Company), `alerts.md`, `features.md`, `configuration.md`, `backtesting.md`,
+  `decisions.md`, `status.md`, `CHANGELOG.md`.
+- Tests (private): `tests/test_quality.py`, `test_constraints.py`, `test_backtest_power.py`,
+  `test_review.py`, `test_installer.py`.
 
 ## 4. What changed (last session)
 
-- A stock split converts the prices of a plan (message in Telegram, `planalert.ini.bak` before it) and both
-  journals count per today's share (decisions.md "Stock splits in plans and journals").
-- The Guide's sources get their links below the answer from the names in the text; four sentences of the task
-  were merged ("you" instead of "I", words per section, own breaks named as the reader's check).
-- The backtest release counts the overlap of the weeks; all 24 alarm decisions stay "not released".
-- The open findings of the external re-check of 21/12/2026 are a list in status.md.
+- Four points of the external re-check: unused code removed (N1); exact package versions (M7); a backtest
+  release needs the market figure in both halves, the power check decides like `judge` (H2 rest; all 24 alarm
+  decisions stay "not released"); tests on GitHub (H3) scanned for private data, the rest waits for the user.
+- Stocks get a line "Company (info only): strong quality, high valuation" between chart score and investment
+  risk; it changes no alarm and no score (decisions.md "The line Company is information").
+- The names "Chart score" and "Investment risk" stay (the user's decision): do not offer a rename again.
 
 ## 5. What failed and why (do not repeat)
 
@@ -73,13 +79,15 @@ Waiting for the user - ask, do not assume:
 2. GitHub: the rule sets "Protect main" and "Protect tags" are active since 21/12/2026 (no delete, no forced
    push, no moved tag; nobody exempt - switch a rule set off in the settings before deleting a tag). Open:
    two-factor sign-in, only the user can check it.
-3. The rest of the re-check (status.md "Open findings"): tests into a private repository, a lock file for the
-   packages, dead code, the outdated Serena notes, `--force` in the update.
+3. Ask before every commit of the Company line, before every push and before the beta 0.1.38b7 (show what
+   goes out). Tests on GitHub: the user chooses public or a private second repository (also for CLAUDE.md),
+   then the workflow. Still open from the re-check: the outdated Serena notes, `--force` in the update.
 4. Guide: no real answer was read since the task changed (length, "you", source links). Ask before a paid call
    (about 0.30 USD with Sonnet) and say how the model is chosen; an Opus comparison only after that. Facts that
    differ between two runs are not fixed.
-5. On the Pi and in Telegram, after the update to the beta: a real `/analyse`, a plan alert and a chart with
-   `phases = yes`; config.ini there has `[beta] patterntraining = yes` and config.ini.bak exists.
+5. On the Pi and in Telegram, after the update to the beta: a real `/analyse` of a stock (the line Company,
+   the table order, the two headlines), `/status` ("Libs version ok" after the update installed the exact
+   versions), a plan alert and a chart with `phases = yes`; config.ini there has `[beta] patterntraining = yes` and config.ini.bak exists.
 6. Still open: data-quality stages 3 and 4; the Lynch type "turnaround" for a fast grower with losses; the beta
    mark for the chart patterns; new screenshots for the docs (the readme pictures show an older layout; light
    and dark mode unchecked); `docs/alerts.md` and `docs/configuration.md` once in a browser on GitHub.

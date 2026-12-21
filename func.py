@@ -3858,10 +3858,11 @@ def quality(symbol, name, peers, prices=None):
              tone('profit')),
             ('Safety', financial or ('no data' if safety is None else f"{safety:.1f}"), shares['safety'],
              zone or '–', {'safe': 1, 'risk': -1}.get(zone, 0)),
+            ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth')),
             ('Price', 'bank' if financial == 'bank' else 'loss' if price == 'loss' else 'no data' if price is None
-             else f"{price:.0f}x", shares['price'], label('price'), tone('price')),
-            ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth'))]
-    # two plain sentences, each about two of the four lines: (1) Profit and Safety, (2) Price and Growth
+             else f"{price:.0f}x", shares['price'], label('price'), tone('price'))]
+    # the order since 21/12/2026: quality (Profit, Safety, Growth), then valuation (Price) - as company_summary
+    # two plain sentences: (1) the quality lines, (2) the valuation
     # without a rank (fewer than QUALITY_MIN_PEERS companies with the figure) no comparison word: missing is not
     # "average" (ChatGPT review 13/12/2026)
     def level(share, high, low, middle, none):
@@ -3931,13 +3932,11 @@ def quality(symbol, name, peers, prices=None):
                  + (f"cheaper than at its past year-ends ({basis})" if past_tone == 1 else
                     f"more expensive than at its past year-ends ({basis})" if past_tone == -1 else
                     f"about as expensive as at its past year-ends ({basis})"))
-    # "but" when price and growth point in different directions (cheap but shrinking, expensive but growing);
-    # not twice in one sentence
-    joint = 'but' if tone('price') * tone('growth') == -1 and ' but ' not in cost else 'and'
+    first += f"; {grew} [[2]]"
     # EBITDA is not the operating profit (that is EBIT): named as what it is
     second = (f"Measured by EV/EBITDA (company value against earnings before interest, tax, depreciation and "
-              f"amortisation), {cost} [[0]], {joint} {grew} [[1]]"
-              if isinstance(price, (int, float)) else f"{cost} [[0]], {joint} {grew} [[1]]")
+              f"amortisation), {cost} [[0]]"
+              if isinstance(price, (int, float)) else f"{cost} [[0]]")
     second = second[0].upper() + second[1:]
     kind = lynch_type(own)   # shown below the name in the header (lynch_line)
 
@@ -3964,8 +3963,8 @@ def quality(symbol, name, peers, prices=None):
     about_price = ('EBITDA is negative, so EV/EBITDA says nothing: CaSa cannot tell from it whether the stock is '
                    'cheap or expensive' if price == 'loss' else
                    f"Measured by EV/EBITDA, {cost}" if isinstance(price, (int, float)) else cost[0].upper() + cost[1:])
-    descriptions = [about_profit, about_safety, about_price, grew[0].upper() + grew[1:]]
-    sentences = [(first, [0, 1]), (second, [2, 3])]
+    descriptions = [about_profit, about_safety, grew[0].upper() + grew[1:], about_price]
+    sentences = [(first, [0, 1, 2]), (second, [3])]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
         None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the {groups['profit']} in the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
@@ -3979,9 +3978,53 @@ def quality(symbol, name, peers, prices=None):
          'exchange': "exchange with a clearing house (its members' margins are on its balance sheet): profit and "
                      "safety figures not applicable"}.get(financial),
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
-    return {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'descriptions': descriptions,
-            'ai': ai or 'not available',
-            'count': len(others), 'lynch': kind, 'group': groups['profit']}
+    result = {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'descriptions': descriptions,
+              'ai': ai or 'not available',
+              'count': len(others), 'lynch': kind, 'group': groups['profit'],
+              # for company_summary: the ranks (0-100, None without one), the Altman zone, the kind of company
+              'shares': shares, 'zone': zone, 'financial': financial, 'loss': price == 'loss'}
+    summary = company_summary(result)
+    if ai:   # the AI reads the same two words as the message, with what they are worth
+        result['ai'] += (f"; CaSa's summary line: {summary['line']} (quality = mean sector rank of profit, safety "
+                         "and growth; information about the business only: in CaSa's backtest 2023-2026 these "
+                         "figures did not tell good alarms from bad ones)")
+    return result
+
+
+COMPANY_NOTE = ("The company figures describe the business. In CaSa's test (2023–2026) they did not tell good "
+                "alarms from bad ones.")
+
+
+def company_summary(quality_info):
+    """The line "Company" of a message (the user, 21/12/2026): the four company figures in two words, quality and
+    valuation apart. Information only - it starts, stops and rates no alarm and is part of no score: a test
+    of 21/12/2026 (docs/dev/backtesting.md) found no figure that told good alarms from bad ones.
+    quality: the mean sector rank (0-100) of Profit, Safety and Growth, at least two of them: 60 and above
+    'strong', 40 and below 'weak', else 'average'; None without two ranks. warning: the Altman zone is 'risk'
+    (a mean must not hide it) - shown as "(weak balance sheet)". valuation: the rank of Price (cheaper =
+    higher): 67 and above 'low', 33 and below 'high', else 'average'; None without a rank.
+    A bank, insurer or asset manager is not rated; for an exchange with a clearing house only Growth counts,
+    which is not enough for a quality word. Returns {'line', 'quality_word', 'quality_rank', 'quality_text',
+    'valuation_word', 'valuation_text', 'warning'}; None without quality_info."""
+    if not quality_info or 'shares' not in quality_info:
+        return None
+    financial, shares = quality_info.get('financial'), quality_info['shares']
+    if financial == 'bank':
+        return {'line': 'not rated (bank)', 'quality_word': None, 'quality_rank': None,
+                'quality_text': 'not rated (bank)', 'valuation_word': None, 'valuation_text': None, 'warning': False}
+    keys = ('growth',) if financial == 'exchange' else ('profit', 'safety', 'growth')
+    ranks = [shares[key] for key in keys if shares.get(key) is not None]
+    rank = sum(ranks) / len(ranks) if len(ranks) >= 2 else None
+    word = None if rank is None else 'strong' if rank >= 60 else 'weak' if rank <= 40 else 'average'
+    warning = quality_info.get('zone') == 'risk' and not financial
+    quality_text = ('quality n/a' if word is None else f"{word} quality") + (' (weak balance sheet)' if warning else '')
+    price = shares.get('price')
+    valuation = None if price is None else 'low' if price >= 67 else 'high' if price <= 33 else 'average'
+    valuation_text = (f"{valuation} valuation" if valuation else
+                      'valuation n/a (loss)' if quality_info.get('loss') else 'valuation n/a')
+    return {'line': f"{quality_text}, {valuation_text}", 'quality_word': word, 'quality_rank': rank,
+            'quality_text': quality_text, 'valuation_word': valuation, 'valuation_text': valuation_text,
+            'warning': warning}
 
 
 def past_text(past, now=None):
@@ -4402,14 +4445,24 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     if quality_info and not hourly:
         company = (('Profit', {1: 'The business earns well on what it owns.', -1: 'The business earns little on what it owns.'}),
                    ('Safety', {1: 'A good sign, no guarantee.', -1: 'A warning sign of a model, no forecast.'}),
-                   ('Price', {1: 'A low valuation leaves room, but does not prove a stock cheap.',
-                                          -1: 'A high valuation needs growth to justify it.'}),
                    ('Growth', {1: 'The business grows faster than its peers.',
-                               -1: 'The business grows more slowly than its peers.'}))
+                               -1: 'The business grows more slowly than its peers.'}),
+                   ('Price', {1: 'A low valuation leaves room, but does not prove a stock cheap.',
+                                          -1: 'A high valuation needs growth to justify it.'}))
+        # two headlines that repeat the words of the line "Company" in the head, so one sees what they are made of
+        summary = company_summary(quality_info)
+        if summary is None or summary['valuation_text'] is None:   # figures without ranks (old data); a bank
+            headlines = ['Company' + (f" – {summary['line']}" if summary else '')] * 4
+        else:   # the word of the head first, then what it is made of
+            within = (f" ({summary['quality_rank']:.0f} of 100 within {quality_info['group']})"
+                      if summary['quality_rank'] is not None else '')
+            headlines = [f"Company quality – {summary['quality_word'] or 'n/a'}"
+                         f"{' (weak balance sheet)' if summary['warning'] else ''}{within}"] * 3 + [
+                "Company valuation – " + summary['valuation_text'].replace(' valuation', '').replace('valuation ', '')]
         for index, (label, meanings) in enumerate(company):
             shown_value, tone_now = quality_info['rows'][index][1], quality_info['rows'][index][4]
             unrated = shown_value in ('no data', 'loss', 'bank', 'exchange')
-            notes.append(('Company', label, 'profit-safety-price-growth', None if unrated else tone_now,
+            notes.append((headlines[index], label, 'profit-safety-price-growth', None if unrated else tone_now,
                           quality_info['descriptions'][index],
                           'This figure cannot be rated.' if unrated else meanings.get(tone_now, 'Neither good nor bad.')))
     lines_text, group_now = [], None
@@ -4421,6 +4474,8 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                 lines_text.append(html.escape(f"{day_sentence}.", quote=False))
         lines_text.append(f"({number}) {glossary_link(label, anchor)} – {rating[tone_now]}: "
                           + html.escape(f"{sentence.rstrip('.')}. {meaning}", quote=False))
+    if quality_info and not hourly:   # what the company lines are worth (the test of 21/12/2026)
+        lines_text.append('\n' + html.escape(COMPANY_NOTE, quote=False))   # its own paragraph: about both headlines
     if pattern_sentence:
         lines_text.append('\n' + html.escape(pattern_sentence, quote=False))
     described = "<b>What do these indicators mean?</b>\n" + "\n".join(lines_text)
@@ -4432,6 +4487,9 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     score_word = '' if rank is None else 'low' if rank <= 3 else 'high' if rank >= 8 else 'medium'
     head = [f"{glossary_link('Chart score', 'chart-score')}: "
             + (f"{rank}/10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
+    company_line = company_summary(quality_info) if quality_info and not hourly else None
+    if company_line:   # information only, said in the line itself: it is no score and rates no alarm
+        head.append(f"{glossary_link('Company', 'company')} (info only): {html.escape(company_line['line'])}")
     if risk:
         head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
     head = "<b>" + "\n".join(head) + "</b>"

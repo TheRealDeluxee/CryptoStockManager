@@ -268,8 +268,13 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     again afterwards. Read back from the API; a forbidden push was not tried. Still open: two-factor
     sign-in (only the user can check it); the update fetches tags with `--force` (without it a moved tag
     stops the update with an error).
-  - Tests and CLAUDE.md only local (H3): no automatic check on GitHub. Before publishing tests: look for
-    private data in them.
+  - Tests and CLAUDE.md only local (H3): no automatic check on GitHub. **Scan done 21/12/2026** (57 files: the
+    values of config.ini, the numbers of the user's own files near the same asset, broker, paths, names, key
+    shapes): the example booking of `docs/configuration.md` and of one test now has made-up values; no key,
+    token or chat id; the keys in the tests are made up. Many tests use names of assets as examples, with made-up numbers. **Waiting for the user:**
+    public repository or a private second one (also for CLAUDE.md); then the workflow
+    `.github/workflows/tests.yml`.
+  - Line "Company" (the user's task of 21/12/2026, built with the changes proposed in the check): `func.company_summary` (quality word from the mean sector rank of Profit, Safety, Growth: 60/40; valuation word from the rank of Price: 67/33; "(weak balance sheet)" in the Altman zone "risk"; bank "not rated"), shown in the head of every daily stock message (alarm, `/analyse`, plan and date alerts) as "Company (info only): …", as two headlines in the folded part and in the quality line of the AI request (no change of the template). Table order now Profit, Safety, Growth, Price. Not in "At a glance" (the head already has it). Information only: no alarm, score or backtest reads it (test in `tests/test_quality.py`). Words differ from the task: "low/high valuation" instead of cheap/expensive, "weak balance sheet" instead of "insolvency warning". Not seen in Telegram.
   - Backtest, market figure (H2 rest), **done 21/12/2026**: a release now also needs the market figure in both
     halves (`common.market_check`, rule in backtesting.md before the code); the power check decides like
     `judge` (overlap, market); a signal that only rises with the market is released 0/12, an edge of 6 points
