@@ -20,7 +20,6 @@ WIN_ROOT=$( (command -v cygpath >/dev/null && cygpath -w "$ROOT") || echo "$ROOT
 echo "=== CaSa image $VERSION"
 echo "=== 1/3 Python packages list (CaSa itself comes from GitHub at the first login)"
 cp requirements.txt "$FILES/requirements.txt"
-cp constraints.txt "$FILES/constraints.txt"
 echo "CaSa image, built $(date +%d/%m/%Y) (packages of CaSa $VERSION)" > "$FILES/casa-image"
 
 echo "=== 2/3 Raspberry Pi OS + CaSa with pi-gen (about 1-2 hours)"

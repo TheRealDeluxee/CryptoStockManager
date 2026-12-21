@@ -47,7 +47,6 @@ fundamentals_cache.json.tmp
 /image/deploy
 /image/build
 /image/stage-casa/00-casa/files/requirements.txt
-/image/stage-casa/00-casa/files/constraints.txt
 /image/stage-casa/00-casa/files/casa-image
 # notes for Claude Code: only local
 /CLAUDE.md

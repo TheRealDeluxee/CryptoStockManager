@@ -6,7 +6,6 @@
 
 install -d "${ROOTFS_DIR}/opt/casa-venv-setup"
 install -m 644 files/requirements.txt "${ROOTFS_DIR}/opt/casa-venv-setup/requirements.txt"
-install -m 644 files/constraints.txt "${ROOTFS_DIR}/opt/casa-venv-setup/constraints.txt"
 on_chroot << 'EOF'
 python3 -m venv /opt/casa-venv
 /opt/casa-venv/bin/python -m pip install --no-cache-dir --upgrade pip

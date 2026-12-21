@@ -15,6 +15,5 @@
 | `install_casa.bat` | Setup wizard for Windows: installs Python and CaSa, asks for the keys, writes `start_casa.bat` |
 | `image/` | Building the CaSa image for the Raspberry Pi (pi-gen) |
 | `docs/` | Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting) |
-| `requirements.txt` | Python packages CaSa needs (ranges) |
-| `constraints.txt` | The exact package versions CaSa was tested with; `requirements.txt` reads it, so every installation and update gets these versions |
+| `requirements.txt` | The Python packages CaSa needs, in the exact versions it was tested with: every installation and update gets these versions |
 | `quality_list.txt` | Comparison list of the quality figures: 330 large companies, 30 per sector, listed in the USA or European (chosen by `backtests/quality_list.py`; changed only by an update) |

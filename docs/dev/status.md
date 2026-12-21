@@ -282,10 +282,10 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
   - Splits (M2): **done in 0.1.38b4** - `cl.split_adjust_plans` (plans, with a message and a backup),
     `cl.split_ratio` in both journal updates. Not seen with a real split.
   - Score (rest of M3): the 5-day slope counts twice, "trend" is the height of the price, the fixed 10 % limit.
-  - One data source, open package versions (M7), **package versions done 21/12/2026**: `constraints.txt`
-    with the versions of the user's Pi (Python 3.13), read by the line `-c constraints.txt` in
-    requirements.txt, so all four ways of installing follow it without a new command (decisions.md "Exact
-    package versions"). All tests pass with these versions in a fresh environment on Windows. Not seen: an
+  - One data source, open package versions (M7), **package versions done 21/12/2026**: requirements.txt
+    holds the exact versions of the user's Pi (Python 3.13) for all packages, also the ones that come
+    along, so all four ways of installing follow it without a new command (decisions.md "Exact package
+    versions"; first built with a second file constraints.txt, merged at the user's wish). All tests pass with these versions in a fresh environment on Windows. Not seen: an
     update on the Pi with the file; a new image build. Open: one data source (Yahoo).
   - Unused code (N1), **done 21/12/2026** (removed, also the column "test"): columns Mom10, VMom10, VWMA20, Fast EMA Slope, Diff EMA; `google_trends`, `load_csv`,
     `save_csv` in func.py; the field `promt` in classes.py; `ALARM_BACKTEST_EXCESS` is empty, so the column
