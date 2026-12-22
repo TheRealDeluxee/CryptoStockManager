@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+- Readme: a short section "Support CaSa" about who builds CaSa and how to support it
+
 ## [0.1.38b13] – 2026-12-22 (beta)
 
 ### Changed

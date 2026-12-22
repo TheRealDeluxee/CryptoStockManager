@@ -98,9 +98,17 @@ Price alerts helped, but I wanted more control over when and why they arrived. I
 
 So I built CaSa. Its name means "home" in Spanish, after the goal that started it.
 
-CaSa is free and open source. Trust matters when money is involved, so anyone can inspect the code behind its analyses and alerts.
+One question stayed with me: how can I trust a signal if I don't understand how it was generated? That is why CaSa is free and open source. Anyone can inspect the code behind its analyses and alerts.
 
 Whatever you are saving for, CaSa helps you stay informed while you get on with your day. Ideas and feedback are welcome. See the [roadmap](docs/roadmap.md) for what is next.
+
+## Support CaSa
+
+I am Christoph, a mechanical engineer from Germany. Programming is my hobby: I build CaSa in my spare time, with AI as a coding partner. It began as a small experiment during a holiday and stayed, because building each figure taught me how it works.
+
+CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
+
+[Sponsor CaSa on GitHub](https://github.com/sponsors/TheRealDeluxee), where you can also read the longer story. A star, a bug report or an idea helps just as much.
 
 ## Documentation
 
