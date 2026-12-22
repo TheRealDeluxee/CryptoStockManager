@@ -48,11 +48,6 @@ came out. So far no signal showed a proven advantage over an ordinary day
 - **Disclaimer in the start message.** The README has one, and every alarm ends with "Not a buy decision: no
   proven edge in the backtest"; the start message has none yet.
 
-**Setup**
-
-- **Beta versions on Windows.** `install_casa.bat` installs the newest stable version. A beta can be tried
-  on the Raspberry Pi today ([Updates](installation.md#updates-stable-versions-and-beta-versions)).
-
 **Indicators and charts**
 
 - **Market overview in the evening summary:** the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei
