@@ -16,12 +16,14 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.39** (tag `v0.1.39`, 22/12/2026): the betas 0.1.39b1-b7 as one version, one
-  entry in `CHANGELOG.md`; the betas of 0.1.40 are newer (below). It contains (sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
+- **Newest stable release: 0.1.40** (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,
+  one entry in `CHANGELOG.md`; no beta is newer. Not seen in Telegram by Claude: `/new_asset`, the back buttons,
+  "Breakout", "Plan active".
+- Stable 0.1.39 before it (tag `v0.1.39`, 22/12/2026): the betas 0.1.39b1-b7 as one version. It contains (sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
   versions" below a package warning of `/status`, the link "Suggest an idea" in the start message. Details: status.md, first entries.
 - The roadmap has no point "beta versions on Windows" (the user took it out), although the installer now asks.
-- **Newest beta: 0.1.40b4** (tag `beta-0.1.40b4`, 22/12/2026): a way back in every menu (`telegram_bot._cb_nav`,
+- **Last beta: 0.1.40b4** (tag `beta-0.1.40b4`, 22/12/2026): a way back in every menu (`telegram_bot._cb_nav`,
   "⬅ Back" below the pages of `/alert` and `/settings`, "✖ Cancel" where a choice had none,
   `tests/test_back_buttons.py`) and a name in the one-line form of `/new_asset`. `CLAUDE.md` got the lessons of
   the session. Beta 0.1.40b3 before it: "New asset" is a button below the list of

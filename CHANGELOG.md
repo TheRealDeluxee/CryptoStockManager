@@ -9,26 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.40b4] – 2026-12-22 (beta)
+## [0.1.40] – 2026-12-22
+
+The test versions 0.1.40b1 to 0.1.40b4 as a stable version.
 
 ### Added
-- `/new_asset` in one line takes a name behind the symbol: `/new_asset stock SAP.DE SAP`
+- `/new_asset` (also the button **➕ New asset** below the list of assets: `/alert` → **Assets**): adds a stock, ETF, commodity or coin to `assets.ini` in Telegram. CaSa asks for the kind and the symbol, saves only a symbol it gets a price for, shows price, currency and name, and asks whether the alarm analysis is on or off. In one line: `/new_asset stock SAP.DE SAP` (the name is optional). The file from before is kept as `assets.ini.bak`
 - A way back in the menus of the bot: **⬅ Back** below the pages of `/alert` (Assets, Signals, Dates, Plans) and of `/settings` (Pause, Demo, Privacy) shows the menu again; in `/new_asset` it leads back to the choice of the kind
 - **✖ Cancel** where a choice had none: "Delete which plan?" and "Delete which event?", the language question before a Guide, and the choice of an asset for `/analyse`, the Guide and `/transactions`
-
-## [0.1.40b3] – 2026-12-22 (beta)
-
-### Changed
-- **New asset** is a button below the list of assets (`/alert` → **Assets**) and no longer a button of its own in the menu `/alert`
-
-## [0.1.40b2] – 2026-12-22 (beta)
-
-### Added
-- `/new_asset` (also the button **New asset** in `/alert` and below the list of `/smart_alert`): adds a stock, ETF, commodity or coin to `assets.ini` in Telegram. CaSa asks for the kind and the symbol, saves only a symbol it gets a price for, shows price, currency and name, and asks whether the alarm analysis is on or off. The file from before is kept as `assets.ini.bak`
-
-## [0.1.40b1] – 2026-12-22 (beta)
-
-### Added
 - Plans can watch a breakout: `break-above = <price>` in the one-line form or the block of `/plan_alert` (and in a plan the Guide suggests) sends one message "Breakout" after the first finished daily close above that price. It needs a stop-plan below it, lies above the buy-zone and below the sell-zone, and a price already above it is refused. CaSa keeps it next to `planalert.ini` (in `plan_meta.json`), so an older CaSa still reads the plans
 - Guide: it may suggest a breakout plan only when the stop rests on a confirmed low; with a low that is still provisional it writes "No plan:" and names the day from which the low would count as confirmed. Room and risk of such a plan are computed from `break-above`
 - Guide journal: every answer of the Guide (API) records what it did about a plan (suggested, unchanged, none, or a block that could not be saved) and the Guide's reason; the monthly report says how often a plan was suggested. An older `guide_journal.csv` gets the two columns at the start (`guide_journal.csv.bak` is the file from before)

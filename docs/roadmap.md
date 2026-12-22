@@ -105,7 +105,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (33 entries)</summary>
+<summary>What is already part of CaSa (34 entries)</summary>
 
 **Usability**
 
@@ -121,6 +121,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
+- **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
+  ends a choice.
 - **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
   `assets.ini`.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
