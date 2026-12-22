@@ -95,6 +95,12 @@ Ideas that are only built when a test or a precondition allows it.
 - **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
 - **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
 - **One result page per backtest:** today all results are in one long log for developers.
+- **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
+- **Setup in Telegram:** add assets and change settings in the chat. Today assets are entered in the file
+  `assets.ini` ([Configuration](configuration.md)).
+- **Reminder after one year:** a message on the day a crypto position has been held for more than one year
+  (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
+  than one year, but sends no reminder.
 
 ## Done
 

@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+- Roadmap: three ideas of the old list on GitHub taken over (Docker image, setup in Telegram, reminder after one year)
+
 ## [0.1.39b1] – 2026-12-22 (beta)
 
 ### Added
