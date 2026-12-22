@@ -129,7 +129,7 @@ asks for your bot and keys.
    | The window shows | What you do |
    |---|---|
    | `Press Enter to start, or close this window to cancel ...` | Press Enter |
-   | `Step 1/3: Folder for CaSa` | Press Enter to use the folder of `install_casa.bat`, or type another folder. The window then names the version it will load: `Newest CaSa release: v…` |
+   | `Step 1/3: Folder for CaSa` | Press Enter to use the folder of `install_casa.bat`, or type another folder. The window then names the version it will load: `Newest stable version: …`. When a test version (beta) is out, it asks which one you want; Enter takes the stable one |
    | `Step 2/3: Your Telegram bot` | Paste the token with a right-click or Ctrl+V, then Enter. The token on the screen turns into `*` |
    | `Token OK: your bot is @…` | Open Telegram, send your bot any message (e.g. hello), then press Enter in the window. You should now see `Chat id found: …` |
    | `Step 3/3: API keys (optional)` | Paste the CoinGecko key and the Claude key, or press Enter for none. With a Claude key the wizard asks which Claude model should answer (1–3; 1 is the recommended one) |
@@ -437,7 +437,7 @@ CaSa has two kinds of versions:
 
 | Way | Which version it takes |
 |---|---|
-| `install_casa.bat` (Windows) | Always the newest stable version, also when you start it again later |
+| `install_casa.bat` (Windows) | The newest stable version. When a newer beta is out, it asks: `1` = stable (Enter), `2` = the beta |
 | The wizard of the Raspberry Pi (`casa-setup`, first run) | The newest stable version |
 | `casa-update` on the Raspberry Pi, without a version | The newest stable version. With a version it takes exactly that one, also an older one or a beta |
 | The daily update check and `/update` in Telegram | Stable versions only. With `betaupdates = yes` in `config.ini` also beta versions |
@@ -448,15 +448,17 @@ never goes back to an older version by itself. While a beta version runs, the st
 `(beta)` behind the version. All details and the way back to a stable version: [Configuration](configuration.md).
 
 The button **⬆ Update now** works with the CaSa image for the Raspberry Pi. On Windows, start `install_casa.bat`
-again to get a new stable version.
+again to get a new version: it asks whether to update the program files and, when a beta is out, whether you
+want the stable version or the beta. If the CaSa in the folder is newer than the version you chose, it keeps
+the program files unless you answer `y` to going back.
 
 <details>
 <summary>Technical details: how the versions are chosen</summary>
 
 - A stable version has a version tag (a name for one exact state of the program files on GitHub) of the form
   `v0.1.12`, a beta version one of the form `beta-0.1.38b1`.
-- `install_casa.bat`, `casa-setup` and `casa-update` without a version look only at the tags that start with `v`
-  and take the highest one.
+- `casa-setup` and `casa-update` without a version look only at the tags that start with `v` and take the
+  highest one. `install_casa.bat` does the same and offers a beta only when it is newer than that version.
 - If a beta version runs and you start `casa-update` without a version, it changes nothing: the newest stable
   version can be older than your beta. It tells you to update with `/update` in Telegram or to name a version, e.g.
   `casa-update v0.1.12`.

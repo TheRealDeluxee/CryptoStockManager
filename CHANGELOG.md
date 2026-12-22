@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+- Windows: `install_casa.bat` asks whether you want the stable version or the test version (beta) when a beta newer than the stable version is out; Enter takes the stable one
+
+### Changed
+- Windows: `install_casa.bat` no longer puts an older version over a newer CaSa without asking ("Go back to the older version …?", Enter keeps the program files)
+
 ## [0.1.38] – 2026-12-22
 
 ### Added

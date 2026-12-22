@@ -204,12 +204,74 @@ def last_chat_id(token):
     return str(chats[-1]) if chats else ''
 
 
-def newest_release():
-    tags = json.loads(fetch(f'https://api.github.com/repos/{REPO}/tags?per_page=100'))
-    versions = [t['name'] for t in tags if re.fullmatch(r'v\d+(\.\d+)*', t['name'])]
-    if not versions:
+STABLE_TAG = re.compile(r'v(\d+(?:\.\d+)*)')                 # v0.1.38
+BETA_TAG = re.compile(r'beta-(\d+(?:\.\d+)*)b(\d+)')          # beta-0.1.39b1
+VERSION_LINE = re.compile(r'^VERSION = "(\d+(?:\.\d+)*)(?:b(\d+))?"', re.M)
+
+
+def version_key(numbers, beta=None):
+    """A version as a value to compare, as in main.py: 0.1.38b2 < 0.1.38 < 0.1.39b1."""
+    release = [int(part) for part in numbers.split('.')]
+    while len(release) > 1 and release[-1] == 0:
+        release.pop()
+    return (tuple(release), 0, int(beta)) if beta is not None else (tuple(release), 1, 0)
+
+
+def tag_key(tag):
+    """The value to compare of a version tag, None for any other name (only these two forms are downloaded)."""
+    match = STABLE_TAG.fullmatch(tag) or BETA_TAG.fullmatch(tag)
+    return version_key(*match.groups()) if match else None
+
+
+def newest_releases():
+    """(newest stable version tag, newest test version tag that is newer than it or '')"""
+    tags = [str(t.get('name', '')) for t in json.loads(fetch(f'https://api.github.com/repos/{REPO}/tags?per_page=100'))]
+    stable = [tag for tag in tags if STABLE_TAG.fullmatch(tag)]
+    if not stable:
         raise SetupError('No CaSa release found on GitHub.')
-    return max(versions, key=lambda v: tuple(int(x) for x in v[1:].split('.')))
+    newest = max(stable, key=tag_key)
+    betas = [tag for tag in tags if BETA_TAG.fullmatch(tag) and tag_key(tag) > tag_key(newest)]
+    return newest, (max(betas, key=tag_key) if betas else '')
+
+
+def tag_name(tag):
+    """'0.1.38' for v0.1.38, '0.1.39b1 (test version)' for beta-0.1.39b1."""
+    return tag[len('beta-'):] + ' (test version)' if tag.startswith('beta-') else tag[1:]
+
+
+def installed_version(folder):
+    """(version text, value to compare) of the CaSa in the folder, (None, None) without one."""
+    try:
+        with open(os.path.join(folder, 'main.py'), encoding='utf-8') as file:
+            match = VERSION_LINE.search(file.read())
+    except OSError:
+        match = None
+    if not match:
+        return None, None
+    return match.group(1) + (f'b{match.group(2)}' if match.group(2) else ''), version_key(*match.groups())
+
+
+def choose_release(folder, stable, beta):
+    """The tag to download: the stable version, or the test version when there is one and you ask for it.
+    '' = keep the program files: the CaSa in the folder is newer and you did not ask to go back (Enter = keep)."""
+    print(f'Newest stable version: {stable[1:]}')
+    tag = stable
+    if beta:
+        print(f'A test version is also available: {beta[len("beta-"):]}')
+        print('  Test versions bring new functions earlier and can still have errors.')
+        while True:
+            answer = ask('Which one do you want? 1 = stable (recommended), 2 = test version', '1')
+            if answer in ('1', '2'):
+                break
+            print('Please type 1 or 2.')
+        tag = beta if answer == '2' else stable
+    installed, key = installed_version(folder)
+    if key is not None and key > tag_key(tag):
+        print(f'CaSa {installed} in this folder is newer than {tag.lstrip("v")}.')
+        if not yes(f'Go back to the older version {tag.lstrip("v")}? Your own files stay.', default=False):
+            print('The program files are kept as they are.')
+            return ''
+    return tag
 
 
 def download(tag, folder):
@@ -419,19 +481,19 @@ def main():
     tag = ''
     if program == 'download':
         try:
-            tag = newest_release()
+            stable, beta = newest_releases()
         except SetupError:
             raise
         except Exception:
             raise SetupError('GitHub cannot be reached. Please check the internet connection.')
-        print(f'Newest CaSa release: {tag}')
+        tag = choose_release(folder, stable, beta)
     config = user_file(folder, 'config.ini')
     bot = ask_telegram(config)
     keys = ask_keys(config, bot is None)
 
     header('Summary')
     print(f'Folder:              {folder}')
-    print(f'CaSa:                {f"download release {tag}" if tag else "keep the program files"}')
+    print(f'CaSa:                {f"download version {tag_name(tag)}" if tag else "keep the program files"}')
     print(f'Telegram bot:        {f"@{bot[2]} (chat id {bot[1]})" if bot else "unchanged"}')
     if keys:
         print(f'CoinGecko key:       {"set" if keys["coingecko"] else "none"}')

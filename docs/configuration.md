@@ -408,7 +408,8 @@ version that follows it.
 - If your `config.ini` has a `[beta]` section without the line `betaupdates`, add the line yourself (CaSa does not
   change the file for it), then `/restart`.
 - Back to a stable version at once: on the Pi `casa-update v<version>` with the version you want, on Windows
-  `install_casa.bat`, which always takes the newest stable version. Your files stay.
+  `install_casa.bat`: choose the stable version and answer `y` when it asks whether to go back to the older
+  version. Your files stay.
 - Files a newer version changed are not overwritten by an older one. An older version can refuse a
   `guide_journal.csv` with newer columns: the Guide journal pauses there and continues after the next update
   (`guide_journal.csv.bak` is the file from before). It ignores `plan_meta.json`.

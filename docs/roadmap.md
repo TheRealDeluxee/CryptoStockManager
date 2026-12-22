@@ -113,7 +113,8 @@ Ideas that are only built when a test or a precondition allows it.
 **Setup**
 
 - **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
-- **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys.
+- **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
+  version is out, whether you want the stable version or the test version.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image).
 - **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
 

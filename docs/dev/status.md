@@ -2,6 +2,9 @@
 
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
+## Not released yet
+- `install_casa.bat` (22/12/2026, the user's wish): `newest_releases` / `choose_release` ask "1 = stable, 2 = test version" only when a `beta-` tag is newer than the newest `v` tag; an older version over a newer CaSa only after "Go back ...? (y/N)". Checked by tests only (`tests/test_installer.py`), not by a real run on Windows; the first real trial is possible with the next beta.
+
 ## Released
 - **0.1.38 (22/12/2026, stable, tag `v0.1.38`)**: the betas 0.1.38b1-b14 as one version (one entry in the changelog); the readme names 0.1.38 as the stable version and the marks "(beta)" are gone. With it: `docs/telegram_message.jpg`, `telegram_message_diag.jpg` and `telegram_message_diag_animation.gif` in `docs/alerts.md`, and the roadmap brought up to date (27 done entries, safer updates, no paid version; "beta versions on Windows" was taken out again on the user's word - not planned by him). The privacy switches: the user tried them on the Pi before the release ("läuft"); Claude did not see them in Telegram.
 - 0.1.38b14 (22/12/2026, beta, tag `beta-0.1.38b14`): `func.PERCENTILE_EMPTY` is U+2B1C with U+FE0F again, as up to b10 (the user's choice after a real bot message with nine candidates on the Windows PC: only U+1F533, which has a border, and the brown square U+1F7EB were in line there; the white square is not, and the user keeps it). Since b13 also the readme sections "Support CaSa" and "Latest Version" (updates per month) and `docs/dev/sponsors-profile.md`; the About text and topics of the repository were changed on GitHub.
