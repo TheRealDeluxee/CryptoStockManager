@@ -1446,7 +1446,10 @@ PLAN_FORMAT = ('Format: /plan_alert <symbol or name> <buy-zone> <sell-zone> <sto
                'Example: /plan_alert TSMC 312.15 358.93 305 1/4 of the position after a rebound\n'
                'Or send the whole /plan_alert block of an AI answer (🤖 Guide (File)), also with the 5-year view.\n'
                'A plan that sleeps until a day (no check, no message before it; only without holdings): add '
-               'active-from = DD/MM/YYYY, e.g. /plan_alert TSMC 312.15 358.93 305 active-from = 11/03/2027')
+               'active-from = DD/MM/YYYY, e.g. /plan_alert TSMC 312.15 358.93 305 active-from = 11/03/2027\n'
+               'A message "Breakout" after the first daily close above a price (needs a stop-plan below it): add '
+               'break-above = <price>, e.g. /plan_alert TSMC - 358.93 305 break-above = 330')
+_BREAK_ABOVE = re.compile(r'(?<![\w-])break-above\s*=\s*(\S*)', re.IGNORECASE)
 _ACTIVE_FROM = re.compile(r'(?<![\w-])active-from\s*=\s*(\S*)', re.IGNORECASE)
 
 
@@ -1458,6 +1461,8 @@ def _plan_status(plan):
     status = _PLAN_STATUS_TEXT[plan['status']]
     if plan['status'] == 'ended':
         status += plan['status_text'][len('ended'):]
+    elif plan['status'] == 'turn_up' and plan.get('break_done'):
+        status = '🔼 closed above break-above'
     return status
 _PLAN_STATUS_TEXT = {'waiting': '⏳ waiting', 'buy_zone': '🟢 in the buy-zone', 'turn_up': '🔼 turned up after the buy-zone',
                      'target': '💰 at the sell-zone',
@@ -1481,6 +1486,7 @@ def _plan_box(plan):
     fields = [('buy-zone', None if zone_top is None else f"{zone_top:.2f}"),
               ('sell-zone', None if plan['target'] is None else f"{plan['target']:.2f}"),
               ('stop-plan', None if plan['stop'] is None else f"{plan['stop']:.2f} (daily close)"),
+              ('break-above', None if plan.get('break_above') is None else f"{plan['break_above']:.2f} (daily close)"),
               ('note', plan['note'] or None),
               ('thesis-5y', plan.get('thesis') or None),
               ('breaks-if', ', '.join(plan.get('breaks') or []) or None),
@@ -1526,7 +1532,8 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             values = cl.parse_plan_block(block[1])
             new = {'symbol': symbol, 'support': values['support'], 'max_entry': 0.0, 'target': values['target'],
                    'stop': values['stop'], 'note': values['note'], 'thesis': values['thesis'] or None,
-                   'breaks': values['breaks'], 'active_from': values['active_from']}
+                   'breaks': values['breaks'], 'active_from': values['active_from'],
+                   'break_above': values['break_above']}
         else:
             asset_type, symbol, _, rest = _find_asset(list(args), allow_rest=True)
             if len(rest) < 3:
@@ -1540,11 +1547,21 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             active_from = cl.parse_active_from(found.group(1)) if found else None
             if found and active_from is None and not found.group(1).strip('<>- '):
                 raise ValueError('active-from needs a date (format DD/MM/YYYY).')
-            note = ' '.join(_ACTIVE_FROM.sub(' ', note).split())
+            found = _BREAK_ABOVE.search(note)   # "break-above = 330" anywhere behind the three prices
+            break_above = cl.parse_price(found.group(1)) if found else None
+            note = ' '.join(_BREAK_ABOVE.sub(' ', _ACTIVE_FROM.sub(' ', note)).split())
             new = {'symbol': symbol, 'support': support, 'max_entry': 0.0, 'target': target, 'stop': stop,
-                   'note': note, 'thesis': None, 'breaks': None, 'active_from': active_from}
+                   'note': note, 'thesis': None, 'breaks': None, 'active_from': active_from,
+                   'break_above': break_above}
         # a plan can only sleep for an asset you do not hold: said before any question
         cl.check_active_from(asset_type, symbol, new['support'], new['active_from'])
+        if new['break_above'] is not None:   # a breakout that already happened is said before saving
+            try:
+                now = await asyncio.to_thread(func.current_price, symbol.upper() if asset_type == 'stock' else symbol,
+                                              asset_type)
+            except Exception:
+                now = None
+            cl.check_break_above(new['support'], 0, new['target'], new['stop'], new['break_above'], price=now)
         # an active plan is never replaced silently: the same plan again saves nothing (start and status
         # stay), a different one shows old -> new and asks
         old = next((p for p in cl.read_plans() if p['symbol'] == symbol.lower()), None)
@@ -1565,7 +1582,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             return
         name, _, replaced = cl.add_plan(symbol, new['support'], 0, new['target'], new['stop'], new['note'],
                                         thesis=new['thesis'], breaks=new['breaks'],
-                                        active_from=new['active_from'])
+                                        active_from=new['active_from'], break_above=new['break_above'])
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {_safe(error)}\nNot saved.\n\n{PLAN_FORMAT}')
         return
@@ -1586,6 +1603,9 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     elif prices:
         text += ('\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri from 08:00), '
                  'the stop-plan with the daily close.')
+    if plan.get('break_above') is not None:
+        text += ('\nBreak-above: "Breakout" comes after the first daily close above it. It is your own level; '
+                 'CaSa keeps it next to planalert.ini, so change it here in Telegram.')
     _cmdq(app).put({'cmd': 'plan_alerts'})   # zone or target may already be reached: check right away
     await update.message.reply_text(text)
 
@@ -1731,7 +1751,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     return
                 name, _, _ = cl.add_plan(new['symbol'], new['support'], 0, new['target'], new['stop'], new['note'],
                                          thesis=new['thesis'], breaks=new['breaks'],
-                                         active_from=new.get('active_from'))
+                                         active_from=new.get('active_from'), break_above=new.get('break_above'))
                 _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
                 saved = next(p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower())
                 sleeps = cl.plan_sleep_text(saved)

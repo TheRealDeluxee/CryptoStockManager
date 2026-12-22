@@ -9,7 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.40b1] – 2026-12-22 (beta)
+
 ### Added
+- Plans can watch a breakout: `break-above = <price>` in the one-line form or the block of `/plan_alert` (and in a plan the Guide suggests) sends one message "Breakout" after the first finished daily close above that price. It needs a stop-plan below it, lies above the buy-zone and below the sell-zone, and a price already above it is refused. CaSa keeps it next to `planalert.ini` (in `plan_meta.json`), so an older CaSa still reads the plans
+- Guide: it may suggest a breakout plan only when the stop rests on a confirmed low; with a low that is still provisional it writes "No plan:" and names the day from which the low would count as confirmed. Room and risk of such a plan are computed from `break-above`
 - Guide journal: every answer of the Guide (API) records what it did about a plan (suggested, unchanged, none, or a block that could not be saved) and the Guide's reason; the monthly report says how often a plan was suggested. An older `guide_journal.csv` gets the two columns at the start (`guide_journal.csv.bak` is the file from before)
 
 ## [0.1.39] – 2026-12-22

@@ -21,9 +21,12 @@ the repo is public. Last update: 22/12/2026.
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
   versions" below a package warning of `/status`, the link "Suggest an idea" in the start message. Details: status.md, first entries.
 - The roadmap has no point "beta versions on Windows" (the user took it out), although the installer now asks.
-- Sleeping plans (beta 0.1.39b7): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
+- **Newest beta: 0.1.40b1** (tag `beta-0.1.40b1`, 22/12/2026): breakout plans - `break-above` as a fourth price
+  of a plan, kept in `plan_meta.json`, `main._plan_break`, `tests/test_breakout_plans.py` - and the columns
+  `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
+- Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **886 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **906 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -91,7 +94,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
-0. Beta 0.1.39b7, not seen with a real message: "Plan active", the list with "sleeps until", a Guide answer with `active-from`.
+0. Beta 0.1.40b1, not seen with a real message: "Breakout", a Guide answer with `break-above`. 0.1.39, not seen with a real message: "Plan active", the list with "sleeps until", a Guide answer with `active-from`.
 1. Beta 0.1.39b6, not seen by Claude: the folded block "Details" below the trading result picture (a folding block in a picture caption was never tried with a real message); the pictures on the Pi (font Inter; drawn here with invented data only); the pictures of the docs were drawn anew with CaSa's functions (22/12/2026: chart from public prices, screening and trading result with sample figures); the animation is an explainer in its own dark style and stays; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was
    right; a YAML parser is in the scratchpad only, a test looks for the fault), `/report` in the command menu,
    the file `casa_report.txt`, the button "Install tested versions" (tests only: the Pi's packages all fit), and the

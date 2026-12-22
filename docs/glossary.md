@@ -1265,13 +1265,14 @@ limit, not a forecast. It is a message; nothing is sold.
 
 ### Buy zone, sell zone, stop
 
-The three prices of your own plan for an asset (`/plan_alert`):
+The prices of your own plan for an asset (`/plan_alert`):
 
 | What CaSa watches | When you get a message |
 |---|---|
 | Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
 | Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
 | Stop of your plan | After a daily close below your stop; the plan ends |
+| Break-above (optional) | After the first daily close above a level you set over the price, e.g. a resistance ("Breakout"). Your own reminder, not a tested signal |
 | Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
 
 A plan can sleep until a day (`active-from`), for example until the day after the yearly results: before it

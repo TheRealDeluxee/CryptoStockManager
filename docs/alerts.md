@@ -220,7 +220,7 @@ says nothing about the days after it: in the backtest no trigger had a proven ad
 
 The examples show each signal in its default kind; set as an alarm it gets the ending, set as an info it has
 none. The titles of a plan alert are "Turn up" ("Turn up (add-on)" when you hold the asset), "Sell zone reached" (below your average buy price "Partial
-sale"), "Exit", "Ended before buying" and "Plan active" (a plan that slept until a day starts); below the trigger stand what your plan foresees and, in italics, your
+sale"), "Breakout" (the first daily close above your level `break-above`), "Exit", "Ended before buying" and "Plan active" (a plan that slept until a day starts); below the trigger stand what your plan foresees and, in italics, your
 plan. When each one comes: [buy zone, sell zone, stop](glossary.md#buy-zone-sell-zone-stop).
 
 </details>

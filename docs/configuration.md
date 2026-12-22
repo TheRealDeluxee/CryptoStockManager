@@ -690,14 +690,21 @@ close below the stop-plan ends the plan at once, and a price above the buy-zone 
 zone. It works only for a purchase plan of an asset you do not hold; when you buy it in the meantime, the plan
 becomes active at the next check. The file has no line `active-from`: write it in Telegram, not into the file.
 
-**Stock splits:** after a split the prices are per new share. CaSa converts the three prices of your plan (10:1:
+**A fourth price, break-above:** `break-above = 330.00` in the block or in the one-line form of
+[`/plan_alert`](commands.md#plan_alert) is a level above the price, e.g. a resistance. The first finished daily
+close above it sends "Breakout". It needs a stop-plan below it. CaSa keeps it in `plan_meta.json`, not in this
+file, so a line `break-above` typed into the file makes the plan unreadable: set and change it in Telegram. When
+you change one of the three prices by hand, the level is dropped and has to be sent again.
+
+**Stock splits:** after a split the prices are per new share. CaSa converts the prices of your plan (10:1:
 a tenth), sends one message with the old and the new prices and keeps the plan before it as `planalert.ini.bak`.
 If you already typed new prices yourself, CaSa changes nothing.
 
 **plan_meta.json (created automatically):** next to each plan CaSa keeps the price and time when the plan was
 saved, the last message it sent for the plan (title, day, trigger) and the prices of the plan it replaced. The
-Guide uses them to say what changed since the plan was made. You never need to edit this file; without it only
-this comparison is missing.
+Guide uses them to say what changed since the plan was made. It also holds the level `break-above` of a plan.
+You never need to edit this file; without it this comparison and the levels `break-above` are missing (send
+those plans again).
 
 ### transactions.csv
 
@@ -826,6 +833,9 @@ target **🔴 Record sell** (the asset is already chosen, the input starts at th
 - Date reminders from `events.ini` and the quarterly results come the same way with "Trigger: Event tomorrow,
   <date>" or "Trigger: Quarterly results tomorrow".
 - At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it.
+- A plan with `break-above`: "Plan: Breakout" ("Breakout (add-on)" when you hold the asset) after the first
+  finished daily close above it since the start of the plan, once per plan, with the distance of that close to
+  the level and to the stop-plan.
 - A plan saved with `active-from` is not checked before its day. On that day: "Plan: Plan active" with the price
   and its distance to the three prices, or "Plan: Ended before buying" when the last daily close is already
   below the stop-plan.

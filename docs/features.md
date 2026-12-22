@@ -247,7 +247,7 @@ Decide in a calm moment what you want to do, and let CaSa remind you when the mo
 | Tool | What it does for you | How |
 |---|---|---|
 | **Target weights** | Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target | `/strategy` |
-| **Trading plan** | A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there. A plan can sleep until a day you name, for example until after the yearly results | `/plan_alert` |
+| **Trading plan** | A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set | `/plan_alert` |
 | **Loss limit** | One message when a position you hold has lost more than the percentage you set | `config.ini` |
 | **Your own rules** | How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account | `strategy.txt` |
 

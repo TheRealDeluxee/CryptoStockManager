@@ -459,6 +459,26 @@ them? Add `active-from = DD/MM/YYYY` to the line or to the block:
 
 The prices of a sleeping plan are from before the date. Look at them again when the plan wakes up.
 
+**A message when the price breaks out upward.** Is your entry a close above a resistance instead of a fall into a
+buy zone? Add `break-above = <price>` to the line or to the block:
+
+```
+/plan_alert TSMC - 358.93 305.00 after the base break-above = 330.00
+```
+
+- The first finished daily close above that price sends one message "Breakout". A price above it inside the
+  day sends nothing.
+- It needs a stop below it: without a price that says when the idea has failed, CaSa saves no such plan. It
+  lies above the buy zone and below the sell zone. A price that is already above it is refused.
+- The buy zone may stay empty (`-`), or you use both: "Turn up" after a visit of the buy zone and "Breakout"
+  later.
+- With `active-from`: if the close is already above the level when the plan wakes up, "Plan active" says so and
+  no "Breakout" follows.
+- CaSa keeps this price next to `planalert.ini`, not in it. Change it here in Telegram.
+
+"Breakout" reminds you of your own level. It is not a signal with a proven advantage: in CaSa's
+[tests](backtest.md) a close above a resistance after a base was not better than buying on any other day.
+
 **Rules for the prices.** A plan needs a buy zone or a sell zone. The sell zone must be above the buy zone. The
 stop must be below the sell zone and not above the buy zone. Otherwise CaSa names the reason and saves nothing.
 
@@ -468,7 +488,7 @@ stop must be below the sell zone and not above the buy zone. Otherwise CaSa name
   asks **✅ Replace plan** or **Keep the old plan**. The same plan again saves nothing ("Plan unchanged").
 - With **➕ Add plan**: the summary before saving says that it replaces the current plan of this asset.
 
-**Status of a plan** in the list: sleeps until a day, waiting, in the buy-zone, turned up after the buy-zone, at the sell-zone, or
+**Status of a plan** in the list: sleeps until a day, waiting, in the buy-zone, turned up after the buy-zone, closed above break-above, at the sell-zone, or
 ended (with the reason).
 
 **Buttons below a plan alert.** Depending on the alert: 🟢 Record buy, 🔴 Record sell, Sell all and, when the

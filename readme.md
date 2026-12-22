@@ -131,12 +131,14 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 
 ### Latest Version
 
-CaSa is updated often. The stable version is **0.1.39**.
+CaSa is updated often. The stable version is **0.1.39**; the points marked "beta" are in the test version 0.1.40 and come to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **Updates in December 2026**
 
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
+- A trading plan can tell you when the price closes above a level you set, for example a resistance. *(beta)*
+- The monthly report of the AI assessment says how often it came with a plan. *(beta)*
 - A trading plan can sleep until a day you name, for example until the day after the yearly results. Before that day CaSa checks nothing and sends no message.
 - Trying a test version on the Raspberry Pi? One button under `/update` takes you back to the stable version.
 - The pictures have a new, clearer look: one modern font everywhere, the daily profit table says whether a position is above or below your own target, and the trading result shows its three main figures on top.

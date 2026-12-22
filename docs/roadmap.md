@@ -105,7 +105,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (31 entries)</summary>
+<summary>What is already part of CaSa (32 entries)</summary>
 
 **Usability**
 
@@ -173,6 +173,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Own price alarms:** user-defined price levels, independent of the indicators; part of the trading plans
   (`/plan_alert`).
 - **Simple trading plans** (`planalert.ini`, `/plan_alert`): buy zone, sell zone and stop per asset.
+- **Breakout level in a plan** (`break-above`): one message after the first daily close above a level you set,
+  e.g. a resistance. A reminder of your own level, not a tested signal.
 - **Plans that sleep until a day** (`active-from`): a plan made before the results is checked only from the day
   after them.
 - **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.

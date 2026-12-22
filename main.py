@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.39"
+VERSION = "0.1.40b1"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -229,6 +229,12 @@ def plan_check_text(plan, price, resistance, support, state):
         found.append("price already below stop-plan (message 'Ended before buying' / 'Exit')")
     elif top is not None and price <= top:
         found.append("price already in the buy-zone (no message until 'Turn up')")
+    level = plan.get('break_above')
+    if level is not None:
+        found.append(f"break-above ({euro(level)}): " + (
+            "'Breakout' was already reported" if plan.get('break_done') else
+            "price already above it (message 'Breakout' after the daily close)" if price > level else
+            f"price {(1 - price / level) * 100:.1f} % below it (message 'Breakout' after the first daily close above it)"))
     if target is not None and price >= target:
         found.append("price already at or above sell-zone (message 'Sell zone reached' when held, below avg. cost 'Partial sale')")
     if target is not None and not state.watch_list and target < state.zero_line:
@@ -259,13 +265,21 @@ def price_condition(plan, readable=True):
         return 'Invalidated', plan.get('status_text', 'the plan has ended')
     if cl.plan_sleeping(plan):
         return 'Not yet met', f"the plan {cl.plan_sleep_text(plan)}; CaSa checks no price before that day"
+    level = plan.get('break_above')
+    if level is not None and plan.get('break_done') and plan['status'] == 'turn_up':
+        return 'Met', f"breakout: a daily close above break-above {euro(level)}"
     if plan['status'] == 'turn_up':
         return 'Met', f"turn up: a daily close back above the buy-zone {euro(top)}"
     if plan['status'] == 'target':
         return 'Met', f"price at or above the sell-zone {euro(plan['target'])}"
+    wait_break = f"breakout: a daily close above break-above {euro(level)}" if level is not None and \
+        not plan.get('break_done') else ''
     if top is not None:
         waits = 'the price is in the buy-zone, ' if plan['status'] == 'buy_zone' else ''
-        return 'Not yet met', f"{waits}turn up: a daily close back above the buy-zone {euro(top)} after a visit"
+        return 'Not yet met', (f"{waits}turn up: a daily close back above the buy-zone {euro(top)} after a visit"
+                               + (f"; or {wait_break}" if wait_break else ''))
+    if wait_break:
+        return 'Not yet met', wait_break
     if plan['target'] is not None:
         return 'Not yet met', f"price at or above the sell-zone {euro(plan['target'])}"
     return 'No plan', 'the plan has only a stop-plan, no price condition to reach'
@@ -282,7 +296,10 @@ def potential_risk(plan, price, resistance=None, atr=None, held=False):
         return None
     top = cl.plan_zone_top(plan)
     planned = top is not None and not held and plan.get('status', 'waiting') in ('waiting', 'buy_zone')
+    level = plan.get('break_above') if not plan.get('break_done') else None
     base, base_name = (top, 'the top of the buy-zone') if planned else (price, "today's price")
+    if not planned and level is not None and not held and price < level:
+        base, base_name = level, 'break-above'   # a pure breakout plan: the entry is planned at that close
     if plan.get('target') is not None:
         upper, upper_name = plan['target'], 'sell-zone'
     elif resistance and resistance.get('center'):
@@ -646,7 +663,7 @@ For a stock, judge which of Peter Lynch's six types it is now - slow grower, sta
 Rate the opportunity for the next three months from today's price with exactly one of: Attractive (the chances outweigh the risks), Balanced, Unattractive (the risks outweigh the chances) or Insufficient data. The rating describes the situation and is never an instruction: no "buy", "sell", "hold", "add" or "reduce" as your advice - headline, rating line and short verdict carry none; an action appears only as what my own plan or strategy foresees (e.g. "your plan foresees a first part after the turn up"). It rests on four questions, each answered with its evidence: (1) business - do results, finances and news still support the reason (ETF: its market and holdings; cryptocurrency: network, use and flows)? (2) valuation - how much growth does the price already assume and how plausible is that (a cryptocurrency has no such anchor: say so, the rating then rests on less)? (3) room up - is there a traceable room to the next relevant upper level in CaSa's data, and how solid is that level (touches, age)? (4) risk - is there a defensible risk level, and how does the fall to it compare with the room up (Potential and ratio in Plan check - use these figures as given)? Attractive needs a business that carries the reason, a price that leaves room, and more room up than down between solid levels; a ratio above 1 alone never makes it attractive, and the ratio is no probability. Weigh also how lasting the business trend is and how much the data can say. Unattractive: the business reason is broken, or the price assumes more than is plausible while the room up is smaller than the fall. Without a defensible risk level there is no ratio: say that the rating rests on the first three questions only - a missing level is no verdict on the company. The investment risk class stays apart: an asset with a high risk class can be attractive. With holdings judge keeping the position and further purchases apart: a missing entry pattern only speaks against further purchases; keeping needs its own reason from the 5-year reason (checked by you when my strategy gives none), the 3-month situation and the exit (stop-plan or the break of the reason). If you can name neither a long-term reason nor an exit, say so in the short verdict. Whether a position is small or its risk bearable follows from my portfolio and loss budget, never from its euro value alone. Where my strategy foresees a purchase, say what it foresees now - waiting, a small first part or the whole planned position - and why; a small part is no automatic compromise, and say so when a purchase would break my strategy. Give the strongest reason and the strongest counter-evidence for three months; quarterly results inside these three months (Next quarterly results in A) are an event risk - say whether a purchase should wait for them. Base the rating on the outlook and the risks from here - never on my past gain or loss, and never on a backtest without a proven edge alone. Explain the rating first through the business and the news, and say whether the recent move comes from a changed business (results, orders, outlook; for an ETF or a cryptocurrency its market or network) or only from a smaller or larger risk (e.g. rates, tariffs, a lawsuit, a conflict): a rise on a smaller risk alone lasts only while the risk stays small. If my plan has a 5-year reason ("5 years" in My current trading plan), say which of its assumptions the news or the figures changed, or that none did. Technical figures only when they change what I should do. Give exactly one condition for reassessing the rating: a level from CaSa's data, why exactly this level (e.g. the resistance or support it comes from), and how it is checked (e.g. "a daily close above the resistance at ... €"). Say whether it is a sign of strength (a step towards my entry pattern) or of weakness (a reason to look again, never an entry condition); my pattern can form at any price level, so never imply that the price has to fall first. Say explicitly whether CaSa sends a message at this level with the active or the suggested plan (it only reports the plan's three prices) - if not, say that I have to check it myself. If a number of closes or another threshold has no solid basis in CaSa's data, call it a proposed rule; never present an invented threshold as the best one. Each price level has exactly one action in the whole answer - check again, sell a stated number of shares, or sell the rest - and the short verdict and the 3-month plan name the same action for the same level; where I only check again, never write that I sell there. A price condition is a reason to reassess, not an automatic buy; news and scheduled events are reasons to check again, not signals. Name the main remaining uncertainty instead of a confidence level.
 
 PLAN
-Only when justified, in EUR from CaSa's price series. CaSa computes the planned risk - the fall from the buy-zone (a new buy) or today's price (holdings) to the stop-plan in % and in typical daily ranges (the average distance between the daily high and low of the last 14 days), the further loss from here, never my gain or loss since buying - and the potential/risk ratio: for my saved plan they stand in Plan check, for a plan you suggest CaSa shows them below your block, so write no ratio of your own. Use the distance to judge a stop: one within about one daily range can be hit by normal moves - a rough guide, not a tested rule and no forecast that it will be hit. If my strategy gives a loss budget, the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount. A wide stop alone is no reason against a plan (a wider stop means a smaller first buy); judge a stop by the price structure it rests on. With holdings stop-plan is the exit for the whole position: CaSa watches one stop per asset, so a later add uses it too or needs a new plan. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup - these are the only reasons: that I have no saved plan yet ("no plan" in part A only means CaSa watches no price for this asset) is never one, so judge a new plan on its merits. In the buy-zone I only watch the asset (the price may still fall there); only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan, sell-zone and a sale today with my average cost from Position: a sale below it is a loss - say so once in one sentence and call it a partial sale instead of partial profits (a fact for me, no reason for or against selling); a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. My program watches the three prices and sends by itself: "Turn up", "Sell zone reached" (price at or above sell-zone, only when I hold it; below my average cost it is called "Partial sale") and "Ended before buying" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
+Only when justified, in EUR from CaSa's price series. CaSa computes the planned risk - the fall from the buy-zone (a new buy) or today's price (holdings) to the stop-plan in % and in typical daily ranges (the average distance between the daily high and low of the last 14 days), the further loss from here, never my gain or loss since buying - and the potential/risk ratio: for my saved plan they stand in Plan check, for a plan you suggest CaSa shows them below your block, so write no ratio of your own. Use the distance to judge a stop: one within about one daily range can be hit by normal moves - a rough guide, not a tested rule and no forecast that it will be hit. If my strategy gives a loss budget, the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount. A wide stop alone is no reason against a plan (a wider stop means a smaller first buy); judge a stop by the price structure it rests on. With holdings stop-plan is the exit for the whole position: CaSa watches one stop per asset, so a later add uses it too or needs a new plan. No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup - these are the only reasons: that I have no saved plan yet ("no plan" in part A only means CaSa watches no price for this asset) is never one, so judge a new plan on its merits. In the buy-zone I only watch the asset (the price may still fall there); only after my program reports "Turn up" (a daily close back above the buy-zone with the 12-day average rising) do I check a small first purchase. Size: without my own rule leave the amount open - how large the position may be depends on my portfolio and the loss I can bear, which you do not know; staggered purchases only spread the entry over time. Stop-plan is set in advance; sell-zone for partial profits near resistance, only with holdings. Judge the room up and the risk down from the planned entry, not from today's price; do not invent a minimum ratio. Explain in one sentence where each level comes from (e.g. "stop just below the support at …"); a level without a solid basis is a proposed rule. If the reassessment level and stop-plan differ and you cannot name a concrete reason for the gap, give no plan block ("No plan: ..."). With holdings, compare stop-plan, sell-zone and a sale today with my average cost from Position: a sale below it is a loss - say so once in one sentence and call it a partial sale instead of partial profits (a fact for me, no reason for or against selling); a stop below it limits the loss but does not protect a gain - the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain"); never move a level just to match a headline. My program watches the three prices (and break-above when the plan has one) and sends by itself: "Turn up", "Breakout" (the first daily close above break-above), "Sell zone reached" (price at or above sell-zone, only when I hold it; below my average cost it is called "Partial sale") and "Ended before buying" / "Exit" (daily close below stop-plan, the plan ends); a price in the buy-zone sends no message. It checks only the three prices; the note is for my own checks.
 
 FORM
 English, at most 350 words without the plan block, fewer when possible: the short verdict at most 80 words, each of the sections 2 to 5 at most 60, section 6 at most 30 - count each section before answering and cut the weakest sentence of one that is too long. Sections start with "# " and a headline: the short verdict with its own headline of at most ten words that states the main finding (a rumour stays a rumour, e.g. "# Strong growth, high expectations" or "# Reports of a deal are not confirmed") and directly below it one line with exactly "Opportunity: Attractive", "Opportunity: Balanced", "Opportunity: Unattractive" or "Opportunity: Insufficient data" (CaSa reads this line), the sections 2 and 3 each with their own headline of at most eight words that states what the section found for this asset (e.g. "# Sales grow, the profit still waits", never a bare "Why" or "Risks"), the other sections with the fixed headlines of the layout. Few paragraphs: one or two per section, each of two to four sentences; a short list only for concrete steps. No table, links or disclaimer; a source as the publisher's name and the date in round brackets, e.g. "(Reuters, 05/12/2026)" - CaSa adds the links below the answer from these names.
@@ -664,6 +681,7 @@ A plan as exactly this block after its short explanation:
 buy-zone = <EUR price, two decimals, or empty>
 sell-zone = <EUR price, two decimals>
 stop-plan = <EUR price, two decimals>
+break-above = <EUR price, two decimals, or empty>
 note = <plain English, at most 160 characters>
 thesis-5y = <plain English, at most 200 characters, or empty>
 breaks-if = <stocks only, comma-separated from: safety risk, growth below 0, profit lower third; or empty>
@@ -672,7 +690,8 @@ active-from = <DD/MM/YYYY or empty>
 ```
 The block holds the 3-month plan (the three prices and the note) and the 5-year plan (thesis-5y, breaks-if; empty when there is none). No block without prices: CaSa alerts only on them, so without a good 3-month setup write "No plan: ..." and give the 5-year view only in its section. thesis-5y: why to own it for five years with the figure the reason rests on (e.g. sales growth or margin) and how to build up, no prices, no forecast of a price. breaks-if: only the conditions that would really break this reason - CaSa checks them in the yearly accounts and alerts me; a break your text names that is none of the three (e.g. growth below 20%) is my own check - say so where you name it and do not pick one of the three as its stand-in; "safety risk" = Altman Z'' below 1.1, "growth below 0" = revenue fell last year, "profit lower third" = gross profit per assets in the lower third of the large companies of the quality line and lower than the year before (see the quality line in A).
 active-from, almost always empty: with a day in the future the plan sleeps until then - CaSa checks none of the three prices, sends no message, and no close or visit of the buy-zone before that day counts; on that day a last daily close below stop-plan ends the plan at once, a price above the buy-zone waits for a new visit. Fill it only for a purchase plan of an asset I do not hold (CaSa refuses it with holdings and without a buy-zone: a sleeping stop would watch nothing), and only when a confirmed date inside the three months (e.g. Next quarterly results in A) would make a signal before it worthless: then the trading day after that date. Say in the 3-month plan that the levels come from before that date and have to be checked again when the plan wakes up. Never use it to postpone a stop or a decision. A plan of mine that sleeps and stays as it is: "Plan unchanged:"; a moved date is a justified change (the same block with the new day).
-No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what my plan foresees now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Position kept, no further purchases planned. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.
+break-above, usually empty: a resistance above today's price whose break my entry pattern waits for. CaSa then sends "Breakout" once, after the first finished daily close above it (a price above it inside a day sends nothing), and computes room and risk from that level. Fill it only when stop-plan rests on a confirmed low (by the rule of my strategy; without one, a low CaSa's data shows as holding for at least five finished daily closes): with a low that is still provisional give no block, write "No plan:" and name the day and close from which the low would count as confirmed, so that I ask again then. It needs stop-plan below it and sell-zone above it and lies above buy-zone; in a pure breakout plan buy-zone stays empty. It is my own level to be reminded of, not a signal: my backtest found no edge for a close above a resistance after a base, so never write that it raises the odds. It can stand together with active-from (if the close is already above it when the plan wakes up, CaSa says so in "Plan active" and sends no "Breakout").
+No currency signs or thousands separators. A purchase plan fills all three prices; buy-zone empty only for a plan for holdings without further buying or for a breakout plan with break-above. stop-plan at or below buy-zone, sell-zone above it. My program checks only these fields, a price written only in the note is never checked. The note: plain English, one or two short sentences, at most 160 characters, no labels (no "Size:", "Buy when:", "Not if:"), no prices, no abbreviations. It says what my plan foresees now and when CaSa will send an alert, and makes clear that CaSa only sends an alert and I decide whether to place an order. It matches the action, e.g. for holdings without a planned purchase: "Position kept, no further purchases planned. CaSa alerts after a daily close below the stop; you decide whether to sell." For a purchase plan: "Only watch for now. CaSa alerts after a turn up above the buy zone; you decide whether to buy a small first part." No vague conditions like "weak news"; anything I should check myself is my own check, never presented as watched by CaSa. Check the values, their order and the note length before answering.
 
 Dates as exactly this block inside section 3 (what speaks against it), before "Still open":
 ```events
@@ -2699,6 +2718,8 @@ class CryptoStockManager:
             return
         try:   # a plan can only sleep for an asset that is not held: said instead of a button that would fail
             cl.check_active_from(asset_type, symbol, plan['support'], plan.get('active_from'))
+            cl.check_break_above(plan['support'], plan['max_entry'], plan['target'], plan['stop'],
+                                 plan.get('break_above'), price=(extras.get('levels') or {}).get('price'))
         except (OSError, ValueError) as error:
             journal('not usable', str(error))
             send_guide(head, text, f"\n{footer}\n\nNo plan to save: {html.escape(str(error))}", buttons)
@@ -2735,6 +2756,8 @@ class CryptoStockManager:
                               plan['note'], datetime.date.today(), thesis=plan['thesis'], breaks=plan['breaks'])
         # fields that stay empty are never checked: say so before saving
         preview = '\n'.join(line for line in lines if not line.startswith(('start', 'status')))
+        if plan.get('break_above') is not None:   # kept next to the file: shown with the plan
+            preview += f"\nbreak-above = {plan['break_above']:.2f}"
         if plan.get('active_from'):   # the plan sleeps until then
             preview += f"\nactive-from = {plan['active_from']:%d/%m/%Y}"
         title = 'Suggested plan for planalert.ini'
@@ -2773,7 +2796,8 @@ class CryptoStockManager:
             name, _, replaced = cl.add_plan(plan['symbol'], plan['support'], plan['max_entry'], plan['target'],
                                             plan['stop'], plan['note'], thesis=plan['thesis'] or None,
                                             breaks=plan['breaks'], rating=plan.get('rating') or None,
-                                            active_from=plan.get('active_from'))
+                                            active_from=plan.get('active_from'),
+                                            break_above=plan.get('break_above'))
         except (OSError, ValueError, configparser.Error) as error:
             func.pushover(f"Plan for {plan['name']} not saved: {error}")
             return
@@ -3056,6 +3080,9 @@ class CryptoStockManager:
                 if self._plan_turn(plan, symbol, is_held):   # turn up after the buy-zone (daily closes)
                     messages += 1
                     continue
+                if self._plan_break(plan, symbol, is_held):   # daily close above break-above
+                    messages += 1
+                    continue
             except Exception as error:   # not marked as checked: tried again at the next hourly check
                 func.log_print(f"Plan {plan['name']}: daily closes not available, checked again in an hour "
                                f"({error})", func.level_of(error))
@@ -3131,7 +3158,9 @@ class CryptoStockManager:
         last_day = closes.index[-1].date() if not closes.empty else None
         self.plan_stop_checked[plan['key'].lower()] = last_day
         self.__dict__.setdefault('plan_turn_checked', {})[plan['key'].lower()] = last_day
+        self.__dict__.setdefault('plan_break_checked', {})[plan['key'].lower()] = last_day
         stop, top, target = plan['stop'], cl.plan_zone_top(plan), plan['target']
+        level = plan.get('break_above') if not plan.get('break_done') else None
         if stop is not None and not is_held and not closes.empty and float(closes.iloc[-1]) < stop:
             close = float(closes.iloc[-1])
             reason = (f"daily close {close:.2f} on {last_day:%d/%m/%Y} below stop-plan {stop:.2f} when the plan "
@@ -3152,6 +3181,7 @@ class CryptoStockManager:
             gap = (price / level - 1) * 100
             return f"{label} {euro(level)}: price {abs(gap):.1f} % {above if gap > 0 else below}"
         places = [part for part in (place('buy-zone', top, 'above it', 'below it (in the zone)'),
+                                    place('break-above', level, 'above it', 'below it'),
                                     place('sell-zone', target, 'above it', 'below it'),
                                     place('stop-plan', stop, 'above it', 'below it')) if part]
         if early:
@@ -3164,6 +3194,11 @@ class CryptoStockManager:
                       'from today on.' if top is not None and price > top else
                       'The price is in the buy-zone: CaSa sends "Turn up" after a daily close back above it.'
                       if top is not None else '')
+            if level is not None and not closes.empty and float(closes.iloc[-1]) > level:
+                # the breakout happened while the plan slept: said here, no second message
+                cl.set_plan_meta(plan, break_done=True)
+                action = (f"The last daily close ({euro(float(closes.iloc[-1]))}) is already above break-above: the "
+                          f"breakout happened while the plan slept, no \"Breakout\" message will follow. " + action).strip()
             if func.claude_available():   # the levels are from before the plan slept: a current look
                 action = (action + ' The prices of the plan are from before it slept: 🤖 Guide (API) checks '
                                    'them with today\'s news.').strip()
@@ -3233,6 +3268,40 @@ class CryptoStockManager:
         if func.claude_available():   # the AI buttons are below the message: a current second opinion
             action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
         self._plan_message(plan, title, trigger, self._trade_buttons(plan, 'buy'), action=action)
+        return True
+
+    def _plan_break(self, plan, symbol, is_held):
+        """Breakout: the first finished daily close above break-above since the start of the plan (a price above
+        it inside a day sends nothing). One message per plan; the plan then stands at 'turn_up' like after a turn
+        (an entry signal was reported). The level is the user's own, CaSa claims no edge for it (backtest of
+        20/12/2026: a close above resistance after a base was not better than any day). Returns True when sent."""
+        level = plan.get('break_above')
+        if level is None or plan.get('break_done'):
+            return False
+        today = datetime.date.today()
+        closes = self._plan_closes(plan, symbol, today)
+        checked = self.__dict__.setdefault('plan_break_checked', {})
+        if closes.empty or checked.get(plan['key'].lower()) == closes.index[-1].date():
+            return False
+        checked[plan['key'].lower()] = closes.index[-1].date()
+        days = closes[closes.index.date >= (plan['start'] or today)]
+        above = days[days > level]
+        if above.empty:
+            return False
+        day, close = above.index[0].date(), float(above.iloc[0])
+        cl.set_plan_meta(plan, break_done=True)
+        if plan['status'] in ('waiting', 'buy_zone'):
+            cl.set_plan_value(plan['key'], 'status', 'turn_up')
+        euro = func.format_euro
+        trigger = (f"Daily close {euro(close)} on {day:%d/%m/%Y} > break-above {euro(level)} "
+                   f"({(close / level - 1) * 100:.1f} % above it)")
+        if plan['stop'] is not None:
+            trigger += f"; stop-plan {euro(plan['stop'])} is {(1 - plan['stop'] / close) * 100:.1f} % below that close"
+        action = 'You already hold it.' if is_held else ''
+        if func.claude_available():
+            action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
+        self._plan_message(plan, 'Breakout (add-on)' if is_held else 'Breakout', trigger,
+                           self._trade_buttons(plan, 'buy'), action=action)
         return True
 
     def _plan_stop(self, plan, symbol, is_held):

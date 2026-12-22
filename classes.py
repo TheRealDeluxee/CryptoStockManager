@@ -894,6 +894,9 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 #
 # Fill in buy-zone or sell-zone, best all three: CaSa checks only the numbers, never the note.
 #
+# A fourth price, only in Telegram ("break-above = 58.60" in /plan_alert; kept next to this file, not in it):
+#   the first daily close above it sends "Breakout" - your own level above the price, e.g. a resistance.
+#
 # Messages:
 #   price at or below buy-zone   -> no message yet: CaSa notes it, the price may still fall
 #   after the buy-zone: daily close above it again and the 12-day average rising -> "Turn up"
@@ -997,6 +1000,25 @@ def check_active_from(asset_type, symbol, support, active_from, transactions_pat
                          'position and must be watched from today. Send the plan without active-from.')
 
 
+def check_break_above(support, max_entry, target, stop, break_above, price=None):
+    """break-above (None = not used): the level a daily close has to rise above ("Breakout"). It needs a stop-plan
+    below it - without a level that says when the idea has failed there is no plan -, lies above the buy-zone,
+    below the sell-zone and above today's price (price, when known). ValueError with the reason."""
+    if break_above is None:
+        return
+    if stop is None:
+        raise ValueError('break-above needs a stop-plan below it.')
+    if stop >= break_above:
+        raise ValueError('The stop-plan must be below break-above.')
+    if support is not None and break_above <= support * (1 + (max_entry or 0) / 100):
+        raise ValueError('break-above must be above the buy-zone.')
+    if target is not None and break_above >= target:
+        raise ValueError('break-above must be below the sell-zone.')
+    if price and price >= break_above:
+        raise ValueError(f"The price ({func.format_euro(price)}) is already at or above break-above "
+                         f"({func.format_euro(break_above)}): there is no breakout left to wait for.")
+
+
 def check_plan(support, max_entry, target, stop, long_term=False):
     """Plausibility of the four plan numbers (None = not used). ValueError with the reason.
     long_term: the plan has a 5-year view, prices may then be missing."""
@@ -1061,6 +1083,9 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
         own = entry if entry.get('prices') == _plan_prices(plan) else {}
         plan.update(ref_price=own.get('ref_price'), ref_time=own.get('ref_time', ''),
                     wake=bool(own.get('wake')),   # saved with active-from: the message "Plan active" is still due
+                    # break-above: the level of the message "Breakout"; break_done: it was sent (or passed asleep)
+                    break_above=own.get('break_above') if isinstance(own.get('break_above'), (int, float)) else None,
+                    break_done=bool(own.get('break_done')),
                     last_alert=own.get('last_alert', ''), rating=own.get('rating', ''),
                     alerts=[alert for alert in own.get('alerts', []) if isinstance(alert, dict)],
                     previous=entry.get('previous'))
@@ -1130,6 +1155,8 @@ def plan_text(plan):
         parts.append(f"buy-zone ≤ {func.format_euro(plan_zone_top(plan))}")
     if plan['target'] is not None:
         parts.append(f"sell-zone ≥ {func.format_euro(plan['target'])}")
+    if plan.get('break_above') is not None:
+        parts.append(f"break-above > {func.format_euro(plan['break_above'])} (daily close)")
     if plan['stop'] is not None:
         parts.append(f"stop-plan < {func.format_euro(plan['stop'])} (daily close)")
     return ' · '.join(parts)
@@ -1144,7 +1171,8 @@ def plan_changes(old, new):
     lines = [f"{label}: {euro(before)} → {euro(after)}"
              for label, before, after in (('buy-zone', top(old), top(new)),
                                           ('sell-zone', old.get('target'), new.get('target')),
-                                          ('stop-plan', old.get('stop'), new.get('stop')))
+                                          ('stop-plan', old.get('stop'), new.get('stop')),
+                                          ('break-above', old.get('break_above'), new.get('break_above')))
              if not same(before, after)]
     # the day a sleeping plan becomes active (new: 'active_from' of the block; old: its start in the future)
     day = lambda value: 'none (active at once)' if value is None else f"{value:%d/%m/%Y}"
@@ -1168,7 +1196,7 @@ def plan_signature(plan):
     if plan is None:
         return None
     return (plan.get('support'), plan.get('target'), plan.get('stop'), plan.get('note'), plan.get('start'),
-            plan.get('thesis'))
+            plan.get('thesis'), plan.get('break_above'))
 
 
 def plan_long_text(plan):
@@ -1220,17 +1248,20 @@ def plan_lines(shown_symbol, support, max_entry, target, stop, note, start, stat
 
 
 def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, assets_path="assets.ini", today=None,
-             thesis=None, breaks=None, ref_price=None, rating=None, active_from=None):
+             thesis=None, breaks=None, ref_price=None, rating=None, active_from=None, break_above=None):
     """Save a plan (for /plan_alert); an existing plan of the same asset is replaced.
     thesis/breaks: the 5-year view; None keeps the 5-year view of the plan that is replaced (a new 3-month plan
     from /plan_alert does not delete it). The file is created with explanations if missing.
     active_from: a day in the future - the plan sleeps until then (its start is that day, so no daily close and
     no visit of the buy-zone before it counts); only for a purchase plan of an asset you do not hold.
+    break_above: the first daily close above this price sends "Breakout"; kept in plan_meta.json, because CaSa
+    up to 0.1.39 refuses a planalert.ini with a line it does not know.
     Returns (asset name, asset type, replaced)."""
     symbol = symbol.strip().lower()
     assets = read_assets(assets_path)
     asset_type = _asset_type(symbol, assets, path)
     check_plan(support, max_entry, target, stop, long_term=bool(thesis))
+    check_break_above(support, max_entry, target, stop, break_above)
     if active_from is not None and active_from <= (today or datetime.now().date()):
         active_from = None
     check_active_from(asset_type, symbol, support, active_from,
@@ -1279,6 +1310,8 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
             entry.update(ref_price=float(ref_price), ref_time=f"{datetime.now():%d/%m/%Y %H:%M}")
         if rating:
             entry['rating'] = rating
+        if break_above is not None:
+            entry['break_above'] = float(break_above)
         if active_from is not None:
             # wake: the message "Plan active" on its first day; split_until: a stock split while the plan sleeps
             # is counted from the day it was saved (a sleeping plan has no first check)
@@ -1318,12 +1351,15 @@ def parse_plan_block(block):
             # the Guide's opportunity rating for this plan (optional; an unknown word is left out)
             'rating': guide_rating(f"Opportunity: {values.get('rating', '')}") or '',
             # optional: the plan sleeps until this day (None: active at once)
-            'active_from': parse_active_from(values.get('active-from', ''))}
+            'active_from': parse_active_from(values.get('active-from', '')),
+            # optional: the level of the message "Breakout" (a daily close above it)
+            'break_above': price('break-above')}
     check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'], long_term=bool(plan['thesis']))
+    check_break_above(plan['support'], plan['max_entry'], plan['target'], plan['stop'], plan['break_above'])
     return plan
 
 
-_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if|rating|active-from)\s*=',
+_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|break-above|note|thesis-5y|breaks-if|rating|active-from)\s*=',
                              re.IGNORECASE)
 
 
@@ -1733,6 +1769,10 @@ def split_adjust_plans(path=PLAN_FILE, assets_path="assets.ini", today=None):
         entry['prices'] = _plan_prices(dict(plan, **{field: new for _, field, _, new in changes}))
         if entry.get('ref_price'):   # the price of the first check, for the Guide's follow-up
             entry['ref_price'] = float(entry['ref_price']) / ratio
+        if isinstance(entry.get('break_above'), (int, float)):   # the fourth price, kept here
+            old_break = float(entry['break_above'])
+            entry['break_above'] = float(_plan_number(old_break / ratio))
+            changes.append(('break-above', 'break_above', old_break, entry['break_above']))
         entry['split_until'] = f"{today:%d/%m/%Y}"
         meta[plan['symbol']] = entry
         _write_plan_meta(meta, meta_path)
