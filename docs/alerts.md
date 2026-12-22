@@ -610,6 +610,11 @@ Guide is told that patterns were not searched.
 **What it means.** The picture above the text shows the last 100 days (hourly analysis: 100 hours), made for the
 phone. Weekends and nights without trading leave no gaps.
 
+![A chart from CaSa: the black price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the volume bars below and the legend with the prices of A, R1 and S1](telegram_message_diag.jpg)
+
+A real chart of a watched US stock (grey background, prices in US dollars). The coloured band at the very top
+is the phase band, a function in test that is off unless you switch it on.
+
 | In the chart | What it shows |
 |---|---|
 | Black line | the price. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background |
@@ -627,6 +632,14 @@ phone. Weekends and nights without trading leave no gaps.
 | Pink line | a chart pattern, with its name and the dashed neckline |
 | Legend at the bottom right | the prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price |
 | Small text below the chart | the time the chart shows, e.g. "100 day chart, 250 day zones and volume profile" |
+
+**Step by step.** The animation builds the chart above in twelve steps, one element at a time (one minute, then
+it starts again):
+
+![Animation How to read a CaSa chart, twelve steps: the price line, the latest price, support, resistance, Bollinger Bands, moving averages, crossings, highs and lows, daily volume, volume by price, market phases, putting it together](telegram_message_diag_animation.gif)
+
+The animation is an explanation drawn in dark colours. CaSa's own chart looks like the picture at the top of
+this section.
 
 **How to read it.** Start with the black line and the tag A: where is the price, and how did it get there? Then
 look at the bands: S1 below and R1 above are the price areas where falls and rises stopped before. If you hold

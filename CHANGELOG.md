@@ -10,7 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ## [Unreleased]
 
 ### Changed
-- docs/alerts.md: a new picture of a message in Telegram with today's layout
+- docs/alerts.md: a new picture of a message in Telegram with today's layout, and, in the section on the chart, a picture of a chart and an animation that builds it in twelve steps
 
 ## [0.1.38b14] – 2026-12-22 (beta)
 
