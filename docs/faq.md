@@ -97,7 +97,8 @@ see the whole text before you upload it, and it goes to the AI app you choose. W
 
 **Where is my financial information stored?**
 In the folder `data` of your CaSa folder, on your own computer. There is no CaSa server. See
-[Configuration](configuration.md).
+[Configuration](configuration.md); what is sent to which service is in
+[Security and your data](security.md).
 
 **Who can see my Telegram messages?**
 You, in the chat with your own bot. CaSa only accepts commands from your chat. The messages travel through

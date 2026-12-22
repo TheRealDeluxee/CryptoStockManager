@@ -38,7 +38,7 @@ Later: after changes to `assets.ini` send `/restart` to the bot. To change the k
 3. **Install the dependencies**: `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt`
 4. **Create a Telegram bot**
    - Send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token
-   - Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` – the number at `"chat":{"id":...}` is your chat id
+   - Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a private browser window (so the token is not kept in the browser history) – the number at `"chat":{"id":...}` is your chat id
 5. **Create `config.ini` and `assets.ini`** in the folder `data` of the program folder, or next to `main.py`: CaSa moves them to `data` at the start (see [Configuration](configuration.md#configuration))
 6. **Start CaSa**: `.venv/bin/python main.py`
 

@@ -28,6 +28,7 @@ the repo is public. Last update: 21/12/2026.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
+- **After b10, not committed (22/12/2026): security review.** Section "Security rules" in `CLAUDE.md` (private repository, pushed) and `pip-audit` as a reporting job of the private workflow. Fixed in the code: the bot reads config.ini like main.py, keys masked in every message to Telegram (`func.pushover*`, `telegram_bot._safe`), button data checked (`_button_asset`). New `SECURITY.md`, `docs/security.md`. Four new tests in `tests/test_bot.py`, `tests/conftest.py` keeps the real send functions (834 pass). GitHub: secret scanning, push protection and Dependabot alerts are on; private vulnerability reporting is off although `SECURITY.md` names it - ask the user. The list of what was left as it is: `status.md`.
 - **b10 (22/12/2026):** the internal score counts ROC5 once
   (-15..+15) with the limit 6 / -6 (`func.SCORE_LIMIT`; shown "Score>6", key `score8`); formulas in
   `docs/glossary.md` (GitHub math blocks, not seen rendered); backtests: limit by count (`score_limit.py`),

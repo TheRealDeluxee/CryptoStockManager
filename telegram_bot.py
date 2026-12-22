@@ -47,7 +47,8 @@ CSV_HEADER = cl.CSV_HEADER   # qty, price, net amount, ...
 
 
 def _load_config() -> Dict[str, str]:
-    cfg = configparser.ConfigParser()
+    # like the main program: a comment after a value is not part of the value, "%" is a normal character
+    cfg = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     if not cfg.read("config.ini", encoding="utf-8-sig"):
         raise FileNotFoundError("config.ini not found")
     token = cfg.get("telegram", "token")
@@ -150,6 +151,12 @@ def _get_history(text):
     except (OSError, ValueError, configparser.Error):
         return []
     return [row for row in rows if row['symbol'].lower() == symbol]
+
+
+def _safe(error):
+    """An error text for a Telegram message: without a key or token (the text of a faulty config.ini quotes
+    the line). The log masks on its own (func.log_print)."""
+    return func.mask_secrets(error)
 
 
 def _asset_name(symbol, asset_type):
@@ -617,7 +624,7 @@ async def _cb_logfile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         try:
             func.clear_log()
         except OSError as error:
-            await query.edit_message_text(f'Error: {error}\nLog file not cleared.')
+            await query.edit_message_text(f'Error: {_safe(error)}\nLog file not cleared.')
             return
         await query.edit_message_text('Log file cleared. /status counts errors from now on.')
         return
@@ -676,7 +683,7 @@ async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         asset_type, symbol, name, _ = _find_asset(*_split_type(list(context.args)))
     except (OSError, ValueError, configparser.Error) as error:
         # unknown asset: offer the assets as buttons instead of only the format
-        await _reply_asset_buttons(update, 'check', f'{error}\nWhich daily analysis (without alarm)?')
+        await _reply_asset_buttons(update, 'check', f'{_safe(error)}\nWhich daily analysis (without alarm)?')
         return
     # The main program does the calculation.
     _cmdq(app).put({'cmd': 'check', 'symbol': symbol, 'type': asset_type})
@@ -688,7 +695,7 @@ async def _reply_asset_buttons(update, cmd, question):
     try:
         entries = cl.read_assets()
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error: {error}')
+        await _reply_long(update, f'Error: {_safe(error)}')
         return
     buttons = [InlineKeyboardButton(('🪙 ' if asset_type == 'crypto' else '📈 ') + name,
                                     callback_data=f'{cmd}|{asset_type}|{symbol}')
@@ -758,7 +765,7 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     try:
         name = _asset_name(symbol, asset_type)  # assets.ini may have changed in the meantime
     except (OSError, ValueError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {error}')
+        await query.edit_message_text(f'Error: {_safe(error)}')
         return
     if cmd in ('ai', 'ai_decision', 'ai_plan'):   # a Guide: the language of the answer first
         text, markup = _language_question(cmd, asset_type, symbol, name)
@@ -789,7 +796,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     try:
         name = _asset_name(symbol, asset_type)
     except (OSError, ValueError, configparser.Error) as error:
-        await query.answer(f'Error: {error}'[:200], show_alert=True)
+        await query.answer(f'Error: {_safe(error)}'[:200], show_alert=True)
         return
     await query.answer()
     text, markup = _language_question(cmd, asset_type, symbol, name,   # the alarm message stays as it is
@@ -827,7 +834,7 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     try:
         name = _asset_name(symbol, asset_type)
     except (OSError, ValueError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {error}')
+        await query.edit_message_text(f'Error: {_safe(error)}')
         return
     command = {'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language}
     if origin.isdigit():
@@ -862,7 +869,7 @@ async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> No
         # The type may be omitted: it is looked up in assets.ini
         asset_type, symbol, name, _ = _find_asset(*_split_type(list(context.args)))
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_asset_buttons(update, cmd, f'{error}\n{_AI_QUESTIONS[cmd]}')
+        await _reply_asset_buttons(update, cmd, f'{_safe(error)}\n{_AI_QUESTIONS[cmd]}')
         return
     text, markup = _language_question(cmd, asset_type, symbol, name)   # the language of the answer first
     await update.message.reply_text(text, reply_markup=markup)
@@ -934,7 +941,7 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             new = cl.revise_pattern_label(pattern_id)
         except (OSError, ValueError, KeyError) as error:
             func.log_print(f"Pattern answer not taken back: {error}", 'WARN')
-            await query.answer(f'Not taken back: {error}'[:200], show_alert=True)
+            await query.answer(f'Not taken back: {_safe(error)}'[:200], show_alert=True)
             return
         if new is None:
             await query.answer('Nothing to revise: the answer is no longer in the folder pattern_labels.')
@@ -947,7 +954,7 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         saved = cl.save_pattern_label(pattern_id, code)
     except (OSError, ValueError, KeyError) as error:
         func.log_print(f"Pattern verdict not saved: {error}", 'WARN')
-        await query.answer(f'Not saved: {error}'[:200], show_alert=True)
+        await query.answer(f'Not saved: {_safe(error)}'[:200], show_alert=True)
         return
     await query.answer(f'Saved: {saved}.' if saved else 'Not saved: answered already or older than 30 days.')
     rows.append([InlineKeyboardButton(f'Revise: {saved}', callback_data=f'patr|{pattern_id}') if saved else
@@ -989,12 +996,12 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         except ValueError as error:
             # wrong input: show the buttons to toggle instead
             keyboard, count = _alarm_keyboard()
-            await update.message.reply_text(f'{error}\nAlarm analysis: {count} assets on. Tap to toggle.',
+            await update.message.reply_text(f'{_safe(error)}\nAlarm analysis: {count} assets on. Tap to toggle.',
                                             reply_markup=keyboard)
             return
         cl.set_alarm(symbol, asset_type, active)
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error: {error}\nNot changed.')
+        await _reply_long(update, f'Error: {_safe(error)}\nNot changed.')
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
     await update.message.reply_text(f"{name}: alarm {'on' if active else 'off'}. The main program reloads.")
@@ -1008,7 +1015,7 @@ async def _set_target(update, app, args):
         asset_type, symbol, name, _ = _find_asset(*_split_type(list(args[:-2])))
         cl.set_target(symbol, asset_type, weight)
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f"Error: {error}\nNot changed. Format: /smart_alert <symbol or name> target <%>, "
+        await _reply_long(update, f"Error: {_safe(error)}\nNot changed. Format: /smart_alert <symbol or name> target <%>, "
                                   f"e.g. /smart_alert visa target 3 (0 removes the target).")
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
@@ -1033,7 +1040,7 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         cl.set_alarm(symbol, asset_type, active)
         keyboard, count = _alarm_keyboard()
     except (OSError, ValueError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {error}\nNot changed.')
+        await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
     await query.edit_message_text(f"{name}: alarm {'on' if active else 'off'}.\n"
@@ -1082,7 +1089,7 @@ async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     try:
         text, keyboard = _strategy_view()
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error: {error}')
+        await _reply_long(update, f'Error: {_safe(error)}')
         return
     await update.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
 
@@ -1102,11 +1109,14 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     for other in ('trade', 'event', 'plan'):
         context.user_data.pop(other, None)
     try:
-        name = cl.read_assets().get(('stock', choice), choice)
+        assets = cl.read_assets()
+        if ('stock', choice) not in assets:   # button data is checked: only a stock or ETF of assets.ini
+            raise ValueError('This button names an asset that is not in assets.ini.')
+        name = assets[('stock', choice)]
         now = cl.read_targets().get(('stock', choice))
         free = _strategy_free(choice)
     except (OSError, ValueError, configparser.Error) as error:
-        await query.message.reply_text(f'Error: {error}')
+        await query.message.reply_text(f'Error: {_safe(error)}')
         return
     context.user_data['strategy'] = {'symbol': choice, 'name': name}
     await query.message.reply_text(
@@ -1137,7 +1147,7 @@ async def _on_strategy_text(update, context, strategy):
         text, overview = _strategy_view()
     except (OSError, ValueError, configparser.Error) as error:
         context.user_data.pop('strategy', None)
-        await _reply_long(update, f'Error: {error}\nNot changed.')
+        await _reply_long(update, f'Error: {_safe(error)}\nNot changed.')
         return
     context.user_data.pop('strategy', None)
     _cmdq(context.application).put({'cmd': 'reload_assets'})
@@ -1199,7 +1209,7 @@ async def _cmd_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         cl.ensure_alert_section()   # normally done at the start of CaSa
         text, keyboard = _ALERT_CONFIG_TEXT, _alert_config_keyboard()
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error in config.ini [alerts]: {error}')
+        await _reply_long(update, f'Error in config.ini [alerts]: {_safe(error)}')
         return
     await _reply_long_markup(update, text, keyboard)
 
@@ -1241,7 +1251,7 @@ async def _cb_alert_config(update: Update, context: ContextTypes.DEFAULT_TYPE) -
                 cl.set_alert_setting(key, what, kinds[(kinds.index(current) + 1) % len(kinds)])
         text, keyboard = _alert_detail(key)
     except (OSError, ValueError, KeyError, IndexError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {error}\nNot changed.')
+        await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
         return
     await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
 
@@ -1286,7 +1296,7 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         else:
             results = cl.add_events(symbol, items)
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error: {error}\nNot saved.')
+        await _reply_long(update, f'Error: {_safe(error)}\nNot saved.')
         return
     if len(items) == 1:
         await update.message.reply_text(_event_saved(app, name, date))
@@ -1368,7 +1378,7 @@ async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             await query.message.reply_text(_EVENT_QUESTIONS['date'],
                                            reply_markup=InlineKeyboardMarkup([_EVENT_CANCEL]))
     except (OSError, ValueError, configparser.Error) as error:
-        await query.message.reply_text(f'Error: {error}')
+        await query.message.reply_text(f'Error: {_safe(error)}')
 
 
 async def _on_event_text(update, context, event):
@@ -1381,7 +1391,7 @@ async def _on_event_text(update, context, event):
             if date < datetime.now().date():
                 raise ValueError('The date is in the past.')
         except ValueError as error:
-            message = str(error) if 'past' in str(error) else f"Invalid date '{text}' (format DD/MM/YYYY)."
+            message = _safe(error) if 'past' in str(error) else f"Invalid date '{text}' (format DD/MM/YYYY)."
             await update.message.reply_text(f'{message}\nPlease try again.', reply_markup=keyboard)
             return
         event.update(date=f"{date:%d/%m/%Y}", step='text')
@@ -1391,7 +1401,7 @@ async def _on_event_text(update, context, event):
         _, name, date = cl.add_event(event['symbol'], event['date'], text)
     except (OSError, ValueError, configparser.Error) as error:
         context.user_data.pop('event', None)
-        await update.message.reply_text(f'Error: {error}\nNot saved.')
+        await update.message.reply_text(f'Error: {_safe(error)}\nNot saved.')
         return
     context.user_data.pop('event', None)
     await update.message.reply_text(_event_saved(context.application, name, date))
@@ -1421,7 +1431,7 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             return
         cl.delete_event(key)   # action == 'evdelok'
     except (OSError, ValueError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {error}\nNot deleted.')
+        await query.edit_message_text(f'Error: {_safe(error)}\nNot deleted.')
         return
     name = f"{event['date']:%d/%m/%Y} {event['name']}" if event else key
     await query.edit_message_text(f'Event deleted: {name}')
@@ -1532,7 +1542,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         name, _, replaced = cl.add_plan(symbol, new['support'], 0, new['target'], new['stop'], new['note'],
                                         thesis=new['thesis'], breaks=new['breaks'])
     except (OSError, ValueError, configparser.Error) as error:
-        await _reply_long(update, f'Error: {error}\nNot saved.\n\n{PLAN_FORMAT}')
+        await _reply_long(update, f'Error: {_safe(error)}\nNot saved.\n\n{PLAN_FORMAT}')
         return
     plan = next(p for p in cl.read_plans() if p['symbol'] == symbol.lower())
     prices = cl.plan_text(plan)
@@ -1598,7 +1608,7 @@ async def _plan_ask(message, plan, step):
             cl.check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'])
         except ValueError as error:
             plan.update(support=None, max_entry=0.0, target=None, stop=None)
-            await message.reply_text(f'{error}\nPlease enter the prices again.')
+            await message.reply_text(f'{_safe(error)}\nPlease enter the prices again.')
             await _plan_ask(message, plan, 'support')
             return
         shown = {'support': plan['support'], 'max_entry': plan['max_entry'], 'target': plan['target'],
@@ -1689,7 +1699,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             await query.edit_message_text(f"Plan {'replaced' if replaced else 'saved'}: {name}\n{summary}\n"
                                           "Checked every hour (stocks Mon–Fri from 08:00), the stop-plan with the daily close.")
     except (OSError, ValueError, configparser.Error) as error:
-        await query.message.reply_text(f'Error: {error}')
+        await query.message.reply_text(f'Error: {_safe(error)}')
 
 
 async def _on_plan_text(update, context, plan):
@@ -1704,7 +1714,7 @@ async def _on_plan_text(update, context, plan):
         else:
             return
     except ValueError as error:
-        await update.message.reply_text(f'{error}\nPlease try again.', reply_markup=_plan_step_keyboard(step))
+        await update.message.reply_text(f'{_safe(error)}\nPlease try again.', reply_markup=_plan_step_keyboard(step))
         return
     await _plan_ask(update.message, plan, _PLAN_NEXT[step])
 
@@ -1741,7 +1751,7 @@ async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             return
         cl.delete_plan(key)   # action == 'pldelok'
     except (OSError, ValueError, configparser.Error) as error:
-        await _show(query, f'Error: {error}\nNot deleted.')
+        await _show(query, f'Error: {_safe(error)}\nNot deleted.')
         return
     await _show(query, f"Plan deleted: {plan['name'] if plan else key}")
 
@@ -1773,7 +1783,7 @@ async def _save_trade(update, context, action):
     try:
         asset_type, symbol, name, _ = _find_asset(words, types)
     except (OSError, configparser.Error, ValueError) as error:
-        await _start_guided_trade(update.message, context, action, note=f'{error}\n')
+        await _start_guided_trade(update.message, context, action, note=f'{_safe(error)}\n')
         return
     date = date_arg[0] if action == 'buy' else datetime.now().strftime('%d/%m/%Y')
     try:
@@ -1783,7 +1793,7 @@ async def _save_trade(update, context, action):
         symbol = symbol.lower() if asset_type == 'crypto' else symbol.upper()
         row = _append_transaction(asset_type, symbol, name, action, amount, qty, date)
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-        await _reply_long(update, f'Error: {error}\nTransaction not saved.')
+        await _reply_long(update, f'Error: {_safe(error)}\nTransaction not saved.')
         return
     await _trade_saved(update.message, context, row)
 
@@ -2060,9 +2070,10 @@ async def _pause_telegram(app, minutes):
 async def _start_trade_for_asset(message, context, action, asset_type, symbol):
     """Guided buy/sell with the asset already chosen (button below a plan alert): starts at the amount."""
     try:
-        name = cl.read_assets().get((asset_type, symbol)) or _held_assets().get((asset_type, symbol), symbol)
-    except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError):
-        name = symbol
+        name = _button_asset(asset_type, symbol)
+    except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
+        await message.reply_text(f'Error: {_safe(error)}\nNothing recorded.')
+        return
     context.user_data.pop('event', None)
     context.user_data.pop('plan', None)
     context.user_data['trade'] = {'action': action, 'step': 'amount', 'type': asset_type, 'name': name,
@@ -2075,6 +2086,16 @@ async def _start_trade_for_asset(message, context, action, asset_type, symbol):
 
 # ── Guided /buy and /sell: asset -> amount -> quantity -> date -> confirm (state in context.user_data) ──
 _CANCEL_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='tr|cancel')]
+
+
+def _button_asset(asset_type, symbol):
+    """The name of the asset a button names. Button data comes back from Telegram, and a changed app could
+    send any text: only an asset of assets.ini or one with holdings counts (ValueError otherwise)."""
+    known = {**_held_assets(), **cl.read_assets()}
+    key = (asset_type, symbol.lower())
+    if key not in known:
+        raise ValueError('This button names an asset that is neither in assets.ini nor in your holdings.')
+    return known[key]
 
 
 def _held_assets():
@@ -2104,7 +2125,7 @@ async def _start_guided_trade(message, context, action, note=''):
     try:
         entries = cl.read_assets() if action == 'buy' else _held_assets()
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-        await message.reply_text(f'Error: {error}')
+        await message.reply_text(f'Error: {_safe(error)}')
         return
     if not entries:
         await message.reply_text('No holdings to sell.' if action == 'sell' else 'No assets in assets.ini.')
@@ -2186,7 +2207,7 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 raise ValueError('This transaction can no longer be undone.')
             _undo_transaction(row)
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
-            await query.edit_message_text(f'{query.message.text}\n\n{error}')
+            await query.edit_message_text(f'{query.message.text}\n\n{_safe(error)}')
             return
         context.bot_data.pop('last_trade', None)
         _cmdq(context.application).put({'cmd': 'reload_transactions'})
@@ -2198,9 +2219,11 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if parts[1] == 'asset':
         asset_type, symbol = parts[2], parts[3]
         try:
-            name = cl.read_assets().get((asset_type, symbol)) or _held_assets().get((asset_type, symbol), symbol)
-        except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError):
-            name = symbol
+            name = _button_asset(asset_type, symbol)
+        except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
+            context.user_data.pop('trade', None)
+            await query.edit_message_text(f'Error: {_safe(error)}\nNothing recorded.')
+            return
         trade.update(type=asset_type, symbol=symbol if asset_type == 'crypto' else symbol.upper(), name=name,
                      step='amount')
         verb = 'paid' if trade['action'] == 'buy' else 'received'
@@ -2228,7 +2251,7 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                       trade['amount'], trade['qty'], trade['date'],
                                       trade.get('price'), trade.get('wallet', ''))
         except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-            await query.edit_message_text(f'Error: {error}\nTransaction not saved.')
+            await query.edit_message_text(f'Error: {_safe(error)}\nTransaction not saved.')
             return
         await query.edit_message_text(_trade_summary(trade))
         await _trade_saved(query.message, context, row)
@@ -2301,7 +2324,7 @@ async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await update.message.reply_text(_trade_summary(trade) + '\n\nSave?', reply_markup=InlineKeyboardMarkup(
                 [[InlineKeyboardButton('✔ Save', callback_data='tr|save')], _CANCEL_ROW]))
     except ValueError as error:
-        await update.message.reply_text(f'{error}\nPlease try again.', reply_markup=cancel)
+        await update.message.reply_text(f'{_safe(error)}\nPlease try again.', reply_markup=cancel)
 
 
 async def _trade_saved(message, context, row):
@@ -2344,7 +2367,7 @@ async def _cmd_sellall(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         asset_type, symbol, name, rest = _find_asset(list(context.args), allow_rest=True)
     except (OSError, configparser.Error, ValueError) as error:
         # unknown asset: offer the assets you hold as buttons
-        await _reply_held_buttons(update.message, 'sapick', f'{error}\nSell the full position of which asset?')
+        await _reply_held_buttons(update.message, 'sapick', f'{_safe(error)}\nSell the full position of which asset?')
         return
     try:
         if len(rest) > 1:
@@ -2362,7 +2385,7 @@ async def _cmd_sellall(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             amount = round(price * qty, 2)
             source = f'current price {price:.2f} €'
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-        await _reply_long(update, f'Error: {error}\nNothing saved.')
+        await _reply_long(update, f'Error: {_safe(error)}\nNothing saved.')
         return
 
     # Save only after confirmation; until then the order is kept in the bot
@@ -2402,7 +2425,7 @@ async def _cb_sellall(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     try:
         _append_transaction(asset_type, symbol, name, 'sell', amount, qty, date)
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-        await query.edit_message_text(f'Error: {error}\nNothing saved.')
+        await query.edit_message_text(f'Error: {_safe(error)}\nNothing saved.')
         return
     _cmdq(app).put({'cmd': 'reload_transactions'})
     await query.edit_message_text(f'Sale saved: {name}\nAmount: {amount:.2f} €\nQuantity: {qty:.8g}\nDate: {date}\n'
@@ -2424,7 +2447,7 @@ async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         rows = (cl.read_transactions(_TRANSACTIONS_PATH) if symbol.lower() == 'all'
                 else _get_history(symbol))
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await _reply_long(update, f'Transactions could not be read: {error}')
+        await _reply_long(update, f'Transactions could not be read: {_safe(error)}')
         return
     if symbol.lower() == 'all':
         if not rows:
@@ -2485,7 +2508,7 @@ async def _reply_traded_buttons(message, question):
     try:
         entries = _traded_assets()
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await message.reply_text(f'Transactions could not be read: {error}')
+        await message.reply_text(f'Transactions could not be read: {_safe(error)}')
         return
     if not entries:
         await message.reply_text('No transactions saved yet.')
@@ -2499,7 +2522,7 @@ async def _reply_held_buttons(message, prefix, question):
     try:
         entries = _held_assets()
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await message.reply_text(f'Transactions could not be read: {error}')
+        await message.reply_text(f'Transactions could not be read: {_safe(error)}')
         return
     if not entries:
         await message.reply_text('No holdings.')
@@ -2591,7 +2614,7 @@ async def _on_error(update, context):
     if isinstance(update, Update) and update.effective_message and _authorized(update, context.application.bot_data['chat_id']):
         # Name the cause directly so that it can be fixed without looking into the log
         await update.effective_message.reply_text(
-            f'The command failed: {type(error).__name__}: {str(error)[:300]}\nDetails in logfile.txt.')
+            f'The command failed: {type(error).__name__}: {_safe(error)[:300]}\nDetails in logfile.txt.')
 
 
 def run_standalone(notify_q: Queue, command_q: Queue) -> None:

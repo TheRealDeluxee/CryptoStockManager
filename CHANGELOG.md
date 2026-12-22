@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- A page [Security and your data](docs/security.md) and a security policy (`SECURITY.md`): where your data is, what is sent to which service, how to report a problem
+
+### Fixed
+
+- Security review of the whole program, nothing was found that was used or could be used from outside; tightened:
+  - The Telegram bot read `config.ini` with other rules than the main program: a comment after the token in the same line became part of the token
+  - A key or token is now also replaced in every message to Telegram, not only in the log (an error text of a faulty `config.ini` quotes the line); CoinGecko keys are recognised by their form as well
+  - What a button sends back (asset of a transaction or of a target weight) is checked against your assets before anything is written
+- Installation guide: open the address with the bot token in a private browser window
+
 ## [0.1.38b10] – 2026-12-22 (beta)
 
 ### Added

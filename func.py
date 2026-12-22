@@ -3153,6 +3153,7 @@ def set_message_queue(queue: mp.Queue):
 
 def pushover(message: str, priority: int = 0, html_format=False, buttons=None):
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
+    message = mask_secrets(message)
     if _message_queue:
         _message_queue.put({'type': 'text', 'message': message, 'priority': priority, 'html': html_format,
                             'buttons': buttons})
@@ -3162,6 +3163,7 @@ def pushover(message: str, priority: int = 0, html_format=False, buttons=None):
 def pushover_photo(path: str, message: str, html_format=False, buttons=None):
     """Send a fixed image file (e.g. the logo) with the message as caption; the file is never deleted.
     buttons: optional Telegram buttons below it, as rows of (label, callback_data)."""
+    message = mask_secrets(message)
     if _message_queue:
         _message_queue.put({'type': 'image', 'path': path, 'message': message, 'priority': 0,
                             'delete_after_send': False, 'html': html_format, 'buttons': buttons})
@@ -3170,6 +3172,7 @@ def pushover_photo(path: str, message: str, html_format=False, buttons=None):
 
 def pushover_file(file_name: str, content: str, message: str, html_format=False):
     """Send a text as a file (e.g. the AI prompt, too long for a message) with the message as caption."""
+    message = mask_secrets(message)
     if _message_queue:
         _message_queue.put({'type': 'document', 'file_name': file_name, 'content': content, 'message': message,
                             'priority': 0, 'html': html_format})
@@ -3181,6 +3184,7 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # silent=True: without a sound on the phone (an info)
+    message = mask_secrets(message)
     if _message_queue:
         _message_queue.put({'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
                             'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons,
@@ -3195,6 +3199,7 @@ def pushover_album(images, message: str):
     notification, each image can still be opened on its own. The text below the first image; the files are
     deleted after sending. One image: a normal image message."""
     images = [name for name in images if name]
+    message = mask_secrets(message)
     if len(images) == 1:
         pushover_image(images[0], message, delete_after_send=True)
         return
@@ -5556,17 +5561,20 @@ def clear_log():
 
 TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request
 CLAUDE_KEY = re.compile(r'sk-ant-[\w-]{8,}')       # a key of the Claude API
+COINGECKO_KEY = re.compile(r'CG-[\w-]{16,}')       # a key of CoinGecko
 telegram_token = ''   # from config.ini [telegram] token, set by the main program and the bot (mask_secrets)
 
 
 def mask_secrets(text):
-    """The keys of config.ini (Telegram, CoinGecko, Claude) and anything that looks like a bot token or a Claude
-    key replaced by <key> / <token>: the log and the console can be shared (e.g. "Show log file" in Telegram)."""
+    """The keys of config.ini (Telegram, CoinGecko, Claude) and anything that looks like a bot token, a Claude
+    key or a CoinGecko key replaced by <key> / <token>: the log and the console can be shared (e.g. "Show log
+    file" in Telegram), and no message to Telegram carries a key (an error text can quote a line of
+    config.ini)."""
     text = str(text)
     for secret in (telegram_token, coingecko_api_key, anthropic_api_key):
         if secret and len(secret) >= 8:
             text = text.replace(secret, '<key>')
-    return CLAUDE_KEY.sub('<key>', TELEGRAM_TOKEN.sub('<token>', text))
+    return COINGECKO_KEY.sub('<key>', CLAUDE_KEY.sub('<key>', TELEGRAM_TOKEN.sub('<token>', text)))
 
 
 class ConsoleFormat(logging.Formatter):
