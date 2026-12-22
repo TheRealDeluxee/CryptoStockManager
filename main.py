@@ -34,7 +34,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.38b11"
+VERSION = "0.1.38b12"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -227,7 +227,8 @@ def plan_check_text(plan, price, resistance, support, state):
     if target is not None and price >= target:
         found.append("price already at or above sell-zone (message 'Sell zone reached' when held, below avg. cost 'Partial sale')")
     if target is not None and not state.watch_list and target < state.zero_line:
-        found.append(f"sell-zone below avg. cost ({euro(state.zero_line)}): partial 'profits' would be losses")
+        cost = '' if func.privacy_guide else f" ({euro(state.zero_line)})"   # [privacy] guide: no average cost
+        found.append(f"sell-zone below avg. cost{cost}: partial 'profits' would be losses")
     if target is not None and resistance and target < resistance['center'] * (1 - PLAN_RESISTANCE_GAP / 100):
         found.append(f"sell-zone well below resistance ({euro(resistance['center'])})")
     check = '; '.join(found) or 'no problems found'
@@ -446,16 +447,25 @@ def personal_prompt_text(risk):
             return (f"no holdings, no money at risk yet; planned loss from the top of the buy-zone ({euro(risk['entry'])})"
                     f" to stop-plan ({euro(risk['stop'])}): {risk['entry_pct']:+.1f} %")
         return 'no holdings, no money at risk yet'
-    parts = [f"value {euro(risk['value'])}" + (f" = {risk['share']:.1f} % of my holdings in CaSa (stocks, ETFs and crypto)"
-                                              if risk['share'] is not None else '')]
+    hidden = func.privacy_guide   # [privacy] guide: percentages only, no euro amount of the position
+    holdings = 'my holdings in CaSa (stocks, ETFs and crypto)'
+    if hidden:
+        parts = [f"the position is {risk['share']:.1f} % of {holdings}" if risk['share'] is not None
+                 else 'I hold a position (its size is not given)']
+    else:
+        parts = [f"value {euro(risk['value'])}" + (f" = {risk['share']:.1f} % of {holdings}"
+                                                  if risk['share'] is not None else '')]
     if risk['stop'] is None:
         parts.append('no stop-plan')
     elif risk['stop'] >= risk['price']:
         parts.append(f"the price is already at or below stop-plan ({euro(risk['stop'])})")
     else:
-        parts.append(f"to stop-plan ({euro(risk['stop'])}) {risk['stop_pct']:+.1f} % = {signed_euro(risk['stop_eur'])} "
+        loss = '' if hidden else f" = {signed_euro(risk['stop_eur'])}"
+        parts.append(f"to stop-plan ({euro(risk['stop'])}) {risk['stop_pct']:+.1f} %{loss} "
                      f"(checked on the daily close: after a price gap the loss can be larger)")
-    if risk['fall_eur'] is not None:
+    if risk['fall_eur'] is not None and hidden:
+        parts.append(f"the largest fall of the last {risk['fall_years']:.0f} years was {risk['fall']:.0f} %")
+    elif risk['fall_eur'] is not None:
         parts.append(f"a fall like the largest of the last {risk['fall_years']:.0f} years ({risk['fall']:.0f} %) would "
                      f"cost about {signed_euro(risk['fall_eur'])}")
     return '; '.join(parts)
@@ -473,6 +483,7 @@ def glance_lines(asset_type, symbol, investment, personal, mood=True, overview=N
     stress (stocks) or mood (Bitcoin only, mood=False leaves it out), the position and its loss to the stop-plan and
     in a fall like the largest of the last five years. [] without any of them."""
     euro = func.format_euro
+    hidden = func.privacy_telegram   # [privacy] telegram: percentages only, no euro amount of the position
     lines = []
     short = func.risk_short(investment)
     if overview is not None:   # the Guide: its rating first (RATING_LINE), CaSa's own lines after the risk
@@ -490,14 +501,18 @@ def glance_lines(asset_type, symbol, investment, personal, mood=True, overview=N
             lines.append(f"Mood: {fear}")
     if personal['held']:
         share = f" · {personal['share']:.1f} % of your portfolio" if personal['share'] is not None else ''
-        lines.append(f"Your position: {euro(personal['value'])} ({personal['pnl_pct']:+.1f} %){share}")
+        lines.append(f"Your position: {personal['pnl_pct']:+.1f} %{share}" if hidden else
+                     f"Your position: {euro(personal['value'])} ({personal['pnl_pct']:+.1f} %){share}")
         if personal['stop'] is None:
             loss = 'No stop-plan'
         elif personal['stop'] >= personal['price']:
             loss = 'The price is already at or below stop-plan'
         else:
-            loss = f"Loss to stop-plan {signed_euro(personal['stop_eur'])} ({personal['stop_pct']:+.1f} %)"
-        if personal['fall_eur'] is not None:
+            loss = (f"Loss to stop-plan {personal['stop_pct']:+.1f} %" if hidden else
+                    f"Loss to stop-plan {signed_euro(personal['stop_eur'])} ({personal['stop_pct']:+.1f} %)")
+        if personal['fall_eur'] is not None and hidden:
+            loss += f" · largest fall of {personal['fall_years']:.0f} years: {personal['fall']:.0f} %"
+        elif personal['fall_eur'] is not None:
             loss += (f" · in a fall like the largest of {personal['fall_years']:.0f} years: "
                      f"{signed_euro(personal['fall_eur'])}")
         lines.append(loss)
@@ -525,7 +540,8 @@ def ladder_lines(personal):
         if label == 'Price now':
             lines.append(f"{label} {func.format_euro(value)}")
             continue
-        change = (f", {signed_euro(personal['qty'] * (value - price))}" if personal['held'] else '')
+        change = (f", {signed_euro(personal['qty'] * (value - price))}"
+                  if personal['held'] and not func.privacy_telegram else '')   # [privacy] telegram: % only
         lines.append(f"{label} {func.format_euro(value)} ({(value / price - 1) * 100:+.1f} %{change})")
     if plan is not None and plan['stop'] is not None:
         lines.append(GLANCE_STOP_NOTE)
@@ -1237,6 +1253,7 @@ class CryptoStockManager:
         beta = cl.read_beta(config_file_path)
         func.help_training_pattern, func.beta_phases = beta['patterntraining'], beta['phases']
         func.beta_updates = beta['betaupdates']   # the update check also offers beta versions
+        self.load_privacy()
         self.stock_update = False
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
@@ -1382,9 +1399,20 @@ class CryptoStockManager:
         # New York (up to 13/12/2026 the limit was 22:00, so that run analysed no stocks).
         self.stock_update = now.tm_wday < 5 and now.tm_hour >= 8
 
+    def load_privacy(self):
+        """config.ini [privacy] -> func.privacy_telegram, func.privacy_guide: at the start, before every analysis
+        and after a change in /settings. A file or value that cannot be read hides the amounts (the safe side)."""
+        try:
+            privacy = cl.read_privacy(self.config_file_path)
+        except (OSError, ValueError, configparser.Error) as error:
+            func.log_print(f"config.ini [privacy] could not be read, amounts are hidden: {error}", 'WARN')
+            privacy = {'telegram': True, 'guide': True}
+        func.privacy_telegram, func.privacy_guide = privacy['telegram'], privacy['guide']
+
     def load_alert_settings(self):
         """Alarm/info switches from config.ini [alerts]; read before every analysis so that changes
         from /smart_alert_config apply without a restart. On an error the previous switches stay."""
+        self.load_privacy()
         try:
             func.alert_settings = cl.read_alert_settings(self.config_file_path)
             func.alert_scopes = cl.read_alert_settings(self.config_file_path, scopes=True)
@@ -2029,8 +2057,8 @@ class CryptoStockManager:
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality')) +
                        f"Trigger: Manual request (100d)\n{now_line}\n" + details['message'])
         if not item.state.watch_list and asset_type == 'crypto':   # tax-free after one year in Germany (crypto only)
-            message += "\n\n" + html.escape(f"Amount >1 year: {item.state.amount_older_than_one_year:.2f} "
-                                           f"({item.state.amount_older_than_one_year_pct:.2f} %)")
+            message += "\n\n" + html.escape(func.older_text(item.state.amount_older_than_one_year,
+                                                            item.state.amount_older_than_one_year_pct))
         view = self._risk_view(symbol, asset_type, item, df, sr_zones, details)
         if view:   # the Fear & Greed index of Bitcoin stays the last line (below), not in "At a glance"
             message = with_risk(message, *glance_html(
@@ -2153,6 +2181,10 @@ class CryptoStockManager:
         unit = 'shares' if asset_type == 'stock' else 'coins'
         if state.watch_list:
             position = 'no holdings'
+        elif func.privacy_guide:   # [privacy] guide: no quantity, average cost or amount
+            position = f"I hold a position, P/L {pct(state.current_profit_pct)} (quantity and amounts not given)"
+            if asset_type == 'crypto':
+                position += f", held >1 year: {state.amount_older_than_one_year_pct:.0f} % of it"
         else:
             position = (f"{qty(state.amount_crypto_stock)}, avg. cost {func.format_euro(state.zero_line)}, "
                         f"value {func.format_euro(state.current_balance_eur)}, "
@@ -2160,7 +2192,7 @@ class CryptoStockManager:
             if asset_type == 'crypto':   # held longer than one year: tax-free in Germany (crypto only)
                 position += f", held >1 year: {qty(state.amount_older_than_one_year)}"
         # buying strategy (strategy.txt [targets]): share of my stocks and ETFs / target weight
-        target = item.target_line()
+        target = item.target_line(amounts=not func.privacy_guide)
         if target:
             position += f"; my long-term buying strategy, share of my stocks and ETFs – {target}"
 
@@ -2682,7 +2714,8 @@ class CryptoStockManager:
         if old_stocks:   # values of an earlier day: their 1d P&L is not today's ('–' in the image)
             frame.loc[stocks, ['1d P&L [€]', '1d P&L [%]']] = float('nan')
         value, d1 = frame['Value [€]'].sum(), frame['1d P&L [€]'].sum()
-        subtitle = f"Portfolio {func.format_euro(value)}"
+        hidden = func.privacy_telegram   # [privacy] telegram: the table in % only, no euro amount below it
+        subtitle = 'Amounts hidden (/settings → Privacy)' if hidden else f"Portfolio {func.format_euro(value)}"
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
@@ -2695,15 +2728,16 @@ class CryptoStockManager:
                          f"since, e.g. weekend), without 1d P&L.")
         dividends = frame.loc[owned, 'Dividends [€]'].fillna(0).sum() if 'Dividends [€]' in frame else 0.0
         if dividends > 0.005:   # part of Total P&L since 13/12/2026
-            notes.append(f"Total P&L includes dividends of {func.format_euro(dividends)} "
-                         f"(estimated from Yahoo, before tax).")
+            amount = '' if hidden else f" of {func.format_euro(dividends)}"
+            notes.append(f"Total P&L includes dividends{amount} (estimated from Yahoo, before tax).")
         held = frame[owned & stocks & frame['Name'].isin(symbols)]
         try:   # your stocks and ETFs by sector and currency (Yahoo, kept for a day)
             notes += func.portfolio_split(list(zip(held['Name'].map(symbols), held['Value [€]'], held['Type'])))
         except Exception as error:   # never stops the message
             func.log_print(f"Daily P&L: split by sector and currency skipped: {error}", 'WARN')
         note = '\n'.join(notes)
-        func.log_print(f"Daily P&L: {len(frame)} positions, value {value:.2f} €, 1d {d1:+.2f} €")
+        func.log_print(f"Daily P&L: {len(frame)} positions" +   # the log can be sent to the chat
+                       ('' if hidden else f", value {value:.2f} €, 1d {d1:+.2f} €"))
         if album is not None:
             album.append((image_name, note))
             return
@@ -2719,6 +2753,9 @@ class CryptoStockManager:
         realized from the sales in transactions.csv, for the current week also the open positions if sold
         today. album: a list – the image is added to it instead of sent now."""
         today = datetime.date.today()
+        if func.privacy_telegram:   # the trading result is amounts in euro only: not sent
+            func.log_print('Trading result not sent: config.ini [privacy] telegram = yes')
+            return
         try:
             rows = cl.read_transactions()
         except (OSError, UnicodeError, ValueError) as error:
@@ -2854,8 +2891,8 @@ class CryptoStockManager:
                 trigger = f"{price_word} {now} ≥ sell-zone {func.format_euro(plan['target'])}"
                 if price < average:   # a sell-zone below your average cost: no profit to take
                     title = 'Partial sale'
-                    action = (f"Sell a part as planned. The price is below your average cost "
-                              f"({func.format_euro(average)}): this sale is a loss.")
+                    cost = '' if func.privacy_telegram else f" ({func.format_euro(average)})"
+                    action = f"Sell a part as planned. The price is below your average cost{cost}: this sale is a loss."
                 else:
                     title = 'Sell zone reached'   # what happened; the action below names the user's own plan
                     action = 'Take partial profits as planned.'
@@ -3186,6 +3223,8 @@ class CryptoStockManager:
             self.load_config_items()
             names = [item.search for item in self.crypto_items_hd + self.stock_items_hd]
             func.pushover(f"Alarm analysis reloaded ({len(names)} assets): {', '.join(names)}")
+        elif action == 'reload_privacy':   # after /settings -> Privacy: applies to the next message
+            self.load_privacy()
         elif action == 'portfolio':
             self.send_portfolio()
         elif action == 'status':

@@ -49,6 +49,9 @@ anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
 help_training_pattern = False   # config.ini [beta] patterntraining: verdict buttons below chart patterns
 beta_updates = False   # config.ini [beta] betaupdates: yes = the update check also offers beta versions
 beta_phases = False             # config.ini [beta] phases: the phase band above daily charts (phases.py)
+# config.ini [privacy] (/settings -> Privacy, read again before every analysis and after a change):
+privacy_telegram = False   # yes = no quantity, average cost or euro amount of a position in CaSa's messages
+privacy_guide = False      # yes = the same for the Guide request (file and API)
 DIVIDEND_MAX_SHARE = 0.25   # a dividend above this share of the price is taken for a unit mistake of Yahoo
 
 # ── network problems: their own level NETWORK in logfile.txt and /status (the user's wish of 13/12/2026) ──
@@ -2775,6 +2778,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                   profile_df=None):
     """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
     hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
+    if privacy_telegram:   # [privacy] telegram: no average cost in the chart, drawn as for a watched asset
+        zero_line = None
     if df is None or df.empty:
         raise ValueError("No chart possible without price data.")
     if df is not None and not df.empty:
@@ -4810,7 +4815,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         if watch_list:
             message += "\n\n<i>Watched asset – not in your portfolio.</i>"
         elif asset_type == 'crypto':   # held longer than one year: tax-free in Germany (only for crypto)
-            message += "\n\n" + html.escape(f"Amount >1 year: {amount_older_than_one_year:.2f} ({amount_older_than_one_year_pct:.2f} %)")
+            message += "\n\n" + html.escape(older_text(amount_older_than_one_year, amount_older_than_one_year_pct))
         alarms[code] = {"value": value, "priority": priority, "msg": message, "kind": "alarm"}
 
     # Date only: CoinGecko returns the current time as the last value.
@@ -5062,6 +5067,14 @@ def older_than_one_year(df):
     
     return total_amount
 
+def older_text(amount, percent):
+    """Crypto held longer than one year (tax-free in Germany): quantity and share, with [privacy] telegram
+    only the share."""
+    if privacy_telegram:
+        return f"Held >1 year: {percent:.2f} % of the position"
+    return f"Amount >1 year: {amount:.2f} ({percent:.2f} %)"
+
+
 def format_euro(value):
     # number format: 71,660.12 €
     return f"{value:,.2f} €"
@@ -5200,12 +5213,22 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     plt.close(fig)
 
 
-def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
+def create_pnl_image(df, output_path, title='', subtitle='', dpi=200, amounts=None):
     """Daily P&L of the own positions (crypto and stocks together) in the style of the daily screening:
     sorted by the share of your stocks (then crypto by value), bar for the 1d P&L, total row at the bottom.
     df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
-    Weight [%] (share of your stocks) and Target [%] (target weight), shown in their own column."""
+    Weight [%] (share of your stocks) and Target [%] (target weight), shown in their own column.
+    amounts=False (default with [privacy] telegram): no euro amount - the value column is the share of all
+    positions in %, 1d and total P&L in % only."""
     GREEN, RED, GREY, DARK = '#1e8449', '#c0392b', '#8a8a8a', '#222222'
+    if amounts is None:
+        amounts = not privacy_telegram
+    all_value = df['Value [€]'].sum()
+
+    def value_cell(value):
+        if amounts:
+            return format_euro(value)
+        return f"{value / all_value * 100:.1f} %" if all_value > 0 else '–'
 
     def pct_color(value):
         return GREEN if value > 0 else RED if value < 0 else GREY
@@ -5235,7 +5258,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
     ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
     header_y = 1.0
-    for key, label in (('share', 'SHARE / TARGET'), ('name', 'NAME'), ('value', 'VALUE'),
+    for key, label in (('share', 'SHARE / TARGET'), ('name', 'NAME'), ('value', 'VALUE' if amounts else 'OF ALL'),
                        ('d1', '1D P&L'), ('total', 'TOTAL P&L')):
         if key not in col:
             continue
@@ -5257,6 +5280,11 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
             if pd.isna(value):   # no 1d P&L for this row
                 ax.text(col[key][0], y, '–', fontsize=8.5, color=GREY, ha='right', va='center')
                 continue
+            if not amounts:   # the percentage alone, in the size of the amount
+                sign = '+' if percent > 0 else '−' if percent < 0 else ''
+                ax.text(col[key][0], y, f"{sign}{abs(percent):.2f} %", fontsize=8.5, color=pct_color(percent),
+                        fontweight=weight, ha='right', va='center')
+                continue
             ax.text(col[key][0], y - 0.13, euro_signed(value), fontsize=8.5, color=pct_color(value),
                     fontweight=weight, ha='right', va='center')
             sign = '+' if percent > 0 else '−' if percent < 0 else ''
@@ -5273,7 +5301,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
                             ha='left', va='center')
         ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row['Type'], 'Stock'), fontsize=6.5,
                 color=GREY, ha='left', va='center')
-        value_text = ax.text(col['value'][0], y, format_euro(row['Value [€]']), fontsize=8.5, color=DARK,
+        value_text = ax.text(col['value'][0], y, value_cell(row['Value [€]']), fontsize=8.5, color=DARK,
                              ha='right', va='center')
         if shares:   # share of your stocks / target weight, '–' if none (orange: below the target)
             weight, target = row.get('Weight [%]', float('nan')), row.get('Target [%]', float('nan'))
@@ -5304,7 +5332,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200):
     total = df['Total P&L [€]'].sum()
     yesterday, cost = value - d1, value - total
     ax.text(col['name'][0], y, 'Total', fontsize=9, color=DARK, fontweight='bold', ha='left', va='center')
-    ax.text(col['value'][0], y, format_euro(value), fontsize=8.5, color=DARK, fontweight='bold', ha='right', va='center')
+    ax.text(col['value'][0], y, value_cell(value), fontsize=8.5, color=DARK, fontweight='bold', ha='right', va='center')
     money_cells(y, (d1, total), (d1 / yesterday * 100 if yesterday else 0.0, total / cost * 100 if cost else 0.0))
 
     fig.patch.set_facecolor('white')

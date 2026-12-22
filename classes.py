@@ -270,8 +270,11 @@ class CryptoStock:
                                 delete_after_send=True, html_format=True, buttons=button,
                                 silent=info.get('kind') == 'info')   # an info without a sound on the phone
 
-    def target_line(self):
-        """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise."""
+    def target_line(self, amounts=None):
+        """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise.
+        amounts=False (default with [privacy] telegram): the two percentages only."""
+        if amounts is None:
+            amounts = not func.privacy_telegram
         if self.type != 'stock':
             return ''
         key = (self.type, self.symbol.lower())
@@ -284,7 +287,8 @@ class CryptoStock:
             func.log_print(f"Target weight of {self.symbol} not shown: {error}", 'WARN')
             return ''
         return target_text(target_status(key, targets, position_values, held),
-                           qty=self.state.amount_crypto_stock, value=position_values.get(key, 0.0))
+                           qty=self.state.amount_crypto_stock, value=position_values.get(key, 0.0),
+                           amounts=amounts)
 
     def get_summary(self, df):
         return {
@@ -606,7 +610,7 @@ def target_status(key, targets, values, held):
     return target, value / base * 100, (share * base - value) / (1 - share)
 
 
-def target_text(status, qty=0.0, value=0.0):
+def target_text(status, qty=0.0, value=0.0, amounts=True):
     """Last line of alarms and infos: share of your stocks / target weight, how far below or above the target
     ('–' as share while it is not known, e.g. a stock you hold could not be analysed). With the quantity and
     value of the position also the number of shares above the target; less than one share is left out."""
@@ -614,6 +618,8 @@ def target_text(status, qty=0.0, value=0.0):
         return ''
     target, now, gap = status
     text = f"Share / Target: {'–' if now is None else f'{now:.1f} %'} / {target:g} %"
+    if not amounts:   # [privacy]: no euro gap, no number of shares
+        return text
     if now is not None and gap >= 1:
         text += f" (about {gap:,.0f} € below the target)"
     elif now is not None and gap <= -1:
@@ -2206,6 +2212,60 @@ BETA_COMMENTS = [
     '#   they may still change or have errors; no = only stable versions',
 ]
 BETA_KEYS = ('patterntraining', 'phases', 'betaupdates')
+PRIVACY_COMMENTS = [
+    '[privacy]',
+    '# Hide the amounts of your positions (also: /settings -> Privacy): yes = on, no = off',
+    '# telegram: no quantity, average cost or euro amount of a position in the messages and images CaSa sends;',
+    '#   percentages instead. /record and /transactions still show what you recorded',
+    '# guide: the same for the Guide request (file and API): the AI gets your profit or loss and the share of',
+    '#   your holdings in percent, no quantity and no amount',
+]
+PRIVACY_KEYS = ('telegram', 'guide')
+
+
+def privacy_section(telegram='no', guide='no'):
+    return PRIVACY_COMMENTS + [f'telegram = {telegram}', f'guide = {guide}']
+
+
+def read_privacy(path='config.ini'):
+    """config.ini [privacy]: {'telegram': bool, 'guide': bool} (missing = no). A value other than yes/no raises
+    ValueError."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    found = {}
+    for key in PRIVACY_KEYS:
+        try:
+            found[key] = config.getboolean('privacy', key, fallback=False)
+        except ValueError:
+            raise ValueError(f"config.ini [privacy] {key} must be yes or no, not "
+                             f"'{config.get('privacy', key)}'.") from None
+    return found
+
+
+def set_privacy_setting(key, on, path='config.ini'):
+    """Change one line of config.ini [privacy] (for /settings -> Privacy); the section or the line is added when
+    it is missing. All other lines stay exactly as they are."""
+    if key not in PRIVACY_KEYS:
+        raise ValueError(f"Unknown privacy setting '{key}'.")
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[privacy]'), None)
+    if start is None:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        start = len(lines) + 1
+        lines += [''] + privacy_section()
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
+    new = f"{key} = {'yes' if on else 'no'}"
+    for i in range(start + 1, end):
+        name, sign, _ = lines[i].partition('=')
+        if sign and name.strip().lower() == key and not lines[i].lstrip().startswith(('#', ';')):
+            lines[i] = new
+            break
+    else:
+        last = max((i for i in range(start + 1, end) if lines[i].strip()), default=start)
+        lines.insert(last + 1, new)
+    _write_lines(path, lines)
 
 
 def beta_section(patterntraining='no', phases='no', betaupdates='no'):
@@ -2340,6 +2400,12 @@ def update_config(path='config.ini'):
         lines += [''] + beta_section(value)
         changes.append('section [beta] added: features in test, phases = no (switch to yes for the phase band above '
                        'daily charts)')
+    if 'privacy' not in headers:   # 22/12/2026: [privacy], both switches off
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += [''] + privacy_section()
+        changes.append('section [privacy] added: hide the amounts of your positions in messages or in the Guide '
+                       'request (both off; /settings -> Privacy)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:

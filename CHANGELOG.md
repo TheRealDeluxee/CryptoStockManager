@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b12] – 2026-12-22 (beta)
+
+### Added
+- `/settings` → **Privacy**: two switches that hide the amounts of your positions, one for CaSa's messages and one for the Guide request. With a switch on there is no quantity, no average cost and no euro amount of a position: profit or loss and the share of your portfolio in percent instead, charts as for a watched asset, the evening table in percent, no weekly trading result, no value in the log. Both are off at first (`config.ini` `[privacy]`). `/record` and `/transactions` still show what you recorded
+
 ## [0.1.38b11] – 2026-12-22 (beta)
 
 ### Added

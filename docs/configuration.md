@@ -32,6 +32,7 @@ the files behind them are plain text and are described here in full. Beginners n
 | add an important date | `/event_alert` | [events.ini](#eventsini-optional) |
 | change my loss limit or the times of the analyses | only in the file | `[alertsconfig]` and `[schedule]` in [config.ini](#configini) |
 | use the AI answer inside Telegram | only in the file | `[anthropic]` in [config.ini](#configini) |
+| hide the amounts of my positions | `/settings` → **Privacy** | `[privacy]` in [config.ini](#configini) |
 
 A new asset cannot be added in Telegram: `/smart_alert` only switches assets that are already listed in
 `assets.ini`. Every command is explained in [Telegram commands](commands.md).
@@ -90,8 +91,8 @@ anywhere, create a new one with @BotFather (`/revoke`) and enter it in `config.i
 
 The placeholders in angle brackets stand for your own values.
 
-**A `config.ini` with the least it needs.** CaSa adds the sections `[alerts]`, `[anthropic]`, `[schedule]` and
-`[beta]` with their defaults at the start.
+**A `config.ini` with the least it needs.** CaSa adds the sections `[alerts]`, `[anthropic]`, `[schedule]`,
+`[beta]` and `[privacy]` with their defaults at the start.
 
 ```ini
 [telegram]
@@ -205,6 +206,15 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 patterntraining = no
 phases = no
 betaupdates = no
+
+[privacy]
+# Hide the amounts of your positions (also: /settings -> Privacy): yes = on, no = off
+# telegram: no quantity, average cost or euro amount of a position in the messages and images CaSa sends;
+#   percentages instead. /record and /transactions still show what you recorded
+# guide: the same for the Guide request (file and API): the AI gets your profit or loss and the share of
+#   your holdings in percent, no quantity and no amount
+telegram = no
+guide = no
 ```
 
 P&L means profit and loss.
@@ -717,6 +727,18 @@ stock;ACME;Acme;sell;4;160.25;633.10;09/03/2026;ING
 
 </details>
 
+#### `[privacy]`: hide the amounts of your positions
+
+Two switches, both `no` until you change them; the easy way is `/settings` → **Privacy**.
+
+| Line | With `yes` |
+|---|---|
+| `telegram` | Messages and images from CaSa show no quantity, no average cost and no euro amount of a position: percentages instead, charts as for a watched asset, no weekly trading result, no value in the log |
+| `guide` | The Guide request (file and API) names your profit or loss and the share of your holdings in percent, no quantity and no amount |
+
+A change applies from the next analysis on, with the buttons at once. A value other than yes or no hides the
+amounts and is noted in the log. What the switches do not cover: [Privacy](../PRIVACY.md#how-to-send-less).
+
 ## Technical reference
 
 ### When a change applies
@@ -724,7 +746,7 @@ stock;ACME;Acme;sell;4;160.25;633.10;09/03/2026;ING
 | What you changed | When it applies |
 |---|---|
 | Anything with a Telegram command | No `/restart` needed. A signal setting from `/smart_alert_config` applies from the next analysis on |
-| `[alerts]` in `config.ini`, by hand | From the next analysis on |
+| `[alerts]` or `[privacy]` in `config.ini`, by hand | From the next analysis on |
 | Comparison index or Binance pair in `assets.ini`, by hand | At the next analysis |
 | Everything else by hand | After `/restart` |
 
@@ -758,6 +780,7 @@ written):
 - The empty section `[anthropic]`.
 - The section `[schedule]`, or its lines `trading_result` and `quality_list`.
 - The section `[beta]` with all three switches on `no`.
+- The section `[privacy]` with both switches on `no`.
 - `strategy.txt` and `ai_prompt.txt` when they are missing.
 - The Binance pair of a crypto line in `assets.ini` that has none.
 

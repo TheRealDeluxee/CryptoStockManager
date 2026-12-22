@@ -116,6 +116,14 @@ only when you tap the button below it.
 
 ## How to send less
 
+- **Hide the amounts.** `/settings` → **Privacy** has two switches, both off at first:
+
+  | Switch | With it on |
+  |---|---|
+  | **Messages** | No quantity, no average cost and no euro amount of a position in what CaSa sends you: profit or loss and the share of your portfolio in percent instead. Charts are drawn as for a watched asset (no line at your average cost), the evening table shows percentages, the weekly trading result is not sent, and the log no longer names the value of your positions |
+  | **Guide request** | The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount |
+
+  What stays: `/record` and `/transactions` show what you recorded, because you ask for exactly that. Messages already in the chat are not changed. From a profit in percent and the price, the average cost can be worked out. With only **Messages** on, an AI answer can repeat an amount it got in the request: switch on both. Your own text in `strategy.txt` is sent as it is.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.

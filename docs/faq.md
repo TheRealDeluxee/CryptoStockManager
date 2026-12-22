@@ -104,6 +104,11 @@ project gets nothing from your installation. The files are not encrypted: protec
 You, in the chat with your own bot, and Telegram: the messages travel through Telegram's servers and are stored
 there. Bot chats are not end-to-end encrypted. CaSa only accepts commands from your chat.
 
+**Can I keep my amounts out of Telegram?**
+Yes, for what CaSa sends by itself: `/settings` → **Privacy** replaces quantities, average cost and euro amounts
+by percentages, in the messages, in the Guide request, or both. `/record` and `/transactions` still show what
+you recorded. Details: [Privacy](../PRIVACY.md#how-to-send-less).
+
 **What do the price services learn about me?**
 Which assets you ask about, and your IP address, as with any website. Not whether or how much you own. The table
 of all services is in [Privacy](../PRIVACY.md#what-leaves-your-computer).

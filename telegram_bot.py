@@ -579,13 +579,15 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/settings – one menu with five buttons:\n"
+        "/settings – one menu with six buttons:\n"
         "  Status (/status) – checklist of CaSa's functions, next runs\n"
         "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
         "  Restart (/restart) – restart the program\n"
         f"  Pause (/pause) – Telegram stops on this CaSa for 1 to {TELEGRAM_PAUSE_MAX} minutes: no commands, its "
         "messages follow afterwards; to test CaSa on a PC with the same bot\n"
         "  Demo (/demo) – a sample alarm after 10, 30 or 60 seconds, marked as a demo, to show or record CaSa\n"
+        "  Privacy – hide quantities, average cost and euro amounts of your positions: in CaSa's messages, in "
+        "the Guide request, or both (percentages instead)\n"
         "\n"
         "<b>Examples</b> (symbol or name from assets.ini)\n"
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
@@ -1867,14 +1869,17 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
                   'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
                   'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
                   'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
-                  'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo')}
+                  'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo'),
+                  'privacy': ('Privacy', 'Hide the amounts of your positions in messages or the Guide request',
+                              '_cmd_privacy')}
 
 
 async def _reply_menu(update, title, menu, prefix):
     """Commands as buttons (/alert, /settings), each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
-    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([buttons[:2], buttons[2:]]))
+    half = 2 if len(buttons) <= 5 else 3   # at most three buttons in a row
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([buttons[:half], buttons[half:]]))
 
 
 async def _run_menu_choice(update, context, title, menu):
@@ -1910,6 +1915,57 @@ async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await _run_menu_choice(update, context, 'Settings', _SETTINGS_MENU)
+
+
+# ── Privacy (/settings -> Privacy): config.ini [privacy], one switch for the messages, one for the Guide ──
+PRIVACY_LABELS = {'telegram': 'Messages', 'guide': 'Guide request'}
+PRIVACY_TEXT = ('Privacy – hide the amounts of your positions\n'
+                'Messages: {telegram}\n'
+                'Guide request: {guide}\n\n'
+                'Hidden means: no quantity, no average cost and no euro amount of a position, percentages '
+                'instead. Charts are drawn as for a watched asset, and the weekly trading result is not sent.\n'
+                'Not hidden: what you record or ask for with /record and /transactions, and messages already '
+                'in this chat.\nTap to switch.')
+
+
+def _privacy_view():
+    privacy = cl.read_privacy()
+    words = {key: 'amounts hidden' if privacy[key] else 'amounts shown' for key in cl.PRIVACY_KEYS}
+    keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(
+        f"{PRIVACY_LABELS[key]}: {'show' if privacy[key] else 'hide'} amounts", callback_data=f'priv|{key}')
+        for key in cl.PRIVACY_KEYS]])
+    return PRIVACY_TEXT.format(**words), keyboard
+
+
+async def _cmd_privacy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    try:
+        text, keyboard = _privacy_view()
+    except (OSError, ValueError, configparser.Error) as error:
+        await update.message.reply_text(f'Error: {_safe(error)}')
+        return
+    await update.message.reply_text(text, reply_markup=keyboard)
+
+
+async def _cb_privacy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Tap on a switch: flip it in config.ini, the main program reads it before its next message
+    query = update.callback_query
+    app = context.application
+    await query.answer()
+    if not _authorized(update, app.bot_data['chat_id']):
+        return
+    key = query.data.split('|', 1)[1]
+    try:
+        if key not in cl.PRIVACY_KEYS:
+            raise ValueError('Unknown choice.')
+        cl.set_privacy_setting(key, not cl.read_privacy()[key])
+        text, keyboard = _privacy_view()
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
+        return
+    _cmdq(app).put({'cmd': 'reload_privacy'})
+    await query.edit_message_text(text, reply_markup=keyboard)
 
 
 # ── Demo alarm (/demo, /settings -> Demo): a sample alarm after some seconds, to show CaSa or to record it ──
@@ -2701,6 +2757,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("restart", _cmd_restart))
     app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
     app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
+    app.add_handler(CallbackQueryHandler(_cb_privacy, pattern=r"^priv\|"))   # /settings -> Privacy
     app.add_handler(CommandHandler("pause", _cmd_pause))
     app.add_handler(CommandHandler("demo", _cmd_demo))
     app.add_handler(CallbackQueryHandler(_cb_demo, pattern=r"^demo\|"))

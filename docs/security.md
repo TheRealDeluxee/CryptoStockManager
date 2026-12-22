@@ -91,7 +91,8 @@ The CaSa image is set up for use inside your home network.
 - **Keep the bot token to yourself.** If it was shown anywhere (a screenshot, a forum, a public issue), create a
   new one with `/revoke` at @BotFather and enter it in `config.ini`.
 - **Use a private chat with your bot**, not a group.
-- **Lock your phone and Telegram.** Alarms and the evening summary show amounts.
+- **Lock your phone and Telegram.** Alarms and the evening summary show amounts, unless you hide them with
+  `/settings` → **Privacy** ([what it covers](../PRIVACY.md#how-to-send-less)).
 - **Keep a copy of the folder `data`** in a place only you can reach. The copy holds your keys and your
   transactions: protect it like the original.
 - **Install updates.** Only the newest version gets fixes.

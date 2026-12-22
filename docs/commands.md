@@ -588,7 +588,7 @@ The two Record buttons stay after saving.
 
 ### `/settings`
 
-One menu for five buttons, each explained in one short line.
+One menu for six buttons, each explained in one short line.
 
 ```
 /settings
@@ -601,8 +601,13 @@ One menu for five buttons, each explained in one short line.
 | **Restart** | Restarts CaSa | `/restart` |
 | **Pause** | Telegram stops here for some minutes (to test CaSa on a PC) | `/pause` |
 | **Demo** | A sample alarm after some seconds (to show or record CaSa) | `/demo` |
+| **Privacy** | Hides the amounts of your positions in messages or in the Guide request | – |
 
-The five commands also work when typed. Status, Update, Restart and Pause are described under
+**Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
+no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
+the next message. What it covers and what not: [Privacy](../PRIVACY.md#how-to-send-less).
+
+The first five also work as typed commands. Status, Update, Restart and Pause are described under
 [Administration](#administration).
 
 Where the other settings are changed:
@@ -798,7 +803,7 @@ also type the minutes as a message.
 | [`/transactions`](#transactions) | All transactions or those of one asset | yes |
 | [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
 | [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
-| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo | yes |
+| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy | yes |
 | [`/status`](#status) | Health check and log file | no (button Status) |
 | [`/update`](#update) | Look for a new version | no (button Update) |
 | [`/restart`](#restart) | Restart the main program | no (button Restart) |
