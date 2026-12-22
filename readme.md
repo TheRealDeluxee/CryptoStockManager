@@ -131,13 +131,14 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 
 ### Latest Version
 
-CaSa is updated often. The stable version is **0.1.41**. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.41**; the point marked "beta" is in the test version 0.1.42 and comes to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **Updates in December 2026**
 
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
+- The strategy page shows only the stocks you have set a target for; the others are behind one button. *(beta)*
 - Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.
 - A trading plan can tell you when the price closes above a level you set, for example a resistance.

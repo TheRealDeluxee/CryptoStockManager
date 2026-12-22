@@ -16,8 +16,9 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`); no beta
-  is newer. It adds `/portfolio` as a menu (Overview, Transactions,
+- **Newest beta: 0.1.42b1** (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
+  target and "➕ Add target" (`telegram_bot._strategy_view`). Not seen in Telegram.
+- **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`). It adds `/portfolio` as a menu (Overview, Transactions,
   Strategy; `telegram_bot._PORTFOLIO_MENU`, `_transactions_page`, `tests/test_portfolio_menu.py`); the command
   menu has five entries. Not seen in Telegram.
 - Stable 0.1.40 before it (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,
@@ -38,7 +39,7 @@ the repo is public. Last update: 22/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **941 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **942 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -47,7 +48,7 @@ the repo is public. Last update: 22/12/2026.
   scanning, push protection, Dependabot alerts and the rule sets "Protect main" / "Protect tags" are on, and so is private
   vulnerability reporting (read with `gh api` on 22/12/2026). One Dependabot alert is open: Pillow <= 13.0.0,
   `ImageMath` division (GHSA-rr9w-vmjp-9cg9), no fixed version yet; CaSa does not use `ImageMath` (Pillow only
-  through matplotlib). Raise Pillow when a fix is out; the user was asked whether to dismiss the alert.
+  through matplotlib). Raise Pillow when a fix is out; the alert was dismissed as "not used" on the user's word (22/12/2026).
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; details in status.md).
 
 ## 3. Files involved (last session)

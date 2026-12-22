@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b1] – 2026-12-22 (beta)
+
+### Changed
+- `/strategy` shows a button only for the stocks and ETFs that have a target. **➕ Add target** opens the list of the others, **⬅ Back** returns to the targets. Before, every asset was a button and the ones with a target were hard to find in a long list
+
 ## [0.1.41] – 2026-12-22
 
 The test version 0.1.41b1 as a stable version.

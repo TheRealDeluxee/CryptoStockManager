@@ -560,7 +560,7 @@ independent: a target does not switch the alarms on or off. Each alarm and info 
 (the amount is what you would have to buy so that it has exactly its target weight). It is not a buy or sell
 signal: whether it is a good moment is up to you.
 
-**In Telegram:** the target weights are easiest to set with `/strategy` (all stocks and ETFs as buttons, it shows
+**In Telegram:** the target weights are easiest to set with `/strategy` (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
 `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write
 `strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are written in the

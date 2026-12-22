@@ -447,12 +447,14 @@ you want it to be.
 ```
 
 **What you get back:** "Your strategy" with the targets you have set, how much is assigned and how much is still
-free (of 100 %). Below it one button per stock and ETF, sorted by target weight (highest first, assets without a
-target after them).
+free (of 100 %). Below it one button per stock and ETF that has a target, the highest first, and the button
+**➕ Add target** for the others. While you have no target yet, all stocks and ETFs are listed at once.
 
-1. Tap an asset. CaSa asks "How many % for …?" and names what is free.
-2. Send the number as a message, for example `3`. `0` removes the target.
-3. The overview comes back for the next asset. **✅ Done** closes it.
+1. Tap an asset to change its target, or **➕ Add target** and then one of the assets without a target
+   (**⬅ Back** returns to your targets). CaSa asks "How many % for …?" and names what is free.
+2. Send the number as a message, for example `3`. `0` removes the target; the asset is then behind
+   **➕ Add target** again.
+3. The overview comes back for the next asset. **✅ Done** closes it, **⬅ Back** shows the menu `/portfolio`.
 
 A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
 

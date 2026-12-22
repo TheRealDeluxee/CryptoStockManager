@@ -1220,10 +1220,14 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 # ── /strategy: target weights of all stocks and ETFs; tap an asset, type the %, see what is still free ──
 _STRATEGY_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='strat|cancel')]
+_STRATEGY_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+back')   # from "Add target" to the targets
 
 
-def _strategy_view():
-    """Text (HTML) and buttons of /strategy: the targets, assigned and free %, one button per stock and ETF."""
+def _strategy_view(unused=False):
+    """Text (HTML) and buttons of /strategy: the targets, assigned and free %, one button per stock and ETF
+    with a target, and "➕ Add target" (the user, 22/12/2026: the assets without a target made the page long).
+    unused=True: the page behind that button, the stocks and ETFs without a target. While no target is set,
+    the first page lists all of them itself."""
     stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
     targets = cl.read_targets()
     assigned = round(sum(targets.values()), 2)
@@ -1232,14 +1236,25 @@ def _strategy_view():
     text = ("<b>Your strategy</b> – target share of your stocks and ETFs\n"
             + (f"<pre>{chr(10).join(lines)}</pre>\n" if lines else "No targets yet.\n")
             + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
-            "Tap an asset to set its target (0 removes it).\n"
+            "Tap an asset to change its target (0 removes it).\n"
             f"Your own rules for the Guide: {cl.STRATEGY_FILE}, section [strategy].")
-    # highest target first; assets without a target after them, in the order of assets.ini
+    # highest target first; the assets without a target in the order of assets.ini
     ordered = sorted(stocks.items(), key=lambda item: -targets.get(item[0], 0))
-    buttons = [InlineKeyboardButton(f"{name} · {targets[key]:g} %" if key in targets else f"{name} · –",
-                                    callback_data=f"strat|{key[1]}")
-               for key, name in ordered if len(f"strat|{key[1]}".encode()) <= 64]
-    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    with_target = [item for item in ordered if item[0] in targets]
+    without = [item for item in ordered if item[0] not in targets]
+
+    def button_rows(items):
+        buttons = [InlineKeyboardButton(f"{name} · {targets[key]:g} %" if key in targets else name,
+                                        callback_data=f"strat|{key[1]}")
+                   for key, name in items if len(f"strat|{key[1]}".encode()) <= 64]
+        return [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    if unused and without:
+        text = ("<b>Add a target</b> – for which stock or ETF?\n"
+                f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>")
+        return text, InlineKeyboardMarkup(button_rows(without) + [[_STRATEGY_BACK]])
+    rows = button_rows(with_target) if with_target else button_rows(without)
+    if with_target and without:
+        rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
 
@@ -1275,6 +1290,15 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         context.user_data.pop('strategy', None)
         await query.edit_message_text('Strategy saved. The shares are shown from the next analysis on.'
                                       if choice == 'done' else 'Cancelled. Nothing changed.')
+        return
+    if choice in ('+add', '+back'):   # the assets without a target, or the targets again (a symbol has no +)
+        context.user_data.pop('strategy', None)
+        try:
+            text, keyboard = _strategy_view(unused=choice == '+add')
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}')
+            return
+        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
         return
     for other in ('trade', 'event', 'plan'):
         context.user_data.pop(other, None)
