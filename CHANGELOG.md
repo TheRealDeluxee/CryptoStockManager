@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- A "Sponsor" button on the GitHub page of CaSa, and a link "Support CaSa" next to "CaSa on GitHub" at the end of the start message
+
 ### Changed
 
 - The internal score counts the 5-day move (ROC5) once instead of twice and runs from -15 to +15 (before -18 to +18). So that the two signals built on it come about as often as before, their limit is 6 instead of 8: "Score>8" is now called "Score>6" (the setting `score8` in config.ini keeps its name), and "Oversold, turning up" asks for a score of -6 or lower. The chart score 1–10 can shift by a step

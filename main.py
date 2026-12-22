@@ -36,6 +36,7 @@ import telegram_bot
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
 VERSION = "0.1.38b9"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
+SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
 MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = 8, 12, 30
@@ -3125,7 +3126,8 @@ class CryptoStockManager:
             lines.append(f"⚠ Not used: {html.escape(', '.join(doubled))} in the CaSa folder. CaSa uses the files "
                          f"in the folder {cl.DATA_DIR}: delete the old ones or move your changes there")
         lines.append("All commands: /help")
-        lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a>')
+        # the last line: the project and, for those who want to, a way to support it (the user, 22/12/2026)
+        lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a> · <a href="{SPONSOR_URL}">Support CaSa</a>')
         self._send_with_logo('\n'.join(lines))
 
     def handle_command(self, command):
