@@ -2247,14 +2247,28 @@ def set_privacy_setting(key, on, path='config.ini'):
     it is missing. All other lines stay exactly as they are."""
     if key not in PRIVACY_KEYS:
         raise ValueError(f"Unknown privacy setting '{key}'.")
+    _set_switch('privacy', privacy_section(), key, on, path)
+
+
+def set_beta_setting(key, on, path='config.ini'):
+    """Change one line of config.ini [beta] (the button "Back to stable" switches betaupdates off); the section or
+    the line is added when it is missing. All other lines stay exactly as they are."""
+    if key not in BETA_KEYS:
+        raise ValueError(f"Unknown beta setting '{key}'.")
+    _set_switch('beta', beta_section(), key, on, path)
+
+
+def _set_switch(section, new_section, key, on, path):
+    """One yes/no line of a section of config.ini rewritten; new_section: the lines of the section with its
+    comments, used when the file has none."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
-    start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[privacy]'), None)
+    start = next((i for i, line in enumerate(lines) if line.strip().lower() == f'[{section}]'), None)
     if start is None:
         while lines and not lines[-1].strip():
             lines.pop()
         start = len(lines) + 1
-        lines += [''] + privacy_section()
+        lines += [''] + new_section
     end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
     new = f"{key} = {'yes' if on else 'no'}"
     for i in range(start + 1, end):

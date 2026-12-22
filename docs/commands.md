@@ -727,8 +727,8 @@ answer, only `requirements.txt` is checked.
 the start, and a missing CoinGecko or Claude API key.
 
 **Power (Raspberry Pi 5).** Three more lines show the power of the board now, its average since the start and
-the energy since the start, for example `Power about 3.1 W`, `Average since start about 2.6 W` and
-`Energy about 41 Wh since start`. It is an estimate from the board's power chip,
+the energy since the start, for example `Power about 3.1 W`, `Avg power since start about 2.6 W` and
+`Energy about 41 Wh since start`. The average is the energy divided by the hours it was measured over. It is an estimate from the board's power chip,
 read every 5 minutes. USB devices, the fan and the losses of the power supply are not included, so a meter at the
 plug shows a bit more.
 
@@ -746,6 +746,10 @@ Looks for a new CaSa release on GitHub now. Without the command CaSa looks once 
 new version with a link to its changes. On the CaSa image for the Raspberry Pi the message has the buttons
 **⬆ Update now** and **Later**. After **Update now** CaSa installs the version and restarts; the start message
 follows in 1 to 3 minutes. Your files stay.
+
+While a beta version runs there, the answer also has the button **↩ Back to stable**. After one question CaSa
+switches beta versions off, installs the newest stable version and restarts
+([Configuration](configuration.md)).
 
 The answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions
 ([Configuration](configuration.md)). Where CaSa cannot update itself, the message names the way instead:

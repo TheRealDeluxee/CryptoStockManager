@@ -1572,8 +1572,29 @@ async def _cb_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     action, _, version = query.data.partition('|')
+    if action == 'updback':
+        # "↩ Back to stable" below /update while a beta runs: a question first, an older version is a step back
+        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, go back', callback_data=f'updbackok|{version}'),
+                                          InlineKeyboardButton('Cancel', callback_data='updno|')]])
+        await query.message.reply_text(
+            f"Go back to the stable version {html.escape(version.lstrip('v'))}?\n"
+            "• What the beta added is gone until the next stable version.\n"
+            "• Your files stay. A file the beta changed is not changed back; the Guide journal can pause "
+            "until the next update.\n"
+            "• Beta versions are switched off (config.ini [beta] betaupdates = no), so that the update check does "
+            "not offer the beta again.", reply_markup=keyboard)
+        return
     if action == 'updno':
         status = 'Not updated. Later: /update, or casa-update on the Pi.'
+    elif action == 'updbackok':
+        try:
+            cl.set_beta_setting('betaupdates', False)
+            note = 'Beta versions are off.'
+        except (OSError, ValueError) as error:
+            note = f'betaupdates could not be switched off ({_safe(error)}): set it to no in config.ini yourself.'
+        _cmdq(context.application).put({'cmd': 'update', 'version': version})
+        status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … the start message follows in 1–3 "
+                  f"minutes. {html.escape(note)}")
     else:
         _cmdq(context.application).put({'cmd': 'update', 'version': version})
         status = f'⏳ Updating to {html.escape(version)} … the start message follows in 1–3 minutes.'
@@ -2771,7 +2792,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_guided, pattern=r"^plg\|"))
-    app.add_handler(CallbackQueryHandler(_cb_update, pattern=r"^upd(no)?\|"))
+    app.add_handler(CallbackQueryHandler(_cb_update, pattern=r"^upd(no|back|backok)?\|"))
     app.add_handler(CommandHandler("record", _cmd_record))
     app.add_handler(CallbackQueryHandler(_cb_record, pattern=r"^rec\|"))
     app.add_handler(CommandHandler("buy", _cmd_buy))     # old names, not in the command list any more

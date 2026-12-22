@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b3] – 2026-12-22 (beta)
+
+### Added
+- `/update` while a beta version runs (CaSa image for the Raspberry Pi): a button **↩ Back to stable** goes back to the newest stable version after one question and switches beta versions off (`betaupdates = no`)
+
+### Changed
+- `/status` on a Raspberry Pi 5: the line of the average power reads "Avg power since start about 2.6 W"
+
 ## [0.1.39b2] – 2026-12-22 (beta)
 
 ### Added

@@ -401,13 +401,16 @@ version that follows it.
 <details>
 <summary>Beta versions: what is shown, and how to go back</summary>
 
-- CaSa never goes back to an older version and never offers the running one again. If you switch back to `no`
+- CaSa never goes back to an older version by itself and never offers the running one again. If you switch back to `no`
   while a beta runs, it stays until a newer stable version comes.
 - While a beta version runs, the start message and `/status` show `(beta)` behind the version and the update
   channel; with a stable version they show neither (`/update` names the channel).
 - If your `config.ini` has a `[beta]` section without the line `betaupdates`, add the line yourself (CaSa does not
   change the file for it), then `/restart`.
-- Back to a stable version at once: on the Pi `casa-update v<version>` with the version you want, on Windows
+- Back to a stable version at once: while a beta runs on the CaSa image for the Raspberry Pi, the answer of
+  `/update` has the button **↩ Back to stable**. CaSa asks once, sets `betaupdates = no` (otherwise the update
+  check would offer the beta again), installs the newest stable version and restarts. Without the button: on
+  the Pi `casa-update v<version>` with the version you want, on Windows
   `install_casa.bat`: choose the stable version and answer `y` when it asks whether to go back to the older
   version. Your files stay.
 - Files a newer version changed are not overwritten by an older one. An older version can refuse a

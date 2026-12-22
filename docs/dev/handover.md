@@ -17,11 +17,11 @@ the repo is public. Last update: 22/12/2026.
 ## 2. Current state
 
 - **Newest stable release: 0.1.38** (tag `v0.1.38`, 22/12/2026): the betas 0.1.38b1-b14 as one version, one
-  entry in `CHANGELOG.md`. **Newest beta: 0.1.39b2** (tag `beta-0.1.39b2`, 22/12/2026): the command `/report` (Report a problem, in the command menu) with
+  entry in `CHANGELOG.md`. **Newest beta: 0.1.39b3** (tag `beta-0.1.39b3`, 22/12/2026; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
   versions" below a package warning of `/status`, the link "Suggest an idea" in the start message. Details: status.md, first entries.
 - The roadmap has no point "beta versions on Windows" (the user took it out), although the installer now asks.
-- **863 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **866 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -89,7 +89,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
-1. Beta 0.1.39b2, not seen by Claude: the form on GitHub after its correction (the user's link from the Pi was
+1. Beta 0.1.39b3, not seen by Claude: the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was
    right; a YAML parser is in the scratchpad only, a test looks for the fault), `/report` in the command menu,
    the file `casa_report.txt`, the button "Install tested versions" (tests only: the Pi's packages all fit), and the
    version question of `install_casa.bat` (the user downloads it anew; folders have the installer of 0.1.38).

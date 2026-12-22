@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.39b2"
+VERSION = "0.1.39b3"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -1574,17 +1574,23 @@ class CryptoStockManager:
         # the channel: stable versions only, with [beta] betaupdates = yes the newest of all; never an older
         # version and never the running one again
         offered = [tag for tag in ((found if func.beta_updates else found[:1]) if found else ()) if tag]
+        # a beta runs and CaSa can update itself: a button back to the newest stable version, which is older
+        # (the user, 22/12/2026); the bot asks before it starts and switches betaupdates off
+        back = []
+        if (found and found[0] and is_beta(VERSION) and can_update_itself()
+                and version_key(found[0]) < version_key(VERSION)):
+            back = [[(f"↩ Back to stable {version_name(found[0])}", f"updback|{found[0]}")]]
         newest = max(offered, key=version_key) if offered else None
         current = not newest or version_key(newest) <= version_key(VERSION)
         if manual and current:
             name = lambda tag: version_name(tag) if tag else 'none'
             if func.beta_updates:
                 func.pushover(f"CaSa {version_text()} is up to date.\nUpdate channel: beta\n"
-                              f"Latest stable: {name(found[0])}\nLatest beta: {name(found[1])}")
+                              f"Latest stable: {name(found[0])}\nLatest beta: {name(found[1])}", buttons=back or None)
             elif is_beta(VERSION):
                 func.pushover(f"CaSa {version_text()} is newer than the latest stable version "
                               f"({name(found[0])}).\nUpdate channel: stable. It stays until a newer stable "
-                              f"version comes.")
+                              f"version comes.", buttons=back or None)
             else:
                 func.pushover(f"CaSa {VERSION} is up to date (newest on GitHub: {name(found[0])}).\n"
                               f"Update channel: stable")
@@ -1598,7 +1604,7 @@ class CryptoStockManager:
                 + ("\nA preview: some features may still change." if is_beta(newest) else ''))
         if can_update_itself():
             func.pushover(text + "\nUpdate now? CaSa restarts afterwards (about 1 minute). Your files stay.",
-                          html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]])
+                          html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back)
         else:
             func.pushover(text + "\nUpdate on the Pi: casa-update (CaSa image), otherwise the new files from GitHub.",
                           html_format=True)
@@ -1899,7 +1905,7 @@ class CryptoStockManager:
         # one fact per line (short on the phone); the parts of the log line get a readable label
         # (memory, CPU load and the log are checks above)
         labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
-                  ('power ', 'Power about '), ('mean power since start ', 'Average since start about '),
+                  ('power ', 'Power about '), ('mean power since start ', 'Avg power since start about '),
                   ('energy ', 'Energy about '))
         figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
                    for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
