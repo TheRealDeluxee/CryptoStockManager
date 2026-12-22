@@ -109,6 +109,10 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
+0. Tables of the user docs (22/12/2026): at most two columns when the cells hold sentences (phones). The table
+   under "Company" in `docs/glossary.md` is done; 37 more tables with three or four columns and long cells are
+   open (most in `docs/configuration.md`, `docs/alerts.md`, `PRIVACY.md`, `docs/installation.md`,
+   `docs/glossary.md`). Ask the user before rewriting them.
 0. Beta 0.1.40b2, not seen in Telegram: the dialog of `/new_asset` (its lookup never ran against Yahoo or
    CoinGecko). Beta 0.1.40b1, not seen with a real message: "Breakout", a Guide answer with `break-above`. 0.1.39, not seen with a real message: "Plan active", the list with "sleeps until", a Guide answer with `active-from`.
 1. Beta 0.1.39b6, not seen by Claude: the folded block "Details" below the trading result picture (a folding block in a picture caption was never tried with a real message); the pictures on the Pi (font Inter; drawn here with invented data only); the pictures of the docs were drawn anew with CaSa's functions (22/12/2026: chart from public prices, screening and trading result with sample figures); the animation is an explainer in its own dark style and stays; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was

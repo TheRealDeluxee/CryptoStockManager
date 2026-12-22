@@ -311,10 +311,10 @@ expensive reads differently from a weak one that is cheap.
 
 **How to read it.**
 
-| Word | From | Limits |
-|---|---|---|
-| strong, average or weak quality | the mean position of Profit, Safety and Growth among the large companies of the same sector (0 to 100; at least two of the three) | 60 and above strong, 40 and below weak |
-| low, average or high valuation | the position of Price (EV/EBITDA) in the same comparison | cheaper than 67 % or more: low; cheaper than 33 % or fewer: high |
+| Word | What CaSa looks at |
+|---|---|
+| strong, average or weak quality | How the company ranks among the large companies of its sector on Profit, Safety and Growth. Each gets a rank from 0 (the worst) to 100 (the best), and CaSa takes the average of the three (at least two must be known).<br>**60 and above: strong. 40 and below: weak.** |
+| low, average or high valuation | How expensive the company is next to the same large companies of its sector. The measure is [Price (EV/EBITDA)](#price-evebitda): what the whole company costs, divided by what it earns in a year.<br>**Cheaper than two thirds of them or more: low. Cheaper than only one third or fewer: high.** |
 
 `(weak balance sheet)` stands behind the quality when Safety is in its "risk" zone: a mean must not hide that.
 `n/a` means the figures are missing (valuation also with an operating loss: `valuation n/a (loss)`). A bank,
