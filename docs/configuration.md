@@ -951,7 +951,11 @@ Balanced    11    4/7   -0.8   -1.5   -9.0
 | `low` | The average lowest close on the way to the 13-week result, in % of the price of the answer: the loss you would have had to sit through |
 
 A useful rating shows Attractive above Balanced above Unattractive. Conclusions only from about 30 weeks with a
-result per rating. The file is private and not part of the repository.
+result per rating.
+
+Below the table the report says how often an answer came with a plan, e.g. "Plans: of 12 answers 3 suggested a
+plan, 2 kept your plan, 7 gave none." Answers you read in an AI app (🤖 Guide (File)) are not counted: CaSa
+never sees them. The file is private and not part of the repository.
 
 <details>
 <summary>What a row holds and how the results are filled in</summary>
@@ -959,6 +963,9 @@ result per rating. The file is private and not part of the repository.
 - A row also holds: whether it was a first answer or a follow-up, the price condition and the potential/risk ratio
   at that time, whether you held the asset, the last close CaSa has for it (date and price) and the Claude model
   that answered.
+- What the answer did about a plan (`plan`: suggested, unchanged, none, or not usable when its block could not
+  be saved) and why (`plan_reason`: the Guide's own sentence behind "No plan:" or "Plan unchanged:", at most
+  160 characters).
 - A second answer for the same asset and the same close replaces the first, so asking twice on one day counts
   once.
 - 4 and 13 weeks later (the first close on or after that day) CaSa fills in the price, the change in %, the lowest

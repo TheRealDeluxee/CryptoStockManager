@@ -40,7 +40,7 @@ All of it is in the folder `data` of your CaSa folder ([the files one by one](do
 | The assets you watch | `assets.ini` | you change it |
 | Your buys and sells: asset, quantity, amount, date, wallet name | `transactions.csv` | you delete it |
 | Your plans, dates, target weights and own rules | `planalert.ini`, `events.ini`, `strategy.txt` | you delete them |
-| A record of sent alarms and Guide ratings, with prices | `alarm_journal.csv`, `guide_journal.csv` | you delete them |
+| A record of sent alarms and Guide ratings, with prices and the Guide's reason when it suggested no plan | `alarm_journal.csv`, `guide_journal.csv` | you delete them |
 | The log: what CaSa did, with the total value of your positions in the evening line | `logfile.txt` | about 1 MB, then one older file; or the button below `/status` |
 | Prices and company figures loaded from the services | cache files | replaced by newer ones |
 

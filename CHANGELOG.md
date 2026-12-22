@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+- Guide journal: every answer of the Guide (API) records what it did about a plan (suggested, unchanged, none, or a block that could not be saved) and the Guide's reason; the monthly report says how often a plan was suggested. An older `guide_journal.csv` gets the two columns at the start (`guide_journal.csv.bak` is the file from before)
+
 ## [0.1.39] – 2026-12-22
 
 ### Added

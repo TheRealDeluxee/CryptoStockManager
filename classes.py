@@ -2996,9 +2996,13 @@ GUIDE_JOURNAL_HEADER_0135 = ['date', 'time', 'type', 'symbol', 'name', 'verdict'
 # stop: stop-plan of the active plan at the answer; stop_hit: the day of the first daily close below it within 13
 # weeks ('no' when none came). low/high: closes; daylow/dayhigh: the lows and highs inside the trading days
 # (stocks; empty where CaSa has only one price per day, e.g. crypto).
-GUIDE_JOURNAL_HEADER = GUIDE_JOURNAL_HEADER_0135 + ['method', 'kind', 'condition', 'ratio', 'low_4w', 'high_4w',
-                                                    'low_13w', 'high_13w', 'stop', 'stop_hit', 'daylow_4w',
-                                                    'dayhigh_4w', 'daylow_13w', 'dayhigh_13w']
+GUIDE_JOURNAL_HEADER_0139 = GUIDE_JOURNAL_HEADER_0135 + ['method', 'kind', 'condition', 'ratio', 'low_4w', 'high_4w',
+                                                         'low_13w', 'high_13w', 'stop', 'stop_hit', 'daylow_4w',
+                                                         'dayhigh_4w', 'daylow_13w', 'dayhigh_13w']
+# From 0.1.40: plan = what the answer did about a plan (GUIDE_PLANS), plan_reason = the Guide's own sentence
+# behind "No plan:" / "Plan unchanged:" or why a block could not be saved. Shows how often a plan is suggested.
+GUIDE_JOURNAL_HEADER = GUIDE_JOURNAL_HEADER_0139 + ['plan', 'plan_reason']
+GUIDE_PLANS = ('suggested', 'unchanged', 'none', 'not usable')
 GUIDE_RATINGS = ('Attractive', 'Balanced', 'Unattractive', 'Insufficient data')   # method 2
 GUIDE_WEEKS = (4, 13)   # calendar weeks after the verdict: the first close on or after that day counts
 GUIDE_VERDICTS = ('Buy', 'Add', 'Wait', 'Hold', 'Reduce', 'Postpone')   # the decision words of the Guide task
@@ -3023,19 +3027,30 @@ def guide_rating(text):
     return next((rating for rating in GUIDE_RATINGS if rating.lower() == word), None)
 
 
+def guide_plan_reason(text, word):
+    """The Guide's own sentence behind 'No plan:' or 'Plan unchanged:' (word) in its answer, at most 160
+    characters and without ';' (the journal's separator); '' when the answer has no such sentence."""
+    match = re.search(rf'{re.escape(word)}\s*[*_]*\s*:\s*[*_]*\s*(.+)', text or '', re.IGNORECASE)
+    reason = ' '.join(match.group(1).replace(';', ',').replace('*', '').split()) if match else ''
+    return reason[:160]
+
+
 def update_guide_journal_header(path=GUIDE_JOURNAL_PATH):
-    """guide_journal.csv of 0.1.35 and before -> the columns of method 2; its rows are method 1 and stay as they
-    are. The old file is kept as guide_journal.csv.bak. Returns True when the file was converted."""
+    """guide_journal.csv of an older CaSa -> today's columns; the new ones stay empty. Rows of 0.1.35 and before
+    are method 1 and stay as they are. The old file is kept as guide_journal.csv.bak. Returns True when the file
+    was converted."""
     try:
         with open(path, encoding='utf-8-sig', newline='') as file:
             text = file.read()
     except FileNotFoundError:
         return False
-    if text.partition('\n')[0].rstrip('\r') != ';'.join(GUIDE_JOURNAL_HEADER_0135):
+    header = text.partition('\n')[0].rstrip('\r')
+    if header not in (';'.join(GUIDE_JOURNAL_HEADER_0135), ';'.join(GUIDE_JOURNAL_HEADER_0139)):
         return False
     rows = list(csv.DictReader(text.splitlines(), delimiter=';'))
     for row in rows:
-        row['method'] = '1'
+        if header == ';'.join(GUIDE_JOURNAL_HEADER_0135):
+            row['method'] = '1'
     _write_text(path + '.bak', text)
     _write_guide_journal(rows, path)
     return True
@@ -3059,12 +3074,12 @@ def _write_guide_journal(rows, path):
 
 
 def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, model, path=GUIDE_JOURNAL_PATH,
-                      method=1, kind='', condition='', ratio=None, stop=None):
+                      method=1, kind='', condition='', ratio=None, stop=None, plan='', plan_reason=''):
     """Record one Guide verdict with the last close CaSa has for the asset (date and price of that close).
     A second verdict for the same asset and close replaces the first: only the latest decision counts.
     method 2: verdict is the opportunity rating; kind 'initial' or 'follow-up', condition the price condition
     and ratio the potential/risk ratio at that time (None without a risk level), stop the stop-plan of the
-    active plan (None without one)."""
+    active plan (None without one). plan: what the answer did about a plan (GUIDE_PLANS), plan_reason: why."""
     day = pd.Timestamp(date).strftime('%d/%m/%Y')
     rows = [row for row in read_guide_journal(path)
             if (row['date'], row['type'], row['symbol']) != (day, asset_type, symbol.lower())]
@@ -3072,7 +3087,9 @@ def guide_journal_add(asset_type, symbol, name, verdict, held, date, price, mode
                  'name': ' '.join(str(name).replace(';', ',').split()), 'verdict': verdict, 'held': int(bool(held)),
                  'price': f"{float(price):.6g}", 'model': str(model).replace(';', ','), 'method': str(method),
                  'kind': kind, 'condition': condition, 'ratio': '' if ratio is None else f"{ratio:.2f}",
-                 'stop': '' if stop is None else f"{float(stop):.6g}"})
+                 'stop': '' if stop is None else f"{float(stop):.6g}",
+                 'plan': plan if plan in GUIDE_PLANS else '',
+                 'plan_reason': ' '.join(str(plan_reason).replace(';', ',').split())[:160]})
     _write_guide_journal(rows, path)
 
 
@@ -3216,6 +3233,13 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
     if stops:   # a good end result can hide a plan that ended on the way
         text += (f"\nStop-plan: {sum(hit != 'no' for hit in stops)} of {len(stops)} rated answers with a stop-plan "
                  f"saw a daily close below it within {final} weeks (the plan would have ended).")
+    plans = [row.get('plan') for row in read_guide_journal(path) if row.get('plan')]
+    if plans:   # how often an answer comes with a plan (recorded since 0.1.40)
+        count = lambda word: sum(plan == word for plan in plans)
+        text += (f"\nPlans: of {len(plans)} answers {count('suggested')} suggested a plan, {count('unchanged')} kept "
+                 f"your plan, {count('none')} gave none"
+                 + (f", {count('not usable')} had a block that could not be saved" if count('not usable') else '')
+                 + '. The reasons are in guide_journal.csv (column plan_reason).')
     if rated:   # several answers for one asset follow the same price: they are not independent cases
         repeated = sum(stats[rating]['count'] - stats[rating]['assets'] for rating in rated)
         if repeated:

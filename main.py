@@ -1295,9 +1295,9 @@ class CryptoStockManager:
         if cl.update_transactions_header():   # 0.1.14 and before -> qty, price, net amount, date, wallet
             func.log_print("transactions.csv: new columns price and wallet (empty), amount_eur is now "
                            "net amount; the old file is kept as transactions.csv.bak")
-        if cl.update_guide_journal_header():   # 0.1.35 and before -> method, kind, condition, ratio, low and high
-            func.log_print("guide_journal.csv: new columns for the opportunity rating (method 2); its rows are "
-                           "method 1 and stay; the old file is kept as guide_journal.csv.bak")
+        if cl.update_guide_journal_header():   # an older CaSa -> today's columns (0.1.40: plan, plan_reason)
+            func.log_print("guide_journal.csv: new columns (empty in the rows so far); the old file is kept as "
+                           "guide_journal.csv.bak")
         if cl.update_journal_header():   # 0.1.15 and before -> market comparison and 60-day result
             func.log_print("alarm_journal.csv: new columns for the market comparison and the 60-day result; "
                            "the old file is kept as alarm_journal.csv.bak")
@@ -2055,7 +2055,8 @@ class CryptoStockManager:
             if done:
                 func.log_print(f"{label}: {done} results filled in")
 
-    def _journal_guide(self, asset_type, symbol, name, text, held, usage, rating=None, extras=None):
+    def _journal_guide(self, asset_type, symbol, name, text, held, usage, rating=None, extras=None, plan='',
+                       plan_reason=''):
         """Record the Guide's judgement with the last close of the asset in guide_journal.csv: the opportunity
         rating (method 2) with the price condition, the ratio and initial or follow-up; an answer of an own
         template with a decision word instead as method 1. Without either, or without prices, nothing is
@@ -2073,9 +2074,10 @@ class CryptoStockManager:
                 cl.guide_journal_add(asset_type, symbol, name, verdict, held, series.index[-1], series.iloc[-1], model,
                                      method=2, kind='follow-up' if extras.get('follow_up') else 'initial',
                                      condition=extras.get('condition', ''), ratio=extras.get('ratio'),
-                                     stop=extras.get('stop'))
+                                     stop=extras.get('stop'), plan=plan, plan_reason=plan_reason)
             else:
-                cl.guide_journal_add(asset_type, symbol, name, verdict, held, series.index[-1], series.iloc[-1], model)
+                cl.guide_journal_add(asset_type, symbol, name, verdict, held, series.index[-1], series.iloc[-1], model,
+                                     plan=plan, plan_reason=plan_reason)
         except (OSError, ValueError) as error:
             func.log_print(f"Guide journal: {symbol} not recorded: {error}", 'WARN')
 
@@ -2666,7 +2668,11 @@ class CryptoStockManager:
             self.pending_events[date_key] = {'symbol': symbol, 'name': name, 'items': dates}
             buttons = [[('📅 Save dates', f'aievok|{date_key}')]] + buttons
         rating = cl.guide_rating(text)
-        self._journal_guide(asset_type, symbol, name, text, held, usage, rating, extras)
+        answer = text   # as the Guide wrote it: the journal reads its "No plan:" / "Plan unchanged:" sentence
+
+        def journal(plan, reason=''):   # once per answer, with what it did about a plan
+            self._journal_guide(asset_type, symbol, name, answer, held, usage, rating, extras, plan=plan,
+                                plan_reason=reason)
         glance = extras.get('glance', '')
         if rating:   # shown once, in "At a glance" with CaSa's own lines
             text = re.sub(r'(?im)^[\s*_>#-]*Opportunity[*_]*\s*:.*\n?', '', text, count=1)
@@ -2676,20 +2682,25 @@ class CryptoStockManager:
         text = with_glance(text, glance)   # CaSa's own figures below the short verdict
         head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
+            kept = cl.guide_plan_reason(answer, 'Plan unchanged')
+            journal('unchanged' if kept else 'none', kept or cl.guide_plan_reason(answer, 'No plan'))
             send_guide(head, text, f"\n{footer}", buttons)
             return
         try:
             plan = parse_plan_block(block)
         except ValueError as error:
+            journal('not usable', str(error))
             send_guide(head, text, f"\n{footer}\n\nNo plan to save: {html.escape(str(error))}", buttons)
             return
         if all(plan[field] is None for field in ('support', 'target', 'stop')):   # user's decision, 12/12/2026
+            journal('not usable', 'the block has no price')
             send_guide(head, text, f"\n{footer}\n\nNo plan to save: it has no price, so CaSa could never send an "
                                    f"alert.", buttons)
             return
         try:   # a plan can only sleep for an asset that is not held: said instead of a button that would fail
             cl.check_active_from(asset_type, symbol, plan['support'], plan.get('active_from'))
         except (OSError, ValueError) as error:
+            journal('not usable', str(error))
             send_guide(head, text, f"\n{footer}\n\nNo plan to save: {html.escape(str(error))}", buttons)
             return
         try:
@@ -2699,9 +2710,11 @@ class CryptoStockManager:
         active = saved is not None and saved['status'] != 'ended'
         changes = cl.plan_changes(saved, plan) if saved else []
         if active and not changes:   # the same plan again: nothing to save, the start and status stay
+            journal('unchanged', 'the block repeats the saved plan')
             send_guide(head, text, f"\n{footer}\n\nThe suggested plan equals your current plan: nothing to save.",
                        buttons)
             return
+        journal('suggested', 'changes the active plan' if active else '')
         key = uuid.uuid4().hex[:10]
         self.pending_plans[key] = dict(plan, symbol=symbol, type=asset_type, name=name,
                                        base=cl.plan_signature(saved), rating=rating or plan.get('rating') or '')
