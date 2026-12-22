@@ -415,14 +415,14 @@ This step is optional. Alerts, charts and analyses work without it; your buys an
 and loss (P&L), the evening summary and the loss limit. CaSa has no connection to a bank or broker: you record
 your transactions yourself.
 
-1. Send `/record`. CaSa asks `What do you want to record?` with the buttons **🟢 Buy**, **🔴 Sell** and
+1. Send `/record` (or `/portfolio` → **Transactions**). CaSa asks `What do you want to record?` with the buttons **🟢 Buy**, **🔴 Sell** and
    **Sell all**.
 2. Tap **🟢 Buy** and follow the questions: the asset, the amount, the quantity, the price per unit, the wallet
    and the date. Confirm at the end. A wrong entry can be taken back with **↩ Undo**.
-3. Send `/portfolio`. CaSa answers `Creating P&L table and chart …` and then sends the table of profit and loss
+3. Send `/portfolio` and tap **Overview**. CaSa answers `Creating P&L table and chart …` and then sends the table of profit and loss
    and the trading result of the last 13 weeks.
 
-Right after the first start `/portfolio` may answer `No daily results yet. They come with the next daily analysis
+Right after the first start **Overview** may answer `No daily results yet. They come with the next daily analysis
 (times in /status).` Then try again after the next analysis.
 
 Every question of `/record` in detail, and all other commands: [Telegram commands](commands.md).
@@ -520,7 +520,7 @@ Two helpers for every problem:
 | `⚠ Not used: … in the CaSa folder` in the start message | An old copy of one of your files lies next to `main.py`. CaSa uses the files in the folder `data`: delete the old ones or move your changes there |
 | `/status` shows `Python …, needs 3.11 or newer` | CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it installs Python 3.13 if needed and makes the Python environment again). Raspberry Pi: install the current CaSa image |
 | `Update to … not started: CaSa now needs Python 3.11 or newer` | The same: the device has an older Python. CaSa keeps running with its version until then |
-| `/portfolio` answers `No daily results yet.` | Wait for the next daily analysis; `/status` shows the times |
+| `/portfolio` → **Overview** answers `No daily results yet.` | Wait for the next daily analysis; `/status` shows the times |
 | `/analyse` takes longer for a new asset | Normal: CaSa first loads five years of prices for the investment risk (about a minute longer) |
 | `Update by button only works in the CaSa image` | On the Pi use `casa-update`; on Windows start `install_casa.bat` again |
 | `/update` answers `GitHub not reachable – no update check possible.` | Check the internet connection and try again later |

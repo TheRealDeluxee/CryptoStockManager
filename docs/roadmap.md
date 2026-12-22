@@ -73,7 +73,12 @@ came out. So far no signal showed a proven advantage over an ordinary day
 
 - **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
   only, never with trading rights.
-- **Position size suggestion:** based on ATR, e.g. at most 2 % of the portfolio at risk per position.
+- **Risk management:** a loss budget for the portfolio and a suggested position size, based on ATR, e.g. at
+  most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
+- **Investment rules in Telegram:** read and change your own rules for the Guide in the chat. Today they are
+  written into the file `strategy.txt` ([Configuration](configuration.md#strategytxt)).
+- **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
+  compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 
 ## Considered
 
@@ -105,7 +110,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (34 entries)</summary>
+<summary>What is already part of CaSa (35 entries)</summary>
 
 **Usability**
 
@@ -121,6 +126,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
+- **Portfolio menu:** `/portfolio` bundles Overview, Transactions (with the buttons to record a buy or a sale)
+  and Strategy; the command menu has five entries instead of eight.
 - **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
   ends a choice.
 - **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into

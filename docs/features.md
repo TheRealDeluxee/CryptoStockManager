@@ -196,9 +196,9 @@ yours.
 
 | You can | How |
 |---|---|
-| record a buy or a sale | `/record`, or the buttons below an alert |
-| see today's profit and loss per position | `/portfolio`, and every evening by itself |
-| look through your transactions | `/transactions` |
+| record a buy or a sale | `/portfolio` → **Transactions**, `/record`, or the buttons below an alert |
+| see today's profit and loss per position | `/portfolio` → **Overview**, and every evening by itself |
+| look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: the ranking of all your assets by today's change,
 and the profit and loss of your positions with a total row.
@@ -232,7 +232,7 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
   the gains and losses of your open positions, if sold today, in light colour. Below it a short statement: fees,
   dividends, net result, capital tied up, return.
 - **Holding period:** the amount held longer than one year is shown (tax-relevant for crypto in Germany).
-- The results of the last daily analysis are kept over a restart: `/portfolio` works right away.
+- The results of the last daily analysis are kept over a restart: the overview of `/portfolio` works right away.
 
 </details>
 

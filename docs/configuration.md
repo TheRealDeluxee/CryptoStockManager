@@ -26,8 +26,8 @@ the files behind them are plain text and are described here in full. Beginners n
 | switch a listed asset on or off | `/alert` → **Assets** (the same as `/smart_alert`) | [assets.ini](#assetsini) |
 | add a new asset | `/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`) | [assets.ini](#assetsini) |
 | remove an asset or set its comparison index | only in the file | [assets.ini](#assetsini) |
-| record a purchase or a sale | `/record` | [transactions.csv](#transactionscsv) |
-| set how much of each stock or ETF I want to own | `/strategy` | `[targets]` in [strategy.txt](#strategytxt) |
+| record a purchase or a sale | `/portfolio` → **Transactions** (the same as `/record`) | [transactions.csv](#transactionscsv) |
+| set how much of each stock or ETF I want to own | `/portfolio` → **Strategy** (the same as `/strategy`) | `[targets]` in [strategy.txt](#strategytxt) |
 | write down my own rules for the AI | only in the file | `[strategy]` in [strategy.txt](#strategytxt) |
 | create a plan with buy zone, sell zone and stop | `/plan_alert` | [planalert.ini](#planalertini-optional) |
 | add an important date | `/event_alert` | [events.ini](#eventsini-optional) |

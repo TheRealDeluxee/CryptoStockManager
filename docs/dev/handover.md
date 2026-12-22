@@ -16,8 +16,11 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
+- **Newest beta: 0.1.41b1** (tag `beta-0.1.41b1`, 22/12/2026): `/portfolio` as a menu (Overview, Transactions,
+  Strategy; `telegram_bot._PORTFOLIO_MENU`, `_transactions_page`, `tests/test_portfolio_menu.py`); the command
+  menu has five entries. Not seen in Telegram.
 - **Newest stable release: 0.1.40** (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,
-  one entry in `CHANGELOG.md`; no beta is newer. Not seen in Telegram by Claude: `/new_asset`, the back buttons,
+  one entry in `CHANGELOG.md`. Not seen in Telegram by Claude: `/new_asset`, the back buttons,
   "Breakout", "Plan active".
 - Stable 0.1.39 before it (tag `v0.1.39`, 22/12/2026): the betas 0.1.39b1-b7 as one version. It contains (sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
@@ -34,7 +37,7 @@ the repo is public. Last update: 22/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **934 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **941 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.

@@ -23,9 +23,8 @@ typed forms, special cases and details; you can skip them at first.
 
 ## How you operate CaSa
 
-- **The command menu.** The menu button next to the text field of the chat lists eight commands: `/analyse`,
-  `/alert`, `/strategy`, `/portfolio`, `/record`, `/transactions`, `/settings` and `/report`. Everything else is reached from
-  them with buttons.
+- **The command menu.** The menu button next to the text field of the chat lists five commands: `/analyse`,
+  `/alert`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
 - **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
   example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
 - **Typing works too.** Every command can be typed, also the ones that are not in the menu. Most of them accept the
@@ -71,7 +70,7 @@ button of an input that is no longer active, CaSa tells you to start again.
 |---|---|
 | `/demo 30` | A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown |
 | `/analyse` | Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm |
-| `/portfolio` | The profit and loss of your positions today and your trading result of the last 13 weeks |
+| `/portfolio` | One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights |
 | `/alert` | One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans |
 | `/help` | A short overview of all commands, with typed examples |
 
@@ -92,11 +91,11 @@ Three things to know:
 | See a sample alert | `/demo` |
 | Look at one stock or cryptocurrency now | `/analyse` |
 | Choose which alerts I receive | `/alert` |
-| See my portfolio and today's profit or loss | `/portfolio` |
-| Record a buy or a sale | `/record` |
-| Look through my transactions | `/transactions` |
+| See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
+| Record a buy or a sale | `/portfolio` → **Transactions** (or `/record`) |
+| Look through my transactions | `/portfolio` → **Transactions** |
 | Add a new stock, ETF, commodity or coin | `/new_asset` |
-| Set how much of each stock I want to own | `/strategy` |
+| Set how much of each stock I want to own | `/portfolio` → **Strategy** |
 | Set a buy zone, sell zone and stop for an asset | `/plan_alert` |
 | Be reminded of a date | `/event_alert` |
 | Get a second opinion from an AI | the button 🤖 Guide (File) or 🤖 Guide (API) below a message |
@@ -315,10 +314,28 @@ Several dates at once: the asset, then one date per line.
 
 ### `/portfolio`
 
-Your positions now, instead of waiting for the evening.
+One menu for everything about your own positions, each button explained in one short line.
 
 ```
 /portfolio
+```
+
+| Button | The question it answers | Same as typing |
+|---|---|---|
+| **Overview** | Today's profit and loss per position and your trading result | `/overview` |
+| **Transactions** | Your buys and sales: see them or record a new one | `/transactions` |
+| **Strategy** | How much of each stock or ETF do you want to own? | `/strategy` |
+
+A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Overview
+is an answer with pictures and has no button. The three commands, and `/record`, are not in the command menu, but
+they work when typed. `/strategy` is described under [Investment planning](#investment-planning).
+
+### `/overview`
+
+Your positions now, instead of waiting for the evening.
+
+```
+/overview
 ```
 
 **What you get back:** the reply "Creating P&L table and chart …" (P&L means profit and loss), then the daily
@@ -330,7 +347,7 @@ statement. Without the command the daily table comes with the evening summary an
 <summary>Which data is shown?</summary>
 
 The figures are those of the last daily analysis; the line "Data as of" gives their time. They are kept over a
-restart (in `daily_results.pkl`), so `/portfolio` works right away and shows them until the next daily analysis
+restart (in `daily_results.pkl`), so `/overview` works right away and shows them until the next daily analysis
 runs. If there are none yet, CaSa says that they come with the next daily analysis.
 
 </details>
@@ -397,10 +414,11 @@ Shows your recorded transactions as a table image.
 /transactions
 ```
 
-**What you get back:** "Which transactions?" with the button **📋 All transactions** and one button per asset you
-have traded. Then a table in the style of the daily screening, newest first, with the number of transactions and
-the sums bought and sold (and the fees, when recorded). 40 rows fit on one image; more are sent as several
-images.
+**What you get back:** all your transactions as a table in the style of the daily screening, newest first, with
+the number of transactions and the sums bought and sold (and the fees, when recorded). 40 rows fit on one image;
+more are sent as several images. Below the table are the buttons **🟢 Buy**, **🔴 Sell** and **Sell all** (the
+same as [`/record`](#record)), **One asset** (then one button per asset you have traded) and **⬅ Back** to the
+menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
 <details>
 <summary>Typed form</summary>
@@ -914,10 +932,11 @@ also type the minutes as a message.
 | [`/smart_alert_config`](#smart_alert_config) | Alarm, info or off per signal | no (button Signals) |
 | [`/event_alert`](#event_alert) | Show, add and delete dates | no (button Dates) |
 | [`/plan_alert`](#plan_alert) | Show, add and delete trading plans | no (button Plans) |
-| [`/strategy`](#strategy) | Target weights of your stocks and ETFs | yes |
-| [`/portfolio`](#portfolio-1) | Daily profit and loss, 13-week trading result | yes |
-| [`/record`](#record) | Record a buy, a sale or the sale of a full position | yes |
-| [`/transactions`](#transactions) | All transactions or those of one asset | yes |
+| [`/portfolio`](#portfolio-1) | Menu: Overview, Transactions, Strategy | yes |
+| [`/overview`](#overview) | Daily profit and loss, 13-week trading result | no (button Overview) |
+| [`/transactions`](#transactions) | All transactions or those of one asset, with the buttons to record one | no (button Transactions) |
+| [`/record`](#record) | Record a buy, a sale or the sale of a full position | no (buttons below Transactions) |
+| [`/strategy`](#strategy) | Target weights of your stocks and ETFs | no (button Strategy) |
 | [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
 | [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
 | [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy | yes |

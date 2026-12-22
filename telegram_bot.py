@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /analyse /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /strategy /event_alert /plan_alert /record /transactions /restart)
+- Accepts commands (/help /status /analyse /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /new_asset /strategy /event_alert /plan_alert /portfolio /overview /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -572,12 +572,14 @@ HELP_TEXT = (
         "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
         "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
-        "/strategy – target weights of your stocks and ETFs: tap an asset, type the %, see what is still free\n"
         "\n"
         "<b>Portfolio</b>\n"
-        "/portfolio – daily P&amp;L table and the 13-week trading result now\n"
-        "/record – record a buy, sell or sale of the full position (buttons, or in one line)\n"
-        "/transactions – all transactions or those of one asset (buttons)\n"
+        "/portfolio – one menu with three buttons:\n"
+        "  Overview (/overview) – daily P&amp;L table and the 13-week trading result now\n"
+        "  Transactions (/transactions) – all transactions; below them Buy, Sell and Sell all (/record, also in "
+        "one line) and the transactions of one asset\n"
+        "  Strategy (/strategy) – target weights of your stocks and ETFs: tap an asset, type the %, see what is "
+        "still free\n"
         "\n"
         "<b>System</b>\n"
         "/settings – one menu with six buttons:\n"
@@ -669,7 +671,28 @@ async def _cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def _cmd_portfolio(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /portfolio: daily P&L table and 13-week chart now instead of only with the evening summary
+    # /portfolio: one menu for everything about the own positions (the user, 22/12/2026)
+    if not _authorized(update, context.application.bot_data["chat_id"]):
+        return
+    await _reply_menu(update, PORTFOLIO_MENU_TITLE, _PORTFOLIO_MENU, 'pf')
+
+
+async def _cb_portfolio(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # a button of /portfolio; "One asset" below the transactions: the choice of the asset
+    query = update.callback_query
+    if query.data == 'pf|asset':
+        await query.answer()
+        if not _authorized(update, context.application.bot_data['chat_id']):
+            return
+        await query.edit_message_reply_markup(reply_markup=None)
+        await _reply_traded_buttons(query.message, 'Which transactions?')
+        return
+    await _run_menu_choice(update, context, 'Portfolio', _PORTFOLIO_MENU)
+
+
+async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /overview (Portfolio -> Overview): daily P&L table and 13-week chart now instead of only with the evening
+    # summary
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     _cmdq(context.application).put({'cmd': 'portfolio'})
@@ -1217,7 +1240,7 @@ def _strategy_view():
                                     callback_data=f"strat|{key[1]}")
                for key, name in ordered if len(f"strat|{key[1]}".encode()) <= 64]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done')])
+    rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
 
 
@@ -2083,6 +2106,13 @@ SETTINGS_MENU_TITLE = 'Settings – what do you want to do?'
 # the way back from a page of a menu, and out of a choice (_cb_nav)
 _BACK_ALERTS = InlineKeyboardButton('⬅ Back', callback_data='nav|alrt')
 _BACK_SETTINGS = InlineKeyboardButton('⬅ Back', callback_data='nav|set')
+_BACK_PORTFOLIO = InlineKeyboardButton('⬅ Back', callback_data='nav|pf')
+PORTFOLIO_MENU_TITLE = 'Portfolio – what do you want to do?'
+_PORTFOLIO_MENU = {'overview': ('Overview', "Today's profit and loss per position and your trading result",
+                                '_cmd_overview'),
+                   'transactions': ('Transactions', 'Your buys and sales: see them or record a new one',
+                                    '_cmd_transactions'),
+                   'strategy': ('Strategy', 'How much of each stock or ETF do you want to own?', '_cmd_strategy')}
 _CLOSE_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]
 _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
                'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
@@ -2104,7 +2134,9 @@ def _menu_view(title, menu, prefix):
     """Text and buttons of a menu (/alert, /settings): the commands as buttons, each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
-    if len(buttons) <= 5:
+    if len(buttons) <= 3:
+        rows = [buttons]
+    elif len(buttons) <= 5:
         rows = [buttons[:2], buttons[2:]]
     else:   # at most three buttons in a row
         rows = [buttons[start:start + 3] for start in range(0, len(buttons), 3)]
@@ -2129,6 +2161,9 @@ async def _cb_nav(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     elif target == 'set':
         context.user_data.pop('pause', None)   # the question "how many minutes" is no longer open
         text, keyboard = _menu_view(SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
+    elif target == 'pf':
+        context.user_data.pop('strategy', None)   # the question for a target weight is no longer open
+        text, keyboard = _menu_view(PORTFOLIO_MENU_TITLE, _PORTFOLIO_MENU, 'pf')
     else:
         text, keyboard = 'Cancelled.', None
     await _show(query, text, reply_markup=keyboard)
@@ -2770,14 +2805,14 @@ async def _cb_sellall(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """/transactions: buttons "All" or one asset; /transactions all or /transactions <asset> directly
-    (up to 0.1.14 /history <asset>)."""
+    """/transactions (Portfolio -> Transactions): all transactions, below them the buttons to record one or to
+    see one asset; /transactions all or /transactions <asset> directly (up to 0.1.14 /history <asset>)."""
     app = context.application
     if not _authorized(update, app.bot_data["chat_id"]):
         return
 
     if not context.args:
-        await _reply_traded_buttons(update.message, 'Which transactions?')
+        await _transactions_page(update)
         return
     symbol = ' '.join(context.args).strip()
     try:
@@ -2796,6 +2831,27 @@ async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         await _reply_traded_buttons(update.message, f'No transactions found for {symbol}. Which transactions?')
         return
     await _reply_transactions_table(update, rows, f"Transactions · {rows[0].get('name') or symbol.upper()}")
+
+
+async def _transactions_page(update):
+    """The page Transactions: the table of all transactions, then the buttons Buy, Sell, Sell all (as /record),
+    One asset and the way back to /portfolio."""
+    try:
+        rows = cl.read_transactions(_TRANSACTIONS_PATH)
+    except (OSError, UnicodeError, csv.Error, ValueError) as error:
+        await _reply_long(update, f'Transactions could not be read: {_safe(error)}')
+        return
+    record = [InlineKeyboardButton('🟢 Buy', callback_data='rec|buy')]
+    if rows:
+        await _reply_transactions_table(update, rows, 'Transactions')
+        record += [InlineKeyboardButton('🔴 Sell', callback_data='rec|sell'),
+                   InlineKeyboardButton('Sell all', callback_data='rec|sellall')]
+        second = [InlineKeyboardButton('One asset', callback_data='pf|asset'), _BACK_PORTFOLIO]
+        text = 'Record a new transaction, or see those of one asset.'
+    else:
+        second = [_BACK_PORTFOLIO]
+        text = 'No transactions saved yet. Record your first buy:'
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([record, second]))
 
 
 _TABLE_ROWS_PER_IMAGE = 40   # Telegram limits the image size: more rows are sent as several images
@@ -2901,10 +2957,7 @@ async def _post_init(app: Application) -> None:
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
         BotCommand("alert", "Assets, signals, dates, plans"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
-        BotCommand("strategy", "Target weights of your stocks"),
-        BotCommand("portfolio", "Daily P&L and trading result"),
-        BotCommand("record", "Record a buy or sale"),
-        BotCommand("transactions", "All or one asset's transactions"),
+        BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
         BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in
     ]
@@ -2997,6 +3050,8 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(TypeHandler(Update, _only_own_chat), group=-1)   # before all others: only the own chat
     app.add_handler(CommandHandler("help", _cmd_help))
     app.add_handler(CommandHandler("portfolio", _cmd_portfolio))
+    app.add_handler(CommandHandler("overview", _cmd_overview))
+    app.add_handler(CallbackQueryHandler(_cb_portfolio, pattern=r"^pf\|"))
     app.add_handler(CommandHandler("status", _cmd_status))
     app.add_handler(CommandHandler("analyse", _cmd_check))
     app.add_handler(CommandHandler(["ai_prompt", "ai"], _cmd_ai))   # /ai: old name

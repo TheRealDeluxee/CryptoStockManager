@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.41b1] – 2026-12-22 (beta)
+
+### Changed
+- `/portfolio` is a menu with three buttons, in the look of `/alert` and `/settings`: **Overview** (what `/portfolio` sent before, typed: `/overview`), **Transactions** and **Strategy**. **⬅ Back** below Transactions and Strategy shows the menu again
+- **Transactions** (`/transactions` without an asset) shows all transactions at once, below them the buttons **Buy**, **Sell** and **Sell all** (as `/record`), **One asset** and **⬅ Back**. Before, it asked "Which transactions?" first
+- The command menu lists five commands instead of eight: `/analyse`, `/alert`, `/portfolio`, `/settings`, `/report`. `/record`, `/transactions` and `/strategy` still work when typed
+
 ## [0.1.40] – 2026-12-22
 
 The test versions 0.1.40b1 to 0.1.40b4 as a stable version.
