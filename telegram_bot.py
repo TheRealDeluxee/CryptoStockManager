@@ -566,9 +566,9 @@ HELP_TEXT = (
         "(English, German or French)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/alert – one menu with five buttons:\n"
-        "  Assets (/smart_alert) – which assets the alarm analysis watches\n"
-        "  New asset (/new_asset) – add a stock, ETF, commodity or coin to assets.ini\n"
+        "/alert – one menu with four buttons:\n"
+        "  Assets (/smart_alert) – which assets the alarm analysis watches; below the list ➕ New asset "
+        "(/new_asset) adds a stock, ETF, commodity or coin to assets.ini\n"
         "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
         "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
@@ -1118,8 +1118,8 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     try:
         if not context.args:
             keyboard, count = _alarm_keyboard()
-            await update.message.reply_text(f'Alarm analysis: {count} assets on. Tap to toggle.',
-                                            reply_markup=keyboard)
+            await update.message.reply_text(f'Alarm analysis: {count} assets on. Tap to toggle. '
+                                            f'A new one: ➕ New asset.', reply_markup=keyboard)
             return
         if len(context.args) >= 3 and context.args[-2].lower() in ('target', 'ziel'):
             await _set_target(update, app, context.args)
@@ -2063,7 +2063,6 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 # /alert: the four alert settings behind one menu item; each button runs its command (which still works typed)
 # (button, the line that explains it: the user's wording; it may wrap on a phone)
 _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
-               'new': ('New asset', 'Add a stock, ETF, commodity or coin', '_cmd_new_asset'),
                'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
                'dates': ('Dates', 'Which events do you want a reminder for?', '_cmd_event'),
                'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan')}

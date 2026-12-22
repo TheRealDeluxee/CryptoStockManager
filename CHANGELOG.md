@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.40b3] – 2026-12-22 (beta)
+
+### Changed
+- **New asset** is a button below the list of assets (`/alert` → **Assets**) and no longer a button of its own in the menu `/alert`
+
 ## [0.1.40b2] – 2026-12-22 (beta)
 
 ### Added

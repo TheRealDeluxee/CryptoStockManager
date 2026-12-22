@@ -72,7 +72,7 @@ button of an input that is no longer active, CaSa tells you to start again.
 | `/demo 30` | A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown |
 | `/analyse` | Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm |
 | `/portfolio` | The profit and loss of your positions today and your trading result of the last 13 weeks |
-| `/alert` | One menu with five buttons: which assets CaSa watches, a new asset, which signals reach you, your dates and your plans |
+| `/alert` | One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans |
 | `/help` | A short overview of all commands, with typed examples |
 
 Three things to know:
@@ -163,13 +163,12 @@ One menu for the four alert settings. Each button is explained in one short line
 
 | Button | Question it answers | Same as typing |
 |---|---|---|
-| **Assets** | Which assets do you want to watch? | `/smart_alert` |
-| **New asset** | Add a stock, ETF, commodity or coin | `/new_asset` |
+| **Assets** | Which assets do you want to watch? Below the list: **➕ New asset** | `/smart_alert` |
 | **Signals** | Which signals should trigger an alarm or info? | `/smart_alert_config` |
 | **Dates** | Which events do you want a reminder for? | `/event_alert` |
 | **Plans** | Which buy, sell and stop prices should alert you? | `/plan_alert` |
 
-A tap shows the same as the command. The five commands are not in the command menu, but they work when typed.
+A tap shows the same as the command. The four commands are not in the command menu, but they work when typed.
 `/plan_alert` is described under [Investment planning](#investment-planning).
 
 ### `/new_asset`
@@ -191,7 +190,7 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
    alarms) or **✔ Save: off** (only `/analyse` and the Guide).
 
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
-reloads. The same button **➕ New asset** is below the list of [`/smart_alert`](#smart_alert).
+reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/alert` → **Assets**.
 
 <details>
 <summary>In one line, the right symbol, what stays in the file</summary>
@@ -222,7 +221,7 @@ Switches an asset on or off for the automatic analysis that sends alarms.
 ```
 
 **What you get back:** "Alarm analysis: … assets on. Tap to toggle." and one button per asset with **on** or
-**off**. A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
+**off**, and below them **➕ New asset** ([`/new_asset`](#new_asset)). A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
 are set in [`/strategy`](#strategy).
 
 <details>
@@ -905,7 +904,7 @@ also type the minutes as a message.
 | [`/analyse`](#analyse) | Daily analysis of one asset, without an alarm | yes |
 | [`/alert`](#alert) | Menu: Assets, Signals, Dates, Plans | yes |
 | [`/smart_alert`](#smart_alert) | Assets on or off for the alarm analysis | no (button Assets) |
-| [`/new_asset`](#new_asset) | Add an asset to `assets.ini` | no (button New asset) |
+| [`/new_asset`](#new_asset) | Add an asset to `assets.ini` | no (button New asset below Assets) |
 | [`/smart_alert_config`](#smart_alert_config) | Alarm, info or off per signal | no (button Signals) |
 | [`/event_alert`](#event_alert) | Show, add and delete dates | no (button Dates) |
 | [`/plan_alert`](#plan_alert) | Show, add and delete trading plans | no (button Plans) |

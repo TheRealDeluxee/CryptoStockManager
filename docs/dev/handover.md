@@ -21,7 +21,8 @@ the repo is public. Last update: 22/12/2026.
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
   versions" below a package warning of `/status`, the link "Suggest an idea" in the start message. Details: status.md, first entries.
 - The roadmap has no point "beta versions on Windows" (the user took it out), although the installer now asks.
-- **Newest beta: 0.1.40b2** (tag `beta-0.1.40b2`, 22/12/2026): `/new_asset` (add an asset to `assets.ini` in
+- **Newest beta: 0.1.40b3** (tag `beta-0.1.40b3`, 22/12/2026): "New asset" is a button below the list of
+  assets, not in the first level of `/alert` (the user's word). Beta 0.1.40b2 before it: `/new_asset` (add an asset to `assets.ini` in
   Telegram: `classes.add_asset`, `func.asset_lookup`, `telegram_bot._cmd_new_asset`, `tests/test_new_asset.py`).
   Beta 0.1.40b1 before it: breakout plans - `break-above` as a fourth price
   of a plan, kept in `plan_meta.json`, `main._plan_break`, `tests/test_breakout_plans.py` - and the columns

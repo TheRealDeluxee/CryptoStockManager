@@ -24,7 +24,7 @@ the files behind them are plain text and are described here in full. Beginners n
 |---|---|---|
 | change which signals I get, as alarm (rings) or info (silent) | `/alert` → **Signals** (the same as `/smart_alert_config`) | `[alerts]` in [config.ini](#configini) |
 | switch a listed asset on or off | `/alert` → **Assets** (the same as `/smart_alert`) | [assets.ini](#assetsini) |
-| add a new asset | `/alert` → **New asset** (the same as `/new_asset`) | [assets.ini](#assetsini) |
+| add a new asset | `/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`) | [assets.ini](#assetsini) |
 | remove an asset or set its comparison index | only in the file | [assets.ini](#assetsini) |
 | record a purchase or a sale | `/record` | [transactions.csv](#transactionscsv) |
 | set how much of each stock or ETF I want to own | `/strategy` | `[targets]` in [strategy.txt](#strategytxt) |
