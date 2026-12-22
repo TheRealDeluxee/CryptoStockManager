@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Changed
 
 - Docs: the pages on GitHub are laid out for phones. Most tables became short blocks with a bold title, numbered steps or lists; the readme groups its links under "Learn more"; the roadmap is a checklist; the test tables of the comparison are a ranking with the grades per criterion in a folded block. No table is wider than a phone screen (375 pixels) any more. Nothing in the program changed.
+- Docs: the glossary answers the questions a message raises ("Why is my RSI green at 45?", "Why did my score fall while the price rose?") with small examples in figures, and five pictures with simulated prices show the RSI against the price, the 7-day average, the 5-day trend line, the two averages and the Bollinger Bands. It says how equal values are counted and that a volume line can cancel the points of its price line. Nothing in the program changed.
 
 ## [0.1.42b1] – 2026-12-22 (beta)
 

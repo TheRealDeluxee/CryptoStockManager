@@ -117,6 +117,15 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
+0. Glossary revised by the user (22/12/2026): a revised `docs/glossary.md` and five pictures in
+   `docs/figures/` were taken over after a check against the code; details in `docs/dev/status.md`. Open for
+   the user's decision, nothing built: (a) the sentences "raises / lowers the chart score" of the lines SMA7
+   and ROC5 are said from the price points alone, also when the volume line sets the pair to 0; (b) the RSI
+   sentences "Neither overbought nor oversold" and "a pullback is more likely" follow the rank, not 30/70;
+   (c) ROC5 says "Momentum is now strong ... points 1% down" when a negative value ranks high; (d) 100 equal
+   scores give 10/10 (`score_rank` counts ties in full) - a change of the rank rule needs a backtest; (e)
+   `>77%` reads as "more than" although ties count; (f) `CLAUDE.md` still names RSI14, SMA7/VMA7 and
+   ROC5/VROC5 as the model of "The idea / The trap".
 0. Glossary in a teaching style (22/12/2026, the user showed pages of a beginner's book on chart reading: "so
    erklären, nur kürzer"; not committed yet when this was written): nine entries (RSI14, vsSMA200, R1/S1, SMA7
    and VMA7, ROC5 and VROC5, vsIndex, EMA 12 and 26, Bollinger Bands, Volume profile) start with "The idea" (the
