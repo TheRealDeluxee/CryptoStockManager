@@ -603,14 +603,17 @@ move up. Only the lines 3 to 7 count for the chart score.
 Line 1. SMA200 is the 200-day average ("simple moving average"): the mean of the last 200 daily closes.
 vsSMA200 says how far the price is above or below it, in percent.
 
-**What it means.** *In general:* the 200-day average is a common measure of the long trend. A price above it is
-usually read as a long uptrend, a price below it as a downtrend. *In CaSa:* the rule is stricter. CaSa calls the
-trend "up" only when the price is above a *rising* average, and "down" only below a *falling* one. Within 1 % of
-the average, or above a falling average, the trend counts as unclear.
+**The idea.** A price jumps around from day to day. To see the long direction, add up the closes of the last
+200 trading days (about ten months) and divide by 200. Do that every day and you get a smooth line that a single
+day can hardly move. It answers one question: is the price higher or lower than it was on average over these ten
+months? A price above the line is usually read as a long uptrend, a price below it as a downtrend. vsSMA200 is
+the distance between price and line in percent.
 
-**Why it is useful.** It puts a short move into its long frame: a fall of five days inside an uptrend is
-something else than the same fall in a downtrend. CaSa also uses it as a filter: the signals Positive-5 and
-Score>6 only come while the price is above its 200-day average.
+**What CaSa does with it.** CaSa is stricter than this custom. It calls the trend "up" only when the price is
+above a *rising* average, and "down" only below a *falling* one. Within 1 % of the average, or above a falling
+average, the trend counts as unclear. The line puts a short move into its long frame: a fall of five days inside
+an uptrend is something else than the same fall in a downtrend. CaSa also uses it as a filter: the signals
+Positive-5 and Score>6 only come while the price is above its 200-day average.
 
 **How to read it.**
 
@@ -655,14 +658,16 @@ The bar: the share of the 100 days before today on which the price divided by it
 
 Line 2. Example: `1.2:1`.
 
-**What it means.** *In general:* a resistance is a price area above the price where rises stopped before; a
-support is a price area below where falls stopped before. The ratio of the room up to the room down is often
-called risk/reward. *In CaSa:* R1 is the nearest resistance, S1 the nearest support. The figure compares the room
-up to R1 with the room down to S1: `2.0:1` means twice as much room up as down. The prices of R1 and S1 are drawn
-in the chart as light bands.
+**The idea.** Prices often turn at places where they turned before. An area above the price where earlier
+rises stopped is called a resistance: sellers were stronger there. An area below the price where earlier falls
+stopped is called a support: buyers were stronger there. With both you can ask two questions: how far can the
+price rise before it meets the next resistance, and how far can it fall before it meets the next support? The
+ratio of the two answers is often called risk/reward.
 
-**Why it is useful.** It shows at which prices the asset turned before and how close today's price is to them.
-That helps when you think about a stop or a target of your own.
+**What CaSa does with it.** R1 is the nearest resistance, S1 the nearest support. The figure compares the room
+up to R1 with the room down to S1: `2.0:1` means twice as much room up as down. R1 and S1 are drawn in the chart
+as light bands. You see at which prices the asset turned before and how close today's price is to them. That
+helps when you think about a stop or a target of your own.
 
 **How to read it.**
 
@@ -708,20 +713,33 @@ The bar: room up divided by the sum of room up and room down, times 100.
 
 ### RSI14
 
-Line 3. RSI is the Relative Strength Index, here over 14 days. It runs from 0 to 100 and says how strongly the
-price rose compared with how it fell.
+Line 3. RSI is the Relative Strength Index, here over 14 days: a number from 0 to 100.
 
-**What it means.** *In general:* above 70 an asset is usually called overbought (a pull-back is possible), below
-30 oversold (a rebound is possible). These are customs of chart reading, not laws. *In CaSa:* the sentence of
-line 3 names these usual limits. For the [chart score](#chart-score) and for the colour of the bar CaSa does
-**not** use them. It ranks today's RSI among the asset's own last 100 values
-([compared with its own history](#compared-with-its-own-history)): an RSI that is low *for this asset* raises the
-score, one that is high for this asset lowers it.
+**The idea.** No price rises or falls in a straight line. There are days with a rise and days with a fall. The RSI
+asks one question: over the last 14 days, were the rises stronger than the falls? It compares the average rise
+with the average fall. That is the "relative strength" of its name: the rises of an asset against its own
+falls, not one asset against another. J. Welles Wilder published it in 1978.
 
-**Why it is useful.** It shows whether the price ran far in one direction within a short time. Ranked against
-its own history, it also works for assets whose RSI rarely reaches 30 or 70.
+**What the number says.**
 
-**How to read it.** Two readings stand side by side in a message:
+- **50:** rises and falls were equally strong.
+- **Towards 100:** almost only rises. **Towards 0:** almost only falls. The ends are rarely reached; most of the
+  time the RSI moves between 30 and 70.
+- **70 or higher** is called "overbought": the price rose a lot in a short time, so some holders may take their
+  profit.
+- **30 or lower** is called "oversold": the price fell a lot, so those who wanted to sell may have sold.
+
+These limits are customs of chart reading, not laws.
+
+**The trap.** "Oversold" does not mean "now it turns". In a long fall the RSI can reach 30 weeks before the
+lowest price and stay there. The reason: the price still makes new lows, but each fall is a little smaller than
+the one before, so the RSI stops falling. In a long rise it is the other way round, and the RSI stays above 70
+while the price climbs on. Read 30 and 70 as "look closer", not as "buy" or "sell".
+
+**What CaSa does with it.** The sentence of line 3 names the usual limits of 30 and 70. For the
+[chart score](#chart-score) and for the colour of the bar CaSa does **not** use them. It ranks today's RSI among
+the asset's own last 100 values ([compared with its own history](#compared-with-its-own-history)), because many
+assets rarely reach 30 or 70. So two readings stand side by side in a message:
 
 **In general (the sentence)**<br>
 Low: 30 or lower: "oversold"<br>
@@ -743,12 +761,10 @@ than on 83% of the last 100 days."
 
 **When it can mislead.**
 
-- A general "good" or "bad" is not possible. A low RSI means the price fell a lot lately. That is no confirmed
-  turn: the price can keep falling.
+- A low RSI is no confirmed turn (the trap above): the price can keep falling.
 - The two readings can disagree. An RSI of 65 can be green for an asset whose RSI was mostly higher in the last
   100 days, and an RSI of 40 can be red for one whose RSI was mostly lower.
 - A high RSI lowers the chart score even while the price keeps rising.
-- A price that did not move at all has an RSI of 50.
 
 <details>
 <summary>How is RSI14 calculated?</summary>
@@ -779,13 +795,15 @@ then the table in [How is the internal score calculated?](#internal-score)
 Lines 4 and 5. SMA7 is the 7-day average of the price ("simple moving average"), VMA7 the 7-day average of the
 trading volume (how much was traded).
 
-**What it means.** *In general:* a moving average smooths single days out; volume shows how many shares or coins
-changed hands. Heavy volume makes a move more convincing, light volume less. *In CaSa:* the value is the average
-itself (SMA7 in euro, VMA7 as a quantity). The bar shows where today's average stands within the asset's own last
-100 values. It is a level, not a move: "higher than on 80 % of the last 100 days", not "rose for seven days".
+**The idea.** One day says little: a price can jump on a piece of news and be back the day after. The mean of
+the last seven closes smooths such days out and shows the level of the past week. The same is done with the
+trading volume, the number of shares or coins that changed hands. Volume is the weight behind a move: when many
+take part, chart readers find a move more convincing, when few take part, less.
 
-**Why it is useful.** Together the two say whether the price is high or low for the last months, and whether
-much or little trading stands behind it.
+**What CaSa does with it.** The value is the average itself (SMA7 in euro, VMA7 as a quantity). The bar shows
+where today's average stands within the asset's own last 100 values. It is a level, not a move: "higher than on
+80 % of the last 100 days", not "rose for seven days". Together the two say whether the price is high or low for
+the last months, and whether much or little trading stands behind it.
 
 **How to read it.**
 
@@ -827,13 +845,16 @@ SMA7 and VMA7 together give one part of the score: see
 Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price over five days, VROC5 the change
 of the trading volume over five days. The messages also call ROC5 "momentum".
 
-**What it means.** *In general:* a rate of change compares today's value with the value some days ago. *In CaSa:*
-both are the change of a trend line, a straight line fitted through the last five values. So they can differ from
-the plain price change, which the sentence gives in brackets: "the trend line of the last five days points 10.3%
-up (price +9.1%)". For the chart score CaSa again ranks today's value among the asset's own last 100 values.
+**The idea.** How fast does the price move? A rate of change compares today's value with the value some days
+ago: 110 € today after 100 € five days ago is +10 %. This speed is also called momentum. Chart readers watch it
+because a move that gains speed looks strong to them and a move that loses speed looks tired. The same figure
+for the volume shows whether trading grows or shrinks during the move.
 
-**Why it is useful.** A fitted line is less driven by one single day than the plain change from one day to
-another. With the volume next to it you see whether more or less trading stands behind the move.
+**What CaSa does with it.** Both are the change of a trend line, a straight line fitted through the last five
+values. A fitted line is less driven by one single day than the plain change from one day to another. So the
+figure can differ from the plain price change, which the sentence gives in brackets: "the trend line of the last
+five days points 10.3% up (price +9.1%)". For the chart score CaSa again ranks today's value among the asset's
+own last 100 values. With the volume next to it you see whether more or less trading stands behind the move.
 
 **How to read it.**
 
@@ -894,13 +915,16 @@ ROC5 and VROC5 together give one part of the score: see
 Line 8. Stocks, ETFs and commodities, in the daily analysis: the change of the asset over five days minus that of
 its index (e.g. the S&P 500 or the DAX).
 
-**What it means.** *In general:* comparing a stock with its market is called relative strength. *In CaSa:* one
-number in percentage points (`pp`). `+7.9pp` means the stock did 7.9 points better than the index over five days.
-The index is the leading index of the home country (German companies: the DAX, MDAX or SDAX they belong to; ETFs
-and commodities: the MSCI World), or the comparison index you set in `assets.ini`.
+**The idea.** When the whole market rises, most stocks rise with it. So a rising price alone does not say
+whether the company did well or was only carried along. Take the market out: subtract the change of the index
+from the change of the stock. What is left is the stock's own part: a stock that falls 3 % while its index falls
+4 % did better than its market. Comparing a stock with its market this way is called relative strength. It is
+not the [RSI](#rsi14), which compares the rises of a stock with its own falls.
 
-**Why it is useful.** It separates the move of the stock from the move of the whole market: a stock that falls
-3 % while its index falls 4 % did better than its market.
+**What CaSa does with it.** One number in percentage points (`pp`). `+7.9pp` means the stock did 7.9 points
+better than the index over five days. The index is the leading index of the home country (German companies: the
+DAX, MDAX or SDAX they belong to; ETFs and commodities: the MSCI World), or the comparison index you set in
+`assets.ini`.
 
 **How to read it.**
 
@@ -1114,8 +1138,12 @@ The two dotted lines of the chart. EMA stands for "exponential moving average": 
 days more than older ones. CaSa draws a fast one over 12 days and a slow one over 26 days and calls them the
 12-day and the 26-day average.
 
-**What it means.** *In general:* when a fast average crosses a slow one, chart readers take it as a sign that
-the short trend turned. *In CaSa:* the two averages are drawn in the chart and stand behind several signals:
+**The idea.** A moving average follows the price with a delay: the more days it covers, the slower it is. Put a
+fast and a slow average into one chart. When the price turns up, the fast one turns first and after a while
+crosses the slow one from below. Chart readers take this crossover as a sign that the short trend has turned
+up; a cross from above as a sign that it has turned down.
+
+**What CaSa does with it.** The two averages are drawn in the chart and stand behind several signals:
 
 | What happens | Signal in CaSa |
 |---|---|
@@ -1125,9 +1153,8 @@ the short trend turned. *In CaSa:* the two averages are drawn in the chart and s
 | the 12-day average turns up after a 100-day low, or down after a 100-day high | 100-day low, 100-day high |
 | the 12-day average rises when the price closes above your buy zone again | "Turn up" of a plan ([buy zone](#buy-zone-sell-zone-stop)) |
 
-**Why it is useful.** An average follows the price with a delay and hides single days. CaSa uses the turn of the
-12-day average to wait: a message after a 100-day low comes when the average turns up, not on the day of the low
-while the price may still keep falling.
+CaSa uses the turn of the 12-day average to wait: a message after a 100-day low comes when the average turns up,
+not on the day of the low while the price may still keep falling.
 
 **How to read it.** The fast average above the slow one: the short trend points up; below it: down. Triangles in
 the chart mark the crossovers. Dots mark the highest (red) and lowest (green) value of the 12-day average within
@@ -1161,13 +1188,16 @@ than two days before. "Turns down" is the mirror of it.
 
 Two thin grey lines in the chart with a light grey area between them.
 
-**What it means.** *In general:* Bollinger Bands show the usual range of a price around its 20-day average. The
-more the price swung in the last 20 days, the wider the bands. *In CaSa:* the bands are drawn in every chart with
-the usual setting (20 days, 2 standard deviations). They belong to no signal, no score and no line of the table.
-The request to the AI Guide names where the price stands between the two bands.
+**The idea.** How far does a price usually move away from its average? Take the 20-day average and measure how
+much the closes of these 20 days scattered around it. Draw one line twice that scatter above the average and one
+twice below it: most closes of the period lie between the two lines. After calm weeks the lines are close
+together, after restless weeks far apart. The bands are named after John Bollinger, who introduced them in the
+1980s.
 
-**Why it is useful.** You see at a glance whether today's price is inside its usual range or at its edge, and
-whether the asset is calm (narrow bands) or restless (wide bands).
+**What CaSa does with it.** The bands are drawn in every chart with the usual setting (20 days, 2 standard
+deviations). They belong to no signal, no score and no line of the table. The request to the AI Guide names
+where the price stands between the two bands. You see at a glance whether today's price is inside its usual
+range or at its edge, and whether the asset is calm (narrow bands) or restless (wide bands).
 
 **How to read it.**
 
@@ -1201,11 +1231,13 @@ The standard deviation says how far the 20 closes scatter around their mean.
 
 The grey bars on the right of the chart.
 
-**What it means.** *In general:* a volume profile shows how much was traded at each price, not on each day.
-*In CaSa:* it covers the same history as R1 and S1 (the last 250 trading days in a daily chart, 450 hours in an
-hourly chart) and is shown for the prices of the chart.
+**The idea.** The usual volume bars answer the question "how much was traded on each day?". A volume profile
+turns the question round: "how much was traded at each price?". Its bars lie sideways, each at the height of its
+price. A long bar marks a price at which much changed hands, a short one a price that was passed quickly.
 
-**Why it is useful.** You see where the volume formed and how the price passed the zones R1 and S1.
+**What CaSa does with it.** The profile covers the same history as R1 and S1 (the last 250 trading days in a
+daily chart, 450 hours in an hourly chart) and is shown for the prices of the chart. You see where the volume
+formed and how the price passed the zones R1 and S1.
 
 **How to read it.** The longest row is the price with the most volume. The darker part is the value area: the
 rows around it that hold 70 % of the volume.

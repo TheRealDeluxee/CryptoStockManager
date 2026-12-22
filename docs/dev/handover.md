@@ -117,6 +117,12 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
+0. Glossary in a teaching style (22/12/2026, the user showed pages of a beginner's book on chart reading: "so
+   erklären, nur kürzer"; not committed yet when this was written): nine entries (RSI14, vsSMA200, R1/S1, SMA7
+   and VMA7, ROC5 and VROC5, vsIndex, EMA 12 and 26, Bollinger Bands, Volume profile) start with "The idea" (the
+   question the figure answers, where its name comes from) and "What CaSa does with it" instead of "What it
+   means" / "Why it is useful"; RSI14 also has "What the number says" and "The trap". Own words, nothing copied
+   from the book. The entries of CaSa's own figures (scores, Company, Investment risk) keep the old form.
 0. Beta 0.1.40b2, not seen in Telegram: the dialog of `/new_asset` (its lookup never ran against Yahoo or
    CoinGecko). Beta 0.1.40b1, not seen with a real message: "Breakout", a Guide answer with `break-above`. 0.1.39, not seen with a real message: "Plan active", the list with "sleeps until", a Guide answer with `active-from`.
 1. Beta 0.1.39b6, not seen by Claude: the folded block "Details" below the trading result picture (a folding block in a picture caption was never tried with a real message); the pictures on the Pi (font Inter; drawn here with invented data only); the pictures of the docs were drawn anew with CaSa's functions (22/12/2026: chart from public prices, screening and trading result with sample figures); the animation is an explainer in its own dark style and stays; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was
