@@ -21,15 +21,26 @@ It runs on your own computer or a Raspberry Pi. Free and open source. No subscri
 
 ## What can CaSa do for you?
 
-| You want to … | CaSa … |
-|---|---|
-| hear when something changes | sends an alert for the signals you chose, as an alarm or a silent info |
-| understand an investment | shows a chart score, the company's quality and valuation, and a risk class from 1 to 7 |
-| keep track of your money | records your buys and sells and sends your profit or loss every evening |
-| stick to your plan | watches your buy zone, sell zone, stop and loss limit. It never places a trade |
-| not miss a date | reminds you of quarterly results and your own dates |
-| get a second opinion | prepares a request for an AI of your choice, in plain words |
-| stay up to date | tells you when a new version is out. On the Raspberry Pi one tap installs it, your files stay |
+**Hear when something changes**<br>
+CaSa sends an alert for the signals you chose, as an alarm or a silent info.
+
+**Understand an investment**<br>
+Every message shows a chart score, the company's quality and valuation, and a risk class from 1 to 7.
+
+**Keep track of your money**<br>
+CaSa records your buys and sells and sends your profit or loss every evening.
+
+**Stick to your plan**<br>
+CaSa watches your buy zone, sell zone, stop and loss limit. It never places a trade.
+
+**Miss no date**<br>
+CaSa reminds you of quarterly results and your own dates.
+
+**Get a second opinion**<br>
+CaSa prepares a request for an AI of your choice, in plain words.
+
+**Stay up to date**<br>
+CaSa tells you when a new version is out. On the Raspberry Pi one tap installs it, your files stay.
 
 Everything in detail: [Features](docs/features.md).
 
@@ -43,12 +54,19 @@ This is an example with the times CaSa starts with. You read the messages when y
 
 ## Is CaSa right for you?
 
-| CaSa fits if you … | CaSa does not fit if you … |
-|---|---|
-| invest for years and want to look less often | trade within the day and need prices in real time |
-| want to understand why an alert came | want a program that buys and sells for you |
-| are willing to run a small program yourself | want an app that works without any setup |
-| prefer your data on your own computer | expect signals that predict returns |
+**CaSa fits if you …**
+
+- invest for years and want to look less often
+- want to understand why an alert came
+- are willing to run a small program yourself
+- prefer your data on your own computer
+
+**CaSa does not fit if you …**
+
+- trade within the day and need prices in real time
+- want a program that buys and sells for you
+- want an app that works without any setup
+- expect signals that predict returns
 
 How CaSa compares with other tools, and where others are better: [Comparison](docs/comparison.md).
 
@@ -79,13 +97,20 @@ The method and the result per alert: [Do the alerts predict anything?](docs/back
 
 ## Privacy and costs
 
-| | |
-|---|---|
-| **Your data** | Your files stay in a folder on your own computer, as plain text. There is no CaSa server and no CaSa account |
-| **What leaves your computer** | Messages and charts go to you through Telegram, your positions included. Price services see your IP address and the symbols of your assets, not amounts |
-| **CaSa itself** | Free. Market data from Yahoo Finance and CoinGecko, free |
-| **AI, without a key** | CaSa prepares a file that you upload to ChatGPT, Claude or another AI app. Free in CaSa |
-| **AI, with your own Claude API key** | The answer arrives in Telegram. Anthropic bills each request |
+**Your data**<br>
+Your files stay in a folder on your own computer, as plain text. There is no CaSa server and no CaSa account.
+
+**What leaves your computer**<br>
+Messages and charts go to you through Telegram, your positions included. Price services see your IP address and the symbols of your assets, not amounts.
+
+**CaSa itself**<br>
+Free. Market data from Yahoo Finance and CoinGecko, free.
+
+**AI, without a key**<br>
+CaSa prepares a file that you upload to ChatGPT, Claude or another AI app. Free in CaSa.
+
+**AI, with your own Claude API key**<br>
+The answer arrives in Telegram. Anthropic bills each request.
 
 More: [Privacy](PRIVACY.md) and [Security and your data](docs/security.md).
 
@@ -111,25 +136,56 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 
 [Sponsor CaSa on GitHub](https://github.com/sponsors/TheRealDeluxee), where you can also read the longer story. A star, a [bug report or an idea](https://github.com/TheRealDeluxee/CryptoStockManager/issues/new/choose) helps just as much.
 
-## Documentation
+## Learn more
 
-| Page | Its question |
-|---|---|
-| [Features](docs/features.md) | What can I do with CaSa? |
-| [Installation](docs/installation.md) | How do I install and start it, on Windows, Linux or a Raspberry Pi? |
-| [Telegram commands](docs/commands.md) | How do I operate it? |
-| [Understanding alerts and charts](docs/alerts.md) | How do I read a message and its chart? |
-| [Glossary](docs/glossary.md) | What does each figure mean, and how is it calculated? |
-| [Configuration](docs/configuration.md) | How do I fit CaSa to my needs? |
-| [The backtest](docs/backtest.md) | How reliable are the signals? |
-| [Privacy](PRIVACY.md) | Where is my data, and what is sent to which service? |
-| [Security and your data](docs/security.md) | How does CaSa protect my keys and records, and where does that end? |
-| [Frequently asked questions](docs/faq.md) | Short answers on costs, safety, alerts and AI |
-| [Comparison with other tools](docs/comparison.md) | How does CaSa differ from other tools? |
-| [Roadmap](docs/roadmap.md) | What is planned, done and not planned? |
-| [Project structure](docs/project-structure.md) | Which file does what? |
+### Get started
 
-### Latest Version
+**[Features](docs/features.md)**<br>
+What you can do with CaSa.
+
+**[Installation](docs/installation.md)**<br>
+Install and start CaSa on Windows, Linux or a Raspberry Pi.
+
+**[Frequently asked questions](docs/faq.md)**<br>
+Short answers on costs, safety, alerts and AI.
+
+### Use CaSa
+
+**[Telegram commands](docs/commands.md)**<br>
+Find a command and see how to use it.
+
+**[Understanding alerts and charts](docs/alerts.md)**<br>
+Read a message and its chart.
+
+**[Glossary](docs/glossary.md)**<br>
+What each figure means and how it is calculated.
+
+**[Configuration](docs/configuration.md)**<br>
+Fit CaSa to your needs.
+
+### Trust and privacy
+
+**[The backtest](docs/backtest.md)**<br>
+How reliable the signals are.
+
+**[Privacy](PRIVACY.md)**<br>
+Where your data is, and what is sent to which service.
+
+**[Security and your data](docs/security.md)**<br>
+How CaSa protects your keys and records, and where that ends.
+
+### Explore the project
+
+**[Comparison with other tools](docs/comparison.md)**<br>
+How CaSa differs from other tools, and where others are better.
+
+**[Roadmap](docs/roadmap.md)**<br>
+What is planned, done and not planned.
+
+**[Project structure](docs/project-structure.md)**<br>
+Which file does what.
+
+## Latest Version
 
 CaSa is updated often. The stable version is **0.1.41**; the point marked "beta" is in the test version 0.1.42 and comes to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 

@@ -44,17 +44,32 @@ eight commercial apps, graded like a consumer product test.**
 
 **Another tool fits better if …**
 
-| You want | Look at |
-|---|---|
-| charts you can draw on, screeners over thousands of stocks, faster prices, more markets | TradingView; TrendSpider (automatic chart patterns, mainly US stocks) |
-| ratings with a public record of how they did, analyst estimates | Seeking Alpha |
-| research with a fair value per stock and alerts on it | Simply Wall St |
-| your broker or bank synced automatically, many accounts, an X-ray of the whole portfolio | Parqet, getquin, Finanzfluss Copilot; open source: Portfolio Performance (PDF import from many brokers) and Ghostfolio |
-| your holdings readable by any AI assistant (MCP server) | Scalable Capital (only its own broker), TradingView, Parqet, Portfolio Performance |
-| a program that trades crypto by itself, or to test your own crypto strategy | freqtrade |
-| AI research in the terminal, without alerts | TradingAgents; AI Hedge Fund (for learning only, its own words) |
-| only crypto price and indicator alerts in Telegram | Telegram Crypto Alerts |
-| a polished app that needs no setup | any of the commercial apps |
+**Charts you can draw on, screeners over thousands of stocks, faster prices, more markets**<br>
+TradingView; TrendSpider (automatic chart patterns, mainly US stocks)
+
+**Ratings with a public record of how they did, analyst estimates**<br>
+Seeking Alpha
+
+**Research with a fair value per stock and alerts on it**<br>
+Simply Wall St
+
+**Your broker or bank synced automatically, many accounts, an X-ray of the whole portfolio**<br>
+Parqet, getquin, Finanzfluss Copilot; open source: Portfolio Performance (PDF import from many brokers) and Ghostfolio
+
+**Your holdings readable by any AI assistant (MCP server)**<br>
+Scalable Capital (only its own broker), TradingView, Parqet, Portfolio Performance
+
+**A program that trades crypto by itself, or to test your own crypto strategy**<br>
+Freqtrade
+
+**AI research in the terminal, without alerts**<br>
+TradingAgents; AI Hedge Fund (for learning only, its own words)
+
+**Only crypto price and indicator alerts in Telegram**<br>
+Telegram Crypto Alerts
+
+**A polished app that needs no setup**<br>
+Any of the commercial apps
 
 These tools do not exclude each other. The reasons for each line are in
 [Where others are better](#where-others-are-better) and in the two test tables.
@@ -151,16 +166,112 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 ## Test table: open-source projects
 
-| Product | Price | **Quality rating** | Alerts (25 %) | Openness about signals (10 %) | Proven effect (10 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
-|---|---|---|---|---|---|---|---|---|---|
-| **CaSa** | free ¹ | **GOOD (2.0)** | ++ (1.3) | ++ (1.0) | ○ (3.5) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
-| **freqtrade** | free | **SATISFACTORY (3.1)** | + (2.3) | ++ (1.5) | ⊖ (4.0) | ⊖ (4.0) | + (2.5) | ⊖ (4.0) | ○ (3.5) |
-| **TradingAgents** | free ² | **SATISFACTORY (3.5)** | − not offered | + (2.5) | ⊖ (4.0) | ⊖ (4.0) | + (2.0) | + (2.0) | ○ (3.0) |
-| **Ghostfolio** | free ³ | **ADEQUATE (3.6)** | − not offered | − not offered | − not offered | + (1.8) | + (2.3) | ○ (3.5) | + (2.5) |
-| **intelligent-trading-bot** | free | **ADEQUATE (3.6)** | ○ (3.0) | + (2.0) | ⊖ (4.0) | − not offered | ○ (3.0) | ⊖ (4.0) | ⊖ (4.0) |
-| **AI Hedge Fund** | free ² | **ADEQUATE (3.7)** | − not offered | + (2.5) | ⊖ (4.5) | ⊖ (4.0) | + (2.5) | + (2.0) | ○ (3.5) |
-| **Portfolio Performance** | free ⁴ | **ADEQUATE (3.7)** | − not offered | − not offered | − not offered | ++ (1.5) | ○ (3.0) | ⊖ (4.0) | ○ (3.0) |
-| **Telegram Crypto Alerts** | free ⁵ | **ADEQUATE (3.8)** | + (2.5) | ⊖ (4.5) | ⊖ (4.5) | − not offered | ○ (3.3) | − not offered | ○ (3.0) |
+| Product | Price | Quality rating |
+|---|---|---|
+| **CaSa** | free ¹ | **GOOD (2.0)** |
+| **freqtrade** | free | **SATISFACTORY (3.1)** |
+| **TradingAgents** | free ² | **SATISFACTORY (3.5)** |
+| **Ghostfolio** | free ³ | **ADEQUATE (3.6)** |
+| **intelligent-trading-bot** | free | **ADEQUATE (3.6)** |
+| **AI Hedge Fund** | free ² | **ADEQUATE (3.7)** |
+| **Portfolio Performance** | free ⁴ | **ADEQUATE (3.7)** |
+| **Telegram Crypto Alerts** | free ⁵ | **ADEQUATE (3.8)** |
+
+<details>
+<summary>The grades per criterion (its weight in brackets)</summary>
+
+**Alerts (25 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.3) |
+| freqtrade | + (2.3) |
+| TradingAgents | − not offered |
+| Ghostfolio | − not offered |
+| intelligent-trading-bot | ○ (3.0) |
+| AI Hedge Fund | − not offered |
+| Portfolio Performance | − not offered |
+| Telegram Crypto Alerts | + (2.5) |
+
+**Openness about signals (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.0) |
+| freqtrade | ++ (1.5) |
+| TradingAgents | + (2.5) |
+| Ghostfolio | − not offered |
+| intelligent-trading-bot | + (2.0) |
+| AI Hedge Fund | + (2.5) |
+| Portfolio Performance | − not offered |
+| Telegram Crypto Alerts | ⊖ (4.5) |
+
+**Proven effect (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (3.5) |
+| freqtrade | ⊖ (4.0) |
+| TradingAgents | ⊖ (4.0) |
+| Ghostfolio | − not offered |
+| intelligent-trading-bot | ⊖ (4.0) |
+| AI Hedge Fund | ⊖ (4.5) |
+| Portfolio Performance | − not offered |
+| Telegram Crypto Alerts | ⊖ (4.5) |
+
+**Your portfolio and plan (20 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | + (1.8) |
+| freqtrade | ⊖ (4.0) |
+| TradingAgents | ⊖ (4.0) |
+| Ghostfolio | + (1.8) |
+| intelligent-trading-bot | − not offered |
+| AI Hedge Fund | ⊖ (4.0) |
+| Portfolio Performance | ++ (1.5) |
+| Telegram Crypto Alerts | − not offered |
+
+**Data and analysis (15 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (3.0) |
+| freqtrade | + (2.5) |
+| TradingAgents | + (2.0) |
+| Ghostfolio | + (2.3) |
+| intelligent-trading-bot | ○ (3.0) |
+| AI Hedge Fund | + (2.5) |
+| Portfolio Performance | ○ (3.0) |
+| Telegram Crypto Alerts | ○ (3.3) |
+
+**AI second opinion (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.5) |
+| freqtrade | ⊖ (4.0) |
+| TradingAgents | + (2.0) |
+| Ghostfolio | ○ (3.5) |
+| intelligent-trading-bot | ⊖ (4.0) |
+| AI Hedge Fund | + (2.0) |
+| Portfolio Performance | ⊖ (4.0) |
+| Telegram Crypto Alerts | − not offered |
+
+**Handling (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (2.7) |
+| freqtrade | ○ (3.5) |
+| TradingAgents | ○ (3.0) |
+| Ghostfolio | + (2.5) |
+| intelligent-trading-bot | ⊖ (4.0) |
+| AI Hedge Fund | ○ (3.5) |
+| Portfolio Performance | ○ (3.0) |
+| Telegram Crypto Alerts | ○ (3.0) |
+
+</details>
 
 ¹ The AI answers through the Claude API are optional and cost about 0.30 USD (Sonnet) to 1.40 USD (Opus) each; the
 Guide as a file for ChatGPT or Claude in the browser is free.
@@ -202,17 +313,120 @@ provider.
 
 ## Test table: commercial apps
 
-| Product | Price | **Quality rating** | Alerts (25 %) | Openness about signals (10 %) | Proven effect (10 %) | Your portfolio and plan (20 %) | Data and analysis (15 %) | AI second opinion (10 %) | Handling (10 %) |
-|---|---|---|---|---|---|---|---|---|---|
-| **CaSa** | free ¹ | **GOOD (2.0)** | ++ (1.3) | ++ (1.0) | ○ (3.5) | + (1.8) | ○ (3.0) | ++ (1.5) | ○ (2.7) |
-| **Seeking Alpha** | about 300 USD a year ⁶ | **GOOD (2.5)** | ○ (3.0) | + (2.0) | + (2.0) | ○ (3.0) | + (1.8) | ○ (3.0) | + (2.0) |
-| **Simply Wall St** | 0 to about 21.50 USD a month ⁶ | **GOOD (2.5)** | + (2.5) | + (2.5) | ⊖ (4.5) | + (1.8) | + (2.0) | ○ (3.0) | + (1.8) |
-| **TradingView** | 0 to 199.95 € a month ⁷ | **GOOD (2.5)** | + (2.0) | ○ (3.0) | ⊖ (4.5) | ○ (3.3) | ++ (1.2) | + (2.5) | + (1.8) |
-| **Scalable Capital** | app free ⁸ | **SATISFACTORY (2.9)** | ○ (3.0) | − not offered | − not offered | + (2.0) | + (2.5) | + (2.0) | ++ (1.5) |
-| **TrendSpider** | about 82 to 321 USD a month ⁹ | **SATISFACTORY (3.0)** | + (2.5) | + (2.0) | ⊖ (4.0) | ⊖ (4.5) | + (2.0) | ○ (3.0) | ○ (3.0) |
-| **getquin** | 0 to 149.99 € a year ⁷ | **SATISFACTORY (3.1)** | ⊖ (4.5) | − not offered | − not offered | ++ (1.3) | + (2.3) | + (2.0) | ++ (1.5) |
-| **Parqet** | 0 to 29.99 € a month ⁷ | **SATISFACTORY (3.2)** | − not offered | − not offered | − not offered | ++ (1.2) | + (2.3) | + (2.5) | ++ (1.5) |
-| **Finanzfluss Copilot** | 0 to 69.99 € a year ⁷ | **ADEQUATE (3.6)** | − not offered | − not offered | − not offered | ++ (1.5) | + (2.5) | − not offered | ++ (1.5) |
+| Product | Price | Quality rating |
+|---|---|---|
+| **CaSa** | free ¹ | **GOOD (2.0)** |
+| **Seeking Alpha** | about 300 USD a year ⁶ | **GOOD (2.5)** |
+| **Simply Wall St** | 0 to about 21.50 USD a month ⁶ | **GOOD (2.5)** |
+| **TradingView** | 0 to 199.95 € a month ⁷ | **GOOD (2.5)** |
+| **Scalable Capital** | app free ⁸ | **SATISFACTORY (2.9)** |
+| **TrendSpider** | about 82 to 321 USD a month ⁹ | **SATISFACTORY (3.0)** |
+| **getquin** | 0 to 149.99 € a year ⁷ | **SATISFACTORY (3.1)** |
+| **Parqet** | 0 to 29.99 € a month ⁷ | **SATISFACTORY (3.2)** |
+| **Finanzfluss Copilot** | 0 to 69.99 € a year ⁷ | **ADEQUATE (3.6)** |
+
+<details>
+<summary>The grades per criterion (its weight in brackets)</summary>
+
+**Alerts (25 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.3) |
+| Seeking Alpha | ○ (3.0) |
+| Simply Wall St | + (2.5) |
+| TradingView | + (2.0) |
+| Scalable Capital | ○ (3.0) |
+| TrendSpider | + (2.5) |
+| getquin | ⊖ (4.5) |
+| Parqet | − not offered |
+| Finanzfluss Copilot | − not offered |
+
+**Openness about signals (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.0) |
+| Seeking Alpha | + (2.0) |
+| Simply Wall St | + (2.5) |
+| TradingView | ○ (3.0) |
+| Scalable Capital | − not offered |
+| TrendSpider | + (2.0) |
+| getquin | − not offered |
+| Parqet | − not offered |
+| Finanzfluss Copilot | − not offered |
+
+**Proven effect (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (3.5) |
+| Seeking Alpha | + (2.0) |
+| Simply Wall St | ⊖ (4.5) |
+| TradingView | ⊖ (4.5) |
+| Scalable Capital | − not offered |
+| TrendSpider | ⊖ (4.0) |
+| getquin | − not offered |
+| Parqet | − not offered |
+| Finanzfluss Copilot | − not offered |
+
+**Your portfolio and plan (20 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | + (1.8) |
+| Seeking Alpha | ○ (3.0) |
+| Simply Wall St | + (1.8) |
+| TradingView | ○ (3.3) |
+| Scalable Capital | + (2.0) |
+| TrendSpider | ⊖ (4.5) |
+| getquin | ++ (1.3) |
+| Parqet | ++ (1.2) |
+| Finanzfluss Copilot | ++ (1.5) |
+
+**Data and analysis (15 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (3.0) |
+| Seeking Alpha | + (1.8) |
+| Simply Wall St | + (2.0) |
+| TradingView | ++ (1.2) |
+| Scalable Capital | + (2.5) |
+| TrendSpider | + (2.0) |
+| getquin | + (2.3) |
+| Parqet | + (2.3) |
+| Finanzfluss Copilot | + (2.5) |
+
+**AI second opinion (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ++ (1.5) |
+| Seeking Alpha | ○ (3.0) |
+| Simply Wall St | ○ (3.0) |
+| TradingView | + (2.5) |
+| Scalable Capital | + (2.0) |
+| TrendSpider | ○ (3.0) |
+| getquin | + (2.0) |
+| Parqet | + (2.5) |
+| Finanzfluss Copilot | − not offered |
+
+**Handling (10 %)**
+
+| Product | Grade |
+|---|---|
+| CaSa | ○ (2.7) |
+| Seeking Alpha | + (2.0) |
+| Simply Wall St | + (1.8) |
+| TradingView | + (1.8) |
+| Scalable Capital | ++ (1.5) |
+| TrendSpider | ○ (3.0) |
+| getquin | ++ (1.5) |
+| Parqet | ++ (1.5) |
+| Finanzfluss Copilot | ++ (1.5) |
+
+</details>
 
 ⁶ From reviews. ⁷ From the pricing page, with yearly payment. ⁸ A broker: the app, its price alerts and quotes are
 free with an account; the page names no price for Agentic Investing, and the AI assistant has its own cost.

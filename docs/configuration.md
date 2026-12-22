@@ -20,20 +20,49 @@ the files behind them are plain text and are described here in full. Beginners n
 
 ## What do you want to change?
 
-| I want to … | Easiest way | Advanced settings |
-|---|---|---|
-| change which signals I get, as alarm (rings) or info (silent) | `/alert` → **Signals** (the same as `/smart_alert_config`) | `[alerts]` in [config.ini](#configini) |
-| switch a listed asset on or off | `/alert` → **Assets** (the same as `/smart_alert`) | [assets.ini](#assetsini) |
-| add a new asset | `/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`) | [assets.ini](#assetsini) |
-| remove an asset or set its comparison index | only in the file | [assets.ini](#assetsini) |
-| record a purchase or a sale | `/portfolio` → **Transactions** (the same as `/record`) | [transactions.csv](#transactionscsv) |
-| set how much of each stock or ETF I want to own | `/portfolio` → **Strategy** (the same as `/strategy`) | `[targets]` in [strategy.txt](#strategytxt) |
-| write down my own rules for the AI | only in the file | `[strategy]` in [strategy.txt](#strategytxt) |
-| create a plan with buy zone, sell zone and stop | `/plan_alert` | [planalert.ini](#planalertini-optional) |
-| add an important date | `/event_alert` | [events.ini](#eventsini-optional) |
-| change my loss limit or the times of the analyses | only in the file | `[alertsconfig]` and `[schedule]` in [config.ini](#configini) |
-| use the AI answer inside Telegram | only in the file | `[anthropic]` in [config.ini](#configini) |
-| hide the amounts of my positions | `/settings` → **Privacy** | `[privacy]` in [config.ini](#configini) |
+**Change which signals I get, as alarm (rings) or info (silent)**<br>
+`/alert` → **Signals** (the same as `/smart_alert_config`)<br>
+File: `[alerts]` in [config.ini](#configini)
+
+**Switch a listed asset on or off**<br>
+`/alert` → **Assets** (the same as `/smart_alert`)<br>
+File: [assets.ini](#assetsini)
+
+**Add a new asset**<br>
+`/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`)<br>
+File: [assets.ini](#assetsini)
+
+**Remove an asset or set its comparison index**<br>
+Only in the file: [assets.ini](#assetsini)
+
+**Record a purchase or a sale**<br>
+`/portfolio` → **Transactions** (the same as `/record`)<br>
+File: [transactions.csv](#transactionscsv)
+
+**Set how much of each stock or ETF I want to own**<br>
+`/portfolio` → **Strategy** (the same as `/strategy`)<br>
+File: `[targets]` in [strategy.txt](#strategytxt)
+
+**Write down my own rules for the AI**<br>
+Only in the file: `[strategy]` in [strategy.txt](#strategytxt)
+
+**Create a plan with buy zone, sell zone and stop**<br>
+`/plan_alert`<br>
+File: [planalert.ini](#planalertini-optional)
+
+**Add an important date**<br>
+`/event_alert`<br>
+File: [events.ini](#eventsini-optional)
+
+**Change my loss limit or the times of the analyses**<br>
+Only in the file: `[alertsconfig]` and `[schedule]` in [config.ini](#configini)
+
+**Use the AI answer inside Telegram**<br>
+Only in the file: `[anthropic]` in [config.ini](#configini)
+
+**Hide the amounts of my positions**<br>
+`/settings` → **Privacy**<br>
+File: `[privacy]` in [config.ini](#configini)
 
 Every command is explained in [Telegram commands](commands.md).
 
@@ -51,15 +80,33 @@ All files are plain text and can be edited with any editor. After a change by ha
 
 Only one. The setup wizard writes `config.ini`, and the Telegram commands write the rest.
 
-| File | Who writes it | Do you edit it? |
-|---|---|---|
-| `assets.ini` | you (the wizard creates an example) | **Yes: your list of assets** |
-| `config.ini` | the setup wizard; CaSa adds missing sections | Only to look up or change a setting |
-| `transactions.csv` | `/record` | No |
-| `strategy.txt` | `/strategy` (target weights) | Only for your own rules for the AI |
-| `planalert.ini` | `/plan_alert` | No |
-| `events.ini` | `/event_alert` | No |
-| everything else in `data` | CaSa | No: [Automatically generated files](#automatically-generated-files) |
+**`assets.ini`**<br>
+Written by: you (the wizard creates an example)<br>
+Do you edit it?: **Yes: your list of assets**
+
+**`config.ini`**<br>
+Written by: the setup wizard; CaSa adds missing sections<br>
+Do you edit it?: Only to look up or change a setting
+
+**`transactions.csv`**<br>
+Written by: `/record`<br>
+Do you edit it?: No
+
+**`strategy.txt`**<br>
+Written by: `/strategy` (target weights)<br>
+Do you edit it?: Only for your own rules for the AI
+
+**`planalert.ini`**<br>
+Written by: `/plan_alert`<br>
+Do you edit it?: No
+
+**`events.ini`**<br>
+Written by: `/event_alert`<br>
+Do you edit it?: No
+
+**Everything else in `data`**<br>
+Written by: CaSa<br>
+Do you edit it?: No: [Automatically generated files](#automatically-generated-files)
 
 ### The least you need
 
@@ -221,20 +268,29 @@ P&L means profit and loss.
 
 #### `[telegram]`: your bot
 
-| Setting | Default | Values and effect |
-|---|---|---|
-| `token` | none, required | The token of your bot from @BotFather. Without it CaSa cannot send anything |
-| `chat_id` | none, required | The id of your chat with the bot. CaSa answers only this chat; a message from any other chat is ignored |
+**`token`**<br>
+The token of your bot from @BotFather. Without it CaSa cannot send anything<br>
+Default: none, required
+
+**`chat_id`**<br>
+The id of your chat with the bot. CaSa answers only this chat; a message from any other chat is ignored<br>
+Default: none, required
 
 The setup wizard asks for both ([Installation](installation.md)).
 
 #### `[alertsconfig]`: thresholds
 
-| Setting | Default | Values and effect |
-|---|---|---|
-| `seven_day_price_change` | `10` (written by the wizard) | A number of 0 or more, in %. Positive-5 comes when the 5-day trend line rises above this value, Negative-5 when it falls below minus this value. A higher number means fewer of these signals. 10 is the value the backtest recommends |
-| `previous_alarm_change` | `3` (written by the wizard) | A number of 0 or more. The same alarm of an asset is sent again only when its value has changed by more than this number since it was last sent. A higher number means fewer repeats |
-| `total_loss_limit` | `-5` | A negative number, in %. The Loss limit comes when the total P&L of a position you hold falls below it: with `-5`, when the position is more than 5 % below what you paid. `-10` warns later, `-3` earlier |
+**`seven_day_price_change`**<br>
+A number of 0 or more, in %. Positive-5 comes when the 5-day trend line rises above this value, Negative-5 when it falls below minus this value. A higher number means fewer of these signals. 10 is the value the backtest recommends<br>
+Default: `10` (written by the wizard)
+
+**`previous_alarm_change`**<br>
+A number of 0 or more. The same alarm of an asset is sent again only when its value has changed by more than this number since it was last sent. A higher number means fewer repeats<br>
+Default: `3` (written by the wizard)
+
+**`total_loss_limit`**<br>
+A negative number, in %. The Loss limit comes when the total P&L of a position you hold falls below it: with `-5`, when the position is more than 5 % below what you paid. `-10` warns later, `-3` earlier<br>
+Default: `-5`
 
 A missing `total_loss_limit` is added with -5. The other two have no built-in default: the wizard writes them, and
 CaSa does not start without them. A wrong value stops the start: the two thresholds must not be negative, and
@@ -244,29 +300,66 @@ CaSa does not start without them. A wrong value stops the start: the two thresho
 
 The section is required. Each line is `name = <stocks>; <crypto>; <for>`.
 
-| Value | Possible | Effect |
-|---|---|---|
-| first (stocks) and second (crypto) | `alarm` | The message rings. Its trigger line ends in "– worth a look" or "– review your position", it can be marked important, and it is counted in the alarm journal |
-| | `info` | The message arrives silently. Its trigger line has no buy or sell word, it is never important and not in the journal |
-| | `off` | No message |
-| third (for) | `all` | Every asset of the analysis gets the signal. A message for an asset you only watch carries the note "Watched asset – not in your portfolio" |
-| | `portfolio_only` | Only assets you hold get it |
+**`alarm` as the first value (stocks) or the second (crypto)**<br>
+The message rings. Its trigger line ends in "– worth a look" or "– review your position", it can be marked important, and it is counted in the alarm journal
 
-The signals, their rules and their defaults:
+**`info` as the first or the second value**<br>
+The message arrives silently. Its trigger line has no buy or sell word, it is never important and not in the journal
 
-| Line | Signal and rule | Default: stocks; crypto; for |
-|---|---|---|
-| `positive5` | Positive-5: the 5-day trend line is above +10 % (the value of `seven_day_price_change`) and the price is above its 200-day average | alarm; alarm; all |
-| `score8` | Score>6: the internal score is above 6 for the first time and the price is above its 200-day average | info; alarm; all |
-| `oversold` | Oversold: after a strong sell-off (internal score -6 or lower) the 12-day average turns up | alarm; off; all |
-| `cross_ema_sell` | Cross-EMA Sell: the 12-day average falls below the 26-day average (the trend turns down). Only for positions you hold | alarm; alarm; portfolio_only |
-| `loss_limit` | Loss limit: the total P&L of a position you hold falls below `total_loss_limit` in `[alertsconfig]` | alarm; alarm; portfolio_only |
-| `cross_ema_buy` | Cross-EMA Buy: the 12-day average rises above the 26-day average (the trend turns up) | info; info; all |
-| `negative5` | Negative-5: the 5-day trend line is below -10 % | info; info; portfolio_only |
-| `high100` | 100-day high: after a new highest price of 100 days the 12-day average turns down | info; alarm; portfolio_only |
-| `low100` | 100-day low: after a new lowest price of 100 days the 12-day average turns up | info; info; all |
-| `pattern_up` | Pattern breakout upwards (double or triple bottom, inverse head and shoulders). Daily stock charts only; the crypto column has no effect | info; info; all |
-| `pattern_down` | Pattern breakout downwards (double or triple top, head and shoulders). Daily stock charts only; the crypto column has no effect | info; info; portfolio_only |
+**`off` as the first or the second value**<br>
+No message
+
+**`all` as the third value (for)**<br>
+Every asset of the analysis gets the signal. A message for an asset you only watch carries the note "Watched asset – not in your portfolio"
+
+**`portfolio_only` as the third value**<br>
+Only assets you hold get it
+
+The signals, their rules and their defaults (in the order stocks; crypto; for):
+
+**`positive5`**<br>
+Positive-5: the 5-day trend line is above +10 % (the value of `seven_day_price_change`) and the price is above its 200-day average<br>
+Default: alarm; alarm; all
+
+**`score8`**<br>
+Score>6: the internal score is above 6 for the first time and the price is above its 200-day average<br>
+Default: info; alarm; all
+
+**`oversold`**<br>
+Oversold: after a strong sell-off (internal score -6 or lower) the 12-day average turns up<br>
+Default: alarm; off; all
+
+**`cross_ema_sell`**<br>
+Cross-EMA Sell: the 12-day average falls below the 26-day average (the trend turns down). Only for positions you hold<br>
+Default: alarm; alarm; portfolio_only
+
+**`loss_limit`**<br>
+Loss limit: the total P&L of a position you hold falls below `total_loss_limit` in `[alertsconfig]`<br>
+Default: alarm; alarm; portfolio_only
+
+**`cross_ema_buy`**<br>
+Cross-EMA Buy: the 12-day average rises above the 26-day average (the trend turns up)<br>
+Default: info; info; all
+
+**`negative5`**<br>
+Negative-5: the 5-day trend line is below -10 %<br>
+Default: info; info; portfolio_only
+
+**`high100`**<br>
+100-day high: after a new highest price of 100 days the 12-day average turns down<br>
+Default: info; alarm; portfolio_only
+
+**`low100`**<br>
+100-day low: after a new lowest price of 100 days the 12-day average turns up<br>
+Default: info; info; all
+
+**`pattern_up`**<br>
+Pattern breakout upwards (double or triple bottom, inverse head and shoulders). Daily stock charts only; the second value (crypto) has no effect<br>
+Default: info; info; all
+
+**`pattern_down`**<br>
+Pattern breakout downwards (double or triple top, head and shoulders). Daily stock charts only; the second value (crypto) has no effect<br>
+Default: info; info; portfolio_only
 
 The key is called `score8` although the limit is 6: the name stays so that existing files keep working. The
 default follows one idea: buy-relevant signals for `all`, sell-relevant ones `portfolio_only`. `cross_ema_sell`
@@ -288,14 +381,29 @@ If the section or a line is missing, CaSa adds it at the start with the defaults
 
 Times of the day in 24-hour form, in the time of the computer CaSa runs on.
 
-| Setting | Default | Values and effect |
-|---|---|---|
-| `daily_analysis` | `09:30, 17:45, 22:30` | One or more times, separated by commas. The daily analysis: stocks Monday to Friday, crypto every day. The defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30) |
-| `evening_summary` | `19:00` | One time. The ranking of your assets and the daily P&L |
-| `event_reminder` | `08:00` | One time. The reminders for tomorrow's dates (`events.ini`) and quarterly results |
-| `update_check` | `19:30` | One time. CaSa looks for a new version on GitHub |
-| `trading_result` | `Sunday 12:00` | A weekday in English and a time (e.g. `Saturday 18:00`). The trading result chart, once a week |
-| `quality_list` | `03:00` | One time. The night job: first the investment risk of your assets, then the figures of the comparison list |
+**`daily_analysis`**<br>
+One or more times, separated by commas. The daily analysis: stocks Monday to Friday, crypto every day. The defaults run after the close in Asia (09:30), Europe (17:45) and the USA (22:30)<br>
+Default: `09:30, 17:45, 22:30`
+
+**`evening_summary`**<br>
+One time. The ranking of your assets and the daily P&L<br>
+Default: `19:00`
+
+**`event_reminder`**<br>
+One time. The reminders for tomorrow's dates (`events.ini`) and quarterly results<br>
+Default: `08:00`
+
+**`update_check`**<br>
+One time. CaSa looks for a new version on GitHub<br>
+Default: `19:30`
+
+**`trading_result`**<br>
+A weekday in English and a time (e.g. `Saturday 18:00`). The trading result chart, once a week<br>
+Default: `Sunday 12:00`
+
+**`quality_list`**<br>
+One time. The night job: first the investment risk of your assets, then the figures of the comparison list<br>
+Default: `03:00`
 
 A missing line uses its default. A wrong time (e.g. `25:00`) stops the start with a clear message. Changes apply
 after `/restart`. Besides these times CaSa analyses cryptocurrencies every hour and checks your plans every hour;
@@ -319,9 +427,9 @@ The daily analysis at 22:30 has the US closing prices of the same day.
 
 #### `[coingecko]`: CoinGecko key (optional)
 
-| Setting | Default | Values and effect |
-|---|---|---|
-| `api_key` | empty | Empty: the free public access. With a key (free demo key from coingecko.com/en/developers/dashboard) CaSa uses it |
+**`api_key`**<br>
+Empty: the free public access. With a key (free demo key from coingecko.com/en/developers/dashboard) CaSa uses it<br>
+Default: empty
 
 With a key, the limit (30 requests per minute, 10,000 per month) applies per key instead of per internet
 connection. That is useful for more cryptos (about 12 instead of about 8) or several CaSa instances on one
@@ -329,10 +437,13 @@ network. `/status` checks the key with a free request (the price requests ignore
 
 #### `[anthropic]`: Claude API key (optional)
 
-| Setting | Default | Values and effect |
-|---|---|---|
-| `api_key` | empty | Empty: the Claude API is not used, the button 🤖 Guide (File) still works. With a key the button 🤖 Guide (API) and `/ai_api_guide` answer inside Telegram. Each request costs money, billed by Anthropic |
-| `model` | `claude-opus-5-5` when the line is missing or empty; the setup wizards write `claude-sonnet-5-5` | The Claude model that answers. See the comparison below |
+**`api_key`**<br>
+Empty: the Claude API is not used, the button 🤖 Guide (File) still works. With a key the button 🤖 Guide (API) and `/ai_api_guide` answer inside Telegram. Each request costs money, billed by Anthropic<br>
+Default: empty
+
+**`model`**<br>
+The Claude model that answers. See the comparison below<br>
+Default: `claude-opus-5-5` when the line is missing or empty; the setup wizards write `claude-sonnet-5-5`
 
 In a blind comparison of 16 cases (10/12/2026, [docs/dev/model-comparison.md](dev/model-comparison.md)) Opus gave the better
 Guide answers, but with web search a Guide answer costs about 1.4 USD with Opus and about 0.3 USD with
@@ -364,11 +475,17 @@ All three are off until you switch them on (CaSa adds the section with `no`). Po
 (also `on`/`off`, `true`/`false`, `1`/`0`). Another value for `patterntraining` or `phases` stops the start with a
 message; another value for `betaupdates` counts as `no` and is noted in the log.
 
-| Setting | Default | Effect of `yes` |
-|---|---|---|
-| `patterntraining` | `no` | Buttons below the daily charts ask for your verdict on a chart pattern |
-| `phases` | `no` | A band above every daily chart marks rising, sideways and falling stretches (beta) |
-| `betaupdates` | `no` | The update check also offers beta versions |
+**`patterntraining`**<br>
+With `yes`: Buttons below the daily charts ask for your verdict on a chart pattern<br>
+Default: `no`
+
+**`phases`**<br>
+With `yes`: A band above every daily chart marks rising, sideways and falling stretches (beta)<br>
+Default: `no`
+
+**`betaupdates`**<br>
+With `yes`: The update check also offers beta versions<br>
+Default: `no`
 
 **Helping to train patterns (`patterntraining = yes`):** puts buttons below the daily charts: three verdicts below
 a chart pattern, **There is a pattern** and **No pattern** below a chart without one (crypto too, where CaSa does
@@ -450,16 +567,32 @@ VWCE.DE        = Vanguard; on; MSCI World
 4GLD.DE        = Xetra-Gold; on; MSCI World
 ```
 
-| Part of a line | Possible values | Effect |
-|---|---|---|
-| Section | `[crypto]`, `[stocks]`, `[etf]`, `[commodities]` | Decides the type of the asset |
-| Symbol (before `=`) | CoinGecko id (crypto) or Yahoo symbol (all others) | The asset CaSa loads prices for |
-| Name | free text, best up to 15 characters | Shown in messages and tables; commands also find the asset by it |
-| Switch | `on` | Part of the automatic alarm analysis, also when you do not hold it |
-| | `off` or empty | Only `/analyse` and the AI prompt. An asset you hold is analysed anyway |
-| Third field, crypto | a Binance pair such as `BTCEUR`, or empty | Only for the volume profile of the chart. CaSa fills it in |
-| Third field, others | an index name, a Yahoo symbol such as `^NDX`, or empty | The market the asset is compared with. Empty: CaSa chooses |
-| `#` at the start of a line | | Hides the entry completely |
+**Section**<br>
+Decides the type of the asset<br>
+Values: `[crypto]`, `[stocks]`, `[etf]`, `[commodities]`
+
+**Symbol (before `=`)**<br>
+The asset CaSa loads prices for<br>
+Values: CoinGecko id (crypto) or Yahoo symbol (all others)
+
+**Name**<br>
+Shown in messages and tables; commands also find the asset by it<br>
+Values: free text, best up to 15 characters
+
+**Switch**<br>
+`on`: Part of the automatic alarm analysis, also when you do not hold it<br>
+`off` or empty: Only `/analyse` and the AI prompt. An asset you hold is analysed anyway
+
+**Third field, crypto**<br>
+Only for the volume profile of the chart. CaSa fills it in<br>
+Values: a Binance pair such as `BTCEUR`, or empty
+
+**Third field, others**<br>
+The market the asset is compared with. Empty: CaSa chooses<br>
+Values: an index name, a Yahoo symbol such as `^NDX`, or empty
+
+**`#` at the start of a line**<br>
+Hides the entry completely
 
 `on`/`off` can also be switched in Telegram with `/smart_alert`; that change applies at once, without `/restart`.
 Target weights and your own strategy for the AI are in [strategy.txt](#strategytxt).
@@ -545,10 +678,13 @@ Holding period: at least one year. No leverage.
 Loss budget per new position in EUR: 100
 ```
 
-| Section | Possible values | Effect |
-|---|---|---|
-| `[targets]` | `symbol = number`, above 0 and below 100, for stocks and ETFs only. All together at most 100 | The target weight in %. Alarms, infos, the daily P&L and the AI get the line "Share / Target" |
-| `[strategy]` | free text; a line starting with `#` is a comment | Your own rules in plain words. CaSa adds the text to every AI prompt. Empty = "none given" |
+**`[targets]`**<br>
+The target weight in %. Alarms, infos, the daily P&L and the AI get the line "Share / Target"<br>
+Values: `symbol = number`, above 0 and below 100, for stocks and ETFs only. All together at most 100
+
+**`[strategy]`**<br>
+Your own rules in plain words. CaSa adds the text to every AI prompt. Empty = "none given"<br>
+Values: free text; a line starting with `#` is a comment
 
 **[strategy]**: CaSa adds the text to every AI prompt (`/ai_prompt`, Guide) under "My strategy"; the AI uses it
 for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first
@@ -598,12 +734,21 @@ Your own dates, each for one asset of `assets.ini`. Written by `/event_alert`.
 nvda_20261117  = NVD.DE; 17/11/2026; Q3 earnings after US market close
 ```
 
-| Part of a line | Possible values | Effect |
-|---|---|---|
-| name (before `=`) | any name, once per file | Only tells the entries apart |
-| symbol | a symbol from `assets.ini` | The asset the reminder and its analysis are for |
-| date | `DD/MM/YYYY` or `DD.MM.YYYY` | The reminder comes one day before, at the time of `event_reminder` (default 08:00). Past dates are ignored |
-| description | free text, optional | Shown in the reminder |
+**Name (before `=`)**<br>
+Only tells the entries apart<br>
+Values: any name, once per file
+
+**Symbol**<br>
+The asset the reminder and its analysis are for<br>
+Values: a symbol from `assets.ini`
+
+**Date**<br>
+The reminder comes one day before, at the time of `event_reminder` (default 08:00). Past dates are ignored<br>
+Values: `DD/MM/YYYY` or `DD.MM.YYYY`
+
+**Description**<br>
+Shown in the reminder<br>
+Values: free text, optional
 
 Entries can also be added with `/event_alert` (typed, with **➕ Add event**, as a dates block copied from a Guide
 answer or with **📅 Save dates** below it) and deleted with **🗑 Delete event** in the `/event_alert` list.
@@ -630,17 +775,32 @@ breaks-if = safety risk, growth below 0
 review    = 28/02/2027
 ```
 
-| Setting | Meaning |
-|---|---|
-| `buy-zone` | Buy at or below this price |
-| `sell-zone` | Take partial profits at or above this price (below your average cost it is a partial sale at a loss) |
-| `stop-plan` | A daily close below this price ends the plan (may be the same as `buy-zone`) |
-| `note` | Your own conditions in words; CaSa does not check them. The explanation in the file names at most 160 characters |
-| `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, turn_up, target or ended. A `start` in the future is a plan that sleeps until that day (see below) |
-| `thesis-5y` | 5-year view (optional, also alone without prices): why you want to own it for five years and how to build up; an investment, not trading. The explanation in the file names at most 200 characters |
-| `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures): `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of the large companies of its sector in CaSa's comparison list and lower than the year before); comma-separated or empty |
-| `review` | Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results) |
-| `long-status` | Set by CaSa: "broken …" with the reason when a `breaks-if` condition holds, "ok again …" when it no longer holds |
+**`buy-zone`**<br>
+Buy at or below this price
+
+**`sell-zone`**<br>
+Take partial profits at or above this price (below your average cost it is a partial sale at a loss)
+
+**`stop-plan`**<br>
+A daily close below this price ends the plan (may be the same as `buy-zone`)
+
+**`note`**<br>
+Your own conditions in words; CaSa does not check them. The explanation in the file names at most 160 characters
+
+**`start`, `status`**<br>
+Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, turn_up, target or ended. A `start` in the future is a plan that sleeps until that day (see below)
+
+**`thesis-5y`**<br>
+5-year view (optional, also alone without prices): why you want to own it for five years and how to build up; an investment, not trading. The explanation in the file names at most 200 characters
+
+**`breaks-if`**<br>
+Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures): `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of the large companies of its sector in CaSa's comparison list and lower than the year before); comma-separated or empty
+
+**`review`**<br>
+Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results)
+
+**`long-status`**<br>
+Set by CaSa: "broken …" with the reason when a `breaks-if` condition holds, "ok again …" when it no longer holds
 
 `buy-zone` or `sell-zone` is required (not for a 5-year view alone, which you can only enter yourself: the Guide
 suggests no plan without prices, because CaSa could not send a price alert for it); best fill in all three. The
@@ -656,11 +816,14 @@ longer hold" once per change.
 
 **When does a plan send a message?** In short:
 
-| What CaSa watches | When you get a message |
-|---|---|
-| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
-| Sell zone | When the hourly check finds the price at or above your sell zone, for an asset you hold |
-| Stop | After a daily close below your stop; the plan ends |
+**Buy zone**<br>
+After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message
+
+**Sell zone**<br>
+When the hourly check finds the price at or above your sell zone, for an asset you hold
+
+**Stop**<br>
+After a daily close below your stop; the plan ends
 
 The exact rules, by whether you hold the asset, are in
 [How plans are checked](#how-plans-are-checked).
@@ -718,17 +881,41 @@ stock;ACME;Acme;buy;10;150.00;1507.50;02/03/2026;ING
 stock;ACME;Acme;sell;4;160.25;633.10;09/03/2026;ING
 ```
 
-| Column | Possible values | Meaning |
-|---|---|---|
-| `type` | `crypto`, `stock` or `etf` | An ETF can be written as `stock` or `etf`, a commodity as `stock` |
-| `symbol` | as in `assets.ini` | The asset |
-| `name` | text | The name, as saved by `/record` |
-| `action` | `buy` or `sell` | What you did |
-| `qty` | a number above 0 | Quantity (shares or coins), as on your statement |
-| `price` | a number above 0, or empty | Price per unit in EUR from your statement (ING: "Kurs"). Empty = not known |
-| `net amount` | a number above 0 | What you paid for a buy **including the fee** or received for a sale **after the fee**, in EUR (ING: "Gegenwert" or "Endbetrag") |
-| `date` | `DD/MM/YYYY` or `DD.MM.YYYY`, not in the future | The day of the trade |
-| `wallet` | text, or empty | Broker or wallet, e.g. `ING` or `Bitvavo`, only for your overview |
+**`type`**<br>
+An ETF can be written as `stock` or `etf`, a commodity as `stock`<br>
+Values: `crypto`, `stock` or `etf`
+
+**`symbol`**<br>
+The asset<br>
+Values: as in `assets.ini`
+
+**`name`**<br>
+The name, as saved by `/record`<br>
+Values: text
+
+**`action`**<br>
+What you did<br>
+Values: `buy` or `sell`
+
+**`qty`**<br>
+Quantity (shares or coins), as on your statement<br>
+Values: a number above 0
+
+**`price`**<br>
+Price per unit in EUR from your statement (ING: "Kurs"). Empty = not known<br>
+Values: a number above 0, or empty
+
+**`net amount`**<br>
+What you paid for a buy **including the fee** or received for a sale **after the fee**, in EUR (ING: "Gegenwert" or "Endbetrag")<br>
+Values: a number above 0
+
+**`date`**<br>
+The day of the trade<br>
+Values: `DD/MM/YYYY` or `DD.MM.YYYY`, not in the future
+
+**`wallet`**<br>
+Broker or wallet, e.g. `ING` or `Bitvavo`, only for your overview<br>
+Values: text, or empty
 
 <details>
 <summary>Stock splits, fees, other currencies, empty lines</summary>
@@ -751,10 +938,11 @@ stock;ACME;Acme;sell;4;160.25;633.10;09/03/2026;ING
 
 Two switches, both `no` until you change them; the easy way is `/settings` → **Privacy**.
 
-| Line | With `yes` |
-|---|---|
-| `telegram` | Messages and images from CaSa show no quantity, no average cost and no euro amount of a position: percentages instead, charts as for a watched asset, no weekly trading result, no value in the log |
-| `guide` | The Guide request (file and API) names your profit or loss and the share of your holdings in percent, no quantity and no amount |
+**`telegram`**<br>
+With `yes`: Messages and images from CaSa show no quantity, no average cost and no euro amount of a position: percentages instead, charts as for a watched asset, no weekly trading result, no value in the log
+
+**`guide`**<br>
+With `yes`: The Guide request (file and API) names your profit or loss and the share of your holdings in percent, no quantity and no amount
 
 A change applies from the next analysis on, with the buttons at once. A value other than yes or no hides the
 amounts and is noted in the log. What the switches do not cover: [Privacy](../PRIVACY.md#how-to-send-less).
@@ -815,12 +1003,25 @@ next to `main.py` as "Not used".
 Whether you hold the asset according to `transactions.csv` decides the message of a plan in
 [planalert.ini](#planalertini-optional):
 
-| Event | Checked | Not held | Held |
-|---|---|---|---|
-| Price at or below the buy-zone | every hour | no message: CaSa notes it, the price may still fall | no message |
-| After the buy-zone: daily close above it again and the 12-day average rising (like the turning point of the 100-day low) | once a day | Plan: Turn up – `Trigger: Daily close 103.50 € on 20/11/2026 > buy-zone 102.00 €, 12-day average rising` | Plan: Turn up (add-on) |
-| Price at or above the sell-zone (the current price; while the trading day runs the trigger says `Intraday: price …`) | every hour | – | Plan: Sell zone reached, with "Take partial profits as planned"; below your average cost Plan: Partial sale, with the note that this sale is a loss |
-| Daily close below the stop-plan | with the daily closes | Plan: Ended before buying (no purchase) | Plan: Exit – "Your planned exit level has been breached: review your position and decide whether to follow your planned exit." |
+**Price at or below the buy-zone**<br>
+Checked: every hour<br>
+Not held: no message: CaSa notes it, the price may still fall<br>
+Held: no message
+
+**After the buy-zone: daily close above it again and the 12-day average rising (like the turning point of the 100-day low)**<br>
+Checked: once a day<br>
+Not held: Plan: Turn up – `Trigger: Daily close 103.50 € on 20/11/2026 > buy-zone 102.00 €, 12-day average rising`<br>
+Held: Plan: Turn up (add-on)
+
+**Price at or above the sell-zone (the current price; while the trading day runs the trigger says `Intraday: price …`)**<br>
+Checked: every hour<br>
+Not held: –<br>
+Held: Plan: Sell zone reached, with "Take partial profits as planned"; below your average cost Plan: Partial sale, with the note that this sale is a loss
+
+**Daily close below the stop-plan**<br>
+Checked: with the daily closes<br>
+Not held: Plan: Ended before buying (no purchase)<br>
+Held: Plan: Exit – "Your planned exit level has been breached: review your position and decide whether to follow your planned exit."
 
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price
 moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and
@@ -923,11 +1124,14 @@ Alarm            n  weeks    20d    60d
 Oversold        17    2/3   +1.4   +2.0
 ```
 
-| Column | Meaning |
-|---|---|
-| `n` | Number of alarms |
-| `weeks` | Weeks with a 60-day result / weeks with alarms. Alarms of one calendar week count once, as their mean: they often come from the same market move |
-| `20d` / `60d` | Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market |
+**`n`**<br>
+Number of alarms
+
+**`weeks`**<br>
+Weeks with a 60-day result / weeks with alarms. Alarms of one calendar week count once, as their mean: they often come from the same market move
+
+**`20d` / `60d`**<br>
+Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market
 
 Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
 
@@ -954,12 +1158,17 @@ Attractive   3    1/2   +2.1   +4.0   -6.5
 Balanced    11    4/7   -0.8   -1.5   -9.0
 ```
 
-| Column | Meaning |
-|---|---|
-| `n` | Number of Guide answers |
-| `weeks` | Weeks with a 13-week result / weeks with answers. Answers of one calendar week count once, as their mean |
-| `4w` / `13w` | Average change compared with the market, in percentage points |
-| `low` | The average lowest close on the way to the 13-week result, in % of the price of the answer: the loss you would have had to sit through |
+**`n`**<br>
+Number of Guide answers
+
+**`weeks`**<br>
+Weeks with a 13-week result / weeks with answers. Answers of one calendar week count once, as their mean
+
+**`4w` / `13w`**<br>
+Average change compared with the market, in percentage points
+
+**`low`**<br>
+The average lowest close on the way to the 13-week result, in % of the price of the answer: the loss you would have had to sit through
 
 A useful rating shows Attractive above Balanced above Unattractive. Conclusions only from about 30 weeks with a
 result per rating.
@@ -1139,21 +1348,57 @@ come once more.
 Two tools show what is wrong. `/status` tests the bot, each analysis, your files, the price services and the keys
 right now. Below it, **📄 Show log file** sends `logfile.txt`; lines with `CRITICAL` or `ERROR` name the reason.
 
-| What you see | What it means | What to do |
-|---|---|---|
-| CaSa does not start after you changed a file | A value cannot be used. The log has a `CRITICAL` line "Program error: …" with the reason, e.g. `config.ini [schedule] daily_analysis: '25:00' is not a time like 09:30` or `total_loss_limit must be negative, e.g. -5` | Correct the line and start CaSa again ([What CaSa checks at the start](#what-casa-checks-at-the-start)) |
-| "Positions without prices" | You hold an asset according to `transactions.csv` that is missing in `assets.ini`. It is not in the daily P&L and gets no Loss limit | Add the symbol to `assets.ini`, or use the same symbol in both files |
-| "⚠ Not used: … in the CaSa folder" | A file of yours is next to `main.py` and in `data`. CaSa uses the one in `data` | Delete the old one or move your changes to `data` |
-| "events.ini faulty: …" in the start message, or "events.ini could not be read: …" | A line in `events.ini` is wrong, e.g. a date not as `DD/MM/YYYY` or a symbol that is not in `assets.ini` | Correct the line named in the message |
-| "planalert.ini could not be read: …" | A plan is wrong, e.g. an unknown setting or a stop-plan above the sell-zone. No plan is checked until it is corrected | Correct the plan named in the message |
-| "assets.ini could not be read: …" | A line in `assets.ini` is wrong | Correct the line named in the message |
-| `/status`: "<file> not readable: …" | The same for one of `assets.ini`, `transactions.csv`, `planalert.ini`, `events.ini` or `strategy.txt`; for `transactions.csv` with the line number | Correct the line |
-| `/status`: "Binance pair unknown: …" | A pair in `assets.ini` does not exist on Binance. The chart works without it | Correct or remove the pair |
-| "⚠ More cryptos than recommended" or `/status`: "Too many assets" | More assets are `on` than the free data services allow; analyses may fail | Switch some off with `/smart_alert`, or enter a CoinGecko key |
-| "Error: … Not changed." or "Not saved." after a command | The command was not carried out; the message names the reason | Correct what the reason names; nothing was changed |
-| "⚠ Scheduled job failed: …" | One job failed. CaSa goes on with the next; the message comes once a day per job | The details are in `logfile.txt` |
-| A setting in `[alerts]` seems to have no effect | The log has "config.ini [alerts] could not be read, previous settings stay" | Correct the line; it applies at the next analysis |
-| A `CRITICAL` line about two instances with the same bot | CaSa runs twice with the same bot, e.g. on a PC and a Raspberry Pi | Send `/pause` to one of them first, or stop it |
+**CaSa does not start after you changed a file**<br>
+A value cannot be used. The log has a `CRITICAL` line "Program error: …" with the reason, e.g. `config.ini [schedule] daily_analysis: '25:00' is not a time like 09:30` or `total_loss_limit must be negative, e.g. -5`<br>
+What to do: Correct the line and start CaSa again ([What CaSa checks at the start](#what-casa-checks-at-the-start))
+
+**"Positions without prices"**<br>
+You hold an asset according to `transactions.csv` that is missing in `assets.ini`. It is not in the daily P&L and gets no Loss limit<br>
+What to do: Add the symbol to `assets.ini`, or use the same symbol in both files
+
+**"⚠ Not used: … in the CaSa folder"**<br>
+A file of yours is next to `main.py` and in `data`. CaSa uses the one in `data`<br>
+What to do: Delete the old one or move your changes to `data`
+
+**"events.ini faulty: …" in the start message, or "events.ini could not be read: …"**<br>
+A line in `events.ini` is wrong, e.g. a date not as `DD/MM/YYYY` or a symbol that is not in `assets.ini`<br>
+What to do: Correct the line named in the message
+
+**"planalert.ini could not be read: …"**<br>
+A plan is wrong, e.g. an unknown setting or a stop-plan above the sell-zone. No plan is checked until it is corrected<br>
+What to do: Correct the plan named in the message
+
+**"assets.ini could not be read: …"**<br>
+A line in `assets.ini` is wrong<br>
+What to do: Correct the line named in the message
+
+**`/status`: "<file> not readable: …"**<br>
+The same for one of `assets.ini`, `transactions.csv`, `planalert.ini`, `events.ini` or `strategy.txt`; for `transactions.csv` with the line number<br>
+What to do: Correct the line
+
+**`/status`: "Binance pair unknown: …"**<br>
+A pair in `assets.ini` does not exist on Binance. The chart works without it<br>
+What to do: Correct or remove the pair
+
+**"⚠ More cryptos than recommended" or `/status`: "Too many assets"**<br>
+More assets are `on` than the free data services allow; analyses may fail<br>
+What to do: Switch some off with `/smart_alert`, or enter a CoinGecko key
+
+**"Error: … Not changed." or "Not saved." after a command**<br>
+The command was not carried out; the message names the reason<br>
+What to do: Correct what the reason names; nothing was changed
+
+**"⚠ Scheduled job failed: …"**<br>
+One job failed. CaSa goes on with the next; the message comes once a day per job<br>
+What to do: The details are in `logfile.txt`
+
+**A setting in `[alerts]` seems to have no effect**<br>
+The log has "config.ini [alerts] could not be read, previous settings stay"<br>
+What to do: Correct the line; it applies at the next analysis
+
+**A `CRITICAL` line about two instances with the same bot**<br>
+CaSa runs twice with the same bot, e.g. on a PC and a Raspberry Pi<br>
+What to do: Send `/pause` to one of them first, or stop it
 
 Still unclear? The [FAQ](faq.md) has short answers, and [Telegram commands](commands.md) describes `/status` in
 full.

@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the pages on GitHub are laid out for phones. Most tables became short blocks with a bold title, numbered steps or lists; the readme groups its links under "Learn more"; the roadmap is a checklist; the test tables of the comparison are a ranking with the grades per criterion in a folded block. No table is wider than a phone screen (375 pixels) any more. Nothing in the program changed.
+
 ## [0.1.42b1] – 2026-12-22 (beta)
 
 ### Changed

@@ -44,11 +44,17 @@ The terms in the order in which a message shows them:
 
 ## Three numbers that are easy to mix up
 
-| Number | Range | What it is |
-|---|---|---|
-| [Chart score](#chart-score) | 1 to 10 | The rank of today's internal score among up to 100 past scores of the same asset. In every message |
-| [Internal score](#internal-score) | −15 to +15 | The sum of points behind the chart score. The signals Score>6 and Oversold use it with the limits 6 and −6. Never shown as a number |
-| [Investment risk](#investment-risk) | 1 to 7 | How strongly the price moved over five years. It has nothing to do with the two scores. In every message |
+**[Chart score](#chart-score)**<br>
+The rank of today's internal score among up to 100 past scores of the same asset. In every message<br>
+Range: 1 to 10
+
+**[Internal score](#internal-score)**<br>
+The sum of points behind the chart score. The signals Score>6 and Oversold use it with the limits 6 and −6. Never shown as a number<br>
+Range: −15 to +15
+
+**[Investment risk](#investment-risk)**<br>
+How strongly the price moved over five years. It has nothing to do with the two scores. In every message<br>
+Range: 1 to 7
 
 The three are never added up. A fourth line, [Company](#company), is made of words and is no score either.
 
@@ -62,14 +68,23 @@ Example: `Lynch type: stalwart`.
 judged differently. *In CaSa:* a rough guess from the yearly accounts and from Yahoo's data on the company. CaSa
 checks the kinds in this order and takes the first that fits:
 
-| Type | What CaSa looks at |
-|---|---|
-| turnaround | a loss now, a profit expected for next year |
-| cyclical | a business that rises and falls with the economy: raw materials, energy, chips, cars, machines, chemicals, building, travel |
-| asset play | priced below its book value (what the company owns minus what it owes) |
-| fast grower | revenue grew 20 % or more last year |
-| stalwart | a large company (over 50 billion €) with revenue growth of 5 % or more |
-| slow grower | revenue grew less than 5 % last year |
+**Turnaround**<br>
+A loss now, a profit expected for next year
+
+**Cyclical**<br>
+A business that rises and falls with the economy: raw materials, energy, chips, cars, machines, chemicals, building, travel
+
+**Asset play**<br>
+Priced below its book value (what the company owns minus what it owes)
+
+**Fast grower**<br>
+Revenue grew 20 % or more last year
+
+**Stalwart**<br>
+A large company (over 50 billion €) with revenue growth of 5 % or more
+
+**Slow grower**<br>
+Revenue grew less than 5 % last year
 
 **Why it is useful.** It tells you which questions fit the company: a cyclical is judged by where the economy
 stands, a fast grower by whether the growth lasts.
@@ -127,11 +142,17 @@ own habits. You do not have to read five bars first.
 The word names the number, not the price and not the company. Only the lines 3 to 7 of the table of figures count
 for the score, in three parts:
 
-| Part | Raises the score | Lowers the score |
-|---|---|---|
-| RSI | a low RSI (the price fell a lot lately) | a high RSI |
-| 7-day average with its volume | a high average on heavy trading | a low average on heavy trading |
-| 5-day move with its volume | a rise on rising volume | a fall on rising volume |
+**RSI**<br>
+Raises the score: a low RSI (the price fell a lot lately)<br>
+Lowers the score: a high RSI
+
+**7-day average with its volume**<br>
+Raises the score: a high average on heavy trading<br>
+Lowers the score: a low average on heavy trading
+
+**5-day move with its volume**<br>
+Raises the score: a rise on rising volume<br>
+Lowers the score: a fall on rising volume
 
 Volume strengthens the direction of the price. Without a clear direction it counts nothing, and with low volume
 the move counts nothing. In the message, the descriptions of the lines 3 to 7 say what raises or lowers the
@@ -231,9 +252,15 @@ Each of the five figures first gets points from −3 to +3: where today's value 
 within the last 100 values (the position = the share of these values at or below today's, in percent; for the
 RSI 100 minus it, because a high RSI counts against the asset).
 
-| Position in % | up to 10 | up to 20 | up to 30 | between | from 70 | from 80 | from 90 |
-|---|---|---|---|---|---|---|---|
-| Points | −3 | −2 | −1 | 0 | +1 | +2 | +3 |
+| Position in % | Points |
+|---|---|
+| up to 10 | −3 |
+| up to 20 | −2 |
+| up to 30 | −1 |
+| between | 0 |
+| from 70 | +1 |
+| from 80 | +2 |
+| from 90 | +3 |
 
 A price figure and its volume figure together give one part of the score:
 
@@ -311,10 +338,13 @@ expensive reads differently from a weak one that is cheap.
 
 **How to read it.**
 
-| Word | What CaSa looks at |
-|---|---|
-| strong, average or weak quality | How the company ranks among the large companies of its sector on Profit, Safety and Growth. Each gets a rank from 0 (the worst) to 100 (the best), and CaSa takes the average of the three (at least two must be known).<br>**60 and above: strong. 40 and below: weak.** |
-| low, average or high valuation | How expensive the company is next to the same large companies of its sector. The measure is [Price (EV/EBITDA)](#price-evebitda): what the whole company costs, divided by what it earns in a year.<br>**Cheaper than two thirds of them or more: low. Cheaper than only one third or fewer: high.** |
+**Strong, average or weak quality**<br>
+How the company ranks among the large companies of its sector on Profit, Safety and Growth. Each gets a rank from 0 (the worst) to 100 (the best), and CaSa takes the average of the three (at least two must be known).<br>
+**60 and above: strong. 40 and below: weak.**
+
+**Low, average or high valuation**<br>
+How expensive the company is next to the same large companies of its sector. The measure is [Price (EV/EBITDA)](#price-evebitda): what the whole company costs, divided by what it earns in a year.<br>
+**Cheaper than two thirds of them or more: low. Cheaper than only one third or fewer: high.**
 
 `(weak balance sheet)` stands behind the quality when Safety is in its "risk" zone: a mean must not hide that.
 `n/a` means the figures are missing (valuation also with an operating loss: `valuation n/a (loss)`). A bank,
@@ -390,10 +420,15 @@ The standard deviation says how far the daily changes scatter around their mean;
 for a year (about 252 trading days for a stock, 365 for a cryptocurrency). The class follows from the
 volatility, with the limits of the EU's risk indicator for funds:
 
-| Class | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| Volatility in % a year | below 0.5 | from 0.5 | from 5 | from 12 | from 20 | from 30 | from 80 |
-| Word | lowest | low | medium-low | medium | medium-high | high | highest |
+| Class | Volatility in % a year | Word |
+|---|---|---|
+| 1 | below 0.5 | lowest |
+| 2 | from 0.5 | low |
+| 3 | from 5 | medium-low |
+| 4 | from 12 | medium |
+| 5 | from 20 | medium-high |
+| 6 | from 30 | high |
+| 7 | from 80 | highest |
 
 The class shown changes only after four month ends in a row gave another class, so it does not flicker at a
 limit. The two figures of the block "Risk":
@@ -488,16 +523,37 @@ for this asset? The colour: does CaSa count that for or against the asset?
 **How to read it.** A long bar is not a good sign by itself. A high RSI has a long red bar; heavy volume is
 green only with a rising price and yellow without a clear direction. One square stands for 20 %.
 
-| Line | Green | Red |
-|---|---|---|
-| vsSMA200 | trend up | trend down |
-| R1/S1 | from 2.0:1 | below 0.9:1 |
-| RSI14 | among the lowest 30 % of its last 100 values | among the highest 30 % |
-| SMA7, ROC5 | among the highest 30 % | among the lowest 30 % |
-| VMA7, VROC5 | heavy volume while the price figure is green, or light volume while it is red | heavy volume while the price figure is red, or light volume while it is green |
-| vsIndex | more than 1 point better than the index over five days | more than 1 point worse |
-| Profit, Growth, Price | in the top third of its sector | in the bottom third |
-| Safety | zone "safe" | zone "risk" |
+**VsSMA200**<br>
+Green: trend up<br>
+Red: trend down
+
+**R1/S1**<br>
+Green: from 2.0:1<br>
+Red: below 0.9:1
+
+**RSI14**<br>
+Green: among the lowest 30 % of its last 100 values<br>
+Red: among the highest 30 %
+
+**SMA7, ROC5**<br>
+Green: among the highest 30 %<br>
+Red: among the lowest 30 %
+
+**VMA7, VROC5**<br>
+Green: heavy volume while the price figure is green, or light volume while it is red<br>
+Red: heavy volume while the price figure is red, or light volume while it is green
+
+**VsIndex**<br>
+Green: more than 1 point better than the index over five days<br>
+Red: more than 1 point worse
+
+**Profit, Growth, Price**<br>
+Green: in the top third of its sector<br>
+Red: in the bottom third
+
+**Safety**<br>
+Green: zone "safe"<br>
+Red: zone "risk"
 
 Everything in between is yellow: an unclear or mixed trend, a middle position, normal volume, a volume line
 whose price figure is yellow, the zone "grey".
@@ -558,12 +614,12 @@ Score>6 only come while the price is above its 200-day average.
 
 **How to read it.**
 
-| Value | Sentence in the message | Colour |
-|---|---|---|
-| more than 1 % above a rising average | the trend is up | green |
-| more than 1 % below a falling average | the trend is down | red |
-| within 1 % of the average | trading right at its average, the trend is unclear | yellow |
-| above a falling or below a rising average | the trend is not clearly up (or down) | yellow |
+| Value | Sentence in the message and colour |
+|---|---|
+| more than 1 % above a rising average | the trend is up<br>**Colour:** green |
+| more than 1 % below a falling average | the trend is down<br>**Colour:** red |
+| within 1 % of the average | trading right at its average, the trend is unclear<br>**Colour:** yellow |
+| above a falling or below a rising average | the trend is not clearly up (or down)<br>**Colour:** yellow |
 
 The bar does not show the trend. It shows how today's distance compares with the distance on the 100 days
 before.
@@ -610,12 +666,12 @@ That helps when you think about a stop or a target of your own.
 
 **How to read it.**
 
-| Ratio | Sentence in the message | Colour |
-|---|---|---|
-| 2.0:1 or more | at least twice as much room to resistance as to support | green |
-| above 1.1:1 | more room to resistance than to support | yellow |
-| 0.9:1 to 1.1:1 | about as much room | yellow |
-| below 0.9:1 | less room to resistance than to support | red |
+| Ratio | Sentence in the message and colour |
+|---|---|
+| 2.0:1 or more | at least twice as much room to resistance as to support<br>**Colour:** green |
+| above 1.1:1 | more room to resistance than to support<br>**Colour:** yellow |
+| 0.9:1 to 1.1:1 | about as much room<br>**Colour:** yellow |
+| below 0.9:1 | less room to resistance than to support<br>**Colour:** red |
 
 The bar is no comparison with the past. It shows the room up as a share of the whole range from S1 (0 %) to R1
 (100 %) and ends with `↑`.
@@ -667,10 +723,15 @@ its own history, it also works for assets whose RSI rarely reaches 30 or 70.
 
 **How to read it.** Two readings stand side by side in a message:
 
-| Reading | Low | Middle | High |
-|---|---|---|---|
-| In general (the sentence) | 30 or lower: "oversold" | between 30 and 70 | 70 or higher: "overbought" |
-| In CaSa (score and colour) | among the lowest 30 % of its last 100 values: raises the chart score, green | no effect, yellow | among the highest 30 %: lowers the chart score, red |
+**In general (the sentence)**<br>
+Low: 30 or lower: "oversold"<br>
+Middle: between 30 and 70<br>
+High: 70 or higher: "overbought"
+
+**In CaSa (score and colour)**<br>
+Low: among the lowest 30 % of its last 100 values: raises the chart score, green<br>
+Middle: no effect, yellow<br>
+High: among the highest 30 %: lowers the chart score, red
 
 The lower the RSI stands among its last 100 values, the more points it gives: +1, +2 or +3 for the lowest 30 %,
 20 % or 10 %, and −1, −2 or −3 for the highest.
@@ -843,11 +904,11 @@ and commodities: the MSCI World), or the comparison index you set in `assets.ini
 
 **How to read it.**
 
-| vsIndex | Meaning | Colour |
-|---|---|---|
-| above +1pp | the stock did better than its index over five days | green |
-| −1pp to +1pp | about in line with the index | yellow |
-| below −1pp | the stock did worse than its index | red |
+| vsIndex | Meaning and colour |
+|---|---|
+| above +1pp | the stock did better than its index over five days<br>**Colour:** green |
+| −1pp to +1pp | about in line with the index<br>**Colour:** yellow |
+| below −1pp | the stock did worse than its index<br>**Colour:** red |
 
 The bar shows the strength of the stock against the index (the price of the stock divided by the index) compared
 with the 100 days before.
@@ -901,12 +962,17 @@ does it grow, and how expensive is it? *In CaSa:* one figure for each question. 
 the bar compares the stock with the large companies of the same sector in CaSa's comparison list (about 30 per
 sector, 330 in all), not with its own past.
 
-| Line | What it is |
-|---|---|
-| Profit | gross profit divided by everything the company owns (total assets) |
-| Safety | the Altman Z''-score, a model's estimate of the insolvency risk, no guarantee: "safe" above 2.6, "risk" below 1.1 |
-| Growth | revenue growth of the last year |
-| Price | the valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ |
+**Profit**<br>
+Gross profit divided by everything the company owns (total assets)
+
+**Safety**<br>
+The Altman Z''-score, a model's estimate of the insolvency risk, no guarantee: "safe" above 2.6, "risk" below 1.1
+
+**Growth**<br>
+Revenue growth of the last year
+
+**Price**<br>
+The valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ
 
 **Why it is useful.** The chart figures say nothing about the business. These four lines show whether a company
 is robust enough to recover from a drop. Sectors have different normal margins, growth and valuations (a utility
@@ -914,12 +980,25 @@ is never as profitable per asset as a software company), so CaSa compares within
 
 **How to read it.**
 
-| Line | Bar | Green | Red |
-|---|---|---|---|
-| Profit | `>97%` = more profitable than 97 % of the companies of its sector | top third | bottom third |
-| Safety | the word of the zone: `safe`, `grey` or `risk` | safe | risk |
-| Growth | `>60%` = grew faster than 60 % of them | top third | bottom third |
-| Price | `>12%` = cheaper than 12 % of them: more bar is cheaper | top third (cheap) | bottom third (expensive) |
+**Profit**<br>
+`>97%` = more profitable than 97 % of the companies of its sector<br>
+Green: top third<br>
+Red: bottom third
+
+**Safety**<br>
+The word of the zone: `safe`, `grey` or `risk`<br>
+Green: safe<br>
+Red: risk
+
+**Growth**<br>
+`>60%` = grew faster than 60 % of them<br>
+Green: top third<br>
+Red: bottom third
+
+**Price**<br>
+`>12%` = cheaper than 12 % of them: more bar is cheaper<br>
+Green: top third (cheap)<br>
+Red: bottom third (expensive)
 
 Special values: `bank` for banks, insurers and asset managers in Profit, Safety and Price (these figures do not
 fit them); `exchange` for exchanges with a clearing house in Profit and Safety (the margins of their members are
@@ -1267,13 +1346,20 @@ limit, not a forecast. It is a message; nothing is sold.
 
 The prices of your own plan for an asset (`/plan_alert`):
 
-| What CaSa watches | When you get a message |
-|---|---|
-| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
-| Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
-| Stop of your plan | After a daily close below your stop; the plan ends |
-| Break-above (optional) | After the first daily close above a level you set over the price, e.g. a resistance ("Breakout"). Your own reminder, not a tested signal |
-| Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
+**Buy zone**<br>
+After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message
+
+**Sell zone**<br>
+When the hourly check finds the price at or above your sell zone (for an asset you hold)
+
+**Stop of your plan**<br>
+After a daily close below your stop; the plan ends
+
+**Break-above (optional)**<br>
+After the first daily close above a level you set over the price, e.g. a resistance ("Breakout"). Your own reminder, not a tested signal
+
+**Loss limit**<br>
+When the loss of a position you hold crosses the percentage you set, in the daily analysis
 
 A plan can sleep until a day (`active-from`), for example until the day after the yearly results: before it
 CaSa checks none of the three prices. A stop in CaSa is a message after the daily close, not an order at your
@@ -1296,13 +1382,28 @@ that there is none: a small effect can be too small for these tests to see.
 
 These lines are explained where they belong:
 
-| Line | In short | More |
-|---|---|---|
-| In short | one or two plain sentences from the figures: what happened, no forecast | [Understanding alerts and charts](alerts.md) |
-| Crypto Fear & Greed (Bitcoin only) | the mood of the whole crypto market, from 0 (extreme fear) to 100 (extreme greed). Background only, no buy or sell signal | [Understanding alerts and charts](alerts.md) |
-| Market stress (stocks) | the OFR Financial Stress Index: low, normal, raised or high compared with all days since 2000. Background only | [Features](features.md#stock-and-crypto-analysis) |
-| Share / Target | the share of a stock or ETF in your stocks against your target weight | [Features](features.md#investment-planning) |
-| Amount >1 year (crypto) | the part of your holding that is older than one year | [Understanding alerts and charts](alerts.md) |
-| Data note | what CaSa found when it checked the loaded prices | [Understanding alerts and charts](alerts.md) |
+**In short**<br>
+One or two plain sentences from the figures: what happened, no forecast<br>
+More: [Understanding alerts and charts](alerts.md)
+
+**Crypto Fear & Greed (Bitcoin only)**<br>
+The mood of the whole crypto market, from 0 (extreme fear) to 100 (extreme greed). Background only, no buy or sell signal<br>
+More: [Understanding alerts and charts](alerts.md)
+
+**Market stress (stocks)**<br>
+The OFR Financial Stress Index: low, normal, raised or high compared with all days since 2000. Background only<br>
+More: [Features](features.md#stock-and-crypto-analysis)
+
+**Share / Target**<br>
+The share of a stock or ETF in your stocks against your target weight<br>
+More: [Features](features.md#investment-planning)
+
+**Amount >1 year (crypto)**<br>
+The part of your holding that is older than one year<br>
+More: [Understanding alerts and charts](alerts.md)
+
+**Data note**<br>
+What CaSa found when it checked the loaded prices<br>
+More: [Understanding alerts and charts](alerts.md)
 
 **Next:** [Understanding alerts and charts](alerts.md)

@@ -19,11 +19,14 @@ This page describes how the program works. It is not legal advice.
 
 ## Who is responsible for what
 
-| Who | Role |
-|---|---|
-| **You** | You run CaSa, you choose the services and the keys, and you decide what you record. Your data is under your control |
-| **The CaSa project** | Publishes the program. It never receives, stores or sees the data of your installation |
-| **Telegram, Yahoo, CoinGecko and the others** | Each receives what the table below names and handles it under its own privacy policy |
+**You**<br>
+You run CaSa, you choose the services and the keys, and you decide what you record. Your data is under your control
+
+**The CaSa project**<br>
+Publishes the program. It never receives, stores or sees the data of your installation
+
+**Telegram, Yahoo, CoinGecko and the others**<br>
+Each receives what the list below names and handles it under its own privacy policy
 
 If you use CaSa only for your own or your family's money, European data protection law treats that as a private
 activity ([GDPR Article 2(2)(c)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)). The services you use remain
@@ -34,34 +37,85 @@ private use: then the duties of the law are yours.
 
 All of it is in the folder `data` of your CaSa folder ([the files one by one](docs/configuration.md)).
 
-| What | File | Kept until |
-|---|---|---|
-| Your keys: bot token, chat id, optional CoinGecko and Claude keys | `config.ini` | you change or delete it |
-| The assets you watch | `assets.ini` | you change it |
-| Your buys and sells: asset, quantity, amount, date, wallet name | `transactions.csv` | you delete it |
-| Your plans, dates, target weights and own rules | `planalert.ini`, `events.ini`, `strategy.txt` | you delete them |
-| A record of sent alarms and Guide ratings, with prices and the Guide's reason when it suggested no plan | `alarm_journal.csv`, `guide_journal.csv` | you delete them |
-| The log: what CaSa did, with the total value of your positions in the evening line | `logfile.txt` | about 1 MB, then one older file; or the button below `/status` |
-| Prices and company figures loaded from the services | cache files | replaced by newer ones |
+**Your keys: bot token, chat id, optional CoinGecko and Claude keys**<br>
+File: `config.ini`<br>
+Kept until: you change or delete it
+
+**The assets you watch**<br>
+File: `assets.ini`<br>
+Kept until: you change it
+
+**Your buys and sells: asset, quantity, amount, date, wallet name**<br>
+File: `transactions.csv`<br>
+Kept until: you delete it
+
+**Your plans, dates, target weights and own rules**<br>
+File: `planalert.ini`, `events.ini`, `strategy.txt`<br>
+Kept until: you delete them
+
+**A record of sent alarms and Guide ratings, with prices and the Guide's reason when it suggested no plan**<br>
+File: `alarm_journal.csv`, `guide_journal.csv`<br>
+Kept until: you delete them
+
+**The log: what CaSa did, with the total value of your positions in the evening line**<br>
+File: `logfile.txt`<br>
+Kept until: about 1 MB, then one older file; or the button below `/status`
+
+**Prices and company figures loaded from the services**<br>
+File: cache files<br>
+Kept until: replaced by newer ones
 
 CaSa keeps a copy with the ending `.bak` of a file before it converts it. A `config.ini.bak` holds your keys too.
 
 ## What leaves your computer
 
 Every request goes directly from your computer to the service. So every service sees your **IP address**, the
-time and technical details of the request, as any website does. The table names what CaSa sends on top of that.
+time and technical details of the request, as any website does. The list names what CaSa sends on top of that.
 
-| Service | What CaSa sends | When | Privacy policy |
-|---|---|---|---|
-| **Telegram** (Telegram Messenger Inc., British Virgin Islands) | Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it. Your commands come back the same way | Always | [telegram.org/privacy/eu](https://telegram.org/privacy/eu) |
-| **Yahoo Finance** (Yahoo International Limited, Ireland) | The symbols of your stocks, ETFs, commodities and indices | Every analysis | [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html) |
-| **CoinGecko** (Gecko Labs Pte. Ltd., Singapore) | The names of your cryptocurrencies; your CoinGecko key if you entered one | Every analysis | [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy) |
-| **Binance** (public market data, no account) | The trading pairs of your cryptocurrencies | For the volume profile of a chart | [binance.com/en/privacy](https://www.binance.com/en/privacy) |
-| **Alternative.me** (tobieskrambs GmbH, Germany) | Nothing beyond the request: the Fear & Greed index is loaded | Daily | [alternative.me/privacy](https://alternative.me/privacy/) |
-| **U.S. Office of Financial Research** | Nothing beyond the request: the Financial Stress Index is loaded | Daily | [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/) |
-| **GitHub** | Nothing beyond the request: CaSa asks for the newest version; an update loads the program | Daily, and at an update | [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
-| **PyPI** (Python Software Foundation) | Nothing beyond the request: package versions for `/status`; an update loads packages | At `/status` and an update | [PyPI privacy notice](https://policies.python.org/pypi.org/Privacy-Notice/) |
-| **Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe) | The Guide request (see below) and your Claude key | Only when you tap **Guide (API)**, and only with your own key | [Commercial terms](https://www.anthropic.com/legal/commercial-terms), [how long data is kept](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) |
+**Telegram** (Telegram Messenger Inc., British Virgin Islands)<br>
+Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it. Your commands come back the same way<br>
+When: Always<br>
+Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
+
+**Yahoo Finance** (Yahoo International Limited, Ireland)<br>
+The symbols of your stocks, ETFs, commodities and indices<br>
+When: Every analysis<br>
+Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
+
+**CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
+The names of your cryptocurrencies; your CoinGecko key if you entered one<br>
+When: Every analysis<br>
+Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
+
+**Binance** (public market data, no account)<br>
+The trading pairs of your cryptocurrencies<br>
+When: For the volume profile of a chart<br>
+Privacy policy: [binance.com/en/privacy](https://www.binance.com/en/privacy)
+
+**Alternative.me** (tobieskrambs GmbH, Germany)<br>
+Nothing beyond the request: the Fear & Greed index is loaded<br>
+When: Daily<br>
+Privacy policy: [alternative.me/privacy](https://alternative.me/privacy/)
+
+**U.S. Office of Financial Research**<br>
+Nothing beyond the request: the Financial Stress Index is loaded<br>
+When: Daily<br>
+Privacy policy: [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/)
+
+**GitHub**<br>
+Nothing beyond the request: CaSa asks for the newest version; an update loads the program<br>
+When: Daily, and at an update<br>
+Privacy policy: [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+
+**PyPI** (Python Software Foundation)<br>
+Nothing beyond the request: package versions for `/status`; an update loads packages<br>
+When: At `/status` and an update<br>
+Privacy policy: [PyPI privacy notice](https://policies.python.org/pypi.org/Privacy-Notice/)
+
+**Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe)<br>
+The Guide request (see below) and your Claude key<br>
+When: Only when you tap **Guide (API)**, and only with your own key<br>
+Privacy policy: [Commercial terms](https://www.anthropic.com/legal/commercial-terms), [how long data is kept](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 **No amounts to the price services.** Yahoo, CoinGecko and Binance learn which assets you ask about, not whether
 or how much you own. From the list of symbols and your IP address a service could still guess what you follow.
@@ -105,11 +159,17 @@ to you:
 
 It holds no name, no address, no account number and no other asset of yours.
 
-| | Guide (File) | Guide (API) |
-|---|---|---|
-| Where the request goes | To you, as a file in Telegram. You upload it to an AI app of your choice | To Anthropic, with your own key |
-| Can you read it first? | Yes, all of it | No. It is the same text as the file |
-| Who may use it for training | Depends on the app. ChatGPT and claude.ai may use chats to improve their models unless you switch that off in the app's settings | Not used for training under Anthropic's commercial terms |
+**Where the request goes**<br>
+Guide (File): To you, as a file in Telegram. You upload it to an AI app of your choice<br>
+Guide (API): To Anthropic, with your own key
+
+**Can you read it first?**<br>
+Guide (File): Yes, all of it<br>
+Guide (API): No. It is the same text as the file
+
+**Who may use it for training**<br>
+Guide (File): Depends on the app. ChatGPT and claude.ai may use chats to improve their models unless you switch that off in the app's settings<br>
+Guide (API): Not used for training under Anthropic's commercial terms
 
 Nothing is sent to an AI without your tap. An answer starts nothing either: a plan or a date it proposes is saved
 only when you tap the button below it.
@@ -118,10 +178,11 @@ only when you tap the button below it.
 
 - **Hide the amounts.** `/settings` → **Privacy** has two switches, both off at first:
 
-  | Switch | With it on |
-  |---|---|
-  | **Messages** | No quantity, no average cost and no euro amount of a position in what CaSa sends you: profit or loss and the share of your portfolio in percent instead. Charts are drawn as for a watched asset (no line at your average cost), the evening table shows percentages, the weekly trading result is not sent, and the log no longer names the value of your positions |
-  | **Guide request** | The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount |
+  **Messages**<br>
+  With it on: No quantity, no average cost and no euro amount of a position in what CaSa sends you: profit or loss and the share of your portfolio in percent instead. Charts are drawn as for a watched asset (no line at your average cost), the evening table shows percentages, the weekly trading result is not sent, and the log no longer names the value of your positions
+
+  **Guide request**<br>
+  With it on: The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount
 
   What stays: `/record` and `/transactions` show what you recorded, because you ask for exactly that. Messages already in the chat are not changed. From a profit in percent and the price, the average cost can be worked out. With only **Messages** on, an AI answer can repeat an amount it got in the request: switch on both. Your own text in `strategy.txt` is sent as it is.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
@@ -134,13 +195,20 @@ only when you tap the button below it.
 
 ## Deleting your data
 
-| What | How |
-|---|---|
-| Everything CaSa keeps | Delete the folder `data`, or the whole CaSa folder. Also the copies you made and, on the Raspberry Pi, the microSD card |
-| The messages in Telegram | Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes |
-| The bot | `/deletebot` at @BotFather. With `/revoke` you get a new token and the old one stops working |
-| What an AI service has | Guide (API): deleted by Anthropic within the period it names. AI apps: delete the chat in the app |
-| A key | Delete or renew it at the service that issued it |
+**Everything CaSa keeps**<br>
+Delete the folder `data`, or the whole CaSa folder. Also the copies you made and, on the Raspberry Pi, the microSD card
+
+**The messages in Telegram**<br>
+Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes
+
+**The bot**<br>
+`/deletebot` at @BotFather. With `/revoke` you get a new token and the old one stops working
+
+**What an AI service has**<br>
+Guide (API): deleted by Anthropic within the period it names. AI apps: delete the chat in the app
+
+**A key**<br>
+Delete or renew it at the service that issued it
 
 ## If you get in touch with the project
 
@@ -154,10 +222,13 @@ issue is public: never post a key, a token or your holdings there.
 **Reporting a problem from Telegram.** `/report` helps you to write a bug report; CaSa
 itself sends nothing to GitHub. It gives you two things, and you decide what you pass on:
 
-| What | What is in it | Where it goes |
-|---|---|---|
-| A link to the bug report form | CaSa version, operating system, type of processor, Python version, the Python packages with their versions | Into the address of the form when you tap the link: GitHub and your browser see it before you send the report |
-| The file `casa_report.txt` | The same, plus memory, free disk space and temperature of the computer and the last 150 lines of the log | Into your Telegram chat, like every message. To GitHub only if you upload it |
+**A link to the bug report form**<br>
+What is in it: CaSa version, operating system, type of processor, Python version, the Python packages with their versions<br>
+Where it goes: Into the address of the form when you tap the link: GitHub and your browser see it before you send the report
+
+**The file `casa_report.txt`**<br>
+What is in it: The same, plus memory, free disk space and temperature of the computer and the last 150 lines of the log<br>
+Where it goes: Into your Telegram chat, like every message. To GitHub only if you upload it
 
 In the file, CaSa replaces keys and tokens, and amounts, prices, percentages and quantities by `***`. The names
 of your assets stay, because an error is often not understood without them. The replacement is a filter that

@@ -201,22 +201,47 @@ says nothing about the days after it: in the backtest no trigger had a proven ad
 <details>
 <summary>The trigger line of every kind of message</summary>
 
-| Message | Trigger line (examples) |
-|---|---|
-| Positive-5 | `Trigger: 5-day trend line +12.3 % > +10 % (100d) – worth a look` |
-| Score>6 | `Trigger: High chart figures together (RSI, momentum, volume), price above the 200-day average (100d) – worth a look` |
-| Oversold | `Trigger: Strong sell-off, the 12-day average turns up (100d) – worth a look` |
-| Cross-EMA Sell | `Trigger: 12 < 26-day average (100d) – review your position` |
-| Loss limit | `Trigger: Total P&L -8.8 % < -5 % (100d) – review your position` |
-| Cross-EMA Buy | `Trigger: 12 > 26-day average (100d)` |
-| Negative-5 | `Trigger: 5-day trend line -11.2 % < -10 % (100d)` |
-| 100-day high | `Trigger: 100-day high, the 12-day average turns down (100d)` |
-| 100-day low | `Trigger: 100-day low, the 12-day average turns up (100d)` |
-| Pattern breakout | `Trigger: Price broke up out of a double bottom (100d)` |
-| Your own analysis (`/analyse`) | `Trigger: Manual request (100d)` |
-| Date reminder | `Trigger: Event tomorrow, Wednesday, 03/12/2026 – <your text>` |
-| Results reminder | `Trigger: Quarterly results tomorrow` |
-| Plan alert | `Plan: <title>` and below it `Trigger: <prices>`, e.g. `Trigger: Price 121.00 € ≥ sell-zone 120.00 €` |
+**Positive-5**<br>
+`Trigger: 5-day trend line +12.3 % > +10 % (100d) – worth a look`
+
+**Score>6**<br>
+`Trigger: High chart figures together (RSI, momentum, volume), price above the 200-day average (100d) – worth a look`
+
+**Oversold**<br>
+`Trigger: Strong sell-off, the 12-day average turns up (100d) – worth a look`
+
+**Cross-EMA Sell**<br>
+`Trigger: 12 < 26-day average (100d) – review your position`
+
+**Loss limit**<br>
+`Trigger: Total P&L -8.8 % < -5 % (100d) – review your position`
+
+**Cross-EMA Buy**<br>
+`Trigger: 12 > 26-day average (100d)`
+
+**Negative-5**<br>
+`Trigger: 5-day trend line -11.2 % < -10 % (100d)`
+
+**100-day high**<br>
+`Trigger: 100-day high, the 12-day average turns down (100d)`
+
+**100-day low**<br>
+`Trigger: 100-day low, the 12-day average turns up (100d)`
+
+**Pattern breakout**<br>
+`Trigger: Price broke up out of a double bottom (100d)`
+
+**Your own analysis (`/analyse`)**<br>
+`Trigger: Manual request (100d)`
+
+**Date reminder**<br>
+`Trigger: Event tomorrow, Wednesday, 03/12/2026 – <your text>`
+
+**Results reminder**<br>
+`Trigger: Quarterly results tomorrow`
+
+**Plan alert**<br>
+`Plan: <title>` and below it `Trigger: <prices>`, e.g. `Trigger: Price 121.00 € ≥ sell-zone 120.00 €`
 
 The examples show each signal in its default kind; set as an alarm it gets the ending, set as an info it has
 none. The titles of a plan alert are "Turn up" ("Turn up (add-on)" when you hold the asset), "Sell zone reached" (below your average buy price "Partial
@@ -232,13 +257,20 @@ price over the last five days and, for stocks, the five days against the index.
 
 **How to read it.** It describes what happened. It is no forecast. The parts are fixed:
 
-| Words | Meaning |
-|---|---|
-| "is in an uptrend" / "a downtrend" | line 1 is green or red: the price is above a rising 200-day average, or below a falling one |
-| "has no clear trend" | line 1 is yellow: the direction is open or mixed |
-| "rose" / "fell" / "moved little" | the price change over five days; "moved little" is less than 0.5 % |
-| "3.6 points worse than the S&P 500" | five days of the stock minus five days of its index; "in line with" up to 1 point apart |
-| "Falling trading volume makes the rally less convincing." (or "the drop") | a second sentence, when the 5-day move is clear and its volume fell |
+**"is in an uptrend" / "a downtrend"**<br>
+Line 1 is green or red: the price is above a rising 200-day average, or below a falling one
+
+**"has no clear trend"**<br>
+Line 1 is yellow: the direction is open or mixed
+
+**"rose" / "fell" / "moved little"**<br>
+The price change over five days; "moved little" is less than 0.5 %
+
+**"3.6 points worse than the S&P 500"**<br>
+Five days of the stock minus five days of its index; "in line with" up to 1 point apart
+
+**"Falling trading volume makes the rally less convincing." (or "the drop")**<br>
+A second sentence, when the 5-day move is clear and its volume fell
 
 **In the example.** Apple is in an uptrend, the price hardly moved in five days (−0.3 %), and the S&P 500 rose
 3.6 points more in the same time.
@@ -257,11 +289,17 @@ little history)".
 
 **How to read it.** Only the lines 3 to 7 of the table count, in three parts:
 
-| Part | Raises the score | Lowers the score |
-|---|---|---|
-| RSI (line 3) | a low RSI: the price fell a lot lately | a high RSI |
-| 7-day average with its volume (lines 4, 5) | a high average on heavy trading | a low average on heavy trading |
-| 5-day move with its volume (lines 6, 7) | a rise on rising volume | a fall on rising volume |
+**RSI (line 3)**<br>
+Raises the score: a low RSI: the price fell a lot lately<br>
+Lowers the score: a high RSI
+
+**7-day average with its volume (lines 4, 5)**<br>
+Raises the score: a high average on heavy trading<br>
+Lowers the score: a low average on heavy trading
+
+**5-day move with its volume (lines 6, 7)**<br>
+Raises the score: a rise on rising volume<br>
+Lowers the score: a fall on rising volume
 
 Volume strengthens the direction of the price. Without a clear direction it counts nothing, and with low volume
 the move counts nothing. The descriptions of the lines 3 to 7 in the folded part say what raises or lowers the
@@ -289,10 +327,13 @@ How it is calculated: [glossary](glossary.md#chart-score), with the internal sco
 **What it means.** Stocks only, in the daily analysis. Two words sum up the four company lines 9 to 12 of the
 table, so you do not have to read four bars:
 
-| Word | Comes from | Compared with |
-|---|---|---|
-| strong, average or weak **quality** | Profit, Safety and Growth together | the large companies of the same sector |
-| low, average or high **valuation** | Price: the company value against its earnings (EV/EBITDA) | the same companies |
+**Strong, average or weak quality**<br>
+Comes from: Profit, Safety and Growth together<br>
+Compared with: the large companies of the same sector
+
+**Low, average or high valuation**<br>
+Comes from: Price: the company value against its earnings (EV/EBITDA)<br>
+Compared with: the same companies
 
 **How to read it.** Quality says how good the business is, valuation how expensive the share is. They are kept
 apart on purpose: a good business can be expensive, and a cheap share can belong to a weak business. The line is
@@ -346,15 +387,33 @@ How it is calculated: [glossary](glossary.md#investment-risk).
 **What it means.** Every figure behind the message, one per line: number, short name, today's value, a bar and a
 label.
 
-| Line | Short name | What it is | Counts for the chart score |
-|---|---|---|---|
-| 1 | [vsSMA200](glossary.md#vssma200) | how far the price is above or below its 200-day average, in % | no |
-| 2 | [R1/S1](glossary.md#r1s1) | room up to the nearest resistance against room down to the nearest support | no |
-| 3 | [RSI14](glossary.md#rsi14) | how strongly the price rose compared with how it fell over 14 days (0 to 100) | yes |
-| 4, 5 | [SMA7, VMA7](glossary.md#sma7-and-vma7) | the 7-day averages of price and trading volume | yes |
-| 6, 7 | [ROC5, VROC5](glossary.md#roc5-and-vroc5) | the 5-day trend lines of price and trading volume | yes |
-| 8 | [vsIndex](glossary.md#vsindex) | five days of the stock minus five days of its index (stocks) | no |
-| 9–12 | [Profit, Safety, Growth, Price](glossary.md#profit-safety-price-growth) | the company figures from the yearly accounts (stocks) | no |
+**1 · [vsSMA200](glossary.md#vssma200)**<br>
+How far the price is above or below its 200-day average, in %<br>
+Counts for the chart score: no
+
+**2 · [R1/S1](glossary.md#r1s1)**<br>
+Room up to the nearest resistance against room down to the nearest support<br>
+Counts for the chart score: no
+
+**3 · [RSI14](glossary.md#rsi14)**<br>
+How strongly the price rose compared with how it fell over 14 days (0 to 100)<br>
+Counts for the chart score: yes
+
+**4, 5 · [SMA7, VMA7](glossary.md#sma7-and-vma7)**<br>
+The 7-day averages of price and trading volume<br>
+Counts for the chart score: yes
+
+**6, 7 · [ROC5, VROC5](glossary.md#roc5-and-vroc5)**<br>
+The 5-day trend lines of price and trading volume<br>
+Counts for the chart score: yes
+
+**8 · [vsIndex](glossary.md#vsindex)**<br>
+Five days of the stock minus five days of its index (stocks)<br>
+Counts for the chart score: no
+
+**9–12 · [Profit, Safety, Growth, Price](glossary.md#profit-safety-price-growth)**<br>
+The company figures from the yearly accounts (stocks)<br>
+Counts for the chart score: no
 
 **How to read it.** Read the value first, then the bar. Three groups of lines have three different meanings:
 the lines 1 and 2 describe the trend and the price levels, the lines 3 to 7 are the chart score, and the lines 8
@@ -431,15 +490,40 @@ nothing.
 <details>
 <summary>What decides each colour</summary>
 
-| Line | Green | Red | Yellow |
-|---|---|---|---|
-| vsSMA200 | trend up: the price above a rising average | trend down: the price below a falling average | unclear or mixed |
-| R1/S1 | from 2:1 | below 0.9:1 | in between |
-| RSI14, SMA7, ROC5 | the line raises the chart score (RSI: a low value) | it lowers the score (RSI: a high value) | no effect |
-| VMA7, VROC5 | heavy volume with a rise; light volume with a fall | heavy volume with a fall; light volume with a rise (less convincing) | the price has no clear direction, or the volume is normal |
-| vsIndex | more than 1 point better than the index over five days | more than 1 point worse | in between |
-| Profit, Growth, Price | top third of its sector in the comparison list | bottom third | in between |
-| Safety | safe | risk | grey |
+**VsSMA200**<br>
+Green: trend up: the price above a rising average<br>
+Red: trend down: the price below a falling average<br>
+Yellow: unclear or mixed
+
+**R1/S1**<br>
+Green: from 2:1<br>
+Red: below 0.9:1<br>
+Yellow: in between
+
+**RSI14, SMA7, ROC5**<br>
+Green: the line raises the chart score (RSI: a low value)<br>
+Red: it lowers the score (RSI: a high value)<br>
+Yellow: no effect
+
+**VMA7, VROC5**<br>
+Green: heavy volume with a rise; light volume with a fall<br>
+Red: heavy volume with a fall; light volume with a rise (less convincing)<br>
+Yellow: the price has no clear direction, or the volume is normal
+
+**VsIndex**<br>
+Green: more than 1 point better than the index over five days<br>
+Red: more than 1 point worse<br>
+Yellow: in between
+
+**Profit, Growth, Price**<br>
+Green: top third of its sector in the comparison list<br>
+Red: bottom third<br>
+Yellow: in between
+
+**Safety**<br>
+Green: safe<br>
+Red: risk<br>
+Yellow: grey
 
 How the position and the squares are calculated: [glossary](glossary.md#the-bars).
 
@@ -453,12 +537,21 @@ what it means.
 
 **How to read it.** The descriptions stand under headlines that say what the lines are for:
 
-| Headline | Lines | What they are for |
-|---|---|---|
-| Trend and price levels | 1, 2 | the 200-day average, room to resistance and support |
-| Price and trading volume (the chart score) | 3–7 | the only lines that count for the chart score; each says whether it raises or lowers it today |
-| Market comparison | 8 | one sentence on the last trading day, then five days against the index |
-| Company quality – … and Company valuation – … | 9–11 and 12 | the two words of the line Company, each over its lines |
+**Trend and price levels**<br>
+The 200-day average, room to resistance and support<br>
+Lines: 1, 2
+
+**Price and trading volume (the chart score)**<br>
+The only lines that count for the chart score; each says whether it raises or lowers it today<br>
+Lines: 3–7
+
+**Market comparison**<br>
+One sentence on the last trading day, then five days against the index<br>
+Lines: 8
+
+**Company quality – … and Company valuation – …**<br>
+The two words of the line Company, each over its lines<br>
+Lines: 9–11 and 12
 
 Below them stand the sentence on what the company figures are worth, one sentence on a chart pattern, and the
 block **Risk**. Trend and entry are told apart: a price far above its 200-day average is good for the trend and
@@ -541,12 +634,21 @@ test. The limits of the words (60 and 40 for the quality, 67 % and 33 % for the 
 
 **The four lines.**
 
-| Line | What it is | Example of its description |
-|---|---|---|
-| Profit | gross profit / total assets | "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns." |
-| Safety | Altman Z'': safe above 2.6, grey 1.1–2.6, risk below | "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee." |
-| Growth | revenue growth of the last year | "(11) Growth – positive: Its revenue grew 65% last year, better than most large Technology companies." |
-| Price | EV/EBITDA, more bar = cheaper; "loss" with an operating loss | "(12) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)." |
+**Profit**<br>
+Gross profit / total assets<br>
+Example: "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns."
+
+**Safety**<br>
+Altman Z'': safe above 2.6, grey 1.1–2.6, risk below<br>
+Example: "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee."
+
+**Growth**<br>
+Revenue growth of the last year<br>
+Example: "(11) Growth – positive: Its revenue grew 65% last year, better than most large Technology companies."
+
+**Price**<br>
+EV/EBITDA, more bar = cheaper; "loss" with an operating loss<br>
+Example: "(12) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)."
 
 - Profit, Price and Growth are positions in the comparison list, not absolute verdicts, and the insolvency risk
   is the estimate of a model. The sector has the same name as in the market comparison.
@@ -615,23 +717,50 @@ phone. Weekends and nights without trading leave no gaps.
 A real chart of a watched US stock (grey background, prices in US dollars). The coloured band at the very top
 is the phase band, a function in test that is off unless you switch it on.
 
-| In the chart | What it shows |
-|---|---|
-| Black line | the price. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background |
-| Left axis | the deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period |
-| Right axis | the prices in euro; a stock quoted outside the euro in the currency of its exchange |
-| Black tag "A" on the left | the current price, with its deviation in % left of it |
-| Dotted lines | the fast and the slow average (EMA 12 green, EMA 26 red) |
-| Triangles | crossovers of the two averages: green pointing up, red pointing down |
-| Dots | the 100-day high (red) and low (green) of the fast average |
-| Two thin grey lines with a light grey area | Bollinger Bands: the usual range of the price around its 20-day average |
-| Light bands with the tags R1 and S1 | the nearest resistance above (red) and support below (green) the price |
-| Thin dashed lines R2, S2 | the next zone beyond R1 and S1 |
-| Grey bars on the right | volume profile: how much was traded at each price; the darker part holds 70 % of the volume, the longest row is the price with the most volume |
-| Bars below the chart | the trading volume of each day: green when the close was higher than the one before, red when not |
-| Pink line | a chart pattern, with its name and the dashed neckline |
-| Legend at the bottom right | the prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price |
-| Small text below the chart | the time the chart shows, e.g. "100 day chart, 250 day zones and volume profile" |
+**Black line**<br>
+The price. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background
+
+**Left axis**<br>
+The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
+
+**Right axis**<br>
+The prices in euro; a stock quoted outside the euro in the currency of its exchange
+
+**Black tag "A" on the left**<br>
+The current price, with its deviation in % left of it
+
+**Dotted lines**<br>
+The fast and the slow average (EMA 12 green, EMA 26 red)
+
+**Triangles**<br>
+Crossovers of the two averages: green pointing up, red pointing down
+
+**Dots**<br>
+The 100-day high (red) and low (green) of the fast average
+
+**Two thin grey lines with a light grey area**<br>
+Bollinger Bands: the usual range of the price around its 20-day average
+
+**Light bands with the tags R1 and S1**<br>
+The nearest resistance above (red) and support below (green) the price
+
+**Thin dashed lines R2, S2**<br>
+The next zone beyond R1 and S1
+
+**Grey bars on the right**<br>
+Volume profile: how much was traded at each price; the darker part holds 70 % of the volume, the longest row is the price with the most volume
+
+**Bars below the chart**<br>
+The trading volume of each day: green when the close was higher than the one before, red when not
+
+**Pink line**<br>
+A chart pattern, with its name and the dashed neckline
+
+**Legend at the bottom right**<br>
+The prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price
+
+**Small text below the chart**<br>
+The time the chart shows, e.g. "100 day chart, 250 day zones and volume profile"
 
 **Step by step.** The animation builds the chart above in twelve steps, one element at a time (one minute, then
 it starts again):
@@ -727,10 +856,11 @@ again; the chart and its text stay the same.
 **What they are.** Below every alarm, info and `/analyse` there are one or two buttons for a second opinion from
 an AI:
 
-| Button | What happens after a tap |
-|---|---|
-| **🤖 Guide (File)** | CaSa sends the Guide request for this asset as a text file (the same as `/ai_prompt`). You give it to an AI app such as Claude or ChatGPT. No API costs |
-| **🤖 Guide (API)** | Only with a Claude API key (the same as `/ai_api_guide`): the answer arrives in the chat, with the decision and, only when it has a real chance, a plan to save |
+**🤖 Guide (File)**<br>
+CaSa sends the Guide request for this asset as a text file (the same as `/ai_prompt`). You give it to an AI app such as Claude or ChatGPT. No API costs
+
+**🤖 Guide (API)**<br>
+Only with a Claude API key (the same as `/ai_api_guide`): the answer arrives in the chat, with the decision and, only when it has a real chance, a plan to save
 
 Both first ask for the language of the answer (English, Deutsch, Français).
 
@@ -755,14 +885,29 @@ who decides.
 In an alarm, in this order (each line only when it applies; in an info the reminder stands before the line
 "Watched asset"):
 
-| Line | When it appears | What it tells you |
-|---|---|---|
-| `Watched asset – not in your portfolio.` | you only watch the asset | the message is not about your money |
-| `Amount >1 year: …` | a cryptocurrency you hold | the holdings older than one year; in Germany a sale of crypto held longer than one year is tax-free. Not shown for stocks |
-| `Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.` | every alarm | the signal is no decision. Fall signals say "Not a sell decision"; infos start at "No proven edge"; "Guide (File or API)" only with a Claude API key, otherwise "Guide (File)" |
-| `Data note: …` | CaSa found something in the loaded prices | what was cleaned or how old the last price is ([details](#alarms-and-infos)) |
-| `Share / Target: 3.0 % / 5 % (about 420 € below the target)` | a stock or ETF with a target weight in `strategy.txt` | its share of your stocks against your target |
-| `Crypto Fear & Greed: …` | Bitcoin only | the mood of the crypto market today; context only |
+**`Watched asset – not in your portfolio.`**<br>
+When: you only watch the asset<br>
+Meaning: the message is not about your money
+
+**`Amount >1 year: …`**<br>
+When: a cryptocurrency you hold<br>
+Meaning: the holdings older than one year; in Germany a sale of crypto held longer than one year is tax-free. Not shown for stocks
+
+**`Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.`**<br>
+When: every alarm<br>
+Meaning: the signal is no decision. Fall signals say "Not a sell decision"; infos start at "No proven edge"; "Guide (File or API)" only with a Claude API key, otherwise "Guide (File)"
+
+**`Data note: …`**<br>
+When: CaSa found something in the loaded prices<br>
+Meaning: what was cleaned or how old the last price is ([details](#alarms-and-infos))
+
+**`Share / Target: 3.0 % / 5 % (about 420 € below the target)`**<br>
+When: a stock or ETF with a target weight in `strategy.txt`<br>
+Meaning: its share of your stocks against your target
+
+**`Crypto Fear & Greed: …`**<br>
+When: Bitcoin only<br>
+Meaning: the mood of the crypto market today; context only
 
 The Loss limit has its own last line instead of the reminder: "Your position is now more than 5 % below your buy
 price (FIFO). Check your plan: stop loss, hold or buy more? Risk alarm for your own limit, not a forecast."
@@ -822,15 +967,27 @@ stocks, the market stress ([features](features.md#stock-and-crypto-analysis)).
 ## Reading figures together
 
 A message holds figures that measure different things over different time spans. They often point in different
-directions. That is no error. The table shows what each one looks at:
+directions. That is no error. The list shows what each one looks at:
 
-| Figure | Looks at | Time span |
-|---|---|---|
-| Chart score | RSI, 7-day average and 5-day move with their volume | today against the last 100 days |
-| vsSMA200 (line 1) | the long trend | 200 days |
-| Company | the business and its valuation | the last yearly accounts, the last 12 months |
-| Investment risk | how far the price swung | five years |
-| vsIndex (line 8) | the stock against its market | five days |
+**Chart score**<br>
+RSI, 7-day average and 5-day move with their volume<br>
+Time span: today against the last 100 days
+
+**VsSMA200 (line 1)**<br>
+The long trend<br>
+Time span: 200 days
+
+**Company**<br>
+The business and its valuation<br>
+Time span: the last yearly accounts, the last 12 months
+
+**Investment risk**<br>
+How far the price swung<br>
+Time span: five years
+
+**VsIndex (line 8)**<br>
+The stock against its market<br>
+Time span: five days
 
 The cases below say only what follows from how CaSa computes the figures. None of them is a rule for buying or
 selling, and no combination of figures was shown to predict returns.
@@ -935,14 +1092,23 @@ decide."
 
 ## When CaSa sends what
 
-| Time | What happens |
-|---|---|
-| every hour | Crypto: 100-hour analysis (alarms and infos) and plan alerts (buy zone, target) |
-| 08:00 | Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart |
-| 09:30, 17:45 and 22:30 | Daily analysis of all assets with `on` in `assets.ini` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York |
-| 19:00 | Evening summary: ranking and daily profit and loss (P&L) |
-| Sunday 12:00 | Trading result of the last 13 weeks (once a week) |
-| 19:30 | Check for a new CaSa version |
+**Every hour**<br>
+Crypto: 100-hour analysis (alarms and infos) and plan alerts (buy zone, target)
+
+**08:00**<br>
+Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart
+
+**09:30, 17:45 and 22:30**<br>
+Daily analysis of all assets with `on` in `assets.ini` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York
+
+**19:00**<br>
+Evening summary: ranking and daily profit and loss (P&L)
+
+**Sunday 12:00**<br>
+Trading result of the last 13 weeks (once a week)
+
+**19:30**<br>
+Check for a new CaSa version
 
 The times can be changed in `config.ini` `[schedule]` (see [Configuration](configuration.md#configini)). Started
 after the second analysis time (17:45), the daily analysis runs at once.
@@ -953,13 +1119,25 @@ CaSa sends two kinds of messages. You choose for every signal, separately for st
 comes as an alarm, as an info or not at all: in Telegram with `/smart_alert_config` or in `config.ini`
 `[alerts]` (required, created automatically).
 
-| | 🔔 Alarm | ℹ️ Info |
-|---|---|---|
-| On the phone | rings | arrives without a sound (silent message) |
-| Trigger line | with a direction at the end: "– worth a look", "– review your position" | neutral, without a direction |
-| Marked as important | possible | never |
-| Alarm journal (monthly report) | recorded | not recorded |
-| Last line | "Not a buy decision: …" or "Not a sell decision: …" | the same reminder from "No proven edge" on, in italics |
+**On the phone**<br>
+Alarm: rings<br>
+Info: arrives without a sound (silent message)
+
+**Trigger line**<br>
+Alarm: with a direction at the end: "– worth a look", "– review your position"<br>
+Info: neutral, without a direction
+
+**Marked as important**<br>
+Alarm: possible<br>
+Info: never
+
+**Alarm journal (monthly report)**<br>
+Alarm: recorded<br>
+Info: not recorded
+
+**Last line**<br>
+Alarm: "Not a buy decision: …" or "Not a sell decision: …"<br>
+Info: the same reminder from "No proven edge" on, in italics
 
 Every message with a chart starts the same way: the asset in bold as "Name (TICKER)", for stocks the Lynch type
 below it, then the line "Trigger: …" ([all trigger lines](#trigger)).
@@ -973,18 +1151,45 @@ as you like in `/smart_alert_config`.
 "Default" is the setting for stocks; for crypto; and who gets it (`all` = every asset of the analysis,
 `portfolio_only` = only assets you hold).
 
-| Signal (switch) | Default | What happens |
-|---|---|---|
-| **Positive-5** (`positive5`) | alarm; alarm; all | The price rose strongly over five days: the 5-day trend line (ROC5) rises above `seven_day_price_change` for the first time. Only above the 200-day average (SMA200) |
-| **Score>6** (`score8`) | info; alarm; all | The chart figures 3 to 7 rate high together: CaSa's internal score rises above 6 for the first time. Daily only, only above the SMA200 |
-| **Oversold, turning up** (`oversold`) | alarm; off; all | After a strong sell-off the 12-day average turns up. Daily only |
-| **Trend turns down** – Cross-EMA Sell (`cross_ema_sell`) | alarm; alarm; portfolio_only | The fast average of 12 days crosses the slow one of 26 days downwards. Daily only, only for assets you hold |
-| **Loss limit** (`loss_limit`) | alarm; alarm; portfolio_only | The total P&L (profit and loss) of a position you hold falls below your limit `total_loss_limit`, e.g. −5 %. A risk alarm for your own limit, not a forecast |
-| **Trend turns up** – Cross-EMA Buy (`cross_ema_buy`) | info; info; all | The fast average (12) crosses the slow one (26) upwards. Daily only |
-| **Sharp drop** – Negative-5 (`negative5`) | info; info; portfolio_only | The 5-day trend line falls more than `seven_day_price_change` (first value below it) |
-| **100-day high, turning down** (`high100`) | info; alarm; portfolio_only | After the highest closing price of the last 100 days the 12-day average turns down. Daily only |
-| **100-day low, turning up** (`low100`) | info; info; all | After the lowest closing price of the last 100 days the 12-day average turns up. Daily only |
-| **Pattern breakout up / down** (`pattern_up` / `pattern_down`) | info; info; all / info; info; portfolio_only | A clear close through the neckline of a chart pattern. Only in daily charts of stocks, ETFs and commodities |
+**Positive-5** (`positive5`)<br>
+The price rose strongly over five days: the 5-day trend line (ROC5) rises above `seven_day_price_change` for the first time. Only above the 200-day average (SMA200)<br>
+Default: alarm; alarm; all
+
+**Score>6** (`score8`)<br>
+The chart figures 3 to 7 rate high together: CaSa's internal score rises above 6 for the first time. Daily only, only above the SMA200<br>
+Default: info; alarm; all
+
+**Oversold, turning up** (`oversold`)<br>
+After a strong sell-off the 12-day average turns up. Daily only<br>
+Default: alarm; off; all
+
+**Trend turns down** – Cross-EMA Sell (`cross_ema_sell`)<br>
+The fast average of 12 days crosses the slow one of 26 days downwards. Daily only, only for assets you hold<br>
+Default: alarm; alarm; portfolio_only
+
+**Loss limit** (`loss_limit`)<br>
+The total P&L (profit and loss) of a position you hold falls below your limit `total_loss_limit`, e.g. −5 %. A risk alarm for your own limit, not a forecast<br>
+Default: alarm; alarm; portfolio_only
+
+**Trend turns up** – Cross-EMA Buy (`cross_ema_buy`)<br>
+The fast average (12) crosses the slow one (26) upwards. Daily only<br>
+Default: info; info; all
+
+**Sharp drop** – Negative-5 (`negative5`)<br>
+The 5-day trend line falls more than `seven_day_price_change` (first value below it)<br>
+Default: info; info; portfolio_only
+
+**100-day high, turning down** (`high100`)<br>
+After the highest closing price of the last 100 days the 12-day average turns down. Daily only<br>
+Default: info; alarm; portfolio_only
+
+**100-day low, turning up** (`low100`)<br>
+After the lowest closing price of the last 100 days the 12-day average turns up. Daily only<br>
+Default: info; info; all
+
+**Pattern breakout up / down** (`pattern_up` / `pattern_down`)<br>
+A clear close through the neckline of a chart pattern. Only in daily charts of stocks, ETFs and commodities<br>
+Default: info; info; all / info; info; portfolio_only
 
 Oversold, 100-day low and 100-day high wait for the turn: the message comes when the 12-day average (the fast
 EMA of the chart) turns, not on the day of the extreme while the price may still keep falling or rising.
@@ -1022,7 +1227,7 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
 
 **Who gets a signal.** By default CaSa sends rise signals for every asset with `on` in `assets.ini`, also for
 assets you only watch (marked in the message), and most fall signals only for assets you hold. You can change
-this per signal: the third value in `config.ini` `[alerts]` is `all` or `portfolio_only` (the column "Default"
+this per signal: the third value in `config.ini` `[alerts]` is `all` or `portfolio_only` (the line "Default"
 above; `/smart_alert_config`). Cross-EMA Sell and the Loss limit need your position and always come only for
 assets you hold. The trigger line of an info stays neutral (no buy or sell).
 
@@ -1133,14 +1338,19 @@ daily analysis.
 
 ### Your daily P&L
 
-The profit and loss of each position you hold, with a total row.
+The profit and loss of each position you hold, with a total row. Some of its columns:
 
-| Column | What it shows |
-|---|---|
-| Share | the share of each stock and ETF in your stocks, orange while below the target; `–` for crypto (not part of your stocks) |
-| Target | your target weight for it (`strategy.txt`), `–` without one |
-| Action | `INCREASE` when the share is below your target, `DECREASE` when it is above; empty within half a percentage point of the target or without a target. It compares the share with the target you set yourself, it is not a signal and says nothing about the price |
-| 1d P&L in % | the change of the position today (same sign as the €) |
+**Share**<br>
+The share of each stock and ETF in your stocks, orange while below the target; `–` for crypto (not part of your stocks)
+
+**Target**<br>
+Your target weight for it (`strategy.txt`), `–` without one
+
+**Action**<br>
+`INCREASE` when the share is below your target, `DECREASE` when it is above; empty within half a percentage point of the target or without a target. It compares the share with the target you set yourself, it is not a signal and says nothing about the price
+
+**1d P&L in %**<br>
+The change of the position today (same sign as the €)
 
 The rows are sorted by share (largest first), crypto after the stocks by value.
 

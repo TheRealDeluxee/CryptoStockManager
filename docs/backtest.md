@@ -34,14 +34,23 @@ it, and why CaSa is still useful.**
 
 A backtest tries a signal on past prices. Here it covers ten years of daily prices.
 
-| What the test found | What it means in practice |
-|---|---|
-| **No alert passed.** Averaged over the eight alerts, the price was +0.4 points (one group of stocks) and −0.1 points (the other group) away from an ordinary day after 60 trading days | After an alert the price did about what it does after any ordinary day. An alert is a reason to look, not a reason to buy or sell |
-| **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an ordinary day | The word "Buy" in the name of a signal is not a recommendation |
-| **The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left | A figure that looks good can come from the whole market and not from the signal |
-| **Nine further ideas** were tested with the same rules, among them chart patterns. None showed an edge | A chart pattern in a message describes the chart. It is not a forecast |
-| **Crypto:** too few cases that do not overlap | For cryptocurrencies the test allows no conclusion either way |
-| **The test has limits.** With ten years of prices it could only have seen an edge of roughly 2 to 6 points in 60 days | "No proven edge" is not "proved useless". A smaller effect may exist, in either direction; this test cannot show it |
+**No alert passed.** Averaged over the eight alerts, the price was +0.4 points (one group of stocks) and −0.1 points (the other group) away from an ordinary day after 60 trading days<br>
+After an alert the price did about what it does after any ordinary day. An alert is a reason to look, not a reason to buy or sell
+
+**The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an ordinary day<br>
+The word "Buy" in the name of a signal is not a recommendation
+
+**The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left<br>
+A figure that looks good can come from the whole market and not from the signal
+
+**Nine further ideas** were tested with the same rules, among them chart patterns. None showed an edge<br>
+A chart pattern in a message describes the chart. It is not a forecast
+
+**Crypto:** too few cases that do not overlap<br>
+For cryptocurrencies the test allows no conclusion either way
+
+**The test has limits.** With ten years of prices it could only have seen an edge of roughly 2 to 6 points in 60 days<br>
+"No proven edge" is not "proved useless". A smaller effect may exist, in either direction; this test cannot show it
 
 **Two of the eight alerts were not measured in today's form.** Score>6 and Oversold were tested with the limit 8
 of an earlier form of the internal score. Today's limit is 6, and the returns after these two alarms were not
@@ -58,20 +67,41 @@ More on this: [Conclusion: what CaSa is for](#conclusion-what-casa-is-for).
 
 ## Words used on this page
 
-| Word | In plain words |
-|---|---|
-| Backtest | Trying a signal on past prices: what happened after each time it appeared? |
-| Point | A percentage point of return. "+1.4 points" means: 1.4 percentage points more than the comparison |
-| Excess | How many points better (or worse) the price did after a signal than on an average day of the same stock in the same years |
-| Edge | A proven advantage over an ordinary day. "No edge" on this page means: none could be shown |
-| Variant, attempt | One version of a rule that was tried. Every one counts, also those that showed nothing |
-| Hurdle | How good a result must be to count as more than luck. It grows with the number of attempts |
-| The value in brackets | The excess divided by its own uncertainty (statisticians call it the t value). Below about 2 a result cannot be told from chance; CaSa's rule asks for more than 4 |
-| Deflated Sharpe ratio | The Sharpe ratio sets a return against how much it swings. "Deflated" means: it is compared with the result that the best of all attempts reaches by luck alone |
-| Probability of backtest overfitting | How likely it is that the variant chosen as "best" on one part of the data does badly on the rest |
-| Permutation test | The same test with randomly chosen days in place of the signal days. A real signal must do clearly better than the random days |
-| Out of sample | On prices that were not used to find or to choose the rule |
-| Survivorship bias | A list of companies that are large today holds only the ones that survived and mostly rose. That makes past results look better than they were for an investor at the time |
+**Backtest**<br>
+Trying a signal on past prices: what happened after each time it appeared?
+
+**Point**<br>
+A percentage point of return. "+1.4 points" means: 1.4 percentage points more than the comparison
+
+**Excess**<br>
+How many points better (or worse) the price did after a signal than on an average day of the same stock in the same years
+
+**Edge**<br>
+A proven advantage over an ordinary day. "No edge" on this page means: none could be shown
+
+**Variant, attempt**<br>
+One version of a rule that was tried. Every one counts, also those that showed nothing
+
+**Hurdle**<br>
+How good a result must be to count as more than luck. It grows with the number of attempts
+
+**The value in brackets**<br>
+The excess divided by its own uncertainty (statisticians call it the t value). Below about 2 a result cannot be told from chance; CaSa's rule asks for more than 4
+
+**Deflated Sharpe ratio**<br>
+The Sharpe ratio sets a return against how much it swings. "Deflated" means: it is compared with the result that the best of all attempts reaches by luck alone
+
+**Probability of backtest overfitting**<br>
+How likely it is that the variant chosen as "best" on one part of the data does badly on the rest
+
+**Permutation test**<br>
+The same test with randomly chosen days in place of the signal days. A real signal must do clearly better than the random days
+
+**Out of sample**<br>
+On prices that were not used to find or to choose the rule
+
+**Survivorship bias**<br>
+A list of companies that are large today holds only the ones that survived and mostly rose. That makes past results look better than they were for an investor at the time
 
 ## The question
 
@@ -114,16 +144,16 @@ Excess after 60 trading days, in points. For a sell signal a fall counts as plus
 far the excess is from zero in units of its own uncertainty: below about 2 it cannot be told from chance, and
 because so many ideas were tried, CaSa's rule asks for more than 4.
 
-| Signal | Expected | Neutral group | Private watch list |
-|---|---|---|---|
-| Positive-5 | rise | −0.1 (−0.1) | +0.3 (0.1) |
-| Score>6 ¹ | rise | −0.3 (−0.3) | +0.2 (0.1) |
-| Oversold ¹ | rise | ±0.0 (0.0) | +0.5 (0.3) |
-| 100-day low | rise | +1.4 (1.4) | +0.8 (0.6) |
-| Cross-EMA Buy | rise | −1.5 (−1.8) | −2.1 (−1.9) |
-| Cross-EMA Sell | fall | −0.3 (−0.4) | +1.1 (1.0) |
-| Negative-5 | fall | −1.2 (−0.9) | +2.0 (1.1) |
-| 100-day high | fall | +0.7 (0.9) | +0.2 (0.1) |
+| Signal (expected) | Neutral group | Private watch list |
+|---|---|---|
+| Positive-5 (rise) | −0.1 (−0.1) | +0.3 (0.1) |
+| Score>6 ¹ (rise) | −0.3 (−0.3) | +0.2 (0.1) |
+| Oversold ¹ (rise) | ±0.0 (0.0) | +0.5 (0.3) |
+| 100-day low (rise) | +1.4 (1.4) | +0.8 (0.6) |
+| Cross-EMA Buy (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
+| Cross-EMA Sell (fall) | −0.3 (−0.4) | +1.1 (1.0) |
+| Negative-5 (fall) | −1.2 (−0.9) | +2.0 (1.1) |
+| 100-day high (fall) | +0.7 (0.9) | +0.2 (0.1) |
 
 ¹ Measured with the limit 8 of an earlier form of the internal score; the limit 6 of today's score gives about as many signals, its results were not measured again.
 
@@ -132,12 +162,21 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 The footnote ¹ marks two rows whose rule changed after the measurement. Both signals are built on CaSa's internal
 score, the sum behind the chart score.
 
-| | Measured in the test | In CaSa today |
-|---|---|---|
-| Internal score | An earlier form that counted the 5-day move (ROC5) twice | Counts the 5-day move once; runs from −15 to +15 |
-| Score>6 | Internal score above 8 | Internal score above 6 |
-| Oversold | Internal score of −8 or lower before the turn | Internal score of −6 or lower before the turn |
-| Excess after 60 days | The two rows of the table above | **Not measured** |
+**Internal score**<br>
+Measured in the test: An earlier form that counted the 5-day move (ROC5) twice<br>
+In CaSa today: Counts the 5-day move once; runs from −15 to +15
+
+**Score>6**<br>
+Measured in the test: Internal score above 8<br>
+In CaSa today: Internal score above 6
+
+**Oversold**<br>
+Measured in the test: Internal score of −8 or lower before the turn<br>
+In CaSa today: Internal score of −6 or lower before the turn
+
+**Excess after 60 days**<br>
+Measured in the test: The two rows of the table above<br>
+In CaSa today: **Not measured**
 
 > **Read the two rows with this in mind.** They are results of the earlier rule, not of today's alarms. For
 > today's limit only the *number* of signals was counted, no return. Whether today's Score>6 and Oversold do
@@ -177,17 +216,32 @@ which is a mark you set yourself and not a forecast.
 
 The alerts were not the only idea. Each of these was tested with the same rules:
 
-| Idea | Result |
-|---|---|
-| Chart patterns (double bottom, head and shoulders, triple bottom; 126 stocks and ETFs, 507 trades; rules after Edwards & Magee 2019) | +1.4 % per trade, random days with the same exit +1.6 %. No edge, as Lo et al. (2000) lead one to expect |
-| Buying the dip against buying the trend turn, both with a stop | Nothing passed; as a portfolio it did not beat a plain index fund |
-| Pull-back to the rising 200-day average | 56.6 % right against 55.5 % on ordinary days. No edge |
-| Break of a resistance after a base at a support | No edge |
-| Steep rise without volume ("a fake?"), slow rise with rising volume | The price behaved as on ordinary days. No edge |
-| Ranking by 12-month momentum (Jegadeesh & Titman 1993) and by nearness to the 52-week high (George & Hwang 2004) | Worked in one half only. No edge; with 35 quarters and about 100 stocks the test is far smaller than the studies |
-| Drift after an earnings surprise | Too few cases in the first half, nothing in the second, as in Martineau (2022) |
-| Crypto Fear & Greed index below 20 | Too few cases; the few there are point the wrong way |
-| A filter that removes Cross-EMA signals in sideways markets | Removes most signals, the rest are no better |
+**Chart patterns (double bottom, head and shoulders, triple bottom; 126 stocks and ETFs, 507 trades; rules after Edwards & Magee 2019)**<br>
++1.4 % per trade, random days with the same exit +1.6 %. No edge, as Lo et al. (2000) lead one to expect
+
+**Buying the dip against buying the trend turn, both with a stop**<br>
+Nothing passed; as a portfolio it did not beat a plain index fund
+
+**Pull-back to the rising 200-day average**<br>
+56.6 % right against 55.5 % on ordinary days. No edge
+
+**Break of a resistance after a base at a support**<br>
+No edge
+
+**Steep rise without volume ("a fake?"), slow rise with rising volume**<br>
+The price behaved as on ordinary days. No edge
+
+**Ranking by 12-month momentum (Jegadeesh & Titman 1993) and by nearness to the 52-week high (George & Hwang 2004)**<br>
+Worked in one half only. No edge; with 35 quarters and about 100 stocks the test is far smaller than the studies
+
+**Drift after an earnings surprise**<br>
+Too few cases in the first half, nothing in the second, as in Martineau (2022)
+
+**Crypto Fear & Greed index below 20**<br>
+Too few cases; the few there are point the wrong way
+
+**A filter that removes Cross-EMA signals in sideways markets**<br>
+Removes most signals, the rest are no better
 
 ## What this result can and cannot say
 

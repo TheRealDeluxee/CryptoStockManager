@@ -66,13 +66,20 @@ button of an input that is no longer active, CaSa tells you to start again.
 
 ## Your first five commands
 
-| Try this | What you get |
-|---|---|
-| `/demo 30` | A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown |
-| `/analyse` | Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm |
-| `/portfolio` | One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights |
-| `/alert` | One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans |
-| `/help` | A short overview of all commands, with typed examples |
+**`/demo 30`**<br>
+A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown
+
+**`/analyse`**<br>
+Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm
+
+**`/portfolio`**<br>
+One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights
+
+**`/alert`**<br>
+One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans
+
+**`/help`**<br>
+A short overview of all commands, with typed examples
 
 Three things to know:
 
@@ -160,12 +167,21 @@ One menu for the four alert settings. Each button is explained in one short line
 /alert
 ```
 
-| Button | Question it answers | Same as typing |
-|---|---|---|
-| **Assets** | Which assets do you want to watch? Below the list: **➕ New asset** | `/smart_alert` |
-| **Signals** | Which signals should trigger an alarm or info? | `/smart_alert_config` |
-| **Dates** | Which events do you want a reminder for? | `/event_alert` |
-| **Plans** | Which buy, sell and stop prices should alert you? | `/plan_alert` |
+**Assets**<br>
+Which assets do you want to watch? Below the list: **➕ New asset**<br>
+Same as typing: `/smart_alert`
+
+**Signals**<br>
+Which signals should trigger an alarm or info?<br>
+Same as typing: `/smart_alert_config`
+
+**Dates**<br>
+Which events do you want a reminder for?<br>
+Same as typing: `/event_alert`
+
+**Plans**<br>
+Which buy, sell and stop prices should alert you?<br>
+Same as typing: `/plan_alert`
 
 A tap shows the same as the command, and **⬅ Back** below each of the four pages shows this menu again. The four
 commands are not in the command menu, but they work when typed.
@@ -320,11 +336,17 @@ One menu for everything about your own positions, each button explained in one s
 /portfolio
 ```
 
-| Button | The question it answers | Same as typing |
-|---|---|---|
-| **Overview** | Today's profit and loss per position and your trading result | `/overview` |
-| **Transactions** | Your buys and sales: see them or record a new one | `/transactions` |
-| **Strategy** | How much of each stock or ETF do you want to own? | `/strategy` |
+**Overview**<br>
+Today's profit and loss per position and your trading result<br>
+Same as typing: `/overview`
+
+**Transactions**<br>
+Your buys and sales: see them or record a new one<br>
+Same as typing: `/transactions`
+
+**Strategy**<br>
+How much of each stock or ETF do you want to own?<br>
+Same as typing: `/strategy`
 
 A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Overview
 is an answer with pictures and has no button. The three commands, and `/record`, are not in the command menu, but
@@ -390,11 +412,14 @@ Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Rec
 /record sellall Qualcomm 312
 ```
 
-| Form | Meaning |
-|---|---|
-| `/record buy <symbol or name> <amount €> <qty> <DD/MM/YYYY>` | A buy on that date. The date is needed |
-| `/record sell <symbol or name> <amount €> <qty>` | A sale with today's date |
-| `/record sellall <symbol or name> [amount €]` | The full position as a sale today, after confirmation. Without an amount the current price is used; with an amount, your real proceeds |
+**`/record buy <symbol or name> <amount €> <qty> <DD/MM/YYYY>`**<br>
+A buy on that date. The date is needed
+
+**`/record sell <symbol or name> <amount €> <qty>`**<br>
+A sale with today's date
+
+**`/record sellall <symbol or name> [amount €]`**<br>
+The full position as a sale today, after confirmation. Without an amount the current price is used; with an amount, your real proceeds
 
 - The one-line forms save no price per unit and no wallet. Use the buttons when you want the fee and the wallet
   recorded.
@@ -702,14 +727,29 @@ One menu for six buttons, each explained in one short line.
 /settings
 ```
 
-| Button | What it does | Same as typing |
-|---|---|---|
-| **Status** | Checklist of CaSa's functions and the next runs | `/status` |
-| **Update** | Looks for a new CaSa version and installs it | `/update` |
-| **Restart** | Restarts CaSa | `/restart` |
-| **Pause** | Telegram stops here for some minutes (to test CaSa on a PC) | `/pause` |
-| **Demo** | A sample alarm after some seconds (to show or record CaSa) | `/demo` |
-| **Privacy** | Hides the amounts of your positions in messages or in the Guide request | – |
+**Status**<br>
+Checklist of CaSa's functions and the next runs<br>
+Same as typing: `/status`
+
+**Update**<br>
+Looks for a new CaSa version and installs it<br>
+Same as typing: `/update`
+
+**Restart**<br>
+Restarts CaSa<br>
+Same as typing: `/restart`
+
+**Pause**<br>
+Telegram stops here for some minutes (to test CaSa on a PC)<br>
+Same as typing: `/pause`
+
+**Demo**<br>
+A sample alarm after some seconds (to show or record CaSa)<br>
+Same as typing: `/demo`
+
+**Privacy**<br>
+Hides the amounts of your positions in messages or in the Guide request<br>
+Same as typing: –
 
 **Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
 no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
@@ -796,21 +836,44 @@ Two buttons below the status:
 <details>
 <summary>Every line of the checklist</summary>
 
-| Check | What it tells you |
-|---|---|
-| Telegram bot | Whether the bot process runs |
-| Each analysis | The last run, how many assets were ok, and "overdue" when it is late |
-| Price data | The check of the loaded prices in the last runs: `Price data without notes`, or ⚠ one line per asset with its data note ([Understanding alerts and charts](alerts.md)) |
-| Files | Whether your files can be read. ⚠ "Not used" names an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data` |
-| Disk | Free space of the total |
-| Memory | Memory used by CaSa (⚠ from 1 GB) |
-| CPU load | ⚠ from 90 % |
-| CPU temperature | Raspberry Pi only, ⚠ from 80 °C |
-| Log file | The entries of the last 3 weeks (or since the log starts) per level, see below |
-| Yahoo Finance, CoinGecko, Binance | One current price from each. Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair |
-| Keys | The CoinGecko API key and the Claude API key with its model. These are free requests that use no tokens |
-| Python | `Python version ok`: 3.11 or newer |
-| Packages | `Libs version ok`: every package is the version CaSa was tested with (`requirements.txt`) |
+**Telegram bot**<br>
+Whether the bot process runs
+
+**Each analysis**<br>
+The last run, how many assets were ok, and "overdue" when it is late
+
+**Price data**<br>
+The check of the loaded prices in the last runs: `Price data without notes`, or ⚠ one line per asset with its data note ([Understanding alerts and charts](alerts.md))
+
+**Files**<br>
+Whether your files can be read. ⚠ "Not used" names an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data`
+
+**Disk**<br>
+Free space of the total
+
+**Memory**<br>
+Memory used by CaSa (⚠ from 1 GB)
+
+**CPU load**<br>
+⚠ from 90 %
+
+**CPU temperature**<br>
+Raspberry Pi only, ⚠ from 80 °C
+
+**Log file**<br>
+The entries of the last 3 weeks (or since the log starts) per level, see below
+
+**Yahoo Finance, CoinGecko, Binance**<br>
+One current price from each. Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair
+
+**Keys**<br>
+The CoinGecko API key and the Claude API key with its model. These are free requests that use no tokens
+
+**Python**<br>
+`Python version ok`: 3.11 or newer
+
+**Packages**<br>
+`Libs version ok`: every package is the version CaSa was tested with (`requirements.txt`)
 
 **The four levels of the log file:**
 
@@ -925,30 +988,33 @@ also type the minutes as a message.
 
 ## All commands at a glance
 
-| Command | What it does | In the command menu |
-|---|---|---|
-| [`/analyse`](#analyse) | Daily analysis of one asset, without an alarm | yes |
-| [`/alert`](#alert) | Menu: Assets, Signals, Dates, Plans | yes |
-| [`/smart_alert`](#smart_alert) | Assets on or off for the alarm analysis | no (button Assets) |
-| [`/new_asset`](#new_asset) | Add an asset to `assets.ini` | no (button New asset below Assets) |
-| [`/smart_alert_config`](#smart_alert_config) | Alarm, info or off per signal | no (button Signals) |
-| [`/event_alert`](#event_alert) | Show, add and delete dates | no (button Dates) |
-| [`/plan_alert`](#plan_alert) | Show, add and delete trading plans | no (button Plans) |
-| [`/portfolio`](#portfolio-1) | Menu: Overview, Transactions, Strategy | yes |
-| [`/overview`](#overview) | Daily profit and loss, 13-week trading result | no (button Overview) |
-| [`/transactions`](#transactions) | All transactions or those of one asset, with the buttons to record one | no (button Transactions) |
-| [`/record`](#record) | Record a buy, a sale or the sale of a full position | no (buttons below Transactions) |
-| [`/strategy`](#strategy) | Target weights of your stocks and ETFs | no (button Strategy) |
-| [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
-| [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
-| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy | yes |
-| [`/report`](#report) | Report a problem: the form on GitHub, filled in | yes |
-| [`/status`](#status) | Health check and log file | no (button Status) |
-| [`/update`](#update) | Look for a new version | no (button Update) |
-| [`/restart`](#restart) | Restart the main program | no (button Restart) |
-| [`/pause`](#pause) | Telegram pause of 1 to 720 minutes | no (button Pause) |
-| [`/demo`](#demo) | A sample alarm | no (button Demo) |
-| [`/help`](#help) | Overview of the commands | no |
+**In the command menu** (the button next to the text field)
+
+- [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
+- [`/alert`](#alert) – Menu: Assets, Signals, Dates, Plans
+- [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
+- [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy
+- [`/report`](#report) – Report a problem: the form on GitHub, filled in
+
+**Typed, or reached through a button**
+
+- [`/smart_alert`](#smart_alert) – Assets on or off for the alarm analysis. Also: button Assets
+- [`/new_asset`](#new_asset) – Add an asset to `assets.ini`. Also: button New asset below Assets
+- [`/smart_alert_config`](#smart_alert_config) – Alarm, info or off per signal. Also: button Signals
+- [`/event_alert`](#event_alert) – Show, add and delete dates. Also: button Dates
+- [`/plan_alert`](#plan_alert) – Show, add and delete trading plans. Also: button Plans
+- [`/overview`](#overview) – Daily profit and loss, 13-week trading result. Also: button Overview
+- [`/transactions`](#transactions) – All transactions or those of one asset, with the buttons to record one. Also: button Transactions
+- [`/record`](#record) – Record a buy, a sale or the sale of a full position. Also: buttons below Transactions
+- [`/strategy`](#strategy) – Target weights of your stocks and ETFs. Also: button Strategy
+- [`/ai_prompt`](#-guide-file) – The Guide request as a file (button 🤖 Guide (File))
+- [`/ai_api_guide`](#-guide-api) – The Guide answered in Telegram (button 🤖 Guide (API))
+- [`/status`](#status) – Health check and log file. Also: button Status
+- [`/update`](#update) – Look for a new version. Also: button Update
+- [`/restart`](#restart) – Restart the main program. Also: button Restart
+- [`/pause`](#pause) – Telegram pause of 1 to 720 minutes. Also: button Pause
+- [`/demo`](#demo) – A sample alarm. Also: button Demo
+- [`/help`](#help) – Overview of the commands
 
 <details>
 <summary>Other command names that work as well</summary>

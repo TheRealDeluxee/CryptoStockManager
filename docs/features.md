@@ -78,13 +78,20 @@ Every message, and `/analyse` for one asset at any time, shows the same short pi
 ("In short: …") comes first, then three lines and a table of figures with coloured bars: green is good, yellow
 neutral, red bad.
 
-| Line in the message | What it tells you |
-|---|---|
-| **Chart score** (1–10) | How favourable the recent price and trading activity looks compared with the asset's own last 100 days. A high score is no promise of rising prices |
-| **Company** (stocks) | Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector |
-| **Investment risk** (1–7) | How strongly the price moved over five years. 1 is calm, 7 very volatile |
-| **vsIndex** (stocks, ETFs, commodities) | Whether it did better or worse than its market over the last five days |
-| **Fear & Greed** (Bitcoin) | The mood of the crypto market today. Background only |
+**Chart score** (1–10)<br>
+How favourable the recent price and trading activity looks compared with the asset's own last 100 days. A high score is no promise of rising prices
+
+**Company** (stocks)<br>
+Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector
+
+**Investment risk** (1–7)<br>
+How strongly the price moved over five years. 1 is calm, 7 very volatile
+
+**vsIndex** (stocks, ETFs, commodities)<br>
+Whether it did better or worse than its market over the last five days
+
+**Fear & Greed** (Bitcoin)<br>
+The mood of the crypto market today. Background only
 
 **Example:** *"Chart score: 8/10 (high) · Company: strong quality, high valuation · Investment risk: 5 of 7"*
 reads as: the price has been moving up, the business is good, the share is not cheap, and it swings more than the
@@ -244,12 +251,21 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
 
 Decide in a calm moment what you want to do, and let CaSa remind you when the moment comes.
 
-| Tool | What it does for you | How |
-|---|---|---|
-| **Target weights** | Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target | `/strategy` |
-| **Trading plan** | A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set | `/plan_alert` |
-| **Loss limit** | One message when a position you hold has lost more than the percentage you set | `config.ini` |
-| **Your own rules** | How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account | `strategy.txt` |
+**Target weights**<br>
+Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target<br>
+How: `/strategy`
+
+**Trading plan**<br>
+A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set<br>
+How: `/plan_alert`
+
+**Loss limit**<br>
+One message when a position you hold has lost more than the percentage you set<br>
+How: `config.ini`
+
+**Your own rules**<br>
+How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
+How: `strategy.txt`
 
 A stop in CaSa is a message after the daily close, **not an order** at your broker.
 
@@ -265,12 +281,17 @@ More: [strategy.txt](configuration.md#strategytxt), [planalert.ini](configuratio
 CaSa checks your buy and sell zones every hour. Each message comes with the chart and figures of the daily
 analysis and depends on whether you hold the asset.
 
-| What CaSa watches | When you get a message |
-|---|---|
-| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
-| Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
-| Stop of your plan | After a daily close below your stop; the plan ends |
-| Loss limit | When the loss of a position you hold crosses the percentage you set (`total_loss_limit`), in the daily analysis |
+**Buy zone**<br>
+After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message
+
+**Sell zone**<br>
+When the hourly check finds the price at or above your sell zone (for an asset you hold)
+
+**Stop of your plan**<br>
+After a daily close below your stop; the plan ends
+
+**Loss limit**<br>
+When the loss of a position you hold crosses the percentage you set (`total_loss_limit`), in the daily analysis
 
 With a plan, `/analyse` and plan alerts also show **Price levels**: sell zone, price now, buy zone and stop, each
 with its distance in % and in euro for your position, and **Your position** with the loss to your stop in euro.
@@ -295,12 +316,21 @@ data). That is a judgement, never an instruction to buy or sell.
 
 ### Two ways to ask an AI
 
-| | 🤖 Guide (File) | 🤖 Guide (API) |
-|---|---|---|
-| How it works | CaSa sends you a text file; you upload it to an AI app | The answer arrives in Telegram |
-| Which AI | ChatGPT, Claude or another assistant that reads a file | Claude |
-| Costs | None from CaSa | Anthropic bills each request |
-| Setup | None | Your own Claude API key in `config.ini` |
+**How it works**<br>
+Guide (File): CaSa sends you a text file; you upload it to an AI app<br>
+Guide (API): The answer arrives in Telegram
+
+**Which AI**<br>
+Guide (File): ChatGPT, Claude or another assistant that reads a file<br>
+Guide (API): Claude
+
+**Costs**<br>
+Guide (File): None from CaSa<br>
+Guide (API): Anthropic bills each request
+
+**Setup**<br>
+Guide (File): None<br>
+Guide (API): Your own Claude API key in `config.ini`
 
 **Your data:** the request holds the figures of the asset and, to fit the answer to you, your position in it,
 your target weight, your plan and your own rules. With Guide (File) you can read all of it first. With Guide (API)

@@ -25,11 +25,17 @@ problems](#typical-problems-and-how-to-fix-them) helps when a step does not work
 
 CaSa is a program that has to run somewhere. It only watches your assets while that computer is on.
 
-| Where | Good for | What you need and how long it takes |
-|---|---|---|
-| **Windows PC** ([Option A](#windows-the-setup-wizard)) | Trying CaSa out, or running it on a PC you already have | A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **2–5 minutes** for the program packages; about 2 minutes more if Python has to be installed first |
-| **Linux, macOS, home server** ([Option A, by hand](#linux-macos-or-by-hand)) | People who are used to typing commands | Python 3.11 or newer and Git, a few commands in a terminal. macOS works by the same steps as Linux but is not tested. No time is stated for this way: it depends on your system |
-| **Raspberry Pi** ([Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes)) | A small computer of its own that runs CaSa day and night | A Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply, network (LAN or Wi-Fi) and a PC with an SD card reader. **About 20 minutes** |
+**Windows PC** ([Option A](#windows-the-setup-wizard))<br>
+Good for: Trying CaSa out, or running it on a PC you already have<br>
+You need: A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **2–5 minutes** for the program packages; about 2 minutes more if Python has to be installed first
+
+**Linux, macOS, home server** ([Option A, by hand](#linux-macos-or-by-hand))<br>
+Good for: People who are used to typing commands<br>
+You need: Python 3.11 or newer and Git, a few commands in a terminal. macOS works by the same steps as Linux but is not tested. No time is stated for this way: it depends on your system
+
+**Raspberry Pi** ([Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes))<br>
+Good for: A small computer of its own that runs CaSa day and night<br>
+You need: A Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply, network (LAN or Wi-Fi) and a PC with an SD card reader. **About 20 minutes**
 
 Not sure? Start with Windows. You can move to a Raspberry Pi later and take your files with you
 ([Step 4 of the Pi part](#step-4-your-assets) says how).
@@ -42,19 +48,28 @@ Raspberry Pi it starts by itself, also after a power cut.
 CaSa sends its messages through the messenger app **Telegram**, and you control CaSa in the same chat. For this you
 need three things. The Windows wizard and the Raspberry Pi wizard ask for them and do most of the work.
 
-| Term | What it is | Where you get it |
-|---|---|---|
-| **Telegram bot** | An account in Telegram that belongs to a program instead of a person. CaSa writes to you as this bot. Each user creates an own bot; it is free | In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather) (Telegram's official bot for creating bots) and answer its two questions (a name and a user name for the bot) |
-| **Bot token** | A long code that BotFather gives you for the new bot. It is the password of your bot: CaSa needs it to send messages as the bot | BotFather shows it after `/newbot`. Copy it |
-| **Chat id** | The number of your chat with the bot. CaSa sends its messages to this chat and answers commands only from this chat | Send your new bot any message. Both wizards then find the number by themselves. By hand: see [Linux, macOS or by hand](#linux-macos-or-by-hand) |
+**Telegram bot**<br>
+An account in Telegram that belongs to a program instead of a person. CaSa writes to you as this bot. Each user creates an own bot; it is free<br>
+Where you get it: In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather) (Telegram's official bot for creating bots) and answer its two questions (a name and a user name for the bot)
+
+**Bot token**<br>
+A long code that BotFather gives you for the new bot. It is the password of your bot: CaSa needs it to send messages as the bot<br>
+Where you get it: BotFather shows it after `/newbot`. Copy it
+
+**Chat id**<br>
+The number of your chat with the bot. CaSa sends its messages to this chat and answers commands only from this chat<br>
+Where you get it: Send your new bot any message. Both wizards then find the number by themselves. By hand: see [Linux, macOS or by hand](#linux-macos-or-by-hand)
 
 Two more keys are **optional**. An **API key** is a code that lets a program use an internet service in your name.
 CaSa works without both:
 
-| Key | What you get with it | Where you get it |
-|---|---|---|
-| **CoinGecko demo key** (free) | CaSa can watch more cryptocurrencies: 12 instead of 8 are recommended | coingecko.com/en/developers/dashboard |
-| **Claude API key** (paid per request) | The button **Guide (API)** answers inside Telegram. Anthropic bills each request. Without a key, **Guide (File)** still works and costs nothing ([two ways to ask an AI](features.md#two-ways-to-ask-an-ai)) | console.anthropic.com |
+**CoinGecko demo key** (free)<br>
+CaSa can watch more cryptocurrencies: 12 instead of 8 are recommended<br>
+Where you get it: coingecko.com/en/developers/dashboard
+
+**Claude API key** (paid per request)<br>
+The button **Guide (API)** answers inside Telegram. Anthropic bills each request. Without a key, **Guide (File)** still works and costs nothing ([two ways to ask an AI](features.md#two-ways-to-ask-an-ai))<br>
+Where you get it: console.anthropic.com
 
 You can leave both empty now and add them later: on Windows start `install_casa.bat` again, on the Raspberry Pi
 run `casa-setup`.
@@ -87,16 +102,14 @@ service, and what remains your part: [Security and your data](security.md).
 
 The shortest way, for a first try:
 
-| Step | What you do |
-|---|---|
-| 1 | Install **Telegram** on your phone |
-| 2 | Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot) |
-| 3 | Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat) and double-click it |
-| 4 | Answer the questions of the setup wizard (it asks for the token) |
-| 5 | Enter your first stock: open `assets.ini` in the folder `data` with Notepad (the wizard names the folder). The file already has the line `[stocks]` with an example below it: write your stock into the next line, e.g. `AAPL = Apple; on; S&P 500`, and save. Do not add a second `[stocks]` line |
-| 6 | Start CaSa: double-click `start_casa.bat` |
-| 7 | Try a sample alert: send `/demo 30` to your bot. After 30 seconds a sample arrives with Apple's real chart and figures; its trigger is made up, and its buttons only explain what they would do |
-| 8 | Run your first real analysis: send `/analyse AAPL`. If chart and text arrive, your setup works |
+1. Install **Telegram** on your phone
+2. Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot)
+3. Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat) and double-click it
+4. Answer the questions of the setup wizard (it asks for the token)
+5. Enter your first stock: open `assets.ini` in the folder `data` with Notepad (the wizard names the folder). The file already has the line `[stocks]` with an example below it: write your stock into the next line, e.g. `AAPL = Apple; on; S&P 500`, and save. Do not add a second `[stocks]` line
+6. Start CaSa: double-click `start_casa.bat`
+7. Try a sample alert: send `/demo 30` to your bot. After 30 seconds a sample arrives with Apple's real chart and figures; its trigger is made up, and its buttons only explain what they would do
+8. Run your first real analysis: send `/analyse AAPL`. If chart and text arrive, your setup works
 
 Each step in detail, with what you should see on the screen: [Windows: the setup
 wizard](#windows-the-setup-wizard). The words in the messages are explained in the [glossary](glossary.md).
@@ -126,14 +139,23 @@ asks for your bot and keys.
 
 3. **Answer the questions** in the window. Press Enter after each answer.
 
-   | The window shows | What you do |
-   |---|---|
-   | `Press Enter to start, or close this window to cancel ...` | Press Enter |
-   | `Step 1/3: Folder for CaSa` | Press Enter to use the folder of `install_casa.bat`, or type another folder. The window then names the version it will load: `Newest stable version: …`. When a test version (beta) is out, it asks which one you want; Enter takes the stable one |
-   | `Step 2/3: Your Telegram bot` | Paste the token with a right-click or Ctrl+V, then Enter. The token on the screen turns into `*` |
-   | `Token OK: your bot is @…` | Open Telegram, send your bot any message (e.g. hello), then press Enter in the window. You should now see `Chat id found: …` |
-   | `Step 3/3: API keys (optional)` | Paste the CoinGecko key and the Claude key, or press Enter for none. With a Claude key the wizard asks which Claude model should answer (1–3; 1 is the recommended one) |
-   | `Summary` and `Install CaSa? (Y/n)` | Check the lines (folder, version, bot; keys are shown only as "set" or "none") and press Enter |
+   **`Press Enter to start, or close this window to cancel ...`**<br>
+   Press Enter
+
+   **`Step 1/3: Folder for CaSa`**<br>
+   Press Enter to use the folder of `install_casa.bat`, or type another folder. The window then names the version it will load: `Newest stable version: …`. When a test version (beta) is out, it asks which one you want; Enter takes the stable one
+
+   **`Step 2/3: Your Telegram bot`**<br>
+   Paste the token with a right-click or Ctrl+V, then Enter. The token on the screen turns into `*`
+
+   **`Token OK: your bot is @…`**<br>
+   Open Telegram, send your bot any message (e.g. hello), then press Enter in the window. You should now see `Chat id found: …`
+
+   **`Step 3/3: API keys (optional)`**<br>
+   Paste the CoinGecko key and the Claude key, or press Enter for none. With a Claude key the wizard asks which Claude model should answer (1–3; 1 is the recommended one)
+
+   **`Summary` and `Install CaSa? (Y/n)`**<br>
+   Check the lines (folder, version, bot; keys are shown only as "set" or "none") and press Enter
 
    The wizard then works through four steps: `[1/4] Downloading CaSa …`, `[2/4] Installing the Python packages
    (2-5 minutes) ...`, `[3/4] Saving your settings ...`, `[4/4] Start file start_casa.bat ...`.
@@ -289,15 +311,20 @@ Type the password from step 6. It is not shown while you type.
 You should now see the **CaSa setup wizard**: a window with the title "CaSa setup" and the text `Welcome to your
 CaSa Raspberry Pi!`. It starts by itself. Keys: arrow keys and Tab, Enter to confirm.
 
-| Window | What you do |
-|---|---|
-| Welcome | **Start** |
-| Keyboard (1/4) | Your keyboard layout, e.g. **de** German (for a keyboard connected to the Pi) |
-| Network drive (2/4) | Optional: **Set up** the drive `\\casa-pi\Python` (then a password of at least 6 characters, twice) or **No drive** – then you edit your files on the Pi (e.g. `nano ~/Python/data/assets.ini`). A **network drive** shows the CaSa folder of the Pi in the Windows Explorer, like a drive of your PC. Later again with `casa-setup`: keep, new password or remove |
-| Telegram (3/4) | Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. You should now see `Token OK: your bot is @…`. Then send your bot any message and press OK: the chat id is found automatically |
-| API keys (4/4) | CoinGecko and Claude key (both optional, leave empty for none) and the Claude model |
-| Summary | Check the lines (keys are shown only as "set" or "none"), then **Apply** – downloads the newest stable CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes). A bar shows the progress |
-| Done | `CaSa v… is running and starts by itself from now on!`, with the address of the network drive and where your files are |
+1. **Welcome**<br>
+   **Start**
+2. **Keyboard (1/4)**<br>
+   Your keyboard layout, e.g. **de** German (for a keyboard connected to the Pi)
+3. **Network drive (2/4)**<br>
+   Optional: **Set up** the drive `\\casa-pi\Python` (then a password of at least 6 characters, twice) or **No drive** – then you edit your files on the Pi (e.g. `nano ~/Python/data/assets.ini`). A **network drive** shows the CaSa folder of the Pi in the Windows Explorer, like a drive of your PC. Later again with `casa-setup`: keep, new password or remove
+4. **Telegram (3/4)**<br>
+   Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. You should now see `Token OK: your bot is @…`. Then send your bot any message and press OK: the chat id is found automatically
+5. **API keys (4/4)**<br>
+   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model
+6. **Summary**<br>
+   Check the lines (keys are shown only as "set" or "none"), then **Apply** – downloads the newest stable CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes). A bar shows the progress
+7. **Done**<br>
+   `CaSa v… is running and starts by itself from now on!`, with the address of the network drive and where your files are
 
 You should now get the start message from your bot in Telegram, within a minute: the CaSa logo and the line
 **CaSa started · version …**. Keys and passwords appear neither on the screen nor in a log.
@@ -329,16 +356,26 @@ old device first (only one CaSa per Telegram bot).
 
 ### Daily use on the Pi
 
-On the Pi, CaSa runs as a **service** named `casa`: a program that the system starts by itself and keeps running.
+On the Pi, CaSa runs as a **service** named `casa`: a program that the system starts by itself and keeps running. The commands below are typed after
+`ssh casa-user@casa-pi`.
 
-| What | Command (after `ssh casa-user@casa-pi`) |
-|---|---|
-| Status | `systemctl status casa` |
-| Log | `logfile.txt` in the folder `~/Python/data` (also on the network drive) |
-| Stop / start / restart | `sudo systemctl stop casa` / `start casa` / `restart casa` – or `/restart` in Telegram |
-| Test CaSa on the PC with the same bot | Settings → **Pause** (or `/pause 60`) in Telegram: the Pi reads no commands and sends nothing for that long, its messages follow afterwards. Start CaSa on the PC, stop it before the pause ends |
-| Update to the newest CaSa release | `/update` in Telegram, or the button **⬆ Update now** of the daily message (see below), or `casa-update` on the Pi (a certain version, also back: `casa-update v0.1.12`; a beta version: `casa-update beta-0.1.38b1`; without a version it takes the newest stable one) |
-| Keyboard, drive password, keys | `casa-setup` |
+**Status**<br>
+`systemctl status casa`
+
+**Log**<br>
+`logfile.txt` in the folder `~/Python/data` (also on the network drive)
+
+**Stop / start / restart**<br>
+`sudo systemctl stop casa` / `start casa` / `restart casa` – or `/restart` in Telegram
+
+**Test CaSa on the PC with the same bot**<br>
+Settings → **Pause** (or `/pause 60`) in Telegram: the Pi reads no commands and sends nothing for that long, its messages follow afterwards. Start CaSa on the PC, stop it before the pause ends
+
+**Update to the newest CaSa release**<br>
+`/update` in Telegram, or the button **⬆ Update now** of the daily message (see below), or `casa-update` on the Pi (a certain version, also back: `casa-update v0.1.12`; a beta version: `casa-update beta-0.1.38b1`; without a version it takes the newest stable one)
+
+**Keyboard, drive password, keys**<br>
+`casa-setup`
 
 **Updates:** CaSa checks for a new release every day at 19:30, or at once with `/update`. If there is one, tap
 **⬆ Update now**: CaSa updates itself in about a minute, your files stay. The message itself then says
@@ -360,13 +397,20 @@ into the chat with your bot; a tap on the **Menu** button of the chat lists the 
 
 After every start the bot sends the CaSa logo with a short message:
 
-| Line | Meaning |
-|---|---|
-| **CaSa started · version …** | CaSa runs, and which version |
-| e.g. `2/8 crypto, 1/30 stocks` | How many assets CaSa watches, and the recommended maximum: 8 cryptocurrencies (12 with a CoinGecko key) and 30 stocks |
-| 🖥 and 💿 | The computer CaSa runs on: its network name and its operating system |
-| `All commands: /help` | `/help` lists every command |
-| Three links in the last line | **CaSa on GitHub** (the project page), **Support CaSa** (the sponsor page) and **Suggest an idea** (a short form on GitHub for a function you miss; it needs a free GitHub account, and what you write there is public) |
+**CaSa started · version …**<br>
+CaSa runs, and which version
+
+**E.g. `2/8 crypto, 1/30 stocks`**<br>
+How many assets CaSa watches, and the recommended maximum: 8 cryptocurrencies (12 with a CoinGecko key) and 30 stocks
+
+**🖥 and 💿**<br>
+The computer CaSa runs on: its network name and its operating system
+
+**`All commands: /help`**<br>
+`/help` lists every command
+
+**Three links in the last line**<br>
+**CaSa on GitHub** (the project page), **Support CaSa** (the sponsor page) and **Suggest an idea** (a short form on GitHub for a function you miss; it needs a free GitHub account, and what you write there is public)
 
 No start message? See [Typical problems](#typical-problems-and-how-to-fix-them).
 
@@ -484,47 +528,96 @@ Two helpers for every problem:
 
 ### During the installation on Windows
 
-| What you see | What to do |
-|---|---|
-| "Windows protected your PC" | *More info* → *Run anyway* |
-| `Python could not be installed automatically.` | Install Python 3.11 or newer from python.org/downloads, tick "Add python.exe to PATH" in its installer, then start `install_casa.bat` again |
-| `Telegram does not accept this token (or there is no internet).` | Copy the token from @BotFather again (the whole code) and check the internet connection. The wizard asks again |
-| `No message to @… found.` | Send your bot a message in Telegram and press Enter to try again, or type your chat id |
-| `GitHub cannot be reached.`, `CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).` | Check the internet connection and start `install_casa.bat` again. The window adds: "Nothing is lost" |
-| `The old Python environment .venv could not be removed. Is CaSa still running?` | Close the CaSa window and start `install_casa.bat` again |
-| `Setup cancelled.` | You closed a question. Start `install_casa.bat` again at any time |
-| `The setup could not be started.` | The setup program could not be prepared; the window names no reason. Start `install_casa.bat` again. A freshly downloaded file rules out a damaged one |
+**"Windows protected your PC"**<br>
+*More info* → *Run anyway*
+
+**`Python could not be installed automatically.`**<br>
+Install Python 3.11 or newer from python.org/downloads, tick "Add python.exe to PATH" in its installer, then start `install_casa.bat` again
+
+**`Telegram does not accept this token (or there is no internet).`**<br>
+Copy the token from @BotFather again (the whole code) and check the internet connection. The wizard asks again
+
+**`No message to @… found.`**<br>
+Send your bot a message in Telegram and press Enter to try again, or type your chat id
+
+**`GitHub cannot be reached.`, `CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).`**<br>
+Check the internet connection and start `install_casa.bat` again. The window adds: "Nothing is lost"
+
+**`The old Python environment .venv could not be removed. Is CaSa still running?`**<br>
+Close the CaSa window and start `install_casa.bat` again
+
+**`Setup cancelled.`**<br>
+You closed a question. Start `install_casa.bat` again at any time
+
+**`The setup could not be started.`**<br>
+The setup program could not be prepared; the window names no reason. Start `install_casa.bat` again. A freshly downloaded file rules out a damaged one
 
 ### During the setup on the Raspberry Pi
 
-| What you see | What to do |
-|---|---|
-| The Imager shows no settings for user, password, Wi-Fi and SSH | You use the Imager 2. Use version 1.8.5 ([Step 1](#step-1-write-the-image)) |
-| You cannot log in over the network | The card was written without the settings of step 6. Write it again with them, or connect a screen and a keyboard: the Pi then asks there for the keyboard, a user name and a password |
-| `Telegram does not accept this token (or there is no internet).` | Check the token and the network of the Pi. The wizard asks again |
-| `No message to @… found.` | Send your bot a message and leave the field empty to try again, or enter your chat id. If the wizard ends with "Still no message …", send the message and start `casa-setup` again |
-| `CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).` | Start `casa-setup` again when the Pi is online. Details are in the file `casa-setup.log` in your home folder on the Pi |
-| `CaSa does not run.` | Look at the details the window names: `journalctl -u casa -n 50` and `logfile.txt` |
-| `Setup cancelled, nothing was changed.` | Start again at any time with `casa-setup` |
-| A yellow note in Windows that guest access is blocked | Normal at the first connection to the network drive: enter `casa-user` and the password of the drive |
+**The Imager shows no settings for user, password, Wi-Fi and SSH**<br>
+You use the Imager 2. Use version 1.8.5 ([Step 1](#step-1-write-the-image))
+
+**You cannot log in over the network**<br>
+The card was written without the settings of step 6. Write it again with them, or connect a screen and a keyboard: the Pi then asks there for the keyboard, a user name and a password
+
+**`Telegram does not accept this token (or there is no internet).`**<br>
+Check the token and the network of the Pi. The wizard asks again
+
+**`No message to @… found.`**<br>
+Send your bot a message and leave the field empty to try again, or enter your chat id. If the wizard ends with "Still no message …", send the message and start `casa-setup` again
+
+**`CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).`**<br>
+Start `casa-setup` again when the Pi is online. Details are in the file `casa-setup.log` in your home folder on the Pi
+
+**`CaSa does not run.`**<br>
+Look at the details the window names: `journalctl -u casa -n 50` and `logfile.txt`
+
+**`Setup cancelled, nothing was changed.`**<br>
+Start again at any time with `casa-setup`
+
+**A yellow note in Windows that guest access is blocked**<br>
+Normal at the first connection to the network drive: enter `casa-user` and the password of the drive
 
 ### After the start
 
-| What you see | What to do |
-|---|---|
-| No "CaSa started" within a minute (Windows) | Look at the CaSa window. If it says `CaSa has stopped.`, the lines above it and `logfile.txt` name the reason |
-| No "CaSa started" within a minute (Raspberry Pi) | `systemctl status casa` after `ssh casa-user@casa-pi`, and `logfile.txt` |
-| CaSa stops at once with `… config.ini not found.` (installation by hand) | `config.ini` is missing: create it in the folder `data` ([Configuration](configuration.md)) |
-| Commands get lost, and the log says `another CaSa instance is running with the same bot (Conflict)` | Two CaSa use the same bot, e.g. on the PC and on the Raspberry Pi, and take each other's commands away. Stop one of them. To test on the PC while the Pi keeps running, send `/pause` to the Pi first and stop CaSa on the PC before the pause ends |
-| `⚠ More cryptos than recommended` or `⚠ More stocks than recommended` in the start message | More assets than the free data sources serve reliably: at most 8 cryptocurrencies (12 with a free CoinGecko key) and 30 stocks, otherwise analyses may fail |
-| `⚠ Not used: … in the CaSa folder` in the start message | An old copy of one of your files lies next to `main.py`. CaSa uses the files in the folder `data`: delete the old ones or move your changes there |
-| `/status` shows `Python …, needs 3.11 or newer` | CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it installs Python 3.13 if needed and makes the Python environment again). Raspberry Pi: install the current CaSa image |
-| `Update to … not started: CaSa now needs Python 3.11 or newer` | The same: the device has an older Python. CaSa keeps running with its version until then |
-| `/portfolio` → **Overview** answers `No daily results yet.` | Wait for the next daily analysis; `/status` shows the times |
-| `/analyse` takes longer for a new asset | Normal: CaSa first loads five years of prices for the investment risk (about a minute longer) |
-| `Update by button only works in the CaSa image` | On the Pi use `casa-update`; on Windows start `install_casa.bat` again |
-| `/update` answers `GitHub not reachable – no update check possible.` | Check the internet connection and try again later |
-| Your token was visible somewhere | Create a new one: `/revoke` at @BotFather, then enter it again ([Keep your token and keys safe](#keep-your-token-and-keys-safe)) |
+**No "CaSa started" within a minute (Windows)**<br>
+Look at the CaSa window. If it says `CaSa has stopped.`, the lines above it and `logfile.txt` name the reason
+
+**No "CaSa started" within a minute (Raspberry Pi)**<br>
+`systemctl status casa` after `ssh casa-user@casa-pi`, and `logfile.txt`
+
+**CaSa stops at once with `… config.ini not found.` (installation by hand)**<br>
+`config.ini` is missing: create it in the folder `data` ([Configuration](configuration.md))
+
+**Commands get lost, and the log says `another CaSa instance is running with the same bot (Conflict)`**<br>
+Two CaSa use the same bot, e.g. on the PC and on the Raspberry Pi, and take each other's commands away. Stop one of them. To test on the PC while the Pi keeps running, send `/pause` to the Pi first and stop CaSa on the PC before the pause ends
+
+**`⚠ More cryptos than recommended` or `⚠ More stocks than recommended` in the start message**<br>
+More assets than the free data sources serve reliably: at most 8 cryptocurrencies (12 with a free CoinGecko key) and 30 stocks, otherwise analyses may fail
+
+**`⚠ Not used: … in the CaSa folder` in the start message**<br>
+An old copy of one of your files lies next to `main.py`. CaSa uses the files in the folder `data`: delete the old ones or move your changes there
+
+**`/status` shows `Python …, needs 3.11 or newer`**<br>
+CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it installs Python 3.13 if needed and makes the Python environment again). Raspberry Pi: install the current CaSa image
+
+**`Update to … not started: CaSa now needs Python 3.11 or newer`**<br>
+The same: the device has an older Python. CaSa keeps running with its version until then
+
+**`/portfolio` → Overview answers `No daily results yet.`**<br>
+Wait for the next daily analysis; `/status` shows the times
+
+**`/analyse` takes longer for a new asset**<br>
+Normal: CaSa first loads five years of prices for the investment risk (about a minute longer)
+
+**`Update by button only works in the CaSa image`**<br>
+On the Pi use `casa-update`; on Windows start `install_casa.bat` again
+
+**`/update` answers `GitHub not reachable – no update check possible.`**<br>
+Check the internet connection and try again later
+
+**Your token was visible somewhere**<br>
+Create a new one: `/revoke` at @BotFather, then enter it again ([Keep your token and keys safe](#keep-your-token-and-keys-safe))
 
 More questions: [FAQ](faq.md).
 

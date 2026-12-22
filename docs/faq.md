@@ -45,12 +45,17 @@ never sells anything for you.
 
 **When does CaSa send a message about my plan or my loss limit?**
 
-| What CaSa watches | When you get a message |
-|---|---|
-| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
-| Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
-| Stop of your plan | After a daily close below your stop; the plan ends |
-| Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
+**Buy zone**<br>
+After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message
+
+**Sell zone**<br>
+When the hourly check finds the price at or above your sell zone (for an asset you hold)
+
+**Stop of your plan**<br>
+After a daily close below your stop; the plan ends
+
+**Loss limit**<br>
+When the loss of a position you hold crosses the percentage you set, in the daily analysis
 
 Details: [Configuration](configuration.md).
 

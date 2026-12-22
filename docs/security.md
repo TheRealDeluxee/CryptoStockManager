@@ -19,16 +19,29 @@ security auditor.
 
 ## What CaSa does
 
-| Protection | What it means |
-|---|---|
-| **Only your chat** | A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log |
-| **Keys in one place** | The bot token and the optional CoinGecko and Claude keys are only in `config.ini` |
-| **Keys replaced** | In the log, on the console and in every message to Telegram a key or token is replaced by `<key>` or `<token>`, also inside an error text |
-| **Encrypted connections** | Requests to services use `https` with a checked certificate and a time limit |
-| **Text from outside is text** | Names and figures from the price services are never run as a command or used as a file name. What a button sends back is checked against your own assets before anything is written |
-| **The AI answer starts nothing** | A plan or a date from an AI answer is saved only when you tap the button below it |
-| **Fixed program versions** | An update takes a version tag from the project's repository, and the packages in the exact versions the project lists |
-| **Checked at night** | The project's tests run against the published code, and the listed package versions are compared with a public database of known vulnerabilities |
+**Only your chat**<br>
+A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log
+
+**Keys in one place**<br>
+The bot token and the optional CoinGecko and Claude keys are only in `config.ini`
+
+**Keys replaced**<br>
+In the log, on the console and in every message to Telegram a key or token is replaced by `<key>` or `<token>`, also inside an error text
+
+**Encrypted connections**<br>
+Requests to services use `https` with a checked certificate and a time limit
+
+**Text from outside is text**<br>
+Names and figures from the price services are never run as a command or used as a file name. What a button sends back is checked against your own assets before anything is written
+
+**The AI answer starts nothing**<br>
+A plan or a date from an AI answer is saved only when you tap the button below it
+
+**Fixed program versions**<br>
+An update takes a version tag from the project's repository, and the packages in the exact versions the project lists
+
+**Checked at night**<br>
+The project's tests run against the published code, and the listed package versions are compared with a public database of known vulnerabilities
 
 ## Where the protection ends
 
@@ -80,11 +93,14 @@ security auditor.
 
 The CaSa image is set up for use inside your home network.
 
-| Access | What you should know |
-|---|---|
-| **SSH** (remote login) | Switched on, with the user name and password you set in the Imager. Choose a long password that you use nowhere else |
-| **Network share** | Optional. It shows the whole CaSa folder, your keys and the program included. Whoever has its password can read your data and change the program. Give it its own password |
-| **From the internet** | Do not make the Pi reachable from outside (no port forwarding in your router). CaSa needs no incoming connection |
+**SSH** (remote login)<br>
+Switched on, with the user name and password you set in the Imager. Choose a long password that you use nowhere else
+
+**Network share**<br>
+Optional. It shows the whole CaSa folder, your keys and the program included. Whoever has its password can read your data and change the program. Give it its own password
+
+**From the internet**<br>
+Do not make the Pi reachable from outside (no port forwarding in your router). CaSa needs no incoming connection
 
 ## Your part
 

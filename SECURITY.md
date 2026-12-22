@@ -6,11 +6,14 @@ protects them is described in [Security and your data](docs/security.md); what i
 
 ## Which case is yours?
 
-| What happened | What to do |
-|---|---|
-| **You found a weakness in CaSa** (for example a way to control someone's bot, to read a key, or to make CaSa run something) | Report it in private, see below |
-| **Your own token or key became known** (a screenshot, a public post, a lost device) | This is not a weakness of CaSa and needs no report. Renew it at once: the bot token with `/revoke` at @BotFather, a Claude or CoinGecko key at its provider. Then enter the new one in `config.ini` |
-| **Someone read your data** (your computer, your Pi or your Telegram account was opened by someone else) | Renew all keys, end the other sessions in Telegram's settings, and change the passwords of the device and its network share. The project holds no data of yours and cannot help with the incident itself |
+**You found a weakness in CaSa** (for example a way to control someone's bot, to read a key, or to make CaSa run something)<br>
+Report it in private, see below
+
+**Your own token or key became known** (a screenshot, a public post, a lost device)<br>
+This is not a weakness of CaSa and needs no report. Renew it at once: the bot token with `/revoke` at @BotFather, a Claude or CoinGecko key at its provider. Then enter the new one in `config.ini`
+
+**Someone read your data** (your computer, your Pi or your Telegram account was opened by someone else)<br>
+Renew all keys, end the other sessions in Telegram's settings, and change the passwords of the device and its network share. The project holds no data of yours and cannot help with the incident itself
 
 ## Reporting a vulnerability
 

@@ -109,10 +109,14 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
-0. Tables of the user docs (22/12/2026): at most two columns when the cells hold sentences (phones). The table
-   under "Company" in `docs/glossary.md` is done; 37 more tables with three or four columns and long cells are
-   open (most in `docs/configuration.md`, `docs/alerts.md`, `PRIVACY.md`, `docs/installation.md`,
-   `docs/glossary.md`). Ask the user before rewriting them.
+0. User docs rewritten for phones (22/12/2026, not committed yet when this was written): 95 of 137 tables
+   became blocks (`**Title**<br>` and text), numbered steps or lists; the readme has "Learn more" in four groups
+   and "Latest Version" as its own section; the roadmap is a checklist; the two test tables of
+   `docs/comparison.md` are a ranking plus one small table per criterion in a folded block. 62 tables are left,
+   none wider than 375 pixels in a local rendering (GitHub's Markdown API with GitHub's stylesheet; 375, 390,
+   430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
+   roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
+   sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
 0. Beta 0.1.40b2, not seen in Telegram: the dialog of `/new_asset` (its lookup never ran against Yahoo or
    CoinGecko). Beta 0.1.40b1, not seen with a real message: "Breakout", a Guide answer with `break-above`. 0.1.39, not seen with a real message: "Plan active", the list with "sleeps until", a Guide answer with `active-from`.
 1. Beta 0.1.39b6, not seen by Claude: the folded block "Details" below the trading result picture (a folding block in a picture caption was never tried with a real message); the pictures on the Pi (font Inter; drawn here with invented data only); the pictures of the docs were drawn anew with CaSa's functions (22/12/2026: chart from public prices, screening and trading result with sample figures); the animation is an explainer in its own dark style and stays; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was

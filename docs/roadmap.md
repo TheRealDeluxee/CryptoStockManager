@@ -23,19 +23,19 @@ came out. So far no signal showed a proven advantage over an ordinary day
 
 ## Partly built
 
-- **R2/S2 zones.** Planned: a second resistance and support zone, plus an alarm when the price breaks through a
+- [ ] **R2/S2 zones.** Planned: a second resistance and support zone, plus an alarm when the price breaks through a
   zone. Today the chart draws R2 and S2 as thin lines; there are no zones and no alarm for them.
-- **Pattern detection with a trained model.** Planned: a small model trained on the PC with historical charts
+- [ ] **Pattern detection with a trained model.** Planned: a small model trained on the PC with historical charts
   recognises patterns instead of today's fixed rules (double and triple top and bottom, head and shoulders); it
   runs on the Raspberry Pi without an AI accelerator. Today the first step exists: with `patterntraining = yes`
   in `[beta]` of `config.ini`, buttons below a chart collect your verdict on a pattern
   ([Configuration](configuration.md)). The model is only used if it beats the current rules in the backtest.
-- **Phases band (beta).** A band above the daily chart with its rising, sideways and falling stretches. Display
+- [ ] **Phases band (beta).** A band above the daily chart with its rising, sideways and falling stretches. Display
   only, not a signal. It is switched on with `phases = yes` in `[beta]` of `config.ini`
   ([Charts](features.md#charts)).
-- **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
+- [ ] **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
   calendar source. Today such dates can be saved with one tap after a Guide answer (📅 Save dates).
-- **ATR-based stop suggestion**, e.g. "Stop around 142 € (2× ATR)". ATR is the typical daily range of an asset;
+- [ ] **ATR-based stop suggestion**, e.g. "Stop around 142 € (2× ATR)". ATR is the typical daily range of an asset;
   the suggestion would fit the stop to how much the asset usually moves. Today only the AI gets the ATR14 and
   compares the distance of your stop with it; CaSa itself suggests no stop.
 
@@ -43,67 +43,67 @@ came out. So far no signal showed a proven advantage over an ordinary day
 
 **Usability**
 
-- **`/explain` command:** explains terms like RSI, SMA200 or neckline in two sentences. Today the
+- [ ] **`/explain` command:** explains terms like RSI, SMA200 or neckline in two sentences. Today the
   [glossary](glossary.md) and the folded part of each message do this; a command does not exist.
-- **Disclaimer in the start message.** The README has one, and every alarm ends with "Not a buy decision: no
+- [ ] **Disclaimer in the start message.** The README has one, and every alarm ends with "Not a buy decision: no
   proven edge in the backtest"; the start message has none yet.
 
 **Indicators and charts**
 
-- **Market overview in the evening summary:** the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei
+- [ ] **Market overview in the evening summary:** the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei
   225, MSCI World) with 1 and 7 days, plus 1–2 theme ETFs (e.g. AI, data centres).
-- **European sector ETFs** for European stocks (the sector comparison uses US sector ETFs today).
-- **More chart patterns:** triangles, wedges and flags in addition to the existing patterns.
+- [ ] **European sector ETFs** for European stocks (the sector comparison uses US sector ETFs today).
+- [ ] **More chart patterns:** triangles, wedges and flags in addition to the existing patterns.
 
 **Alerts and events**
 
-- **Plan conditions:** higher low, close above the first rebound high, above EMA12/SMA200; the AI prompt writes
+- [ ] **Plan conditions:** higher low, close above the first rebound high, above EMA12/SMA200; the AI prompt writes
   a ready plan line.
-- **Options expiry and market holidays:** the major expiry date (third Friday of March, June, September and
+- [ ] **Options expiry and market holidays:** the major expiry date (third Friday of March, June, September and
   December) is calculated automatically. Exchange holidays come from a fixed list.
-- **Crypto events:** known dates such as Bitcoin halvings in `events.ini`.
+- [ ] **Crypto events:** known dates such as Bitcoin halvings in `events.ini`.
 
 **Data**
 
-- **Risk and return of the whole portfolio:** one picture of all holdings (risk class against return).
-- **Regulatory news via RSS:** press releases from SEC and BaFin, flagged when an asset from the watchlist is
+- [ ] **Risk and return of the whole portfolio:** one picture of all holdings (risk class against return).
+- [ ] **Regulatory news via RSS:** press releases from SEC and BaFin, flagged when an asset from the watchlist is
   mentioned.
 
 **Portfolio**
 
-- **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
+- [ ] **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
   only, never with trading rights.
-- **Risk management:** a loss budget for the portfolio and a suggested position size, based on ATR, e.g. at
+- [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on ATR, e.g. at
   most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
-- **Investment rules in Telegram:** read and change your own rules for the Guide in the chat. Today they are
+- [ ] **Investment rules in Telegram:** read and change your own rules for the Guide in the chat. Today they are
   written into the file `strategy.txt` ([Configuration](configuration.md#strategytxt)).
-- **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
+- [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 
 ## Considered
 
 Ideas that are only built when a test or a precondition allows it.
 
-- **Fair Value Gaps:** price gaps between candles that the price may return to. Popular but unproven, so they
+- [ ] **Fair Value Gaps:** price gaps between candles that the price may return to. Popular but unproven, so they
   are tested in the backtest before any alarm is added.
-- **Insider trades:** purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US
+- [ ] **Insider trades:** purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US
   stocks, Directors' Dealings for German stocks. Large insider purchases are a documented signal. (Today the
   Guide is asked to check notable moves of insiders and big investors in the news; CaSa loads no such data
   itself.)
-- **Alarm for unusual news volume:** triggers when an asset gets far more news than usual (source: yfinance
+- [ ] **Alarm for unusual news volume:** triggers when an asset gets far more news than usual (source: yfinance
   `Ticker.news`). It shows that something is happening, not in which direction.
-- **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
+- [ ] **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
   `pytrends`, which CaSa does not install; nothing of it is in the code today.
-- **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
+- [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
   before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
   it is not signed ([Security](security.md)).
-- **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
-- **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
-- **One result page per backtest:** today all results are in one long log for developers.
-- **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
-- **More setup in Telegram:** remove an asset, set its comparison index and change the settings of `config.ini`
+- [ ] **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
+- [ ] **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
+- [ ] **One result page per backtest:** today all results are in one long log for developers.
+- [ ] **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
+- [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the settings of `config.ini`
   in the chat. Adding an asset already works with `/new_asset`.
-- **Reminder after one year:** a message on the day a crypto position has been held for more than one year
+- [ ] **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
   than one year, but sends no reminder.
 
@@ -114,106 +114,106 @@ Ideas that are only built when a test or a precondition allows it.
 
 **Usability**
 
-- **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
+- [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
-- **Easier score:** a chart score from 1 to 10, and the figures behind it with coloured bars (green, yellow,
+- [x] **Easier score:** a chart score from 1 to 10, and the figures behind it with coloured bars (green, yellow,
   red).
-- **Simpler score blocks:** one compact numbered table of the figures with bars (position within the last 100
+- [x] **Simpler score blocks:** one compact numbered table of the figures with bars (position within the last 100
   days).
 
 **Setup**
 
-- **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
-- **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
+- [x] **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
+- [x] **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
-- **Portfolio menu:** `/portfolio` bundles Overview, Transactions (with the buttons to record a buy or a sale)
+- [x] **Portfolio menu:** `/portfolio` bundles Overview, Transactions (with the buttons to record a buy or a sale)
   and Strategy; the command menu has five entries instead of eight.
-- **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
+- [x] **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
   ends a choice.
-- **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
+- [x] **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
   `assets.ini`.
-- **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
+- [x] **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
   runs, one button goes back to the stable version.
-- **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a
+- [x] **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a
   button that installs the tested ones (CaSa image).
-- **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
+- [x] **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
   in and gives you the last log lines as a file, with keys and amounts replaced.
-- **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
+- [x] **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
 
 **Guide**
 
-- **The Guide:** a button below a message asks Claude for an assessment in plain language. It rates the
+- [x] **The Guide:** a button below a message asks Claude for an assessment in plain language. It rates the
   situation for the next three months (Attractive, Balanced, Unattractive or Insufficient data), looks back at
   its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
   comes as a file for any AI chat.
-- **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
+- [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 
 **Privacy and security**
 
-- **Privacy switches** (`/settings` → Privacy): hide quantities, average cost and euro amounts of your
+- [x] **Privacy switches** (`/settings` → Privacy): hide quantities, average cost and euro amounts of your
   positions, separately for CaSa's messages and for the Guide request.
-- **Pages on privacy and security:** what CaSa keeps, what it sends to which service, and where the protection
+- [x] **Pages on privacy and security:** what CaSa keeps, what it sends to which service, and where the protection
   ends ([Privacy](../PRIVACY.md), [Security](security.md)).
 
 **Backtesting**
 
-- **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule
+- [x] **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule
   change can be checked against historical data.
-- **Backtest result in alarm messages:** every alarm and info ends with the result of the backtest. No signal has
+- [x] **Backtest result in alarm messages:** every alarm and info ends with the result of the backtest. No signal has
   a proven edge for stocks or crypto, so the line says so ("no proven edge in the backtest") and points to the
   🤖 Guide; you decide.
 
 **Indicators and charts**
 
-- **Relative strength vs. index:** every stock message has a line "Market" (leading index and sector ETF today)
+- [x] **Relative strength vs. index:** every stock message has a line "Market" (leading index and sector ETF today)
   and the figure vsIndex (5 days vs. the index, bar = position within the last 100 days); the same values go to
   the AI.
-- **Long-term trend for the AI:** 50- and 200-week averages (whole history of weekly closes from Yahoo, one
+- [x] **Long-term trend for the AI:** 50- and 200-week averages (whole history of weekly closes from Yahoo, one
   request only when an AI button is used, kept for a day) in part A of the AI prompt, with the distance of the
   price and the change of the average over 13 and 4 weeks; stocks and the cryptos Bitcoin, Ethereum, Solana,
   XRP, Chainlink, NEAR. Guide and Plan read the long-term trend from them instead of searching. Also the
   all-time high (highest weekly high) with month and distance of the price; for cryptos the Bitcoin dominance
   (CoinGecko, today only) and the change of an altcoin against Bitcoin (30 and 100 days).
-- **Own comparison index per asset:** the last field in `assets.ini` (e.g. `NVDA = Nvidia; on; Nasdaq-100`, also
+- [x] **Own comparison index per asset:** the last field in `assets.ini` (e.g. `NVDA = Nvidia; on; Nasdaq-100`, also
   a Yahoo symbol such as `SMH` for a theme) replaces the automatic index in the line "Market" and in the AI
   prompt.
 
 **Alerts and events**
 
-- **Own price alarms:** user-defined price levels, independent of the indicators; part of the trading plans
+- [x] **Own price alarms:** user-defined price levels, independent of the indicators; part of the trading plans
   (`/plan_alert`).
-- **Simple trading plans** (`planalert.ini`, `/plan_alert`): buy zone, sell zone and stop per asset.
-- **Breakout level in a plan** (`break-above`): one message after the first daily close above a level you set,
+- [x] **Simple trading plans** (`planalert.ini`, `/plan_alert`): buy zone, sell zone and stop per asset.
+- [x] **Breakout level in a plan** (`break-above`): one message after the first daily close above a level you set,
   e.g. a resistance. A reminder of your own level, not a tested signal.
-- **Plans that sleep until a day** (`active-from`): a plan made before the results is checked only from the day
+- [x] **Plans that sleep until a day** (`active-from`): a plan made before the results is checked only from the day
   after them.
-- **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.
+- [x] **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.
 
 **Data and risk**
 
-- **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed
+- [x] **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed
   index of Alternative.me (with the source, the days in the same zone and how often it was lower since 2018).
   Not for other cryptos (it describes the whole crypto market); for stocks the OFR Financial Stress Index
   instead (CNN's index has no official access). Background only: no proven edge in the backtest.
-- **Risk at a glance:** risk class 1–7 from five years of prices, compared with the world stock market, the loss
+- [x] **Risk at a glance:** risk class 1–7 from five years of prices, compared with the world stock market, the loss
   to stop-plan and in a fall like the largest of five years in euro, and the price levels of the plan
   (`/analyse`, plan and date alerts, Guide; the risk class in every alarm).
-- **Company at a glance:** stock messages have a line "Company" with two words for quality and valuation, and
+- [x] **Company at a glance:** stock messages have a line "Company" with two words for quality and valuation, and
   the Lynch type of the company. For information: these figures did not tell good alarms from bad ones.
-- **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
+- [x] **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
 
 **Portfolio**
 
-- **Total value and daily P&L** (profit and loss) in the evening summary.
-- **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
+- [x] **Total value and daily P&L** (profit and loss) in the evening summary.
+- [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
-- **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
+- [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**
 
-- **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
-- **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
+- [x] **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
+- [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
   failing.
 
 </details>
