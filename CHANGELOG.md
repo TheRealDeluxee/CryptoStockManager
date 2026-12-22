@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+- docs/alerts.md: a new picture of a message in Telegram with today's layout
+
 ## [0.1.38b14] – 2026-12-22 (beta)
 
 ### Changed

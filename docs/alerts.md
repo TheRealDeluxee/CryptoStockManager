@@ -128,12 +128,12 @@ Where the numbers come from: the head, the sentence "In short" and the lines 1 t
 sample values that fit them; they show the wording, not Apple's real figures. The trigger of a demo did not
 happen: `/demo` picks one that fits the trend of the day.
 
-In Telegram the chart is the picture on top, the text stands below it and the buttons below the text:
+In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
+the text of a real message on a phone, the answer to `/analyse` for another stock:
 
-![A message in Telegram: the chart on top, the text with the table of figures below it, the buttons at the bottom](telegram_message.png)
+![The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, chart score, company and investment risk, the table of twelve figures with their bars, and the folded explanation](telegram_message.jpg)
 
-The picture shows the arrangement of chart, text and buttons. The wording of the text is the one of the example
-above.
+The chart above the text and the buttons below it are not in the picture.
 
 ### The message at a glance
 
