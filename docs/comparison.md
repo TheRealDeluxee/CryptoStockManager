@@ -1,5 +1,11 @@
 # Compared: CaSa and fifteen other tools for private investors
 
+[← Back to the README](../readme.md)
+
+This page shows what CaSa does differently from other tools, and where other tools are better. In a hurry? Read
+[Which tool fits you?](#which-tool-fits-you). The two large tables and the method behind the grades follow for
+readers who want to check each grade.
+
 **Alert, explain, plan, check: which tool does the whole job? CaSa next to seven open-source projects from GitHub and
 eight commercial apps, graded like a consumer product test.**
 
@@ -11,8 +17,10 @@ eight commercial apps, graded like a consumer product test.**
 > press releases and the projects' READMEs, release notes and source code. The paid plans were not used hands-on.
 > Corrections are welcome as a [GitHub issue](https://github.com/TheRealDeluxee/CryptoStockManager/issues).
 
-## Contents
+## On this page
 
+- [Which tool fits you?](#which-tool-fits-you)
+- [How to read the grades](#how-to-read-the-grades)
 - [Our advice](#our-advice)
 - [What only CaSa combines](#what-only-casa-combines)
 - [Where others are better](#where-others-are-better)
@@ -21,12 +29,60 @@ eight commercial apps, graded like a consumer product test.**
 - [Grading key](#grading-key)
 - [How we tested](#how-we-tested)
 
+## Which tool fits you?
+
+**CaSa fits you if …**
+
+- you hold stocks, ETFs or crypto and want a message in Telegram when something changes, with a chart and the
+  reason in plain words;
+- you want your own plan watched: buy zone, sell zone and stop;
+- you want a tool that says openly that none of its signals has a proven advantage over an ordinary day (an
+  "edge");
+- you want it to run at home, with open code and without a subscription;
+- you accept what that costs: a computer or a Raspberry Pi that stays on, your own Telegram bot, buys recorded by
+  hand, free data that can be a day late, settings in text files and Telegram menus, in English only.
+
+**Another tool fits better if …**
+
+| You want | Look at |
+|---|---|
+| charts you can draw on, screeners over thousands of stocks, faster prices, more markets | TradingView; TrendSpider (automatic chart patterns, mainly US stocks) |
+| ratings with a public record of how they did, analyst estimates | Seeking Alpha |
+| research with a fair value per stock and alerts on it | Simply Wall St |
+| your broker or bank synced automatically, many accounts, an X-ray of the whole portfolio | Parqet, getquin, Finanzfluss Copilot; open source: Portfolio Performance (PDF import from many brokers) and Ghostfolio |
+| your holdings readable by any AI assistant (MCP server) | Scalable Capital (only its own broker), TradingView, Parqet, Portfolio Performance |
+| a program that trades crypto by itself, or to test your own crypto strategy | freqtrade |
+| AI research in the terminal, without alerts | TradingAgents; AI Hedge Fund (for learning only, its own words) |
+| only crypto price and indicator alerts in Telegram | Telegram Crypto Alerts |
+| a polished app that needs no setup | any of the commercial apps |
+
+These tools do not exclude each other. The reasons for each line are in
+[Where others are better](#where-others-are-better) and in the two test tables.
+
+## How to read the grades
+
+- **Lower is better.** A grade runs from 0.5 (very good) to 5.5 (poor). The symbols are in the
+  [grading key](#grading-key).
+- **Seven criteria, each with a weight.** The quality rating is the weighted mean of the seven sub-grades. A
+  function a tool does not offer counts as 5.0. The price is listed but not graded.
+- **Who graded.** CaSa's author, from the providers' pages, the projects' READMEs and source code, not from weeks
+  of use. CaSa is graded by its own author too.
+- **The weights follow CaSa's job** (be alerted, understand why, keep to a plan, check the results). Alerts weigh
+  25 %, your portfolio and plan 20 %. A tool made for another job scores lower here without being a bad tool, so
+  look at the sub-grade of the criterion you care about, not only at the quality rating.
+- **How firm a grade is.** For "Proven effect" the page states which finding gives which grade. For the other six
+  criteria it names what was looked at; the grade itself is the author's judgement.
+
+All of it in detail: [How we tested](#how-we-tested).
+
 ## Our advice
 
-> **Best overall solution for this task: CaSa – GOOD (2.0).** The only tool in the comparison that does the whole job
-> in one place: it alerts you in Telegram with chart and reason, keeps your plan, says openly how good its signals
-> are and checks its own calls. It runs at home, without a subscription. Its weak point is the same honesty: its own
-> tests on past prices (backtests) found no signal with a proven advantage over an ordinary day (edge), so "proven effect" is only satisfactory.
+> **Best overall solution for this task, by the criteria of this page: CaSa – GOOD (2.0).** The only tool in the
+> comparison that does the whole job in one place: it alerts you in Telegram with chart and reason, keeps your plan,
+> says openly how good its signals are and checks its own calls. It runs at home, without a subscription. Its weak
+> points: its own tests on past prices (backtests) found no signal with a proven advantage over an ordinary day
+> (edge), so "proven effect" is only satisfactory. Data and handling are only satisfactory too: free data that can
+> be a day late, and a setup with your own computer and Telegram bot.
 >
 > **Best charts and data: TradingView – GOOD (2.5).** Its free plan is a good companion to CaSa when you want to
 > draw on a chart yourself; the paid plans add AI Copilot and an MCP server for AI assistants.
@@ -40,7 +96,7 @@ eight commercial apps, graded like a consumer product test.**
 > **Trading by itself: freqtrade – SATISFACTORY (3.1).** A different job: it buys and sells crypto on its own. The
 > strongest tool here for testing and running your own crypto strategy.
 
-### Open source: CaSa clearly ahead
+### Open source: CaSa ahead for this job
 
 Among the free projects, CaSa is the only one that alerts, explains, keeps your plan and checks its own signals.
 freqtrade tests and runs your own crypto strategy very well, but it trades by itself and does not know your stocks.
@@ -63,7 +119,8 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
 2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
-   ([method, results and references](backtest.md)), and each message says whether it had an edge. The loss limit
+   ([method, results and references](backtest.md)), and each message says whether it had an edge. Two signals
+   (Score>6 and Oversold) were measured in an earlier form and not again with today's limit. The loss limit
    and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
 3. **Your plan, not a generic one.** Buy zone and sell zone are checked every hour, the stop at each daily close.
@@ -244,3 +301,5 @@ devaluations were used. The price is listed but not part of the quality rating.
 **Limits.** Graded from documentation, plan and help pages, press releases and source code, not from weeks of use.
 Prices as shown on 20/12/2026, rounded. CaSa is graded by its own author. Every release of any tool can change the
 facts.
+
+**Next:** [Do the alerts predict anything? What the backtest says](backtest.md)

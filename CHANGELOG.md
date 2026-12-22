@@ -9,9 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b11] – 2026-12-22 (beta)
+
 ### Added
 
-- A page [Security and your data](docs/security.md) and a security policy (`SECURITY.md`): where your data is, what is sent to which service, how to report a problem
+- A page [Privacy](PRIVACY.md): what CaSa keeps on your computer, what it sends to which service (with the privacy policy of each one), what the Guide request holds, how to send less and how to delete everything
+- A page [Security and your data](docs/security.md) and a security policy (`SECURITY.md`): how CaSa protects your keys and records, where that ends, and how to report a problem in private
+
+### Changed
+
+- The whole documentation reworked for beginners: each page starts with a short overview, examples and tables follow, calculations and special cases are folded. [Features](docs/features.md) by what you want to do, [alerts](docs/alerts.md) along one example message, the [glossary](docs/glossary.md) with one scheme per figure and nine new entries, [commands](docs/commands.md) by topic with an example each, [configuration](docs/configuration.md) with a table "what do you want to change?", [installation](docs/installation.md) with the expected result after each step and "your first 10 minutes", a shorter readme
+- The empty squares of the bars in the table of figures are a different sign: Telegram on Windows drew the old one narrower than the coloured squares and shifted the column behind the bar
 
 ### Fixed
 

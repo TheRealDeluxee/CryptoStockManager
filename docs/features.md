@@ -1,112 +1,440 @@
 # Features
 
-[← back to the README](../readme.md)
+[← Back to the README](../readme.md)
 
-**In short:** CaSa watches the stocks, ETFs and cryptocurrencies you list, calculates signals from their prices and
-sends alarms, charts and a daily summary to Telegram. In the same chat you record your buys, keep plans and dates
-and can ask an AI for a second opinion. This page lists everything by topic; the [FAQ](faq.md) is the shorter start.
+## What can CaSa do for you?
 
-**Analysis**
-- Where the data comes from: stocks, ETFs and commodities from Yahoo Finance, cryptocurrencies from CoinGecko. Only the chart's volume profile of a cryptocurrency (how much was traded at each price) takes hourly candles from Binance
-- Stocks can be watched at their home exchange (e.g. NVDA, TT, ASML.AS) with real volume (USD, GBp, JPY, HKD, CAD, NOK, SEK, ...)
-- Other currencies, the analysis: signals, support and resistance (the price areas where falls and rises stopped before), patterns, score and chart use the prices of the stock's exchange, converted with one rate, today's. So a move of the exchange rate is not taken for a move of the stock
-- Other currencies, your position: value, profit and loss are in EUR with the exchange rate at the end of each day
-- 300 daily / 450 hourly values are loaded, crypto and stocks alike, and the indicators (calculations on price and volume) are calculated on all of them (the 200-day average then exists for each of the 100 shown days); support/resistance and the AI figures use the last 250 days / 450 hours, chart patterns the last 250 days, the last 100 values are evaluated
-- Scoring system from five calculations, shown as an easy score 1–10 with reasons: how strongly the price rose compared with how it fell over 14 days (RSI14), the 7-day averages of price and volume (SMA7/VMA7) and the 5-day trend lines of price and volume (ROC5/VROC5); a move without volume behind it is rated lower (fake-out detection)
-- Signals only on finished trading days (crypto: the close at 00:00 UTC); the loss limit and the sell-zone of a plan use the current price and say "Intraday" while the day runs; Yahoo's days without trading are left out
-- Checks of the loaded prices (order, doubled days, rows from the future, daily high and low, missing volume, the age of the last price) with one line "Data note" in the message, the AI request and `/status`; no alarms and no Guide request on a last price more than 10 working days old (crypto: 2 days)
-- Crossovers of the 12-day and the 26-day average that weight recent days more (EMA 12/26), the usual range of the price around its 20-day average (Bollinger Bands 20,2), 7-day trend slope
-- Support/resistance zones from pivot points of the full history (stocks: daily high/low, like on TradingView)
-- Phases (beta, switched on in `[beta]` of config.ini): a band above the daily chart with its rising, sideways and falling stretches; display only, not a signal
-- Chart pattern detection in daily charts of stocks, ETFs and commodities (crypto and hourly patterns were mostly unclear in blind checks): Double/Triple Top/Bottom and (Inverse) Head and Shoulders with neckline (the line the price must break to complete the pattern) and the price that ends the pattern (no price target: no advantage - edge - in the tests on past prices, the backtests); only clear patterns from closing prices (size, peaks level also compared with the pattern's height, a trend before, breakout soon after the pattern); if you take part (`helptrainingpattern = yes` in `config.ini`), three buttons below every chart with a pattern (clear, borderline, wrong) and **There is a pattern** / **No pattern** below a daily chart without one (crypto too) collect your answers with the chart in `data/pattern_labels`
-- Gold and other commodities in their own section `[commodities]` of `assets.ini` (e.g. Xetra-Gold): prices from Yahoo, analysed like stocks without company figures, compared with the MSCI World
-- Market comparison for stocks: the leading index of the home country and the US sector ETF today, and whether the stock moved in line with, weaker or stronger than the market (figure vsIndex)
-- Quality of a company (stocks): profitability, financial safety (Altman Z'', a figure for the risk of insolvency), price (EV/EBITDA: the value of the company compared with its earnings before interest, tax, depreciation and amortisation) and growth from the yearly accounts, each compared with about 30 large companies of the same sector, listed in the USA or European (a fixed list of 330 companies that comes with CaSa, its figures loaded at night; Visa and other card, payment and data companies get all four figures, banks and insurers only Growth), in alarms, /analyse and the AI prompt; the AI also gets profit and safety of the year before, free cash flow against net income, EV/EBITDA at the past year-ends, the growth the price assumes, compared with how often companies of that size reached it, and the analysts' profit estimates for this and the next fiscal year with their change in 90 days (prices move when these expectations change); for the Guide also the date of the next quarterly results and whether it falls inside the three months
+CaSa watches the stocks, ETFs, commodities and cryptocurrencies you list. When something changes, it sends you a
+message in Telegram with a chart and a short explanation. In the same chat you record your buys, keep your plans
+and dates, and can ask an AI for a second opinion.
 
-**Alarms**
-- Automatic analysis of all assets marked with `on` in `assets.ini`: crypto every hour, stocks and crypto daily at the times in `config.ini` `[schedule]` (default 09:30, 17:45, 22:30)
-- **Buying strategy** (`/strategy`, file `strategy.txt`): a target weight per stock and ETF, set with buttons; CaSa shows how much of the 100 % is still free, and later the share against the target in alarms, the daily profit and loss (P&L) and the Guide. Your own rules in plain words (how you buy, holding period, loss budget) go to every AI prompt
-- Bitcoin alarms, its `/analyse` and its plan and date alerts end with the Crypto Fear & Greed index of the day, how many days it has been in the same zone and how often it was lower since 2018 (source: Alternative.me); other cryptos and stocks do not get it. Background only: buying after a fall below 20 showed no proven edge in the backtest
-- **Company** (stocks, daily analysis): one line in the head of a message, between chart score and investment risk, with two words for the four company lines of the table - the quality of the business (strong, average, weak; from its sector ranks for profit, safety and growth) and its valuation (low, average, high). Information only: it changes no alarm and no score ([glossary](glossary.md#company))
-- **Investment risk in every message**: the risk class 1–7 stands below the chart score in every alarm and info (also the hourly ones of cryptos), in `/analyse` and in plan and date alerts, for assets you hold and for watched ones; the folded part has the block **Risk** with the comparison with the world stock market and the largest fall of five years. CaSa computes the classes of all your assets once a night and keeps them in a file, so an alarm loads nothing for it; a new asset is computed once when its first message is built. Without a class the line says why: "not available (less than two years of prices)", "not available (no long price history for this coin)" for a coin without a long history at Yahoo, or "not available" when Yahoo did not answer - the alarm is sent anyway
-- **Risk** in `/analyse`, plan and date alerts - the investment risk and the market stress inside the folded **What do these indicators mean?** (the risk class itself stands in the head of the message), your position or plan open at the end - and all of it as **At a glance** below the short verdict of the Guide (API):
-  - **Investment risk**: CaSa's own risk class 1–7 – the limits of the EU risk classes for investment products applied to how much the daily closes in EUR moved over five years (not the official class of a fund; a class changes only after four months in another class, as in the EU rule) –, how many times as volatile as the world stock market (FTSE All-World, VWCE.DE) and the largest fall of five years. Assets with less than two years of daily prices from Yahoo get no class
-  - **Market stress** (stocks): the OFR Financial Stress Index of the US Office of Financial Research (low, normal, raised or high stress compared with all days since 2000), background only
-  - **Your position**: value, profit or loss and share of your holdings; the loss to your stop-plan and in a fall like the largest of five years, in euro (without holdings: the planned loss from the buy-zone to the stop-plan)
-  - **Price levels** (only with a plan): the sell-zone, the price now, the buy-zone and the stop-plan, highest first, each with its distance in % and in euro for your position, with the note that the stop-plan is a message after the daily close, not an order. Alarms get the risk class and the block Risk with the investment risk; the market stress, your position in euro and the price levels stay in `/analyse`, plan and date alerts
-- Every signal can be an **alarm**, an **info** or **off**, separately for stocks and crypto (`config.ini` `[alerts]` or `/smart_alert_config`): Positive-5, Score>6, Oversold, Cross-EMA Sell, Loss limit, Cross-EMA Buy, Negative-5, 100-day high, 100-day low, pattern breakout
-- Each alarm ends with a reminder, because no signal passed the backtest ([method, results and references](backtest.md)): "Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide." (infos without "buy" or "sell"); Oversold, 100-day low and 100-day high report at the turn of the 12-day average
-- Trend filter: Positive-5 and Score>6 only above the 200-day average
-- Who gets a signal can be set per signal (`all` or `portfolio_only`): by default rise signals also come for assets you only watch, most fall signals only for assets you hold
-- Duplicate filter: the same alarm is not sent twice in a row
-- Alarm journal: every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro, after costs, counted by week); on the 1st of each month a report shows how the alarms did
-- Guide journal: every opportunity rating of the Guide (Attractive, Balanced, Unattractive, Insufficient data) is stored with the price, the price condition and the potential/risk ratio and checked 4 and 13 weeks later against the market, with the lowest and highest close on the way (also for assets outside the alarm analysis); the monthly report shows per rating whether attractive situations did better than balanced and unattractive ones
+CaSa gives notices, not advice. It cannot buy or sell, and no alert is a forecast: you decide.
 
-**Charts and Messages**
-- Chart without weekend gaps: price with price tag, EMAs, Bollinger Bands, signals, support/resistance (R1/S1 as bands, R2/S2 as lines), chart pattern, volume bars and volume profile (from hourly bars over the same 250 days as the zones, with value area and the price with the most volume; below `/analyse` the button **1 year chart** shows these 250 days), prices on the right axis (in euro; a stock quoted outside the euro in the currency of its exchange, the euro values in the legend); values in EUR and in the currency of the home exchange (e.g. "352.14 € (386.29 $ · -11.4 %)")
-- Compact Telegram messages for the phone: header with the asset, the kind of message and a "Trigger:" line (e.g. `Trigger: Total P&L -8.8 % < -5 % (100d)`), a plain first sentence ("In short: …"), the chart score 1–10 with a word and the investment risk below it, the numbered table of figures with coloured bars (green good, yellow neutral, red bad), a folded part "What do these indicators mean?" with one description per line of the table (value, place, rating, meaning), a sentence on what raises and lowers the chart score today, and a short backtest line; the terms link to the glossary
-- Buttons below every alarm and info: 🤖 Guide (File), and with a Claude API key 🤖 Guide (API); first you choose the language of the answer (English, German or French)
-- Daily ranking of all assets by 1-day P&L
-- Evening summary as one Telegram message (album of two images: daily P&L and daily screening (crypto and stocks in one table)); the trading result once a week (Sunday 12:00, changeable)
-- Daily P&L of your own positions (crypto and stocks together) after the summary: value, 1-day profit/loss in € and %, total profit/loss, total row (with the quantity you hold now, also after a buy or sale since the last analysis; shares bought today count from their price, trades before a stock split in today's shares); for stocks and ETFs their share of your stocks and, with a target in `strategy.txt`, the target weight. Below it the dividends included in the total P&L and the split of your stocks, ETFs and commodities by sector and by currency (ETFs and commodities each one group, not in the currencies)
-- Dividends: each dividend per share from Yahoo (in euro, before tax) times the shares you held before its ex-date; part of the total P&L, the Loss limit alarm and the weekly trading result; counted for the last two years
-- Target weights for a buying strategy (`strategy.txt`, e.g. Microsoft 5 %): alarms and infos of such an asset show the target, the current share and how many euros are missing or how many euros and shares are above it
-- P&L chart of the last 13 weeks as weekly bars, below it the figures as a short P&L statement (realised and unrealised before fees, fees, dividends before tax, net result, capital tied up, return): the realised profit/loss of your sales in each week (from `transactions.csv`; the oldest buy is sold first, FIFO) in full colour, one part per sale and one for the dividends of the week (white line between them; gains upwards, losses downwards); for the current week also the profit or loss of your open positions if you sold them today (value minus what you paid, since the buy) in light colour, one part per open asset (gains upwards, losses downwards). Values only for the realised parts. At the top the realised total of the 13 weeks, below it in brackets the gains and losses of the open positions if sold today, e.g. (+400.00 | −700.00) € open positions
+| I want to … | Feature |
+|---|---|
+| hear when something changes, without watching prices | [Smart alerts](#smart-alerts) |
+| understand how an investment is doing | [Stock and crypto analysis](#stock-and-crypto-analysis) |
+| see the price history at a glance | [Charts](#charts) |
+| know what my investments are worth | [Portfolio](#portfolio) |
+| stick to my own rules | [Investment planning](#investment-planning) |
+| get a second opinion in plain words | [AI Guide](#ai-guide) |
+| not miss quarterly results or my own dates | [Events and reminders](#events-and-reminders) |
+| let it run without looking after it | [Monitoring and reliability](#monitoring-and-reliability) |
+| know where my data goes and what CaSa cannot do | [Privacy and limitations](#privacy-and-limitations) |
 
-**Portfolio**
-- Buys and sells with `/record` or the 🟢 Record buy / 🔴 Record sell buttons, saved in `transactions.csv` (FIFO bookkeeping, amounts in EUR)
-- Profit/loss per asset, the chart colours the side of your buy price the price is on (green above in profit, red below in loss)
-- Holding period: amount held longer than one year (tax-relevant for crypto in Germany)
+New to the short names in the messages? The [glossary](glossary.md) explains each one, and the [FAQ](faq.md) is
+the shortest start.
+
+---
+
+## Smart alerts
+
+*Know when something changes.*
+
+CaSa analyses your assets by itself: cryptocurrencies every hour, everything once after the close in Asia, Europe
+and the USA. When one of ten signals appears, you get a message. You do not have to open a chart.
+
+**What you get from it:** you look at an investment when there is a reason, not all day.
+
+| You can | How |
+|---|---|
+| choose the assets CaSa watches | `/smart_alert` |
+| set each signal to alarm, info or off | `/smart_alert_config` |
+| get fall signals only for assets you hold | the same menu, per signal |
+| see a sample alert | `/demo` |
+
+An **alarm** rings on your phone, an **info** arrives silently. The same alarm is never sent twice in a row.
+
+Every alarm ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* None of the
+signals predicted returns in the test on ten years of prices ([the backtest](backtest.md)). An alert tells you
+that something happened, not what to do.
+
+<details>
+<summary>The ten signals and their rules</summary>
+
+- The signals: Positive-5, Score>6, Oversold, Cross-EMA Buy, Cross-EMA Sell, Negative-5, 100-day high, 100-day
+  low, pattern breakout and Loss limit. What each one means and how it did in the backtest:
+  [Alarms and infos](alerts.md#alarms-and-infos).
+- Each signal is set separately for stocks and for crypto, in `/smart_alert_config` or in `config.ini`
+  `[alerts]`. Who gets it is `all` or `portfolio_only`: by default rise signals also come for assets you only
+  watch, most fall signals only for assets you hold.
+- Signals use finished trading days only (crypto: the close at 00:00 UTC). The loss limit and the sell zone of a
+  plan use the current price and say "Intraday" while the day runs.
+- Trend filter: Positive-5 and Score>6 only come above the 200-day average. Oversold, 100-day low and 100-day
+  high report when the 12-day average turns.
+- Infos end with the same reminder without the words "buy" or "sell".
+- The times of the analysis (default 09:30, 17:45 and 22:30) are in `config.ini` `[schedule]`:
+  [When CaSa sends what](alerts.md#when-casa-sends-what).
+
+</details>
+
+---
+
+## Stock and crypto analysis
+
+*Understand your investments.*
+
+Every message, and `/analyse` for one asset at any time, shows the same short picture. A plain first sentence
+("In short: …") comes first, then three lines and a table of figures with coloured bars: green is good, yellow
+neutral, red bad.
+
+| Line in the message | What it tells you |
+|---|---|
+| **Chart score** (1–10) | How favourable the recent price and trading activity looks compared with the asset's own last 100 days. A high score is no promise of rising prices |
+| **Company** (stocks) | Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector |
+| **Investment risk** (1–7) | How strongly the price moved over five years. 1 is calm, 7 very volatile |
+| **vsIndex** (stocks, ETFs, commodities) | Whether it did better or worse than its market over the last five days |
+| **Fear & Greed** (Bitcoin) | The mood of the crypto market today. Background only |
+
+**Example:** *"Chart score: 8/10 (high) · Company: strong quality, high valuation · Investment risk: 5 of 7"*
+reads as: the price has been moving up, the business is good, the share is not cheap, and it swings more than the
+world stock market.
+
+Each message has a folded part **What do these indicators mean?** that explains every line of its table in one
+sentence. More: [Understanding alerts and charts](alerts.md) and the [glossary](glossary.md).
+
+<details>
+<summary>What is different for stocks, ETFs, commodities and crypto?</summary>
+
+| Feature | Available for |
+|---|---|
+| Daily analysis, chart score, investment risk | all assets |
+| Hourly analysis | crypto only |
+| Company line and company figures, quarterly results | stocks |
+| Market comparison | stocks (home index and US sector ETF); ETFs and commodities are compared with the MSCI World |
+| Chart patterns | stocks, ETFs and commodities, in daily charts |
+| Target weight | stocks and ETFs |
+| Crypto Fear & Greed | Bitcoin |
+| Market stress (OFR Financial Stress Index) | stocks |
+
+Commodities such as gold have their own section `[commodities]` in `assets.ini` (for example Xetra-Gold) and are
+analysed like stocks, without company figures.
+
+</details>
+
+<details>
+<summary>How the figures are calculated</summary>
+
+- **Data:** stocks, ETFs and commodities from Yahoo Finance, cryptocurrencies from CoinGecko. 300 daily and 450
+  hourly values are loaded; the last 100 are evaluated.
+- **Chart score:** from five calculations on price and volume: RSI14, the 7-day averages of price and volume
+  (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). A move without volume behind it is rated lower.
+  Formulas: [glossary](glossary.md#chart-score).
+- **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the
+  7-day trend slope.
+- **Company:** profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly
+  accounts, each ranked against about 30 companies of the same sector from a fixed list of 330 that comes with
+  CaSa. Card, payment and data companies get all four figures, banks and insurers only Growth. Information only:
+  it changes no alarm and no score ([glossary](glossary.md#company)).
+- **Investment risk:** CaSa's own class 1–7. It applies the limits of the EU risk classes for investment products
+  to five years of daily closes in euro; it is not the official class of a fund, and a class changes only after
+  four months in another class. The folded block **Risk** adds
+  the comparison with the world stock market (FTSE All-World) and the largest fall of five years. The classes are
+  computed once a night. Without two years of prices the line says "not available" and why
+  ([glossary](glossary.md#investment-risk)).
+- **Market comparison:** the leading index of the home country and the US sector ETF
+  ([vsIndex](glossary.md#vsindex)).
+- **Market stress** (stocks, in `/analyse`, plan and date alerts): the OFR Financial Stress Index of the US
+  Office of Financial Research: low, normal, raised or high compared with all days since 2000. Background only.
+- **Fear & Greed:** for Bitcoin, with the days in the same zone and how often it was lower since 2018 (source:
+  Alternative.me). Buying after a fall below 20 showed no proven edge in the backtest.
+- **Other currencies:** a stock can be watched at its home exchange (NVDA, ASML.AS …) with its real volume.
+  Signals, zones, patterns and score use the prices of that exchange, so a move of the exchange rate is not taken
+  for a move of the stock. Your position, profit and loss are in euro.
+- **Data checks:** CaSa checks the loaded prices (order, doubled days, missing volume, age). A problem appears as
+  one line "Data note". With a last price older than 10 working days (crypto: 2 days) no alarm and no Guide
+  request is sent.
+
+</details>
+
+---
+
+## Charts
+
+*Understand price movements.*
+
+Every alarm, info and `/analyse` comes with a chart of the last 100 days, made for the phone.
+
+| In the chart | What it shows |
+|---|---|
+| Price line with price tag | Where the price is now |
+| Red or black price line | For an asset you hold: red while the price is below your average buy price, black above it |
+| Bands R1 and S1 | Resistance and support: price areas where rises and falls stopped before |
+| Bollinger Bands | The usual range of the price around its 20-day average |
+| Bars on the right | Volume profile: at which prices most was traded |
+| Chart pattern | Double or triple top and bottom, head and shoulders, with the line the price must break |
+| Triangles and dots | Crossovers of the two averages, and the 100-day high and low |
+
+The button **1 year chart** below `/analyse` shows 250 days. How to read a chart:
+[Understanding alerts and charts](alerts.md#example-one-alarm).
+
+<details>
+<summary>Details: zones, patterns, currencies, phases (beta)</summary>
+
+- No weekend gaps. Prices are on the right axis in euro; a stock quoted outside the euro is drawn in the currency
+  of its exchange, with the euro values in the legend.
+- Also drawn: the 12-day and 26-day averages (EMA), R2 and S2 as lines, and the volume bars.
+- Support and resistance come from the turning points of 250 days (stocks: daily high and low).
+- The volume profile uses hourly bars over the same 250 days. For crypto they come from Binance.
+- **Chart patterns** are searched in daily charts of stocks, ETFs and commodities. Only clear patterns are shown,
+  with the price that ends the pattern. There is no price target: it showed no edge in the backtests.
+- **Help train the pattern search (optional):** with `patterntraining = yes` in `[beta]` of `config.ini`, buttons below a
+  chart ask whether the pattern is clear, borderline or wrong. Your answers stay in `data/pattern_labels`.
+- **Phases (beta):** a band above the daily chart with its rising, sideways and falling stretches. Display only,
+  not a signal. Switched on with `phases = yes` in `[beta]` of `config.ini`.
+
+</details>
+
+---
+
+## Portfolio
+
+*Track your investments.*
+
+Tell CaSa what you bought and sold, and it keeps the books. Nothing is connected to a bank or broker: the list is
+yours.
+
+| You can | How |
+|---|---|
+| record a buy or a sale | `/record`, or the buttons below an alert |
+| see today's profit and loss per position | `/portfolio`, and every evening by itself |
+| look through your transactions | `/transactions` |
+
+**Every evening (19:00)** one message with two images arrives: the ranking of all your assets by today's change,
+and the profit and loss of your positions with a total row.
+
+<p align="center">
+  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and the score">
+</p>
+
+**Once a week (Sunday 12:00)** the trading result of the last 13 weeks follows: what your sales earned or lost per
+week, dividends included.
+
+<p align="center">
+  <img src="trading_result.jpg" width="420" alt="The trading result of the last 13 weeks as weekly bars (sample figures)">
+</p>
+
+More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](configuration.md#transactionscsv).
+
+<details>
+<summary>How profit, dividends and shares are counted</summary>
+
+- Transactions are saved in `transactions.csv`, amounts in euro. The oldest buy is sold first
+  ([FIFO](glossary.md#fifo)).
+- **Daily profit and loss:** value, the day's change in € and %, total profit or loss. Shares bought today count
+  from their price; trades before a stock split are shown in today's shares.
+- **Shares:** for stocks and ETFs their share of your stocks and, with a target, the target weight. Below it the
+  split of your stocks, ETFs and commodities by sector and by currency.
+- **Dividends:** each dividend per share from Yahoo (in euro, before tax) times the shares you held before its
+  ex-date, for the last two years. They are part of the total profit and loss, the Loss limit and the weekly
+  result.
+- **Trading result:** realised profit or loss per week in full colour, one part per sale. For the current week
+  the gains and losses of your open positions, if sold today, in light colour. Below it a short statement: fees,
+  dividends, net result, capital tied up, return.
+- **Holding period:** the amount held longer than one year is shown (tax-relevant for crypto in Germany).
+- The results of the last daily analysis are kept over a restart: `/portfolio` works right away.
+
+</details>
+
+---
+
+## Investment planning
+
+*Follow your own strategy.*
+
+Decide in a calm moment what you want to do, and let CaSa remind you when the moment comes.
+
+| Tool | What it does for you | How |
+|---|---|---|
+| **Target weights** | Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target | `/strategy` |
+| **Trading plan** | A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there | `/plan_alert` |
+| **Loss limit** | One message when a position you hold has lost more than the percentage you set | `config.ini` |
+| **Your own rules** | How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account | `strategy.txt` |
+
+A stop in CaSa is a message after the daily close, **not an order** at your broker.
+
+CaSa keeps two horizons per asset: a plan for the next three months and a reason to own it for five years. It
+reminds you every three months to check whether that reason still holds.
+
+More: [strategy.txt](configuration.md#strategytxt), [planalert.ini](configuration.md#planalertini-optional) and
+[buy zone, sell zone, stop](glossary.md#buy-zone-sell-zone-stop).
+
+<details>
+<summary>When exactly does a plan send a message?</summary>
+
+CaSa checks your buy and sell zones every hour. Each message comes with the chart and figures of the daily
+analysis and depends on whether you hold the asset.
+
+| What CaSa watches | When you get a message |
+|---|---|
+| Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
+| Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
+| Stop of your plan | After a daily close below your stop; the plan ends |
+| Loss limit | When the loss of a position you hold crosses the percentage you set (`total_loss_limit`), in the daily analysis |
+
+With a plan, `/analyse` and plan alerts also show **Price levels**: sell zone, price now, buy zone and stop, each
+with its distance in % and in euro for your position, and **Your position** with the loss to your stop in euro.
+For the five-year reason CaSa checks the figure it rests on (for example sales growth) in the yearly accounts of
+stocks.
+
+</details>
+
+---
+
+## AI Guide
+
+*Get a second opinion.*
+
+Below every alarm, info and `/analyse` a button asks an AI to look at the asset with your situation in mind. The
+answer is written for beginners: a short verdict first, then why, what speaks against it, a plan for three months
+and a view for five years.
+
+**What you get from it:** the figures put into plain words, with the news of the day, in the language you choose
+(English, German or French). The Guide rates the situation (Attractive, Balanced, Unattractive or Insufficient
+data). That is a judgement, never an instruction to buy or sell.
 
 ### Two ways to ask an AI
 
-The buttons are below every alarm, info and `/analyse` (Guide (API) only with a Claude API key), and both give the same short answer.
-
-| | AI via file (🤖 Guide (File)) | AI directly in Telegram (🤖 Guide (API)) |
+| | 🤖 Guide (File) | 🤖 Guide (API) |
 |---|---|---|
 | How it works | CaSa sends you a text file; you upload it to an AI app | The answer arrives in Telegram |
-| Which AI | ChatGPT, Claude and other AI assistants that read a text file | Claude |
-| Key needed | No | Your own Claude API key |
-| Costs | None from CaSa (your AI app's own terms apply) | Anthropic bills each request |
-| Setup | None | The key in `config.ini` |
+| Which AI | ChatGPT, Claude or another assistant that reads a file | Claude |
+| Costs | None from CaSa | Anthropic bills each request |
+| Setup | None | Your own Claude API key in `config.ini` |
 
-What leaves your computer: the request holds the figures of the asset and, to fit the answer to you, your position in
-it (quantity, average cost, profit or loss), your target weight, your plan and your own rules from `strategy.txt`.
-With Guide (File) you can read the whole text first, and it goes to the AI app you upload it to; with Guide (API) it
-goes to Anthropic.
+**Your data:** the request holds the figures of the asset and, to fit the answer to you, your position in it,
+your target weight, your plan and your own rules. With Guide (File) you can read all of it first. With Guide (API)
+it goes to Anthropic. See [Privacy](../PRIVACY.md#the-guide-and-ai-services).
 
-**Planning and Research**
-- `/ai_prompt` creates the complete Guide request as one text file for an AI app such as Claude or ChatGPT, with the same text as the Guide (API) plus a section Details below the short answer and no limit on web searches: technical data, support/resistance with risk/reward, chart pattern, the measured facts behind a bottom/top formation (swing lows/highs with RSI, volume peak – CaSa gives figures, the AI judges them), score, market phase of the asset and its leading market, the market move today (index and sector), the long-term trend (50- and 200-week averages and the distance to the all-time high), for cryptos the Bitcoin dominance and, for altcoins, the change against Bitcoin over 30 and 100 days, your position, your current trading plan from `planalert.ini` with a plan check (e.g. sell-zone below your average cost), the largest one-day move of the last 10 days, the daily closes of the last 10 days, the typical daily range between high and low over 14 days (ATR14), rates and dollar (US yields over 10 and 2 years, dollar index and EUR/USD from Yahoo with their change over 5 and 20 days – measured by CaSa, the AI only searches what the market expects from the central banks and uses them only when they change the decision), your risk in euro (loss to stop-plan, a fall like the largest of five years), the investment risk class with the comparison with the world stock market, for stocks the market stress (OFR Financial Stress Index) and for Bitcoin the Crypto Fear & Greed index with its history (source: Alternative.me), your own strategy from `strategy.txt`, the day change in EUR and in the currency of the exchange, and common investment rules – no AI API needed, just share the file
-- With a Claude API key (billed by Anthropic; every answer shows its tokens and web searches, a note when it was cut off or a search failed, and the sites it cited):
-  - **🤖 Guide (API)** (`/ai_api_guide`): written for beginners (plain words, no jargon, no "X, not Y" contrasts, conditions you can check yourself, reports marked as reports) and only with what is relevant or serious for this asset. On top a **short verdict** that stands on its own: a bold headline with the main finding (e.g. "No clear move up from the bottom yet") and three or four sentences – how attractive the situation is (the rating **Opportunity:** Attractive, Balanced, Unattractive or Insufficient data, shown in At a glance; a judgement, never an instruction to buy or sell), why, what your plan foresees, and when to check again (a condition and a date at the latest: the day after the next quarterly results when they come within three months, otherwise about four weeks later); a data conflict or a plan that ended is named there too. Below it CaSa's **At a glance** with the **Price levels** (the AI does not repeat these figures). Below, **four sections with fixed headlines**, nothing to open (one or two paragraphs each, easy to read on the phone): **Why** (for a stock its Lynch type - Peter Lynch's six kinds of stocks, e.g. fast grower or cyclical -, the long-term trend from the 50- and 200-week averages, the news, the business or network – and whether a move comes from a changed business or only from a smaller or larger risk such as rates, tariffs or a lawsuit, a similar earlier event and notable moves of big players in the last 4 weeks, weighed by the evidence: insider purchases outside the usual pattern count most, a new Berkshire position a little, index funds, hedge-fund 13F filings and ARK's daily trades hardly; web search, up to 20 searches), **What speaks against it** (e.g. what would bring back a risk the rise rests on, the confirmed dates of the next 4 weeks in German time in one line, saved as reminders with the button 📅 Save dates, and "Still open: …" for up to three important gaps, each marked as not checked, not found or not confirmed), the **3-month plan** (in one short paragraph which part of your entry pattern CaSa's data already shows and which confirmation is missing; then when to check again, the stop, what CaSa watches for you and what you check yourself) and the **5-year plan** (why to own it for five years and, for a single stock, why it rather than more of the world stock market, how to build up, what would break the reason – or "No 5-year plan:"). When needed a short last section **Checked, nothing relevant** names the checks that brought nothing for this decision (e.g. big investors and insiders in the last 4 weeks) without details: you see that they were done, and the text stays short; a check that failed is under "Still open". A trading plan only when it has a real chance of success (buy-zone, sell-zone, stop-plan and a short note, never without prices; saved as plan alert with one tap below the answer), otherwise "No plan:" and why. Buttons below the answer record a buy (and a sale when you hold the asset)
-  - The Guide sends the data without the answer format of the copy prompt (shorter, cheaper)
-  - Every AI analysis (Guide as a file or via the API) gets your current trading plan. The AI keeps it unless something changed; every change to buy-zone, sell-zone, stop-plan or the position building is given as old value → new value with its concrete trigger (e.g. a daily close below a support or a news item with date)
-- Important dates (earnings, central bank meetings, ...) in `events.ini`, via `/event_alert` or from a Guide answer (the dates block of the 🤖 Guide (File) answer pasted into the bot, or 📅 Save dates below the Guide (API)): reminder one day before, plus daily analysis
-- Two horizons per asset: a 3-month plan (below) and a 5-year view from the Guide (why to own it with the figure the reason rests on, e.g. sales growth or margin, how to build up, what would break the reason; CaSa checks the reason in the yearly accounts of stocks and reminds you to review it every 3 months; the Guide sees your saved reason and says which of its assumptions new news or figures changed)
-- Trading plans in `planalert.ini` or via `/plan_alert`: buy-zone, sell-zone, stop-plan and a note per asset. CaSa checks your buy and sell zones every hour: a sell-zone message can arrive during the trading day. The "Turn up" after the buy zone and the stop need a finished daily close. The messages depend on whether you hold the asset, and each one comes with the chart and figures of the daily analysis. The loss limit is apart from the plan (`total_loss_limit` in `config.ini`):
+A plan or a date the AI proposes is saved only when you tap the button below the answer.
 
-  | What CaSa watches | When you get a message |
-  |---|---|
-  | Buy zone | After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message |
-  | Sell zone | When the hourly check finds the price at or above your sell zone (for an asset you hold) |
-  | Stop of your plan | After a daily close below your stop; the plan ends |
-  | Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
-- Quarterly results: automatic reminder one day before for all stocks in the alarm analysis (date from Yahoo; ETFs have none), plus daily analysis
+<details>
+<summary>What the Guide answer contains</summary>
 
-**Operation**
-- An error in a scheduled job (analysis, plan check, summary, reminder) does not stop CaSa: Telegram says "Scheduled job failed: ..." (once a day per job), the details are in `logfile.txt`, and the next job runs as planned; without a network at the start the bot keeps trying to connect
-- `/status`: a health check with a checklist of what CaSa tests right now (bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last 3 weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions) and the 📄 Show log file button
-- `logfile.txt`: one line per event with date, time, level (INFO, WARNING, ERROR, CRITICAL) and message; errors that a library only shows in the console are written too; a health check line every 6 hours
-- The results of the last daily analysis are kept over a restart: `/portfolio` works right away
-- Updates with `/update` and a daily check for a new release
-- `/settings`: Status, Update, Restart, Pause and Demo behind one menu item; Pause stops Telegram on this CaSa for 1 to 720 minutes (to test CaSa on a PC with the same bot), its messages follow afterwards; Demo sends a sample alarm after 10, 30 or 60 seconds to show or record CaSa – one well-known stock with its real chart, marked "Demo – not a real signal", with nothing from your portfolio
+- **Short verdict:** a headline with the main finding and three or four sentences: how attractive the situation
+  is, why, what your plan foresees and when to check again (a condition and a date at the latest).
+- **At a glance:** CaSa's own figures below the verdict: the rating, the risk and the price levels of your plan.
+- **Why:** for a stock its [Lynch type](glossary.md#lynch-type), the long-term trend, the news, and whether a move
+  comes from a changed business or only from a changed risk. Notable moves of big investors and insiders in the
+  last four weeks, weighed by how much they say.
+- **What speaks against it:** the risks, the confirmed dates of the next four weeks, and "Still open: …" for up to
+  three gaps.
+- **3-month plan** and **5-year plan**, or "No plan:" with the reason. A trading plan only when it has a real
+  chance; it is saved as a plan alert with one tap.
+- **Checked, nothing relevant:** checks that brought nothing, named without details.
+- Guide (API) searches the web (up to 20 searches). Every answer shows its tokens and searches, the sites it
+  cited, and a note when it was cut off.
+- Buttons below the answer record a buy or a sale, save the plan and save the dates (📅 Save dates).
 
-## Known limitations
+</details>
 
-- The free CoinGecko API has rate limits and no daily candles (open/high/low); crypto analysis uses closing prices only (only the volume profile in the chart takes hourly and daily candles from Binance's free public data). It also gives only about one year of history: the 50- and 200-week averages for the AI come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP, Chainlink and NEAR (other cryptos: "not available").
-- The hourly analysis is only scheduled for crypto; stocks are analysed daily.
-- `/restart` reloads the files (config, assets, dates, transactions), but not the program code. A new version: with the CaSa image `/update` installs it and restarts CaSa by itself; on Windows start `install_casa.bat` again, then CaSa with `start_casa.bat`.
-- Sent alarms and date reminders are kept in `data/sent_alarms.json`: after a restart, an update or a power cut the same alarm of the same day is not sent again. If the file is missing or damaged, an alarm of the day can come once more.
-- Quarterly results dates come from Yahoo. Right after a report Yahoo often does not know the next date yet; it is picked up automatically as soon as it is announced. Some stocks (e.g. BAE Systems) have no date on Yahoo.
-- While an analysis is running, Telegram commands are processed afterwards.
-- Prices are shown in EUR; the chart of a stock quoted outside the euro is in the currency of its exchange, with the euro values in the legend.
+<details>
+<summary>What CaSa sends to the AI</summary>
+
+`/ai_prompt` creates the same request as a file, with an extra section Details and no limit on web searches;
+`/ai_api_guide` asks the Guide (API), which gets the data in a shorter form. The request holds: technical data, support and resistance with risk and reward, chart pattern, score, the market
+phase of the asset and its market, the long-term trend (50- and 200-week averages, distance to the all-time
+high), the measured facts behind a bottom or top formation, the last 10 daily closes with the largest one-day
+move and the typical daily range (ATR14), rates and dollar (US yields, dollar index,
+EUR/USD), the investment risk, for stocks the market stress and the company figures with the analysts' profit
+estimates, free cash flow against net income and the next results date, for cryptos the Bitcoin dominance and
+for altcoins the change against Bitcoin over 30 and 100 days, for Bitcoin Fear & Greed, your position,
+your plan with a plan check, your risk in euro, your rules from `strategy.txt` and common investment rules.
+CaSa gives the figures; the AI judges them.
+
+Every AI analysis gets your current plan. The AI keeps it unless something changed, and gives every change as old
+value → new value with its trigger.
+
+The 50- and 200-week averages of cryptos come from Yahoo, so far only for Bitcoin, Ethereum, Solana, XRP,
+Chainlink and NEAR.
+
+</details>
+
+---
+
+## Events and reminders
+
+*Never miss an important date.*
+
+| What | How |
+|---|---|
+| **Quarterly results** of your stocks | Automatic: a reminder one day before, with the analysis of the day. Nothing to set up |
+| **Your own dates**, such as a central bank meeting | `/event_alert`, or the button 📅 Save dates below a Guide answer |
+
+Reminders arrive at 08:00 on the day before. More: [events.ini](configuration.md#eventsini-optional).
+
+<details>
+<summary>Limits of the dates</summary>
+
+Results dates come from Yahoo, for all stocks in the alarm analysis; ETFs have none. Right after a report Yahoo
+often does not know the next date yet; CaSa picks it up as soon as it is announced. Some stocks have no date on
+Yahoo. Dates from a Guide (File) answer are saved by pasting its dates block into the chat.
+
+</details>
+
+---
+
+## Monitoring and reliability
+
+*Let CaSa run in the background.*
+
+CaSa is built to run for weeks on a small computer such as a Raspberry Pi without attention.
+
+| You can | How |
+|---|---|
+| check that everything works | `/status`: a checklist of what CaSa tests right now, and the log |
+| update, restart or pause | `/settings` |
+| see whether the alerts were worth it | A report on the 1st of each month |
+
+If one job fails, CaSa tells you once and carries on with the next. After a restart, an update or a power cut
+the same alarm of the day is not sent again. CaSa looks for a new version every day and tells you when there is
+one.
+
+<details>
+<summary>Details: status, journals, log</summary>
+
+- **`/status`** tests the bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last
+  three weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions.
+- **Alarm journal:** every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro,
+  after costs). **Guide journal:** every rating of the Guide is checked 4 and 13 weeks later. The monthly report
+  shows both.
+- **Errors:** "Scheduled job failed: …" comes once a day per job, the details are in `logfile.txt`. Without a
+  network at the start the bot keeps trying to connect.
+- **`/settings`** holds Status, Update, Restart, Pause and Demo. Pause stops Telegram on this CaSa for 1 to 720
+  minutes; its messages follow afterwards. Demo sends a sample alarm marked "Demo – not a real signal", with
+  nothing from your portfolio.
+- **`/restart`** reloads your files, not the program code. A new version: on the CaSa image `/update` installs it
+  and restarts by itself; on Windows start `install_casa.bat` again.
+- **`logfile.txt`:** one line per event with date, time and level; a health check line every 6 hours.
+
+</details>
+
+All commands: [Telegram commands](commands.md). Settings: [Configuration](configuration.md).
+
+---
+
+## Privacy and limitations
+
+**Your files stay on your computer.** Everything is in the folder `data`; there is no CaSa server. The price
+services get the symbols of your assets and your IP address, not quantities or amounts. What CaSa shows you
+travels through Telegram. What goes where: [Privacy](../PRIVACY.md). How your keys are protected:
+[Security and your data](security.md).
+
+**What the alerts can and cannot do.** The signals were tested on ten years of prices, and none showed a proven
+edge. CaSa says so in every alarm. Use an alert as a reason to look, and decide yourself
+([the backtest](backtest.md)).
+
+### Known limitations
+
+- **Prices are not real time.** Signals use finished trading days. Data from Yahoo can be late.
+- **Stocks are analysed daily**, only cryptocurrencies every hour.
+- **Crypto uses closing prices only.** The free CoinGecko data has no daily high and low and about one year of
+  history.
+- **Everything is shown in euro.** Only the chart of a stock quoted outside the euro is in the currency of its
+  exchange.
+- **One thing at a time.** While an analysis runs, Telegram commands are answered afterwards.
+- **Some dates are missing.** Yahoo does not have a results date for every stock.
+- If the file of sent alarms (`data/sent_alarms.json`) is missing or damaged, an alarm of the day can come once
+  more.
+
+**Next:** [Installation](installation.md)

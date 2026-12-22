@@ -1,9 +1,89 @@
-# Telegram Commands
+# Telegram commands
 
-[← back to the README](../readme.md)
+[← Back to the README](../readme.md)
 
-**In short:** you control CaSa in the chat with your bot: type a command or pick it from the command menu, then tap
-the buttons. The first table is sorted by what you want to do, the second lists every command with its options.
+You operate CaSa in the Telegram chat with your own bot: you pick a command from the menu or type it, and then you
+tap buttons. This page first shows five commands to start with and a table sorted by what you want to do. After
+that every command is described by topic, with an example and with what you get back. The folded blocks hold the
+typed forms, special cases and details; you can skip them at first.
+
+**On this page**
+
+- [How you operate CaSa](#how-you-operate-casa)
+- [Your first five commands](#your-first-five-commands)
+- [What would you like to do?](#what-would-you-like-to-do)
+- [Analysis](#analysis)
+- [Alerts](#alerts)
+- [Portfolio](#portfolio)
+- [Investment planning](#investment-planning)
+- [AI Guide](#ai-guide)
+- [Settings](#settings)
+- [Administration](#administration)
+- [All commands at a glance](#all-commands-at-a-glance)
+
+## How you operate CaSa
+
+- **The command menu.** The menu button next to the text field of the chat lists seven commands: `/analyse`,
+  `/alert`, `/strategy`, `/portfolio`, `/record`, `/transactions` and `/settings`. Everything else is reached from
+  them with buttons.
+- **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
+  example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
+- **Typing works too.** Every command can be typed, also the ones that are not in the menu. Most of them accept the
+  details in the same line, which is faster once you know them.
+- **Only your chat.** CaSa answers only the chat whose id is in `config.ini`. Messages from any other chat are
+  ignored ([Security and your data](security.md)).
+- **One thing at a time.** While an analysis runs, commands that need the main program (an analysis, the status,
+  the portfolio, a Guide) are answered after it.
+
+<details>
+<summary>How to type an asset</summary>
+
+Where a command takes `<symbol or name>`, the asset must be in your `assets.ini`
+([Configuration](configuration.md)). You can write:
+
+- its symbol, for example `RHM.DE` or `bitcoin` (upper or lower case does not matter),
+- its full name as in `assets.ini`, also with several words, for example `Trane Technologies`,
+- the beginning of its name with at least three letters, for example `Trane`.
+
+If the text fits several assets, CaSa names them and asks for the symbol. If a stock and a cryptocurrency have the
+same symbol or name, add the word `stock` or `crypto` after the asset in `/analyse`, `/smart_alert`,
+`/record buy`, `/record sell`, `/ai_prompt` and `/ai_api_guide`.
+
+If CaSa does not find the asset, it says so and shows your assets as buttons instead.
+
+Numbers can be written with a point or a comma (`312.15` or `312,15`). Dates are written `DD/MM/YYYY`.
+
+</details>
+
+<details>
+<summary>Step-by-step inputs (guided inputs)</summary>
+
+Recording a transaction, adding a plan, adding an event, setting a target weight and choosing the pause are
+step-by-step inputs: CaSa asks, you tap a button or send the value as a normal message. Every step has
+**✖ Cancel**. Only one such input is active at a time; starting another one ends the earlier one. If you tap a
+button of an input that is no longer active, CaSa tells you to start again.
+
+</details>
+
+## Your first five commands
+
+| Try this | What you get |
+|---|---|
+| `/demo 30` | A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown |
+| `/analyse` | Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm |
+| `/portfolio` | The profit and loss of your positions today and your trading result of the last 13 weeks |
+| `/alert` | One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans |
+| `/help` | A short overview of all commands, with typed examples |
+
+Three things to know:
+
+- `/demo` without a number asks with the buttons **10 s**, **30 s** and **60 s**. A typed number may be anything
+  from 0 to 120.
+- `/analyse` only knows the assets of your `assets.ini`. You can type one directly, for example
+  `/analyse Rheinmetall`, if that asset is in your list. `/analyse AAPL` works only when Apple is one of your
+  assets. The demo is the exception: it always shows Apple.
+- `/portfolio` shows positions once you have recorded your buys with `/record`. Alerts, charts and analyses work
+  without them.
 
 ## What would you like to do?
 
@@ -18,37 +98,727 @@ the buttons. The first table is sorted by what you want to do, the second lists 
 | Set how much of each stock I want to own | `/strategy` |
 | Set a buy zone, sell zone and stop for an asset | `/plan_alert` |
 | Be reminded of a date | `/event_alert` |
+| Get a second opinion from an AI | the button 🤖 Guide (File) or 🤖 Guide (API) below a message |
 | Check that CaSa is running correctly | `/status` |
 | Update, restart or pause CaSa | `/settings` |
 | See all commands | `/help` |
 
-## All commands
+---
 
-| Command | Function |
+## Analysis
+
+### `/analyse`
+
+The daily analysis of one asset, now and without an alarm.
+
+```
+/analyse
+```
+
+CaSa asks "Which daily analysis (without alarm)?" and shows your assets as buttons. With the asset in the same
+line it starts at once:
+
+```
+/analyse Rheinmetall
+```
+
+**What you get back:** first the reply "Daily analysis for … queued (without alarm)." Then one message with the
+chart of the last 100 days, the line "In short", the Chart score, for stocks the Company line, the Investment risk
+and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
+
+Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
+**🤖 Guide (API)** (see [AI Guide](#ai-guide)), and **1 year chart**.
+
+<details>
+<summary>Details: the 1 year chart, your position, a new asset</summary>
+
+- **1 year chart** sends the chart of the last 250 trading days (crypto: 250 days). That is the time the zones
+  R1/S1 come from. It shows the volume profile (how much was traded at each price) of the whole time, so you can
+  see where the volume formed and how the price passed the zones. It is only the chart, without figures. After the
+  tap a short note on the button says that the chart follows in a few seconds.
+- The folded part **What do these indicators mean?** of the message also holds **Risk**: CaSa's risk class and,
+  for stocks, the market stress.
+- At the end of the text comes **Your position** (its value and the loss down to your stop in euro) and, when the
+  asset has a plan, **Price levels**: the prices of your plan with their distance. Support, resistance and your
+  average cost are in the chart. See [Features](features.md#investment-planning).
+- For a new asset the reply "queued" adds that the night data of the asset is not loaded yet. CaSa then loads five
+  years of prices for the Investment risk first, which can take about a minute longer.
+- With `patterntraining = yes` in `[beta]` of `config.ini`, more buttons below a daily chart ask whether the chart pattern
+  is right ([Features](features.md#charts)).
+
+</details>
+
+---
+
+## Alerts
+
+### `/alert`
+
+One menu for the four alert settings. Each button is explained in one short line.
+
+```
+/alert
+```
+
+| Button | Question it answers | Same as typing |
+|---|---|---|
+| **Assets** | Which assets do you want to watch? | `/smart_alert` |
+| **Signals** | Which signals should trigger an alarm or info? | `/smart_alert_config` |
+| **Dates** | Which events do you want a reminder for? | `/event_alert` |
+| **Plans** | Which buy, sell and stop prices should alert you? | `/plan_alert` |
+
+A tap shows the same as the command. The four commands are not in the command menu, but they work when typed.
+`/plan_alert` is described under [Investment planning](#investment-planning).
+
+### `/smart_alert`
+
+Switches an asset on or off for the automatic analysis that sends alarms.
+
+```
+/smart_alert
+```
+
+**What you get back:** "Alarm analysis: … assets on. Tap to toggle." and one button per asset with **on** or
+**off**. A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
+are set in [`/strategy`](#strategy).
+
+<details>
+<summary>Typed form</summary>
+
+```
+/smart_alert goog on
+/smart_alert goog off
+```
+
+Format: `/smart_alert <symbol or name> <on|off>` (`1` and `0` work as well). CaSa answers "…: alarm on. The main
+program reloads." and then lists the assets of the alarm analysis. With a wrong input it shows the buttons.
+
+</details>
+
+### `/smart_alert_config`
+
+Sets each signal to **Alarm** (rings), **Info** (silent) or **Off**, separately for stocks and for crypto.
+
+```
+/smart_alert_config
+```
+
+**What you get back:** an overview with one button per signal and its setting in words, for example
+`Positive-5: Alarm`, or `Score>6: Stocks Info · Crypto Alarm` when the two differ. A tap opens the signal: what it
+means and all choices at once.
+
+| Row of buttons | Choices |
 |---|---|
-| **Analysis** | |
-| `/analyse` | Daily analysis of one asset without alarm (choose via buttons or `/analyse <symbol or name>`); the reply "queued" adds that it can take about a minute longer when the night data of the asset (its investment risk) is not loaded yet, e.g. for a new asset; below the chart the same buttons as below alarms: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API), and **1 year chart**: the chart of the last 250 trading days (crypto: 250 days) – the time the zones R1/S1 come from – with the volume profile (how much was traded at each price) of the whole time, to see where the volume formed and how the price passed the zones (only the chart, no figures). Folded in **What do these indicators mean?**: **Risk** (CaSa's risk class and, for stocks, the market stress). At the end of the text **Your position** (value, loss to stop-plan in euro) and, with a plan, **Price levels** (your plan's prices with their distance; support, resistance and your average cost are in the chart), see [features](features.md) |
-| 🤖 Guide (File) (button) | The complete request of the Guide (the same data and rules as 🤖 Guide (API) and the same short answer; the AI may search the web as often as it needs, below the short answer a section **At a glance** with at most four lines of CaSa's risk figures, then **Details** with everything behind it in at most six subsections – every check whose result matters with that result, the news with links, the figures used and the scenarios for three months – and at the end an **Appendix** with the plan block, the dates block, the last close of the data and the sources) as **one text file** for an AI app such as Claude or ChatGPT: no API costs, no copying of several messages. Share the file with the app (or save and attach it there), choose a strong model (Claude: Opus, ChatGPT: a thinking model), switch on the web search and send it with the short text from the message ("Follow the instructions in the attached file."). Any AI app that takes text files and can search the web works; the request was written for and tested with Claude. The answer stays in the app, without an entry in the Guide journal. A suggested plan comes as a block that starts with `/plan_alert <symbol>`: copy the whole block and send it to the bot, then it is saved (instead of the **Save as plan** button of the API answer). The confirmed dates of the next 4 weeks come the same way as a block that starts with `/event_alert <symbol>` (instead of the **Save dates** button). Below every alarm, info and `/analyse`. First you choose the language of the answer (English, Deutsch, Français): the request stays English, for German or French one line at its end asks for the answer in that language. Typing `/ai_prompt <symbol or name>` works too; it is not in the command list |
-| 🤖 Guide (API) (button, `/ai_api_guide`) | Claude API (key needed): the same data as `/ai_prompt`, answered directly in the language you choose first (English, Deutsch, Français; the question loses its buttons after the tap, so a second tap starts nothing): on top a short verdict (the main finding, its reason and when to check again: a condition and a date at the latest) - a judgement of the situation, never an instruction to buy or sell; below it CaSa's own **At a glance** (first `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data - the Guide's rating for the next three months; then CaSa's own figures: investment risk, `Price condition:` No plan, Not yet met, Met, Invalidated or Unable to verify with the condition CaSa watches, and with a stop-plan `Potential`, `Downside to stop`, `Risk distance` in daily ranges and the `Potential/risk ratio`) and **Price levels** (CaSa's figures, not the AI's), below four open sections – why and what speaks against it, each under its own headline that says what was found for this asset (the second with the confirmed dates of the next 4 weeks in one line), then 3-month plan and 5-year plan (with web search for news), when needed a short last section Checked, nothing relevant (the checks that brought nothing for the rating, e.g. big investors, only named, so the text stays short) and, only when it has a real chance of success, a trading plan with the values for `planalert.ini` – otherwise "No plan:" and why. When the asset already has a plan or an earlier Guide answer, the answer is a follow-up: what was expected, what happened since (also after a plan alert or a saved date), what that confirms and what is still open; a plan that stays as it is gets "Plan unchanged:" and no new plan. A Guide opened from the button of an older plan alert starts from that alert and says what happened since. Below the answer a note when it was cut off at its length limit or a web search failed, and the sites Claude cited as links ("Sources: reuters.com, …"; without citations the pages of its web search whose publisher the answer names, "Sources named in the answer: …"); a second request for the same asset made while the answer is still coming is not sent (each answer costs money). **✅ Save as plan** saves the plan – not tapping keeps nothing; with an active plan the message first shows what would change (old → new), the same plan again offers nothing to save, and an answer written before you changed the plan does not overwrite it; **📅 Save dates** saves the dates as events with a reminder one day before (a day the asset already has an event is skipped); below also 🟢 Record buy (🔴 Record sell when you hold the asset), they stay after saving. The rating is recorded in `guide_journal.csv` and checked against the market after 4 and 13 weeks (also for assets that are off in `assets.ini`: their prices are loaded for it) ([configuration](configuration.md#guide_journalcsv-created-automatically)) |
-| `/ai_api_plan` | Old command: now the same as the Guide (the Guide includes the plan) |
-| **Alarms and Dates** | |
-| `/alert` | One item in the command menu for the four alert settings, as buttons, each explained in one short line: **Assets** (`/smart_alert`: which assets do you want to watch?), **Signals** (`/smart_alert_config`: which signals should trigger an alarm or info?), **Dates** (`/event_alert`: which events do you want a reminder for?), **Plans** (`/plan_alert`: which buy, sell and stop prices should alert you?). A tap shows the same as the command; the four commands also work when typed; they are not in the command menu |
-| `/smart_alert` | Switch assets on/off for the alarm analysis (buttons or `/smart_alert <symbol or name> <on\|off>`); the buttons show only on/off – target weights are shown and set in `/strategy` |
-| `/strategy` | Your buying strategy: the target weight of each stock and ETF, how much is assigned and how much is still free (of 100 %). The buttons are sorted by target weight (highest first, assets without a target after them). Tap an asset, send the % as a message (`0` removes the target), then the overview comes back for the next one; a number above the free rest is rejected. Saved in `strategy.txt`, where you can also write your own rules for the AI (section `[strategy]`). `/strategie` works too |
-| `/smart_alert_config` | Alarm, info or off per signal, separately for stocks and crypto; saved in `config.ini` `[alerts]`. The overview has one button per signal with its setting in words (e.g. `Positive-5: Alarm`, or `Score>6: Stocks Info · Crypto Alarm` when they differ); a tap opens the signal with what it means and all choices at once: a row Stocks – Alarm / Info / Off, a row Crypto – Alarm / Info / Off, and All assets or Only mine (`for` in `[alerts]`), the current one marked ✓; ⬅ Back returns to the overview |
-| `/event_alert` | List upcoming dates like `/plan_alert`: each one in a box (asset, how many days left, date and description), below it **➕ Add event** (guided: asset, date, description) and **🗑 Delete event** (choose the date, with confirmation); or add one directly: `/event_alert <symbol or name> <DD/MM/YYYY> <text>`; several dates at once: the asset, then one date per line (the dates block of a Guide answer can be pasted as it is; a day the asset already has an event is skipped) |
-| `/plan_alert` | Your trading plans with status, each plan in its own box with its values as in `planalert.ini` (buy-zone, sell-zone, stop-plan, note and the 5-year view), and the buttons **➕ Add plan** and **🗑 Delete plan**. Add plan guides you step by step: asset (with its current price), buy-zone, sell-zone, stop-plan, note – each price can be skipped – then a summary to save. Delete plan asks which plan, then for confirmation. In one line still possible: `/plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>` (`-` for a value you do not use). The whole plan block of an AI answer (🤖 Guide (File)) works too, with the 5-year view. A new plan replaces the old one of the same asset |
-| **Portfolio** | |
-| `/portfolio` | Daily table of profit and loss (P&L) and the 13-week trading result (chart with P&L statement) now (otherwise the daily P&L with the evening summary, the trading result on Sundays). After a restart it shows the values of the last daily analysis ("Data as of" gives their time; saved in `daily_results.pkl`) until the next one runs |
-| `/record` | Record a transaction: buttons **🟢 Buy**, **🔴 Sell** and **Sell all**. Buy and sell go step by step: choose the asset with a button (sell: only assets you hold), then the net amount (buy: including the fee, sale: after the fee), quantity, price per unit from your statement (CaSa works out the fee; or **Skip**), wallet (a button of an earlier wallet, a new name or **No wallet**) and date (today, yesterday or other), confirm; afterwards ↩ Undo. Sell all records the full position at the current price (confirmation required). In one line: `/record buy <symbol or name> <amount €> <qty> <DD/MM/YYYY>`, `/record sell <symbol or name> <amount €> <qty>` (today), `/record sellall <symbol or name> [amount €]` |
-| `/transactions` | Transactions as a table like the daily screening (newest first, 40 per image): buttons **📋 All transactions** or one asset, or directly `/transactions all` / `/transactions <symbol or name>` (replaces `/history`) |
-| **System** | |
-| `/settings` | One item in the command menu for five buttons, each explained in one short line: **Status** (`/status`), **Update** (`/update`), **Restart** (`/restart`), **Pause** (`/pause`) and **Demo** (`/demo`). The commands also work when typed |
-| `/demo` | A sample alarm to show CaSa to someone or to record it. Choose 10, 30 or 60 seconds (or type `/demo 45`, up to 120): time to start the recording or to lock the phone. CaSa then sends an alarm for one well-known stock (Apple) with its real chart and figures of the day. The first line says **Demo – not a real signal**: the trigger shown did not happen. Nothing of yours appears – the stock does not come from `assets.ini` and counts as watched, so there is no position, plan or target weight, and nothing is written to the alarm journal. The Guide buttons below it look like those of an alarm; a tap only explains what they do (no file, no paid request). During a running analysis the demo comes after it |
-| `/status` | A small health check. On top the same as the start message (logo, version, number of crypto and stocks, device), below it a checklist of what CaSa tests right now: Telegram bot, each analysis (last run, how many ok, overdue), the files can be read (⚠ "Not used" for an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data`), the check of the loaded prices in the last runs (`Price data without notes`, or ⚠ one line per asset with its data note, see [alerts](alerts.md)), disk space (free of the total), memory used by CaSa (warning from 1 GB), CPU load (warning from 90 %), CPU temperature (Raspberry Pi, warning from 80 °C), the entries of the log file of the last 3 weeks (or since the log starts) per level: **critical errors** (CaSa or a part of it does not work until you act; ⚠ from one), **errors** (one task failed, the rest runs), **warnings** (CaSa gets over them by itself) and **network problems** (no internet, a timeout, a server or Telegram not reachable; CaSa tries again by itself), the last three always ✅ (the levels: see `logfile.txt` in [configuration](configuration.md)), one current price from Yahoo Finance, CoinGecko and Binance (Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair), the CoinGecko API key and the Claude API key and model (free requests, no tokens), one line each for Python and the packages of `requirements.txt` (`Python version ok`: 3.10 or newer; `Libs version ok`: every package is the version CaSa was tested with (`requirements.txt`); ⚠ with the names when a package is missing or is another version than the tested one, e.g. `Libs: update pandas` – `install_casa.bat`, `casa-update` on the Pi or the update button install the tested version; a newer version on PyPI is no point to check; optional packages may be missing; when PyPI does not answer, only `requirements.txt` is checked); ✅ ok, ⚠ to check, ➖ not run yet. Below, one per line: transactions, active plans and upcoming dates, running time, alarms since the start, on a Raspberry Pi 5 the power of the board and the energy since the start (`Power about 3.1 W`, `Energy about 41 Wh since start`: an estimate from the board's power chip, read every 5 minutes; without USB devices, fan and power supply losses, so a meter at the plug shows a bit more), a missing CoinGecko or Claude API key, then the next scheduled runs. The lines are short so that they fit on a phone without a line break. The button **🗑 Clear log file** asks first and then empties the log (also its older part `logfile.old.txt`), so the error counts start again. The button **📄 Show log file** sends `logfile.txt`, e.g. to pass it on for an error analysis (during a running analysis /status follows afterwards) |
-| `/update` | Look for a new CaSa release on GitHub now (otherwise daily at 19:30); with the CaSa image the answer has the button **⬆ Update now**. The answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions ([configuration](configuration.md)) |
-| `/restart` | Restart the main program (reloads all files; after a program update stop and start CaSa completely) |
-| `/pause` | Telegram pause, to test CaSa on a PC with the same bot while the Raspberry Pi keeps running: this CaSa reads no commands and sends no messages for 1 to 720 minutes. Choose 15, 30, 60 or 120 min with a button or type the minutes (also `/pause 45`). Its messages of the pause (alarms, summaries) follow afterwards with the note "Sent late: written at …, during the Telegram pause"; commands sent while no CaSa reads them are dropped. Stop CaSa on the PC before the pause ends (otherwise both report a Conflict). When the time is over, the paused CaSa says so without a sound ("Telegram active again: the pause is over, …", with the number of held messages that follow). A restart of the paused CaSa ends the pause (then without this note) |
-| `/help` | Overview of all commands (not in the command menu; typing it works) |
+| Stocks | Alarm, Info, Off |
+| Crypto | Alarm, Info, Off |
+| For whom | **All assets** or **Only mine** (only the assets you hold) |
 
-Only messages from the chat id in `config.ini` are accepted.
+The current choice is marked ✓. A tap saves at once. **⬅ Back** returns to the overview. The settings are saved in
+`config.ini`, section `[alerts]` (the last row is the value `for`); see [Configuration](configuration.md). What
+each signal means: [Understanding alerts and charts](alerts.md).
+
+### `/event_alert`
+
+Your own dates, such as a central bank meeting. CaSa reminds you one day before at 08:00, with the daily analysis
+of the asset. Quarterly results of your stocks are reminded automatically and need no entry
+([Features](features.md#events-and-reminders)).
+
+```
+/event_alert
+```
+
+**What you get back:** the upcoming dates, each in a box with the asset, how many days are left, the date and the
+description. Below the list:
+
+- **➕ Add event** asks step by step: asset, date, description.
+- **🗑 Delete event** lets you choose the date and asks for confirmation.
+
+<details>
+<summary>Typed form, several dates at once, special cases</summary>
+
+One date in one line:
+
+```
+/event_alert Nvidia 17/11/2026 Q3 earnings after market close
+```
+
+Format: `/event_alert <symbol or name> <DD/MM/YYYY> <description>`. CaSa answers "Event saved: …" and when the
+reminder comes.
+
+Several dates at once: the asset, then one date per line.
+
+```
+/event_alert Nvidia
+17/11/2026 Q3 earnings after market close
+09/12/2026 Investor day
+```
+
+- The dates block of a Guide answer can be pasted as it is, also when Telegram shows it as code. It starts with
+  `/event_alert <symbol>`.
+- A day on which the asset already has an event is skipped. CaSa lists each date with its result.
+- A date in the past is rejected. For a date today there is no reminder (reminders come one day before). For a
+  date tomorrow the reminder and the daily analysis follow right away.
+- The dates are saved in `events.ini` ([Configuration](configuration.md)).
+
+</details>
+
+---
+
+## Portfolio
+
+### `/portfolio`
+
+Your positions now, instead of waiting for the evening.
+
+```
+/portfolio
+```
+
+**What you get back:** the reply "Creating P&L table and chart …" (P&L means profit and loss), then the daily
+table of profit and loss per position and the trading result of the last 13 weeks as a chart with a short
+statement. Without the command the daily table comes with the evening summary and the trading result on Sundays
+([Features](features.md#portfolio)).
+
+<details>
+<summary>Which data is shown?</summary>
+
+The figures are those of the last daily analysis; the line "Data as of" gives their time. They are kept over a
+restart (in `daily_results.pkl`), so `/portfolio` works right away and shows them until the next daily analysis
+runs. If there are none yet, CaSa says that they come with the next daily analysis.
+
+</details>
+
+### `/record`
+
+Records a buy or a sale. CaSa has no connection to a broker: you enter what you did.
+
+```
+/record
+```
+
+**What you get back:** "What do you want to record?" with the buttons **🟢 Buy**, **🔴 Sell** and **Sell all**.
+
+Buy and Sell ask step by step:
+
+1. The asset, as a button. For a sale only the assets you hold are offered.
+2. The net amount in euro: for a buy what you paid including the fee, for a sale what you received after the fee.
+3. The quantity (shares or coins).
+4. The price per unit from your statement. CaSa works out the fee from it. Or tap **Skip**.
+5. The wallet or broker: a button of an earlier one, a new name as a message, or **No wallet**.
+6. The date: **Today**, **Yesterday** or **Other date**.
+7. A summary with **✔ Save**.
+
+After saving, CaSa confirms the transaction and offers **↩ Undo**, which removes it again.
+
+**Sell all** records your full position of one asset as a sale at the current price. CaSa shows the quantity and
+the amount and asks for confirmation (**Save sale** or **Cancel**).
+
+Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Record buy**, **🔴 Record sell** and
+**Sell all** start the same input for that asset, without the choice of the asset.
+
+<details>
+<summary>In one line</summary>
+
+```
+/record buy Qualcomm 300 2 14/11/2026
+/record sell bitcoin 650 0.01
+/record sellall Qualcomm
+/record sellall Qualcomm 312
+```
+
+| Form | Meaning |
+|---|---|
+| `/record buy <symbol or name> <amount €> <qty> <DD/MM/YYYY>` | A buy on that date. The date is needed |
+| `/record sell <symbol or name> <amount €> <qty>` | A sale with today's date |
+| `/record sellall <symbol or name> [amount €]` | The full position as a sale today, after confirmation. Without an amount the current price is used; with an amount, your real proceeds |
+
+- The one-line forms save no price per unit and no wallet. Use the buttons when you want the fee and the wallet
+  recorded.
+- If values are missing, CaSa starts the step-by-step input instead.
+- A date in the future is rejected.
+- `/record` followed by another word answers "Unknown: …" and shows the three buttons.
+- `/buy`, `/sell` and `/sellall` do the same as `/record buy`, `/record sell` and `/record sellall`.
+- The transactions are saved in `transactions.csv` ([Configuration](configuration.md)).
+
+</details>
+
+### `/transactions`
+
+Shows your recorded transactions as a table image.
+
+```
+/transactions
+```
+
+**What you get back:** "Which transactions?" with the button **📋 All transactions** and one button per asset you
+have traded. Then a table in the style of the daily screening, newest first, with the number of transactions and
+the sums bought and sold (and the fees, when recorded). 40 rows fit on one image; more are sent as several
+images.
+
+<details>
+<summary>Typed form</summary>
+
+```
+/transactions all
+/transactions Rheinmetall
+```
+
+The buttons and the typed name also work for an asset that is no longer in `assets.ini`. When nothing is found for
+the name, CaSa says so and shows the buttons.
+
+</details>
+
+---
+
+## Investment planning
+
+### `/strategy`
+
+Your buying strategy: the target weight of each stock and ETF, that is how many percent of your stocks and ETFs
+you want it to be.
+
+```
+/strategy
+```
+
+**What you get back:** "Your strategy" with the targets you have set, how much is assigned and how much is still
+free (of 100 %). Below it one button per stock and ETF, sorted by target weight (highest first, assets without a
+target after them).
+
+1. Tap an asset. CaSa asks "How many % for …?" and names what is free.
+2. Send the number as a message, for example `3`. `0` removes the target.
+3. The overview comes back for the next asset. **✅ Done** closes it.
+
+A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
+
+<details>
+<summary>Details: where it is saved, your own rules, typed form</summary>
+
+- The targets are saved in `strategy.txt`. In the same file, section `[strategy]`, you can write your own rules
+  for the AI Guide ([Configuration](configuration.md)).
+- Target weights exist for stocks and ETFs only, not for crypto.
+- `/strategie` does the same as `/strategy`.
+- A target can also be set in one line: `/smart_alert <symbol or name> target <%>`, for example
+  `/smart_alert visa target 3`. `0` removes the target.
+
+</details>
+
+### `/plan_alert`
+
+A trading plan for one asset: a buy zone, a sell zone and a stop. CaSa watches the prices and tells you when they
+are reached. A stop in CaSa is a message after the daily close, not an order at your broker. When exactly a plan
+sends a message: [Features](features.md#investment-planning).
+
+```
+/plan_alert
+```
+
+**What you get back:** your plans with their status, each in its own box with its values as in `planalert.ini`
+(`buy-zone`, `sell-zone`, `stop-plan`, the note and the 5-year view). Below the list:
+
+- **➕ Add plan** guides you step by step: the asset (CaSa shows its current price), buy zone, sell zone, stop,
+  note. Each of them can be skipped with **Skip**. Then a summary with **✔ Save**.
+- **🗑 Delete plan** asks which plan and then for confirmation.
+
+After saving, CaSa checks the new plan right away. The buy zone and the sell zone are checked every hour (stocks
+Monday to Friday from 08:00), the stop with the daily close.
+
+<details>
+<summary>In one line, the plan block of an AI answer, replacing a plan</summary>
+
+```
+/plan_alert TSMC 312.15 358.93 305.00 1/4 of the position after a rebound
+/plan_alert TSMC 312.15 358.93 - 1/4 of the position after a rebound
+```
+
+Format: `/plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>`. Write `-` for a value you do not
+use (the second example has no stop). CaSa answers "Plan saved: …" with the values and the current price.
+
+**The plan block of an AI answer.** An answer to 🤖 Guide (File) can contain a block that starts with
+`/plan_alert <symbol>` and continues with lines such as `buy-zone = …`. Copy the whole block and send it to the
+bot; it is saved with the 5-year view. It also works when Telegram shows the block as code.
+
+**Rules for the prices.** A plan needs a buy zone or a sell zone. The sell zone must be above the buy zone. The
+stop must be below the sell zone and not above the buy zone. Otherwise CaSa names the reason and saves nothing.
+
+**One plan per asset.** A new plan takes the place of the old one of the same asset, but never silently:
+
+- Sent in one line or as a block while the asset has an active plan: CaSa shows what would change (old → new) and
+  asks **✅ Replace plan** or **Keep the old plan**. The same plan again saves nothing ("Plan unchanged").
+- With **➕ Add plan**: the summary before saving says that it replaces the current plan of this asset.
+
+**Status of a plan** in the list: waiting, in the buy-zone, turned up after the buy-zone, at the sell-zone, or
+ended (with the reason).
+
+**Buttons below a plan alert.** Depending on the alert: 🟢 Record buy, 🔴 Record sell, Sell all and, when the
+plan has ended, 🗑 Delete plan.
+
+The file: `planalert.ini` ([Configuration](configuration.md)).
+
+</details>
+
+---
+
+## AI Guide
+
+The Guide is a second opinion from an AI on one asset, with your situation in mind. It is started with a button
+below every alarm, info and `/analyse`. It judges the situation; it never gives an instruction to buy or sell.
+What it is for and what it costs: [Features](features.md#ai-guide).
+
+Both buttons first ask for the language of the answer: **English**, **Deutsch** or **Français**. The request
+itself stays English; for German or French one line at its end asks for the answer in that language.
+
+### 🤖 Guide (File)
+
+CaSa sends you the complete request as **one text file** for an AI app such as Claude or ChatGPT. There are no API
+costs, and you do not have to copy several messages.
+
+How to use it:
+
+1. Tap **🤖 Guide (File)** and choose the language. CaSa answers "Creating the Guide file for … …" and sends the
+   file.
+2. Share the file with the AI app, or save it and attach it there.
+3. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search.
+4. Send it with the short text from the message: "Follow the instructions in the attached file."
+
+The answer stays in the AI app. To take a suggested plan or the dates over into CaSa, copy the block from the
+answer and send it to the bot:
+
+| Block in the answer starts with | What it saves |
+|---|---|
+| `/plan_alert <symbol>` | the suggested plan (instead of the button **Save as plan** of the API answer) |
+| `/event_alert <symbol>` | the confirmed dates of the next 4 weeks (instead of the button **Save dates**) |
+
+<details>
+<summary>Details: what the file asks for, typed command</summary>
+
+- The file holds the same data and rules as the Guide (API) and asks for the same short answer. The AI may search
+  the web as often as it needs.
+- Below the short answer the file asks for a section **At a glance** with at most four lines of CaSa's risk
+  figures. Then **Details** with everything behind it in at most six subsections: every check whose result
+  matters with that result, the news with links, the figures used and the scenarios for three months. At the end
+  an **Appendix** with the plan block, the dates block, the last close of the data and the sources.
+- Any AI app that takes text files and can search the web works. The request was written for and tested with
+  Claude.
+- An answer in an AI app makes no entry in the Guide journal.
+- Typed: `/ai_prompt` shows your assets as buttons, `/ai_prompt <symbol or name>` asks for the language at once.
+  The command is not in the command menu.
+
+```
+/ai_prompt Rheinmetall
+```
+
+</details>
+
+### 🤖 Guide (API)
+
+The same request is answered directly in Telegram by Claude. This needs your own Claude API key in `config.ini`;
+Anthropic bills each request. Without a key the button is not shown.
+
+How to use it: tap **🤖 Guide (API)** and choose the language. CaSa answers that Claude checks news, market and
+trend (about 1 minute). The question loses its buttons after the tap, so a second tap starts nothing.
+
+**What you get back:**
+
+- On top a short verdict: the main finding, its reason and when to check again (a condition and a date at the
+  latest).
+- **At a glance** and **Price levels**: CaSa's own figures, not the AI's.
+- Four open sections: why, what speaks against it, the 3-month plan and the 5-year plan.
+- A trading plan with the values for `planalert.ini`, only when it has a real chance of success. Otherwise
+  "No plan:" and why.
+
+Buttons below the answer:
+
+| Button | What it does |
+|---|---|
+| **✅ Save as plan** | Saves the suggested plan. Not tapping keeps nothing |
+| **📅 Save dates** | Saves the confirmed dates as events with a reminder one day before |
+| **🟢 Record buy** | Starts recording a buy of this asset |
+| **🔴 Record sell** | The same for a sale; shown when you hold the asset |
+
+The two Record buttons stay after saving.
+
+<details>
+<summary>The answer in detail</summary>
+
+- **At a glance** starts with `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data. That is the
+  Guide's rating for the next three months. Then CaSa's own figures follow: the Investment risk, and
+  `Price condition:` No plan, Not yet met, Met, Invalidated or Unable to verify, with the condition CaSa watches.
+  With a stop in the plan also `Potential`, `Downside to stop`, `Risk distance` in daily ranges and the
+  `Potential/risk ratio`.
+- **The four sections.** "Why" and "what speaks against it" each have their own headline that says what was found
+  for this asset; the second one names the confirmed dates of the next 4 weeks in one line. Then the 3-month plan
+  and the 5-year plan. Claude searches the web for news.
+- **Checked, nothing relevant.** When needed, a short last section names the checks that brought nothing for the
+  rating (for example big investors), without details, so the text stays short.
+- **Follow-up.** When the asset already has a plan or an earlier Guide answer, the answer is a follow-up: what was
+  expected, what happened since (also after a plan alert or a saved date), what that confirms and what is still
+  open. A plan that stays as it is gets "Plan unchanged:" and no new plan. A Guide opened from the button of an
+  older plan alert starts from that alert and says what happened since.
+- **Notes and sources.** Below the answer a note appears when it was cut off at its length limit or a web search
+  failed. The sites Claude cited follow as links ("Sources: reuters.com, …"). Without citations CaSa lists the
+  pages of the web search whose publisher the answer names ("Sources named in the answer: …").
+- **No double costs.** A second request for the same asset made while the answer is still coming is not sent,
+  because each answer costs money.
+
+</details>
+
+<details>
+<summary>Saving the plan and the dates, the Guide journal, typed commands</summary>
+
+- **Save as plan.** With an active plan the message first shows what would change (old → new). The same plan
+  again offers nothing to save. An answer written before you changed the plan does not overwrite it.
+- **Save dates.** A day on which the asset already has an event is skipped.
+- **Guide journal.** The rating is recorded in `guide_journal.csv` and checked against the market after 4 and 13
+  weeks. This also happens for assets that are off in `assets.ini`: their prices are loaded for it
+  ([Configuration](configuration.md)).
+- **Typed.** `/ai_api_guide` shows your assets as buttons, `/ai_api_guide <symbol or name>` asks for the language
+  at once. It is not in the command menu. `/ai_api_plan` does the same: the Guide includes the plan. Without a
+  Claude API key both answer that a key is needed and that `/ai_prompt` works without one.
+
+```
+/ai_api_guide Rheinmetall
+```
+
+</details>
+
+---
+
+## Settings
+
+### `/settings`
+
+One menu for five buttons, each explained in one short line.
+
+```
+/settings
+```
+
+| Button | What it does | Same as typing |
+|---|---|---|
+| **Status** | Checklist of CaSa's functions and the next runs | `/status` |
+| **Update** | Looks for a new CaSa version and installs it | `/update` |
+| **Restart** | Restarts CaSa | `/restart` |
+| **Pause** | Telegram stops here for some minutes (to test CaSa on a PC) | `/pause` |
+| **Demo** | A sample alarm after some seconds (to show or record CaSa) | `/demo` |
+
+The five commands also work when typed. Status, Update, Restart and Pause are described under
+[Administration](#administration).
+
+Where the other settings are changed:
+
+| Setting | Where |
+|---|---|
+| Which assets are watched | [`/smart_alert`](#smart_alert) |
+| Alarm, info or off per signal | [`/smart_alert_config`](#smart_alert_config) |
+| Target weights | [`/strategy`](#strategy) |
+| Everything else (times, loss limit, keys, beta versions) | the files in the folder `data`: [Configuration](configuration.md) |
+
+### `/demo`
+
+A sample alarm, to show CaSa to someone or to record it.
+
+```
+/demo
+/demo 30
+```
+
+Without a number CaSa asks "after how many seconds?" with the buttons **10 s**, **30 s** and **60 s**. The seconds
+give you time to start the recording or to lock the phone. With a number (0 to 120) it starts at once.
+
+**What you get back:** "Demo alarm in about … seconds", then an alarm for one well-known stock (Apple) with its
+real chart and figures of the day.
+
+<details>
+<summary>What the demo shows and what it leaves out</summary>
+
+- The first line says **Demo – not a real signal**: the trigger shown did not happen.
+- Nothing of yours appears. The stock does not come from `assets.ini` and counts as watched, so there is no
+  position, no plan and no target weight. Nothing is written to the alarm journal.
+- The Guide buttons below it look like those of an alarm. A tap only explains what they do: no file, no paid
+  request.
+- During a running analysis the demo comes after it.
+
+</details>
+
+### `/help`
+
+A short overview of the commands by topic, with typed examples. It is not in the command menu; typing it works.
+
+```
+/help
+```
+
+---
+
+## Administration
+
+### `/status`
+
+A small health check of CaSa.
+
+```
+/status
+```
+
+**What you get back:** at once "Bot running (…). Status of the main program follows (after a running analysis)."
+Then one message: on top the same as the start message (logo, version, number of crypto and stocks, device),
+below it a **Checklist** of what CaSa tests right now, then **Info**, then **Next** with the next scheduled runs.
+The lines are short so that they fit on a phone without a line break.
+
+| Mark | Meaning |
+|---|---|
+| ✅ | ok |
+| ⚠ | to check |
+| ➖ | not run yet |
+
+Two buttons below the status:
+
+- **📄 Show log file** sends `logfile.txt`, for example to pass it on for an error analysis.
+- **🗑 Clear log file** asks first and then empties the log (also its older part `logfile.old.txt`), so the error
+  counts start again.
+
+<details>
+<summary>Every line of the checklist</summary>
+
+| Check | What it tells you |
+|---|---|
+| Telegram bot | Whether the bot process runs |
+| Each analysis | The last run, how many assets were ok, and "overdue" when it is late |
+| Price data | The check of the loaded prices in the last runs: `Price data without notes`, or ⚠ one line per asset with its data note ([Understanding alerts and charts](alerts.md)) |
+| Files | Whether your files can be read. ⚠ "Not used" names an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data` |
+| Disk | Free space of the total |
+| Memory | Memory used by CaSa (⚠ from 1 GB) |
+| CPU load | ⚠ from 90 % |
+| CPU temperature | Raspberry Pi only, ⚠ from 80 °C |
+| Log file | The entries of the last 3 weeks (or since the log starts) per level, see below |
+| Yahoo Finance, CoinGecko, Binance | One current price from each. Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair |
+| Keys | The CoinGecko API key and the Claude API key with its model. These are free requests that use no tokens |
+| Python | `Python version ok`: 3.11 or newer |
+| Packages | `Libs version ok`: every package is the version CaSa was tested with (`requirements.txt`) |
+
+**The four levels of the log file:**
+
+| Level | Meaning | Mark |
+|---|---|---|
+| Critical errors | CaSa or a part of it does not work until you act | ⚠ from one |
+| Errors | One task failed, the rest runs | always ✅ |
+| Warnings | CaSa gets over them by itself | always ✅ |
+| Network problems | No internet, a timeout, a server or Telegram not reachable; CaSa tries again by itself | always ✅ |
+
+The levels are explained with `logfile.txt` in [Configuration](configuration.md).
+
+**Packages.** A ⚠ names the packages that are missing or have another version than the tested one, for example
+`Libs: update pandas`. `install_casa.bat`, `casa-update` on the Pi or the update button install the tested
+version. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
+answer, only `requirements.txt` is checked.
+
+**Info**, one item per line: transactions, active plans and upcoming dates, the running time, the alarms since
+the start, and a missing CoinGecko or Claude API key.
+
+**Power (Raspberry Pi 5).** Two more lines show the power of the board and the energy since the start, for
+example `Power about 3.1 W` and `Energy about 41 Wh since start`. It is an estimate from the board's power chip,
+read every 5 minutes. USB devices, the fan and the losses of the power supply are not included, so a meter at the
+plug shows a bit more.
+
+</details>
+
+### `/update`
+
+Looks for a new CaSa release on GitHub now. Without the command CaSa looks once a day at 19:30.
+
+```
+/update
+```
+
+**What you get back:** "Looking for a new CaSa version on GitHub …", then either that CaSa is up to date or the
+new version with a link to its changes. On the CaSa image for the Raspberry Pi the message has the buttons
+**⬆ Update now** and **Later**. After **Update now** CaSa installs the version and restarts; the start message
+follows in 1 to 3 minutes. Your files stay.
+
+The answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions
+([Configuration](configuration.md)). Where CaSa cannot update itself, the message names the way instead:
+`casa-update` on the Pi, otherwise the new files from GitHub (on Windows start `install_casa.bat` again, see
+[Installation](installation.md)).
+
+### `/restart`
+
+Restarts the main program and reloads all your files.
+
+```
+/restart
+```
+
+**What you get back:** "Restarting the main program …". A restart does not load new program code: after a
+program update, stop and start CaSa completely.
+
+### `/pause`
+
+A Telegram pause. It is meant for testing CaSa on a PC with the same bot while the Raspberry Pi keeps running:
+the paused CaSa reads no commands and sends no messages for 1 to 720 minutes.
+
+```
+/pause
+/pause 45
+```
+
+Without a number CaSa asks and offers the buttons **15 min**, **30 min**, **60 min** and **120 min**; you can
+also type the minutes as a message.
+
+**What you get back:** "Telegram paused for … min, until …".
+
+<details>
+<summary>What happens during and after the pause</summary>
+
+- The messages of the pause (alarms, summaries) are held and follow afterwards with the note "Sent late: written
+  at …, during the Telegram pause".
+- Commands sent while no CaSa reads them are dropped.
+- Stop CaSa on the PC before the pause ends. Otherwise both report a Conflict.
+- When the time is over, the paused CaSa says so without a sound: "Telegram active again: the pause is over, …",
+  with the number of held messages that follow.
+- A restart of the paused CaSa ends the pause, then without this note.
+
+</details>
+
+---
+
+## All commands at a glance
+
+| Command | What it does | In the command menu |
+|---|---|---|
+| [`/analyse`](#analyse) | Daily analysis of one asset, without an alarm | yes |
+| [`/alert`](#alert) | Menu: Assets, Signals, Dates, Plans | yes |
+| [`/smart_alert`](#smart_alert) | Assets on or off for the alarm analysis | no (button Assets) |
+| [`/smart_alert_config`](#smart_alert_config) | Alarm, info or off per signal | no (button Signals) |
+| [`/event_alert`](#event_alert) | Show, add and delete dates | no (button Dates) |
+| [`/plan_alert`](#plan_alert) | Show, add and delete trading plans | no (button Plans) |
+| [`/strategy`](#strategy) | Target weights of your stocks and ETFs | yes |
+| [`/portfolio`](#portfolio-1) | Daily profit and loss, 13-week trading result | yes |
+| [`/record`](#record) | Record a buy, a sale or the sale of a full position | yes |
+| [`/transactions`](#transactions) | All transactions or those of one asset | yes |
+| [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
+| [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
+| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo | yes |
+| [`/status`](#status) | Health check and log file | no (button Status) |
+| [`/update`](#update) | Look for a new version | no (button Update) |
+| [`/restart`](#restart) | Restart the main program | no (button Restart) |
+| [`/pause`](#pause) | Telegram pause of 1 to 720 minutes | no (button Pause) |
+| [`/demo`](#demo) | A sample alarm | no (button Demo) |
+| [`/help`](#help) | Overview of the commands | no |
+
+<details>
+<summary>Other command names that work as well</summary>
+
+| Typed | Does the same as |
+|---|---|
+| `/alerts` | `/alert` |
+| `/alarm` | `/smart_alert` |
+| `/price_alert` | `/plan_alert` |
+| `/strategie` | `/strategy` |
+| `/buy`, `/sell`, `/sellall` | `/record buy`, `/record sell`, `/record sellall` |
+| `/ai` | `/ai_prompt` |
+| `/ai_api_plan`, `/ai_api_decision3s` | `/ai_api_guide` |
+
+</details>
+
+**Next:** [Understanding alerts and charts](alerts.md)

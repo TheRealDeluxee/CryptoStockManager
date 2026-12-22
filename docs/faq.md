@@ -1,6 +1,6 @@
 # Frequently Asked Questions
 
-[← back to the README](../readme.md)
+[← Back to the README](../readme.md)
 
 Short answers for a first look. Each one links to the page with the details.
 
@@ -96,10 +96,28 @@ see the whole text before you upload it, and it goes to the AI app you choose. W
 ## Your data
 
 **Where is my financial information stored?**
-In the folder `data` of your CaSa folder, on your own computer. There is no CaSa server. See
-[Configuration](configuration.md); what is sent to which service is in
-[Security and your data](security.md).
+In the folder `data` of your CaSa folder, on your own computer, as plain text. There is no CaSa server, and the
+project gets nothing from your installation. The files are not encrypted: protect the computer. See
+[Privacy](../PRIVACY.md).
 
 **Who can see my Telegram messages?**
-You, in the chat with your own bot. CaSa only accepts commands from your chat. The messages travel through
-Telegram's servers; bot chats are not end-to-end encrypted.
+You, in the chat with your own bot, and Telegram: the messages travel through Telegram's servers and are stored
+there. Bot chats are not end-to-end encrypted. CaSa only accepts commands from your chat.
+
+**What do the price services learn about me?**
+Which assets you ask about, and your IP address, as with any website. Not whether or how much you own. The table
+of all services is in [Privacy](../PRIVACY.md#what-leaves-your-computer).
+
+**Does the project collect anything?**
+No. CaSa has no statistics, no error reports and no account. Only if you write to the project on GitHub does the
+maintainer see what you wrote.
+
+**How do I delete everything?**
+Delete the folder `data` (or the whole CaSa folder), the chat with your bot in Telegram, and the bot itself at
+@BotFather. Details: [Privacy](../PRIVACY.md#deleting-your-data).
+
+**Is CaSa safe?**
+It answers only your chat, keeps your keys in one file and uses encrypted connections. It cannot protect files
+on a computer that others can open. What it does and where that ends: [Security and your data](security.md).
+
+**Next:** [Features](features.md)

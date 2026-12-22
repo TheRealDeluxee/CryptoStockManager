@@ -1,65 +1,102 @@
 # Security and your data
 
-[← Back to the readme](../readme.md)
+[← Back to the README](../readme.md)
 
-CaSa is a program on your own computer or Raspberry Pi. There is no CaSa server and no account with CaSa: nobody
-but you gets your holdings, your plans or your keys from CaSa. This page says where your data is, what leaves your
-computer, how CaSa protects it and what remains your part.
+This page describes how CaSa protects your keys and your records, where the protection ends, and what remains your
+part. Which data goes to which service is on its own page: [Privacy](../PRIVACY.md).
 
-## Where your data is
+**In short**
 
-Everything of yours is in the folder `data` of the CaSa folder: the keys (`config.ini`), your assets, your
-transactions, your plans, your dates, the journals and the log. The files are plain text and are never uploaded.
-They are excluded from the program's Git repository, so an update does not touch or publish them.
+- CaSa answers only your own Telegram chat.
+- Your keys are in one file on your computer and are replaced in the log and in messages.
+- Every connection to a service on the internet is encrypted.
+- Your files are plain text and **not encrypted**. Whoever can open your computer, your Raspberry Pi or its network
+  share can read them.
+- Updates come from the project's page on GitHub and are **not signed**.
 
-## What leaves your computer
+No program can promise complete security. CaSa is a hobby project and has not been checked by an independent
+security auditor.
 
-| To | What is sent | When |
-|---|---|---|
-| Telegram | Every message, chart and file CaSa sends you, and your commands | Always. Bot chats travel through Telegram's servers and are not end-to-end encrypted |
-| Yahoo Finance | The symbols of your stocks, ETFs and indices | At every analysis |
-| CoinGecko, Binance | The names or symbols of your cryptos; your CoinGecko key if you entered one | At every analysis |
-| Alternative.me, U.S. Office of Financial Research | Nothing about you: public market figures are loaded (Fear & Greed, financial stress) | Daily |
-| GitHub, PyPI | Nothing about you: CaSa asks for the newest version | Daily and at an update |
-| Anthropic (Claude API) | The Guide request: the figures of the asset, your position in it (quantity, average cost, profit or loss), your target weight, your plan, your stored notes and your rules from `strategy.txt` | Only when you tap **Guide (API)**, and only with your own key |
+## What CaSa does
 
-The price services get symbols, never quantities or amounts. With **Guide (File)** CaSa sends the request only to
-you, as a file in Telegram; you decide which AI app gets it, and you can read all of it first.
+| Protection | What it means |
+|---|---|
+| **Only your chat** | A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log |
+| **Keys in one place** | The bot token and the optional CoinGecko and Claude keys are only in `config.ini` |
+| **Keys replaced** | In the log, on the console and in every message to Telegram a key or token is replaced by `<key>` or `<token>`, also inside an error text |
+| **Encrypted connections** | Requests to services use `https` with a checked certificate and a time limit |
+| **Text from outside is text** | Names and figures from the price services are never run as a command or used as a file name. What a button sends back is checked against your own assets before anything is written |
+| **The AI answer starts nothing** | A plan or a date from an AI answer is saved only when you tap the button below it |
+| **Fixed program versions** | An update takes a version tag from the project's repository, and the packages in the exact versions the project lists |
+| **Checked at night** | The project's tests run against the published code, and the listed package versions are compared with a public database of known vulnerabilities |
 
-## What CaSa cannot do
+## Where the protection ends
 
-- It has no access to a bank or a broker and cannot buy or sell. Transactions are a list you keep yourself.
-- It does not act on an AI answer. A plan or a date that the AI proposes is saved only when you tap the button
-  below it, and you see the exact lines first. The answer can never run a command or change a setting.
+- **Your files are not encrypted.** `transactions.csv`, your plans and the log are plain text. Encrypt the disk of
+  your computer if others can reach it (on Windows: BitLocker or device encryption).
+- **The bot token is the key to your bot.** Telegram's interface needs it as part of the web address of every
+  request. The connection is encrypted, so it is not readable on the way, but Telegram sees it, and so does
+  security software that opens encrypted connections on your computer or in a company network.
+- **Telegram can read bot chats.** They are encrypted on the way and on Telegram's servers, but not end-to-end.
+  Your messages with amounts are stored there until you delete them.
+- **Updates are not signed.** They are as trustworthy as the project's GitHub account and the package index of
+  Python. A package is fixed by its version number, not by a checksum.
+- **The log names amounts.** Keys are replaced in the log; the total value of your positions is not. Read a log
+  before you share it.
+- **A copy keeps the keys too.** When CaSa converts `config.ini` it leaves `config.ini.bak` next to it.
 
-## How CaSa protects your data
+<details>
+<summary>Technical details: keys, connections, files, updates</summary>
 
-- **Only your chat.** Every command, button and text is answered only for the chat of `config.ini`. A message from
-  any other chat is ignored and noted once in the log.
-- **Keys stay in `config.ini`.** They are sent only to the service they belong to, in an encrypted connection, and
-  never as part of a web address. In the log, on the console and in every message to Telegram a key or token is
-  replaced by `<key>` or `<token>`, also inside an error text. On the Raspberry Pi image `config.ini` is readable
-  only for your user.
-- **Encrypted connections only.** Every request uses `https` with a checked certificate and a time limit.
-- **Text from outside is treated as text.** Names and figures from the price services are escaped before they are
-  shown and are never used as a command or a file name. What a button sends back is checked against your own assets
-  before anything is written.
-- **Updates only from the project.** An update loads a version tag from the CaSa repository on GitHub, nothing
-  else, and installs the packages in the exact versions the project lists. The version name is checked before it is
-  used. The updates are not signed: they are as safe as the GitHub account of the project.
-- **Checked every night.** The tests run against the published code, and the listed package versions are compared
-  with the public database of known vulnerabilities.
+- **Authorisation:** one check runs before every handler of the bot and stops an update from any chat other than
+  the one in `config.ini`; the handlers check again. CaSa checks the chat, not the person: in a group every member
+  could control it.
+- **Keys in requests:** the CoinGecko key and the Claude key travel in the header of the request. The Telegram bot
+  token travels in the path of the address (`https://api.telegram.org/bot<token>/…`), as Telegram's Bot API
+  requires.
+- **Masking:** the exact values from `config.ini` and anything that has the form of a bot token, a Claude key or a
+  CoinGecko key are replaced in every log line, on the console and in every message to Telegram. The chat id is
+  not treated as a secret and is not replaced.
+- **Connections:** all requests of CaSa use `https` with certificate checks. Before it reports missing prices CaSa
+  tests whether Yahoo can be reached at all: it opens a connection and closes it without sending anything. Prices
+  from Yahoo are loaded by the library `yfinance`, with its own time limit where CaSa sets none.
+- **File permissions:** on the CaSa image for the Raspberry Pi the wizard writes `config.ini` readable only for
+  your user. The other files get the standard permissions of the system. On Windows the permissions of your user
+  folder apply. A file copied in over the network share is readable for other users of the Pi.
+- **Temporary files:** charts are written to a folder and deleted after they were sent. While CaSa writes one of
+  your files it first writes a complete new file (`.tmp`) and then replaces the old one; after a hard stop such a
+  file can remain. `hourly_bars` holds public prices only.
+- **Log:** `logfile.txt` starts again at about 1 MB; one older file is kept. The button below `/status` sends the
+  log to your chat or clears it.
+- **Update:** `git fetch` from the project's repository, `git checkout` of a version tag whose name is checked
+  against a strict pattern, then `pip install` with the versions of `requirements.txt`. No signature of a tag and
+  no checksum of a package is verified.
+- **Stored objects:** CaSa reads one file in Python's own storage format, `daily_results.pkl`, which it wrote
+  itself. Such a file from someone else could run code: never copy one into `data`.
+
+</details>
+
+## On the Raspberry Pi
+
+The CaSa image is set up for use inside your home network.
+
+| Access | What you should know |
+|---|---|
+| **SSH** (remote login) | Switched on, with the user name and password you set in the Imager. Choose a long password that you use nowhere else |
+| **Network share** | Optional. It shows the whole CaSa folder, your keys and the program included. Whoever has its password can read your data and change the program. Give it its own password |
+| **From the internet** | Do not make the Pi reachable from outside (no port forwarding in your router). CaSa needs no incoming connection |
 
 ## Your part
 
-- **The bot token is the key to your bot.** Whoever has it can read what the bot receives and send messages in its
-  name. If it was shown anywhere, create a new one with @BotFather (`/revoke`) and enter it in `config.ini`.
-- **Use a private chat with your bot**, not a group: CaSa checks the chat, so in a group every member could
-  control it.
-- **The network share of the Raspberry Pi** shows the whole CaSa folder, the keys included. Choose a password for
-  it that you use nowhere else, and keep the Pi inside your home network.
-- **Keep a copy of the folder `data`** somewhere else. CaSa keeps one backup of a file it converts, not a history.
-- **Before you share a log or a screenshot**, look at it: keys are replaced in the log, your holdings and amounts
-  are not.
+- **Keep the bot token to yourself.** If it was shown anywhere (a screenshot, a forum, a public issue), create a
+  new one with `/revoke` at @BotFather and enter it in `config.ini`.
+- **Use a private chat with your bot**, not a group.
+- **Lock your phone and Telegram.** Alarms and the evening summary show amounts.
+- **Keep a copy of the folder `data`** in a place only you can reach. The copy holds your keys and your
+  transactions: protect it like the original.
+- **Install updates.** Only the newest version gets fixes.
+- **Before you give a device away**, delete the CaSa folder and renew the keys.
 
-Found a security problem? See [SECURITY.md](../SECURITY.md).
+Found a security problem? See the [security policy](../SECURITY.md).
+
+**Next:** [Privacy](../PRIVACY.md)

@@ -1,5 +1,11 @@
 # Do the alerts predict anything? What the backtest says
 
+[← Back to the README](../readme.md)
+
+This page answers one question: how reliable are CaSa's signals? The first two sections give the answer and the
+few statistical words in plain language; they are enough for most readers. The sections after them show the
+method, every result, the limits and the research, for readers who want to check it.
+
 **In short: the tests found no reliable evidence that the price moves better (or worse) after one of CaSa's signals
 than after an ordinary market day. Smaller effects may exist that these tests could not detect. An alert points
 you to a change worth looking into. This page shows how that was tested, what came out, what research says about
@@ -9,6 +15,63 @@ it, and why CaSa is still useful.**
 > independent study and not investment advice. The scripts, the rules and every single test are public:
 > [backtests/](../backtests/README.md) and [the full method and result log](dev/backtesting.md). Figures as of
 > 20/12/2026.
+
+## On this page
+
+- [The main results and what they mean for you](#the-main-results-and-what-they-mean-for-you)
+- [Words used on this page](#words-used-on-this-page)
+- [The question](#the-question)
+- [How it was tested](#how-it-was-tested)
+- [The result for the eight alerts](#the-result-for-the-eight-alerts)
+  ([the rules that were tested and the rules of today](#the-rules-that-were-tested-and-the-rules-of-today))
+- [What else was tried](#what-else-was-tried)
+- [What this result can and cannot say](#what-this-result-can-and-cannot-say)
+- [What research says](#what-research-says)
+- [Conclusion: what CaSa is for](#conclusion-what-casa-is-for)
+- [Sources](#sources)
+
+## The main results and what they mean for you
+
+A backtest tries a signal on past prices. Here it covers ten years of daily prices.
+
+| What the test found | What it means in practice |
+|---|---|
+| **No alert passed.** Averaged over the eight alerts, the price was +0.4 points (one group of stocks) and −0.1 points (the other group) away from an ordinary day after 60 trading days | After an alert the price did about what it does after any ordinary day. An alert is a reason to look, not a reason to buy or sell |
+| **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an ordinary day | The word "Buy" in the name of a signal is not a recommendation |
+| **The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left | A figure that looks good can come from the whole market and not from the signal |
+| **Nine further ideas** were tested with the same rules, among them chart patterns. None showed an edge | A chart pattern in a message describes the chart. It is not a forecast |
+| **Crypto:** too few cases that do not overlap | For cryptocurrencies the test allows no conclusion either way |
+| **The test has limits.** With ten years of prices it could only have seen an edge of roughly 2 to 6 points in 60 days | "No proven edge" is not "proved useless". A smaller effect may exist, in either direction; this test cannot show it |
+
+**Two of the eight alerts were not measured in today's form.** Score>6 and Oversold were tested with the limit 8
+of an earlier form of the internal score. Today's limit is 6, and the returns after these two alarms were not
+measured again. See
+[the rules that were tested and the rules of today](#the-rules-that-were-tested-and-the-rules-of-today).
+
+**How to use CaSa with this result:**
+
+- Read an alert as a notice: something changed in an asset you care about.
+- Use the Guide as the next step. It is a second opinion to read critically, not an order.
+- Decide yourself. No signal, no score and no AI answer in CaSa has earned the right to decide for you.
+
+More on this: [Conclusion: what CaSa is for](#conclusion-what-casa-is-for).
+
+## Words used on this page
+
+| Word | In plain words |
+|---|---|
+| Backtest | Trying a signal on past prices: what happened after each time it appeared? |
+| Point | A percentage point of return. "+1.4 points" means: 1.4 percentage points more than the comparison |
+| Excess | How many points better (or worse) the price did after a signal than on an average day of the same stock in the same years |
+| Edge | A proven advantage over an ordinary day. "No edge" on this page means: none could be shown |
+| Variant, attempt | One version of a rule that was tried. Every one counts, also those that showed nothing |
+| Hurdle | How good a result must be to count as more than luck. It grows with the number of attempts |
+| The value in brackets | The excess divided by its own uncertainty (statisticians call it the t value). Below about 2 a result cannot be told from chance; CaSa's rule asks for more than 4 |
+| Deflated Sharpe ratio | The Sharpe ratio sets a return against how much it swings. "Deflated" means: it is compared with the result that the best of all attempts reaches by luck alone |
+| Probability of backtest overfitting | How likely it is that the variant chosen as "best" on one part of the data does badly on the rest |
+| Permutation test | The same test with randomly chosen days in place of the signal days. A real signal must do clearly better than the random days |
+| Out of sample | On prices that were not used to find or to choose the rule |
+| Survivorship bias | A list of companies that are large today holds only the ones that survived and mostly rose. That makes past results look better than they were for an investor at the time |
 
 ## The question
 
@@ -63,6 +126,44 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | 100-day high | fall | +0.7 (0.9) | +0.2 (0.1) |
 
 ¹ Measured with the limit 8 of an earlier form of the internal score; the limit 6 of today's score gives about as many signals, its results were not measured again.
+
+### The rules that were tested and the rules of today
+
+The footnote ¹ marks two rows whose rule changed after the measurement. Both signals are built on CaSa's internal
+score, the sum behind the chart score.
+
+| | Measured in the test | In CaSa today |
+|---|---|---|
+| Internal score | An earlier form that counted the 5-day move (ROC5) twice | Counts the 5-day move once; runs from −15 to +15 |
+| Score>6 | Internal score above 8 | Internal score above 6 |
+| Oversold | Internal score of −8 or lower before the turn | Internal score of −6 or lower before the turn |
+| Excess after 60 days | The two rows of the table above | **Not measured** |
+
+> **Read the two rows with this in mind.** They are results of the earlier rule, not of today's alarms. For
+> today's limit only the *number* of signals was counted, no return. Whether today's Score>6 and Oversold do
+> better, worse or the same after 60 days is not known. CaSa therefore treats them like every other alert: no
+> proven edge.
+
+<details>
+<summary>What exactly was counted for today's limit?</summary>
+
+The limit 6 was chosen so that the alarm comes about as often as before, not because of any return.
+
+- **Score>6:** in the stocks of the test, today's score was above 6 on 3,458 signal days; the earlier score was
+  above 8 on 3,621. 64 % of today's signal days were signal days of the earlier rule too. So about a third of
+  today's signal days were not signal days of the rule that was tested.
+- **Oversold:** days with a score at or below the limit: 10,033 with today's score and −6, against 8,950 with the
+  earlier score and −8.
+
+The count and its rule are in [the full method and result log](dev/backtesting.md).
+
+</details>
+
+The other six rows carry no such mark. CaSa has two more signals that are not in this table: the pattern breakout
+(chart patterns were tested on their own, see [What else was tried](#what-else-was-tried)) and the Loss limit,
+which is a mark you set yourself and not a forecast.
+
+### What the table shows
 
 - **No signal passed.** On average the eight alerts are at zero: +0.4 points in one group, −0.1 in the other.
 - **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an
@@ -188,3 +289,5 @@ other sources.
 
 More detail: [the table per signal and how to read an alert](alerts.md) ·
 [method, rules and every test](dev/backtesting.md) · [the scripts](../backtests/README.md)
+
+**Next:** [Understanding alerts and charts](alerts.md)

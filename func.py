@@ -3373,9 +3373,11 @@ def score_only(df):
 
 PERCENTILE_STEPS = 5          # squares per bar (one square = 20 %); an emoji is about two characters wide on
                               # the phone: 5 keep a line at about 36 characters, one line on the phone
-# Empty square with the emoji sign (U+FE0F): without it Telegram on Windows draws the white square as a small
-# letter next to the large coloured emoji squares (12/12/2026); the phone shows both the same anyway.
-PERCENTILE_EMPTY = '\u2b1c\ufe0f'
+# Empty square: the white square button (U+1F533). Like the coloured squares it exists only as an emoji, so
+# every Telegram app draws it as wide as they are. The white square U+2B1C, also with the emoji sign U+FE0F,
+# was drawn as a small letter in the table by Telegram on Windows and shifted the column (the user, 12/12 and
+# 22/12/2026).
+PERCENTILE_EMPTY = '\U0001f533'
 # colour of the filled squares: 1 = good for the asset (raises the score), 0 = neutral, -1 = bad (lowers it)
 PERCENTILE_COLOURS = {1: '🟩', 0: '🟨', -1: '🟥'}
 
@@ -4221,7 +4223,7 @@ def glossary_link(text, anchor):
 
 
 def percentile_bar(percent, label='>{:.0f}%', tone=0):
-    """Bar for 'higher than on x % of the last 100 values', e.g. '🟩🟩⬜⬜⬜ >40%'; label: text after the bar.
+    """Bar for 'higher than on x % of the last 100 values', e.g. '🟩🟩🔳🔳🔳 >40%'; label: text after the bar.
     tone: colour of the filled squares (PERCENTILE_COLOURS); at least one square, so the colour always shows."""
     filled = min(PERCENTILE_STEPS, max(1, round(percent / 100 * PERCENTILE_STEPS)))
     square = PERCENTILE_COLOURS.get(tone, PERCENTILE_COLOURS[0])

@@ -15,7 +15,7 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b10** (tag `beta-0.1.38b10`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b11** (tag `beta-0.1.38b11`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
@@ -28,7 +28,8 @@ the repo is public. Last update: 21/12/2026.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
-- **After b10, not committed (22/12/2026): security review.** Section "Security rules" in `CLAUDE.md` (private repository, pushed) and `pip-audit` as a reporting job of the private workflow. Fixed in the code: the bot reads config.ini like main.py, keys masked in every message to Telegram (`func.pushover*`, `telegram_bot._safe`), button data checked (`_button_asset`). New `SECURITY.md`, `docs/security.md`. Four new tests in `tests/test_bot.py`, `tests/conftest.py` keeps the real send functions (834 pass). GitHub: secret scanning, push protection and Dependabot alerts are on; private vulnerability reporting is off although `SECURITY.md` names it - ask the user. The list of what was left as it is: `status.md`.
+- **b11 (22/12/2026), committed and pushed:** the reworked user documentation (all pages), `PRIVACY.md` with the rewritten `docs/security.md` and `SECURITY.md`, and the new empty square of the bars (`func.PERCENTILE_EMPTY`, test changed; 834 pass). `CLAUDE.md` has a new section "Privacy rules". Open questions to the user and the list of suspected small faults: `status.md`, first entry.
+- **Committed and pushed after b10 (22/12/2026): security review.** Section "Security rules" in `CLAUDE.md` (private repository, pushed) and `pip-audit` as a reporting job of the private workflow. Fixed in the code: the bot reads config.ini like main.py, keys masked in every message to Telegram (`func.pushover*`, `telegram_bot._safe`), button data checked (`_button_asset`). New `SECURITY.md`, `docs/security.md`. Four new tests in `tests/test_bot.py`, `tests/conftest.py` keeps the real send functions (834 pass). GitHub: secret scanning, push protection and Dependabot alerts are on; private vulnerability reporting is off although `SECURITY.md` names it - ask the user. The list of what was left as it is: `status.md`.
 - **b10 (22/12/2026):** the internal score counts ROC5 once
   (-15..+15) with the limit 6 / -6 (`func.SCORE_LIMIT`; shown "Score>6", key `score8`); formulas in
   `docs/glossary.md` (GitHub math blocks, not seen rendered); backtests: limit by count (`score_limit.py`),

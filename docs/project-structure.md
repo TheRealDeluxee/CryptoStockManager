@@ -1,6 +1,6 @@
 # Project Structure
 
-[← back to the README](../readme.md)
+[← Back to the README](../readme.md)
 
 | File | Purpose |
 |---|---|
@@ -18,3 +18,5 @@
 | `data/risk_cache.json` | The investment risk of your assets, computed at night; alarms read it (created automatically, private) |
 | `requirements.txt` | The Python packages CaSa needs, in the exact versions it was tested with: every installation and update gets these versions |
 | `quality_list.txt` | Comparison list of the quality figures: 330 large companies, 30 per sector, listed in the USA or European (chosen by `backtests/quality_list.py`; changed only by an update) |
+
+**Next:** [Configuration](configuration.md)
