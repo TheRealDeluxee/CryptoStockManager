@@ -15,7 +15,7 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b9** (tag `beta-0.1.38b9`): the Guide
+- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b10** (tag `beta-0.1.38b10`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.
@@ -28,7 +28,7 @@ the repo is public. Last update: 21/12/2026.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
-- **After b9, committed on main, not pushed, no beta (22/12/2026):** the internal score counts ROC5 once
+- **b10 (22/12/2026):** the internal score counts ROC5 once
   (-15..+15) with the limit 6 / -6 (`func.SCORE_LIMIT`; shown "Score>6", key `score8`); formulas in
   `docs/glossary.md` (GitHub math blocks, not seen rendered); backtests: limit by count (`score_limit.py`),
   comparison window of the score (`score_window.py`: no window released, 8 trials), rule 18c (depot with 100

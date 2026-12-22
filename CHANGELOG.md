@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b10] – 2026-12-22 (beta)
+
 ### Added
 
 - A "Sponsor" button on the GitHub page of CaSa, and a link "Support CaSa" next to "CaSa on GitHub" at the end of the start message
