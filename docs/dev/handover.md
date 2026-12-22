@@ -16,8 +16,8 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.38** (tag `v0.1.38`, 22/12/2026): the betas 0.1.38b1-b14 as one version, one
-  entry in `CHANGELOG.md`. **Newest beta: 0.1.39b7** (tag `beta-0.1.39b7`, 22/12/2026; sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
+- **Newest stable release: 0.1.39** (tag `v0.1.39`, 22/12/2026): the betas 0.1.39b1-b7 as one version, one
+  entry in `CHANGELOG.md`; no beta is newer. **Newest beta: 0.1.39b7** (tag `beta-0.1.39b7`, 22/12/2026; sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
   the issue forms on GitHub (`.github/ISSUE_TEMPLATE/`), the version question of `install_casa.bat`, a button "Install tested
   versions" below a package warning of `/status`, the link "Suggest an idea" in the start message. Details: status.md, first entries.
 - The roadmap has no point "beta versions on Windows" (the user took it out), although the installer now asks.

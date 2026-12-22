@@ -105,7 +105,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (29 entries)</summary>
+<summary>What is already part of CaSa (31 entries)</summary>
 
 **Usability**
 
@@ -121,7 +121,10 @@ Ideas that are only built when a test or a precondition allows it.
 - **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
-- **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image).
+- **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
+  runs, one button goes back to the stable version.
+- **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a
+  button that installs the tested ones (CaSa image).
 - **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
   in and gives you the last log lines as a file, with keys and amounts replaced.
 - **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
@@ -190,6 +193,8 @@ Ideas that are only built when a test or a precondition allows it.
 **Portfolio**
 
 - **Total value and daily P&L** (profit and loss) in the evening summary.
+- **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
+  above or below your target, the trading result shows realised, unrealised and total.
 - **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**

@@ -9,67 +9,29 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.39b7] – 2026-12-22 (beta)
+## [0.1.39] – 2026-12-22
 
 ### Added
 - Plans can sleep until a day: `active-from = DD/MM/YYYY` in the one-line form or the block of `/plan_alert` (and in a plan the Guide suggests). Before that day CaSa checks none of the three prices and sends no message; the list shows "sleeps until …". On that day one message "Plan active" comes with the current price and its distance to the three prices
 - A plan that wakes up starts fresh: a price above the buy-zone sends no "Turn up" until it has visited the zone again, and a last daily close below the stop-plan ends the plan at once ("Ended before buying")
 - Only a purchase plan of an asset you do not hold can sleep; when you buy the asset in the meantime, the plan becomes active at the next check
-
-### Changed
-- Guide: the request says that having no saved plan is never a reason against a new plan, and that a "No plan:" sentence names its reason (also in the appendix of the request for an AI app)
-
-## [0.1.39b6] – 2026-12-22 (beta)
-
-### Changed
-- Trading result: the figures below the picture are folded as "Details" (tap to open); the three main figures are in the picture
-- Daily P&L: the line about the dividends below the picture is short, e.g. "Dividends: 76.83 €"
-
-## [0.1.39b5] – 2026-12-22 (beta)
-
-### Changed
-- Transactions picture: wider, with more room for the name, so that fewer names are shortened
-
-## [0.1.39b4] – 2026-12-22 (beta)
+- **Report a problem:** the command `/report` gives a link that opens the bug report form on GitHub with your CaSa version, computer and Python packages filled in, and the file `casa_report.txt` with the last 150 log lines, in which keys, amounts, prices and percentages are replaced. CaSa itself sends nothing to GitHub
+- GitHub: forms "Report a problem" and "Suggest an idea" instead of an empty issue; a security problem is led to the security policy. The start message ends with a third link, "Suggest an idea"
+- Windows: `install_casa.bat` asks whether you want the stable version or the test version (beta) when a beta newer than the stable version is out; Enter takes the stable one
+- `/update` while a beta version runs (CaSa image for the Raspberry Pi): a button **↩ Back to stable** goes back to the newest stable version after one question and switches beta versions off (`betaupdates = no`)
+- `/status`: when a Python package is not the tested version, a button **🔧 Install tested versions** installs the versions of `requirements.txt` and restarts CaSa (CaSa image for the Raspberry Pi; the CaSa version stays)
+- `/status` on a Raspberry Pi 5: a line with the average power since the start, e.g. "Avg power since start about 2.6 W"
 
 ### Changed
 - All pictures (chart, daily screening, daily P&L, trading result, transactions) use one font, Inter, which is part of CaSa (folder `fonts`), the same green and red, a real minus sign and a space before the currency sign; a shortened name keeps a clear gap to the value next to it
-- Trading result picture: three figures on top (realised, unrealised, total), and the open positions as their own column "Now" next to the weeks instead of on top of the current week
-- Daily P&L picture: share and target weight in two columns, and a new column **Action** with INCREASE or DECREASE when the share is more than half a percentage point away from your own target; the bars of the 1D contribution are gone
-
-## [0.1.39b3] – 2026-12-22 (beta)
-
-### Added
-- `/update` while a beta version runs (CaSa image for the Raspberry Pi): a button **↩ Back to stable** goes back to the newest stable version after one question and switches beta versions off (`betaupdates = no`)
-
-### Changed
-- `/status` on a Raspberry Pi 5: the line of the average power reads "Avg power since start about 2.6 W"
-
-## [0.1.39b2] – 2026-12-22 (beta)
-
-### Added
-- `/status` on a Raspberry Pi 5: a line with the average power since the start, e.g. "Average since start about 2.6 W"
-- `/status`: when a Python package is not the tested version, a button **🔧 Install tested versions** installs the versions of `requirements.txt` and restarts CaSa (CaSa image for the Raspberry Pi; the CaSa version stays)
-- The start message ends with a third link, "Suggest an idea": it opens the short idea form on GitHub
-
-### Changed
-- `/status`: the next run of the hourly analysis is named "crypto hourly analysis", because it runs for cryptocurrencies only
-- "Report a problem" is the command `/report` in the command menu instead of a button in `/settings`; the menu describes `/settings` with "Status, update, restart, pause, privacy"
-- `/status`: a Python package that is newer than the tested version is named as "newer than tested" instead of "update"
-- Roadmap: three ideas of the old list on GitHub taken over (Docker image, setup in Telegram, reminder after one year)
-
-### Fixed
-- GitHub: the form "Report a problem" of beta 0.1.39b1 could not be read by GitHub, which showed the empty issue instead; corrected
-
-## [0.1.39b1] – 2026-12-22 (beta)
-
-### Added
-- `/settings` → **Report a problem**: a link that opens the bug report form on GitHub with your CaSa version, computer and Python packages filled in, and the file `casa_report.txt` with the last 150 log lines, in which keys, amounts, prices and percentages are replaced. CaSa itself sends nothing to GitHub
-- GitHub: forms "Report a problem" and "Suggest an idea" instead of an empty issue; a security problem is led to the security policy
-- Windows: `install_casa.bat` asks whether you want the stable version or the test version (beta) when a beta newer than the stable version is out; Enter takes the stable one
-
-### Changed
+- Trading result picture: three figures on top (realised, unrealised, total), and the open positions as their own column "Now" next to the weeks instead of on top of the current week; the figures below the picture are folded as "Details" (tap to open)
+- Daily P&L picture: share and target weight in two columns, and a new column **Action** with INCREASE or DECREASE when the share is more than half a percentage point away from your own target; the bars of the 1D contribution are gone. The line about the dividends below the picture is short, e.g. "Dividends: 76.83 €"
+- Transactions picture: wider, with more room for the name, so that fewer names are shortened
+- Guide: the request says that having no saved plan is never a reason against a new plan, and that a "No plan:" sentence names its reason (also in the appendix of the request for an AI app)
+- `/status`: the next run of the hourly analysis is named "crypto hourly analysis", because it runs for cryptocurrencies only; a Python package that is newer than the tested version is named as "newer than tested" instead of "update"
+- The command menu describes `/settings` with "Status, update, restart, pause, privacy"
 - Windows: `install_casa.bat` no longer puts an older version over a newer CaSa without asking ("Go back to the older version …?", Enter keeps the program files)
+- Roadmap: three ideas of the old list on GitHub taken over (Docker image, setup in Telegram, reminder after one year)
 
 ## [0.1.38] – 2026-12-22
 
