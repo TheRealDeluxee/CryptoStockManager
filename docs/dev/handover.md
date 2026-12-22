@@ -89,7 +89,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
-1. Beta 0.1.39b4, not seen by Claude: the pictures on the Pi (font Inter; drawn here with invented data only); the screenshots of the docs (`telegram_message_diag.jpg`, its animation, `daily_summary.jpg`) still show the old font and colours, only the user can renew them; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was
+1. Beta 0.1.39b4, not seen by Claude: the pictures on the Pi (font Inter; drawn here with invented data only); the pictures of the docs were drawn anew with CaSa's functions (22/12/2026: chart from public prices, screening and trading result with sample figures); the animation is an explainer in its own dark style and stays; the button "Back to stable" (tests only); the form on GitHub after its correction (the user's link from the Pi was
    right; a YAML parser is in the scratchpad only, a test looks for the fault), `/report` in the command menu,
    the file `casa_report.txt`, the button "Install tested versions" (tests only: the Pi's packages all fit), and the
    version question of `install_casa.bat` (the user downloads it anew; folders have the installer of 0.1.38).

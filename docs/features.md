@@ -204,7 +204,7 @@ yours.
 and the profit and loss of your positions with a total row.
 
 <p align="center">
-  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and the score">
+  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and the score (sample figures)">
 </p>
 
 **Once a week (Sunday 12:00)** the trading result of the last 13 weeks follows: what your sales earned or lost per

@@ -1163,7 +1163,7 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
 name; on days without stock analysis only crypto:
 
-![Daily Screening of the cryptos: ranking by today's change with bar, 7-day change and score](daily_summary.jpg)
+![Daily Screening of crypto, a stock and an ETF in one table: ranking by today's change with bar, 7-day change and score (sample figures)](daily_summary.jpg)
 
 - **#**: rank, sorted by today's change (best first); the best row is tinted green when it gained
 - **Price**: current price in €
