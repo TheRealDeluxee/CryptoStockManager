@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.40b4] – 2026-12-22 (beta)
+
+### Added
+- `/new_asset` in one line takes a name behind the symbol: `/new_asset stock SAP.DE SAP`
+- A way back in the menus of the bot: **⬅ Back** below the pages of `/alert` (Assets, Signals, Dates, Plans) and of `/settings` (Pause, Demo, Privacy) shows the menu again; in `/new_asset` it leads back to the choice of the kind
+- **✖ Cancel** where a choice had none: "Delete which plan?" and "Delete which event?", the language question before a Guide, and the choice of an asset for `/analyse`, the Guide and `/transactions`
+
 ## [0.1.40b3] – 2026-12-22 (beta)
 
 ### Changed

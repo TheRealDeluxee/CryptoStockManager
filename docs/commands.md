@@ -168,7 +168,8 @@ One menu for the four alert settings. Each button is explained in one short line
 | **Dates** | Which events do you want a reminder for? | `/event_alert` |
 | **Plans** | Which buy, sell and stop prices should alert you? | `/plan_alert` |
 
-A tap shows the same as the command. The four commands are not in the command menu, but they work when typed.
+A tap shows the same as the command, and **⬅ Back** below each of the four pages shows this menu again. The four
+commands are not in the command menu, but they work when typed.
 `/plan_alert` is described under [Investment planning](#investment-planning).
 
 ### `/new_asset`
@@ -189,6 +190,8 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 4. Send another name if you like (at most 15 characters), then tap **✔ Save: on** (CaSa watches it and sends
    alarms) or **✔ Save: off** (only `/analyse` and the Guide).
 
+**⬅ Back** in steps 2 to 4 lets you choose the kind again, **✖ Cancel** ends without saving.
+
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
 reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/alert` → **Assets**.
 
@@ -196,11 +199,13 @@ reloads. In the menu you find it as the button **➕ New asset** below the list 
 <summary>In one line, the right symbol, what stays in the file</summary>
 
 ```
-/new_asset stock DHL.DE
+/new_asset stock SAP.DE
+/new_asset stock SAP.DE SAP
 /new_asset crypto cardano
 ```
 
-Format: `/new_asset <stock|etf|commodity|crypto> <symbol>`; CaSa continues with step 3.
+Format: `/new_asset <stock|etf|commodity|crypto> <symbol> [name]`; CaSa continues with step 3. Without a name it
+suggests the one of Yahoo Finance; you can still change it before saving.
 
 - **The right exchange.** The ending of a Yahoo symbol names the exchange (`.DE` Xetra, `.L` London, none = USA).
   Take the one you trade on; a listing in euro needs no exchange rate. The line "traded in USD" shows when it is
@@ -690,7 +695,8 @@ One menu for six buttons, each explained in one short line.
 no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
 the next message. What it covers and what not: [Privacy](../PRIVACY.md#how-to-send-less).
 
-The first five also work as typed commands. Status, Update, Restart and Pause are described under
+**⬅ Back** below Pause, Demo and Privacy shows this menu again. The first five also work as typed commands.
+Status, Update, Restart and Pause are described under
 [Administration](#administration).
 
 Where the other settings are changed:
