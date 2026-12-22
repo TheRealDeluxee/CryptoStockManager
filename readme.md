@@ -29,6 +29,7 @@ It runs on your own computer or a Raspberry Pi. Free and open source. No subscri
 | stick to your plan | watches your buy zone, sell zone, stop and loss limit. It never places a trade |
 | not miss a date | reminds you of quarterly results and your own dates |
 | get a second opinion | prepares a request for an AI of your choice, in plain words |
+| stay up to date | tells you when a new version is out. On the Raspberry Pi one tap installs it, your files stay |
 
 Everything in detail: [Features](docs/features.md).
 
