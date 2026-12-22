@@ -438,6 +438,27 @@ use (the second example has no stop). CaSa answers "Plan saved: …" with the va
 `/plan_alert <symbol>` and continues with lines such as `buy-zone = …`. Copy the whole block and send it to the
 bot; it is saved with the 5-year view. It also works when Telegram shows the block as code.
 
+**A plan that sleeps until a day.** Results or another date are coming and you want the plan to count only after
+them? Add `active-from = DD/MM/YYYY` to the line or to the block:
+
+```
+/plan_alert TSMC 312.15 358.93 305.00 after the yearly results active-from = 11/03/2027
+```
+
+- Before that day CaSa checks none of the three prices and sends no message. The list shows "sleeps until
+  11/03/2027".
+- On that day you get one message "Plan active" with the current price and where it stands to your three prices.
+  Stocks: at the first check from 08:00 on a weekday; a day at the weekend becomes the Monday.
+- What happened before does not count. A price that jumped above the buy zone sends no "Turn up": the price has
+  to visit the buy zone again first. A last daily close below the stop ends the plan at once ("Ended before
+  buying").
+- Only for a purchase plan of an asset you do not hold: with holdings the stop is your exit and must be watched
+  from today. If you buy while the plan sleeps, it becomes active at the next check.
+- The same line or block with another day moves the day. Without `active-from` the plan is active at once.
+- Take the trading day after the date, so that the first close after the news already counts.
+
+The prices of a sleeping plan are from before the date. Look at them again when the plan wakes up.
+
 **Rules for the prices.** A plan needs a buy zone or a sell zone. The sell zone must be above the buy zone. The
 stop must be below the sell zone and not above the buy zone. Otherwise CaSa names the reason and saves nothing.
 
@@ -447,7 +468,7 @@ stop must be below the sell zone and not above the buy zone. Otherwise CaSa name
   asks **✅ Replace plan** or **Keep the old plan**. The same plan again saves nothing ("Plan unchanged").
 - With **➕ Add plan**: the summary before saving says that it replaces the current plan of this asset.
 
-**Status of a plan** in the list: waiting, in the buy-zone, turned up after the buy-zone, at the sell-zone, or
+**Status of a plan** in the list: sleeps until a day, waiting, in the buy-zone, turned up after the buy-zone, at the sell-zone, or
 ended (with the reason).
 
 **Buttons below a plan alert.** Depending on the alert: 🟢 Record buy, 🔴 Record sell, Sell all and, when the

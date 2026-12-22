@@ -137,6 +137,7 @@ CaSa is updated often. The stable version is **0.1.38**; the points marked "beta
 
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in. *(beta)*
 - On Windows the installer asks whether you want the stable version or a test version, when one is out. *(beta)*
+- A trading plan can sleep until a day you name, for example until the day after the yearly results. Before that day CaSa checks nothing and sends no message. *(beta)*
 - Trying a test version on the Raspberry Pi? One button under `/update` takes you back to the stable version. *(beta)*
 - The pictures have a new, clearer look: one modern font everywhere, the daily profit table says whether a position is above or below your own target, and the trading result shows its three main figures on top. *(beta)*
 - You can hide the amounts of your positions, so that messages show percentages instead of euro.

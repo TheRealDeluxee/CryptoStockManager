@@ -880,7 +880,8 @@ PLAN_HEADER = """# CaSa trading plans: one plan per asset. CaSa watches the pric
 # stop-plan = 95.00    a daily close below 95 € ends the plan (may be the same as buy-zone)
 # note      = Only watch for now. CaSa alerts after a turn up; you decide whether to buy.
 #                      your plan in words (at most 160 characters), shown at the end of every message
-# start, status        set by CaSa, do not change
+# start, status        set by CaSa, do not change (a start in the future: the plan sleeps until that day,
+#                      CaSa checks no price before it - set with "active-from" in a /plan_alert block)
 #
 # 5-year view (optional, also alone without prices; e.g. from the Guide):
 # thesis-5y = Strong demand for chips for AI; buy in small steps every quarter.
@@ -958,6 +959,44 @@ def parse_breaks(text):
     return breaks
 
 
+def parse_active_from(text, today=None):
+    """'11/03/2027' (also 11.03.2027) of the line active-from of a plan block -> date; None when empty, a
+    placeholder or not in the future (the plan is then active at once). ValueError for anything else."""
+    cleaned = str(text or '').strip().strip('<>- ')
+    if not cleaned or not cleaned[0].isdigit():
+        return None
+    try:
+        day = datetime.strptime(cleaned.replace('.', '/'), '%d/%m/%Y').date()
+    except ValueError:
+        raise ValueError(f"Invalid date '{cleaned}' for active-from (format DD/MM/YYYY).") from None
+    return day if day > (today or datetime.now().date()) else None
+
+
+def plan_sleeping(plan, today=None):
+    """A plan sleeps while its start lies in the future (saved with active-from): CaSa checks none of its three
+    prices and sends no message; daily closes and visits of the buy-zone before the start never count."""
+    start = (plan or {}).get('start')
+    return (start is not None and (plan or {}).get('status') != 'ended'
+            and start > (today or datetime.now().date()))
+
+
+def plan_sleep_text(plan, today=None):
+    """'sleeps until 11/03/2027' for a sleeping plan, else ''."""
+    return f"sleeps until {plan['start']:%d/%m/%Y}" if plan_sleeping(plan, today) else ''
+
+
+def check_active_from(asset_type, symbol, support, active_from, transactions_path='transactions.csv'):
+    """A plan may only sleep when it is a purchase plan for an asset you do not hold: with holdings stop-plan is
+    the exit of the position, and a sleeping exit would watch nothing. ValueError with the reason."""
+    if active_from is None:
+        return
+    if support is None:
+        raise ValueError('active-from needs a buy-zone: only a purchase plan can sleep.')
+    if (asset_type, symbol.lower()) in held_assets(read_transactions(transactions_path)):
+        raise ValueError('active-from is not possible while you hold this asset: stop-plan is the exit of your '
+                         'position and must be watched from today. Send the plan without active-from.')
+
+
 def check_plan(support, max_entry, target, stop, long_term=False):
     """Plausibility of the four plan numbers (None = not used). ValueError with the reason.
     long_term: the plan has a 5-year view, prices may then be missing."""
@@ -1021,6 +1060,7 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
         entry = meta.get(plan['symbol'], {})
         own = entry if entry.get('prices') == _plan_prices(plan) else {}
         plan.update(ref_price=own.get('ref_price'), ref_time=own.get('ref_time', ''),
+                    wake=bool(own.get('wake')),   # saved with active-from: the message "Plan active" is still due
                     last_alert=own.get('last_alert', ''), rating=own.get('rating', ''),
                     alerts=[alert for alert in own.get('alerts', []) if isinstance(alert, dict)],
                     previous=entry.get('previous'))
@@ -1106,6 +1146,11 @@ def plan_changes(old, new):
                                           ('sell-zone', old.get('target'), new.get('target')),
                                           ('stop-plan', old.get('stop'), new.get('stop')))
              if not same(before, after)]
+    # the day a sleeping plan becomes active (new: 'active_from' of the block; old: its start in the future)
+    day = lambda value: 'none (active at once)' if value is None else f"{value:%d/%m/%Y}"
+    sleeps_until = old.get('start') if plan_sleeping(old) else None
+    if sleeps_until != new.get('active_from'):
+        lines.append(f"active-from: {day(sleeps_until)} → {day(new.get('active_from'))}")
     words = lambda text: ' '.join((text or '').split())
     if words(old.get('note')) != words(new.get('note')):
         lines.append(f"note: {words(old.get('note')) or 'none'} → {words(new.get('note')) or 'none'}")
@@ -1175,15 +1220,21 @@ def plan_lines(shown_symbol, support, max_entry, target, stop, note, start, stat
 
 
 def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, assets_path="assets.ini", today=None,
-             thesis=None, breaks=None, ref_price=None, rating=None):
+             thesis=None, breaks=None, ref_price=None, rating=None, active_from=None):
     """Save a plan (for /plan_alert); an existing plan of the same asset is replaced.
     thesis/breaks: the 5-year view; None keeps the 5-year view of the plan that is replaced (a new 3-month plan
     from /plan_alert does not delete it). The file is created with explanations if missing.
+    active_from: a day in the future - the plan sleeps until then (its start is that day, so no daily close and
+    no visit of the buy-zone before it counts); only for a purchase plan of an asset you do not hold.
     Returns (asset name, asset type, replaced)."""
     symbol = symbol.strip().lower()
     assets = read_assets(assets_path)
     asset_type = _asset_type(symbol, assets, path)
     check_plan(support, max_entry, target, stop, long_term=bool(thesis))
+    if active_from is not None and active_from <= (today or datetime.now().date()):
+        active_from = None
+    check_active_from(asset_type, symbol, support, active_from,
+                      os.path.join(os.path.dirname(os.path.abspath(path)), 'transactions.csv'))
     lines = []
     if os.path.exists(path):
         with open(path, encoding='utf-8-sig') as file:
@@ -1201,8 +1252,9 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
         thesis, breaks = old.get('thesis-5y', ''), parse_breaks(old.get('breaks-if', ''))
         review = datetime.strptime(old['review'], '%d/%m/%Y').date() if old.get('review') else None
         long_status = old.get('long-status', '')
-    new = plan_lines(shown_symbol, support, max_entry, target, stop, note, today, thesis=thesis or '',
-                     breaks=breaks or (), review=review, long_status=long_status)
+    new = plan_lines(shown_symbol, support, max_entry, target, stop, note, active_from or today, thesis=thesis or '',
+                     breaks=breaks or (), review=review or (today + timedelta(days=REVIEW_DAYS) if thesis else None),
+                     long_status=long_status)
     replaced = symbol in sections
     if replaced:
         start, end = sections[symbol]
@@ -1227,6 +1279,10 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
             entry.update(ref_price=float(ref_price), ref_time=f"{datetime.now():%d/%m/%Y %H:%M}")
         if rating:
             entry['rating'] = rating
+        if active_from is not None:
+            # wake: the message "Plan active" on its first day; split_until: a stock split while the plan sleeps
+            # is counted from the day it was saved (a sleeping plan has no first check)
+            entry.update(wake=True, saved=f"{today:%d/%m/%Y}", split_until=f"{today:%d/%m/%Y}")
         if before is not None:
             entry['previous'] = {'text': plan_text(before), 'start': f"{before['start']:%d/%m/%Y}" if before['start'] else '',
                                  'status': before['status_text'], 'ref_price': before.get('ref_price'),
@@ -1260,12 +1316,14 @@ def parse_plan_block(block):
             'thesis': ' '.join(values.get('thesis-5y', '').split()),
             'breaks': parse_breaks(values.get('breaks-if', '')),
             # the Guide's opportunity rating for this plan (optional; an unknown word is left out)
-            'rating': guide_rating(f"Opportunity: {values.get('rating', '')}") or ''}
+            'rating': guide_rating(f"Opportunity: {values.get('rating', '')}") or '',
+            # optional: the plan sleeps until this day (None: active at once)
+            'active_from': parse_active_from(values.get('active-from', ''))}
     check_plan(plan['support'], plan['max_entry'], plan['target'], plan['stop'], long_term=bool(plan['thesis']))
     return plan
 
 
-_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if|rating)\s*=',
+_PLAN_BLOCK_KEY = re.compile(r'(?<![\w-])(buy-zone|sell-zone|stop-plan|note|thesis-5y|breaks-if|rating|active-from)\s*=',
                              re.IGNORECASE)
 
 

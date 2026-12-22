@@ -1274,8 +1274,9 @@ The three prices of your own plan for an asset (`/plan_alert`):
 | Stop of your plan | After a daily close below your stop; the plan ends |
 | Loss limit | When the loss of a position you hold crosses the percentage you set, in the daily analysis |
 
-A stop in CaSa is a message after the daily close, not an order at your broker. More:
-[Configuration](configuration.md) and [Features](features.md#investment-planning).
+A plan can sleep until a day (`active-from`), for example until the day after the yearly results: before it
+CaSa checks none of the three prices. A stop in CaSa is a message after the daily close, not an order at your
+broker. More: [Configuration](configuration.md) and [Features](features.md#investment-planning).
 
 ## The tests
 

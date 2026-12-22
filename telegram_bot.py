@@ -1444,16 +1444,28 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 PLAN_FORMAT = ('Format: /plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>\n'
                '- for a value you do not use, e.g. no stop-plan: ... 312.15 358.93 - note\n'
                'Example: /plan_alert TSMC 312.15 358.93 305 1/4 of the position after a rebound\n'
-               'Or send the whole /plan_alert block of an AI answer (🤖 Guide (File)), also with the 5-year view.')
+               'Or send the whole /plan_alert block of an AI answer (🤖 Guide (File)), also with the 5-year view.\n'
+               'A plan that sleeps until a day (no check, no message before it; only without holdings): add '
+               'active-from = DD/MM/YYYY, e.g. /plan_alert TSMC 312.15 358.93 305 active-from = 11/03/2027')
+_ACTIVE_FROM = re.compile(r'(?<![\w-])active-from\s*=\s*(\S*)', re.IGNORECASE)
+
+
+def _plan_status(plan):
+    """The status of a plan in words; a plan saved with active-from sleeps until its day."""
+    sleeps = cl.plan_sleep_text(plan)
+    if sleeps:
+        return f"💤 {sleeps} (no check before that day)"
+    status = _PLAN_STATUS_TEXT[plan['status']]
+    if plan['status'] == 'ended':
+        status += plan['status_text'][len('ended'):]
+    return status
 _PLAN_STATUS_TEXT = {'waiting': '⏳ waiting', 'buy_zone': '🟢 in the buy-zone', 'turn_up': '🔼 turned up after the buy-zone',
                      'target': '💰 at the sell-zone',
                      'ended': '⛔ ended'}
 
 
 def _plan_line(plan):
-    status = _PLAN_STATUS_TEXT[plan['status']]
-    if plan['status'] == 'ended':
-        status += plan['status_text'][len('ended'):]
+    status = _plan_status(plan)
     note = f"\n   {plan['note']}" if plan['note'] else ''
     prices = cl.plan_text(plan) or 'no 3-month plan'
     long_term = cl.plan_long_text(plan)
@@ -1464,9 +1476,7 @@ def _plan_line(plan):
 def _plan_box(plan):
     """One plan for the /plan_alert list: name and status in bold, the values in a box like in planalert.ini
     (only the fields that are filled in)."""
-    status = _PLAN_STATUS_TEXT[plan['status']]
-    if plan['status'] == 'ended':
-        status += plan['status_text'][len('ended'):]
+    status = _plan_status(plan)
     zone_top = cl.plan_zone_top(plan)
     fields = [('buy-zone', None if zone_top is None else f"{zone_top:.2f}"),
               ('sell-zone', None if plan['target'] is None else f"{plan['target']:.2f}"),
@@ -1516,7 +1526,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             values = cl.parse_plan_block(block[1])
             new = {'symbol': symbol, 'support': values['support'], 'max_entry': 0.0, 'target': values['target'],
                    'stop': values['stop'], 'note': values['note'], 'thesis': values['thesis'] or None,
-                   'breaks': values['breaks']}
+                   'breaks': values['breaks'], 'active_from': values['active_from']}
         else:
             asset_type, symbol, _, rest = _find_asset(list(args), allow_rest=True)
             if len(rest) < 3:
@@ -1525,8 +1535,16 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             value = lambda text: None if text.strip() in ('-', '') else cl.parse_price(text)
             support, target, stop = value(rest[0]), value(rest[1]), value(rest[2])
             cl.check_plan(support, 0, target, stop)
+            note = ' '.join(rest[3:])
+            found = _ACTIVE_FROM.search(note)   # "active-from = 11/03/2027" anywhere behind the three prices
+            active_from = cl.parse_active_from(found.group(1)) if found else None
+            if found and active_from is None and not found.group(1).strip('<>- '):
+                raise ValueError('active-from needs a date (format DD/MM/YYYY).')
+            note = ' '.join(_ACTIVE_FROM.sub(' ', note).split())
             new = {'symbol': symbol, 'support': support, 'max_entry': 0.0, 'target': target, 'stop': stop,
-                   'note': ' '.join(rest[3:]), 'thesis': None, 'breaks': None}
+                   'note': note, 'thesis': None, 'breaks': None, 'active_from': active_from}
+        # a plan can only sleep for an asset you do not hold: said before any question
+        cl.check_active_from(asset_type, symbol, new['support'], new['active_from'])
         # an active plan is never replaced silently: the same plan again saves nothing (start and status
         # stay), a different one shows old -> new and asks
         old = next((p for p in cl.read_plans() if p['symbol'] == symbol.lower()), None)
@@ -1537,14 +1555,17 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                                 "Nothing saved.")
                 return
             context.user_data['plan_replace'] = dict(new, base=cl.plan_signature(old))
+            starts = (f"it sleeps until {new['active_from']:%d/%m/%Y}" if new['active_from']
+                      else 'it starts again today')
             await update.message.reply_text(
-                f"This replaces your current plan for {old['name']} (it starts again today):\n"
+                f"This replaces your current plan for {old['name']} ({starts}):\n"
                 + '\n'.join(changes),
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✅ Replace plan', callback_data='plg|replace'),
                                                     InlineKeyboardButton('Keep the old plan', callback_data='plg|keep')]]))
             return
         name, _, replaced = cl.add_plan(symbol, new['support'], 0, new['target'], new['stop'], new['note'],
-                                        thesis=new['thesis'], breaks=new['breaks'])
+                                        thesis=new['thesis'], breaks=new['breaks'],
+                                        active_from=new['active_from'])
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {_safe(error)}\nNot saved.\n\n{PLAN_FORMAT}')
         return
@@ -1558,7 +1579,11 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         text += f"\nCurrent price {func.format_euro(now)}."
     except Exception:
         pass
-    if prices:
+    sleeps = cl.plan_sleep_text(plan)
+    if sleeps:
+        text += (f"\nThe plan {sleeps}: CaSa checks no price and sends no message before that day. On that day "
+                 f"you get \"Plan active\" with the price; a daily close below the stop-plan ends it at once.")
+    elif prices:
         text += ('\nBuy-zone and sell-zone are checked every hour (stocks Mon–Fri from 08:00), '
                  'the stop-plan with the daily close.')
     _cmdq(app).put({'cmd': 'plan_alerts'})   # zone or target may already be reached: check right away
@@ -1705,10 +1730,13 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                                                   'Show it with /plan_alert and send the new plan again.')
                     return
                 name, _, _ = cl.add_plan(new['symbol'], new['support'], 0, new['target'], new['stop'], new['note'],
-                                         thesis=new['thesis'], breaks=new['breaks'])
+                                         thesis=new['thesis'], breaks=new['breaks'],
+                                         active_from=new.get('active_from'))
                 _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
                 saved = next(p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower())
-                await query.edit_message_text(f"Plan replaced: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}")
+                sleeps = cl.plan_sleep_text(saved)
+                await query.edit_message_text(f"Plan replaced: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}"
+                                              + (f"\nThe plan {sleeps}." if sleeps else ''))
         elif not plan:
             await query.edit_message_text('This input is no longer active. Start again with /plan_alert.')
         elif action == 'skip':

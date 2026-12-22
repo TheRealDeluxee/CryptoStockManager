@@ -635,7 +635,7 @@ review    = 28/02/2027
 | `sell-zone` | Take partial profits at or above this price (below your average cost it is a partial sale at a loss) |
 | `stop-plan` | A daily close below this price ends the plan (may be the same as `buy-zone`) |
 | `note` | Your own conditions in words; CaSa does not check them. The explanation in the file names at most 160 characters |
-| `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, turn_up, target or ended |
+| `start`, `status` | Set by CaSa: daily closes from `start` on count for the stop-plan; `status` = waiting, buy_zone, turn_up, target or ended. A `start` in the future is a plan that sleeps until that day (see below) |
 | `thesis-5y` | 5-year view (optional, also alone without prices): why you want to own it for five years and how to build up; an investment, not trading. The explanation in the file names at most 200 characters |
 | `breaks-if` | Stocks: conditions CaSa checks once a day in the yearly accounts (quality figures): `safety risk` (Altman Z'' below 1.1), `growth below 0` (revenue fell last year), `profit lower third` (gross profit per assets in the lower third of the large companies of its sector in CaSa's comparison list and lower than the year before); comma-separated or empty |
 | `review` | Date of the next review: CaSa reminds you, then again in 3 months (after the quarterly results) |
@@ -682,6 +682,13 @@ and asks: **✅ Replace plan** or **Keep the old plan**. The same plan again sav
 stay. A plan that has ended is replaced without a question: that is a new plan, starting today. With an empty
 `thesis-5y` the 5-year view of the old plan stays. A block with an error (e.g. stop-plan above the sell-zone) is
 not saved, the answer names the reason.
+
+**A plan that sleeps until a day:** add the line `active-from = 11/03/2027` to the block (or to the one-line
+form of [`/plan_alert`](commands.md#plan_alert)). CaSa saves the day as `start` of the plan and checks no price
+and sends no message before it. On that day one message "Plan active" comes with the current price; a last daily
+close below the stop-plan ends the plan at once, and a price above the buy-zone waits for a new visit of the
+zone. It works only for a purchase plan of an asset you do not hold; when you buy it in the meantime, the plan
+becomes active at the next check. The file has no line `active-from`: write it in Telegram, not into the file.
 
 **Stock splits:** after a split the prices are per new share. CaSa converts the three prices of your plan (10:1:
 a tenth), sends one message with the old and the new prices and keeps the plan before it as `planalert.ini.bak`.
@@ -819,6 +826,9 @@ target **🔴 Record sell** (the asset is already chosen, the input starts at th
 - Date reminders from `events.ini` and the quarterly results come the same way with "Trigger: Event tomorrow,
   <date>" or "Trigger: Quarterly results tomorrow".
 - At the stop-plan the plan ends; it stays in the file and in `/plan_alert` until you delete it.
+- A plan saved with `active-from` is not checked before its day. On that day: "Plan: Plan active" with the price
+  and its distance to the three prices, or "Plan: Ended before buying" when the last daily close is already
+  below the stop-plan.
 - Buy-zone and sell-zone of stocks are checked Monday to Friday from 08:00 until midnight.
 - The stop-plan and the turn up use only finished daily closes: a stock price from an earlier day's analysis can
   be a price during that day (a US stock at 17:45), so after midnight CaSa loads the closes again before it checks

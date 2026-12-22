@@ -9,6 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b7] – 2026-12-22 (beta)
+
+### Added
+- Plans can sleep until a day: `active-from = DD/MM/YYYY` in the one-line form or the block of `/plan_alert` (and in a plan the Guide suggests). Before that day CaSa checks none of the three prices and sends no message; the list shows "sleeps until …". On that day one message "Plan active" comes with the current price and its distance to the three prices
+- A plan that wakes up starts fresh: a price above the buy-zone sends no "Turn up" until it has visited the zone again, and a last daily close below the stop-plan ends the plan at once ("Ended before buying")
+- Only a purchase plan of an asset you do not hold can sleep; when you buy the asset in the meantime, the plan becomes active at the next check
+
+### Changed
+- Guide: the request says that having no saved plan is never a reason against a new plan, and that a "No plan:" sentence names its reason (also in the appendix of the request for an AI app)
+
 ## [0.1.39b6] – 2026-12-22 (beta)
 
 ### Changed
