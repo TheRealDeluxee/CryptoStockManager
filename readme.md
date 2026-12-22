@@ -130,9 +130,31 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 
 ### Latest Version
 
-**Version 0.1.37** – all changes in [CHANGELOG.md](CHANGELOG.md).
+CaSa is updated often. The stable version is **0.1.37**; the points marked "beta" are in the test version 0.1.38 and come to everyone with the next stable version. How to get the test version: [Configuration](docs/configuration.md).
 
-CaSa uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`); each release is tagged in Git (e.g. `v0.1.10`). Beta versions for those who want new functions earlier: `betaupdates = yes` in `config.ini` ([Configuration](docs/configuration.md)). The documentation describes the newest beta.
+**Updates in December 2026**
+
+- You can hide the amounts of your positions, so that messages show percentages instead of euro. *(beta)*
+- Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7. *(beta)*
+- The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell. *(beta)*
+- A new page lists exactly which data goes to which service: [Privacy](PRIVACY.md). *(beta)*
+- The whole documentation was rewritten for beginners, with a [glossary](docs/glossary.md) that explains every figure. *(beta)*
+- Dividends count in your profit, and your stocks are shown by sector and currency. Gold and other commodities can be watched.
+- You can set how much of each stock or ETF you want to own, and write down your own rules for the AI.
+- Prices are checked before anything is calculated. A price that is too old sends no alarm.
+- A sample alarm shows what CaSa sends before you add your own assets. An [article](docs/backtest.md) says openly what the tests of the alerts found.
+
+<details>
+<summary><b>Updates in November 2026</b></summary>
+
+- Every stock message shows four figures on the company (Profit, Safety, Price, Growth) and compares the stock with its market.
+- An installer for Windows and a ready image for the Raspberry Pi.
+- The AI assessment can be read directly in Telegram, and CaSa installs its updates at the tap of a button.
+- You choose for every signal whether it rings, arrives silently or stays off. A journal records every alarm and what the price did afterwards.
+
+</details>
+
+Every change of every version is in the [changelog](CHANGELOG.md).
 
 ## License and disclaimer
 
