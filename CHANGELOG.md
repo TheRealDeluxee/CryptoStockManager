@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.40b2] – 2026-12-22 (beta)
+
+### Added
+- `/new_asset` (also the button **New asset** in `/alert` and below the list of `/smart_alert`): adds a stock, ETF, commodity or coin to `assets.ini` in Telegram. CaSa asks for the kind and the symbol, saves only a symbol it gets a price for, shows price, currency and name, and asks whether the alarm analysis is on or off. The file from before is kept as `assets.ini.bak`
+
 ## [0.1.40b1] – 2026-12-22 (beta)
 
 ### Added

@@ -1221,6 +1221,21 @@ def current_price(symbol, asset_type):
     return price
 
 
+def asset_lookup(asset_type, symbol):
+    """Is this a symbol CaSa gets prices for? For a new asset in assets.ini (/new_asset): the latest price in EUR
+    and, for a stock, Yahoo's name and trading currency. Returns {'name', 'price', 'currency'}; the name of a
+    coin is made from its CoinGecko id. Raises when no price comes."""
+    price = current_price(symbol, asset_type)
+    if not math.isfinite(price) or price <= 0:
+        raise ValueError(f'No valid price for {symbol}.')
+    if asset_type == 'crypto':
+        return {'name': symbol.replace('-', ' ').title(), 'price': price, 'currency': 'EUR'}
+    currency = str(yf.Ticker(symbol).fast_info['currency'] or '')
+    info = yahoo_info(symbol)
+    return {'name': str(info.get('shortName') or info.get('longName') or symbol), 'price': price,
+            'currency': 'GBP' if currency in ('GBp', 'GBX') else currency.upper()}
+
+
 def coingecko_check():
     """Free test of the CoinGecko key of config.ini: /ping with the key. CoinGecko answers 401 to a key it does not
     know; the price requests ignore a wrong key (tested 12/12/2026), so they cannot test it.

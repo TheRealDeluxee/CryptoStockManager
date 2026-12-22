@@ -158,7 +158,8 @@ asks for your bot and keys.
 
 Later:
 
-- After a change to `assets.ini`, send `/restart` to the bot.
+- After a change to `assets.ini`, send `/restart` to the bot. Once CaSa runs, `/new_asset` in Telegram adds an
+  asset without opening the file.
 - To change the keys or to get a new CaSa version, start `install_casa.bat` in your CaSa folder again. It asks
   whether to keep your bot and keys and whether to update the program files. Your own files stay.
 - Only one CaSa may use a Telegram bot at a time. Stop CaSa on other devices first (e.g. a Raspberry Pi).
@@ -319,7 +320,8 @@ in its folder `data`: `config.ini`, `assets.ini`, `transactions.csv`, `logfile.t
 ### Step 4: Your assets
 
 Open `data\assets.ini` on the drive (an example with Bitcoin, Ethereum and Rheinmetall is there), enter your assets
-(the format: [Configuration](configuration.md)), save and send `/restart` to the bot.
+(the format: [Configuration](configuration.md)), save and send `/restart` to the bot. Later `/new_asset` in
+Telegram adds an asset without opening the file.
 
 **Moving from an earlier installation:** copy your `config.ini`, `assets.ini`, `transactions.csv`, `events.ini`,
 `planalert.ini` and `alarm_journal.csv` into the folder `data` on the drive and send `/restart` – stop CaSa on the

@@ -24,7 +24,8 @@ the files behind them are plain text and are described here in full. Beginners n
 |---|---|---|
 | change which signals I get, as alarm (rings) or info (silent) | `/alert` → **Signals** (the same as `/smart_alert_config`) | `[alerts]` in [config.ini](#configini) |
 | switch a listed asset on or off | `/alert` → **Assets** (the same as `/smart_alert`) | [assets.ini](#assetsini) |
-| add a new asset or remove one | only in the file | [assets.ini](#assetsini) |
+| add a new asset | `/alert` → **New asset** (the same as `/new_asset`) | [assets.ini](#assetsini) |
+| remove an asset or set its comparison index | only in the file | [assets.ini](#assetsini) |
 | record a purchase or a sale | `/record` | [transactions.csv](#transactionscsv) |
 | set how much of each stock or ETF I want to own | `/strategy` | `[targets]` in [strategy.txt](#strategytxt) |
 | write down my own rules for the AI | only in the file | `[strategy]` in [strategy.txt](#strategytxt) |
@@ -34,8 +35,7 @@ the files behind them are plain text and are described here in full. Beginners n
 | use the AI answer inside Telegram | only in the file | `[anthropic]` in [config.ini](#configini) |
 | hide the amounts of my positions | `/settings` → **Privacy** | `[privacy]` in [config.ini](#configini) |
 
-A new asset cannot be added in Telegram: `/smart_alert` only switches assets that are already listed in
-`assets.ini`. Every command is explained in [Telegram commands](commands.md).
+Every command is explained in [Telegram commands](commands.md).
 
 ## Basic settings
 
@@ -421,7 +421,8 @@ version that follows it.
 
 ### assets.ini
 
-All assets known to the program. This is the one file you edit yourself. Crypto symbols are CoinGecko ids, stock
+All assets known to the program. You add an asset with [`/new_asset`](commands.md#new_asset) in Telegram or by
+writing a line into this file; removing one and the comparison index are done in the file. Crypto symbols are CoinGecko ids, stock
 symbols are Yahoo Finance symbols. Names should have at most about 15 characters; longer names are shortened with
 "…" in the daily screening.
 

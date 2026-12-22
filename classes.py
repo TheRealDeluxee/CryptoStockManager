@@ -393,6 +393,78 @@ def asset_value(name, alarms, index=''):
     return f"{name}; {'on' if alarms else 'off'}" + (f"; {index}" if index else '')
 
 
+ASSET_KINDS = {'stocks': 'Stock', 'etf': 'ETF', 'commodities': 'Commodity', 'crypto': 'Crypto'}   # section: word
+ASSET_NAME_LENGTH = 15   # names up to this length fit the tables
+
+
+def asset_symbol(section, text):
+    """The symbol of a new asset as it is written into assets.ini: a Yahoo symbol in capitals (letters, digits,
+    '.', '-' and '=', e.g. RHM.DE, BA.L, GC=F) or a CoinGecko id in small letters (letters, digits, '-').
+    ValueError for anything else: the symbol comes from a chat message and goes into a file and into requests."""
+    symbol = str(text or '').strip()
+    if section == 'crypto':
+        symbol = symbol.lower()
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,59}', symbol):
+            raise ValueError('A crypto symbol is the CoinGecko id in small letters, e.g. bitcoin or avalanche-2.')
+        return symbol
+    symbol = symbol.upper()
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9.=-]{0,14}', symbol):
+        raise ValueError('A symbol is the Yahoo Finance symbol, e.g. NVDA, RHM.DE or BA.L (letters, digits, . - =).')
+    return symbol
+
+
+def asset_name(text):
+    """A name for assets.ini from Yahoo's name or the user's message: one line, without the signs that mean
+    something in the file (; = # [ ]), at most ASSET_NAME_LENGTH characters. ValueError when nothing is left."""
+    name = ' '.join(re.sub(r'[;=#\[\]<>&\x00-\x1f]', ' ', str(text or '')).split())[:ASSET_NAME_LENGTH].strip()
+    if not name:
+        raise ValueError('The name is empty.')
+    return name
+
+
+def add_asset(section, symbol, name, alarms, path="assets.ini"):
+    """Add an asset to assets.ini (/new_asset): one new line at the end of its section ([stocks], [etf],
+    [commodities] or [crypto]; a missing section is added at the end). The other lines stay; the file before it
+    is kept as assets.ini.bak. ValueError when the symbol is already listed. Returns (asset type, symbol)."""
+    if section not in ASSET_KINDS:
+        raise ValueError(f"Unknown kind '{section}'.")
+    symbol, name = asset_symbol(section, symbol), asset_name(name)
+    asset_type = 'crypto' if section == 'crypto' else 'stock'
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    current, last, listed = None, None, set()
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            current = stripped[1:-1].strip().lower()
+            if current == section:
+                last = index
+            continue
+        if not stripped or '=' not in stripped:
+            continue
+        hidden = stripped.startswith(('#', ';'))
+        key = stripped.lstrip('#; ').split('=', 1)[0].strip().lower()
+        if current in ASSET_KINDS and not hidden:
+            listed.add(key)
+            if current == section:
+                last = index
+        elif current in ASSET_KINDS and key == symbol.lower() and ';' in stripped:
+            raise ValueError(f"{symbol} is already in {path}, hidden with # at the start of its line: remove the "
+                             f"# there.")
+    if symbol.lower() in listed:
+        raise ValueError(f"{symbol} is already in {path}.")
+    new = f"{symbol:<15}= {asset_value(name, alarms)}"
+    shutil.copy(path, path + '.bak')
+    if last is None:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += ['', f'[{section}]', new]
+    else:
+        lines.insert(last + 1, new)
+    _write_lines(path, lines)
+    return asset_type, symbol.lower()
+
+
 def read_binance_pairs(path="assets.ini"):
     """Binance pair of the cryptos (third field, e.g. "bitcoin = Bitcoin; on; BTCEUR"): only for the daily high and
     low of the chart's volume profile. {coin lower case: pair upper case}; coins without one are missing."""

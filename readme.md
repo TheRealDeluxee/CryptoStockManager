@@ -137,6 +137,7 @@ CaSa is updated often. The stable version is **0.1.39**; the points marked "beta
 
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
+- You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it. *(beta)*
 - A trading plan can tell you when the price closes above a level you set, for example a resistance. *(beta)*
 - The monthly report of the AI assessment says how often it came with a plan. *(beta)*
 - A trading plan can sleep until a day you name, for example until the day after the yearly results. Before that day CaSa checks nothing and sends no message.

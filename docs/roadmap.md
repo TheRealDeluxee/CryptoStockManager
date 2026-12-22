@@ -96,8 +96,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
 - **One result page per backtest:** today all results are in one long log for developers.
 - **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
-- **Setup in Telegram:** add assets and change settings in the chat. Today assets are entered in the file
-  `assets.ini` ([Configuration](configuration.md)).
+- **More setup in Telegram:** remove an asset, set its comparison index and change the settings of `config.ini`
+  in the chat. Adding an asset already works with `/new_asset`.
 - **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
   than one year, but sends no reminder.
@@ -105,7 +105,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (32 entries)</summary>
+<summary>What is already part of CaSa (33 entries)</summary>
 
 **Usability**
 
@@ -121,6 +121,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
+- **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
+  `assets.ini`.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
   runs, one button goes back to the stable version.
 - **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a

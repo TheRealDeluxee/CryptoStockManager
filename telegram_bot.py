@@ -566,8 +566,9 @@ HELP_TEXT = (
         "(English, German or French)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/alert – one menu with four buttons:\n"
+        "/alert – one menu with five buttons:\n"
         "  Assets (/smart_alert) – which assets the alarm analysis watches\n"
+        "  New asset (/new_asset) – add a stock, ETF, commodity or coin to assets.ini\n"
         "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
         "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
@@ -974,7 +975,139 @@ def _alarm_keyboard():
     buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}",
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in entries.items()]
-    return InlineKeyboardMarkup([buttons[i:i + 2] for i in range(0, len(buttons), 2)]), len(active)
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new')])
+    return InlineKeyboardMarkup(rows), len(active)
+
+
+# ── /new_asset: kind -> symbol (checked: do prices come?) -> name -> alarm analysis on or off -> assets.ini ──
+_ASSET_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='ast|cancel')]
+_ASSET_WORDS = {'stock': 'stocks', 'stocks': 'stocks', 'aktie': 'stocks', 'etf': 'etf', 'commodity': 'commodities',
+                'commodities': 'commodities', 'rohstoff': 'commodities', 'crypto': 'crypto', 'krypto': 'crypto'}
+_ASSET_SYMBOL_HELP = {
+    'crypto': 'Send the CoinGecko id of the coin in small letters, e.g. cardano or avalanche-2 (it is the last '
+              'part of the address of its page on coingecko.com).',
+    'stock': 'Send the Yahoo Finance symbol, e.g. NVDA, RHM.DE or BA.L. Take the exchange you trade on: the '
+             'ending says which one (.DE Xetra, .L London, none = USA).'}
+
+
+def _asset_kind_keyboard():
+    kinds = [InlineKeyboardButton(word, callback_data=f'ast|kind|{section}') for section, word in cl.ASSET_KINDS.items()]
+    return InlineKeyboardMarkup([kinds[:2], kinds[2:], _ASSET_CANCEL])
+
+
+def _asset_start(context, section):
+    for other in ('event', 'plan', 'trade', 'strategy'):   # one guided input at a time
+        context.user_data.pop(other, None)
+    context.user_data['asset'] = {'section': section, 'step': 'symbol'}
+    return context.user_data['asset']
+
+
+async def _asset_ask_symbol(message, context, section):
+    _asset_start(context, section)
+    await message.reply_text(f"New {cl.ASSET_KINDS[section].lower()}. "
+                             + _ASSET_SYMBOL_HELP['crypto' if section == 'crypto' else 'stock'],
+                             reply_markup=InlineKeyboardMarkup([_ASSET_CANCEL]))
+
+
+async def _asset_check_symbol(message, context, asset, text):
+    """The typed symbol: only one CaSa gets a price for goes on; then the name and the question on or off."""
+    section = asset['section']
+    asset_type = 'crypto' if section == 'crypto' else 'stock'
+    try:
+        symbol = cl.asset_symbol(section, text)
+        if any(key[1] == symbol.lower() for key in cl.read_assets()):
+            raise ValueError(f'{symbol} is already one of your assets.')
+    except (OSError, ValueError, configparser.Error) as error:
+        await message.reply_text(f'{_safe(error)}\nSend another symbol.',
+                                 reply_markup=InlineKeyboardMarkup([_ASSET_CANCEL]))
+        return
+    try:
+        found = await asyncio.to_thread(func.asset_lookup, asset_type, symbol)
+        name = cl.asset_name(found['name'])
+    except Exception as error:   # no prices: a typing mistake would only show at night as a failed analysis
+        func.log_print(f"New asset: no price for {symbol} ({type(error).__name__})", 'WARN')
+        source = 'CoinGecko' if asset_type == 'crypto' else 'Yahoo Finance'
+        await message.reply_text(f'{source} gives no price for {symbol}, so it is not saved. Check the spelling '
+                                 f'and send the symbol again.', reply_markup=InlineKeyboardMarkup([_ASSET_CANCEL]))
+        return
+    asset.update(step='name', symbol=symbol, name=name, price=found['price'], currency=found['currency'])
+    await _asset_ask_save(message, asset)
+
+
+async def _asset_ask_save(message, asset):
+    foreign = f" (traded in {asset['currency']})" if asset['currency'] not in ('', 'EUR') else ''
+    text = (f"Found: {asset['symbol']} at {func.format_euro(asset['price'])}{foreign}\n"
+            f"Name in CaSa: {asset['name']}\n"
+            f"Another name? Send it as a message (at most {cl.ASSET_NAME_LENGTH} characters).\n\n"
+            f"Save it with the alarm analysis on (CaSa watches it and sends alarms) or off (only /analyse and "
+            f"the Guide)?")
+    await message.reply_text(text, reply_markup=InlineKeyboardMarkup(
+        [[InlineKeyboardButton('✔ Save: on', callback_data='ast|save|on'),
+          InlineKeyboardButton('✔ Save: off', callback_data='ast|save|off')], _ASSET_CANCEL]))
+
+
+async def _on_asset_text(update, context, asset):
+    """Typed answers of /new_asset: the symbol, then (optional) another name."""
+    text = (update.message.text or '').strip()
+    if asset.get('step') == 'symbol':
+        await _asset_check_symbol(update.message, context, asset, text)
+    elif asset.get('step') == 'name':
+        try:
+            asset['name'] = cl.asset_name(text)
+        except ValueError as error:
+            await update.message.reply_text(f'{_safe(error)}\nPlease try again.')
+            return
+        await _asset_ask_save(update.message, asset)
+
+
+async def _cmd_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /new_asset: add an asset to assets.ini; /new_asset <stock|etf|commodity|crypto> <symbol> skips the questions
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    args = context.args or []
+    section = _ASSET_WORDS.get(args[0].lower()) if args else None
+    if section and len(args) >= 2:
+        await _asset_check_symbol(update.message, context, _asset_start(context, section), args[1])
+    elif section:
+        await _asset_ask_symbol(update.message, context, section)
+    else:
+        await update.message.reply_text('New asset: what is it?', reply_markup=_asset_kind_keyboard())
+
+
+async def _cb_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # buttons of /new_asset
+    query = update.callback_query
+    await query.answer()
+    app = context.application
+    if not _authorized(update, app.bot_data['chat_id']):
+        return
+    parts = query.data.split('|')
+    action = parts[1] if len(parts) > 1 else ''
+    asset = context.user_data.get('asset')
+    if action == 'new':
+        await query.message.reply_text('New asset: what is it?', reply_markup=_asset_kind_keyboard())
+    elif action == 'cancel':
+        context.user_data.pop('asset', None)
+        await query.edit_message_text('Cancelled: no asset added.')
+    elif action == 'kind' and len(parts) > 2 and parts[2] in cl.ASSET_KINDS:
+        await query.edit_message_text(f"New asset: {cl.ASSET_KINDS[parts[2]]}")
+        await _asset_ask_symbol(query.message, context, parts[2])
+    elif action == 'save' and len(parts) > 2 and parts[2] in ('on', 'off'):
+        if not asset or asset.get('step') != 'name':
+            await query.edit_message_text('This question is no longer active. Start again with /new_asset.')
+            return
+        try:
+            cl.add_asset(asset['section'], asset['symbol'], asset['name'], parts[2] == 'on')
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}\nNot saved.')
+            return
+        context.user_data.pop('asset', None)
+        _cmdq(app).put({'cmd': 'reload_assets'})
+        await query.edit_message_text(
+            f"Saved in assets.ini: {asset['symbol']} = {asset['name']}, alarm analysis {parts[2]}. The main program "
+            f"reloads. The file before it: assets.ini.bak.\n"
+            f"Next: /analyse {asset['symbol']} shows its chart; a comparison index can be added in the file.")
 
 
 async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1930,6 +2063,7 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 # /alert: the four alert settings behind one menu item; each button runs its command (which still works typed)
 # (button, the line that explains it: the user's wording; it may wrap on a phone)
 _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
+               'new': ('New asset', 'Add a stock, ETF, commodity or coin', '_cmd_new_asset'),
                'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
                'dates': ('Dates', 'Which events do you want a reminder for?', '_cmd_event'),
                'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan')}
@@ -2427,6 +2561,12 @@ async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         else:
             await _start_pause(update.message, context, update.message.text or '')
             return
+    asset = context.user_data.get('asset')   # /new_asset; another guided input started since ends it
+    if asset and any(context.user_data.get(other) for other in ('event', 'plan', 'trade', 'strategy')):
+        context.user_data.pop('asset', None)
+    elif asset and update.message is not None and _authorized(update, context.application.bot_data['chat_id']):
+        await _on_asset_text(update, context, asset)
+        return
     strategy = context.user_data.get('strategy')   # the other guided inputs end it when they start
     if (strategy and update.message is not None and _authorized(update, context.application.bot_data['chat_id'])
             and not any(context.user_data.get(other) for other in ('event', 'plan', 'trade'))):
@@ -2821,6 +2961,8 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("event_alert", _cmd_event))
     app.add_handler(CommandHandler(["plan_alert", "price_alert"], _cmd_plan))   # /price_alert: old name
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
+    app.add_handler(CommandHandler("new_asset", _cmd_new_asset))
+    app.add_handler(CallbackQueryHandler(_cb_new_asset, pattern=r"^ast\|"))
     app.add_handler(CommandHandler(["alert", "alerts"], _cmd_alerts))   # menu: the four alert commands as buttons
     app.add_handler(CallbackQueryHandler(_cb_alerts, pattern=r"^alrt\|"))
     app.add_handler(CommandHandler("smart_alert_config", _cmd_alert_config))
