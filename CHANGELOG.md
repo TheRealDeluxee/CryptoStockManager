@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b13] – 2026-12-22 (beta)
+
+### Changed
+- The empty squares of the bars in the table of figures are black squares without a border
+
 ## [0.1.38b12] – 2026-12-22 (beta)
 
 ### Added

@@ -448,7 +448,7 @@ Not every line compares with the same thing:
 | vsIndex | the strength against the index on the 100 days before |
 | Profit, Safety, Growth, Price | the large companies of the same sector, not the past |
 
-**Example.** `03 RSI14 45.4 🟩🔳🔳🔳🔳 >17%`: the RSI of 45.4 is higher than on only 17 % of the last 100 days,
+**Example.** `03 RSI14 45.4 🟩⬛⬛⬛⬛ >17%`: the RSI of 45.4 is higher than on only 17 % of the last 100 days,
 so lower than on 83 % of them. For this asset that is a low RSI, although 45 lies in the middle of the scale from
 0 to 100.
 
@@ -476,7 +476,7 @@ CaSa loads 300 daily and 450 hourly values; the last 100 are evaluated.
 
 ### The bars
 
-Example: `🟩🟩🟩🟩🔳 >77%`.
+Example: `🟩🟩🟩🟩⬛ >77%`.
 
 **What it means.** The squares and the percentage show where today's value stands within the last 100
 values: `>77%` means higher than on 77 % of them (the highest of the 100 shows `>99%`). The colour says what this
@@ -508,7 +508,7 @@ price line is green when its own points are plus and red when they are minus; a 
 volume works for the asset and red when it works against it. Light volume during a rise is red because the move
 is less convincing.
 
-**Example.** `03 RSI14 45.4 🟩🔳🔳🔳🔳 >17%`: a short bar (the RSI is low for this asset) in green (a low RSI
+**Example.** `03 RSI14 45.4 🟩⬛⬛⬛⬛ >17%`: a short bar (the RSI is low for this asset) in green (a low RSI
 raises the chart score).
 
 **When it can mislead.** Green is not "buy" and red is not "sell": the colours describe single figures, and no
@@ -568,7 +568,7 @@ Score>6 only come while the price is above its 200-day average.
 The bar does not show the trend. It shows how today's distance compares with the distance on the 100 days
 before.
 
-**Example.** `01 vsSMA200 +8.7% 🟩🔳🔳🔳🔳 >5%`: the price is 8.7 % above its rising 200-day average: the trend
+**Example.** `01 vsSMA200 +8.7% 🟩⬛⬛⬛⬛ >5%`: the price is 8.7 % above its rising 200-day average: the trend
 is up (green). The short bar says that the price is closer to its average than on 95 % of the last 100 days.
 
 **When it can mislead.**
@@ -675,7 +675,7 @@ its own history, it also works for assets whose RSI rarely reaches 30 or 70.
 The lower the RSI stands among its last 100 values, the more points it gives: +1, +2 or +3 for the lowest 30 %,
 20 % or 10 %, and −1, −2 or −3 for the highest.
 
-**Example.** `03 RSI14 45.4 🟩🔳🔳🔳🔳 >17%`. By the usual limits an RSI of 45 is neither oversold nor
+**Example.** `03 RSI14 45.4 🟩⬛⬛⬛⬛ >17%`. By the usual limits an RSI of 45 is neither oversold nor
 overbought. For this asset it is low: lower than on 83 % of the last 100 days. So the bar is green and the line
 raises the chart score. The message says: "Apple's RSI is 45, above the usual oversold limit of 30, but lower
 than on 83% of the last 100 days."
@@ -927,7 +927,7 @@ on their balance sheet); `loss` in Price with an operating loss; `no data` when 
 payment and data companies get all four lines.
 
 **Example.** "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology
-companies. The business earns well on what it owns." and `12 Price 28x 🟥🔳🔳🔳🔳 >12%`: at 28 times its
+companies. The business earns well on what it owns." and `12 Price 28x 🟥⬛⬛⬛⬛ >12%`: at 28 times its
 EBITDA the stock is cheaper than only 12 % of the large companies of its sector, so more expensive than most.
 
 **When it can mislead.**
