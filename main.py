@@ -2215,7 +2215,7 @@ class CryptoStockManager:
         top_text += '; EMA12: see bottom formation'
         rr = func.risk_reward(price, sr_zones)
         rank = details.get('rank')
-        score_text = (f"{int(details['score']):+d} (range -18 to +18, sum of RSI, 7-day average, 5-day slope and volume, "
+        score_text = (f"{int(details['score']):+d} (range -15 to +15, sum of RSI, 7-day average, 5-day slope and volume, "
                       f"each ranked against the last 100 values)"
                       + (f"; rank {rank}/10 among the scores of the last 100 days" if rank else ''))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words

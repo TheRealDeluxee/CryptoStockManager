@@ -3356,12 +3356,14 @@ def score_signals(df):
 
 
 def score_only(df):
-    """Score -18..+18 like analysis_details(), without building the message (fast, for score_rank and alarms)."""
+    """Score -15..+15 like analysis_details(), without building the message (fast, for score_rank and alarms).
+    Until 21/12/2026 the points of ROC5 were added a second time at the end (range -18..+18, from an early
+    version, no reason written down); removed on the user's word: the 5-day move counts once, with its volume."""
     signals, _ = score_signals(df)
     _, score = tech_analyse1(signals['RSI14'], 0)
     _, score = tech_analyse2(signals['ROC5'], signals['VROC5'], score)
     _, score = tech_analyse3(signals['SMA7'], signals['VMA7'], score)
-    return score + signals['ROC5']
+    return score
 
 
 PERCENTILE_STEPS = 5          # squares per bar (one square = 20 %); an emoji is about two characters wide on
@@ -4233,8 +4235,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     # Score parts: each assessment sentence raises (🟢) or lowers (🔴) the score
     text1, part_rsi = tech_analyse1(signals['RSI14'], 0)
     text2, score = tech_analyse2(signals['ROC5'], signals['VROC5'], part_rsi)
-    text3, score = tech_analyse3(signals['SMA7'], signals['VMA7'], score)
-    score += signals['ROC5']
+    text3, score = tech_analyse3(signals['SMA7'], signals['VMA7'], score)   # the sum of score_only()
 
     def row(name, shown, higher=None, label='>{:.0f}%', tone=0):
         # one line of the figure list: name, real value, bar with the position within the last 100 values
@@ -4684,10 +4685,10 @@ ALERTS = {
     #       plain description (for /smart_alert_config))
     'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', '5-day trend line +10 % (uptrend)',
                        'the trend line of the last 5 days rose more than 10 %'),
-    'score8':         (('141',), 'Score>8', 'info', 'alarm', 'score above 8 for the first time (uptrend)',
+    'score8':         (('141',), 'Score>6', 'info', 'alarm', 'score above 6 for the first time (uptrend)',
                        'the overall rating is very high for the first time'),
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
-                       'after a strong sell-off (score -8 or lower) the 12-day average turns up',
+                       'after a strong sell-off (score -6 or lower) the 12-day average turns up',
                        'after a strong fall the price turns up again'),
     'cross_ema_sell': (('201',), 'Cross-EMA Sell', 'alarm', 'alarm',
                        'the 12-day average falls below the 26-day average (only own positions)',
@@ -4713,7 +4714,7 @@ ALERTS = {
                        'head and shoulders; daily stock charts only)',
                        'a chart pattern breaks down'),
 }
-SCORE8_TRIGGER = 'High chart figures together (RSI, momentum, volume), price above the 200-day average'   # the trigger line of Score>8
+SCORE8_TRIGGER = 'High chart figures together (RSI, momentum, volume), price above the 200-day average'   # the trigger line of Score>6
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
 # Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
@@ -4723,6 +4724,11 @@ ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 
                         'high100': 'portfolio_only', 'low100': 'all', 'pattern_up': 'all',
                         'pattern_down': 'portfolio_only'}
 ALERT_KINDS = ('alarm', 'info', 'off')
+# The limit of the internal score (-15..+15) for "Score>6" (above it) and "Oversold, turning up" (at or below
+# minus it). 8 until 22/12/2026, when the score still counted the points of ROC5 twice (-18..+18); 6 keeps both
+# signals about as frequent as before (backtests/score_limit.py: 3,458 signal days against 3,621; counts only,
+# no return decided). The key of the setting stays score8 (config.ini of the users).
+SCORE_LIMIT = 6
 TURN_DAYS = 10   # Oversold / 100-day low / 100-day high: the extreme within the last 10 days, then the turn
 
 
@@ -4828,7 +4834,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
     # see emit).
-    # Trend filter: Positive-5 and Score>8 only above the SMA200 (uptrend); without 200 values it does not block.
+    # Trend filter: Positive-5 and Score>6 only above the SMA200 (uptrend); without 200 values it does not block.
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else np.nan
     uptrend = not df['Price'].iloc[-1] <= sma200
     roc_now, roc_before = df['ROC5'].iloc[-1], df['ROC5'].iloc[-2]
@@ -4845,10 +4851,10 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         emit('positive5', "121", "Buy", f"5-day trend line {roc_now:+.1f} % > +{seven_day_price_change:g} %", value_ts,
              None)
 
-    # Score>8: first daily value above 8 (no proven edge for stocks or crypto, docs/dev/backtesting.md)
-    if daily and uptrend and score > 8 and score_before() <= 8:
+    # Score>6: first daily value above SCORE_LIMIT (no proven edge for stocks or crypto, docs/dev/backtesting.md)
+    if daily and uptrend and score > SCORE_LIMIT and score_before() <= SCORE_LIMIT:
         # the trigger in words: "Score > 8" (the internal score) next to "Chart score 10/10" read like one
-        # figure with two values (review 20/12/2026); the signal keeps its name Score>8 in the settings
+        # figure with two values (review 20/12/2026); the signal keeps its name (Score>6) in the settings
         emit('score8', "141", "Buy", SCORE8_TRIGGER, value_ts,
              None)
 
@@ -4860,11 +4866,11 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     turned_up = ema is not None and len(ema) >= 3 and ema.iloc[-1] > ema.iloc[-2] <= ema.iloc[-3]
     turned_down = ema is not None and len(ema) >= 3 and ema.iloc[-1] < ema.iloc[-2] >= ema.iloc[-3]
 
-    # Oversold: after a strong sell-off (score -8 or lower within the last days) the average turns up.
+    # Oversold: after a strong sell-off (score -SCORE_LIMIT or lower within the last days) the average turns up.
     # Crypto tended to keep falling after sell-offs, therefore the default is stocks only. No SMA200 filter.
     if daily and turned_up and len(df) > TURN_DAYS + 30:
         worst = min(score_only(df.iloc[:len(df) - back]) for back in range(1, TURN_DAYS + 1))
-        if worst <= -8:
+        if worst <= -SCORE_LIMIT:
             emit('oversold', "151", "Buy", "Strong sell-off, the 12-day average turns up",
                  value_ts, None, important=False)
 

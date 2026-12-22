@@ -9,6 +9,7 @@ Prices come from Yahoo via func.get_stock (in EUR, as in CaSa) and are kept in b
 """
 import os
 import pickle
+import random
 import sys
 import time
 
@@ -881,6 +882,68 @@ def portfolio(trades, data, slots=10, start_capital=10000.0, risk=None, max_shar
                     'not bought (no stop below the entry)': invalid,
                     'avg share invested %': round(invested_days / len(calendar) * 100, 1)})
     return figures, curve
+
+
+ORDER_DRAWS = 100   # rule 18c: random orders of the signals of one day
+ORDER_SEED = 1      # fixed, so that a run can be repeated
+
+
+def portfolio_orders(trades, data, slots=10, start_capital=10000.0, risk=None, max_share=0.1, draws=ORDER_DRAWS,
+                     seed=ORDER_SEED):
+    """Rule 18c (22/12/2026): the depot of rule 18b with the signals of one day in random order. portfolio() gives
+    a free part to the trade that stands first in the list, so the order of the assets in the universe (DAX before
+    US) decided which half of the signals was bought, and the result moved by several points a year with it.
+    `draws` orders with a fixed seed; the decision uses the middle run. Returns None without trades, else a dict:
+    'middle' = curve_exact() of the run whose % per year is the median (the lower of the two middle ones),
+    'curve' and 'figures' of that run, 'low' / 'high' = the 5 % and 95 % points of % per year over the draws,
+    'list order' = curve_exact() of the order of the list (as before the rule, for the comparison), 'values' =
+    % per year of every draw."""
+    figures, curve = portfolio(trades, data, slots, start_capital, risk, max_share)
+    if not figures or len(curve) < 2:
+        return None
+    listed, rng, runs = curve_exact(curve), random.Random(seed), []
+    for _ in range(draws):
+        order = list(trades)
+        rng.shuffle(order)
+        figures, curve = portfolio(order, data, slots, start_capital, risk, max_share)
+        runs.append((curve_exact(curve)['% per year'], figures, curve))
+    runs.sort(key=lambda run: run[0])
+    values = np.array([run[0] for run in runs], dtype=float)
+    _, figures, curve = runs[(len(runs) - 1) // 2]
+    return {'middle': curve_exact(curve), 'curve': curve, 'figures': figures,
+            'low': float(np.percentile(values, 5)), 'high': float(np.percentile(values, 95)),
+            'list order': listed, 'values': values}
+
+
+def break_even_costs(trades):
+    """Extra line of a trade test (22/12/2026, description only): the costs in % per trade (buying and selling
+    together) at which the average return of the trades is zero = the average return before costs. None without
+    trades."""
+    returns = [tr['ret'] for tr in trades if tr and 'skipped' not in tr and tr.get('ret') is not None]
+    return float(np.mean(returns)) + COSTS if returns else None
+
+
+def later_entry(df, t, **kwargs):
+    """Extra line of a trade test (22/12/2026, description only): the trade of a signal on day t bought one day
+    later (at the open of day t + 2 instead of t + 1), with the same stop, target and exit: simulate_trade() from
+    the day after the signal."""
+    return simulate_trade(df, t + 1, **kwargs)
+
+
+def extra_lines(trades, later=None):
+    """The two extra lines as text: the costs at which nothing is left, and (later = the same signals with
+    later_entry) the average return bought one day later. They describe; no rule decides on them."""
+    done = [tr for tr in trades if tr and 'skipped' not in tr and tr.get('ret') is not None]
+    if not done:
+        return []
+    mean = float(np.mean([tr['ret'] for tr in done]))
+    lines = [f"costs at which nothing is left: {break_even_costs(done):.2f} % per trade (counted: {COSTS} %)"]
+    if later is not None:
+        late = [tr['ret'] for tr in later if tr and 'skipped' not in tr and tr.get('ret') is not None]
+        if late:
+            lines.append(f"bought one day later: {np.mean(late):+.2f} % per trade ({len(late)} trades) against "
+                         f"{mean:+.2f} % ({len(done)} trades), difference {np.mean(late) - mean:+.2f} points")
+    return lines
 
 
 def curve_exact(curve):

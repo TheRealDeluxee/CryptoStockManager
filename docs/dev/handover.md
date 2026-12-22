@@ -28,6 +28,12 @@ the repo is public. Last update: 21/12/2026.
 - **On the Pi: 0.1.38b4** (its log of 21/12/2026, `[beta] betaupdates = yes`): the update to a beta by the
   button worked. What the versions since 0.1.26 changed was not looked at there one by one (the list is in
   status.md).
+- **After b9, committed on main, not pushed, no beta (22/12/2026):** the internal score counts ROC5 once
+  (-15..+15) with the limit 6 / -6 (`func.SCORE_LIMIT`; shown "Score>6", key `score8`); formulas in
+  `docs/glossary.md` (GitHub math blocks, not seen rendered); backtests: limit by count (`score_limit.py`),
+  comparison window of the score (`score_window.py`: no window released, 8 trials), rule 18c (depot with 100
+  random orders, `common.portfolio_orders`) and 18d (two extra lines). decisions.md, backtesting.md.
+  Postponed until a test passes: a result page per backtest, a cross-check in TradingView.
 - **b9 (21/12/2026):** the reply to `/analyse` says when the night data of the asset is missing; the line
   Company without "(info only)". **On the Pi: 0.1.38b8** (a real `/analyse` of a stock seen in Telegram by
   the user: Company line, table order, risk class, block Risk).
@@ -35,7 +41,7 @@ the repo is public. Last update: 21/12/2026.
   `data/risk_cache.json` that a night job writes (`func.stored_risk`, `update_risks`, `main.update_risks`,
   `classes.process_data`; decisions.md "The investment risk in every alarm"). `main` is at the beta tag.
   On the PC the first run took 77 seconds for about 50 assets; on the Pi it was not measured.
-- **827 tests pass** in the `.venv` (21/12/2026, about 1 minute). The tests, `pytest.ini` and `CLAUDE.md` are
+- **830 tests pass** in the `.venv` (22/12/2026, about 1 minute). The tests, `pytest.ini` and `CLAUDE.md` are
   in a private second repository (Git store `.git-private` in this folder, see `CLAUDE.md`); its workflow runs
   them on GitHub against `main` (first run: all passed with Python 3.13 and 3.11).
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; backup bundle in the private

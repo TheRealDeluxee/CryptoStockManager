@@ -2462,7 +2462,7 @@ JOURNAL_HORIZONS = (20, 60)   # trading days (crypto: days), as in the backtest;
 JOURNAL_COSTS = 0.2           # % for buying and selling together, as in the backtest (backtests/common.COSTS)
 JOURNAL_MIN_WEEKS = 30        # independent weeks with a result before drawing conclusions (backtest rule 6)
 NO_INDEX = '-'                # Bitcoin: no market to compare with, its own change counts
-ALARM_NAMES = {'121': 'Positive-5', '141': 'Score>8', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
+ALARM_NAMES = {'121': 'Positive-5', '141': 'Score>6', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}

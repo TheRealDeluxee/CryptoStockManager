@@ -126,7 +126,7 @@ A rise starts when the price climbs 6 times its usual daily range (the median of
 |---|---|
 | `positive5` | 5-day trend line +10 % (uptrend) |
 | `score8` | score above 8 for the first time (uptrend) |
-| `oversold` | score -8 or lower: strong sell-off |
+| `oversold` | score -6 or lower: strong sell-off |
 | `cross_ema_sell` | trend turns down (only own positions) |
 | `loss_limit` | total P&L of an own position falls below total_loss_limit in [alertsconfig] |
 | `cross_ema_buy` | trend turns up |

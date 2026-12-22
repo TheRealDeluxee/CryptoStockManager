@@ -3,12 +3,17 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Released
+- Not released (22/12/2026, the user's word after a review of a proposal "what the backtest can learn from TradingView"): rule 18c, the depot with the signals of one day in 100 random orders (`common.portfolio_orders`, the hurdle uses the middle run), and rule 18d, two extra lines (`common.extra_lines`); for tests from now on, no earlier result changes. **Postponed until a test passes:** a result page per test (curves, distribution, trade list) and a cross-check of one stock in TradingView. Not adopted: the sentence "a message needs no hurry" (a signal without an edge is as good a day later), the highest interim value as a line.
+- Not released (22/12/2026): backtest "Comparison window of the score" (the user's word on a proposal for five-year and same-phase quantiles): no window released, CaSa keeps the 100 days; backtesting.md, `backtests/score_window.py`, 8 trials in the ledger. The limits are 6 / -6 since 22/12/2026 (`func.SCORE_LIMIT`, the user's yes; shown name "Score>6", key `score8`). Not seen in Telegram.
+- Not released (21/12/2026, the user's word): the internal score without the second ROC5 term, range -15..+15 (`func.score_only`, `analysis_details`; decisions.md). The alarms were not judged again with the new sum.
+- Not released (21/12/2026, the user's wish): formulas in `docs/glossary.md` as GitHub math blocks (` ```math `), each checked against func.py. Not seen rendered on GitHub (only after a push).
 - 0.1.38b9 (21/12/2026, beta, tag `beta-0.1.38b9`; not seen in Telegram): the reply to `/analyse` names a
   missing entry of the risk file (`telegram_bot._queued_reply`, `func.risk_is_stored`, `RISK_WAIT_NOTE`); the
   line Company without "(info only)" (the user's word).
 - 0.1.38b8 (21/12/2026, beta, tag `beta-0.1.38b8`; not seen on the Pi or in Telegram): the investment risk in
   every alarm, from `data/risk_cache.json` that a night job writes. The time of the night job on the Pi is
-  not measured yet (its log names it). Seen by the user in Telegram on the Pi (21/12/2026): `/analyse` of a
+  measured at the first start on the Pi (its log, 21/12/2026 19:33): 69 seconds for about 50 assets, none not
+  loaded; the first run at night was not read yet. Seen by the user in Telegram on the Pi (21/12/2026): `/analyse` of a
   stock with the Company line, the table order, the risk class and the block Risk; an alarm was not seen.
 - 0.1.38b7 (21/12/2026, beta, tag `beta-0.1.38b7`; not seen on the Pi or in Telegram): the line "Company (info
   only)" in the head of stock messages and the table order Profit, Safety, Growth, Price; exact package
@@ -285,6 +290,9 @@ Update this file when a task ends or the plan changes. Last update: 21/12/2026.
     token or chat id; the keys in the tests are made up. Many tests use names of assets as examples, with made-up numbers. The user's decision: a private second
     repository for the tests and CLAUDE.md, with a workflow that runs them against `main` of this one.
   - Investment risk in every alarm (the user's task of 21/12/2026), **in beta 0.1.38b8**: `func.stored_risk`, `compute_risk`, `update_risks`, `risk_folded`, `with_folded`; `data/risk_cache.json`; night job `main.update_risks` at the time of `quality_list` and at the first start without the file (the time it took is in the log); `classes.process_data` passes the class to `func.alarm`. decisions.md "The investment risk in every alarm". Not measured: the night job on the Pi (about 50 assets, estimated one to two minutes; the task said 330, that is the comparison list). Not seen in Telegram. The workflow of the private test repository runs (first run 21/12/2026: all tests passed with Python 3.13 and 3.11).
+  - No number in the line "Company" (the user's decision of 21/12/2026): the quality rank stays in the folded
+    part; in the head it would look like a third score, and the figures did not tell good alarms from bad ones.
+    Do not offer it again.
   - Line "Company" (the user's task of 21/12/2026, built with the changes proposed in the check): `func.company_summary` (quality word from the mean sector rank of Profit, Safety, Growth: 60/40; valuation word from the rank of Price: 67/33; "(weak balance sheet)" in the Altman zone "risk"; bank "not rated"), shown in the head of every daily stock message (alarm, `/analyse`, plan and date alerts) as "Company (info only): …", as two headlines in the folded part and in the quality line of the AI request (no change of the template). Table order now Profit, Safety, Growth, Price. Not in "At a glance" (the head already has it). Information only: no alarm, score or backtest reads it (test in `tests/test_quality.py`). Words differ from the task: "low/high valuation" instead of cheap/expensive, "weak balance sheet" instead of "insolvency warning". Not seen in Telegram.
   - Backtest, market figure (H2 rest), **done 21/12/2026**: a release now also needs the market figure in both
     halves (`common.market_check`, rule in backtesting.md before the code); the power check decides like

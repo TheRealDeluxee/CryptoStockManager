@@ -54,13 +54,15 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | Signal | Expected | Neutral group | Private watch list |
 |---|---|---|---|
 | Positive-5 | rise | −0.1 (−0.1) | +0.3 (0.1) |
-| Score>8 | rise | −0.3 (−0.3) | +0.2 (0.1) |
-| Oversold | rise | ±0.0 (0.0) | +0.5 (0.3) |
+| Score>6 ¹ | rise | −0.3 (−0.3) | +0.2 (0.1) |
+| Oversold ¹ | rise | ±0.0 (0.0) | +0.5 (0.3) |
 | 100-day low | rise | +1.4 (1.4) | +0.8 (0.6) |
 | Cross-EMA Buy | rise | −1.5 (−1.8) | −2.1 (−1.9) |
 | Cross-EMA Sell | fall | −0.3 (−0.4) | +1.1 (1.0) |
 | Negative-5 | fall | −1.2 (−0.9) | +2.0 (1.1) |
 | 100-day high | fall | +0.7 (0.9) | +0.2 (0.1) |
+
+¹ Measured with the limit 8 of an earlier form of the internal score; the limit 6 of today's score gives about as many signals, its results were not measured again.
 
 - **No signal passed.** On average the eight alerts are at zero: +0.4 points in one group, −0.1 in the other.
 - **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an
