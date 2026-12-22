@@ -4498,17 +4498,30 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     push, flow = signals['ROC5'], signals['VROC5']
     if push == 0:
         momentum_sentence = f"Momentum is flat: the trend line of the last five {span} changed {signed(change5)}{real}."
+    elif (push > 0) != (change5 >= 0):
+        # the points follow the rank among the last 100 values, the direction the value itself: a fall of 1 % can
+        # rank high after weeks of larger falls. "Momentum is now strong ... points 1% down" read as an error.
+        momentum_sentence = (f"The trend line of the last five {span} points {pct_text(change5)} "
+                             f"{'up' if change5 >= 0 else 'down'}{real}, "
+                             f"{'a small fall' if push > 0 else 'a small rise'} compared with the last 100 {span}.")
     else:
         momentum_sentence = (f"Momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}: the trend line "
                              f"of the last five {span} points {pct_text(change5)} {'up' if change5 >= 0 else 'down'}"
                              f"{real}.")
-    move = 'rally' if push > 0 else 'drop'
+    # the word for the move follows the direction of the line; "move" when rank and direction disagree
+    move = 'move' if push and (push > 0) != (change5 >= 0) else 'rally' if push > 0 else 'drop'
     how = {1: 'slightly', 2: '', 3: 'sharply', -1: 'slightly', -2: '', -3: 'sharply'}.get(flow, '')
     how = f" {how}" if how else ''
     # the change of the volume line (figure 7) in words: "normal" alone hid a rise of 13.8 % (AI review 12/12)
     vchange = float(df['VROC5'].iloc[-1]) if 'VROC5' in df and math.isfinite(df['VROC5'].iloc[-1]) else float('nan')
     vline = f" (trend line {signed(vchange)})" if math.isfinite(vchange) else ''
-    if flow > 0:
+    if flow and math.isfinite(vchange) and (flow > 0) != (vchange >= 0):
+        # as for the price: the rank says high (low), the volume line itself falls (rises)
+        volume_sentence = (f"Trading volume {'rose' if vchange >= 0 else 'fell'}{vline}, "
+                           f"{'a small fall' if flow > 0 else 'a small rise'} compared with the last 100 {span}")
+        if push:
+            volume_sentence += f", {'supporting' if flow > 0 else 'making'} the {move}{'' if flow > 0 else ' less convincing'}"
+    elif flow > 0:
         volume_sentence = (f"Trading volume rose{how}{vline}, supporting the {move}" if push != 0
                            else f"Trading volume rose{how}{vline}")
     elif flow == 0:
@@ -4591,12 +4604,12 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
 
     def volume_meaning(price, amount, line_number):
         if amount > 0 and price:
-            return (f"More trading strengthens line {line_number} in its direction; it does not say whether buyers "
+            return (f"This strengthens line {line_number} in its direction; the volume does not say whether buyers "
                     f"or sellers drive it.")
         if amount > 0:
             return f"Line {line_number} has no clear direction, so the volume counts nothing for the score."
         if amount < 0 and price:
-            return f"Less trading takes the points of line {line_number} away: the move is less convincing."
+            return f"This takes the points of line {line_number} away: the move is less convincing."
         return 'No effect on the chart score.'
 
     trend_known = math.isfinite(sma200)
@@ -4615,19 +4628,28 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                       if with_ratio else 'Without both levels there is no ratio.'))
     part = 'Price and trading volume (the chart score)'
     notes.append((part, 'RSI14', 'rsi14', sign(signals['RSI14']), rsi_sentence,
-                  'A low RSI raises the chart score: the price fell a lot lately. That is no confirmed turn.'
+                  "A low RSI for this asset raises the chart score. That is no confirmed turn."
                   if signals['RSI14'] > 0 else
-                  'A high RSI lowers the chart score: after a strong rise a pullback is more likely.'
-                  if signals['RSI14'] < 0 else 'Neither overbought nor oversold: no effect on the chart score.'))
+                  "A high RSI for this asset lowers the chart score. That is no forecast of a pullback."
+                  if signals['RSI14'] < 0 else
+                  f"Usual for this asset in the last 100 {span}: no effect on the chart score."))
     sma7_now = df['SMA7'].iloc[-1] if 'SMA7' in df else float('nan')
     vma7_now = df['VMA7'].iloc[-1] if 'VMA7' in df else float('nan')
     level = {-3: 'very low', -2: 'low', -1: 'a little low', 0: 'normal', 1: 'a little high', 2: 'high', 3: 'very high'}
+    def price_meaning(points, amount, raises, lowers):
+        """What a price line does to the score: its points count only when its volume line is not low."""
+        if not points:
+            return 'No effect on the chart score.'
+        if amount < 0:
+            return (f"Alone it would {'raise' if points > 0 else 'lower'} the chart score, but line "
+                    f"{len(notes) + 2} (the volume) takes these points away.")
+        return raises if points > 0 else lowers
+
     notes.append((part, 'SMA7', 'sma7-and-vma7', sign(direction),
                   seven.replace('average price', f"average price ({format_euro_short(sma7_now)})", 1)
                   if math.isfinite(sma7_now) else seven,
-                  'A high level raises the chart score.' if direction > 0 else
-                  f"A low level lowers the chart score, also after a rise of a few {span}." if direction < 0 else
-                  'No effect on the chart score.'))
+                  price_meaning(direction, volume, 'A high level raises the chart score.',
+                                f"A low level lowers the chart score, also after a rise of a few {span}.")))
     notes.append((part, 'VMA7', 'sma7-and-vma7',
                   volume_tone(direction, volume) if math.isfinite(quantiles['VMA7']) else None,
                   (f"The average trading volume of seven {span} ({human_format(vma7_now, None)}) is "
@@ -4636,8 +4658,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                   volume_meaning(direction, volume, len(notes)) if math.isfinite(quantiles['VMA7'])
                   else 'The volume cannot be rated.'))
     notes.append((part, 'ROC5', 'roc5-and-vroc5', sign(push), momentum_sentence,
-                  'It raises the chart score.' if push > 0 else 'It lowers the chart score.' if push < 0 else
-                  'No effect on the chart score.'))
+                  price_meaning(push, flow, 'It raises the chart score.', 'It lowers the chart score.')))
     notes.append((part, 'VROC5', 'roc5-and-vroc5',
                   volume_tone(push, flow) if math.isfinite(quantiles['VROC5']) else None,
                   volume_sentence if math.isfinite(quantiles['VROC5']) else 'No trading volume is available',
@@ -4724,7 +4745,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                       f", {abs(relative):.1f} points {'better' if relative > 0 else 'worse'} than the {market['index']}")
         short = f"In short: {short}."
         if push and flow < 0:
-            short += f" Falling trading volume makes the {move} less convincing."
+            short += (f" {'Falling' if vchange < 0 else 'Weak'} trading volume makes the {move} less convincing.")
     summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
     table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
     message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"

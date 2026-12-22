@@ -118,11 +118,9 @@ goes out.
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
 0. Glossary revised by the user (22/12/2026): a revised `docs/glossary.md` and five pictures in
-   `docs/figures/` were taken over after a check against the code; details in `docs/dev/status.md`. Open for
-   the user's decision, nothing built: (a) the sentences "raises / lowers the chart score" of the lines SMA7
-   and ROC5 are said from the price points alone, also when the volume line sets the pair to 0; (b) the RSI
-   sentences "Neither overbought nor oversold" and "a pullback is more likely" follow the rank, not 30/70;
-   (c) ROC5 says "Momentum is now strong ... points 1% down" when a negative value ranks high; (d) 100 equal
+   `docs/figures/` were taken over after a check against the code; details in `docs/dev/status.md`. The
+   sentences of the lines RSI14, SMA7, ROC5 and VROC5 were corrected afterwards on the user's word (texts only,
+   not released, not seen with a real message). Still open for the user's decision: (d) 100 equal
    scores give 10/10 (`score_rank` counts ties in full) - a change of the rank rule needs a backtest; (e)
    `>77%` reads as "more than" although ties count; (f) `CLAUDE.md` still names RSI14, SMA7/VMA7 and
    ROC5/VROC5 as the model of "The idea / The trap".

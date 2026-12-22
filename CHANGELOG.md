@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- Messages: the descriptions of the lines 3 to 7 say what the chart score really does. The lines SMA7 and ROC5 no longer say "raises the chart score" when the volume line below takes their points away. The RSI line speaks of what is usual for the asset, no longer of "overbought" or a "more likely" pullback. A 5-day trend line (price or volume) that falls but ranks high is called "a small fall compared with the last 100 days", no longer "strong" or "rose" (and the other way round). Scores, colours and alarms are unchanged.
 - Docs: the pages on GitHub are laid out for phones. Most tables became short blocks with a bold title, numbered steps or lists; the readme groups its links under "Learn more"; the roadmap is a checklist; the test tables of the comparison are a ranking with the grades per criterion in a folded block. No table is wider than a phone screen (375 pixels) any more. Nothing in the program changed.
 - Docs: the glossary answers the questions a message raises ("Why is my RSI green at 45?", "Why did my score fall while the price rose?") with small examples in figures, and five pictures with simulated prices show the RSI against the price, the 7-day average, the 5-day trend line, the two averages and the Bollinger Bands. It says how equal values are counted and that a volume line can cancel the points of its price line. Nothing in the program changed.
 

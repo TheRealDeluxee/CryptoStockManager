@@ -84,12 +84,12 @@ lines:
 >
 > **Price and trading volume (the chart score)**<br>
 > (3) [RSI14](glossary.md#rsi14) – positive: Apple's RSI is 45, above the usual oversold limit of 30, but lower
-> than on 83% of the last 100 days. A low RSI raises the chart score: the price fell a lot lately. That is no
-> confirmed turn.<br>
+> than on 83% of the last 100 days. A low RSI for this asset raises the chart score. That is no confirmed
+> turn.<br>
 > (4) [SMA7](glossary.md#sma7-and-vma7) – positive: The 7-day average price (232.40 €) is higher than on 88% of
 > the last 100 days. A high level raises the chart score.<br>
 > (5) [VMA7](glossary.md#sma7-and-vma7) – positive: The average trading volume of seven days (52.4M) is very high
-> for the last 100 days. More trading strengthens line 4 in its direction; it does not say whether buyers or
+> for the last 100 days. This strengthens line 4 in its direction; the volume does not say whether buyers or
 > sellers drive it.<br>
 > (6) [ROC5](glossary.md#roc5-and-vroc5) – neutral: Momentum is flat: the trend line of the last five days
 > changed −0.4% (price −0.3%). No effect on the chart score.<br>
@@ -270,7 +270,8 @@ The price change over five days; "moved little" is less than 0.5 %
 Five days of the stock minus five days of its index; "in line with" up to 1 point apart
 
 **"Falling trading volume makes the rally less convincing." (or "the drop")**<br>
-A second sentence, when the 5-day move is clear and its volume fell
+A second sentence, when the 5-day move is clear and its volume trend ranks low. It says "Weak" instead of
+"Falling" when the volume rose, but less than on most of the last 100 days
 
 **In the example.** Apple is in an uptrend, the price hardly moved in five days (−0.3 %), and the S&P 500 rose
 3.6 points more in the same time.
@@ -582,9 +583,11 @@ are no verdict on the asset, and no advice follows from a single line.
 - **Momentum (lines 6, 7):** momentum is the change of a trend line (a straight line fitted through the last
   five closes); the real price change follows in brackets. The volume sentence gives the change of the volume's
   trend line. Examples: "(6) ROC5 – positive: Momentum is now strong: the trend line of the last five days
-  points 10.3% up (price +9.1%). It raises the chart score." and "(7) VROC5 – negative: However, trading volume
-  fell sharply (trend line −35.0%), making the rally less convincing. Less trading takes the points of line 6
-  away: the move is less convincing."
+  points 10.3% up (price +9.1%). Alone it would raise the chart score, but line 7 (the volume) takes these points
+  away." and "(7) VROC5 – negative: However, trading volume fell sharply (trend line −35.0%), making the rally
+  less convincing. This takes the points of line 6 away: the move is less convincing." When the trend line falls, but less than on most of the last 100 days (or
+  rises, but less), the sentence says so instead of "strong" or "negative": "... points 1.0% down (price −0.8%),
+  a small fall compared with the last 100 days."
 - **Volume:** lower volume against a move makes it "less convincing". This is called a *fake-out*: the price
   moves, but volume does not support the move.
 - **Market (line 8):** the sentence checks "in line" first (at most 1 percentage point apart, as the verdict in
