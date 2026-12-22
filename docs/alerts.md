@@ -52,18 +52,18 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > **[Investment risk](glossary.md#investment-risk): 5 of 7 (medium-high risk)**
 >
 > ```
-> 01 vsSMA200   +8.7% 🟩⬛⬛⬛⬛ >5%
-> 02 R1/S1      1.0:1 🟨🟨⬛⬛⬛ 50%↑
-> 03 RSI14       45.4 🟩⬛⬛⬛⬛ >17%
-> 04 SMA7    232.40 € 🟩🟩🟩🟩⬛ >88%
+> 01 vsSMA200   +8.7% 🟩⬜⬜⬜⬜ >5%
+> 02 R1/S1      1.0:1 🟨🟨⬜⬜⬜ 50%↑
+> 03 RSI14       45.4 🟩⬜⬜⬜⬜ >17%
+> 04 SMA7    232.40 € 🟩🟩🟩🟩⬜ >88%
 > 05 VMA7       52.4M 🟩🟩🟩🟩🟩 >92%
-> 06 ROC5       -0.4% 🟨🟨⬛⬛⬛ >46%
-> 07 VROC5      -4.1% 🟨🟨🟨⬛⬛ >52%
-> 08 vsIndex   -3.6pp 🟥⬛⬛⬛⬛ >9%
-> 09 Profit       54% 🟩🟩🟩🟩⬛ >83%
-> 10 Safety       7.2 🟩🟩🟩🟩⬛ safe
-> 11 Growth       +6% 🟨🟨🟨⬛⬛ >58%
-> 12 Price        28x 🟥⬛⬛⬛⬛ >12%
+> 06 ROC5       -0.4% 🟨🟨⬜⬜⬜ >46%
+> 07 VROC5      -4.1% 🟨🟨🟨⬜⬜ >52%
+> 08 vsIndex   -3.6pp 🟥⬜⬜⬜⬜ >9%
+> 09 Profit       54% 🟩🟩🟩🟩⬜ >83%
+> 10 Safety       7.2 🟩🟩🟩🟩⬜ safe
+> 11 Growth       +6% 🟨🟨🟨⬜⬜ >58%
+> 12 Price        28x 🟥⬜⬜⬜⬜ >12%
 > ```
 >
 > **What do these indicators mean?** (folded: tap to open, shown opened below)
@@ -400,7 +400,7 @@ to 12 are information about the market and the company.
 
 ### Bars and colours
 
-**What it means.** A bar has five squares, a colour and a label, e.g. `🟩🟩🟩🟩⬛ >88%`.
+**What it means.** A bar has five squares, a colour and a label, e.g. `🟩🟩🟩🟩⬜ >88%`.
 
 | Part | Meaning |
 |---|---|

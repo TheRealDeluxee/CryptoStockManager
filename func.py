@@ -3378,11 +3378,13 @@ def score_only(df):
 
 PERCENTILE_STEPS = 5          # squares per bar (one square = 20 %); an emoji is about two characters wide on
                               # the phone: 5 keep a line at about 36 characters, one line on the phone
-# Empty square: the black large square U+2B1B without the emoji sign - the user tried it in Telegram on Windows
-# (22/12/2026): as wide as the coloured squares and without a border. The white square U+2B1C, also with the
-# emoji sign U+FE0F, was drawn there as a small letter and shifted the column (12/12 and 22/12/2026); the white
-# square button U+1F533 (beta 0.1.38b11) was in line but has a border. Do not change it without such a trial.
-PERCENTILE_EMPTY = '\u2b1b'
+# Empty square: the white square with the emoji sign U+FE0F, as from 12/12/2026 to beta 0.1.38b10 (the user's
+# choice, 22/12/2026). A real bot message with nine candidates on the user's Windows PC that day: in a <pre>
+# block only U+1F533 (white square button, has a border) and U+1F7EB (brown) were as wide as the coloured
+# squares; U+2B1C and U+2B1B with or without U+FE0F, U+2591, spaces and U+3000 were narrower, so the column
+# behind the bar is not in line there. The user saw all of them and keeps this one. Do not change it on a guess;
+# test with a real bot message (a pasted message is drawn differently).
+PERCENTILE_EMPTY = '\u2b1c\ufe0f'
 # colour of the filled squares: 1 = good for the asset (raises the score), 0 = neutral, -1 = bad (lowers it)
 PERCENTILE_COLOURS = {1: '🟩', 0: '🟨', -1: '🟥'}
 
@@ -4228,7 +4230,7 @@ def glossary_link(text, anchor):
 
 
 def percentile_bar(percent, label='>{:.0f}%', tone=0):
-    """Bar for 'higher than on x % of the last 100 values', e.g. '🟩🟩⬛⬛⬛ >40%'; label: text after the bar.
+    """Bar for 'higher than on x % of the last 100 values', e.g. '🟩🟩⬜⬜⬜ >40%'; label: text after the bar.
     tone: colour of the filled squares (PERCENTILE_COLOURS); at least one square, so the colour always shows."""
     filled = min(PERCENTILE_STEPS, max(1, round(percent / 100 * PERCENTILE_STEPS)))
     square = PERCENTILE_COLOURS.get(tone, PERCENTILE_COLOURS[0])

@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.38b14] – 2026-12-22 (beta)
+
+### Changed
+- The empty squares of the bars in the table of figures are white squares again, as before beta 0.1.38b11
+
 ### Changed
 - Readme: "Latest Version" shows what the last updates brought in one short table
 - Readme: a short section "Support CaSa" about who builds CaSa and how to support it
