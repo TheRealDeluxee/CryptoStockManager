@@ -1149,8 +1149,8 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 
 - An asset you sold after the last daily analysis (entered in `transactions.csv`) is left out of the daily P&L
   at once, also with `/portfolio`.
-- Below the image: the dividends included in the total P&L (estimated from Yahoo: dividend per share × your
-  shares before the ex-date, before tax, last two years) and the split of your stocks and ETFs by sector and by
+- Below the image: the line `Dividends: …`, the dividends included in the total P&L (estimated from Yahoo:
+  dividend per share × your shares before the ex-date, before tax, last two years) and the split of your stocks and ETFs by sector and by
   currency (from Yahoo; ETFs are one group and are left out of the currencies).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
 - On days without stock analysis (weekend, holiday) the stocks stay in the daily P&L with the values of the last
@@ -1188,30 +1188,33 @@ loss from sales, week by week (from `transactions.csv`, FIFO: the oldest buy cou
   single sales; the number at the bar is the sum of the week
 - **Column "Now"**, light with a dashed border, apart from the weeks: your open positions if sold today, one part
   per asset, gains upwards and losses downwards
-- **Text below the chart**, like the profit and loss statement of a company (example):
+- **Text below the chart**: the block **Details**, folded (tap to open), like the profit and loss statement of a
+  company. Opened it reads (example):
 
 ```
-REALISED (sales)
-Gains · 2 sales      +250.00
-Losses · 1 sale       −40.00
-Fees (buy + sale)     −30.00
-Net result           +180.00
-Capital was tied up    4,000
-Return                 +4.5%
+Realised (sales)
+Gains · 2 sales: +250.00
+Losses · 1 sale: −40.00
+Fees (buy + sale): −30.00
+Net result: +180.00
+Capital was tied up: 4,000
+Return: +4.5%
 
-UNREALISED (if sold today)
-In profit · 2 assets +300.00
-In loss · 1 asset    −120.00
-Fees (buy)            −30.00
-Net result           +150.00
-Capital tied up       10,000
-Return                 +1.5%
+Unrealised (if sold today)
+In profit · 2 assets: +300.00
+In loss · 1 asset: −120.00
+Fees (buy): −30.00
+Net result: +150.00
+Capital tied up: 10,000
+Return: +1.5%
 
-TOTAL
-Fees                  −60.00
-Net result           +330.00
-Return                 +2.4%
+Total
+Fees: −60.00
+Net result: +330.00
+Return: +2.4%
 ```
+
+  With dividends in these weeks a block "Dividends (before tax)" stands before the total.
 
 <details>
 <summary>How fees, capital and return are counted</summary>

@@ -5384,8 +5384,11 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200, amounts=No
 
 
 def trading_statement_text(st):
-    """The trading result (classes.trading_statement) as a short P&L statement in Telegram HTML: monospace
-    lines "label  amount", realised, unrealised, total. Fits below the chart (at most 1024 characters)."""
+    """The trading result (classes.trading_statement) as a short P&L statement in Telegram HTML below the chart
+    (at most 1024 characters): the heading, then the details folded (the user, 22/12/2026: the three main figures
+    are in the picture) - realised, unrealised, dividends, total as lines "label: amount". Telegram allows no
+    monospace block inside a folded block, so the amounts are not in a column. Notes that need your attention
+    (unknown fees, a missing price) stay visible below it."""
     def money(value):
         if abs(value) < 0.005:
             return '±0.00'
@@ -5398,12 +5401,9 @@ def trading_statement_text(st):
         return f"{number} {word}{'' if number == 1 else 's'}"
 
     def line(label, value):
-        # at most 28 characters: a phone (iPhone) shows about 29 in a monospace block without wrapping;
-        # amounts in € without the sign (in the heading), capital in whole euros
-        return f"{label:<19}{value:>9}"
+        return f"{label}: {value}"
 
-    lines = ["<b>Trading result in €</b>", '<pre>',   # the period is in the title of the chart
-             'REALISED (sales)']
+    lines = ['<b>Realised (sales)</b>']   # the period is in the title of the chart
     if st['gain_count'] + st['loss_count']:
         lines += [line(f"Gains · {count(st['gain_count'], 'sale')}", money(st['gains'])),
                   line(f"Losses · {count(st['loss_count'], 'sale')}", money(st['losses'])),
@@ -5413,7 +5413,7 @@ def trading_statement_text(st):
                   line('Return', pct(st['sold_net'], st['sold_capital']))]
     else:
         lines.append('No sales in these weeks')
-    lines += ['', 'UNREALISED (if sold today)']
+    lines += ['', '<b>Unrealised (if sold today)</b>']
     if st['open_gain_count'] + st['open_loss_count']:
         lines += [line(f"In profit · {count(st['open_gain_count'], 'asset')}", money(st['open_gains'])),
                   line(f"In loss · {count(st['open_loss_count'], 'asset')}", money(st['open_losses'])),
@@ -5425,18 +5425,18 @@ def trading_statement_text(st):
         lines.append('No open positions')
     net = st['sold_net'] + st['open_net']
     if st.get('dividend_count'):   # estimated from Yahoo: dividend per share x your shares on the ex-date
-        lines += ['', 'DIVIDENDS (before tax)', line(count(st['dividend_count'], 'payment'), money(st['dividends']))]
+        lines += ['', '<b>Dividends (before tax)</b>', line(count(st['dividend_count'], 'payment'), money(st['dividends'])),
+                  'Estimated from Yahoo: dividend per share × your shares on the ex-date']
         net += st['dividends']
-    lines += ['', 'TOTAL', line('Fees', money(-(st['sold_fees'] + st['open_fees']))), line('Net result', money(net)),
-              line('Return', pct(net, st['sold_capital'] + st['open_capital'])), '</pre>']
+    lines += ['', '<b>Total</b>', line('Fees', money(-(st['sold_fees'] + st['open_fees']))), line('Net result', money(net)),
+              line('Return', pct(net, st['sold_capital'] + st['open_capital']))]
     notes = []
     if st['fees_unknown']:
         notes.append(f"Fees partly unknown ({st['fees_unknown']}× without price in transactions.csv)")
     if st['missing']:
         notes.append(f"Unrealised without (no price): {html.escape(', '.join(st['missing']))}")
-    if st.get('dividend_count'):
-        notes.append('Dividends estimated from Yahoo: dividend per share × your shares on the ex-date')
-    return '\n'.join(lines + notes)
+    return '\n'.join(['<b>Trading result in €</b>',
+                      '<blockquote expandable><b>Details</b>\n' + '\n'.join(lines) + '</blockquote>'] + notes)
 
 
 def create_pnl_chart(weekly, output_path, title='', dpi=200):

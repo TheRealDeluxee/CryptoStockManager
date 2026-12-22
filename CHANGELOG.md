@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b6] – 2026-12-22 (beta)
+
+### Changed
+- Trading result: the figures below the picture are folded as "Details" (tap to open); the three main figures are in the picture
+- Daily P&L: the line about the dividends below the picture is short, e.g. "Dividends: 76.83 €"
+
 ## [0.1.39b5] – 2026-12-22 (beta)
 
 ### Changed

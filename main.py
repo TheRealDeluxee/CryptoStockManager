@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.39b5"
+VERSION = "0.1.39b6"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -2873,9 +2873,9 @@ class CryptoStockManager:
             notes.append(f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
                          f"since, e.g. weekend), without 1d P&L.")
         dividends = frame.loc[owned, 'Dividends [€]'].fillna(0).sum() if 'Dividends [€]' in frame else 0.0
-        if dividends > 0.005:   # part of Total P&L since 13/12/2026
-            amount = '' if hidden else f" of {func.format_euro(dividends)}"
-            notes.append(f"Total P&L includes dividends{amount} (estimated from Yahoo, before tax).")
+        if dividends > 0.005:   # part of Total P&L since 13/12/2026; short (the user, 22/12/2026): the docs say
+            # that they are estimated from Yahoo before tax
+            notes.append('Dividends: in Total P&L' if hidden else f"Dividends: {func.format_euro(dividends)}")
         held = frame[owned & stocks & frame['Name'].isin(symbols)]
         try:   # your stocks and ETFs by sector and currency (Yahoo, kept for a day)
             notes += func.portfolio_split(list(zip(held['Name'].map(symbols), held['Value [€]'], held['Type'])))
