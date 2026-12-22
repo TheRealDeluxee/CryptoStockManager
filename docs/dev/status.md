@@ -3,6 +3,7 @@
 Update this file when a task ends or the plan changes. Last update: 21/12/2026.
 
 ## Not released yet
+- **Beta 0.1.39b5 (22/12/2026, tag `beta-0.1.39b5`)**: transactions picture 7.6 instead of 6.4 inches wide, the name column from 0.185 to the badge at 0.535 (the user's word).
 - **Beta 0.1.39b4 (22/12/2026, tag `beta-0.1.39b4`)**: picture style in one place at the top of `func.py` (`PIC_GREEN/RED/GREY/DARK/ORANGE`, `picture_style()` loads `fonts/Inter-Regular.ttf` and `Inter-Bold.ttf` - Inter 4.1 from the release zip of rsms/inter, OFL 1.1, licence next to them - and sets `font.family`; fallback DejaVu Sans; `minus()`). All five pictures use it; the chart keeps its bold axis labels (the user's wish 20/12/2026). Not changed: the narrow name column of the transactions picture.
 - **Beta 0.1.39b4 (22/12/2026, tag `beta-0.1.39b4`)**: trading result picture after the user's design (white): three figures in the head (sum of the weekly bars, `unrealized` of the last row, both), the open positions as the column "Now" apart from the weeks (they are the result since the buys, not of the week), a date under every second week, legend below; this replaces the decision "figures only in the text below". `docs/trading_result.jpg` drawn anew with invented figures.
 - **Beta 0.1.39b4 (22/12/2026, tag `beta-0.1.39b4`)**: daily P&L picture on the user's word - columns SHARE and TARGET apart, column ACTION (`func.pnl_action`: INCREASE / DECREASE outside `PNL_ACTION_BAND` = 0.5 points around the target; the band is Claude's choice), the bars "1D contribution" removed.

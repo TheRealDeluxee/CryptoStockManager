@@ -5547,14 +5547,14 @@ def create_transactions_image(rows, output_path, title='', subtitle='', dpi=200)
     GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
     rows = sorted(rows, key=lambda row: row['date'], reverse=True)   # newest first
     count = len(rows)
-    fig, ax = plt.subplots(figsize=(6.4, 0.95 + count * 0.42))
+    fig, ax = plt.subplots(figsize=(7.6, 0.95 + count * 0.42))   # wide: room for the names
     ax.set_xlim(0, 1)
     ax.set_ylim(count + 1.6, -0.2)   # y downwards: title on top, then header, then rows
     ax.axis('off')
 
     # columns (x position, alignment)
-    col = {'rank': (0.03, 'center'), 'date': (0.07, 'left'), 'name': (0.225, 'left'), 'action': (0.48, 'center'),
-           'qty': (0.65, 'right'), 'amount': (0.83, 'right'), 'unit': (1.0, 'right')}
+    col = {'rank': (0.025, 'center'), 'date': (0.06, 'left'), 'name': (0.185, 'left'), 'action': (0.535, 'center'),
+           'qty': (0.69, 'right'), 'amount': (0.85, 'right'), 'unit': (1.0, 'right')}
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
     ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
     header_y = 1.0

@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b5] – 2026-12-22 (beta)
+
+### Changed
+- Transactions picture: wider, with more room for the name, so that fewer names are shortened
+
 ## [0.1.39b4] – 2026-12-22 (beta)
 
 ### Changed
