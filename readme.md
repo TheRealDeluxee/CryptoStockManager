@@ -135,7 +135,7 @@ CaSa is updated often. The stable version is **0.1.38**; the points marked "beta
 
 **Updates in December 2026**
 
-- Something does not work? A button in the settings opens a form for your report, with your version already filled in. *(beta)*
+- Something does not work? The command `/report` opens a form for your report, with your version already filled in. *(beta)*
 - On Windows the installer asks whether you want the stable version or a test version, when one is out. *(beta)*
 - You can hide the amounts of your positions, so that messages show percentages instead of euro.
 - Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7.

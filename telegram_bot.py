@@ -579,7 +579,7 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/settings – one menu with seven buttons:\n"
+        "/settings – one menu with six buttons:\n"
         "  Status (/status) – checklist of CaSa's functions, next runs\n"
         "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
         "  Restart (/restart) – restart the program\n"
@@ -588,8 +588,8 @@ HELP_TEXT = (
         "  Demo (/demo) – a sample alarm after 10, 30 or 60 seconds, marked as a demo, to show or record CaSa\n"
         "  Privacy – hide quantities, average cost and euro amounts of your positions: in CaSa's messages, in "
         "the Guide request, or both (percentages instead)\n"
-        "  Report a problem – the link to the bug report form on GitHub with version and packages filled in, and "
-        "a file with the last log lines (keys and amounts replaced); CaSa itself sends nothing to GitHub\n"
+        "/report – report a problem: the link to the bug report form on GitHub with version and packages filled "
+        "in, and a file with the last log lines (keys and amounts replaced); CaSa itself sends nothing to GitHub\n"
         "\n"
         "<b>Examples</b> (symbol or name from assets.ini)\n"
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
@@ -1873,9 +1873,7 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
                   'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
                   'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo'),
                   'privacy': ('Privacy', 'Hide the amounts of your positions in messages or the Guide request',
-                              '_cmd_privacy'),
-                  'report': ('Report a problem', 'Version, packages and the last log lines for a bug report on GitHub',
-                             '_cmd_report')}
+                              '_cmd_privacy')}
 
 
 async def _reply_menu(update, title, menu, prefix):
@@ -1924,8 +1922,20 @@ async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await _run_menu_choice(update, context, 'Settings', _SETTINGS_MENU)
 
 
+async def _cb_libs(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "🔧 Install tested versions" below /status: the main program installs the package versions of
+    # requirements.txt and ends, the service starts CaSa again (main.install_packages)
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    _cmdq(context.application).put({'cmd': 'install_packages'})
+    await query.message.reply_text('⏳ Installing the tested package versions … the start message follows in '
+                                   '2–5 minutes. The CaSa version stays the same.')
+
+
 async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /settings -> Report a problem: the main program knows the version and the packages and sends the message
+    # /report (in the command menu): the main program knows the version and the packages and sends the message
     # with the link to the form on GitHub and the file casa_report.txt (main.send_report)
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
@@ -2641,7 +2651,8 @@ async def _post_init(app: Application) -> None:
         BotCommand("portfolio", "Daily P&L and trading result"),
         BotCommand("record", "Record a buy or sale"),
         BotCommand("transactions", "All or one asset's transactions"),
-        BotCommand("settings", "Status, update, restart, pause, demo"),   # /status, /update, /restart, /pause, /demo
+        BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
+        BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in
     ]
     try:
         await app.bot.set_my_commands(
@@ -2751,6 +2762,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))
     app.add_handler(CallbackQueryHandler(_cb_pattern, pattern=r"^pat(ok|m|x|r)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_logfile, pattern=r"^logfile\|"))
+    app.add_handler(CallbackQueryHandler(_cb_libs, pattern=r"^libs\|"))
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_language, pattern=r"^ail\|"))
@@ -2777,6 +2789,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_privacy, pattern=r"^priv\|"))   # /settings -> Privacy
     app.add_handler(CommandHandler("pause", _cmd_pause))
     app.add_handler(CommandHandler("demo", _cmd_demo))
+    app.add_handler(CommandHandler("report", _cmd_report))
     app.add_handler(CallbackQueryHandler(_cb_demo, pattern=r"^demo\|"))
     app.add_handler(CallbackQueryHandler(_cb_pause, pattern=r"^pause\|"))
 

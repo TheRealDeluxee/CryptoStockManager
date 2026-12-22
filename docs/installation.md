@@ -364,6 +364,7 @@ After every start the bot sends the CaSa logo with a short message:
 | e.g. `2/8 crypto, 1/30 stocks` | How many assets CaSa watches, and the recommended maximum: 8 cryptocurrencies (12 with a CoinGecko key) and 30 stocks |
 | 🖥 and 💿 | The computer CaSa runs on: its network name and its operating system |
 | `All commands: /help` | `/help` lists every command |
+| Three links in the last line | **CaSa on GitHub** (the project page), **Support CaSa** (the sponsor page) and **Suggest an idea** (a short form on GitHub for a function you miss; it needs a free GitHub account, and what you write there is public) |
 
 No start message? See [Typical problems](#typical-problems-and-how-to-fix-them).
 

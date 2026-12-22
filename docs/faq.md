@@ -110,7 +110,7 @@ by percentages, in the messages, in the Guide request, or both. `/record` and `/
 you recorded. Details: [Privacy](../PRIVACY.md#how-to-send-less).
 
 **How do I report a problem?**
-In Telegram: `/settings` → **Report a problem**. CaSa sends you a link that opens a form on GitHub with your
+In Telegram: send `/report` (it is in the command menu). CaSa sends you a link that opens a form on GitHub with your
 version already filled in; you write what happened and add a picture. You need a free GitHub account, and the
 report is public. Without Telegram: [choose a form on GitHub](https://github.com/TheRealDeluxee/CryptoStockManager/issues/new/choose). A security problem is reported
 privately, see the [security policy](../SECURITY.md).

@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.39b1"
+VERSION = "0.1.39b2"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -996,8 +996,9 @@ def can_update_itself():
             and bool(os.environ.get('INVOCATION_ID')))   # set by systemd for a service
 
 
-# ── Report a problem (/settings): what a bug report on GitHub needs, CaSa itself sends nothing to GitHub ──
+# ── Report a problem (/report): what a bug report on GitHub needs, CaSa itself sends nothing to GitHub ──
 ISSUE_FORM = 'bug_report.yml'   # .github/ISSUE_TEMPLATE/; its fields version, system and packages are filled by the link
+IDEA_URL = f"{GITHUB_URL}/issues/new?template=idea.yml"   # the form "Suggest an idea" (link in the start message)
 
 
 def package_versions(path=None):
@@ -1138,7 +1139,7 @@ def version_checks(path=REQUIREMENTS_FILE):
     except (ImportError, OSError) as error:
         func.log_print(f"Packages not checked: {error}", 'WARN')
         return [python, ('warn', 'Libs not checked')]
-    problems, newer, unknown = [], [], False
+    problems, newer, ahead, unknown = [], [], [], False
     for text, optional in lines:
         if not text or text.startswith('-'):   # an option of pip
             continue
@@ -1158,8 +1159,11 @@ def version_checks(path=REQUIREMENTS_FILE):
             continue
         if not requirement.specifier.contains(installed, prereleases=True):
             exact = [spec.version for spec in requirement.specifier if spec.operator == '==']
-            if exact:   # another version than the tested one: the update installs it
-                newer.append(name)
+            if exact:   # another version than the tested one: the update installs the tested one
+                try:   # a newer one (installed by hand) can be a problem as well and is named as such
+                    (ahead if Version(installed) > Version(exact[0]) else newer).append(name)
+                except ValueError:
+                    newer.append(name)
             else:
                 problems.append(f"{name} {installed} (needs {requirement.specifier})")
             continue
@@ -1173,6 +1177,8 @@ def version_checks(path=REQUIREMENTS_FILE):
         func.log_print('PyPI not reached: /status checked the packages against requirements.txt only')
     if newer:
         problems.append('update ' + ', '.join(newer))
+    if ahead:
+        problems.append('newer than tested: ' + ', '.join(ahead))
     return [python, ('warn', 'Libs: ' + ', '.join(problems)) if problems else ('ok', 'Libs version ok')]
 
 
@@ -1334,6 +1340,7 @@ class CryptoStockManager:
         self.data_notes = {}   # (type, symbol, data type) -> (name, data note of the last run) for /status
         self.alarms_sent = 0
         self.energy_wh, self.power_last = 0.0, None   # Raspberry Pi 5: energy since the start, last (time, watts)
+        self.energy_hours = 0.0   # the hours that energy was measured over (without the gaps of failed readings)
         self.bot_alive = lambda: True   # replaced by the bot process check in run_program()
         self.crypto_items_hh = []
         self.crypto_items_hd = []
@@ -1675,6 +1682,30 @@ class CryptoStockManager:
         self.exit_for_update = True
         return True
 
+    def install_packages(self):
+        """Button "Install tested versions" below /status (shown when a package is not the version of
+        requirements.txt): pip installs exactly those versions, then CaSa ends and the service starts it again.
+        The CaSa version stays. Returns True when CaSa should end. Python itself is not changed: on the Pi it
+        belongs to the system (a new CaSa image), on Windows install_casa.bat installs it."""
+        if not can_update_itself():
+            func.pushover('Installing the tested package versions by button only works in the CaSa image '
+                          '(running as service). On the Pi: casa-update. On Windows: start install_casa.bat again.')
+            return False
+        folder = os.path.dirname(os.path.abspath(__file__))
+        step = [sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt']
+        try:
+            result = subprocess.run(step, cwd=folder, capture_output=True, text=True, timeout=900)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            result = types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()[-300:]
+            func.log_print(f"Tested package versions not installed: {detail}", 'CRITICAL')
+            func.pushover(f"The tested package versions could not be installed: {detail}\nCaSa keeps running.")
+            return False
+        func.log_print('Tested package versions installed; CaSa ends, the service starts it again')
+        self.exit_for_update = True
+        return True
+
     def health_check(self):
         """One status line in logfile.txt only (not sent to Telegram): is everything still running?
         WARN if something looks wrong (bot stopped, analysis overdue or failing, little disk space)."""
@@ -1689,6 +1720,7 @@ class CryptoStockManager:
         if watts is not None and self.power_last:
             when, before = self.power_last
             self.energy_wh += (before + watts) / 2 * (now - when) / 3600
+            self.energy_hours = getattr(self, 'energy_hours', 0.0) + (now - when) / 3600
         self.power_last = (now, watts) if watts is not None else None
 
     # short: every line of /status should fit on a phone without a line break (about 32 characters)
@@ -1817,7 +1849,7 @@ class CryptoStockManager:
         return checks, facts
 
     def send_report(self):
-        """/settings -> Report a problem: a message with the link to the bug report form on GitHub (version,
+        """/report: a message with the link to the bug report form on GitHub (version,
         system and packages filled in) and the file casa_report.txt with the same details and the last lines of
         the log, keys and amounts replaced. CaSa sends nothing to GitHub: the user opens the form and uploads."""
         details = report_details()
@@ -1847,7 +1879,8 @@ class CryptoStockManager:
         some figures and the next scheduled runs."""
         parts, problems = self._health()
         next_runs = {}
-        names = {'hundred_hour_analysis': 'hourly analysis', 'hundred_day_analysis': 'daily analysis',
+        # the hourly analysis runs for cryptocurrencies only: the line says so (the user, 22/12/2026)
+        names = {'hundred_hour_analysis': 'crypto hourly analysis', 'hundred_day_analysis': 'daily analysis',
                  'send_summary': 'summary', 'event_reminders': 'reminders', 'plan_alert_check': 'plan alerts',
                  'send_trading_result': 'trading result'}
         for job in schedule.jobs:
@@ -1866,7 +1899,8 @@ class CryptoStockManager:
         # one fact per line (short on the phone); the parts of the log line get a readable label
         # (memory, CPU load and the log are checks above)
         labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
-                  ('power ', 'Power about '), ('energy ', 'Energy about '))
+                  ('power ', 'Power about '), ('mean power since start ', 'Average since start about '),
+                  ('energy ', 'Energy about '))
         figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
                    for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
         lines += ['', '<b>Info</b>'] + [html.escape(line) for line in facts + figures]
@@ -1877,8 +1911,12 @@ class CryptoStockManager:
         lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
                   else '✅ No problems found.']
         # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
-        self._send_with_logo('\n'.join(lines), buttons=[[('📄 Show log file', 'logfile|send'),
-                                                           ('🗑 Clear log file', 'logfile|clear')]])
+        buttons = [[('📄 Show log file', 'logfile|send'), ('🗑 Clear log file', 'logfile|clear')]]
+        # a package that is older or newer than the tested version (the line "Libs: update ..." / "Libs: newer than
+        # tested: ..." of version_checks): one tap installs the tested ones
+        if any('Libs: ' in line and ('update ' in line or 'newer than tested' in line) for line in lines):
+            buttons.append([('🔧 Install tested versions', 'libs|install')])
+        self._send_with_logo('\n'.join(lines), buttons=buttons)
 
     def _send_with_logo(self, text, buttons=None):
         """With the logo as image, the text below it; without the logo file as a plain message.
@@ -1933,6 +1971,9 @@ class CryptoStockManager:
         watts = board_power()
         if watts is not None:   # Raspberry Pi 5 only
             parts.append(f"power {watts:.1f} W")
+            hours = getattr(self, 'energy_hours', 0.0)
+            if hours > 0:   # the energy since the start over the hours it was measured
+                parts.append(f"mean power since start {self.energy_wh / hours:.1f} W")
             if self.power_last:
                 parts.append(f"energy {self.energy_wh:.1f} Wh since start" if self.energy_wh < 10
                              else f"energy {self.energy_wh:,.0f} Wh since start")
@@ -3262,8 +3303,9 @@ class CryptoStockManager:
             lines.append(f"⚠ Not used: {html.escape(', '.join(doubled))} in the CaSa folder. CaSa uses the files "
                          f"in the folder {cl.DATA_DIR}: delete the old ones or move your changes there")
         lines.append("All commands: /help")
-        # the last line: the project and, for those who want to, a way to support it (the user, 22/12/2026)
-        lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a> · <a href="{SPONSOR_URL}">Support CaSa</a>')
+        # the last line: the project, a way to support it and the form for an idea (the user, 22/12/2026)
+        lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a> · <a href="{SPONSOR_URL}">Support CaSa</a>'
+                     f' · <a href="{IDEA_URL}">Suggest an idea</a>')
         self._send_with_logo('\n'.join(lines))
 
     def handle_command(self, command):
@@ -3330,6 +3372,8 @@ class CryptoStockManager:
             self.send_status()
         elif action == 'report':
             self.send_report()
+        elif action == 'install_packages':
+            return self.install_packages()
         elif action == 'restart_main':
             return True
         elif action == 'update':

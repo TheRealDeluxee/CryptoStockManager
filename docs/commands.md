@@ -23,8 +23,8 @@ typed forms, special cases and details; you can skip them at first.
 
 ## How you operate CaSa
 
-- **The command menu.** The menu button next to the text field of the chat lists seven commands: `/analyse`,
-  `/alert`, `/strategy`, `/portfolio`, `/record`, `/transactions` and `/settings`. Everything else is reached from
+- **The command menu.** The menu button next to the text field of the chat lists eight commands: `/analyse`,
+  `/alert`, `/strategy`, `/portfolio`, `/record`, `/transactions`, `/settings` and `/report`. Everything else is reached from
   them with buttons.
 - **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
   example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
@@ -588,7 +588,7 @@ The two Record buttons stay after saving.
 
 ### `/settings`
 
-One menu for seven buttons, each explained in one short line.
+One menu for six buttons, each explained in one short line.
 
 ```
 /settings
@@ -602,18 +602,10 @@ One menu for seven buttons, each explained in one short line.
 | **Pause** | Telegram stops here for some minutes (to test CaSa on a PC) | `/pause` |
 | **Demo** | A sample alarm after some seconds (to show or record CaSa) | `/demo` |
 | **Privacy** | Hides the amounts of your positions in messages or in the Guide request | – |
-| **Report a problem** | Sends what a bug report on GitHub needs: a link to the form and a file | – |
 
 **Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
 no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
 the next message. What it covers and what not: [Privacy](../PRIVACY.md#how-to-send-less).
-
-**Report a problem** answers with two things. First a link that opens the bug report form on GitHub with
-your CaSa version, your computer and the Python packages already filled in: you write what happened and add a
-picture. Second the file `casa_report.txt` with the last 150 lines of CaSa's log, for the report if you like.
-In the file, keys and tokens are replaced, and so are amounts, prices and percentages; the names of your
-assets are not. CaSa itself sends nothing to GitHub. A report there is public and needs a free GitHub
-account, so look at the file before you upload it ([Privacy](../PRIVACY.md#if-you-get-in-touch-with-the-project)).
 
 The first five also work as typed commands. Status, Update, Restart and Pause are described under
 [Administration](#administration).
@@ -676,7 +668,8 @@ A small health check of CaSa.
 
 **What you get back:** at once "Bot running (…). Status of the main program follows (after a running analysis)."
 Then one message: on top the same as the start message (logo, version, number of crypto and stocks, device),
-below it a **Checklist** of what CaSa tests right now, then **Info**, then **Next** with the next scheduled runs.
+below it a **Checklist** of what CaSa tests right now, then **Info**, then **Next** with the next scheduled runs
+(`crypto hourly analysis`: the hourly analysis runs for cryptocurrencies only, stocks are analysed once a day).
 The lines are short so that they fit on a phone without a line break.
 
 | Mark | Meaning |
@@ -722,15 +715,20 @@ Two buttons below the status:
 The levels are explained with `logfile.txt` in [Configuration](configuration.md).
 
 **Packages.** A ⚠ names the packages that are missing or have another version than the tested one, for example
-`Libs: update pandas`. `install_casa.bat`, `casa-update` on the Pi or the update button install the tested
-version. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
+`Libs: update pandas`; a version newer than the tested one (installed by hand) is named as
+`Libs: newer than tested: pandas`, because a too new package can cause errors as well. With such a line the
+status has a third button, **🔧 Install tested versions**: on the CaSa image for the Raspberry Pi one tap
+installs the versions of `requirements.txt` and restarts CaSa (2 to 5 minutes; the CaSa version stays).
+Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` on Windows. Python itself is
+not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.
 
 **Info**, one item per line: transactions, active plans and upcoming dates, the running time, the alarms since
 the start, and a missing CoinGecko or Claude API key.
 
-**Power (Raspberry Pi 5).** Two more lines show the power of the board and the energy since the start, for
-example `Power about 3.1 W` and `Energy about 41 Wh since start`. It is an estimate from the board's power chip,
+**Power (Raspberry Pi 5).** Three more lines show the power of the board now, its average since the start and
+the energy since the start, for example `Power about 3.1 W`, `Average since start about 2.6 W` and
+`Energy about 41 Wh since start`. It is an estimate from the board's power chip,
 read every 5 minutes. USB devices, the fan and the losses of the power supply are not included, so a meter at the
 plug shows a bit more.
 
@@ -753,6 +751,23 @@ The answer names your update channel: stable versions only, or with `betaupdates
 ([Configuration](configuration.md)). Where CaSa cannot update itself, the message names the way instead:
 `casa-update` on the Pi, otherwise the new files from GitHub (on Windows start `install_casa.bat` again, see
 [Installation](installation.md)).
+
+### `/report`
+
+Helps you to report a problem. It is in the command menu.
+
+```
+/report
+```
+
+**What you get back:** two things. First a link that opens the bug report form on GitHub with your CaSa
+version, your computer and the Python packages already filled in: you write what happened and add a picture.
+Second the file `casa_report.txt` with the last 150 lines of CaSa's log, for the report if you like. In the
+file, keys and tokens are replaced, and so are amounts, prices and percentages; the names of your assets are
+not.
+
+CaSa itself sends nothing to GitHub. A report there is public and needs a free GitHub account, so look at the
+file before you upload it ([Privacy](../PRIVACY.md#if-you-get-in-touch-with-the-project)).
 
 ### `/restart`
 
@@ -811,7 +826,8 @@ also type the minutes as a message.
 | [`/transactions`](#transactions) | All transactions or those of one asset | yes |
 | [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
 | [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
-| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy, Report a problem | yes |
+| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy | yes |
+| [`/report`](#report) | Report a problem: the form on GitHub, filled in | yes |
 | [`/status`](#status) | Health check and log file | no (button Status) |
 | [`/update`](#update) | Look for a new version | no (button Update) |
 | [`/restart`](#restart) | Restart the main program | no (button Restart) |

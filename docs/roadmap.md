@@ -122,7 +122,7 @@ Ideas that are only built when a test or a precondition allows it.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image).
-- **Report a problem:** a button in `/settings` opens the bug report form on GitHub with your version filled
+- **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
   in and gives you the last log lines as a file, with keys and amounts replaced.
 - **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
 

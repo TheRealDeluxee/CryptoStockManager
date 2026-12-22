@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Easiest way:** in Telegram, tap `/settings` → **Report a problem**. It opens this form with the grey fields at the bottom filled in.
+        **Easiest way:** in Telegram, send `/report` to your CaSa bot. It opens this form with the grey fields at the bottom filled in.
 
         This report is public. Please post no keys, no tokens and no amounts of your positions.
   - type: textarea

@@ -151,7 +151,7 @@ maintainer sees what GitHub shows: your GitHub user name, what you wrote, and fo
 This is used only to answer you and to work on the project; no separate list is kept. What you write in a public
 issue is public: never post a key, a token or your holdings there.
 
-**Reporting a problem from Telegram.** `/settings` → **Report a problem** helps you to write a bug report; CaSa
+**Reporting a problem from Telegram.** `/report` helps you to write a bug report; CaSa
 itself sends nothing to GitHub. It gives you two things, and you decide what you pass on:
 
 | What | What is in it | Where it goes |

@@ -5609,7 +5609,7 @@ def mask_secrets(text):
     return COINGECKO_KEY.sub('<key>', CLAUDE_KEY.sub('<key>', TELEGRAM_TOKEN.sub('<token>', text)))
 
 
-# ── Report a problem (/settings): the last lines of the log as a file for a bug report on GitHub ──
+# ── Report a problem (/report): the last lines of the log as a file for a bug report on GitHub ──
 REPORT_LOG_LINES = 150
 _NUMBER = r"\d[\d.,']*"
 # What is replaced by ***: a number with a currency sign or code, a percentage, a number before a word for a

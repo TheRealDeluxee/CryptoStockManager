@@ -9,8 +9,21 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b2] – 2026-12-22 (beta)
+
+### Added
+- `/status` on a Raspberry Pi 5: a line with the average power since the start, e.g. "Average since start about 2.6 W"
+- `/status`: when a Python package is not the tested version, a button **🔧 Install tested versions** installs the versions of `requirements.txt` and restarts CaSa (CaSa image for the Raspberry Pi; the CaSa version stays)
+- The start message ends with a third link, "Suggest an idea": it opens the short idea form on GitHub
+
 ### Changed
+- `/status`: the next run of the hourly analysis is named "crypto hourly analysis", because it runs for cryptocurrencies only
+- "Report a problem" is the command `/report` in the command menu instead of a button in `/settings`; the menu describes `/settings` with "Status, update, restart, pause, privacy"
+- `/status`: a Python package that is newer than the tested version is named as "newer than tested" instead of "update"
 - Roadmap: three ideas of the old list on GitHub taken over (Docker image, setup in Telegram, reminder after one year)
+
+### Fixed
+- GitHub: the form "Report a problem" of beta 0.1.39b1 could not be read by GitHub, which showed the empty issue instead; corrected
 
 ## [0.1.39b1] – 2026-12-22 (beta)
 
