@@ -57,7 +57,7 @@ How CaSa compares with other tools, and where others are better: [Comparison](do
 
 - A **Windows or Linux computer**, or for day and night a **Raspberry Pi** 4 or 5 (a small, cheap computer), and internet
 - **Telegram** on your phone
-- Optional: a **Claude API key** for AI answers directly in Telegram
+- Optional: a **Claude API key** for AI answers directly in Telegram, and a free **CoinGecko key** if you watch many cryptocurrencies
 
 <p><br>
   <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Linux" height="40"></a>
