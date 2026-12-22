@@ -13,6 +13,7 @@
 | `backtests/` | Scripts that test ideas before they become signals (not part of the program); method in `docs/dev/backtesting.md`, output only local in `backtests/results/` |
 | `telegram_bot.py` | Telegram bot, runs as a separate process: sends messages, forwards commands to `main.py` |
 | `install_casa.bat` | Setup wizard for Windows: installs Python and CaSa, asks for the keys, writes `start_casa.bat` |
+| `fonts/` | The font of CaSa's pictures (Inter, with its licence, the SIL Open Font License). Without the folder the pictures use the built-in font of the drawing library |
 | `image/` | Building the CaSa image for the Raspberry Pi (pi-gen) |
 | `docs/` | Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting) |
 | `data/risk_cache.json` | The investment risk of your assets, computed at night; alarms read it (created automatically, private) |

@@ -138,6 +138,7 @@ CaSa is updated often. The stable version is **0.1.38**; the points marked "beta
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in. *(beta)*
 - On Windows the installer asks whether you want the stable version or a test version, when one is out. *(beta)*
 - Trying a test version on the Raspberry Pi? One button under `/update` takes you back to the stable version. *(beta)*
+- The pictures have a new, clearer look: one modern font everywhere, the daily profit table says whether a position is above or below your own target, and the trading result shows its three main figures on top. *(beta)*
 - You can hide the amounts of your positions, so that messages show percentages instead of euro.
 - Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7.
 - The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell.
@@ -163,6 +164,8 @@ Every change of every version is in the [changelog](CHANGELOG.md).
 ## License and disclaimer
 
 Copyright (C) 2025-2026 TheRealDeluxee
+
+The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
 
 CaSa is free software under the GNU General Public License version 3 (GPLv3), see [LICENSE](LICENSE): you may use, share and change it; whoever passes on CaSa or a changed version must pass on its source code under the same license. CaSa comes without any warranty.
 

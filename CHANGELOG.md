@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b4] – 2026-12-22 (beta)
+
+### Changed
+- All pictures (chart, daily screening, daily P&L, trading result, transactions) use one font, Inter, which is part of CaSa (folder `fonts`), the same green and red, a real minus sign and a space before the currency sign; a shortened name keeps a clear gap to the value next to it
+- Trading result picture: three figures on top (realised, unrealised, total), and the open positions as their own column "Now" next to the weeks instead of on top of the current week
+- Daily P&L picture: share and target weight in two columns, and a new column **Action** with INCREASE or DECREASE when the share is more than half a percentage point away from your own target; the bars of the 1D contribution are gone
+
 ## [0.1.39b3] – 2026-12-22 (beta)
 
 ### Added

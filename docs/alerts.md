@@ -1137,8 +1137,9 @@ The profit and loss of each position you hold, with a total row.
 
 | Column | What it shows |
 |---|---|
-| Share / Target | the share of each stock and ETF in your stocks, with a target weight (`strategy.txt`) also the target, e.g. `3.0 % / 5 %`, orange while below it; `12.0 % / –` without a target, `– / –` for crypto (not part of your stocks) |
-| 1D contribution | bars: each position's share of today's change in € |
+| Share | the share of each stock and ETF in your stocks, orange while below the target; `–` for crypto (not part of your stocks) |
+| Target | your target weight for it (`strategy.txt`), `–` without one |
+| Action | `INCREASE` when the share is below your target, `DECREASE` when it is above; empty within half a percentage point of the target or without a target. It compares the share with the target you set yourself, it is not a signal and says nothing about the price |
 | 1d P&L in % | the change of the position today (same sign as the €) |
 
 The rows are sorted by share (largest first), crypto after the stocks by value.
@@ -1177,13 +1178,16 @@ name; on days without stock analysis only crypto:
 Once a week (Sunday 12:00, `config.ini` `[schedule]` `trading_result`) and with `/portfolio`: your profit or
 loss from sales, week by week (from `transactions.csv`, FIFO: the oldest buy counts as sold first).
 
-![Trading result of the last 13 weeks: realised profit per week as bars (sample figures)](trading_result.jpg)
+![Trading result of the last 13 weeks: three figures on top, realised profit per week as bars, the open positions as the column "Now" (sample figures)](trading_result.jpg)
 
-- **Bars**: one bar per week (Monday to Sunday, "this wk" = the current week); full colour = realised from sales
-  (green gain, red loss), the white lines split the bar into the single sales; the number above is the sum of
-  the week
-- **Light bars with a dashed border** (only this week): the same profit or loss of your open positions if sold
-  today, one part per asset
+- **Three figures on top**: *Realised* is the sum of the bars of these 13 weeks. *Unrealised* is the profit or
+  loss of your open positions if sold today, counted since their buys (not only these 13 weeks). *Total* is the
+  sum of both. `≈` marks a figure that rests on today's prices and is not final
+- **Bars**: one bar per week (Monday to Sunday, the date is the Monday; every second week has its date); full
+  colour = realised from sales and dividends (green gain, red loss), the white lines split the bar into the
+  single sales; the number at the bar is the sum of the week
+- **Column "Now"**, light with a dashed border, apart from the weeks: your open positions if sold today, one part
+  per asset, gains upwards and losses downwards
 - **Text below the chart**, like the profit and loss statement of a company (example):
 
 ```

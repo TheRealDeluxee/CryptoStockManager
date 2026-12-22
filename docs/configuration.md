@@ -578,9 +578,10 @@ file.
   5-year view with a clear sentence: buy the missing amount now, a first part now (amount in EUR) and the rest
   later, or nothing yet, and why; above the target the same for the excess (sell all, a part with the number of
   shares and the reason for it, or keep it for now).
-- The daily P&L has a column "Share / Target" with the share of each stock and ETF in your stocks, with a target
-  also the target (e.g. `3.0 % / 5 %`, orange while below it); assets with a target appear there also before the
-  first buy (value 0).
+- The daily P&L has a column "Share" with the share of each stock and ETF in your stocks. With a target it also
+  shows the target in its own column (both orange while the share is below it) and the column "Action" with
+  `INCREASE` or `DECREASE` ([Understanding alerts and charts](alerts.md#your-daily-pl)). Assets with a target
+  appear there also before the first buy (value 0).
 - In each analysis CaSa first analyses all assets and then sends the alarms, so the share comes from the values
   of the same run, also right after a start; only if a stock you hold could not be analysed, the share shows `–`.
 
