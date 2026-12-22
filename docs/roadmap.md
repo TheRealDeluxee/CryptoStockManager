@@ -4,8 +4,8 @@
 
 This page shows how CaSa is developed further: what is partly built, what is planned, what is only an idea, what
 is done and what will not come. CaSa is a private open-source project. The entries have no order and no date,
-and an entry here is not a promise. Ideas and feedback are welcome as a
-[GitHub issue](https://github.com/TheRealDeluxee/CryptoStockManager/issues).
+and an entry here is not a promise. Ideas and feedback are welcome:
+[suggest an idea or report a problem](https://github.com/TheRealDeluxee/CryptoStockManager/issues/new/choose).
 
 ## On this page
 
@@ -99,7 +99,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (27 entries)</summary>
+<summary>What is already part of CaSa (28 entries)</summary>
 
 **Usability**
 
@@ -116,6 +116,8 @@ Ideas that are only built when a test or a precondition allows it.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image).
+- **Report a problem:** a button in `/settings` opens the bug report form on GitHub with your version filled
+  in and gives you the last log lines as a file, with keys and amounts replaced.
 - **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
 
 **Guide**

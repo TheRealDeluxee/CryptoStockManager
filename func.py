@@ -5609,6 +5609,39 @@ def mask_secrets(text):
     return COINGECKO_KEY.sub('<key>', CLAUDE_KEY.sub('<key>', TELEGRAM_TOKEN.sub('<token>', text)))
 
 
+# ── Report a problem (/settings): the last lines of the log as a file for a bug report on GitHub ──
+REPORT_LOG_LINES = 150
+_NUMBER = r"\d[\d.,']*"
+# What is replaced by ***: a number with a currency sign or code, a percentage, a number before a word for a
+# quantity, and every number with a decimal point or a thousands separator (prices, amounts, also version numbers
+# and network addresses). Whole numbers stay (HTTP 404, line 120, 5 assets). A filter, not a guarantee: the
+# message that comes with the file asks the user to read it before uploading.
+AMOUNT = re.compile(rf"[€$£¥]\s?{_NUMBER}|{_NUMBER}\s?(?:[€$£¥%]|(?:EUR|USD|GBP|CHF|JPY|pp|pcs|shares?|units?)\b)"
+                    rf"|(?<![\w.:-])[-+]?\d+(?:[.,']\d+)+(?![\w:-])")
+LOG_STAMP = re.compile(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  ')
+
+
+def hide_amounts(text):
+    """Amounts, prices, percentages and quantities of a text replaced by *** (see AMOUNT)."""
+    return AMOUNT.sub('***', str(text))
+
+
+def report_log(lines=REPORT_LOG_LINES):
+    """The last lines of logfile.txt for a bug report: keys and tokens replaced (mask_secrets), amounts replaced
+    (hide_amounts), date and time of each line kept. '' without a log file."""
+    try:
+        with open(LOG_FILE, encoding='utf-8', errors='replace') as file:
+            last = file.read().splitlines()[-lines:]
+    except OSError:
+        return ''
+    cleaned = []
+    for line in last:
+        stamp = LOG_STAMP.match(line)
+        head, body = (line[:stamp.end()], line[stamp.end():]) if stamp else ('', line)
+        cleaned.append(head + hide_amounts(mask_secrets(body)))
+    return '\n'.join(cleaned)
+
+
 class ConsoleFormat(logging.Formatter):
     """Console lines of Python logging like those of logfile.txt: date, time, level (INFO, WARNING, ERROR, CRITICAL)
     and, for a library (yfinance, telegram, httpx ...), its name before the text."""

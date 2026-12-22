@@ -1,0 +1,15 @@
+name: Suggest an idea
+description: A function you miss, or something that could be easier.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An idea is welcome and not a promise: CaSa is a private project. What is planned or decided against is in the [roadmap](https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/roadmap.md).
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like CaSa to do?
+      description: A command, a button, a line in a message - whatever you imagine, and why it would help you.
+    validations:
+      required: true

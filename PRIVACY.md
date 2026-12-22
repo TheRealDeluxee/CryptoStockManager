@@ -151,4 +151,17 @@ maintainer sees what GitHub shows: your GitHub user name, what you wrote, and fo
 This is used only to answer you and to work on the project; no separate list is kept. What you write in a public
 issue is public: never post a key, a token or your holdings there.
 
+**Reporting a problem from Telegram.** `/settings` → **Report a problem** helps you to write a bug report; CaSa
+itself sends nothing to GitHub. It gives you two things, and you decide what you pass on:
+
+| What | What is in it | Where it goes |
+|---|---|---|
+| A link to the bug report form | CaSa version, operating system, type of processor, Python version, the Python packages with their versions | Into the address of the form when you tap the link: GitHub and your browser see it before you send the report |
+| The file `casa_report.txt` | The same, plus memory, free disk space and temperature of the computer and the last 150 lines of the log | Into your Telegram chat, like every message. To GitHub only if you upload it |
+
+In the file, CaSa replaces keys and tokens, and amounts, prices, percentages and quantities by `***`. The names
+of your assets stay, because an error is often not understood without them. The replacement is a filter that
+can miss an unusual line, so read the file before you upload it. A file uploaded to a public repository can be
+opened by anyone who has its address.
+
 **Next:** [Security and your data](docs/security.md)

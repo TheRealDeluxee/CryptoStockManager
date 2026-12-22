@@ -9,7 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.39b1] – 2026-12-22 (beta)
+
 ### Added
+- `/settings` → **Report a problem**: a link that opens the bug report form on GitHub with your CaSa version, computer and Python packages filled in, and the file `casa_report.txt` with the last 150 log lines, in which keys, amounts, prices and percentages are replaced. CaSa itself sends nothing to GitHub
+- GitHub: forms "Report a problem" and "Suggest an idea" instead of an empty issue; a security problem is led to the security policy
 - Windows: `install_casa.bat` asks whether you want the stable version or the test version (beta) when a beta newer than the stable version is out; Enter takes the stable one
 
 ### Changed

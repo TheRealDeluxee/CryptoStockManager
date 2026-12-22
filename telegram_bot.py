@@ -579,7 +579,7 @@ HELP_TEXT = (
         "/transactions – all transactions or those of one asset (buttons)\n"
         "\n"
         "<b>System</b>\n"
-        "/settings – one menu with six buttons:\n"
+        "/settings – one menu with seven buttons:\n"
         "  Status (/status) – checklist of CaSa's functions, next runs\n"
         "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
         "  Restart (/restart) – restart the program\n"
@@ -588,6 +588,8 @@ HELP_TEXT = (
         "  Demo (/demo) – a sample alarm after 10, 30 or 60 seconds, marked as a demo, to show or record CaSa\n"
         "  Privacy – hide quantities, average cost and euro amounts of your positions: in CaSa's messages, in "
         "the Guide request, or both (percentages instead)\n"
+        "  Report a problem – the link to the bug report form on GitHub with version and packages filled in, and "
+        "a file with the last log lines (keys and amounts replaced); CaSa itself sends nothing to GitHub\n"
         "\n"
         "<b>Examples</b> (symbol or name from assets.ini)\n"
         "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
@@ -1871,15 +1873,20 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
                   'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
                   'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo'),
                   'privacy': ('Privacy', 'Hide the amounts of your positions in messages or the Guide request',
-                              '_cmd_privacy')}
+                              '_cmd_privacy'),
+                  'report': ('Report a problem', 'Version, packages and the last log lines for a bug report on GitHub',
+                             '_cmd_report')}
 
 
 async def _reply_menu(update, title, menu, prefix):
     """Commands as buttons (/alert, /settings), each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
-    half = 2 if len(buttons) <= 5 else 3   # at most three buttons in a row
-    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([buttons[:half], buttons[half:]]))
+    if len(buttons) <= 5:
+        rows = [buttons[:2], buttons[2:]]
+    else:   # at most three buttons in a row
+        rows = [buttons[start:start + 3] for start in range(0, len(buttons), 3)]
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(rows))
 
 
 async def _run_menu_choice(update, context, title, menu):
@@ -1915,6 +1922,16 @@ async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await _run_menu_choice(update, context, 'Settings', _SETTINGS_MENU)
+
+
+async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /settings -> Report a problem: the main program knows the version and the packages and sends the message
+    # with the link to the form on GitHub and the file casa_report.txt (main.send_report)
+    app = context.application
+    if not _authorized(update, app.bot_data['chat_id']):
+        return
+    _cmdq(app).put({'cmd': 'report'})
+    await update.message.reply_text('The details for a bug report follow (after a running analysis).')
 
 
 # ── Privacy (/settings -> Privacy): config.ini [privacy], one switch for the messages, one for the Guide ──

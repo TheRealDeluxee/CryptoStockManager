@@ -21,6 +21,7 @@ import socket
 import time
 import traceback
 import types
+import urllib.parse
 import uuid
 from queue import Empty
 
@@ -34,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.38"
+VERSION = "0.1.39b1"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -995,6 +996,78 @@ def can_update_itself():
             and bool(os.environ.get('INVOCATION_ID')))   # set by systemd for a service
 
 
+# ── Report a problem (/settings): what a bug report on GitHub needs, CaSa itself sends nothing to GitHub ──
+ISSUE_FORM = 'bug_report.yml'   # .github/ISSUE_TEMPLATE/; its fields version, system and packages are filled by the link
+
+
+def package_versions(path=None):
+    """The packages of requirements.txt with the installed version, e.g. ['pandas 3.1.0', 'ta 0.11.0 (tested with
+    0.11.1)', 'anthropic missing']. [] when the file cannot be read."""
+    try:
+        from packaging.requirements import Requirement   # comes with matplotlib
+        with open(path or REQUIREMENTS_FILE, encoding='utf-8') as file:
+            lines = [line.split('#')[0].strip() for line in file]
+    except (ImportError, OSError):
+        return []
+    found = []
+    for text in lines:
+        if not text or text.startswith('-'):
+            continue
+        try:
+            requirement = Requirement(text)
+        except ValueError:
+            continue
+        if requirement.marker is not None and not requirement.marker.evaluate():
+            continue
+        try:
+            installed = importlib.metadata.version(requirement.name)
+        except importlib.metadata.PackageNotFoundError:
+            found.append(f"{requirement.name} missing")
+            continue
+        tested = [spec.version for spec in requirement.specifier if spec.operator == '==']
+        note = f" (tested with {tested[0]})" if tested and tested[0] != installed else ''
+        found.append(f"{requirement.name} {installed}{note}")
+    return found
+
+
+def report_details():
+    """Version, system and packages for a bug report. Nothing personal: no name of the computer or the user, no
+    folder, no asset."""
+    system = f"{platform.system()} {platform.release()} ({platform.machine()})"
+    if can_update_itself():
+        system += ', CaSa image'
+    return {'version': VERSION, 'system': f"{system}, Python {platform.python_version()}",
+            'packages': ', '.join(package_versions()) or 'not known'}
+
+
+def report_hardware():
+    """The computer for the report file, one line: model (Raspberry Pi), memory, free disk space, temperature -
+    the usual causes of a CaSa that stops (memory, a full card, heat). What is not known is left out."""
+    parts = []
+    try:
+        with open('/proc/device-tree/model', encoding='utf-8', errors='replace') as file:
+            parts.append(file.read().strip('\x00 \n'))
+    except OSError:
+        pass
+    total, used, temperature = system_memory_total(), process_memory(), cpu_temperature()
+    if total:
+        parts.append(f"memory {total:,.0f} MB")
+    if used:
+        parts.append(f"CaSa uses {used:,.0f} MB")
+    try:
+        parts.append(f"free disk space {shutil.disk_usage('.').free / 1e9:.1f} GB")
+    except OSError:
+        pass
+    if temperature is not None:
+        parts.append(f"CPU {temperature:.0f} °C")
+    return ', '.join(parts)
+
+
+def report_url(details):
+    """The address of the bug report form on GitHub with the three fields filled in."""
+    return f"{GITHUB_URL}/issues/new?" + urllib.parse.urlencode({'template': ISSUE_FORM, **details})
+
+
 def process_memory():
     """Memory used by the main program in MB (Linux/Raspberry Pi; on Windows only if psutil is installed);
     None if unknown."""
@@ -1742,6 +1815,32 @@ class CryptoStockManager:
         if not func.coingecko_api_key:
             facts.append('no CoinGecko API key')
         return checks, facts
+
+    def send_report(self):
+        """/settings -> Report a problem: a message with the link to the bug report form on GitHub (version,
+        system and packages filled in) and the file casa_report.txt with the same details and the last lines of
+        the log, keys and amounts replaced. CaSa sends nothing to GitHub: the user opens the form and uploads."""
+        details = report_details()
+        link = html.escape(report_url(details))
+        facts = f"CaSa {details['version']}\n{details['system']}\n{details['packages']}"
+        func.pushover(
+            "<b>Report a problem</b>\n"
+            f"1. Tap <a href=\"{link}\">Open the form on GitHub</a>. Your CaSa version and computer are already "
+            "filled in.\n"
+            "2. Write what happened and add a picture of the message.\n"
+            "3. Tap \"Create\". Done.\n\n"
+            "Good to know: a report on GitHub is public and needs a free GitHub account. CaSa itself sends "
+            "nothing. Before a picture with your positions, switch on /settings → Privacy.\n\n"
+            "The file below holds the last lines of CaSa's log. Add it to the report if you like.",
+            html_format=True)
+        log = func.report_log()
+        content = (f"CaSa report for a bug report\n{facts}\n{report_hardware()}\n\nThe last {func.REPORT_LOG_LINES} lines of the log. "
+                   "Keys and tokens are replaced by <key> / <token>, amounts, prices and percentages by ***. "
+                   "The names of your assets are not replaced.\n\n" + (log or 'No log file yet.') + '\n')
+        func.pushover_file('casa_report.txt', content,
+                           'Optional for your report. Keys and amounts are replaced by ***, the names of your '
+                           'assets are not: have a look before you upload it.')
+        func.log_print('Report for a bug report sent to the chat')
 
     def send_status(self):
         """/status like the start message (logo, version, device), below it a checklist of CaSa's functions,
@@ -3229,6 +3328,8 @@ class CryptoStockManager:
             self.send_portfolio()
         elif action == 'status':
             self.send_status()
+        elif action == 'report':
+            self.send_report()
         elif action == 'restart_main':
             return True
         elif action == 'update':

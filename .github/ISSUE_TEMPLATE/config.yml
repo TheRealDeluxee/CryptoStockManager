@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/TheRealDeluxee/CryptoStockManager/security/policy
+    about: Please do not report a security problem in a public issue. The security policy says how to report it.
+  - name: Question about using CaSa
+    url: https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/faq.md
+    about: Many questions are answered in the FAQ and in the documentation.

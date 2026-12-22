@@ -1,0 +1,55 @@
+name: Report a problem
+description: Something in CaSa does not work, or a message looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Easiest way:** in Telegram, tap `/settings` → **Report a problem**. It opens this form with the grey fields at the bottom filled in.
+
+        This report is public. Please post no keys, no tokens and no amounts of your positions.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what did CaSa do? One or two sentences are enough.
+      placeholder: "I sent /analyse NVDA. CaSa answered 'queued', but no message followed."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Picture
+      description: |
+        Drag a picture of the message into this field. If you have the file `casa_report.txt` from Telegram, drag it in as well.
+        For a picture with your positions, switch on `/settings` → Privacy first.
+  - type: input
+    id: version
+    attributes:
+      label: CaSa version
+      description: Filled in from Telegram. Otherwise: it stands in the start message and in /status.
+      placeholder: "0.1.38"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Computer
+      description: Filled in from Telegram. Otherwise e.g. "Raspberry Pi 4" or "Windows 11".
+  - type: textarea
+    id: packages
+    attributes:
+      label: Python packages
+      description: Filled in from Telegram. Otherwise leave it empty.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: My text, pictures and files show no key or token and no amounts I want to keep private.
+          required: true

@@ -588,7 +588,7 @@ The two Record buttons stay after saving.
 
 ### `/settings`
 
-One menu for six buttons, each explained in one short line.
+One menu for seven buttons, each explained in one short line.
 
 ```
 /settings
@@ -602,10 +602,18 @@ One menu for six buttons, each explained in one short line.
 | **Pause** | Telegram stops here for some minutes (to test CaSa on a PC) | `/pause` |
 | **Demo** | A sample alarm after some seconds (to show or record CaSa) | `/demo` |
 | **Privacy** | Hides the amounts of your positions in messages or in the Guide request | – |
+| **Report a problem** | Sends what a bug report on GitHub needs: a link to the form and a file | – |
 
 **Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
 no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
 the next message. What it covers and what not: [Privacy](../PRIVACY.md#how-to-send-less).
+
+**Report a problem** answers with two things. First a link that opens the bug report form on GitHub with
+your CaSa version, your computer and the Python packages already filled in: you write what happened and add a
+picture. Second the file `casa_report.txt` with the last 150 lines of CaSa's log, for the report if you like.
+In the file, keys and tokens are replaced, and so are amounts, prices and percentages; the names of your
+assets are not. CaSa itself sends nothing to GitHub. A report there is public and needs a free GitHub
+account, so look at the file before you upload it ([Privacy](../PRIVACY.md#if-you-get-in-touch-with-the-project)).
 
 The first five also work as typed commands. Status, Update, Restart and Pause are described under
 [Administration](#administration).
@@ -803,7 +811,7 @@ also type the minutes as a message.
 | [`/transactions`](#transactions) | All transactions or those of one asset | yes |
 | [`/ai_prompt`](#-guide-file) | The Guide request as a file (button 🤖 Guide (File)) | no |
 | [`/ai_api_guide`](#-guide-api) | The Guide answered in Telegram (button 🤖 Guide (API)) | no |
-| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy | yes |
+| [`/settings`](#settings-1) | Menu: Status, Update, Restart, Pause, Demo, Privacy, Report a problem | yes |
 | [`/status`](#status) | Health check and log file | no (button Status) |
 | [`/update`](#update) | Look for a new version | no (button Update) |
 | [`/restart`](#restart) | Restart the main program | no (button Restart) |
