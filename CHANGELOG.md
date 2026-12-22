@@ -9,7 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.41b1] – 2026-12-22 (beta)
+## [0.1.41] – 2026-12-22
+
+The test version 0.1.41b1 as a stable version.
 
 ### Changed
 - `/portfolio` is a menu with three buttons, in the look of `/alert` and `/settings`: **Overview** (what `/portfolio` sent before, typed: `/overview`), **Transactions** and **Strategy**. **⬅ Back** below Transactions and Strategy shows the menu again

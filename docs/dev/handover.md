@@ -16,10 +16,11 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.41b1** (tag `beta-0.1.41b1`, 22/12/2026): `/portfolio` as a menu (Overview, Transactions,
+- **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`); no beta
+  is newer. It adds `/portfolio` as a menu (Overview, Transactions,
   Strategy; `telegram_bot._PORTFOLIO_MENU`, `_transactions_page`, `tests/test_portfolio_menu.py`); the command
   menu has five entries. Not seen in Telegram.
-- **Newest stable release: 0.1.40** (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,
+- Stable 0.1.40 before it (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,
   one entry in `CHANGELOG.md`. Not seen in Telegram by Claude: `/new_asset`, the back buttons,
   "Breakout", "Plan active".
 - Stable 0.1.39 before it (tag `v0.1.39`, 22/12/2026): the betas 0.1.39b1-b7 as one version. It contains (sleeping plans with `active-from`, the sharper "No plan:" rule of the Guide; before it: the trading statement folded as "Details", a short dividend line below the daily P&L; a wider transactions picture; all pictures in the font Inter of the folder `fonts` with one style block at the top of `func.py`, the daily P&L with the columns Share, Target and Action, the trading result with three figures and the column "Now"; adds the button "Back to stable" below `/update` while a beta runs): the command `/report` (Report a problem, in the command menu) with
@@ -43,8 +44,10 @@ the repo is public. Last update: 22/12/2026.
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
 - **GitHub, outside the files:** About text and 20 topics of the repository changed on 22/12/2026; the sponsor
   page (text and four tiers) was entered by the user, the text is in `docs/dev/sponsors-profile.md`. Secret
-  scanning, push protection, Dependabot alerts and the rule sets "Protect main" / "Protect tags" are on; private
-  vulnerability reporting is off although `SECURITY.md` names it - ask the user.
+  scanning, push protection, Dependabot alerts and the rule sets "Protect main" / "Protect tags" are on, and so is private
+  vulnerability reporting (read with `gh api` on 22/12/2026). One Dependabot alert is open: Pillow <= 13.0.0,
+  `ImageMath` division (GHSA-rr9w-vmjp-9cg9), no fixed version yet; CaSa does not use `ImageMath` (Pillow only
+  through matplotlib). Raise Pillow when a fix is out; the user was asked whether to dismiss the alert.
 - The tags before 0.1.29 are gone from GitHub (history rewritten on 20/12/2026; details in status.md).
 
 ## 3. Files involved (last session)
@@ -114,8 +117,7 @@ goes out.
    Open with the user: whether the asset names stay in `casa_report.txt` (they do now, and the texts say so).
 2. Not looked at in a browser on GitHub: the chart animation and the pictures in `docs/alerts.md`, the formulas
    of the glossary, `docs/configuration.md`, the readme animations.
-3. Open with the user: two-factor sign-in for GitHub; private vulnerability reporting (on or the sentence out
-   of `SECURITY.md`); Impressum and tax of sponsorships need professional advice; whether "Why I built CaSa"
+3. Open with the user: two-factor sign-in for GitHub; Impressum and tax of sponsorships need professional advice; whether "Why I built CaSa"
    moves up in the readme (asked, not answered); the split planned / considered in the roadmap.
 4. Suspected small faults, reported and not fixed (list in status.md): `/record` hint without a date,
    `CLAUDE_NO_KEY` names `/ai_api_plan`, old button names in `install_casa.bat`, bars that can show ">100%".
