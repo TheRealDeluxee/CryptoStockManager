@@ -5,7 +5,7 @@ screen each at most; history belongs in `CHANGELOG.md`, not here). The details s
 [status.md](status.md) (state, not seen yet, open points), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 21/12/2026.
+the repo is public. Last update: 22/12/2026.
 
 ## 1. Goal
 
@@ -15,7 +15,7 @@ the repo is public. Last update: 21/12/2026.
 
 ## 2. Current state
 
-- **Newest stable release: 0.1.37** (tag `v0.1.37`). **Newest beta: 0.1.38b14** (tag `beta-0.1.38b14`; the empty squares of the bars are the white square of b10 again - do not change them on a guess, see the comment at `func.PERCENTILE_EMPTY`): the Guide
+- **Newest stable release: 0.1.38** (tag `v0.1.38`, 22/12/2026 = beta 0.1.38b14 plus docs: pictures of a message and a chart, chart animation, roadmap). No beta is open (last: `beta-0.1.38b14`; the empty squares of the bars are the white square of b10 again - do not change them on a guess, see the comment at `func.PERCENTILE_EMPTY`): the Guide
   with the opportunity rating, the chart and message layout, the journals, stock splits in plans and journals,
   the Guide's source links, the backtest release with the overlap; b5: a dates block pasted as code reaches
   `/event_alert` (`telegram_bot._on_text`). What each version changed: `CHANGELOG.md`.

@@ -9,138 +9,28 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-### Changed
-- docs/alerts.md: a new picture of a message in Telegram with today's layout, and, in the section on the chart, a picture of a chart and an animation that builds it in twelve steps
-
-## [0.1.38b14] – 2026-12-22 (beta)
-
-### Changed
-- The empty squares of the bars in the table of figures are white squares again, as before beta 0.1.38b11
-
-### Changed
-- Readme: "Latest Version" shows what the last updates brought in one short table
-- Readme: a short section "Support CaSa" about who builds CaSa and how to support it
-
-## [0.1.38b13] – 2026-12-22 (beta)
-
-### Changed
-- The empty squares of the bars in the table of figures are black squares without a border
-
-## [0.1.38b12] – 2026-12-22 (beta)
-
-### Added
-- `/settings` → **Privacy**: two switches that hide the amounts of your positions, one for CaSa's messages and one for the Guide request. With a switch on there is no quantity, no average cost and no euro amount of a position: profit or loss and the share of your portfolio in percent instead, charts as for a watched asset, the evening table in percent, no weekly trading result, no value in the log. Both are off at first (`config.ini` `[privacy]`). `/record` and `/transactions` still show what you recorded
-
-## [0.1.38b11] – 2026-12-22 (beta)
+## [0.1.38] – 2026-12-22
 
 ### Added
 
-- A page [Privacy](PRIVACY.md): what CaSa keeps on your computer, what it sends to which service (with the privacy policy of each one), what the Guide request holds, how to send less and how to delete everything
-- A page [Security and your data](docs/security.md) and a security policy (`SECURITY.md`): how CaSa protects your keys and records, where that ends, and how to report a problem in private
-
-### Changed
-
-- The whole documentation reworked for beginners: each page starts with a short overview, examples and tables follow, calculations and special cases are folded. [Features](docs/features.md) by what you want to do, [alerts](docs/alerts.md) along one example message, the [glossary](docs/glossary.md) with one scheme per figure and nine new entries, [commands](docs/commands.md) by topic with an example each, [configuration](docs/configuration.md) with a table "what do you want to change?", [installation](docs/installation.md) with the expected result after each step and "your first 10 minutes", a shorter readme
-- The empty squares of the bars in the table of figures are a different sign: Telegram on Windows drew the old one narrower than the coloured squares and shifted the column behind the bar
-
-### Fixed
-
-- Security review of the whole program, nothing was found that was used or could be used from outside; tightened:
-  - The Telegram bot read `config.ini` with other rules than the main program: a comment after the token in the same line became part of the token
-  - A key or token is now also replaced in every message to Telegram, not only in the log (an error text of a faulty `config.ini` quotes the line); CoinGecko keys are recognised by their form as well
-  - What a button sends back (asset of a transaction or of a target weight) is checked against your assets before anything is written
-- Installation guide: open the address with the bot token in a private browser window
-
-## [0.1.38b10] – 2026-12-22 (beta)
-
-### Added
-
-- A "Sponsor" button on the GitHub page of CaSa, and a link "Support CaSa" next to "CaSa on GitHub" at the end of the start message
-
-### Changed
-
-- The internal score counts the 5-day move (ROC5) once instead of twice and runs from -15 to +15 (before -18 to +18). So that the two signals built on it come about as often as before, their limit is 6 instead of 8: "Score>8" is now called "Score>6" (the setting `score8` in config.ini keeps its name), and "Oversold, turning up" asks for a score of -6 or lower. The chart score 1–10 can shift by a step
-- Backtests: a depot test now plays the signals of one day in 100 random orders and decides on the middle run (the order of the list decided before which signals were bought); two new lines describe a trade test: the costs at which nothing is left, and the result when bought one day later
-- Glossary: every computed figure ends with "How it is computed", the formula as CaSa uses it (chart score, investment risk, the figure list, the company lines, P&L)
-
-## [0.1.38b9] – 2026-12-21 (beta)
-
-### Changed
-
-- The line "Company" in the head of a stock message no longer says "(info only)"; that these figures did not tell good alarms from bad ones stays in the folded part
-- `/analyse`: the reply "Daily analysis for … queued" says when the night data of the asset is not loaded yet and the answer can therefore take about a minute longer
-
-## [0.1.38b8] – 2026-12-21 (beta)
-
-### Changed
-
-- The investment risk (class 1–7) stands below the chart score in every alarm and info, also for watched assets and in the hourly alarms of cryptos; before only in `/analyse`, plan and date alerts. The folded part has the block "Risk" with the comparison with the world stock market and the largest fall of five years
-- CaSa computes the investment risk of all assets once a night and keeps it in `data/risk_cache.json`; it survives a restart, and an alarm loads nothing for it. Without a class the line says "not available" (with the reason when the price history is too short), and the alarm is sent anyway
-
-## [0.1.38b7] – 2026-12-21 (beta)
-
-### Added
-
-- Stocks: a line "Company (info only)" in the head of alarms, `/analyse`, plan and date alerts, e.g. "strong quality, high valuation": two words for the four company lines (Profit, Safety, Growth, Price). The same words stand as headlines over these lines in the folded part. Information only: it changes no alarm and no score, and the message says that these figures did not tell good alarms from bad ones in CaSa's test
-
-### Changed
-
-- The company lines of the table stand in the order Profit, Safety, Growth, Price (quality first, then the valuation)
-- Backtests: an alarm is released only when it also holds against the market on the same days, not only against an ordinary day of the same asset. No decision changed: no alarm is released
-- Python packages: every installation and update now installs the exact versions CaSa was tested with (they now stand in `requirements.txt`) instead of the newest ones, so an update brings no untested package. `/status` compares with these versions and no longer reports a newer release on PyPI
-- The monthly report of the alarm journal has no column "test" any more: it was always empty, because no alarm passed the backtest
-- Unused code removed: five indicator columns that nothing read (Diff EMA, Fast EMA Slope, Mom10, VMom10, VWMA20), the functions `google_trends`, `load_csv` and `save_csv`, a field of the asset data
-
-## [0.1.38b6] – 2026-12-21 (beta)
-
-### Changed
-
-- Messages: the paragraph "Why is the chart score …?" below the table is gone. The descriptions of the lines of the score still say whether each raises or lowers it today, and the [glossary](docs/glossary.md#chart-score) explains the score
-
-## [0.1.38b5] – 2026-12-21 (beta)
-
-### Fixed
-
-- `/event_alert`: a dates block pasted with its code formatting (as copied from a Guide answer) got no answer, because Telegram does not see a command in it. CaSa now reads it like a typed command, as it already did for `/plan_alert`
-
-## [0.1.38b4] – 2026-12-21 (beta)
-
-### Added
-- Stock splits and plans: after a split CaSa converts buy-zone, sell-zone and stop-plan of a plan to the new shares and tells you (the plan before it stays as `planalert.ini.bak`); a plan you changed by hand since CaSa last saw it is left alone
-- Guide (API): below the answer "Sources named in the answer" with links to the pages of the web search whose publisher the answer names, when the answer carries no citations
-
-### Changed
-- Guide: the answer addresses you as "you", names a source as publisher and date, keeps a share of the 350 words per section, and says when a break it names is not one of the three CaSa checks
-- Readme: the animation "A typical day with CaSa" with the Guide's assessment
-- Backtests: the release counts the overlap of the weekly results (fewer independent weeks, a higher hurdle); no decision on the alarms changed
-
-### Fixed
-- Alarm journal and Guide journal: a result after a stock split is computed from the start price in today's shares (a 10:1 split was booked as -90 %; the Guide journal also saw a broken stop)
-
-## [0.1.38b3] – 2026-12-21 (beta)
-
-### Added
-- Chart: the legend at the bottom right shows your average buy price as "E" for an asset you hold (only there, no line in the chart)
-
-## [0.1.38b2] – 2026-12-21 (beta)
-
-### Changed
-- **Price levels** below `/analyse`, plan and date alerts and the Guide answer: only the prices of your plan (sell-zone, buy-zone, stop-plan) around the price now. Resistance, support and your average cost are left out - they are in the chart - so an asset without a plan has no such block
-- `/analyse`, plan and date alerts: the lines on the investment risk and the market stress moved into the folded **What do these indicators mean?**; your position (value, loss to the stop-plan) stays open at the end under **Your position**
-
-## [0.1.38b1] – 2026-12-21 (beta)
-
-### Added
 - Guide, follow-up: when an asset already has a plan or an earlier Guide answer, the Guide says what was expected, what happened since, what that confirms or refutes and what is still open. For this CaSa keeps, in the new file `plan_meta.json`, the price and time when a plan was saved, the plan's last message with day and trigger and the prices of the plan it replaced (`planalert.ini` is unchanged, so an older version still reads it), and passes the last Guide verdict and your saved dates (also those of the last 14 days). A plan that stays as it is gets "Plan unchanged:" instead of a new plan
 - Plans are not overwritten silently: `/plan_alert` and "Save as plan" show old → new first and `/plan_alert` asks (Replace plan / Keep the old plan); the same plan again saves nothing; a Guide answer written before the plan was changed does not overwrite it
-
 - Guide, opportunity rating: the Guide rates the situation for the next three months as Attractive, Balanced, Unattractive or Insufficient data instead of answering Buy, Wait, Hold, Add or Reduce - a judgement from four questions (business, valuation, room up, risk), never an instruction; a ratio above 1 alone does not make a situation attractive. "At a glance" shows it with CaSa's own lines: `Price condition` (No plan, Not yet met, Met, Invalidated, Unable to verify) and, with a stop-plan, `Potential`, `Downside to stop`, `Risk distance` in daily ranges and `Potential/risk ratio` - computed by CaSa, also for a suggested plan
 - A Guide opened from the button of an older plan alert keeps that alert: every plan alert has a number of its own in its Guide button, the answer starts from exactly this alert and names what happened since; when CaSa no longer has the alert (the plan was replaced), the answer says so and links nothing
 - The Guide request leaves out rules that cannot apply: no crypto rules for a stock, no company rules (quality line, Lynch type, insiders) for a cryptocurrency or an ETF, no follow-up rules for a first answer, no buying-strategy rules without one
 - Guide journal, method 2: `guide_journal.csv` records the rating, first answer or follow-up, the price condition, the ratio, the lowest and highest close on the way to the 4- and 13-week result, for stocks also the lowest low and highest high inside the trading days, and whether a daily close fell below the stop-plan of that day's plan within 13 weeks; the report shows the ratings with the average interim loss, counts repeats and says how many plans would have ended on the way. Old rows stay (method 1, their own table); the file is converted at the start, the old one is kept as `guide_journal.csv.bak`
 - A saved plan keeps the Guide's rating of the day it was saved (`plan_meta.json`; Guide (File): optional line `rating =` in the plan block)
+- Chart: the legend at the bottom right shows your average buy price as "E" for an asset you hold (only there, no line in the chart)
+- Stock splits and plans: after a split CaSa converts buy-zone, sell-zone and stop-plan of a plan to the new shares and tells you (the plan before it stays as `planalert.ini.bak`); a plan you changed by hand since CaSa last saw it is left alone
+- Guide (API): below the answer "Sources named in the answer" with links to the pages of the web search whose publisher the answer names, when the answer carries no citations
+- Stocks: a line "Company" in the head of alarms, `/analyse`, plan and date alerts, e.g. "strong quality, high valuation": two words for the four company lines (Profit, Safety, Growth, Price). The same words stand as headlines over these lines in the folded part. Information only: it changes no alarm and no score, and the folded part says that these figures did not tell good alarms from bad ones in CaSa's test
+- A "Sponsor" button on the GitHub page of CaSa, and a link "Support CaSa" next to "CaSa on GitHub" at the end of the start message
+- A page [Privacy](PRIVACY.md): what CaSa keeps on your computer, what it sends to which service (with the privacy policy of each one), what the Guide request holds, how to send less and how to delete everything
+- A page [Security and your data](docs/security.md) and a security policy (`SECURITY.md`): how CaSa protects your keys and records, where that ends, and how to report a problem in private
+- `/settings` → **Privacy**: two switches that hide the amounts of your positions, one for CaSa's messages and one for the Guide request. With a switch on there is no quantity, no average cost and no euro amount of a position: profit or loss and the share of your portfolio in percent instead, charts as for a watched asset, the evening table in percent, no weekly trading result, no value in the log. Both are off at first (`config.ini` `[privacy]`). `/record` and `/transactions` still show what you recorded
 
 ### Changed
+
 - Guide: the two middle sections get their own headline for the asset instead of "Why" and "What speaks against it"; one main judgement runs through the answer; a term of CaSa's messages may follow its plain description once in brackets ("fell unusually fast lately (RSI 28)")
 - New layout of every analysis message: "In short", then `Chart score: 3/10 (low)` and - in `/analyse`, plan and date alerts - `Investment risk: 6 of 7 (high risk)` below each other, then the whole table of figures, visible. The paragraphs of sentences moved into a folded part "What do these indicators mean?": one description per line of the table under the same number, with the value, where it stands, a rating in a word (positive, neutral, negative: the colour of its bar) and what it means. Below it "Why is the chart score 3/10?" says what raises and lowers the score today
 - Chart of an own position: the price line is red below your average buy price and black above it; the red or green area and the line at the buy price are gone. The two EMA lines are lighter, and the vertical lines at the date marks are gone
@@ -149,7 +39,37 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - Lynch type, Chart score, Investment risk and the name of each line link to their part of the glossary
 - Company lines: an operating loss says that EV/EBITDA cannot tell whether the stock is cheap or expensive ("no rating"); a high insolvency risk next to such a loss says that losses weigh heavily in this model
 - The market figure vsIndex is shown in percentage points (`+7.9pp`)
-- (in 0.1.37) The start message and `/status` name the update channel only while a beta version runs; with a stable version the line is left out, also with `betaupdates = yes` (`/update` still names the channel)
+- **Price levels** below `/analyse`, plan and date alerts and the Guide answer: only the prices of your plan (sell-zone, buy-zone, stop-plan) around the price now. Resistance, support and your average cost are left out - they are in the chart - so an asset without a plan has no such block
+- `/analyse`, plan and date alerts: the lines on the investment risk and the market stress moved into the folded **What do these indicators mean?**; your position (value, loss to the stop-plan) stays open at the end under **Your position**
+- Guide: the answer addresses you as "you", names a source as publisher and date, keeps a share of the 350 words per section, and says when a break it names is not one of the three CaSa checks
+- Readme: the animation "A typical day with CaSa" with the Guide's assessment
+- Backtests: the release counts the overlap of the weekly results (fewer independent weeks, a higher hurdle); no decision on the alarms changed
+- Messages: the paragraph "Why is the chart score …?" below the table is gone. The descriptions of the lines of the score still say whether each raises or lowers it today, and the [glossary](docs/glossary.md#chart-score) explains the score
+- The company lines of the table stand in the order Profit, Safety, Growth, Price (quality first, then the valuation)
+- Backtests: an alarm is released only when it also holds against the market on the same days, not only against an ordinary day of the same asset. No decision changed: no alarm is released
+- Python packages: every installation and update now installs the exact versions CaSa was tested with (they now stand in `requirements.txt`) instead of the newest ones, so an update brings no untested package. `/status` compares with these versions and no longer reports a newer release on PyPI
+- The monthly report of the alarm journal has no column "test" any more: it was always empty, because no alarm passed the backtest
+- Unused code removed: five indicator columns that nothing read (Diff EMA, Fast EMA Slope, Mom10, VMom10, VWMA20), the functions `google_trends`, `load_csv` and `save_csv`, a field of the asset data
+- The investment risk (class 1–7) stands below the chart score in every alarm and info, also for watched assets and in the hourly alarms of cryptos; before only in `/analyse`, plan and date alerts. The folded part has the block "Risk" with the comparison with the world stock market and the largest fall of five years
+- CaSa computes the investment risk of all assets once a night and keeps it in `data/risk_cache.json`; it survives a restart, and an alarm loads nothing for it. Without a class the line says "not available" (with the reason when the price history is too short), and the alarm is sent anyway
+- `/analyse`: the reply "Daily analysis for … queued" says when the night data of the asset is not loaded yet and the answer can therefore take about a minute longer
+- The internal score counts the 5-day move (ROC5) once instead of twice and runs from -15 to +15 (before -18 to +18). So that the two signals built on it come about as often as before, their limit is 6 instead of 8: "Score>8" is now called "Score>6" (the setting `score8` in config.ini keeps its name), and "Oversold, turning up" asks for a score of -6 or lower. The chart score 1–10 can shift by a step
+- Backtests: a depot test now plays the signals of one day in 100 random orders and decides on the middle run (the order of the list decided before which signals were bought); two new lines describe a trade test: the costs at which nothing is left, and the result when bought one day later
+- Glossary: every computed figure ends with "How it is computed", the formula as CaSa uses it (chart score, investment risk, the figure list, the company lines, P&L)
+- The whole documentation reworked for beginners: each page starts with a short overview, examples and tables follow, calculations and special cases are folded. [Features](docs/features.md) by what you want to do, [alerts](docs/alerts.md) along one example message, the [glossary](docs/glossary.md) with one scheme per figure and nine new entries, [commands](docs/commands.md) by topic with an example each, [configuration](docs/configuration.md) with a table "what do you want to change?", [installation](docs/installation.md) with the expected result after each step and "your first 10 minutes", a shorter readme
+- Readme: "Latest Version" lists what the updates of the last two months brought, in plain sentences; the optional CoinGecko key and the update check are named
+- Readme: a short section "Support CaSa" about who builds CaSa and how to support it
+- docs/alerts.md: a new picture of a message in Telegram with today's layout, and, in the section on the chart, a picture of a chart and an animation that builds it in twelve steps; roadmap: what was built in December, and four new ideas
+
+### Fixed
+
+- Alarm journal and Guide journal: a result after a stock split is computed from the start price in today's shares (a 10:1 split was booked as -90 %; the Guide journal also saw a broken stop)
+- `/event_alert`: a dates block pasted with its code formatting (as copied from a Guide answer) got no answer, because Telegram does not see a command in it. CaSa now reads it like a typed command, as it already did for `/plan_alert`
+- Security review of the whole program, nothing was found that was used or could be used from outside; tightened:
+  - The Telegram bot read `config.ini` with other rules than the main program: a comment after the token in the same line became part of the token
+  - A key or token is now also replaced in every message to Telegram, not only in the log (an error text of a faulty `config.ini` quotes the line); CoinGecko keys are recognised by their form as well
+  - What a button sends back (asset of a transaction or of a target weight) is checked against your assets before anything is written
+- Installation guide: open the address with the bot token in a private browser window
 
 ## [0.1.37] – 2026-12-21
 

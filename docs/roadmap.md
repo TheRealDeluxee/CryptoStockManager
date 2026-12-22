@@ -48,6 +48,11 @@ came out. So far no signal showed a proven advantage over an ordinary day
 - **Disclaimer in the start message.** The README has one, and every alarm ends with "Not a buy decision: no
   proven edge in the backtest"; the start message has none yet.
 
+**Setup**
+
+- **Beta versions on Windows.** `install_casa.bat` installs the newest stable version. A beta can be tried
+  on the Raspberry Pi today ([Updates](installation.md#updates-stable-versions-and-beta-versions)).
+
 **Indicators and charts**
 
 - **Market overview in the evening summary:** the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei
@@ -89,11 +94,17 @@ Ideas that are only built when a test or a precondition allows it.
   `Ticker.news`). It shows that something is happening, not in which direction.
 - **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
   `pytrends`, which CaSa does not install; nothing of it is in the code today.
+- **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
+  before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
+  it is not signed ([Security](security.md)).
+- **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
+- **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
+- **One result page per backtest:** today all results are in one long log for developers.
 
 ## Done
 
 <details>
-<summary>What is already part of CaSa (20 entries)</summary>
+<summary>What is already part of CaSa (27 entries)</summary>
 
 **Usability**
 
@@ -110,6 +121,22 @@ Ideas that are only built when a test or a precondition allows it.
 - **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys.
 - **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image).
 - **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
+
+**Guide**
+
+- **The Guide:** a button below a message asks Claude for an assessment in plain language. It rates the
+  situation for the next three months (Attractive, Balanced, Unattractive or Insufficient data), looks back at
+  its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
+  comes as a file for any AI chat.
+- **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
+  market, and sends a monthly report.
+
+**Privacy and security**
+
+- **Privacy switches** (`/settings` → Privacy): hide quantities, average cost and euro amounts of your
+  positions, separately for CaSa's messages and for the Guide request.
+- **Pages on privacy and security:** what CaSa keeps, what it sends to which service, and where the protection
+  ends ([Privacy](../PRIVACY.md), [Security](security.md)).
 
 **Backtesting**
 
@@ -150,10 +177,14 @@ Ideas that are only built when a test or a precondition allows it.
 - **Risk at a glance:** risk class 1–7 from five years of prices, compared with the world stock market, the loss
   to stop-plan and in a fall like the largest of five years in euro, and the price levels of the plan
   (`/analyse`, plan and date alerts, Guide; the risk class in every alarm).
+- **Company at a glance:** stock messages have a line "Company" with two words for quality and valuation, and
+  the Lynch type of the company. For information: these figures did not tell good alarms from bad ones.
+- **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
 
 **Portfolio**
 
 - **Total value and daily P&L** (profit and loss) in the evening summary.
+- **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**
 
@@ -172,5 +203,7 @@ What CaSa can do today is described in [Features](features.md); what changed in 
 - **X/Twitter tracking:** the API is expensive and the posts are hard to evaluate.
 - **Sideways market filter:** tested in the backtest without an edge (see
   [the method and result log](dev/backtesting.md)).
+- **A paid version or functions only for sponsors:** CaSa stays free and the same for everyone. Sponsoring is
+  a voluntary thank-you ([Support CaSa](../readme.md#support-casa)).
 
 **Next:** [Features](features.md)

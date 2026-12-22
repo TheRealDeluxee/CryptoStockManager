@@ -131,15 +131,15 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 
 ### Latest Version
 
-CaSa is updated often. The stable version is **0.1.37**; the points marked "beta" are in the test version 0.1.38 and come to everyone with the next stable version. How to get the test version: [Configuration](docs/configuration.md).
+CaSa is updated often. The stable version is **0.1.38**.
 
 **Updates in December 2026**
 
-- You can hide the amounts of your positions, so that messages show percentages instead of euro. *(beta)*
-- Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7. *(beta)*
-- The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell. *(beta)*
-- A new page lists exactly which data goes to which service: [Privacy](PRIVACY.md). *(beta)*
-- The whole documentation was rewritten for beginners, with a [glossary](docs/glossary.md) that explains every figure. *(beta)*
+- You can hide the amounts of your positions, so that messages show percentages instead of euro.
+- Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7.
+- The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell.
+- A new page lists exactly which data goes to which service: [Privacy](PRIVACY.md).
+- The whole documentation was rewritten for beginners, with a [glossary](docs/glossary.md) that explains every figure.
 - Dividends count in your profit, and your stocks are shown by sector and currency. Gold and other commodities can be watched.
 - You can set how much of each stock or ETF you want to own, and write down your own rules for the AI.
 - Prices are checked before anything is calculated. A price that is too old sends no alarm.
