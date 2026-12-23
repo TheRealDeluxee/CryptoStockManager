@@ -23,8 +23,6 @@ is published. So far no signal showed a proven advantage over an ordinary day
 
 ## Partly built
 
-- [ ] **R2/S2 zones.** Planned: a second resistance and support zone, plus an alarm when the price breaks through a
-  zone. Today the chart draws R2 and S2 as thin lines; there are no zones and no alarm for them.
 - [ ] **Pattern detection with a trained model.** Planned: a small model trained on the PC with historical charts
   recognises patterns instead of today's fixed rules (double and triple top and bottom, head and shoulders); it
   runs on the Raspberry Pi without an AI accelerator. Today the first step exists: with `patterntraining = yes`
@@ -35,9 +33,6 @@ is published. So far no signal showed a proven advantage over an ordinary day
   ([Charts](features.md#charts)).
 - [ ] **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
   calendar source. Today such dates can be saved with one tap after a Guide answer (📅 Save dates).
-- [ ] **ATR-based stop suggestion**, e.g. "Stop around 142 € (2× ATR)". ATR is the typical daily range of an asset;
-  the suggestion would fit the stop to how much the asset usually moves. Today the Guide's "At a glance" shows how many
-  daily ranges away the stop of your plan is ("Risk distance"); CaSa itself suggests no stop.
 - [ ] **Plan conditions.** Planned: a plan that also waits for a higher low, a close above the first rebound high or a
   price above EMA12 or SMA200. Today a plan can watch a breakout (`break-above`) and sleep until a day, the Guide's plan
   is saved with one tap, and the line Situation names a higher low without a connection to your plan.
@@ -74,7 +69,8 @@ is published. So far no signal showed a proven advantage over an ordinary day
 
 - [ ] **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
   only, never with trading rights.
-- [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on ATR, e.g. at
+- [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on the stop and the
+  usual daily range (ATR), e.g. at
   most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
@@ -113,7 +109,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (43 entries)</summary>
+<summary>What is already part of CaSa (44 entries)</summary>
 
 **Usability**
 
@@ -188,6 +184,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Own comparison index per asset:** the last field in `assets.ini` (e.g. `NVDA = Nvidia; on; Nasdaq-100`, also
   a Yahoo symbol such as `SMH` for a theme) replaces the automatic index in the market comparison and in the AI
   prompt.
+- [x] **Second resistance and support (R2/S2):** the next zones beyond R1 and S1, drawn in the chart as thin dashed lines with
+  their value in %. For a message when the price breaks such a level, use `break-above` or the stop of a plan.
 - [x] **Volume profile and 1-year chart:** the chart shows at which prices most was traded; a button below `/analyse` sends
   the chart of about one year.
 
@@ -244,6 +242,8 @@ What CaSa can do today is described in [Features](features.md); what changed in 
   [the method and result log](dev/backtesting.md)).
 - **A "chance of a rise" in percent:** 160 conditions were tested on past prices, and nothing held in later years. A
   percentage would promise something CaSa cannot know ([the method and result log](dev/backtesting.md)).
+- **A stop from a fixed formula** (e.g. two usual daily ranges below the price): it knows neither the support nor your reason
+  for buying. The Guide suggests a stop only with a reason, and shows how many daily ranges away it is.
 - **A paid version or functions only for sponsors:** CaSa stays free and the same for everyone. Sponsoring is
   a voluntary thank-you ([Support CaSa](../readme.md#support-casa)).
 
