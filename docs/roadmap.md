@@ -23,33 +23,23 @@ is published. So far no signal showed a proven advantage over an ordinary day
 
 ## Partly built
 
-- [ ] **Pattern detection with a trained model.** Planned: a small model trained on the PC with historical charts
-  recognises patterns instead of today's fixed rules (double and triple top and bottom, head and shoulders); it
-  runs on the Raspberry Pi without an AI accelerator. Today the first step exists: with `patterntraining = yes`
-  in `[beta]` of `config.ini`, buttons below a chart collect your verdict on a pattern
-  ([Configuration](configuration.md)). The model is only used if it beats the current rules in the backtest.
+- [ ] **Pattern detection (beta).** Works today as an algorithm with fixed rules: double and triple top and bottom, head and
+  shoulders, in the daily charts of stocks, ETFs and commodities. It is still in test: with `patterntraining = yes` in
+  `[beta]` of `config.ini`, buttons below a chart collect your verdict on a pattern
+  ([Configuration](configuration.md)). Open: a small trained model that also runs on the Raspberry Pi. It replaces the
+  rules only if it beats them in the backtest.
 - [ ] **Phases band (beta).** A band above the daily chart with its rising, sideways and falling stretches. Display
-  only, not a signal. It is switched on with `phases = yes` in `[beta]` of `config.ini`
+  only, not a signal. It is still in test and switched on with `phases = yes` in `[beta]` of `config.ini`
   ([Charts](features.md#charts)).
+- [ ] **Tighter file permissions on Linux.** Planned: all files with your keys and records are readable for your user only.
+  Today the setup wizard of the CaSa image does this for `config.ini` ([Security](security.md)).
 - [ ] **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
   calendar source. Today such dates can be saved with one tap after a Guide answer (📅 Save dates).
-- [ ] **Plan conditions.** Planned: a plan that also waits for a higher low, a close above the first rebound high or a
-  price above EMA12 or SMA200. Today a plan can watch a breakout (`break-above`) and sleep until a day, the Guide's plan
-  is saved with one tap, and the line Situation names a higher low without a connection to your plan.
 
 ## Planned
 
-**Usability**
-
-- [ ] **`/explain` command:** explains terms like RSI, SMA200 or neckline in two sentences. Today the
-  [glossary](glossary.md) and the folded part of each message do this; a command does not exist.
-- [ ] **Disclaimer in the start message.** The README has one, and every alarm that points up or down ends with "Not a buy decision: no
-  proven edge in the backtest"; the start message has none yet.
-
 **Indicators and charts**
 
-- [ ] **Market overview in the evening summary:** the main indices (DAX, EURO STOXX 50, S&P 500, Nasdaq-100, Nikkei
-  225, MSCI World) with 1 and 7 days, plus 1–2 theme ETFs (e.g. AI, data centres).
 - [ ] **European sector ETFs** for European stocks (the sector comparison uses US sector ETFs today).
 - [ ] **More chart patterns:** triangles, wedges and flags in addition to the existing patterns.
 
@@ -70,8 +60,7 @@ is published. So far no signal showed a proven advantage over an ordinary day
 - [ ] **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
   only, never with trading rights.
 - [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on the stop and the
-  usual daily range (ATR), e.g. at
-  most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
+  usual daily range (ATR), e.g. at most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 
@@ -82,9 +71,9 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Fair Value Gaps:** price gaps between candles that the price may return to. Popular but unproven, so they
   are tested in the backtest before any alarm is added.
 - [ ] **Insider trades:** purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US
-  stocks, Directors' Dealings for German stocks. Large insider purchases are a documented signal. (Today the
-  Guide is asked to check notable moves of insiders and big investors in the news; CaSa loads no such data
-  itself.)
+  stocks, Directors' Dealings for German stocks. Studies find information in some of these purchases; CaSa has
+  not tested it. Today the Guide is asked to check notable moves of insiders and big investors in the news; CaSa
+  loads no such data itself.
 - [ ] **Alarm for unusual news volume:** triggers when an asset gets far more news than usual (source: yfinance
   `Ticker.news`). It shows that something is happening, not in which direction.
 - [ ] **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
@@ -92,13 +81,10 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
   before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
   it is not signed ([Security](security.md)).
-- [ ] **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
-- [ ] **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
 - [ ] **Optional MCP interface:** MCP (Model Context Protocol) is an open standard through which AI assistants can use
   other programs. With it, an assistant of your choice could read CaSa's analysis, check it with a second opinion and
   add other AI functions. It would be optional and off by default.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
-- [ ] **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
 - [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the other settings of
   `config.ini` in the chat, for example the times. New assets, signals, target weights, your strategy text and the
   privacy switches already work there.
@@ -109,11 +95,11 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (44 entries)</summary>
+<summary>What is already part of CaSa (45 entries)</summary>
 
 **Usability**
 
-- [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
+- [x] **One-line summary** at the top of every alarm and analysis: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
 - [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
 - [x] **Situation:** a line in every daily analysis that says what is happening: a breakout and whether it held, a turn at support,
@@ -129,12 +115,12 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
 - [x] **Portfolio menu:** `/portfolio` bundles Overview, Transactions (with the buttons to record a buy or a sale)
-  and Strategy; the command menu has five entries instead of eight.
+  and Strategy.
 - [x] **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
   ends a choice.
 - [x] **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
   `assets.ini`.
-- [x] **Updates in Telegram:** `/update` and a daily check for a new release (CaSa image). While a test version
+- [x] **Updates in Telegram:** a daily check for a new version and `/update`. On the CaSa image one tap installs it, and while a test version
   runs, one button goes back to the stable version.
 - [x] **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a
   button that installs the tested ones (CaSa image).
@@ -194,8 +180,10 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Own price alarms:** user-defined price levels, independent of the indicators; part of the trading plans
   (`/plan_alert`).
 - [x] **Simple trading plans** (`planalert.ini`, `/plan_alert`): buy zone, sell zone and stop per asset.
+- [x] **Turn up after the buy zone:** after a visit of the buy zone CaSa waits for the turn ("Turn up": a daily close above the zone
+  again with a rising 12-day average).
 - [x] **Breakout level in a plan** (`break-above`): one message after the first daily close above a level you set,
-  e.g. a resistance. A reminder of your own level, not a tested signal.
+  e.g. a resistance or the last rebound high. A reminder of your own level, not a tested signal.
 - [x] **Plans that sleep until a day** (`active-from`): a plan made before the results is checked only from the day
   after them.
 - [x] **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.
@@ -236,7 +224,7 @@ What CaSa can do today is described in [Features](features.md); what changed in 
 
 ## Not planned
 
-- **Opening/closing volatility:** needs minute data, while CaSa works with daily data.
+- **Opening/closing volatility:** needs minute data, while CaSa works with daily and hourly data.
 - **X/Twitter tracking:** the API is expensive and the posts are hard to evaluate.
 - **Sideways market filter:** tested in the backtest without an edge (see
   [the method and result log](dev/backtesting.md)).
