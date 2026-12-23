@@ -129,6 +129,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
+- Backlog, only on the user's word: MCP interface and Analysis Diary ([concept](../concepts/MCP_AI_Analysis_Diary.md), section 15 says how to continue).
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 

@@ -97,6 +97,11 @@ Ideas that are only built when a test or a precondition allows it.
   it is not signed ([Security](security.md)).
 - [ ] **Tighter file permissions on Linux:** the files with your keys and records readable for CaSa's user only.
 - [ ] **Cross-check with TradingView:** compare CaSa's figures and signals with a second, independent source.
+- [ ] **CaSa for AI assistants (MCP) and an Analysis Diary:** an optional interface, off by default, through which an
+  assistant such as Claude or ChatGPT reads CaSa's analysis and gives a second opinion. A diary on your own device
+  keeps both views and checks later which one was closer. It only reads, never trades, and leaves out your holdings
+  unless you allow it. A later extension; nothing is built yet
+  ([Concept](concepts/MCP_AI_Analysis_Diary.md)).
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
 - [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the settings of `config.ini`
