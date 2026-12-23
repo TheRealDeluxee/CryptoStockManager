@@ -42,7 +42,7 @@ The word "Buy" in the name of a signal is not a recommendation
 **The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left<br>
 A figure that looks good can come from the whole market and not from the signal
 
-**Ten further ideas** were tested with the same rules, among them chart patterns and the six situations. None showed an edge<br>
+**Ten further ideas** were tested with the same rules, among them chart patterns and six situations in an earlier version. None showed an edge<br>
 A chart pattern or a situation in a message describes the chart. It is not a forecast
 
 **Crypto:** too few cases that do not overlap<br>
@@ -149,6 +149,9 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | Negative-5 (fall) | −1.2 (−0.9) | +2.0 (1.1) |
 | 100-day high (fall) | +0.7 (0.9) | +0.2 (0.1) |
 
+Activity>6 was tested in its earlier form: upward days above the 200-day average only. Today it comes on unusual days
+up and down and names no direction, so there is no expected rise or fall to test.
+
 CaSa has two more signals that are not in this table: the pattern breakout
 (chart patterns were tested on their own, see [What else was tried](#what-else-was-tried)) and the Loss limit,
 which is a mark you set yourself and not a forecast.
@@ -170,9 +173,10 @@ The alerts were not the only idea. Each of these was tested with the same rules:
 **Chart patterns (double bottom, head and shoulders, triple bottom; 126 stocks and ETFs, 507 trades; rules after Edwards & Magee 2019)**<br>
 +1.4 % per trade, random days with the same exit +1.6 %. No edge, as Lo et al. (2000) lead one to expect
 
-**The six situations of a message (turn at support, breakout, strong rise, turn at resistance, fall below support, sharp fall)**<br>
-Between −3.2 and +1.6 points after 60 days in the direction of the name. No edge. On made-up prices, where a coin decides
-whether a day goes up or down, they come almost as often
+**Six situations in their earlier version, with points (turn at support, breakout, strong rise, turn at resistance, fall below support, sharp fall)**<br>
+Between −3.2 and +1.6 points after 60 days in the direction of the name. No edge. Today's situations have simpler rules
+without points. They were only counted, not tested for gains: on made-up prices, where a coin decides whether a day goes
+up or down, they come about as often as on real ones
 
 **Buying the dip against buying the trend turn, both with a stop**<br>
 Nothing passed; as a portfolio it did not beat a plain index fund
@@ -245,7 +249,7 @@ The result is not a surprise. It is what the literature predicts for signals of 
 ## Conclusion: what CaSa is for
 
 **An alert is not a recommendation.** It is a notice that something changed in an asset you care about. That is
-why every alert ends with the same sentence: *"Not a buy decision: no proven edge in the backtest. More
+why every alert that points up or down ends with the same sentence: *"Not a buy decision: no proven edge in the backtest. More
 information: 🤖 Guide. You decide."*
 
 **The Guide is the next step, not the answer.** One tap gives you the research an alert cannot: the company's

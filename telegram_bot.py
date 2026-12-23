@@ -579,7 +579,7 @@ HELP_TEXT = (
         "  Transactions (/transactions) – all transactions; below them Buy, Sell and Sell all (/record, also in "
         "one line) and the transactions of one asset\n"
         "  Strategy (/strategy) – target weights of your stocks and ETFs: tap an asset, type the %, see what is "
-        "still free\n"
+        "still free; Risk profile for the Guide\n"
         "\n"
         "<b>System</b>\n"
         "/settings – one menu with six buttons:\n"
@@ -1237,6 +1237,7 @@ def _strategy_view(unused=False):
             + (f"<pre>{chr(10).join(lines)}</pre>\n" if lines else "No targets yet.\n")
             + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
             "Tap an asset to change its target (0 removes it).\n"
+            f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
             f"Your own rules for the Guide: {cl.STRATEGY_FILE}, section [strategy].")
     # highest target first; the assets without a target in the order of assets.ini
     ordered = sorted(stocks.items(), key=lambda item: -targets.get(item[0], 0))
@@ -1255,8 +1256,31 @@ def _strategy_view(unused=False):
     rows = button_rows(with_target) if with_target else button_rows(without)
     if with_target and without:
         rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
+    rows.append([InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
+
+
+def _risk_profile_view():
+    """The page "Risk profile" of /strategy: the three profiles with their limits (classes.RISK_PROFILES), one button each."""
+    now = cl.read_risk_profile()
+    parts = []
+    for name, rules in cl.RISK_PROFILES.items():
+        small = ', above it a small first part' if rules['small_class'] > rules['risk_class'] else ''
+        parts.append(f"<b>{name.capitalize()}</b>\n"
+                     f"Investment risk: up to {rules['risk_class']} of 7{small}\n"
+                     f"Potential/risk ratio: at least {rules['ratio']:g}:1\n"
+                     f"Entry: {rules['entry']}\n"
+                     f"Quarterly results within {cl.RISK_RESULTS_DAYS} days: {rules['results']}")
+    text = ("<b>Risk profile</b> – when does a new purchase fit you?\n"
+            f"Now: <b>{now or 'none'}</b>\n\n" + '\n\n'.join(parts) + "\n\n"
+            "The Guide rates the opportunity the same for every profile. A line below says whether a purchase fits yours. "
+            "Your own rules and your loss budget come first: a profile never raises the amount you risk.\n"
+            "<i>The limits are rules of thumb, not tested values.</i>")
+    rows = [[InlineKeyboardButton(name.capitalize(), callback_data=f"strat|+risk|{name}")] for name in cl.RISK_PROFILES]
+    if now:
+        rows.append([InlineKeyboardButton('No profile', callback_data='strat|+risk|none')])
+    return text, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
 
 
 def _strategy_free(symbol):
@@ -1295,6 +1319,18 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         context.user_data.pop('strategy', None)
         try:
             text, keyboard = _strategy_view(unused=choice == '+add')
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}')
+            return
+        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
+        return
+    if choice.startswith('+risk'):   # the page "Risk profile", or one of its buttons
+        context.user_data.pop('strategy', None)
+        chosen = choice.partition('|')[2]
+        try:
+            if chosen:
+                cl.set_risk_profile(None if chosen == 'none' else chosen)   # refuses an unknown name
+            text, keyboard = _strategy_view() if chosen else _risk_profile_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
@@ -1374,7 +1410,7 @@ def _alert_config_keyboard():
 def _alert_detail(key):
     """Text and buttons of one signal: all choices at once, the current one with ✓. The first button of the
     stock and crypto rows only names the row (a tap does nothing)."""
-    _codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
+    codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
     stock, crypto = cl.read_alert_settings()[key]
     scope = cl.read_alert_settings(scopes=True)[key]
 
@@ -1383,8 +1419,10 @@ def _alert_detail(key):
         return [name] + [InlineKeyboardButton(f"{_KIND_NAME[kind]}{' ✓' if kind == current else ''}",
                                               callback_data=f"acfg|{key}|{asset_type}|{kind}")
                          for kind in cl.ALERT_KINDS]
+    alarm = 'message that rings, without a direction' if cl.NO_DIRECTION.issuperset(codes) else \
+        'message marked as possible buy or sell'
     text = (f"<b>{html.escape(label)}</b> – {html.escape(plain)}.\n\n"
-            "Alarm = message marked as possible buy or sell · Info = short message only · Off = no message.\n"
+            f"Alarm = {alarm} · Info = short message only · Off = no message.\n"
             "Last row: for all assets or only the ones you hold.")
     rows = [kind_row('stock', stock), kind_row('crypto', crypto),
             [InlineKeyboardButton(f"All assets{' ✓' if scope == 'all' else ''}",

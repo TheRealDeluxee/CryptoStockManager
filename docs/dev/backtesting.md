@@ -342,6 +342,71 @@ Expected before the run: no edge ("Limits of the method"; breakouts and turns ha
 - The ledger counts 10: the old form of the two alarms stands next to the new one and could change the user's choice.
 - No other limits, points or pictures are tried on these results.
 
+### Further situations from the books (written down on 23/12/2026, before counting; counted, no result looked at)
+
+The user's wish of 23/12/2026: the line Situation always stands in the message, a chart pattern can be a situation, and the
+literature is searched for more. They are **descriptions**: no returns are computed, so nothing here is a trial, and none
+of them starts an alarm. They have no points: a gap
+is there or not. They are looked for only on days when none of the six fits, in this order, the first one that fits is shown.
+Definitions: `func.other_situation`. "Range" = average daily range (ATR14).
+
+| Name | Rule | Source |
+|---|---|---|
+| double bottom (top, ...) completed | `func.chart_pattern`: broken out within the last 5 days, the price still beyond the neckline | ChartSchool; rules of 14/12/2026 |
+| failed breakout / support regained | one of the 5 closes before today was beyond the zone (as it was 10 days ago), today's close is back on the near side of it | Wyckoff's upthrust and spring (ChartSchool, "The Wyckoff Method") |
+| gap up / gap down | today's low above yesterday's high (high below the low less the dividend) by at least half a range, volume at least 1.5 times the usual; not for crypto (no daily high and low) | ChartSchool, "Gaps and Gap Analysis": common gaps come on low volume or with a dividend |
+| new 52-week high / low | highest (lowest) close of 250 days, the last one at least 20 days ago | George and Hwang 2004 (ranking by nearness to the 52-week high) |
+| record volume | the highest volume of the last 100 days | Gervais, Kaniel and Mingelgrin 1998 (volume of the day among the top 10 % of 50 days); Wyckoff's climax |
+| back at the old resistance / support | the zone as it was 30 days ago was passed by at least one range since; now the close is inside it or within half a range beyond, and it never closed on the other side again | ChartSchool, "Support and Resistance"; Bulkowski's throwback (30 days; his pages refuse automated reading, only search summaries read) |
+| double top (bottom, ...) forming | `func.chart_pattern`: all points there, the price within one range of the neckline | as above; no direction, because it is not confirmed |
+| narrow price range | the Bollinger bands (20 days) are narrower than on each of the last 125 days | ChartSchool, "Bollinger Band Squeeze" (near the low of six months); says nothing about the direction |
+
+- **Check (counting only):** share of the days per name on real and on coin-flip prices (rule 22), `situation.py more`. A name that
+  stands on more than 5 % of the days is no news: its limit is tightened or it is left out, and that is written here.
+- **Counted on 23/12/2026** (134 assets, 296,344 days; real / coin-flip days in %): completed pattern 0.9 / 0.9, failed breakout
+  2.7 / 2.6, support regained 1.8 / 1.9, gap up 0.15 / 0.17, gap down 0.15 / 0.15, 52-week high 0.35 / 0.34, 52-week low 0.13 /
+  0.18, record volume 0.3 / 0.35, back at the old resistance 2.8 / 3.0, old support 3.0 / 2.8, pattern forming 1.4 / 1.5, narrow
+  range 2.0 / 2.0. None above 5 %, no limit was changed. One of the six stands on 11.7 % of the days, a further one on 15.6 %:
+  on about 27 of 100 days the line has a name. The coin-flip days show the same shares: the names describe a day, chance makes
+  them just as often. 48 random real cases (four per name) were looked at as charts: the name fits the picture.
+- **Left out:** RSI divergence, island reversal, outside day and NR7 (no original with a rule read), flags and triangles (CaSa
+  does not detect them), the price crossing its SMA200 (line 1 of the table and the alarms say it).
+- Expected if someone tests them: no edge. Patterns, breakouts, the retest and the ranking by the 52-week high had none here.
+
+### The situation without points (23/12/2026, on the user's word; counted, no result looked at)
+
+Replaces both sets of rules above in the program (`func.find_situation`); they stay in `backtests/old_situation.py` for the
+tests made with them. Reason: faults found by counting 296,344 days. The high or low of the whole period counted as a zone even
+when it was days old (33 % of the breakouts, 56 % of the failed ones); a breakout with clearly falling volume could not reach its 8
+points; only 15 % of the failed breakouts had a shown breakout before, because each looked at another zone.
+
+- **Level:** a zone of `support_resistance` where the price has turned at least once; the high (low) of the whole period only when
+  it is 20 days old. The 20 days are an assumption set by looking at charts and counting, not a finding.
+- **Range:** ATR14 of the evening before the event, so that a very large day does not raise its own limit.
+- **Breakout / fall below support:** a close at least 0.5 ranges beyond the zone as it was 1 to 5 days before, no close beyond it in
+  the 20 days before the move. **Failed / regained:** within 10 days a close on the old side of the same zone.
+- **Turn:** 4 ranges away from the zone within the 20 days before, a low (high) within a quarter range of it, no close on its far side,
+  within 10 days a close 1.5 ranges away again. Looser limits (3 ranges, 1 range) gave 9.3 turns a year per asset and were not taken.
+- **Strong rise / sharp fall:** 4 ranges within 5 days. **Gap:** as before, but without a condition for the volume (it is named).
+- **Crypto:** 250 values are about eight months, so "250-day high". The other names and sources: as above.
+- **Shown:** the newest event, for up to 5 days while the price confirms it; states (back at an old zone, forming, narrow) only
+  without an event.
+- **Counted** (`situation.py now`, 134 assets, 250 days each, 33,500 days; real / coin-flip days in %): breakout 4.5 / 4.0, fall below support 2.9 / 3.1, turn at support 4.3 / 4.2, turn at resistance 4.3 / 4.4, strong rise 0.9 / 1.3, sharp fall 0.7 / 0.8, failed breakout 1.1 / 1.0, support regained 1.0 / 0.7, pattern completed 1.0 / 1.0, gap up 0.5 / 0.5, gap down 0.5 / 0.4, new 52-week high 0.4 / 0.4, new 52-week low 0.1 / 0.2, new 250-day high 0.0 / 0.0, new 250-day low 0.0 / 0.0, record volume 0.6 / 0.7, back at the old resistance 2.0 / 2.6, back at the old support 2.2 / 1.8, pattern forming 1.6 / 1.5, narrow price range 2.1 / 2.0. The line has a name on
+  31 of 100 days. 92 % of the failed breakouts follow a shown breakout. No returns were computed, so this is no trial; the
+  equal shares say that chance makes the names as often, not that a test for gains was run.
+- **Known gaps:** a breakout that falls back after the tenth day gets no name; whether the names fit what a person sees was not measured.
+
+### Activity>6 without the situation (counted on 23/12/2026, no result looked at)
+
+The user's word: Chart Activity triggers in general, the user judges the day by the line Situation. Activity>6 is now the
+first day above 6, without a direction, a situation or the SMA200. Counted on the days of `situation.py` (134 assets, ten
+years), starts a year per asset: before 2.6; now **6.8** (stocks 6.8, crypto 6.9), the figures point up on 47 % and down on
+50 % of them, one of the six situations stands on 92 %. For comparison: only above the SMA200 4.0; with a pause of five days
+5.8. No returns were computed, so this is no trial; without a direction there is nothing to predict. 500 days compared with
+`func.alarm`: none different (`situation.py check`). The results above ("Activity>6") belong to the earlier rule.
+**Scripts that call `func.alarm`** (`all_alerts.py`, `cyclical_alarms.py`, `rsi_method.py` and others) count code 141 as a rise signal: run
+again they would mix the new rule with the old expectation. Take 141 out of their lists first.
+
 ### RSI14 crosses 60 or 40 with the EMA20 (written down on 23/12/2026, before the script; run, see "Tests so far")
 
 The user's question: can CaSa learn something from a public TradingView indicator ("RSI Cross & EMA Alert")? Its rules,

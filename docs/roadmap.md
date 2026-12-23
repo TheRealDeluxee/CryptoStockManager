@@ -45,7 +45,7 @@ came out. So far no signal showed a proven advantage over an ordinary day
 
 - [ ] **`/explain` command:** explains terms like RSI, SMA200 or neckline in two sentences. Today the
   [glossary](glossary.md) and the folded part of each message do this; a command does not exist.
-- [ ] **Disclaimer in the start message.** The README has one, and every alarm ends with "Not a buy decision: no
+- [ ] **Disclaimer in the start message.** The README has one, and every alarm that points up or down ends with "Not a buy decision: no
   proven edge in the backtest"; the start message has none yet.
 
 **Indicators and charts**
@@ -110,15 +110,15 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (37 entries)</summary>
+<summary>What is already part of CaSa (38 entries)</summary>
 
 **Usability**
 
 - [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
 - [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
-- [x] **Situation:** a line that says what is happening (for example a breakout or a turn at support), how complete the
-  picture is and how far the price is from the area that matters.
+- [x] **Situation:** a line in every daily analysis that says what is happening: a breakout, a turn at support, a chart
+  pattern that is forming, a price gap and more, or "no situation detected".
 - [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
   (`1×`, `2×`, `3×`).
 - [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,
@@ -149,6 +149,7 @@ Ideas that are only built when a test or a precondition allows it.
   situation for the next three months (Attractive, Balanced, Unattractive or Insufficient data), looks back at
   its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
   comes as a file for any AI chat.
+- [x] **Risk profile:** cautious, balanced or risk-taking. The Guide's answer says in a line of its own whether a purchase fits it.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 

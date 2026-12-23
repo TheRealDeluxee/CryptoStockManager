@@ -857,13 +857,12 @@ def support_resistance(df, order=5):
     highs = df['PriceHigh'].to_numpy(float) if has_wicks else p
     lows = df['PriceLow'].to_numpy(float) if has_wicks else p
 
-    # Pivot points: highest high / lowest low within ±order values
-    pivots = []
-    for i in range(order, len(p) - order):
-        if highs[i] == highs[i - order:i + order + 1].max():
-            pivots.append(highs[i])
-        if lows[i] == lows[i - order:i + order + 1].min():
-            pivots.append(lows[i])
+    # Pivot points: highest high / lowest low within ±order values (all windows at once: the situation asks for the zones
+    # of many days)
+    windows = np.lib.stride_tricks.sliding_window_view
+    middle_high, middle_low = highs[order:len(p) - order], lows[order:len(p) - order]
+    pivots = [*middle_high[middle_high == windows(highs, 2 * order + 1).max(axis=1)],
+              *middle_low[middle_low == windows(lows, 2 * order + 1).min(axis=1)]]
 
     # Zone width from the typical move per value (hours narrower than days)
     width = max(2 * float(np.median(np.abs(np.diff(p) / p[:-1]))), 0.004)
@@ -3426,7 +3425,7 @@ def risk_reward(price, sr_zones):
 # alarms, the evening table and the Guide. Each of the five figures gives 1, 2 or 3 points when it is among the highest
 # or lowest 10, 5 or 2 % of its last 100 values; the points are added up without a sign, so nothing cancels out. Before
 # (score of -15 to +15 until 0.1.42b2) a low RSI counted as a plus and a low average as a minus: a sharp fall could end
-# at 0. The volume counts only when it is high: little trading is no activity. The direction is the job of situation().
+# at 0. The volume counts only when it is high: little trading is no activity. The direction is the job of the situation.
 ACTIVITY_PRICE = ('RSI14', 'SMA7', 'ROC5')
 ACTIVITY_VOLUME = ('VMA7', 'VROC5')
 ACTIVITY_EDGES = ((98, 3), (95, 2), (90, 1))   # more than 98 % of the last 100 values at or below (above) today: 3 points
@@ -3479,111 +3478,197 @@ def activity_text(value):
     return f'{value}/{ACTIVITY_MAX} ({activity_word(value)})'
 
 
-# The situation (the user, 23/12/2026): what is happening and in which direction. Four pictures at a price zone and two
-# without one, each with its own ten points: distance to support or resistance 0-3, move of five days 0-3, volume up to 2
-# (falling volume takes up to 2 away), what came before 0-2. Points say how complete the picture is, no chance of a gain.
+# The situation (the user, 23/12/2026): what has happened, in one name with the figures behind it. Every name has fixed
+# conditions and is there or not: no points (until 0.1.42b3 up to ten: a clear breakout on falling volume could not reach
+# the eight it needed), and neither the volume nor Chart Activity can hide one. A description, no chance of a gain; no
+# situation starts or changes an alarm. "Range" = average daily range (ATR14) of the evening before the event: a very
+# large day must not raise the limit it is measured by. Rules, sources, counts: docs/dev/backtesting.md
+# "The situation without points".
 SITUATIONS = {'turn at support': 1, 'breakout': 1, 'strong rise': 1,
               'turn at resistance': -1, 'fall below support': -1, 'sharp fall': -1}
-SITUATION_POINTS = 8          # a picture at a zone is shown from here on
-SITUATION_BREAK_DAYS = 5      # breakout: the zone as it was before the five days of the move
-SITUATION_TURN_DAYS = 10      # turn: the low (high) of the last ten days, the zone as it was before them
+EVENT_DAYS = 5           # an event stands in the line on its day and the four days after it, while the price confirms it
+ZONE_AGE = 20            # the high (low) of the whole period is a level only once it is 20 days old
+BREAK_RANGE = 0.5        # a close beyond a zone by half a range ...
+BREAK_FRESH = 20         # ... after 20 days without a close beyond it
+FAILED_WITHIN = 10       # failed breakout, support regained: back within 10 days after the break of the same zone
+TURN_DAYS_BACK = 10      # turn: the zone was touched within 10 days ...
+TURN_RANGE = 1.5         # ... and the close is 1.5 ranges away from it again ...
+TURN_BEFORE = 4.0        # ... after a move of 4 ranges towards it within 20 days
+STRONG_RANGE = 4.0       # strong rise, sharp fall: 4 ranges within 5 days
+GAP_RANGE = 0.5          # a gap counts from half a range on
+YEAR_VALUES = 250        # 52 weeks of trading days
+YEAR_PAUSE = 20          # new 52-week high (low): the last one at least 20 days ago
+OLD_ZONE_DAYS = 30       # back at the old resistance (support): broken within the last 30 days
+NARROW_DAYS = 125        # the narrowest Bollinger bands of about six months
+SITUATION_DAYS = OLD_ZONE_DAYS + BREAK_FRESH   # days looked at one by one
 
 
-def earlier_zones(df):
-    """support_resistance() of the long history as it was 5 and 10 values ago, for situation(): a zone the price has
-    just passed or touched must not be drawn with the days of that move."""
-    return support_resistance(df.iloc[:-SITUATION_BREAK_DAYS]), support_resistance(df.iloc[:-SITUATION_TURN_DAYS])
+def situation_zones(df):
+    """support_resistance() for the situation: without a zone it gives the high (low) of the whole period, and that can
+    be a few days old. Nothing has happened at such a price yet, so it is no level here (23/12/2026: it was one in 33 % of
+    the breakouts and 56 % of the failed ones)."""
+    found = list(support_resistance(df))
+    wicks = 'PriceHigh' in df and 'PriceLow' in df and df[['PriceHigh', 'PriceLow']].notna().all().all()
+    for side, column in enumerate(('PriceHigh', 'PriceLow')):
+        if found[side] and not found[side]['touches']:
+            values = df[column if wicks else 'Price'].to_numpy(float)
+            if len(values) - 1 - int(values.argmin() if side else values.argmax()) < ZONE_AGE:
+                found[side] = None
+    return found
 
 
-def situation(df, sr_zones=None, earlier=None):
-    """The situation of the last day as a dict (name, points, direction, distance) or None. df: the 100 values;
-    sr_zones: support_resistance() of today; earlier: earlier_zones() of the same long history.
-    - A picture at a zone with SITUATION_POINTS or more is shown on every day, the one with the most points. It comes
-      first: on a turn at support the RSI and the 7-day average are still low, so the figures alone would say "down".
-    - Without one, a day with Chart Activity above SCORE_LIMIT is a "strong rise" or a "sharp fall".
-    No picture contradicts the last five days: an upward one needs a rising 5-day line (ROC5 above 0), a downward one a
-    falling one. A small fall after large ones ranks high, but it is no rise.
-    Distances are measured in average daily ranges (ATR14) from the near edge of a zone: 3 % is far for a calm asset
-    and an ordinary day for a restless one. The text gives them in %."""
-    if len(df) < ACTIVITY_MIN_VALUES:
-        return None
-    activity, direction = activity_of(df)
-    signals, _ = score_signals(df)   # places among the last 100 values: -3 to +3, the outer 30, 20 and 10 %
-    day_range, wicks = atr14(df)
-    if not day_range:   # an unchanged price
-        return None
-    price = float(df['Price'].iloc[-1])
-    turn = slice(-SITUATION_TURN_DAYS, None)
-    low = float(df['PriceLow' if wicks else 'Price'].iloc[turn].min())     # crypto: closes only
-    high = float(df['PriceHigh' if wicks else 'Price'].iloc[turn].max())
-    move, level, heavy = signals['ROC5'], signals['SMA7'], signals['VMA7'] > 0
-    five_days = float(df['ROC5'].iloc[-1])
-    volume = max(-2, min(2, signals['VROC5']))
-    (above5, below5), (above10, below10) = earlier if earlier else ((None, None), (None, None))
-
-    def picture(name, distance, before, text):
-        points = distance + max(0, move * SITUATIONS[name]) + volume + before
-        return {'name': name, 'points': max(0, points), 'direction': SITUATIONS[name], 'distance': text}
-
-    def apart(one, other):
-        return f"{abs(one / other - 1) * 100:.1f}%"
-
-    def touched(extreme, zone):   # 3: inside the zone, 2: within half a daily range of it
-        if zone['low'] <= extreme <= zone['high']:
-            return 3
-        return 2 if zone['low'] - day_range / 2 <= extreme <= zone['high'] + day_range / 2 else 0
-
-    def rsi_was(sign):   # the RSI among its lowest (1) or highest (-1) 20 % on one of the last ten days
-        return any(calc_stat_limits(df.iloc[:len(df) - back], 'RSI14', invert=True)[0] * sign >= 2
-                   for back in range(SITUATION_TURN_DAYS))
-
+def zone_breaks(closes, ranges, zones, side):
+    """[(day, near edge, far edge)] of the last days: closes clearly beyond a zone, side 1 up through a resistance, -1 down
+    through a support. zones: {day: situation_zones() of that evening}. The zone is taken as it was before the move (one to
+    five days ago), so the days of the move do not draw it; the price had not closed beyond it for BREAK_FRESH days."""
     found = []
-    if move > 0 and five_days > 0:
-        if below10 and price > below10['high'] and touched(low, below10):
-            found.append(picture('turn at support', touched(low, below10), rsi_was(1) + (level < 0),
-                                 f"{apart(price, below10['high'])} above support"))
-        if above5 and price > above5['high']:
-            found.append(picture('breakout', 3 if price > above5['high'] + day_range / 2 else 2, (level > 0) + heavy,
-                                 f"{apart(price, above5['high'])} above resistance"))
-    elif move < 0 and five_days < 0:
-        if above10 and price < above10['low'] and touched(high, above10):
-            found.append(picture('turn at resistance', touched(high, above10), rsi_was(-1) + (level > 0),
-                                 f"{apart(price, above10['low'])} below resistance"))
-        if below5 and price < below5['low']:
-            found.append(picture('fall below support', 3 if price < below5['low'] - day_range / 2 else 2,
-                                 (level < 0) + heavy, f"{apart(price, below5['low'])} below support"))
-    found = [one for one in found if one['points'] >= SITUATION_POINTS]
-    if found:
-        return max(found, key=lambda one: one['points'])
-    if activity <= SCORE_LIMIT or direction * five_days <= 0:
-        return None
-    # no picture at a zone: the more room up to the next zone ahead, the more points
-    kind = 'resistance' if direction > 0 else 'support'
-    ahead = sr_zones[0 if direction > 0 else 1] if sr_zones else None
-    if ahead:
-        edge = ahead['low'] if direction > 0 else ahead['high']
-        room = abs(edge - price) / day_range
-        distance = 3 if room > 2 else 2 if room > 1 else 1 if room > 0.5 else 0
-        text = f"{'room' if room > 1 else 'close'} to {kind} ({'+' if direction > 0 else '−'}{apart(edge, price)})"
-    elif sr_zones:
-        distance, text = 3, f"no {kind} {'above' if direction > 0 else 'below'}"
-    else:   # the zones are not known here
-        distance, text = 0, ''
-    return picture('strong rise' if direction > 0 else 'sharp fall', distance, (level * direction > 0) + heavy, text)
+    for day in range(len(closes) - OLD_ZONE_DAYS - 1, len(closes)):
+        best = None
+        for back in range(1, 6):
+            zone = zones.get(day - back, (None, None))[0 if side > 0 else 1]
+            if not zone:
+                continue
+            near, far = (zone['high'], zone['low']) if side > 0 else (zone['low'], zone['high'])
+            beyond = side * (closes - near)
+            if beyond[day] < BREAK_RANGE * ranges[day] or beyond[day] <= 0:
+                continue
+            begin = day                                    # first close of this move beyond the edge
+            while begin > day - 5 and beyond[begin - 1] > 0:
+                begin -= 1
+            if (beyond[begin:day] >= BREAK_RANGE * ranges[begin:day]).any() or (beyond[max(begin - BREAK_FRESH, 0):begin] > 0).any():
+                continue                                   # broken before today, or beyond it only days ago
+            if best is None or side * (near - best[1]) > 0:
+                best = (day, near, far)
+        if best:
+            found.append(best)
+    return found
 
 
-def situation_days(history):
-    """(situation of the last day, of the day before) from the long history with its indicators. The day before only
-    when the last day has one: the alarm Activity>6 asks whether today is the first day."""
-    def of(rows):
-        return situation(cut_to_window(rows), support_resistance(rows), earlier_zones(rows))
-    today = of(history)
-    return today, of(history.iloc[:-1]) if today else None
+def find_situation(history, pattern=None):
+    """The situation of the last day as a dict (name, direction, distance, kind), {} without one. history: the long
+    history with its indicators; pattern: its chart_pattern(). direction 0: undecided. When several fit, the newest event
+    comes first, on the same day the order of the list `rank`; states (back at an old zone, a pattern that is forming, a
+    narrow range) only without an event. It stands in the message, the evening table and the Guide request and starts no
+    alarm (the user, 23/12/2026: Chart Activity triggers, the user looks at the situation to judge the day)."""
+    if len(history) < ACTIVITY_MIN_VALUES:
+        return {}
+    day_range, wicks = atr14(history)
+    if not day_range:   # an unchanged price
+        return {}
+    closes = history['Price'].to_numpy(float)
+    highs, lows = ((history[column].to_numpy(float) for column in ('PriceHigh', 'PriceLow')) if wicks else (closes, closes))
+    before = np.r_[closes[0], closes[:-1]]
+    ranges = pd.Series(np.maximum(highs, before) - np.minimum(lows, before)).rolling(14, min_periods=1).mean().to_numpy()
+    ranges = np.r_[ranges[0], ranges[:-1]]   # as known on the evening before each day
+    price, last = closes[-1], len(closes) - 1
+    first = max(last - SITUATION_DAYS, 14)
+    zones = {day: situation_zones(history.iloc[:day + 1]) for day in range(max(last - OLD_ZONE_DAYS - 5, first), last)}
+    rank = ('failed', 'pattern completed', 'break', 'turn', 'gap', 'year', 'strong', 'record volume')
+    events, states = [], []
+
+    def event(kind, day, name, direction, distance):
+        if last - day < EVENT_DAYS:
+            events.append((last - day, rank.index(kind), {'name': name, 'direction': direction, 'distance': distance, 'kind': kind}))
+
+    def apart(level):   # "1.8%" above or below it; "just" above it instead of "0.0%"
+        share = f"{abs(price / level - 1) * 100:.1f}%"
+        return 'just' if share == '0.0%' else share
+
+    if pattern:
+        up = not pattern['top']
+        side = 'above' if price > pattern['neck_now'] else 'below'
+        neckline = f"{apart(pattern['neck_now'])} {side} the neckline"
+        if pattern['status'] == 'breakout' and (side == 'above') == up:
+            event('pattern completed', last - pattern['at'][0], f"{pattern['name'].lower()} completed", 1 if up else -1, neckline)
+
+    for side, zone, other in ((1, 'resistance', 'support'), (-1, 'support', 'resistance')):
+        beyond, inside = ('above', 'below') if side > 0 else ('below', 'above')
+        for day, near, far in zone_breaks(closes, ranges, zones, side):
+            back = np.flatnonzero(side * (closes[day + 1:] - far) < 0)      # closes on the old side of the whole zone
+            if len(back):   # Wyckoff's upthrust and spring; later than 10 days it is no failed break any more
+                if back[0] < FAILED_WITHIN and side * (price - far) < 0:
+                    event('failed', day + 1 + int(back[0]), 'failed breakout' if side > 0 else 'support regained', -side,
+                          f"{apart(far)} {inside} {zone}")
+                continue
+            if side * (price - near) > 0:
+                event('break', day, 'breakout' if side > 0 else 'fall below support', side, f"{apart(near)} {beyond} {zone}")
+            if (side * (closes[day:] - near)).max() >= ranges[day] and side * (price - near) <= ranges[day] / 2:
+                states.append((0, {'name': f'back at the old {zone}', 'direction': 0, 'kind': f'old {zone}', 'distance':
+                                   f"{apart(near)} {beyond} it" if side * (price - near) > 0 else 'in its price area'}))
+
+        # a turn at the zone on the other side: a rise (side 1) from a support, a fall from a resistance
+        touch = lows if side > 0 else highs
+        for day in range(last, last - EVENT_DAYS, -1):
+            turned = None
+            for touched in range(day, day - TURN_DAYS_BACK - 1, -1):
+                known = zones.get(touched - 1, (None, None))[1 if side > 0 else 0]
+                if not known or touched < 21:
+                    continue
+                near, far = (known['high'], known['low']) if side > 0 else (known['low'], known['high'])
+                away = side * (closes - near)
+                if (side * (touch[touched] - near) <= ranges[touched] / 4 and (side * (closes[touched:] - far)).min() >= 0
+                        and away[day] >= TURN_RANGE * ranges[day] and (day == touched or away[touched:day].max() < TURN_RANGE * ranges[day])
+                        and away[touched - 20:touched].max() >= TURN_BEFORE * ranges[touched] and away[-1] > 0):
+                    turned = near
+                    break
+            if turned:
+                event('turn', day, f'turn at {other}', side, f"{apart(turned)} {beyond} {other}")
+                break
+
+        # a move of several ranges within five days, by the range before it: the first day of it counts
+        moved = np.r_[np.zeros(5), side * (closes[5:] - closes[:-5]) / np.maximum(ranges[1:-4], 1e-12)]
+        if moved[-1] >= STRONG_RANGE:
+            begin = last
+            while begin > last - EVENT_DAYS and moved[begin - 1] >= STRONG_RANGE:
+                begin -= 1
+            event('strong', begin, 'strong rise' if side > 0 else 'sharp fall', side,
+                  f"{abs(price / closes[-6] - 1) * 100:.1f}% {'up' if side > 0 else 'down'} in 5 days")
+
+    # the volume of the day as a multiple of the usual one (the axis of the chart); None: unknown or not usable
+    volumes = history['Volume'].tail(100) if 'Volume' in history else pd.Series(dtype=float)
+    usual = usual_volume(volumes)
+    usable = usual and 'VMA7' in history and math.isfinite(history['VMA7'].iloc[-1]) and math.isfinite(volumes.iloc[-1])
+    times = volumes.iloc[-1] / usual if usable else None
+
+    if wicks:   # crypto has no daily high and low, and no closed market
+        usual_range = atr14(history.iloc[:-1])[0]
+        paid = float(history['Dividend'].iloc[-1]) if 'Dividend' in history else 0.0
+        floor = lows[-2] - (paid if math.isfinite(paid) else 0.0)   # on the ex-date the price falls by the dividend
+        traded = f" on {times:.1f}x the usual volume" if times else ''
+        if usual_range and lows[-1] - highs[-2] >= GAP_RANGE * usual_range:
+            event('gap', last, 'gap up', 1, f"{(lows[-1] / highs[-2] - 1) * 100:.1f}%{traded}")
+        elif usual_range and floor - highs[-1] >= GAP_RANGE * usual_range:
+            event('gap', last, 'gap down', -1, f"{(1 - highs[-1] / floor) * 100:.1f}%{traded}")
+
+    if len(closes) >= YEAR_VALUES:   # crypto trades every day: 250 days are about eight months, not 52 weeks
+        year, span = closes[-YEAR_VALUES:-1], '52-week' if wicks else f'{YEAR_VALUES}-day'
+        for side, word in ((1, 'high'), (-1, 'low')):
+            top = (side * year).max()
+            since = len(year) - int(np.flatnonzero(side * year == top)[-1])
+            if side * price > top and since >= YEAR_PAUSE:
+                event('year', last, f'new {span} {word}', side, f"the first in {since} days")
+
+    if times and volumes.iloc[-1] > volumes.iloc[:-1].max():
+        event('record volume', last, 'record volume', 0, f"{times:.1f}x the usual, the most in 100 days")
+
+    if events:
+        return min(events, key=lambda one: one[:2])[2]
+    if pattern and pattern['status'] == 'forming':
+        states.append((1, {'name': f"{pattern['name'].lower()} forming", 'direction': 0, 'distance': neckline, 'kind': 'pattern forming'}))
+    if 'BB_Upper' in history:
+        width = ((history['BB_Upper'] - history['BB_Lower']) / history['BB_Mid']).tail(NARROW_DAYS).to_numpy(float)
+        if len(width) == NARROW_DAYS and np.isfinite(width).all() and width[-1] < width[:-1].min():
+            states.append((2, {'name': 'narrow price range', 'direction': 0, 'distance': 'the narrowest in 6 months' if wicks
+                               else f'the narrowest in {NARROW_DAYS} days', 'kind': 'narrow range'}))
+    return min(states, key=lambda one: one[0])[1] if states else {}
 
 
 def situation_text(found):
-    """The situation in a message: "breakout, 10 of 10, 1.8% above resistance"."""
-    return f"{found['name']}, {found['points']} of 10" + (f", {found['distance']}" if found['distance'] else '')
+    """The situation in a message: "breakout, 1.8% above resistance", "gap up, 3.2% on 2.4x the usual volume"; without one
+    the words of the user (23/12/2026: the line always stands there)."""
+    if not found:
+        return 'no situation detected'
+    return ', '.join(part for part in (found['name'], found['distance']) if part)
 
 
 def score_signals(df):
@@ -4473,9 +4558,10 @@ def percentile_bar(good, label, tone=0):
 
 
 def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
-                     asset_type=None, risk=None, risk_note=None, situations=None):
+                     asset_type=None, risk=None, risk_note=None, found_situation=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
-    situations: situation_days() of the long history (daily analysis); without it the zones of the last days are unknown.
+    found_situation: find_situation() of the long history (daily analysis, {} = none found); without it (None) it
+    is looked for in df.
     risk: investment_risk() of the asset, shown below Chart Activity in every message (stored_risk);
     risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
@@ -4484,7 +4570,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     signals, quantiles = score_signals(df)   # the places among the last 100 values: sentences and colours
     points = activity_points(df)             # the outer edge of them: Chart Activity
     score, direction = activity_of(df)
-    found = None if unit != 'days' else situations[0] if situations else situation(df, sr_zones)
+    found = None if unit != 'days' else (find_situation(df) if found_situation is None else found_situation) or None
 
     def row(name, shown, good=None, label='–', tone=0):
         # one line of the figure list: name, real value, rating bar (percentile_bar), text after it: the percentage the
@@ -4884,8 +4970,10 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     # the lines below each other: Chart Activity, the situation, the company, the investment risk
     activity = score if len(df) >= ACTIVITY_MIN_VALUES else None
     head = [f"{glossary_link('Chart Activity', 'chart-activity')}: {activity_text(activity)}"]
-    if found:
-        head.append(f"{glossary_link('Situation', 'situation')}: {situation_text(found)}")
+    # always there (the user, 23/12/2026); looked for on daily prices only
+    shown = (activity_text(None) if activity is None else 'only in the daily analysis' if unit != 'days' else
+             situation_text(found))
+    head.append(f"{glossary_link('Situation', 'situation')}: {html.escape(shown)}")
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
@@ -4923,7 +5011,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     if pattern:
         message += f"\n\n<b>Pattern:</b> {html.escape(pattern_text)}"
     # score: the number for the alarms, also with a short history; direction: 1 up, -1 down, 0 unclear
-    return {'score': score, 'activity': activity, 'direction': found['direction'] if found else direction,
+    return {'score': score, 'activity': activity, 'direction': direction,
             'situation': found, 'quantiles': quantiles, 'message': message, 'texts': {'pattern': pattern_text}}
 
 
@@ -4936,8 +5024,8 @@ ALERTS = {
     #       plain description (for /smart_alert_config))
     'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', '5-day trend line +10 % (uptrend)',
                        'the trend line of the last 5 days rose more than 10 %'),
-    'score8':         (('141',), 'Activity>6', 'info', 'alarm', 'first day with Chart Activity above 6 and an upward situation (uptrend)',
-                       'an unusually active day upwards in an uptrend'),
+    'score8':         (('141',), 'Activity>6', 'info', 'alarm', 'first day with Chart Activity above 6, up or down',
+                       'an unusually active day, up or down: the line Situation says what is happening'),
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
                        'after a strong sell-off (Chart Activity above 6, downwards) the 12-day average turns up',
                        'after a strong fall the price turns up again'),
@@ -4974,7 +5062,7 @@ ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 
                         'high100': 'portfolio_only', 'low100': 'all', 'pattern_up': 'all',
                         'pattern_down': 'portfolio_only'}
 ALERT_KINDS = ('alarm', 'info', 'off')
-# The limit of Chart Activity (0-15) for "Activity>6" (above it, upwards; its name was Score>6 until 0.1.42b1) and for the
+# The limit of Chart Activity (0-15) for "Activity>6" (above it, up or down; its name was Score>6 until 0.1.42b1) and for the
 # sell-off of "Oversold" (above it, downwards): "unusual" and "very unusual" days, 6 % of all. The key of the setting
 # stays score8 (config.ini of the users); until 0.1.42b2 the limits stood on the old score (-15 to +15).
 SCORE_LIMIT = 6
@@ -4984,7 +5072,9 @@ TURN_DAYS = 10   # Oversold / 100-day low / 100-day high: the extreme within the
 def signal_word(buy_sell, watched=False):
     """The end of the trigger line of an alarm: what the signal asks of you, without the words buy or sell (no
     signal had a proven edge in the backtest). A rise signal is "worth a look"; a fall signal asks you to review
-    your position, or is "a warning" for an asset you only watch."""
+    your position, or is "a warning" for an asset you only watch. None (Activity>6): the signal has no direction."""
+    if buy_sell is None:
+        return 'look at the Situation'
     if buy_sell == 'Buy':
         return 'worth a look'
     return 'a warning' if watched else 'review your position'
@@ -4993,9 +5083,12 @@ def signal_word(buy_sell, watched=False):
 def decision_note(kind, buy_sell):
     """Short last line below an alarm or info: a signal is no decision, the AI buttons give more information, the
     user decides. Backtest of 12/2026 (backtests/all_alerts.py): no signal had a proven edge for stocks or crypto,
-    so the line is the same for all. Infos stay neutral (no buy/sell); Guide (API) only with a Claude API key."""
-    start = f'Not a {buy_sell.lower()} decision: no' if kind == 'alarm' else 'No'
+    so the line is the same for all. Infos stay neutral (no buy/sell); Guide (API) only with a Claude API key.
+    buy_sell None (Activity>6): neither, the day can go up or down."""
     ai = '🤖 Guide (File or API)' if claude_available() else '🤖 Guide (File)'
+    if buy_sell is None:
+        return f'It says how unusual the day is, not where the price goes. More information: {ai}. You decide.'
+    start = f'Not a {buy_sell.lower()} decision: no' if kind == 'alarm' else 'No'
     return f'{start} proven edge in the backtest. More information: {ai}. You decide.'
 
 
@@ -5013,7 +5106,7 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, sr_zones=None, asset_type=None,
           yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
-          risk_note=None, situations=None):
+          risk_note=None, found_situation=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
     price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
     marked "Intraday" while the day runs."""
@@ -5024,7 +5117,8 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     details = analysis_details(df, pattern, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
-                               name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note, situations=situations)
+                               name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note,
+                               found_situation=found_situation)
     # the class in the head (analysis_details), the comparison and the largest fall in the folded part
     details['message'] = with_folded(details['message'], risk_folded(risk))
     score = details['score']
@@ -5084,7 +5178,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
     # see emit).
-    # Trend filter: Positive-5 and Activity>6 only above the SMA200 (uptrend); without 200 values it does not block.
+    # Trend filter: Positive-5 only above the SMA200 (uptrend); without 200 values it does not block.
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else np.nan
     uptrend = not df['Price'].iloc[-1] <= sma200
     roc_now, roc_before = df['ROC5'].iloc[-1], df['ROC5'].iloc[-2]
@@ -5094,14 +5188,11 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         emit('positive5', "121", "Buy", f"5-day trend line {roc_now:+.1f} % > +{seven_day_price_change:g} %", value_ts,
              None)
 
-    # Activity>6: the first day above SCORE_LIMIT with an upward situation (no proven edge, docs/dev/backtesting.md)
-    found = details['situation']
-    if daily and uptrend and score > SCORE_LIMIT and found and found['direction'] > 0:
-        before = situations[1] if situations else situation(df.iloc[:-1])
-        if not (activity_of(df.iloc[:-1])[0] > SCORE_LIMIT and before and before['direction'] > 0):
-            # the trigger says what happened; the numbers stand below it in the lines Chart Activity and Situation
-            emit('score8', "141", "Buy", f"{found['name'].capitalize()} with {activity_word(score)} activity", value_ts,
-                 None)
+    # Activity>6: the first day above SCORE_LIMIT, up or down and in every trend. The number alone triggers; what happened
+    # stands in the line Situation, the user judges it (the user, 23/12/2026). Never marked as important: it has no
+    # direction, and every one of these days is above the limit
+    if daily and details['activity'] is not None and score > SCORE_LIMIT >= activity_of(df.iloc[:-1])[0]:
+        emit('score8', "141", None, f"{activity_word(score).capitalize()} chart activity", value_ts, None, important=False)
 
     # Turning points (since 0.1.14): Oversold, 100-day low and 100-day high are reported only when the price
     # turns, like the dots of the 100-day low/high of the fast EMA in the chart: the 12-day average (Fast EMA)
@@ -5306,10 +5397,14 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
         renderer = fig.canvas.get_renderer()
         gap = price_text.get_window_extent(renderer).x0 - 24
         found = row.get('Situation')
-        if isinstance(found, dict):   # "Stock · breakout 10/10": up blue, down orange
+        if isinstance(found, dict):   # "Stock · breakout": up blue, down orange, undecided grey
             end = ax.transData.inverted().transform((kind_text.get_window_extent(renderer).x1, 0))[0]
-            ax.text(end, y + 0.22, f" · {found['name']} {found['points']}/10", fontsize=6.5, ha='left', va='center',
-                    color=PIC_UP if found['direction'] > 0 else PIC_DOWN)
+            words = f" · {found['name']}"
+            below = ax.text(end, y + 0.22, words, fontsize=6.5, ha='left', va='center',
+                            color=PIC_UP if found['direction'] > 0 else PIC_DOWN if found['direction'] < 0 else GREY)
+            while len(words) > 12 and below.get_window_extent(renderer).x1 > gap + 12:   # "inverse head and shoulders …"
+                words = words[:-1]
+                below.set_text(words.rstrip() + '…')
         name = str(row['Name'])
         while len(name) > 4 and name_text.get_window_extent(renderer).x1 > gap:
             name = name[:-1]

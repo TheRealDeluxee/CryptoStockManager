@@ -130,7 +130,7 @@ line it starts at once:
 ```
 
 **What you get back:** first the reply "Daily analysis for … queued (without alarm)." Then one message with the
-chart of the last 100 days, the line "In short", Chart Activity, on some days the Situation, for stocks the Company line, the
+chart of the last 100 days, the line "In short", Chart Activity, the Situation, for stocks the Company line, the
 Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
 Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
@@ -481,6 +481,9 @@ free (of 100 %). Below it one button per stock and ETF that has a target, the hi
    **➕ Add target** again.
 3. The overview comes back for the next asset. **✅ Done** closes it, **⬅ Back** shows the menu `/portfolio`.
 
+**Risk profile** opens a page with three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
+it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
+
 A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
 
 <details>
@@ -676,7 +679,8 @@ The two Record buttons stay after saving.
 <summary>The answer in detail</summary>
 
 - **At a glance** starts with `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data. That is the
-  Guide's rating for the next three months. Then CaSa's own figures follow: the Investment risk, and
+  Guide's rating for the next three months. With a [risk profile](configuration.md#risk-profile) a second line says whether a
+  purchase fits it (in an AI app it reads `Profile fit:` and CaSa cannot check it). Then CaSa's own figures follow: the Investment risk, and
   `Price condition:` No plan, Not yet met, Met, Invalidated or Unable to verify, with the condition CaSa watches.
   With a stop in the plan also `Potential`, `Downside to stop`, `Risk distance` in daily ranges and the
   `Potential/risk ratio`.

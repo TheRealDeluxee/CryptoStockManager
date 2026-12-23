@@ -43,6 +43,10 @@ File: [transactions.csv](#transactionscsv)
 `/portfolio` → **Strategy** (the same as `/strategy`)<br>
 File: `[targets]` in [strategy.txt](#strategytxt)
 
+**Choose my risk profile for the Guide**<br>
+`/strategy` → **Risk profile**<br>
+In the file: a line in `[strategy]` of [strategy.txt](#strategytxt)
+
 **Write down my own rules for the AI**<br>
 Only in the file: `[strategy]` in [strategy.txt](#strategytxt)
 
@@ -301,7 +305,7 @@ CaSa does not start without them. A wrong value stops the start: the two thresho
 The section is required. Each line is `name = <stocks>; <crypto>; <for>`.
 
 **`alarm` as the first value (stocks) or the second (crypto)**<br>
-The message rings. Its trigger line ends in "– worth a look" or "– review your position", it can be marked important, and it is counted in the alarm journal
+The message rings. Its trigger line ends in "– worth a look" or "– review your position" (Activity>6: "– look at the Situation"), it can be marked important (Activity>6 never), and it is counted in the alarm journal
 
 **`info` as the first or the second value**<br>
 The message arrives silently. Its trigger line has no buy or sell word, it is never important and not in the journal
@@ -322,7 +326,7 @@ Positive-5: the 5-day trend line is above +10 % (the value of `seven_day_price_c
 Default: alarm; alarm; all
 
 **`score8`**<br>
-Activity>6: the first day with Chart Activity above 6 and a situation that points up, the price above its 200-day average<br>
+Activity>6: the first day with Chart Activity above 6, up or down. It asks you to look at the Situation<br>
 Default: info; alarm; all
 
 **`oversold`**<br>
@@ -672,6 +676,7 @@ VWCE.DE    = 60
 MSFT       = 5
 
 [strategy]
+Risk profile: balanced
 A world ETF is the base, single stocks are additions.
 I buy quality companies after a clear fall, when the price has turned up again.
 Holding period: at least one year. No leverage.
@@ -689,6 +694,40 @@ Values: free text; a line starting with `#` is a comment
 **[strategy]**: CaSa adds the text to every AI prompt (`/ai_prompt`, Guide) under "My strategy"; the AI uses it
 for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first
 buy (loss budget / (entry − stop)); without one it gives no euro amount. Comment lines are not sent.
+
+#### Risk profile
+
+One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Risk profile**.
+Without the line the Guide answers without a profile.
+
+**What it changes.** The Guide rates the opportunity the same for everyone. Below it stands a second line, for example
+`For your profile (balanced): a small first part fits`. The four answers: a purchase fits, a small first part fits, no purchase
+yet, a purchase does not fit.
+
+**Cautious**<br>
+Investment risk: up to class 4 of 7<br>
+Potential/risk ratio: at least 2.5:1<br>
+Entry: after a daily close above a resistance and a dip back that held above it<br>
+Quarterly results within 14 days: wait for them
+
+**Balanced**<br>
+Investment risk: up to class 5 of 7, above it a small first part<br>
+Potential/risk ratio: at least 2:1<br>
+Entry: after a daily close above a resistance<br>
+Quarterly results within 14 days: only a small first part before them
+
+**Risk-taking**<br>
+Investment risk: all classes<br>
+Potential/risk ratio: at least 1.5:1<br>
+Entry: a small first part already after a confirmed low and a clear rise from it<br>
+Quarterly results within 14 days: a small first part before them is possible
+
+**What stays the same.** Your own rules and your loss budget come first: a profile never raises the amount you risk. When the
+opportunity is unattractive, the data are not sufficient or there is no stop, a new purchase never fits. CaSa checks the risk
+class and the ratio itself and can only make the Guide's answer stricter; the reason stands in brackets.
+
+The limits are rules of thumb, not tested values. Choose the profile that fits what you can afford to lose, not only what you
+dare. An older CaSa passes the line on to the AI as part of your text.
 
 **[targets]**: for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are
 independent: a target does not switch the alarms on or off. Each alarm and info of the asset ends with the line
@@ -1131,7 +1170,7 @@ Number of alarms
 Weeks with a 60-day result / weeks with alarms. Alarms of one calendar week count once, as their mean: they often come from the same market move
 
 **`20d` / `60d`**<br>
-Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market
+Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market. Activity>6 has no direction: + = better than the market
 
 Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
 

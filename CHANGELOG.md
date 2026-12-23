@@ -9,6 +9,26 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b4] – 2026-12-23 (beta)
+
+### Added
+- The line **Situation** always stands in the daily analysis. Without a situation it says `no situation detected`, in an hourly message `only in the daily analysis`
+- More situations: a chart pattern that is forming or completed (for example `double top forming, 0.8% above the neckline`), failed breakout, support regained, gap up and gap down, new 52-week high and low, record volume, back at the old resistance or support, narrow price range. They describe the day and start no alert
+- The evening table and the Guide request show them too; in the table a situation without a direction is grey
+- **Risk profile** for the Guide: cautious, balanced or risk-taking, chosen with `/strategy` → Risk profile (saved as one line in `strategy.txt`). The rating `Opportunity` stays the same for every profile; a second line says whether a purchase fits yours, for example `For your profile (balanced): a small first part fits (investment risk 6/7)`. Your own rules and your loss budget come first. CaSa checks the risk class and the potential/risk ratio itself. Without a profile the answer stays as it was
+
+### Changed
+- **The Situation has no points any more**, for example `Situation: breakout, 1.8% above resistance` instead of `breakout, 9 of 10, ...`. Every name has fixed conditions: it fits or it does not. When several fit, the newest one is shown; a breakout, a turn or a strong move stays up to five days while the price confirms it. The line has a name on about 31 of 100 days (before: 12). All rules are in the glossary
+- "Strong rise" and "sharp fall" have a rule of their own: at least four average daily ranges within five days. Chart Activity plays no part any more
+- The signal **Activity>6** and the line Situation are separate now: Chart Activity above 6 alone triggers, on days up and down and in every trend, and the Situation tells you what is happening. Trigger line: `Unusual chart activity (100d) – look at the Situation`. Before, it needed an upward situation and a price above the 200-day average. It comes about 7 instead of 2.6 times a year per asset; the settings stay (stocks: info, crypto: alarm)
+- Activity>6 has no direction any more: no "worth a look", no "Not a buy decision", never marked as important; the alarm journal writes `none` as its direction. An older version counts such an entry as a sell alarm in its monthly report
+- No situation changes an alarm: the mark "important" of the other alarms looks only at Chart Activity and the direction of its figures
+- Docs: the glossary entry "Situation" is rewritten, "More situations" is new, both with a picture and the exact rules. The names were counted on real and on made-up prices: they come about equally often on both, so they are descriptions, no signals
+
+### Fixed
+- Situation: a clear breakout on falling volume was never named; the volume cannot hide one any more
+- Situation: a high or low that is only days old no longer counts as a resistance or support
+
 ## [0.1.42b3] – 2026-12-23 (beta)
 
 ### Added

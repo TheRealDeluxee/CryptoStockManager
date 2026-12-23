@@ -191,13 +191,14 @@ CaSa is updated often. The stable version is **0.1.41**; the points marked "beta
 
 **Updates in December 2026**
 
-- Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. *(beta)*
-- When something special happens at a price area, a second line says what it is: for example "breakout" or "turn at support", with the distance in percent. It describes the day and is no forecast. *(beta)*
+- Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day. *(beta)*
+- A second line, **Situation**, says what is happening: for example "breakout", "double top forming" or "gap up", with the numbers behind it. On most days it says "no situation detected". It describes the day and is no forecast. *(beta)*
 - The bars in the table are easier to read: a full green bar is always good, an almost empty red one always bad. *(beta)*
 - The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual. *(beta)*
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
+- You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it. *(beta)*
 - The strategy page shows only the stocks you have set a target for; the others are behind one button. *(beta)*
 - Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.

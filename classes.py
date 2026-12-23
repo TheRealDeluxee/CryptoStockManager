@@ -42,7 +42,7 @@ class GroupedState:
     sell_money: float = 0
     amount_crypto_stock: float = 0
     score: float = 0   # Chart Activity (0-15)
-    situations: Any = None   # func.situation_days(), daily analysis: today and the day before
+    situation: Any = None   # func.find_situation(), daily analysis only ({} = none found)
     tech_indicators: Dict[str, Any] = field(default_factory=dict)
 
     # EMA / indicators
@@ -210,9 +210,9 @@ class CryptoStock:
         df = func.exchange_prices(df)   # stocks: the analysis on the exchange's prices at one rate
         df = func.indicators_long(df, data_type)   # the long history: 250 days / 450 hours
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
-        self.state.situations = func.situation_days(df) if data_type == '100d' else None
         searched = func.pattern_charts(self.type, data_type == '100d')
         self.state.pattern = func.chart_pattern(df) if searched else None
+        self.state.situation = func.find_situation(df, self.state.pattern) if data_type == '100d' else None
         # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
         self.pattern_prices = df[['Date', 'Price']] if data_type == '100d' else None
         # the long history for the chart's volume profile (the values of the zones), before cutting
@@ -231,7 +231,7 @@ class CryptoStock:
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,
-                                                                            situations=self.state.situations)
+                                                                            found_situation=self.state.situation)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
@@ -300,7 +300,7 @@ class CryptoStock:
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             # 0 to 15 (None = not available); the situation stands below the name
             'Chart Activity': self.state.score if len(df) >= func.ACTIVITY_MIN_VALUES else None,
-            'Situation': self.state.situations[0] if self.state.situations else None,
+            'Situation': self.state.situation or None,
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
             'Type': ('commodity' if self.type == 'stock' and func.is_commodity(self.symbol) else
                      'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type),
@@ -568,6 +568,7 @@ STRATEGY_TEMPLATE = """# My strategy for CaSa (private file).
 #   CaSa shows "Share / Target" in alarms, the daily P&L and the AI prompt. Also with /strategy in Telegram.
 # [strategy]: my own rules in plain words, e.g. how I like to buy, my holding period, a loss budget per position.
 #   CaSa adds this text to every AI prompt (/ai_prompt and Guide). Empty = nothing is added.
+#   A line "Risk profile: cautious", "balanced" or "risk-taking" there sets your risk profile (or /strategy).
 
 [targets]
 
@@ -617,7 +618,106 @@ def read_strategy(path=STRATEGY_FILE):
             if not separator or not symbol.strip():
                 raise ValueError(f"{path}, line {number}: '{stripped}' is not 'symbol = target in %'")
             targets[('stock', symbol.strip().lower())] = _target_weight(symbol.strip(), value)
+    text = [line for line in text if _risk_profile_of(line) is None]   # read_risk_profile
     return targets, '\n'.join(text).strip()
+
+
+# The user's risk profile for the Guide (the user, 23/12/2026): a line "Risk profile: balanced" in [strategy], so an older
+# CaSa passes it on as a part of the strategy text (a section of its own would break [targets] there). It changes what
+# fits the user, never the opportunity rating of the asset. risk_class: highest class (1 to 7) for a full purchase,
+# small_class: for a small first part; ratio: room up against the fall to stop-plan. Assumptions, not tested values.
+RISK_PROFILES = {
+    'cautious': {'risk_class': 4, 'small_class': 4, 'ratio': 2.5,
+                 'entry': 'after a daily close above a resistance and a dip back that held above it',
+                 'results': 'wait for the results'},
+    'balanced': {'risk_class': 5, 'small_class': 7, 'ratio': 2.0,
+                 'entry': 'after a daily close above a resistance',
+                 'results': 'only a small first part before the results'},
+    'risk-taking': {'risk_class': 7, 'small_class': 7, 'ratio': 1.5,
+                    'entry': 'a small first part already after a confirmed low and a clear rise from it',
+                    'results': 'a small first part before the results is possible'},
+}
+RISK_RESULTS_DAYS = 14   # "results ahead": quarterly results within this many days
+PROFILE_FITS = {'fits': 'a purchase fits', 'first part': 'a small first part fits', 'not yet': 'no purchase yet',
+                'does not fit': 'a purchase does not fit'}
+
+
+def _risk_profile_of(line):
+    """'balanced' for the line "Risk profile: balanced", None for any other line (also with an unknown word)."""
+    match = re.fullmatch(r'\s*risk profile\s*[:=]\s*([a-z -]+?)\s*\.?\s*', line, re.IGNORECASE)
+    word = match.group(1).lower().replace(' ', '-') if match else None
+    return word if word in RISK_PROFILES else None
+
+
+def read_risk_profile(path=STRATEGY_FILE):
+    """The risk profile of strategy.txt [strategy] (a key of RISK_PROFILES), None without one."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    section = None
+    for line in lines:
+        if line.strip().lower() in ('[targets]', '[strategy]'):
+            section = line.strip().lower()
+        elif section == '[strategy]' and _risk_profile_of(line):
+            return _risk_profile_of(line)
+    return None
+
+
+def set_risk_profile(profile, path=STRATEGY_FILE):
+    """Writes the risk profile as the first line of strategy.txt [strategy]; None removes it. Everything else stays."""
+    if profile is not None and profile not in RISK_PROFILES:
+        raise ValueError(f"Unknown risk profile '{profile}' (one of {', '.join(RISK_PROFILES)}).")
+    ensure_strategy_file(path)
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    kept, section, at = [], None, None
+    for line in lines:
+        if line.strip().lower() in ('[targets]', '[strategy]'):
+            section = line.strip().lower()
+            kept.append(line)
+            if section == '[strategy]' and at is None:
+                at = len(kept)
+            continue
+        if section == '[strategy]' and _risk_profile_of(line):
+            continue
+        kept.append(line)
+    if profile:
+        if at is None:
+            kept += ['', '[strategy]']
+            at = len(kept)
+        kept.insert(at, f"Risk profile: {profile}")
+    _write_lines(path, kept)
+
+
+def profile_fit(text):
+    """The line 'Profile fit: First part' of a Guide answer -> 'first part'; None without it or with another word."""
+    match = re.search(r'^[\s*_>#-]*Profile fit[*_]*\s*:\s*[*_]*\s*([A-Za-z ]+)', text or '', re.IGNORECASE | re.MULTILINE)
+    word = ' '.join(match.group(1).split()).lower() if match else ''
+    return word if word in PROFILE_FITS else None
+
+
+def checked_fit(fit, profile, rating, risk_class, ratio):
+    """What the Guide says about the profile, checked by CaSa: (fit, reason). CaSa only makes it stricter: it knows the
+    rating, the risk class (None = not known) and the potential/risk ratio (None = no stop-plan or no upper level)."""
+    rules = RISK_PROFILES[profile]
+    if fit not in ('fits', 'first part'):
+        return fit, ''
+    if rating == 'Unattractive':
+        return 'does not fit', 'the opportunity is unattractive'
+    if rating not in ('Attractive', 'Balanced'):
+        return 'not yet', 'the data are not sufficient'
+    if risk_class is None and rules['small_class'] < 7:
+        return 'not yet', 'the investment risk is not known'
+    if risk_class is not None and risk_class > rules['small_class']:
+        return 'does not fit', f"investment risk {risk_class}/7, your profile goes up to {rules['small_class']}"
+    if ratio is None:
+        return 'not yet', 'no plan with a stop and room up to compare'
+    if round(ratio, 1) < rules['ratio']:
+        return 'not yet', f"potential/risk ratio {ratio:.1f}:1, your profile asks for {rules['ratio']:g}:1"
+    if fit == 'fits' and (risk_class is None or risk_class > rules['risk_class']):
+        return 'first part', f"investment risk {risk_class}/7" if risk_class else 'the investment risk is not known'
+    return fit, ''
 
 
 def read_targets(path=STRATEGY_FILE):
@@ -2719,6 +2819,7 @@ ALARM_NAMES = {'121': 'Positive-5', '141': 'Activity>6', '151': 'Oversold', '201
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
+NO_DIRECTION = {'141'}   # Activity>6 comes on days up and down (since 0.1.42b4): counted as "better than the market"
 
 
 def read_journal(path=JOURNAL_PATH):
@@ -2765,7 +2866,7 @@ def journal_add(asset_type, symbol, name, code, period, date, price, score, watc
         return False
     rows.append({'date': day, 'time': datetime.now().strftime('%H:%M'),
                  'type': asset_type, 'symbol': symbol.lower(), 'name': ' '.join(str(name).replace(';', ',').split()),
-                 'code': code, 'alarm': ALARM_NAMES.get(code, code), 'direction': 'buy' if code.startswith('1') else 'sell',
+                 'code': code, 'alarm': ALARM_NAMES.get(code, code), 'direction': 'none' if code in NO_DIRECTION else 'buy' if code.startswith('1') else 'sell',
                  'period': period, 'price': f"{float(price):.6g}", 'score': score, 'watched': int(bool(watched))})
     _write_journal(rows, path)
     return True
@@ -2825,7 +2926,7 @@ def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None, div
             change = (end / (float(row['price']) / split_ratio(row['type'], row['symbol'], start)) - 1) * 100
             if not row[f'return_{horizon}']:
                 row[f'price_{horizon}'], row[f'return_{horizon}'] = f"{end:.6g}", f"{change:.2f}"
-                if horizon == 20:
+                if horizon == 20 and row['direction'] != 'none':
                     row['hit'] = int(change > 0 if row['direction'] == 'buy' else change < 0)
                 done += 1
             row[f'excess_{horizon}'] = _journal_excess(row, start, end_day, change, benchmark,
@@ -2850,7 +2951,7 @@ def journal_stats(path=JOURNAL_PATH):
         entry['weeks'].add(week)
         if not row[f'return_{max(JOURNAL_HORIZONS)}']:
             entry['waiting'] += 1
-        sign = 1 if row['direction'] == 'buy' else -1   # sell: falling more than the market is good
+        sign = -1 if row['direction'] == 'sell' else 1   # sell: falling more than the market is good
         for horizon in JOURNAL_HORIZONS:
             if row[f'excess_{horizon}']:
                 entry['cases'][horizon].setdefault(week, []).append(sign * float(row[f'excess_{horizon}']) - JOURNAL_COSTS)
@@ -2885,7 +2986,7 @@ def journal_report(path=JOURNAL_PATH):
             f"once: they often come from the same market move). 20d / 60d = average change after 20 and 60 "
             f"trading days (crypto: days) compared with the market (stocks: their index, crypto: Bitcoin, both "
             f"in euro), after {JOURNAL_COSTS:g} % costs, in percentage points: + = better than the market (sell "
-            f"alarms: + = fell more than the market).\n"
+            f"alarms: + = fell more than the market). Activity>6 comes on days up and down.\n"
             f"{waiting} alarms still waiting for their {final}-day result.")
     if min(e[f'done_{final}'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "

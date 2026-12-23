@@ -27,7 +27,7 @@ experienced readers. The formulas behind each figure are in the [glossary](gloss
 - CaSa sends an **alarm** (it rings) or an **info** (silent) when one of its signals happens in a chart, and a
   summary every evening.
 - Every message has the same parts: the asset, the **Trigger** (what happened), one sentence **In short**, the
-  **Chart Activity** from 0 to 15 (how unusual today is for this asset), on unusual days the **Situation** (what is
+  **Chart Activity** from 0 to 15 (how unusual today is for this asset), the **Situation** (what is
   happening), for stocks the line **Company**, the **Investment Risk** from 1 to 7, a table of figures with coloured
   bars, and a chart.
 - A message describes what happened. It is not a forecast and not advice to buy or sell.
@@ -49,6 +49,7 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart Activity](glossary.md#chart-activity): 1/15 (normal)**<br>
+> **[Situation](glossary.md#situation): no situation detected**<br>
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment Risk](glossary.md#investment-risk): 5/7 (medium-high)**
 >
@@ -128,17 +129,18 @@ alarm of 20/12/2026. The lines 4 to 11, the sentence on the last trading day and
 sample values that fit them; they show the wording, not Apple's real figures. The trigger of a demo did not
 happen: `/demo` picks one that fits the trend of the day.
 
-On an unusual day the head has one more line, for example:
+On an unusual day the first two lines look like this, for example:
 
 > **[Chart Activity](glossary.md#chart-activity): 8/15 (unusual)**<br>
-> **[Situation](glossary.md#situation): breakout, 9 of 10, 1.8% above resistance**
+> **[Situation](glossary.md#situation): breakout, 1.8% above resistance**
 
 In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
 the text of a real message on a phone, the answer to `/analyse` for another stock:
 
-![The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, the chart figures in one number, company and investment risk, the table of twelve figures with their bars, and the folded explanation](telegram_message.jpg)
+![The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, the chart figures in one number, the situation, company and investment risk, the table of twelve figures with their bars, and the folded explanation](telegram_message.jpg)
 
-The chart above the text and the buttons below it are not in the picture.
+The chart above the text and the buttons below it are not in the picture. The line Situation and the bars are drawn in
+their current form.
 
 ### The message at a glance
 
@@ -148,7 +150,7 @@ The chart above the text and the buttons below it are not in the picture.
 | Trigger | What happened in the chart? |
 | In short | What did the price do lately, in one sentence? |
 | Chart Activity | How unusual are today's chart figures for this asset's last 100 days? |
-| Situation (unusual days) | What is happening, and in which direction? |
+| Situation | What is happening, and in which direction? |
 | Company (stocks) | How good is the business, and how expensive is the share? |
 | Investment Risk | How much did the price swing over five years? |
 | Table and bars | Which figures are behind all this, and is each one good or bad? |
@@ -210,7 +212,7 @@ says nothing about the days after it: in the backtest no trigger had a proven ad
 `Trigger: 5-day trend line +12.3 % > +10 % (100d) – worth a look`
 
 **Activity>6**<br>
-`Trigger: Breakout with unusual activity (100d) – worth a look`
+`Trigger: Unusual chart activity (100d) – look at the Situation`
 
 **Oversold**<br>
 `Trigger: Strong sell-off, the 12-day average turns up (100d) – worth a look`
@@ -329,32 +331,37 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 ### Situation
 
-**What it means.** The line below Chart Activity says what is happening, in three parts: a name, up to ten points for how
-complete the picture is, and the distance to the price area that matters. For example
-`Situation: breakout, 9 of 10, 1.8% above resistance`. There are six names:
+**What it means.** The line below Chart Activity says what has happened. It always stands there, with one of two texts:
 
-- **Upwards:** turn at support, breakout, strong rise
-- **Downwards:** turn at resistance, fall below support, sharp fall
+- **A name with its figures,** for example `breakout, 1.8% above resistance` or `gap up, 3.2% on 2.4x the usual volume`.
+- **`no situation detected`:** CaSa has checked and found none. That is the usual answer, on about 69 of 100 days.
 
-**How to read it.** The ten points: the distance to the support or resistance (0 to 3), the strength of the 5-day move
-(0 to 3), the trading volume (up to 2; falling volume takes up to 2 away) and what came before the picture (0 to 2).
+**The names.** Each has fixed conditions; it fits or it does not:
 
-**When it appears.** On about 12 of 100 days, in the daily analysis only: when a picture at a support or resistance has at
-least 8 points, or when Chart Activity is above 6 and the figures agree on a direction. No line means that none of the
-six pictures is there.
+- **Upwards:** turn at support, breakout, strong rise, support regained, gap up, new 52-week high, a completed double or
+  triple bottom or inverse head and shoulders
+- **Downwards:** turn at resistance, fall below support, sharp fall, failed breakout, gap down, new 52-week low, a
+  completed double or triple top or head and shoulders
+- **Still open:** a chart pattern that is only forming, record volume, back at the old resistance or support, narrow price
+  range
 
-**In the example.** Chart Activity is 1/15 and Apple stands at no price area in a special way, so the line is missing.
+When several fit, the newest one is shown. A breakout, a turn or a strong move stays in the line for up to five days, as long as
+the price still confirms it.
+
+**In the example.** Nothing on this list has happened, so the line says "no situation detected".
+
+**In an hourly message** the line says `only in the daily analysis`: the situations are defined for daily prices.
 
 **When it can mislead.**
 
-- 10 of 10 is a complete picture, **not** a chance of a gain. In the backtest none of the six had a proven
-  advantage.
-- `room to resistance (+6.2%)` says that no resistance is near. That is not a target, and more room did not lead to
-  better results.
-- "Close" and "room" depend on the asset: up to one average daily range (the usual distance between the high and the low
-  of a day) is close. For a calm stock that is about 2 %, for a coin often more than 5 %.
+- A name describes the past days, it is **not** a chance of a gain. The names come about as often on made-up prices as on
+  real ones.
+- No situation starts an alert. The signal Activity>6 looks at the number alone; the situation is there for your own judgement.
+- The volume does not decide whether a breakout is named. Whether much was traded, the lines 5 and 7 and the volume bars say.
+- The limits depend on the asset: they are measured in average daily ranges (the usual distance between the high and the low
+  of a day). For a calm stock that is about 2 %, for a coin often more than 5 %.
 
-The six pictures, the points and an example: [glossary](glossary.md#situation).
+All pictures and the exact rules: [Situation](glossary.md#situation) and [more situations](glossary.md#more-situations).
 
 ### Company: quality and valuation
 
@@ -939,7 +946,7 @@ Meaning: the holdings older than one year; in Germany a sale of crypto held long
 
 **`Not a buy decision: no proven edge in the backtest. More information: 🤖 Guide (File or API). You decide.`**<br>
 When: every alarm<br>
-Meaning: the signal is no decision. Fall signals say "Not a sell decision"; infos start at "No proven edge"; "Guide (File or API)" only with a Claude API key, otherwise "Guide (File)"
+Meaning: the signal is no decision. Fall signals say "Not a sell decision"; infos start at "No proven edge"; Activity>6 has no direction and says "It says how unusual the day is, not where the price goes"; "Guide (File or API)" only with a Claude API key, otherwise "Guide (File)"
 
 **`Data note: …`**<br>
 When: CaSa found something in the loaded prices<br>
@@ -1018,8 +1025,8 @@ RSI, 7-day average, 5-day move and trading volume: how unusual the day is<br>
 Time span: today against the last 100 days
 
 **Situation**<br>
-The price at its support and resistance: what is happening, and in which direction<br>
-Time span: the last five to ten days, price areas of 250 days
+The price at its support and resistance, chart patterns and single events: what is happening, and in which direction<br>
+Time span: mostly the last five to ten days, price areas of 250 days
 
 **VsSMA200 (line 1)**<br>
 The long trend<br>
@@ -1087,9 +1094,8 @@ CaSa reads volume as the support behind a move. When the 5-day rise is strong fo
 volume is at the low end of its last 100 values, line 7 is red, its description says "making the rally less
 convincing", and the sentence "In short" adds "Falling trading volume makes the rally less convincing." The same holds for the 7-day average with its volume (lines 4 and 5).
 
-- Chart Activity does not fall because of it: the move is unusual either way. But the Situation loses up to 2 of its 10
-  points, so a breakout on falling volume rarely reaches the 8 points it needs. Look at lines 6 and 7 together, never at
-  line 6 alone.
+- Chart Activity does not fall because of it: the move is unusual either way. The Situation does not change
+  either: a breakout is named with little volume too. Look at lines 6 and 7 together, never at line 6 alone.
 - "Less convincing" is a rating by CaSa's rule, not a forecast that the rise ends.
 - Volume says how much was traded, not who traded: more trading "does not say whether buyers or sellers drive
   it".
@@ -1105,14 +1111,14 @@ the lines 3 to 7 and the Situation look at the last days.
 
 - `Situation: sharp fall` inside an uptrend describes the last days. It does not say that the trend has ended.
 - `Situation: strong rise` inside a downtrend works the same way round.
-- The signals Positive-5 and Activity>6 only come above the 200-day average. That filter uses the long trend; it
-  does not make the signal more reliable in the backtest.
+- The signal Positive-5 only comes above the 200-day average. That filter uses the long trend; it does not make the
+  signal more reliable in the backtest. Activity>6 has no such filter: it comes in every trend.
 
 ### What the example says, read together
 
 - **Trigger and Chart Activity:** the short average has crossed the longer one, on an ordinary day: 1/15 (normal). Only
   the trading volume of the last seven days is unusual.
-- **No line Situation:** nothing special is happening at a support or resistance.
+- **Situation:** none of the pictures CaSa knows is there.
 - **In short and line 6:** the price itself hardly moved in five days.
 - **Line 1:** the trend over 200 days is up, but the price is closer to its average than on 95 % of the last
   100 days.
@@ -1172,7 +1178,7 @@ Alarm: rings<br>
 Info: arrives without a sound (silent message)
 
 **Trigger line**<br>
-Alarm: with a direction at the end: "– worth a look", "– review your position"<br>
+Alarm: with a direction at the end: "– worth a look", "– review your position". Only Activity>6 has none: "– look at the Situation"<br>
 Info: neutral, without a direction
 
 **Marked as important**<br>
@@ -1184,7 +1190,7 @@ Alarm: recorded<br>
 Info: not recorded
 
 **Last line**<br>
-Alarm: "Not a buy decision: …" or "Not a sell decision: …"<br>
+Alarm: "Not a buy decision: …" or "Not a sell decision: …"; Activity>6: "It says how unusual the day is, …"<br>
 Info: the same reminder from "No proven edge" on, in italics
 
 Every message with a chart starts the same way: the asset in bold as "Name (TICKER)", for stocks the Lynch type
@@ -1204,7 +1210,7 @@ The price rose strongly over five days: the 5-day trend line (ROC5) rises above 
 Default: alarm; alarm; all
 
 **Activity>6** (`score8`)<br>
-An unusual day upwards: the first day with Chart Activity above 6 and an upward Situation. Daily only, only above the SMA200<br>
+An unusual day, up or down: the first day with Chart Activity above 6. The line Situation says what is happening. Daily only<br>
 Default: info; alarm; all
 
 **Oversold, turning up** (`oversold`)<br>
@@ -1247,9 +1253,9 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
 
 - **Positive-5:** ROC5 is the change of a straight line fitted through the last 5 closes, not the price change.
   The signal comes on the first value above `seven_day_price_change`, and only above the 200-day average.
-- **Activity>6:** the first day on which Chart Activity (0 to 15) is above 6 and the Situation points up (turn at support,
-  breakout or strong rise). Daily only, and only above the SMA200. The trigger line names the situation: "Breakout with
-  unusual activity". On a second such day in a row no message comes.
+- **Activity>6:** the first day on which Chart Activity (0 to 15) is above 6. Daily only, on days up and down, no SMA200
+  filter, never marked as important. The Situation plays no part: it stands in the message so that you can judge the
+  day. On a second such day in a row no message comes. About seven messages a year per asset.
 - **Oversold, turning up:** a strong sell-off is a day with Chart Activity above 6 whose figures (RSI, 7-day average, 5-day
   move) point down, within the last 10 days; then the 12-day average turns up. Daily only, no SMA200 filter, never marked
   as important.
@@ -1268,7 +1274,7 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
   beyond the shoulders, a trend before the pattern. Crypto and hourly charts are not searched (in blind checks
   their patterns were mostly unclear), so the crypto setting has no effect.
 - **Marked as important:** an alarm is marked as important when the chart figures point clearly the same way:
-  Chart Activity above 6, and the figures point up for a rise signal or down for a fall signal. Oversold, Cross-EMA Buy, Negative-5,
+  Chart Activity above 6, and the figures point up for a rise signal or down for a fall signal. Activity>6, Oversold, Cross-EMA Buy, Negative-5,
   100-day high, 100-day low and pattern breakouts are never marked.
 
 </details>
@@ -1334,7 +1340,7 @@ exchange rates have no volume: no note for them.
 **Backtest of 12/2026** (a test on past prices; all alarms and infos except chart patterns and Loss limit, day
 by day as CaSa sees them, stocks of `assets.ini`, a neutral group of stocks and crypto, after 20 and 60 days,
 after costs): **no signal had a proven edge.** A signal is a reason to look at an asset, never a decision. Every
-alarm (except the Loss limit, which has its own line) therefore ends with "Not a buy decision: no proven edge in
+alarm (except the Loss limit and Activity>6, which have their own line) therefore ends with "Not a buy decision: no proven edge in
 the backtest. More information: 🤖 Guide (File or API). You decide."
 
 The figures per signal, 60 trading days after it:
@@ -1360,6 +1366,8 @@ How to read it:
 
 - **No signal is told from chance.** The largest value, Cross-EMA Buy, points the wrong way: after it the price
   did slightly worse than on an average day.
+- **Activity>6 was tested in its earlier form:** upward days above the 200-day average only. Today it comes on days up
+  and down. It names no direction, so there is no expected rise or fall to test.
 - **"No proven edge" is not "proved useless".** With ten years of prices the test could only have seen an edge
   of roughly 2 to 6 points in 60 days. A smaller one – and research finds none for signals of this kind on large
   stocks since the 1980s (Sullivan, Timmermann & White 1999; Bajgrowicz & Scaillet 2012) – stays invisible
@@ -1427,8 +1435,8 @@ name; on days without stock analysis only crypto:
 - **7D**: change over the last 7 days in %
 - **CHART ACTIVITY**: the number of the line [Chart Activity](#chart-activity), the darker the more unusual the day; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
-- **Below the name**: the type and, on unusual days, the [Situation](#situation) with its points, for example
-  `Stock · breakout 9/10`: blue for up, orange for down
+- **Below the name**: the type and the [Situation](#situation), if there is one, for example `Stock · breakout` or
+  `Stock · gap down`: blue for up, orange for down, grey for still open. Without a situation only the type stands there
 
 ### Trading result of the last 13 weeks
 

@@ -71,9 +71,18 @@ hourly analysis of cryptocurrencies, with the last 100 hours. It has no directio
 chance in percent, says nothing about the company and does not rank two assets. See
 [Understanding alerts and charts](alerts.md).
 
-**Does "Situation: breakout, 9 of 10" mean a 90 % chance?**
-No. The ten points say how complete the picture is, not what comes next. None of the six situations had a proven advantage in the
-tests. See the [glossary](glossary.md#situation).
+**Does "Situation: breakout" mean that the price goes on rising?**
+No. It says what has happened: the price closed clearly above a resistance. Many breakouts fall back, and CaSa's tests found no
+advantage in buying them. See the [glossary](glossary.md#situation).
+
+**What does "no situation detected" mean?**
+CaSa has looked for the pictures it knows, for example a breakout, a chart pattern or a price gap, and none is there. That is the
+usual answer, on about 69 of 100 days. It says nothing about tomorrow. All names: [Situation](glossary.md#situation) and
+[more situations](glossary.md#more-situations).
+
+**An alert says "look at the Situation". Is that good or bad news?**
+Neither yet. The signal Activity>6 only says that the day is unusual for this asset; in about half of the
+cases the figures point down. The line Situation in the message says what is happening. See [Activity > 6](glossary.md#activity--6).
 
 **Why is the bar full when the value in front of it is low?**
 Because the bar rates the value. A full green bar is always good, a short red one always bad. For the RSI the low side is the
@@ -101,9 +110,13 @@ The button **Guide (File)** creates a text file that you upload to an AI app of 
 and needs no key. The button **Guide (API)** answers inside Telegram and needs your own Claude API key; Anthropic
 bills each request. The table is in [Features](features.md#two-ways-to-ask-an-ai).
 
+**Does a "risk-taking" profile make the Guide more optimistic?**
+No. The line `Opportunity` is the same for every profile. Only the second line changes: it says whether a purchase fits the limits
+of your profile. See [Risk profile](configuration.md#risk-profile).
+
 **What does the AI get to see?**
 The request contains the figures of the asset and, to fit the answer to you, your position in it (quantity, average
-cost, profit or loss), your target weight, your plan and your own rules from `strategy.txt`. With Guide (File) you
+cost, profit or loss), your target weight, your plan, your own rules and your risk profile from `strategy.txt`. With Guide (File) you
 see the whole text before you upload it, and it goes to the AI app you choose. With Guide (API) it goes to Anthropic.
 
 ## Your data

@@ -84,11 +84,13 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Update messages (20/12/2026): `_cb_update` edits the offer (`text_html` + status, no buttons; a reply only
   when Telegram refuses the edit); `update_casa` sends nothing on success; `update_report()` returns the result
   for the top of `startup_message(update)`.
-- Indicators and score: `score_signals` with `calc_stat_limits` (outer 30, 20, 10 % = 1 to 3 points with a sign: sentences, bar colours, points of the
-  situation), `activity_points` / `activity_of` (Chart Activity 0 to 15: outer 10, 5, 2 % without a sign, and the side of the day), `activity_word` / `activity_text`,
-  `situation` / `situation_days` (name, points, direction, distance; needs `support_resistance` and `earlier_zones`), `percentile_bar` (the rating in five squares),
+- Indicators and score: `score_signals` with `calc_stat_limits` (outer 30, 20, 10 % = 1 to 3 points with a sign: sentences, bar colours), `activity_points` / `activity_of` (Chart Activity 0 to 15: outer 10, 5, 2 % without a sign, and the side of the day), `activity_word` / `activity_text`,
+  `find_situation` (the situation shown: name, direction, distance, kind; from the long history with `situation_zones`, `zone_breaks` and
+  `chart_pattern`; no alarm reads it; the old rules with points are in `backtests/old_situation.py`), `percentile_bar` (the rating in five squares),
   `analysis_details` (message, traffic lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
+- Risk profile: `classes.RISK_PROFILES` and the line in `strategy.txt` -> `main.profile_text` / `PROFILE_TASK` (request) -> the Guide's line
+  `Profile fit: ...` -> `classes.checked_fit` -> `main._profile_line` in "At a glance".
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
 - Quality figures of stocks: `fetch_quality` (Yahoo accounts; `financial_kind` = None, 'bank' or 'exchange' for
   Yahoo's sector Financial Services (industry, rows, revenue / total assets), saved as `financial`, old `True` =

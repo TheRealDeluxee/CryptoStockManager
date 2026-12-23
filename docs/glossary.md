@@ -17,7 +17,8 @@ Examples illustrate the rules. Where a chart uses simulated prices, the text giv
 The terms in the order in which a message shows them:
 
 - **The first lines:** [Lynch type](#lynch-type) · [Trigger](#trigger) · [100d and 100h](#100d-and-100h)
-- **The head of the message:** [Chart Activity](#chart-activity) · [Situation](#situation) · [Activity > 6](#activity--6) · [Oversold](#oversold) ·
+- **The head of the message:** [Chart Activity](#chart-activity) · [Situation](#situation) (with
+  [more situations](#more-situations)) · [Activity > 6](#activity--6) · [Oversold](#oversold) ·
   [Company](#company) · [Investment Risk](#investment-risk)
 - **How CaSa compares:** [Compared with its own history (percentiles)](#compared-with-its-own-history) ·
   [The bars](#the-bars)
@@ -42,7 +43,7 @@ Range: 0 to 15, 0 is an ordinary day
 How strongly did the price swing over five years? In every message<br>
 Range: 1 to 7
 
-They answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, on unusual days only, and [Company](#company) is made of words.
+They answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, and [Company](#company) is made of words.
 
 ## The first lines
 
@@ -85,11 +86,12 @@ More: [Understanding alerts and charts](alerts.md).
 
 ### Trigger
 
-Example: `Trigger: Breakout with unusual activity (100d) – worth a look`
+Example: `Trigger: 12 > 26-day average (100d) – worth a look`
 
 The trigger says what happened in the chart and caused the message. The words at the end say what the signal asks
 of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset you hold, "a
-warning" for one you only watch. It is never advice to buy or sell. All triggers:
+warning" for one you only watch. [Activity > 6](#activity--6) has no direction: it says "look at the Situation". It is
+never advice to buy or sell. All triggers:
 [Understanding alerts and charts](alerts.md).
 
 ### 100d and 100h
@@ -155,7 +157,7 @@ Together **10/15 (very unusual)**. If low counted as minus and high as plus, the
 
 **What CaSa does with it.**
 
-- The signal [Activity > 6](#activity--6) comes when the number rises above 6 and the situation points up, in an uptrend.
+- The signal [Activity > 6](#activity--6) comes when the number rises above 6, on days up and down. It asks for nothing else.
 - The signal [Oversold](#oversold) needs a day above 6 with figures that point down, and within ten days a turn upwards.
 - An alarm is marked as important when the number is above 6 and the figures point the same way as the signal.
 
@@ -189,81 +191,125 @@ For VMA7 and VROC5 only the places from the top count.
 
 **Example** (the animation, invented numbers). RSI14 has place 24 from the top: 0. SMA7 has place 4: 2. VMA7 has place 8: 1. ROC5 is the highest of the 100 days: 3. VROC5 has place 5: 2. Together 0 + 2 + 1 + 3 + 2 = **8/15**.
 
-**The direction.** CaSa does not show it as a number, but uses it for the situation and the signals: the points of RSI14, SMA7 and ROC5 at the upper edge minus those at the lower edge. Above 0 the figures point up, below 0 down, at 0 they contradict each other.
+**The direction.** CaSa does not show it as a number, but uses it for [Oversold](#oversold) and for the mark "important" of an alarm: the points of RSI14, SMA7 and ROC5 at the upper edge minus those at the lower edge. Above 0 the figures point up, below 0 down, at 0 they contradict each other.
 
 </details>
 
 ### Situation
 
-Example: `Situation: breakout, 9 of 10, 1.8% above resistance`.
+Example: `Situation: breakout, 1.8% above resistance`.
 
-**The idea.** Chart Activity says *how unusual* the day is. This line says *what is happening*: one of six pictures, how complete the picture is, and how far the price is from the price area that matters. The first three names point up, the last three down.
+**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis. When nothing on CaSa's list has happened it reads `no situation detected`. That is the usual answer, on about 69 of 100 days. It does not mean that nothing can happen.
+
+These are the six main names. The left column points up, the right one down.
 
 <p align="center">
   <img src="figures/situation.png" width="480" alt="Six small price charts with simulated data. Up: turn at support, breakout, strong rise. Down: turn at resistance, fall below support, sharp fall">
 </p>
 
-- **Turn at support:** the price fell to a [support](#r1s1) within the last ten days and has left it upwards.
-- **Breakout:** the price closed above a [resistance](#r1s1) that was still above it five days ago.
-- **Strong rise:** an unusual day upwards without one of these two pictures.
-- **Turn at resistance:** the price rose to a resistance within the last ten days and has left it downwards.
-- **Fall below support:** the price closed below a support that was still below it five days ago.
-- **Sharp fall:** an unusual day downwards without one of these two pictures.
+- **Turn at support:** the price fell to a [support](#r1s1), did not close below it and has clearly left it upwards.
+- **Breakout:** the price closed clearly above a [resistance](#r1s1) that had held before.
+- **Strong rise:** within five days the price rose as far as it usually moves in four whole days.
+- **Turn at resistance:** the price rose to a resistance, did not close above it and has clearly left it downwards.
+- **Fall below support:** the price closed clearly below a support that had held before.
+- **Sharp fall:** the opposite of the strong rise.
 
-**What do the ten points count?** How much of the picture is there today:
+There are also [more situations](#more-situations), for example a price gap or a failed breakout.
 
-- **Distance, 0 to 3:** how clearly the price touched the area or broke through it. For a strong rise or a sharp fall: how much room is left up to the next area.
-- **Move, 0 to 3:** how strong the 5-day move ([ROC5](#roc5-and-vroc5)) is among the last 100 days.
-- **Volume, up to 2:** rising trading volume ([VROC5](#roc5-and-vroc5)) adds points, falling volume takes up to 2 away.
-- **Before, 0 to 2:** what usually comes before the picture. Before a turn at support that is a very low RSI and a low 7-day average, with a breakout a high 7-day average on heavy trading.
+**What does "clearly" mean?** That depends on the asset. 3% is a lot for a calm stock and an ordinary day for a coin. So CaSa measures in average daily ranges: the usual distance between the high and the low of a day. An example with a resistance at €100:
 
-**Is 10 of 10 a good chance?** No. The points say how complete the picture is, not what comes next. In CaSa's [backtest](#backtest) none of the six had a proven [edge](#edge). On made-up prices, where a coin decides whether a day goes up or down, the pictures come almost as often (11 instead of 12 of 100 days).
+- A calm stock moves about €2 a day. A breakout needs half of that: a close at €101 or higher.
+- A coin moves about €6 a day. It needs a close at €103 or higher.
 
-**When does the line appear?** On about 12 of 100 days, in the daily analysis only:
+**Why is there no word about the volume?** Because the volume does not decide whether a breakout is there: the price has closed above the resistance, or it has not. Whether much was traded is a second question. The lines [VMA7](#sma7-and-vma7) and [VROC5](#roc5-and-vroc5) and the volume bars in the chart answer it.
 
-- a picture at a support or resistance has at least 8 points, or
-- Chart Activity is above 6 and the figures agree on a direction.
+**The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-No line means: none of the six pictures is there. It does not mean that nothing can happen.
+**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern and a failed breakout stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one is shown.
 
-**Why can "strong rise" have only 3 points?** Because it needs no complete picture, only an unusual day upwards. Few points tell you what is missing: `strong rise, 3 of 10, close to resistance (+0.4%)` stands directly below a resistance, on falling volume. While the 5-day line falls CaSa never writes "strong rise", and while it rises never "sharp fall".
+**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation: turn at support, 4.2% above support`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. Whether the turn holds is open.
 
-**When is a resistance close?** That depends on the asset. 3% is far for a calm stock and an ordinary day for a coin. So CaSa measures the distance in average daily ranges (the usual distance between the high and the low of a day) and shows it in %. An example with a resistance 5% above the price:
+An hourly analysis is not searched: its line says `only in the daily analysis`.
 
-- A calm stock moves about 2% a day. 5% are two and a half usual days: `room to resistance (+5.0%)`, 3 points.
-- A coin moves about 6% a day. 5% are less than one usual day: `close to resistance (+5.0%)`, 1 point.
-
-**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation: turn at support, 9 of 10, 1.2% above support`: a rare day for this asset. The price fell to its support, has left it upwards and stands 1.2% above it. One of the ten points is missing. Whether the turn holds is open.
-
-**The trap.** Taking "room to resistance" for a chance of a gain. In CaSa's tests a lot of room up did not lead to better results, and a price that has just broken out often falls back. Look closer instead: where does the area lie in the chart, does the volume support the move ([VROC5](#roc5-and-vroc5)), and is there news?
+**The trap.** Taking a name for a forecast. A breakout often falls back, and on made-up prices, where a coin decides whether a day goes up or down, the names come about as often as on real ones. An earlier version of the six main names had no proven [edge](#edge) in CaSa's [backtest](#backtest); today's rules were only counted, not tested for gains. Look closer instead: where does the area lie in the chart, was much traded, and is there news?
 
 <details>
 <summary>What are the exact rules?</summary>
 
-The price areas are those of [R1/S1](#r1s1), from the last 250 days. Distances count from the nearer edge of an area. A "range" is the average daily range of 14 days (ATR14).
+The price areas are found like those of [R1/S1](#r1s1), from the last 250 days. An area counts when the price has turned there at least once, or when it is the highest (lowest) price of the period and at least 20 days old. Distances count from the nearer edge. A "range" is the average daily range of 14 days (ATR14), always as it was before the event, so that a very large day does not raise its own limit. Behind each name: on how many of 100 days it stands in the message (134 assets, 250 days each).
 
-**Turn at support**<br>
-The support as it was ten days ago, the lowest price of the last ten days in it (3 points) or at most half a range away from it (2), the close above it<br>
-Before: the RSI among its lowest 20 % on one of the ten days (1), SMA7 among its lowest 30 % today (1)
+**Breakout** (4.5), **fall below support** (2.9)<br>
+A close at least half a range beyond the area, as it was one to five days before<br>
+In the 20 days before this move no close beyond the area<br>
+The volume and Chart Activity play no part
 
-**Breakout**<br>
-The nearest resistance as it was five days ago, the close above it by more than half a range (3 points) or less (2)<br>
-Before: SMA7 among its highest 30 % (1), VMA7 among its highest 30 % (1)
+**Turn at support** (4.3), **turn at resistance** (4.3)<br>
+Before: within 20 days the price was at least four ranges away from the area<br>
+Then a low (high) in the area or at most a quarter of a range away from it, and no close on its far side<br>
+Within ten days a close at least 1.5 ranges away from it again
 
-**Strong rise**<br>
-Chart Activity above 6, the figures point up, none of the pictures above has 8 points<br>
-Room to the next resistance: more than two ranges or none above (3 points), more than one (2), more than half a range (1), less (0). Up to one range the line says "close", above it "room"<br>
-Before: as for a breakout
+**Strong rise** (0.9), **sharp fall** (0.7)<br>
+The close is at least four ranges higher (lower) than five days ago. The volume and Chart Activity play no part
 
-**Turn at resistance, fall below support, sharp fall**<br>
-The same rules turned round
+**Which one is shown?** The newest event. On the same day: failed breakout or support regained, completed pattern, breakout or fall below support, turn, gap, 52-week high or low, strong rise or sharp fall, record volume. Without an event: back at an old area, a pattern that is forming, a narrow price range
 
-**Move and volume, for all six**<br>
-Move: ROC5 among its highest (or lowest) 30, 20, 10 % gives 1, 2, 3 points. The first two pictures of each direction need at least 1<br>
-Volume: VROC5 among its highest 30 % gives 1, 20 % gives 2; among its lowest 30 % it takes 1 away, 20 % takes 2<br>
-The 5-day line must rise for an upward name and fall for a downward one
+Cryptocurrencies are measured by closing prices, because their data has no daily high and low.
 
-When several pictures have 8 points or more, the one with the most is shown. Cryptocurrencies are measured by closing prices, because their data has no daily high and low.
+</details>
+
+### More situations
+
+Example: `Situation: gap up, 3.2% on 2.4x the usual volume`.
+
+**The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, the orange one down. Grey names have no direction: it is still open.
+
+<p align="center">
+  <img src="figures/situation_more.png" width="480" alt="Eight small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, back at the old resistance, narrow price range">
+</p>
+
+- **A chart pattern, forming or completed:** for example a double top or head and shoulders ([chart patterns](#chart-patterns)). *Forming* means: the shape is there, but the price has not passed the neckline yet. *Completed* means: it has, within the last five days. Stocks, ETFs and commodities only.
+- **Failed breakout:** a [breakout](#situation) that did not last. Within ten days the price closed below the same area again. Whoever bought the breakout now mostly sits on a loss.
+- **Support regained:** the opposite. After a fall below support the price is back above the same area within ten days.
+- **Gap up, gap down:** the whole day was traded clearly above (below) everything of the day before. Often there is news behind it. The line also names the volume. Not for crypto, which is traded day and night.
+- **New 52-week high, new 52-week low:** the highest (lowest) closing price of 250 trading days, the first one for at least 20 days. Crypto is traded every day of the week, so 250 days are only about eight months: there the line says `new 250-day high`.
+- **Record volume:** the most trading of the last 100 days. It says that something moved many people, not who wins.
+- **Back at the old resistance, back at the old support:** the price broke through the area within the last 30 days and has come back to it. Now it shows whether the area holds from the other side.
+- **Narrow price range:** the [Bollinger Bands](#bollinger-bands) are narrower than on any of the last 125 days. The price hardly moves.
+
+**A quiet range means a big move is coming, does it not?** Many books say so: after calm days the price often swings more again. But nobody can read from it whether it goes up or down. That is why the name is grey.
+
+**What CaSa does with it.** It names the situation in the message, in the evening table and in the request of the [AI Guide](commands.md#ai-guide). No situation starts an alert.
+
+**The trap.** Reading a name as a forecast. On made-up prices, where a coin decides whether a day goes up or down, these situations come about as often as on real ones. Chart patterns, breakouts and the return to an old level had no [edge](#edge) in CaSa's tests; the other names were only counted, not tested for gains. Look closer instead: is there news, and where is the next area of [R1/S1](#r1s1)?
+
+<details>
+<summary>What are the exact rules?</summary>
+
+"Range", areas and the order are explained in the rules of [Situation](#situation). Behind each name: on how many of 100 days it stands in the message.
+
+**Pattern completed** (1.0)<br>
+A close beyond the neckline by at least half a range within the last five days, the price still beyond it
+
+**Failed breakout** (1.1), **support regained** (1.0)<br>
+First a breakout (a fall below support) by the rules above, then within ten days a close on the old side of the whole area. The price is still there
+
+**Gap up** (0.5), **gap down** (0.5)<br>
+The gap between today's low and yesterday's high (or today's high and yesterday's low) is at least half a range. A fall by the dividend on its day does not count
+
+**New 52-week high** (0.4), **new 52-week low** (0.1)<br>
+Closing prices of 250 trading days, the last high (low) at least 20 days ago
+
+**Record volume** (0.6)<br>
+More volume than on each of the 99 days before. "Usual" is the middle value of these 100 days
+
+**Back at the old resistance** (2.0), **at the old support** (2.2)<br>
+A breakout (a fall below support) of the last 30 days; the price was at least one range beyond the area since then and never closed on its other side again; now it is inside the area or at most half a range away
+
+**Pattern forming** (1.6)<br>
+All points of the pattern are there, the price is at most one range from the neckline or already slightly beyond it
+
+**Narrow price range** (2.1)<br>
+The distance between the Bollinger Bands (20 days) in % of their middle is the smallest of 125 days
 
 </details>
 
@@ -271,22 +317,27 @@ When several pictures have 8 points or more, the one with the most is shown. Cry
 
 ### Activity > 6
 
-The name of a signal in the settings and in the tables (written `Activity>6`). In a message its trigger line names the
-situation: "Breakout with unusual activity" or "Strong rise with very unusual activity".
+The name of a signal in the settings and in the tables (written `Activity>6`). In a message its trigger line reads
+"Unusual chart activity" or, from 10 on, "Very unusual chart activity", and ends with "look at the Situation".
 
-**What it means.** Three things came together today, and the first two were not both true the day before:
+**What it means.** [Chart Activity](#chart-activity) is above 6 today and was not the day before. 7 is the first value
+called "unusual". Nothing else is asked for: the message comes on days up and down, in an uptrend and in a downtrend. The
+signal exists only in the daily analysis.
 
-- [Chart Activity](#chart-activity) is above 6. 7 is the first value called "unusual".
-- The [situation](#situation) points up: turn at support, breakout or strong rise.
-- The price is above its 200-day average ([vsSMA200](#vssma200)).
+**Two steps.** The number calls you, you judge the day:
 
-The signal exists only in the daily analysis.
+1. **The alert:** Chart Activity says *that* something unusual happens.
+2. **Your look:** the line [Situation](#situation) says *what* it is, for example `breakout` or `sharp fall`. Then read the
+   lines 3 to 7 and the chart.
 
-**Example.** On Monday Chart Activity is 5. On Tuesday it is 8 with `strong rise`: the message comes. On Wednesday it is
-9 with `strong rise`: no second message.
+**Example.** On Monday Chart Activity is 5. On Tuesday it is 8 with `sharp fall`: the message comes. On Wednesday it is
+9 with `sharp fall`: no second message. On Thursday it is 4, on Friday 7 with `strong rise`: a new message.
 
-**When it can mislead.** In the [backtest](#backtest) this signal had no proven [edge](#edge). It tells you what
-happened in the chart, not what comes next.
+**How often does it come?** About seven times a year per asset. The figures point down about as often as up (counted over ten years).
+
+**The trap.** Reading the alert as a rise signal. The word "alert" and a high number feel like good news, but in
+about half of the cases the figures point down. The signal has no direction, so CaSa never marks it as important and never calls it "worth a look".
+Tests of the figures behind it found no proven [edge](#edge).
 
 More: [Understanding alerts and charts](alerts.md).
 
@@ -598,8 +649,8 @@ the distance between price and line in percent.
 **What CaSa does with it.** CaSa is stricter than this custom. It calls the trend "up" only when the price is
 above a *rising* average, and "down" only below a *falling* one. Within 1 % of the average, or above a falling
 average, the trend counts as unclear. The line puts a short move into its long frame: a fall of five days inside
-an uptrend is something else than the same fall in a downtrend. CaSa also uses it as a filter: the signals
-Positive-5 and Activity>6 only come while the price is above its 200-day average.
+an uptrend is something else than the same fall in a downtrend. CaSa also uses it as a filter: the signal
+Positive-5 only comes while the price is above its 200-day average.
 
 **How to read it.**
 
@@ -1249,6 +1300,8 @@ pattern.
 | "A possible double bottom is forming, not confirmed yet." | all rules of the shape are met and the price is near the neckline, but has not broken it |
 | "The price broke up out of a double bottom." | a clear close beyond the neckline |
 | "No chart pattern was found." | searched, nothing clear |
+
+When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `double bottom forming, 0.8% below the neckline`.
 
 A bottom pattern breaks upwards, a top pattern downwards. The signals "Pattern breakout up" and "Pattern
 breakout down" report a fresh breakout.

@@ -1,13 +1,17 @@
 """Backtest (written down 23/12/2026 before running, docs/dev/backtesting.md "Chart Activity from 0 to 15 and the
 situation"): Chart Activity without a sign, the six situations and the two alarms that stand on them, each day computed
-with the functions of the program (func.activity_of, func.situation; 250 values, the last 100 as the window), on the
+with the functions of the program (func.activity_of, old_situation.situation; 250 values, the last 100 as the window), on the
 prices of the exchange; crypto without daily high and low, as in the program. First the same counts on coin-flip prices
 (rule 22), then the results after 20 and 60 days (8 trials) and the old alarms against the new ones. Price files of
 20/12/2026 (no download). Not part of the program.
 Run: python backtests/situation.py days real|coin     (every day of every asset, about ten minutes each)
      python backtests/situation.py check              (the two alarms as func.alarm gives them)
      python backtests/situation.py count              (real days next to coin-flip days)
-     python backtests/situation.py judge              (results; old against new alarms)"""
+     python backtests/situation.py judge              (results; old against new alarms)
+     python backtests/situation.py more               (how often the further situations of func.other_situation come,
+                                                       real and coin-flip days, no results; needs both "days" files)
+     python backtests/situation.py now                (how often the names of func.find_situation come since 0.1.42b4)
+All but the last use the rules with points of 0.1.42b3 (old_situation.py), the ones that were tested."""
 import os
 import pickle
 import sys
@@ -19,6 +23,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import RESULTS, ROOT, baseline, compare_methods, evaluate, forward, judge, trials_total   # noqa: E402
 import old_score   # noqa: E402
+import old_situation   # noqa: E402  (the rules of 0.1.42b3 with points: the ones tested)
 
 sys.path.insert(0, ROOT)
 import func   # noqa: E402
@@ -27,6 +32,7 @@ TEST = 'Chart Activity 0-15 and the situation'
 OWN_TRIALS = 8
 UNIVERSES = ('assets', 'neutral', 'crypto')
 HISTORY, HORIZONS = 250, (20, 60)
+NOW_DAYS = 250
 PRICES = ('Price', 'PriceHigh', 'PriceLow')
 EMPTY = {'name': '', 'points': 0, 'direction': 0}
 
@@ -68,8 +74,12 @@ def windows(full, t):
 
 
 def add_alarms(full, out):
-    """The two alarms and the old ones, exactly as func.alarm: it reads the days before from the shortened window (99 to
-    90 values), so a day at the limit can count differently than the number shown on that day."""
+    """The two alarms (Activity>6 as in 0.1.42b3: with an upward situation, above the SMA200) and the old ones, as
+    func.alarm: it reads the days before from the shortened window (99 to 90 values), so a day at the limit can count
+    differently than the number shown on that day."""
+    def six(rows):   # one of the six; the program showed no other names then
+        return old_situation.situation(func.cut_to_window(rows), func.support_resistance(rows), old_situation.earlier_zones(rows))
+
     ema = full['Fast EMA'].to_numpy(float)
     limit, found = func.SCORE_LIMIT, []
     for row in out.itertuples():
@@ -81,7 +91,7 @@ def add_alarms(full, out):
         history, window = windows(full, row.t)
         past = [window.iloc[:len(window) - back] for back in range(1, func.TURN_DAYS + 1)]
         if up:
-            before = func.situation_days(history)[1]
+            before = six(history.iloc[:-1])
             up = not (func.activity_of(past[0])[0] > limit and before and before['direction'] > 0)
         found.append((up, turned and any(value > limit and side < 0 for value, side in map(func.activity_of, past)),
                       old_up and old_score.score_only(past[0]) <= limit,
@@ -103,7 +113,7 @@ def days_of(item):
         history, window = windows(full, t)
         try:
             activity, side = func.activity_of(window)
-            found = func.situation(window, func.support_resistance(history), func.earlier_zones(history)) or EMPTY
+            found = old_situation.situation(window, func.support_resistance(history), old_situation.earlier_zones(history)) or EMPTY
             before = old_score.score_only(window)
         except ValueError:
             continue
@@ -136,8 +146,86 @@ def make_days(kind):
     print(kind, len(days), 'days', len(seen), 'assets')
 
 
+def more_of(item):
+    """The further situation of each day without one of the six (counting only)."""
+    universe, ticker, df, kind, quiet = item
+    data = analysed(df, universe)
+    if kind == 'coin':
+        data = coin_flip(data, seed=sum(map(ord, ticker)))
+    full = func.calc_indicator_fuctions(data.copy())
+    rows = []
+    for t in quiet:
+        history = full.iloc[t - HISTORY + 1:t + 1].reset_index(drop=True)
+        found = old_situation.other_situation(history, None if universe == 'crypto' else func.chart_pattern(history))
+        rows.append((universe, ticker, t, full['Date'].iloc[t], found['kind'] if found else '',
+                     old_situation.situation_text(found)))
+    return pd.DataFrame(rows, columns=['universe', 'asset', 't', 'date', 'name', 'text'])
+
+
+def more():
+    both = {}
+    for kind in ('real', 'coin'):
+        days = once(pd.read_pickle(path(kind)))
+        data = {universe: prices(universe) for universe in UNIVERSES}
+        items = [(universe, ticker, data[universe][ticker], kind, group.loc[group['name'] == '', 't'].tolist())
+                 for (universe, ticker), group in days.groupby(['universe', 'asset'])]
+        with ProcessPoolExecutor(8) as pool:
+            found = pd.concat(list(pool.map(more_of, items, chunksize=1)), ignore_index=True)
+        found.to_pickle(os.path.join(RESULTS, f'situation_more_{kind}.pkl'))
+        both[kind] = (len(days), found)
+        print(kind, len(days), 'days,', len(found), 'without one of the six', flush=True)
+    rows = []
+    for name in sorted(set(both['real'][1]['name']) | set(both['coin'][1]['name'])):
+        if name:
+            row = {'situation': name}
+            for kind, (total, found) in both.items():
+                first = starts(found, name)
+                row[f'days % {kind}'] = (found['name'] == name).sum() / total * 100
+                row[f'a year {kind}'] = first.sum() / (total / 252)
+            rows.append(row)
+    print(pd.DataFrame(rows).round(2).to_string(index=False))
+    for kind, (total, found) in both.items():
+        print(kind, 'one of the six on', round((1 - len(found) / total) * 100, 1), '% of the days, a further one on',
+              round((found['name'] != '').sum() / total * 100, 1), '%')
+
+
+def now_of(item):
+    """find_situation() of a stretch of days of one asset (every day costs about 30 ms, so not all ten years)."""
+    universe, ticker, df, kind = item
+    data = analysed(df, universe)
+    if kind == 'coin':
+        data = coin_flip(data, seed=sum(map(ord, ticker)))
+    full = func.calc_indicator_fuctions(data.copy())
+    begin = int(np.random.default_rng(sum(map(ord, ticker))).integers(HISTORY + 10, len(full) - NOW_DAYS))
+    rows = []
+    for t in range(begin, begin + NOW_DAYS):
+        history = full.iloc[t - HISTORY + 1:t + 1].reset_index(drop=True)
+        found = func.find_situation(history, None if universe == 'crypto' else func.chart_pattern(history))
+        rows.append((universe, ticker, t, full['Date'].iloc[t], found.get('name', ''), found.get('kind', ''), found.get('direction', 0),
+                     func.situation_text(found)))
+    return pd.DataFrame(rows, columns=['universe', 'asset', 't', 'date', 'name', 'kind', 'direction', 'text'])
+
+
+def now():
+    parts, seen = {}, set()
+    items = [(universe, ticker, df) for universe in UNIVERSES for ticker, df in prices(universe).items()
+             if 'PriceLow' in df and 'PriceOpen' in df and not (ticker in seen or seen.add(ticker))]
+    with ProcessPoolExecutor(8) as pool:
+        for kind in ('real', 'coin'):
+            parts[kind] = pd.concat(list(pool.map(now_of, [(*item, kind) for item in items])), ignore_index=True)
+            parts[kind].to_pickle(os.path.join(RESULTS, f'situation_now_{kind}.pkl'))
+    table = {}
+    for kind, days in parts.items():
+        days['name'] = days['name'].where(~days['kind'].isin(['pattern completed', 'pattern forming']), days['kind'])
+        for name in sorted(set(days['name'])):
+            table.setdefault(name or '(none)', {}).update({f'days % {kind}': (days['name'] == name).mean() * 100,
+                                                           f'a year {kind}': starts(days, name).sum() / (len(days) / 252)})
+    print(pd.DataFrame(table).T.round(2).to_string())
+
+
 def check():
-    """The two alarms of random days and of alarm days against func.alarm."""
+    """The two alarms of random days and of alarm days against func.alarm. Activity>6 since 0.1.42b4: the number alone, on
+    the first day above the limit (0.1.42b3, the tested form, was compared the same way: 500 days, none different)."""
     func.log_print = lambda *a, **k: None
     func.alert_settings = {key: ('alarm', 'alarm') for key in func.ALERTS}
     func.alert_scopes = {key: 'all' for key in func.ALERTS}
@@ -152,10 +240,11 @@ def check():
             fulls[key] = func.calc_indicator_fuctions(analysed(data[row.universe][row.asset], row.universe).copy())
         history, window = windows(fulls[key], row.t)
         sent, _, _ = func.alarm(window, row.asset, False, 0, 0, 0, '100d', None, func.support_resistance(history),
-                                   'crypto' if row.universe == 'crypto' else 'stock', situations=func.situation_days(history))
-        if ('141' in sent, '151' in sent) != (row.activity6, row.oversold):
+                                   'crypto' if row.universe == 'crypto' else 'stock')
+        first = row.activity > func.SCORE_LIMIT >= func.activity_of(window.iloc[:-1])[0]
+        if ('141' in sent, '151' in sent) != (first, row.oversold):
             wrong += 1
-            print('different:', row.asset, row.date, sorted(sent), row.activity6, row.oversold)
+            print('different:', row.asset, row.date, sorted(sent), first, row.oversold)
     print(f'{len(chosen)} days compared with func.alarm, {wrong} different')
 
 
@@ -186,7 +275,7 @@ def count():
           round((above['name'] == '').mean() * 100, 2), '% | side against the situation on',
           round((above['side'] * above['direction'] < 0).mean() * 100, 2), '%')
     rows = []
-    for name in func.SITUATIONS:
+    for name in old_situation.SITUATIONS:
         row = {'situation': name}
         for kind, days in both.items():
             first = starts(days, name)
@@ -226,7 +315,7 @@ def judge_all():
         data, mine = prices(universe), days[days['universe'] == universe].reset_index(drop=True)
         base = {ticker: baseline(df, HORIZONS) for ticker, df in data.items() if 'PriceLow' in df and 'PriceOpen' in df}
         signals = [events(mine, data, mine['activity6'], 'Activity>6', 1), events(mine, data, mine['oversold'], 'Oversold', 1)]
-        shown = [events(mine, data, starts(mine, name), name, sign) for name, sign in func.SITUATIONS.items()]
+        shown = [events(mine, data, starts(mine, name), name, sign) for name, sign in old_situation.SITUATIONS.items()]
         print(f'\n######## {universe}: {len(base)} assets, {trials} trials')
         judge(pd.concat(signals + shown, ignore_index=True), base, HORIZONS, trials, universe)
         for alarm, new, old in (('Activity>6', signals[0], 'old_activity6'), ('Oversold', signals[1], 'old_oversold')):
@@ -250,7 +339,7 @@ if __name__ == '__main__':
     command = sys.argv[1] if len(sys.argv) > 1 else ''
     if command == 'days' and len(sys.argv) > 2 and sys.argv[2] in ('real', 'coin'):
         make_days(sys.argv[2])
-    elif command in ('check', 'count', 'judge'):
-        {'check': check, 'count': count, 'judge': judge_all}[command]()
+    elif command in ('check', 'count', 'judge', 'more', 'now'):
+        {'check': check, 'count': count, 'judge': judge_all, 'more': more, 'now': now}[command]()
     else:
         print(__doc__)

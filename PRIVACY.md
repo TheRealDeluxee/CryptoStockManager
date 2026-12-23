@@ -155,7 +155,7 @@ to you:
 
 - your position in this asset: quantity, average cost, value, profit or loss, and its share of your holdings;
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
-- your own rules from `strategy.txt`.
+- your own rules and your risk profile from `strategy.txt`.
 
 It holds no name, no address, no account number and no other asset of yours.
 

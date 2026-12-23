@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b3"
+VERSION = "0.1.42b4"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -503,6 +503,25 @@ GLANCE_STOP_NOTE = ("The stop-plan is a message after the daily close, not an or
 RATING_LINE = 'Opportunity: {rating}'   # the Guide's rating: filled in when the answer is there (ai_api)
 
 
+def profile_text(profile):
+    """The risk profile with its limits, below 'My strategy' of the request."""
+    rules = cl.RISK_PROFILES[profile]
+    small = ("; a small first part in every class" if rules['small_class'] > rules['risk_class'] else '')
+    return (f"My risk profile: {profile} (one of {', '.join(cl.RISK_PROFILES)}). For a new purchase it asks for: investment risk "
+            f"class at most {rules['risk_class']} of 7{small}; potential/risk ratio at least {rules['ratio']:g}:1; entry "
+            f"{rules['entry']}; quarterly results within {cl.RISK_RESULTS_DAYS} days: {rules['results']}. My own rules and my "
+            f"loss budget above win over the profile, which never raises the amount I put at risk. Regular savings plan "
+            f"purchases are not affected.")
+
+
+# The part of the Guide task for a chosen risk profile: without one the request stays as it was. The rating is the same for
+# every profile (the user, 23/12/2026); CaSa checks the line afterwards (classes.checked_fit).
+PROFILE_TASK = """RISK PROFILE
+My strategy names my risk profile with its limits. Judge the opportunity first and without it: the rating is the same for every profile. Then write directly below the line "Opportunity: ..." one more line with exactly "Profile fit: Fits", "Profile fit: First part", "Profile fit: Not yet" or "Profile fit: Does not fit" (CaSa reads this line). It says whether a new purchase today agrees with my profile and my own rules; keeping a position is not meant. "Fits": every point of the profile and my rules is met. "First part": they allow a small first part today. "Not yet": a point is missing that can still come - name it in the 3-month plan. "Does not fit": the risk class is above my profile, the opportunity is Unattractive or one of my own rules stands against it (e.g. the target weight is reached). With "Unattractive", "Insufficient data" or without a defensible stop it is never "Fits" or "First part". The limits of the profile, also its minimum ratio, are my own choice and not proven: use them as given and never as a reason for the rating. CaSa checks the risk class and the ratio of the plan itself. Where the short verdict says what my strategy foresees now, it agrees with this line and is worded as what my profile and my rules allow, never as advice.
+
+"""
+
+
 def glance_lines(asset_type, symbol, investment, personal, mood=True, overview=None):
     """'At a glance' (AI evaluation, 20/12/2026): at most four lines of CaSa's own figures - investment risk, market
     stress (stocks) or mood (Bitcoin only, mood=False leaves it out), the position and its loss to the stop-plan and
@@ -645,7 +664,7 @@ READING THE DATA
 - A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable judgement or plan: rate "Insufficient data" and say what is missing; do not derive exact levels from such data. Name the affected figure and its date first: one doubtful figure (e.g. a one-day change of another day) does not make the rest of the price series unusable - keep using the unaffected data and mark only what depends on the affected figure. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
 - The volume words are rankings against the last 100 values (see Volume basis), not the volume of one day; the data end with the close of the trading day named in A. Do not use low volume as the main argument unless the basis is clear.
 - Above or below an average is the price location; a trend direction needs a slope or a return. Keep daily and weekly results apart.
-- "Compared with 100 days" is a historical position, not a probability: the 80th percentile is not an 80 % chance. Chart Activity (0 to 15) counts how many figures of price and volume are among their highest or lowest 10 %: it says how unusual the day is for this asset only, never up or down, good or bad. The situation next to it names the direction; its points say how complete the picture is, not how likely a gain is, and neither had a proven edge in my backtest.
+- "Compared with 100 days" is a historical position, not a probability: the 80th percentile is not an 80 % chance. Chart Activity (0 to 15) counts how many figures of price and volume are among their highest or lowest 10 %: it says how unusual the day is for this asset only, never up or down, good or bad. The situation next to it names what happened in the last days and in which direction, by fixed rules: a description, not how likely a gain is. Chart Activity had no proven edge in my backtest, the rules of the situation were only counted.
 - Keep the signs of returns and volume changes. Low volume weakens a move but does not prove it false.
 - Support and resistance are possible reaction areas, not guaranteed floors or ceilings. A chart pattern can be forming, confirmed, failed or expired; its target stays conditional.
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
@@ -815,7 +834,7 @@ FILE_BLOCK_PLACES = (('block after its short explanation', 'block in the appendi
 # line "Opportunity: ..." stays English (CaSa reads it), the code blocks as specified (the bot reads them).
 GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
 GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {language} instead of English. Keep in "
-                       "English only the line 'Opportunity: ...' below the first headline; inside the "
+                       "English only the line 'Opportunity: ...' (and 'Profile fit: ...') below the first headline; inside the "
                        "code blocks keep every key word and the format of dates and numbers "
                        "exactly as specified.")
 
@@ -857,6 +876,8 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
     for condition, passage in GUIDE_OPTIONAL if context else ():   # context: {condition: True/False}, None = all
         if not context.get(condition, True):
             task = task.replace(passage, '')
+    if context and context.get('profile'):
+        task = task.replace('\nFORM\n', '\n' + PROFILE_TASK + 'FORM\n', 1)
     question, task = without_output_part(question, task)
     if details:
         task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE).replace(GLANCE_API_RULE, GLANCE_FILE_RULE) + FILE_DETAILS
@@ -2172,8 +2193,8 @@ class CryptoStockManager:
         full = func.exchange_prices(full)   # stocks: the analysis on the exchange's prices at one rate
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
-        item.state.situations = func.situation_days(full)
         item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
+        item.state.situation = func.find_situation(full, item.state.pattern)
         df = func.cut_to_window(full)
         window_eur = eur[eur['Date'].isin(df['Date'])]
         item.state = func.calc_state_fuctions(item.state, df, item.dividends, eur=window_eur)
@@ -2188,7 +2209,7 @@ class CryptoStockManager:
                            else func.stored_risk(asset_type, symbol, max_age_days=1))
         details = func.analysis_details(df, item.state.pattern, 'days', sr_zones, market,
                                         name=name, quality_info=quality_info, asset_type=asset_type, risk=risk,
-                                        risk_note=risk_note, situations=item.state.situations)
+                                        risk_note=risk_note, found_situation=item.state.situation)
         details['market'] = market
         details['quality'] = quality_info
         details['risk'] = risk
@@ -2328,10 +2349,12 @@ class CryptoStockManager:
             raise dq.Blocked(f"Guide for {name}: no AI request - {item.quality.note()}")
         question = update_ai_prompt()
         try:
-            strategy = cl.read_strategy()[1]   # your own rules for the AI (strategy.txt [strategy])
+            strategy, profile = cl.read_strategy()[1], cl.read_risk_profile()   # your own rules for the AI ([strategy])
         except (OSError, ValueError) as error:   # extra information: must not stop /ai
             func.log_print(f"{cl.STRATEGY_FILE} not read: {error}", 'WARN')
-            strategy = ''
+            strategy, profile = '', None
+        if profile:
+            strategy = f"{strategy}\n{profile_text(profile)}".strip()
 
         price = float(df['Price'].iloc[-1])
 
@@ -2429,8 +2452,8 @@ class CryptoStockManager:
         score_text = (f"{func.activity_text(details['activity'])}; range 0 to 15: points for RSI, 7-day average, 5-day slope and "
                       f"their volume among the highest or lowest 10 % of the last 100 values - how unusual the day is for this "
                       f"asset, no direction. Situation: "
-                      + (f"{func.situation_text(found)} (CaSa's name for the picture of the day; the points say how complete it "
-                         f"is, not how likely a gain is)" if found else 'none that CaSa names'))
+                      + (f"{func.situation_text(found)} (CaSa's name for what happened in the last days, a description, no signal)"
+                         if found else 'none that CaSa names'))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 
@@ -2497,7 +2520,7 @@ class CryptoStockManager:
                                             state.amount_older_than_one_year, state.amount_older_than_one_year_pct,
                                             '100d', state.pattern, sr_zones, asset_type,
                                             yesterday_profit_pct=state.yesterday_profit_pct, live=item.live,
-                                            situations=state.situations)
+                                            found_situation=state.situation)
             signals = '; '.join(f"{labels.get(code, (code, ''))[0]} ({info.get('kind', 'alarm')}: "
                                 f"{labels.get(code, (code, '?'))[1]})"
                                 for code, info in today_alarms.items()) or 'none'
@@ -2620,7 +2643,8 @@ class CryptoStockManager:
             extras['context'] = {'crypto': asset_type == 'crypto',
                                  'company': asset_type == 'stock' and not (commodity or etf),
                                  'follow_up': current is not None or bool(earlier) or '(passed)' in saved_dates,
-                                 'strategy': bool(target)}
+                                 'strategy': bool(target), 'profile': bool(profile)}
+            extras.update(profile=profile, risk_class=investment['class'] if investment else None)
             extras.update(condition=condition[0], ratio=found['ratio'] if found else None,
                           stop=current['stop'] if current and current['status'] != 'ended' else None,
                           follow_up=current is not None or bool(earlier),
@@ -2699,9 +2723,10 @@ class CryptoStockManager:
         glance = extras.get('glance', '')
         if rating:   # shown once, in "At a glance" with CaSa's own lines
             text = re.sub(r'(?im)^[\s*_>#-]*Opportunity[*_]*\s*:.*\n?', '', text, count=1)
-            glance = glance.replace(RATING_LINE, f"Opportunity: {rating}")
+            glance = glance.replace(RATING_LINE, f"Opportunity: {rating}" + self._profile_line(text, block, rating, extras))
         else:
             glance = glance.replace(RATING_LINE + '\n', '').replace(RATING_LINE, '')
+        text = re.sub(r'(?im)^[\s*_>#-]*Profile fit[*_]*\s*:.*\n?', '', text)   # it stands in "At a glance"
         text = with_glance(text, glance)   # CaSa's own figures below the short verdict
         head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
@@ -2773,6 +2798,24 @@ class CryptoStockManager:
                    + (html.escape('\n'.join(suggested)) + '\n' if suggested else '')
                    + f"{warning}{replaces}".lstrip('\n'),
                    [[('✅ Save as plan', f'aiplanok|{key}')]] + buttons)
+
+    @staticmethod
+    def _profile_line(text, block, rating, extras):
+        """'\\nFor your profile (balanced): a small first part fits' for "At a glance"; '' without a profile or without the
+        Guide's line. The ratio is that of the suggested plan, without one that of the saved plan."""
+        profile, fit = extras.get('profile'), cl.profile_fit(text)
+        if not profile or not fit:
+            return ''
+        ratio, levels = extras.get('ratio'), extras.get('levels') or {}
+        if block.strip():
+            try:
+                found = potential_risk(dict(parse_plan_block(block), status='waiting'), levels.get('price'),
+                                       levels.get('resistance'), levels.get('atr'), held=levels.get('held', False))
+            except ValueError:   # a block CaSa cannot save has no stop either
+                found = None
+            ratio = found['ratio'] if found else None
+        fit, reason = cl.checked_fit(fit, profile, rating, extras.get('risk_class'), ratio)
+        return f"\nFor your profile ({profile}): {cl.PROFILE_FITS[fit]}" + (f" ({reason})" if reason else '')
 
     @staticmethod
     def guide_name(asset_type, symbol):

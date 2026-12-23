@@ -45,7 +45,7 @@ and the USA. When one of ten signals appears, you get a message. You do not have
 
 An **alarm** rings on your phone, an **info** arrives silently. The same alarm is never sent twice in a row.
 
-Every alarm ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* None of the
+Every alarm that points up or down ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* None of the
 signals predicted returns in the test on ten years of prices ([the backtest](backtest.md)). An alert tells you
 that something happened, not what to do.
 
@@ -60,8 +60,10 @@ that something happened, not what to do.
   watch, most fall signals only for assets you hold.
 - Signals use finished trading days only (crypto: the close at 00:00 UTC). The loss limit and the sell zone of a
   plan use the current price and say "Intraday" while the day runs.
-- Trend filter: Positive-5 and Activity>6 only come above the 200-day average, Activity>6 also only with an upward situation. Oversold, 100-day low and 100-day
-  high report when the 12-day average turns.
+- Trend filter: Positive-5 only comes above the 200-day average. Oversold, 100-day low and 100-day high report when the
+  12-day average turns.
+- Activity>6 comes on unusual days up and down. It asks only for the number; the line Situation tells you what is
+  happening, so that you can judge the day.
 - Infos end with the same reminder without the words "buy" or "sell".
 - The times of the analysis (default 09:30, 17:45 and 22:30) are in `config.ini` `[schedule]`:
   [When CaSa sends what](alerts.md#when-casa-sends-what).
@@ -81,8 +83,8 @@ almost empty and red bad.
 **Chart Activity** (0 to 15)<br>
 How unusual today's chart is, compared with the asset's own last 100 days. 0 is a normal day, 15 a very unusual one. The number has no direction: a strong rise and a sharp fall can both show 12
 
-**Situation** (on about 12 of 100 days)<br>
-What is happening, how complete the picture is and how far the price is from the area that matters, for example "breakout, 9 of 10, 1.8% above resistance". It describes the day and is no forecast
+**Situation**<br>
+What is happening, for example "breakout, 1.8% above resistance", "double top forming" or "gap up". On most days: "no situation detected". It describes the day and is no forecast
 
 **Company** (stocks)<br>
 Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector
@@ -130,8 +132,9 @@ analysed like stocks, without company figures.
 - **Chart Activity:** the sum of points from five calculations on price and volume: RSI14, the 7-day averages of price and volume
   (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). Each gives 1, 2 or 3 points among the outer 10, 5 or
   2 % of the last 100 days; for the volume only a high value counts. Formulas: [glossary](glossary.md#chart-activity).
-- **Situation:** up to ten points for the distance to support or resistance, the 5-day move, the volume and what came
-  before. Rules: [glossary](glossary.md#situation).
+- **Situation:** fixed conditions for what has happened: breakouts and failed breakouts, turns at support and resistance, moves
+  of several daily ranges, chart patterns, price gaps, 52-week highs and lows, record volume, the return to an old level, a
+  narrow range ([rules](glossary.md#situation)). The newest one is named.
 - **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the
   7-day trend slope.
 - **Company:** profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly
@@ -273,6 +276,10 @@ How: `config.ini`
 How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
 How: `strategy.txt`
 
+**Risk profile**<br>
+Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
+How: `/strategy` → Risk profile
+
 A stop in CaSa is a message after the daily close, **not an order** at your broker.
 
 CaSa keeps two horizons per asset: a plan for the next three months and a reason to own it for five years. It
@@ -339,7 +346,7 @@ Guide (File): None<br>
 Guide (API): Your own Claude API key in `config.ini`
 
 **Your data:** the request holds the figures of the asset and, to fit the answer to you, your position in it,
-your target weight, your plan and your own rules. With Guide (File) you can read all of it first. With Guide (API)
+your target weight, your plan, your own rules and your risk profile. With Guide (File) you can read all of it first. With Guide (API)
 it goes to Anthropic. See [Privacy](../PRIVACY.md#the-guide-and-ai-services).
 
 A plan or a date the AI proposes is saved only when you tap the button below the answer.

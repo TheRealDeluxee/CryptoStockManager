@@ -16,7 +16,10 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b3** (tag `beta-0.1.42b3`, 23/12/2026): Chart Activity 0 to 15 without a sign, the new line Situation, the
+- **Newest beta: 0.1.42b4** (tag `beta-0.1.42b4`, 23/12/2026): the line Situation always stands in the daily analysis, without points and
+  with fixed conditions per name (`func.find_situation`); Activity>6 looks at Chart Activity alone (up and down, no direction); a risk
+  profile for the Guide (`/strategy` -> Risk profile). Not seen in Telegram, no real Guide answer read.
+- Beta 0.1.42b3 before it (tag `beta-0.1.42b3`, 23/12/2026): Chart Activity 0 to 15 without a sign, the new line Situation, the
   bars as a rating (full and green = good), Activity>6 and Oversold on the new number. Not seen in Telegram.
 - Beta 0.1.42b2 before it (tag `beta-0.1.42b2`, 23/12/2026): Chart Activity from -15 to +15, volume axis in multiples.
 - Beta 0.1.42b1 before it (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
@@ -42,7 +45,7 @@ the repo is public. Last update: 23/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **1017 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **1045 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -56,9 +59,11 @@ the repo is public. Last update: 23/12/2026.
 
 ## 3. Files involved (last session)
 
-- `func.py`: `activity_points`, `activity_of`, `activity_word`, `activity_text`, `situation`, `situation_days`, `earlier_zones`, `percentile_bar`,
+- `func.py`: `find_situation`, `situation_zones`, `zone_breaks`, `situation_text`, `support_resistance`, `alarm` (code 141), `signal_word`, `decision_note`, `analysis_details` (head), `create_table_image`; `backtests/situation.py`
+  (`more`); `docs/figures/situation_more.png`; pages glossary, alerts, features, faq, commands, backtest, roadmap, readme.
+- Before it: `activity_points`, `activity_of`, `activity_word`, `activity_text`, `situation`, `earlier_zones`, `percentile_bar`,
   `analysis_details` (`row`, `line`), `alarm` (codes 141 and 151), `create_table_image`.
-- `classes.py` (`state.situations`, `get_summary`), `main.py` (`AI_API_TASKS`, `DEMO_TRIGGERS`, journal "8/15").
+- `classes.py` (`state.situation`, `NO_DIRECTION`, `get_summary`), `main.py` (`AI_API_TASKS`, `DEMO_TRIGGERS`, journal "8/15").
 - `backtests/situation.py` (new), `old_score.py` (new, the score until 0.1.42b2 for old tests), `trials.csv`.
 - Pictures: `docs/figures/activity_scale.png`, `activity_steps.gif`, `situation.png` (drawn by `_archiv/docs_tools/draw_activity.py`),
   `docs/daily_summary.jpg`, `docs/telegram_message.jpg`, `docs/casa_demo.gif` (one line replaced).
@@ -74,6 +79,9 @@ the repo is public. Last update: 23/12/2026.
 
 ## 4. What changed (last session)
 
+- 23/12/2026: Situation always shown; further situations from the books (patterns, gaps, failed breakout, 52-week high ...). They come
+  as often on coin-flip prices: descriptions only, no alarm.
+- 23/12/2026: Activity>6 triggers on the number alone; the user judges the day by the line Situation (decisions.md, last entry).
 - 23/12/2026: the points of Chart Activity no longer cancel each other; what happens stands in its own line; a bar always says how
   good a value is (decisions.md, last three entries). Backtest: no edge; Oversold worse than its old form in the neutral group.
 - Privacy switches (`/settings` → Privacy): quantities, average cost and euro amounts become percentages,
@@ -126,7 +134,16 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
-0. **First:** beta 0.1.42b3 in Telegram. The user chose the new Oversold (told that it did worse in the neutral group). Look at a real
+0. **Situation without points: step 1 is built (23/12/2026, beta 0.1.42b4).** Concept `_archiv/konzept_situationen_v2.md` (German, only
+   local), rules and counts in backtesting.md "The situation without points". A second review of the concept (by another AI, brought by the
+   user) asks for a version 3: the full life of a breakout, all situations stored, stages, quality of a level, more cases for the
+   validation. Waiting for the user's decision on it.
+0. **Risk profile for the Guide: built on 23/12/2026, beta 0.1.42b4.** Details: status.md, decisions.md. Open: a test with real Guide answers
+   (paid, about 2.70 USD, ask first) and a look at the page in Telegram.
+0. **Next steps of the situation, proposed, not decided:** the full life of a breakout (held, failed after day 10, retest failed), "higher low" /
+   "lower high", all situations of a day to the Guide, marks in the chart, then about 200 charts judged by the user before any model.
+0. **First:** the user checks the concept of the situations (`_archiv/konzept_situationen.md`, German, only local) with another AI. Open:
+   the phase as an addition to the line, verdict buttons, whether Pattern up/down stay as messages of their own. Then beta 0.1.42b4 in Telegram. The user chose the new Oversold (told that it did worse in the neutral group). Look at a real
    message (width of the words `below` / `mixed`), the evening table and a Guide answer. `docs/casa_demo.gif` shows the old bars
    and an old trigger text: a new recording by the user is needed.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
