@@ -4714,7 +4714,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     # word for the number, not for the price ("strong" stood above a falling price, 0.1.33)
     score_word = '' if rank is None else 'low' if rank <= 3 else 'high' if rank >= 8 else 'medium'
     head = [f"{glossary_link('Chart score', 'chart-score')}: "
-            + (f"{rank}/10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
+            + (f"{rank} of 10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
@@ -4934,7 +4934,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Score>6: first daily value above SCORE_LIMIT (no proven edge for stocks or crypto, docs/dev/backtesting.md)
     if daily and uptrend and score > SCORE_LIMIT and score_before() <= SCORE_LIMIT:
-        # the trigger in words: "Score > 8" (the internal score) next to "Chart score 10/10" read like one
+        # the trigger in words: "Score > 8" (the internal score) next to "Chart score 10 of 10" read like one
         # figure with two values (review 20/12/2026); the signal keeps its name (Score>6) in the settings
         emit('score8', "141", "Buy", SCORE8_TRIGGER, value_ts,
              None)

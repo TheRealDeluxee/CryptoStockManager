@@ -39,7 +39,7 @@ the repo is public. Last update: 22/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **942 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **946 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -117,13 +117,16 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
+0. Chart score "8 of 10" instead of "8/10" (23/12/2026, the user's word; messages, Guide request, docs,
+   tests): not released. New pictures from the user are needed after the next beta: `docs/telegram_message.jpg`
+   and `docs/casa_demo.gif` still show the slash.
 0. Glossary revised by the user (22/12/2026): a revised `docs/glossary.md` and five pictures in
    `docs/figures/` were taken over after a check against the code; details in `docs/dev/status.md`. The
    sentences of the lines RSI14, SMA7, ROC5 and VROC5 were corrected afterwards on the user's word (texts only,
    not released, not seen with a real message). Still open for the user's decision: (d) 100 equal
    scores give 10/10 (`score_rank` counts ties in full) - a change of the rank rule needs a backtest; (e)
-   `>77%` reads as "more than" although ties count; (f) `CLAUDE.md` still names RSI14, SMA7/VMA7 and
-   ROC5/VROC5 as the model of "The idea / The trap".
+   `>77%` reads as "more than" although ties count. `CLAUDE.md` names the question form of RSI14, SMA7/VMA7
+   and ROC5/VROC5 as the model for new entries since 23/12/2026.
 0. Glossary in a teaching style (22/12/2026, the user showed pages of a beginner's book on chart reading: "so
    erklären, nur kürzer"; not committed yet when this was written): nine entries (RSI14, vsSMA200, R1/S1, SMA7
    and VMA7, ROC5 and VROC5, vsIndex, EMA 12 and 26, Bollinger Bands, Volume profile) start with "The idea" (the

@@ -93,7 +93,7 @@ Whether it did better or worse than its market over the last five days
 **Fear & Greed** (Bitcoin)<br>
 The mood of the crypto market today. Background only
 
-**Example:** *"Chart score: 8/10 (high) · Company: strong quality, high valuation · Investment risk: 5 of 7"*
+**Example:** *"Chart score: 8 of 10 (high) · Company: strong quality, high valuation · Investment risk: 5 of 7"*
 reads as: the price has been moving up, the business is good, the share is not cheap, and it swings more than the
 world stock market.
 

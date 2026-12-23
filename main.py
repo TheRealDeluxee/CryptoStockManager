@@ -644,7 +644,7 @@ READING THE DATA
 - A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable judgement or plan: rate "Insufficient data" and say what is missing; do not derive exact levels from such data. Name the affected figure and its date first: one doubtful figure (e.g. a one-day change of another day) does not make the rest of the price series unusable - keep using the unaffected data and mark only what depends on the affected figure. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
 - The volume words are rankings against the last 100 values (see Volume basis), not the volume of one day; the data end with the close of the trading day named in A. Do not use low volume as the main argument unless the basis is clear.
 - Above or below an average is the price location; a trend direction needs a slope or a return. Keep daily and weekly results apart.
-- "Compared with 100 days" is a historical position, not a probability: a score of 8/10 is not an 80 % chance.
+- "Compared with 100 days" is a historical position, not a probability: a score of 8 of 10 is not an 80 % chance.
 - Keep the signs of returns and volume changes. Low volume weakens a move but does not prove it false.
 - Support and resistance are possible reaction areas, not guaranteed floors or ceilings. A chart pattern can be forming, confirmed, failed or expired; its target stays conditional.
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
@@ -2427,7 +2427,7 @@ class CryptoStockManager:
         rank = details.get('rank')
         score_text = (f"{int(details['score']):+d} (range -15 to +15, sum of RSI, 7-day average, 5-day slope and volume, "
                       f"each ranked against the last 100 values)"
-                      + (f"; rank {rank}/10 among the scores of the last 100 days" if rank else ''))
+                      + (f"; rank {rank} of 10 among the scores of the last 100 days" if rank else ''))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 

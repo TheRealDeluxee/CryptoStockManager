@@ -67,8 +67,8 @@ at an asset, never a decision. See [Do the alerts predict anything?](backtest.md
 
 **Does a high score mean I should buy?**
 No. The chart score from 1 to 10 compares the current chart with the last 100 days of the same asset or, in the
-hourly analysis of cryptocurrencies, with the last 100 hours. A score of 9/10 does not mean a 90% chance that the
-price rises. It says nothing about the company and does not forecast the price. See
+hourly analysis of cryptocurrencies, with the last 100 hours. A score of 9 of 10 does not mean a 90% chance that
+the price rises. It says nothing about the company and does not forecast the price. See
 [Understanding alerts and charts](alerts.md).
 
 **What do RSI14, vsSMA200, R1/S1, FIFO or "Lynch type" mean?**

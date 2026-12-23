@@ -110,7 +110,7 @@ only in the daily analysis.
 
 ### Chart score
 
-Example: `Chart score: 3/10 (low)`.
+Example: `Chart score: 3 of 10 (low)`.
 
 **How unusual is today's reading for this asset?** CaSa adds points from five indicators, then ranks that total against the same asset's totals of the last 100 days (hourly analysis: the last 100 hours). The sum is the [internal score](#internal-score). Its rank determines the chart score.
 
@@ -118,9 +118,9 @@ Example: `Chart score: 3/10 (low)`.
 - **4 to 7 (medium):** more than 30% and at most 70%.
 - **8 to 10 (high):** more than 70%.
 
-**Why can a falling price score 9/10?** Suppose the price falls again. An unusually low [RSI](#rsi14) adds 2 points. The seven-day price level ranks in the middle, so that pair contributes zero. The five-day move ranks low, but its volume change also ranks low, so that pair contributes zero too.
+**Why can a falling price score 9 of 10?** Suppose the price falls again. An unusually low [RSI](#rsi14) adds 2 points. The seven-day price level ranks in the middle, so that pair contributes zero. The five-day move ranks low, but its volume change also ranks low, so that pair contributes zero too.
 
-The total is **+2**. If 83 of the last 100 totals are at or below +2, the chart score is **9/10**. The price is still falling. The score tells you where +2 sits in this particular history.
+The total is **+2**. If 83 of the last 100 totals are at or below +2, the chart score is **9 of 10**. The price is still falling. The score tells you where +2 sits in this particular history.
 
 **What if the price is recovering?** Imagine the opposite situation after a long decline.
 
@@ -132,7 +132,7 @@ The internal score is **−4** despite the rebound. You need the past totals to 
 
 **Read the components first.** A low RSI rank adds points, while a low price level or momentum rank can subtract them. Volume modifies each price pair separately. A high score can reflect weakness in one component and strength in another.
 
-**Watch for ties.** CaSa includes today and counts equal totals in full. If all 100 totals are identical, the formula returns 10/10 even though nothing changed. A score of 9/10 gives no 90% probability of a gain. Compare each asset with its own history.
+**Watch for ties.** CaSa includes today and counts equal totals in full. If all 100 totals are identical, the formula returns 10 of 10 even though nothing changed. A score of 9 of 10 gives no 90% probability of a gain. Compare each asset with its own history.
 
 With fewer than 20 usable scores there is no rank: the line says `not available yet (too little history)`. The [200-day trend](#vssma200), index, company and risk class do not enter the score.
 
@@ -207,7 +207,7 @@ These are CaSa's scoring choices. A point changes the sum but may leave the disp
 **When it can mislead.**
 
 - A general "good" or "bad" is not possible: the points say "unusual for this asset", not "good".
-- It is not the chart score. An internal score of 7 does not mean "7/10".
+- It is not the chart score. An internal score of 7 does not mean "7 of 10".
 - A fall on heavy volume and a low RSI rank pull in opposite directions; the sum can hide both.
 - Without usable volume data the volume points are 0 and only the price points count.
 
@@ -256,7 +256,7 @@ of the table: RSI, 7-day average, momentum, volume) rose above 6 for the first t
 before. The signal exists only in the daily analysis and only comes while the price is above its 200-day average
 ([vsSMA200](#vssma200)).
 
-**Example.** A move from +6 to +7 passes the score threshold. A move from +7 to +8 does not cross it again. A low RSI rank can contribute positive points, so the phrase "high chart figures" refers to the combined score. The number 6 is unrelated to a [chart score](#chart-score) of 6/10.
+**Example.** A move from +6 to +7 passes the score threshold. A move from +7 to +8 does not cross it again. A low RSI rank can contribute positive points, so the phrase "high chart figures" refers to the combined score. The number 6 is unrelated to a [chart score](#chart-score) of `6 of 10`.
 
 **When it can mislead.** In the [backtest](#backtest) this signal had no proven [edge](#edge). It tells you what
 happened in the chart, not what comes next.

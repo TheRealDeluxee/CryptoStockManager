@@ -47,7 +47,7 @@ underlined words in a message open their part of the [glossary](glossary.md).
 >
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
-> **[Chart score](glossary.md#chart-score): 10/10 (high)**<br>
+> **[Chart score](glossary.md#chart-score): 10 of 10 (high)**<br>
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment risk](glossary.md#investment-risk): 5 of 7 (medium-high risk)**
 >
@@ -276,7 +276,7 @@ A second sentence, when the 5-day move is clear and its volume trend ranks low. 
 **In the example.** Apple is in an uptrend, the price hardly moved in five days (−0.3 %), and the S&P 500 rose
 3.6 points more in the same time.
 
-**When it can mislead.** Read it next to the chart score. Here the score is 10/10 while the price "moved
+**When it can mislead.** Read it next to the chart score. Here the score is 10 of 10 while the price "moved
 little": the score does not measure the price change of five days alone
 ([Reading figures together](#reading-figures-together)). The comparison with the index is left out when the
 index is a day behind. The Guide does not get this sentence; it gets the figures themselves.
@@ -306,12 +306,13 @@ Volume strengthens the direction of the price. Without a clear direction it coun
 the move counts nothing. The descriptions of the lines 3 to 7 in the folded part say what raises or lowers the
 score today.
 
-**In the example.** 10/10 (high): the RSI is low for Apple's last 100 days (line 3 raises the score), and the
+**In the example.** 10 of 10 (high): the RSI is low for Apple's last 100 days (line 3 raises the score), and the
 7-day average is high on very heavy trading (lines 4 and 5 raise it). The 5-day move is flat and adds nothing.
 
 **When it can mislead.**
 
-- 9/10 is **not** a 90 % chance that the price rises. It is a rank, not a probability.
+- 9 of 10 is **not** a 90 % chance that the price rises, and not "in 9 of 10 cases". It is a rank, not a
+  probability.
 - The word names the number, not the price and not the company. A high score is not a strong price and not a
   good investment.
 - The score mixes two things: a price that is rising, and a price that fell so far that the RSI is low. A high
@@ -1066,7 +1067,7 @@ at 200 days, the score at the last days, and the 200-day trend is not part of th
 
 ### What the example says, read together
 
-- **Trigger and chart score:** the chart figures 3 to 7 rate high together, 10/10 within Apple's last 100 days.
+- **Trigger and chart score:** the chart figures 3 to 7 rate high together, 10 of 10 within Apple's last 100 days.
 - **In short and line 6:** the price itself hardly moved in five days. The score comes from the RSI (low for
   Apple's last 100 days) and from a high 7-day average on very heavy trading, not from a rise of the last days.
 - **Line 1:** the trend over 200 days is up, but the price is closer to its average than on 95 % of the last
