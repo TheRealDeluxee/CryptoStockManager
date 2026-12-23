@@ -36,7 +36,7 @@ The font of CaSa's pictures (Inter, with its licence, the SIL Open Font License)
 Building the CaSa image for the Raspberry Pi (pi-gen)
 
 **`docs/`**<br>
-Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting); `docs/concepts/` ideas written down for later
+Manual pages and images of this README; `docs/dev/` notes for developers (handover of the last session, status, decisions, architecture, backtesting)
 
 **`data/risk_cache.json`**<br>
 The investment risk of your assets, computed at night; alarms read it (created automatically, private)
