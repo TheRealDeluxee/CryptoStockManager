@@ -501,16 +501,18 @@ way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatic
 alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways**
 (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or
 fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still
-turn). It is a display only, not a signal.
+turn) or when a rise or fall has made no clear progress for 12 days. It is a display only, not a signal. The newest phase
+stands in the line [Situation](glossary.md#situation) of a message too, also with `phases = no`.
 
 <details>
 <summary>How a phase is found</summary>
 
 A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low and ends
-after a fall of that size or 20 days without a new high; a pause of less than 15 days inside a trend and a trend of
+after a fall of that size or 20 days without progress; the newest one already after 12 days without a clearly higher
+close, at its last clear high; a pause of less than 15 days inside a trend and a trend of
 less than 25 days count as sideways. Hourly charts have no band. A text that is wider than its stretch is
 shortened: without the change, then the arrow alone. It describes what happened and forecasts nothing. How it was
-chosen: four rounds of tests with an eye check of real charts ([backtesting.md](dev/backtesting.md), "Phase
+chosen: tests with an eye check of real charts ([backtesting.md](dev/backtesting.md), "Phase
 strip").
 
 </details>

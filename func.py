@@ -3708,11 +3708,12 @@ def find_situation(history, pattern=None):
     return min(states, key=lambda one: one[0])[1] if states else {}
 
 
-def situation_text(found):
+def situation_text(found, phase=None):
     """The situation in a message: "breakout, 1.8% above resistance", "gap up, 3.2% on 2.4x the usual volume"; without one
-    the words of the user (23/12/2026: the line always stands there)."""
+    the newest phase in words (the user, 23/12/2026; phases.newest_text), without that (e.g. crypto: no daily high and
+    low) "no situation detected"."""
     if not found:
-        return 'no situation detected'
+        return phase or 'no situation detected'
     return ', '.join(part for part in (found['name'], found['distance']) if part)
 
 
@@ -4603,10 +4604,10 @@ def percentile_bar(good, label, tone=0):
 
 
 def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
-                     asset_type=None, risk=None, risk_note=None, found_situation=None):
+                     asset_type=None, risk=None, risk_note=None, found_situation=None, phase=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
     found_situation: find_situation() of the long history (daily analysis, {} = none found); without it (None) it
-    is looked for in df.
+    is looked for in df. phase: phases.newest_text() of the same history, shown when there is no situation.
     risk: investment_risk() of the asset, shown below Chart Activity in every message (stored_risk);
     risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
@@ -5017,8 +5018,8 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     head = [f"{glossary_link('Chart Activity', 'chart-activity')}: {activity_text(activity)}"]
     # always there (the user, 23/12/2026); looked for on daily prices only
     shown = (activity_text(None) if activity is None else 'only in the daily analysis' if unit != 'days' else
-             situation_text(found))
-    head.append(f"{glossary_link('Situation', 'situation')}: {html.escape(shown)}")
+             situation_text(found, phase))
+    head.append(f"{glossary_link('Situation', 'situation')} (beta): {html.escape(shown)}")
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
@@ -5151,7 +5152,7 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, sr_zones=None, asset_type=None,
           yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
-          risk_note=None, found_situation=None):
+          risk_note=None, found_situation=None, phase=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
     price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
     marked "Intraday" while the day runs."""
@@ -5163,7 +5164,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     details = analysis_details(df, pattern, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
                                name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note,
-                               found_situation=found_situation)
+                               found_situation=found_situation, phase=phase)
     # the class in the head (analysis_details), the comparison and the largest fall in the folded part
     details['message'] = with_folded(details['message'], risk_folded(risk))
     score = details['score']

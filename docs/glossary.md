@@ -197,11 +197,63 @@ For VMA7 and VROC5 only the places from the top count.
 
 ### Situation
 
-Example: `Situation: breakout, 1.8% above resistance`.
+Example: `Situation (beta): breakout, 1.8% above resistance`.
 
-**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis. When nothing on CaSa's list has happened it reads `no situation detected`. That is the usual answer, on about 64 of 100 days. It does not mean that nothing can happen.
+**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis, and it is still in test (beta).
 
-These are the six main names. The left column points up, the right one down.
+**All names at a glance.** Look up the name of your message here. "Points up" and "points down" say where the price has gone, not where it will go.
+
+**Points up: good for the price so far**
+
+1. **Turn at support:** fell to a [support](#r1s1) and left it upwards
+2. **Breakout:** closed clearly above a [resistance](#r1s1)
+3. **Breakout held:** came back to the old resistance and turned up there
+4. **Support regained:** back above a support it had fallen below
+5. **Strong rise:** a very large rise within five days
+6. **Higher low:** after a large fall, a second low above the first
+7. **Gap up:** the whole day was traded above the day before
+8. **New 52-week high:** the highest close of a year
+9. **Double bottom completed:** a [pattern](#chart-patterns): held twice at the same low, then rose clearly above the high between
+10. **Triple bottom completed:** the same with three lows
+11. **Inverse head and shoulders completed:** three lows, the middle one the deepest, then a clear rise above the line over them
+
+**Points down: bad for the price so far**
+
+12. **Turn at resistance:** rose to a resistance and left it downwards
+13. **Fall below support:** closed clearly below a support
+14. **Fall below support confirmed:** came back up to the old support and turned down there
+15. **Failed breakout:** back below the resistance within ten days
+16. **Breakout lost:** back below the resistance later, by day 40
+17. **Sharp fall:** a very large fall within five days
+18. **Lower high:** after a large rise, a second high below the first
+19. **Gap down:** the whole day was traded below the day before
+20. **New 52-week low:** the lowest close of a year
+21. **Double top completed:** a [pattern](#chart-patterns): failed twice at the same high, then fell clearly below the low between
+22. **Triple top completed:** the same with three highs
+23. **Head and shoulders completed:** three highs, the middle one the highest, then a clear fall below the line under them
+
+**Still open: no direction yet**
+
+24. **A chart pattern forming,** for example `double bottom forming`: the shape is there, the price has not passed its line yet
+25. **Record volume:** the most trading of 100 days
+26. **Back at the old resistance:** returned to it after a breakout
+27. **Back at the old support:** returned to it after a fall below it
+28. **Narrow price range:** the price hardly moves
+
+**Phases: when nothing of this has happened**
+
+That is the usual case, on about 64 of 100 days. The line then names the newest [phase](#phases-beta) of the price:
+
+29. **Rising phase:** the price has been climbing for weeks
+30. **Falling phase:** the price has been falling for weeks
+31. **Sideways phase:** no clear direction for weeks
+32. **Phase not clear:** a new move is too young to have a name, or the last one has stopped. `no clear new low since 20/11` means: a fall has stopped, at least for now. After a rise it says `no clear new high`
+
+When the phase is not known either, the line says `no situation detected`, for example for crypto, whose data has no daily high and low.
+
+**Is "no clear new low" a bottom?** It can become one. Nobody knows it on that day: in CaSa's test about half of these falls and rises went on later. It is a reason to look closer, not a reason to buy.
+
+**The six main names as pictures.** The left column points up, the right one down.
 
 <p align="center">
   <img src="figures/situation.png" width="480" alt="Six small price charts with simulated data. Up: turn at support, breakout, strong rise. Down: turn at resistance, fall below support, sharp fall">
@@ -227,7 +279,7 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 **How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one is shown.
 
-**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation: turn at support, 4.2% above support`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. Whether the turn holds is open.
+**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): turn at support, 4.2% above support`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. Whether the turn holds is open.
 
 An hourly analysis is not searched: its line says `only in the daily analysis`.
 
@@ -259,7 +311,7 @@ Cryptocurrencies are measured by closing prices, because their data has no daily
 
 ### More situations
 
-Example: `Situation: gap up, 3.2% on 2.4x the usual volume`.
+Example: `Situation (beta): gap up, 3.2% on 2.4x the usual volume`.
 
 **The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, orange ones down. Grey names have no direction: it is still open.
 
@@ -1356,12 +1408,14 @@ borderline or wrong. More: [Understanding alerts and charts](alerts.md) and [Con
 
 ### Phases (beta)
 
-A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`.
+A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase also stands in the line [Situation](#situation) when nothing else has happened, with or without the band.
 
 **What it means.** *In general:* a price history can be cut into stretches in which the price rose, fell or
 moved sideways. *In CaSa:* the band marks these stretches of the shown days as **↗ Rising**, **→ Sideways** or
 **↘ Falling**, side by side and each as wide as its days. A rise or fall of 22 days or more also shows its
 change. The newest stretch is **? Unknown** while it is younger than 25 days, because it can still turn.
+
+**The price still stands far below its high. Why does the band no longer say "Falling"?** Because the fall has stopped making progress. An example: a stock falls from €100 to €70, rises to €78 and comes back to €69.50. That low is hardly lower than the first one. After 12 days without a *clearly* lower close the fall ends at its last clear low, €70, and the days after it are "Unknown". The fall may still go on: then the band says "Falling" again.
 
 **Why it is useful.** You see how the last months were made up without measuring the chart yourself.
 
@@ -1374,7 +1428,9 @@ stretch is only named after the fact. Hourly charts have no band.
 <summary>How is a phase found?</summary>
 
 A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low. It ends
-after a fall of that size or after 20 days without a new high. A pause of less than 15 days inside a trend and a
+after a fall of that size or after 20 days without progress. The newest rise already ends after 12 days without a
+clearly higher close: at least one usual daily range above the last one, after a dip above the high before that dip.
+It ends at its last clear high; the days after it are unknown, from 25 days on sideways. A pause of less than 15 days inside a trend and a
 trend of less than 25 days count as sideways. A fall is found the same way, mirrored. More:
 [Configuration](configuration.md).
 

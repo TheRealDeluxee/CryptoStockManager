@@ -9,6 +9,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b8] – 2026-12-23 (beta)
+
+### Changed
+- The line **Situation** is marked as `(beta)`. Without a situation it names the newest phase of the price: `rising phase`, `falling phase`, `sideways phase` or, for example, `phase not clear, no clear new low since 20/11`. `no situation detected` only stands there when the phase is not known either (e.g. crypto)
+- Phases (beta): the newest rise or fall ends after 12 days without clear progress, at its last clear high or low; the days after it are "Unknown". Before, a low hardly below the last one kept a phase "Falling" for weeks
+
+### Documentation
+- Glossary, [Situation](docs/glossary.md#situation): all 32 names in one numbered list with the chart patterns and the phases, sorted into points up, points down, still open and phases
+
 ## [0.1.42b7] – 2026-12-23 (beta)
 
 ### Changed

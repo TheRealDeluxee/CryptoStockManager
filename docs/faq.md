@@ -75,9 +75,11 @@ chance in percent, says nothing about the company and does not rank two assets. 
 No. It says what has happened: the price closed clearly above a resistance. Many breakouts fall back, and CaSa's tests found no
 advantage in buying them. See the [glossary](glossary.md#situation).
 
-**What does "no situation detected" mean?**
+**What does "rising phase" or "phase not clear" in the line Situation mean?**
 CaSa has looked for the pictures it knows, for example a breakout, a chart pattern or a price gap, and none is there. That is the
-usual answer, on about 64 of 100 days. It says nothing about tomorrow. All names: [Situation](glossary.md#situation) and
+usual answer, on about 64 of 100 days. The line then names the newest phase of the price. "Phase not clear, no clear new low
+since 20/11" means: a fall has stopped, at least for now. "No situation detected" stands there when the phase is not known
+either, for example for crypto. None of it says anything about tomorrow. All names: [Situation](glossary.md#situation) and
 [more situations](glossary.md#more-situations).
 
 **An alert says "look at the Situation". Is that good or bad news?**

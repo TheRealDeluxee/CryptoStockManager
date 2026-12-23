@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 23/12/2026.
 
 ## Not released yet
 
+- **Phase in the line Situation, newest phase ends earlier (23/12/2026, the user's wish and two charts, "Ja, beides einbauen"; beta 0.1.42b8, tag `beta-0.1.42b8`):** `phases.last_progress`, `phases.QUIET` (12 days), `phases4(quiet=)`, `phases.newest_text`; `func.situation_text(found, phase)`, `state.phase`; "Situation (beta)". The phase stands there also with `phases = no`. The evening table and the Guide request show situations only, no phase. Tests `tests/test_phases.py`. Glossary: numbered list of the 32 names (with patterns and phases). Not seen in Telegram.
+
 - **Roadmap check (23/12/2026, the user's word, on `main`):** all entries read against the code; five corrected (ATR, plan conditions now partly built, setup in Telegram, backtest line, relative strength), three done entries added (43), "chance of a rise" under "Not planned". The check is a rule in `CLAUDE.md`. Afterwards, on the user's word: R2/S2 is done (44; no alarm of its own), the ATR stop suggestion moved to "Not planned". The user took out: `/explain`, disclaimer in the start message, market overview, Docker image, cross-check with TradingView (do not offer them again); plan conditions are done (45).
 - **`/strategy` without the list (23/12/2026, the user's word, beta 0.1.42b7, tag `beta-0.1.42b7`):** the buttons show name and %; `_strategy_view` names only targets without a button.
 - **Idea (23/12/2026, the user's word: documentation only):** optional MCP interface, roadmap "Considered". Nothing built; no code before a clear go.

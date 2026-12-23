@@ -84,7 +84,7 @@ almost empty and red bad.
 How unusual today's chart is, compared with the asset's own last 100 days. 0 is a normal day, 15 a very unusual one. The number has no direction: a strong rise and a sharp fall can both show 12
 
 **Situation**<br>
-What is happening, for example "breakout, 1.8% above resistance", "double top forming" or "gap up". On most days: "no situation detected". It describes the day and is no forecast
+What is happening, for example "breakout, 1.8% above resistance", "double top forming" or "gap up". On most days none of these: then the line names the phase, for example "sideways phase". It describes the day and is no forecast (beta, [all names](glossary.md#situation))
 
 **Company** (stocks)<br>
 Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector

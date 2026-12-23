@@ -49,7 +49,7 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart Activity](glossary.md#chart-activity): 1/15 (normal)**<br>
-> **[Situation](glossary.md#situation): no situation detected**<br>
+> **[Situation](glossary.md#situation) (beta): phase not clear, no clear new high since 27/11**<br>
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment Risk](glossary.md#investment-risk): 5/7 (medium-high)**
 >
@@ -132,7 +132,7 @@ happen: `/demo` picks one that fits the trend of the day.
 On an unusual day the first two lines look like this, for example:
 
 > **[Chart Activity](glossary.md#chart-activity): 8/15 (unusual)**<br>
-> **[Situation](glossary.md#situation): breakout, 1.8% above resistance**
+> **[Situation](glossary.md#situation) (beta): breakout, 1.8% above resistance**
 
 In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
 the text of a real message on a phone, the answer to `/analyse` for another stock:
@@ -331,10 +331,12 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 ### Situation
 
-**What it means.** The line below Chart Activity says what has happened. It always stands there, with one of two texts:
+**What it means.** The line below Chart Activity says what has happened. It is in test (beta) and always stands there, with one of these texts:
 
 - **A name with its figures,** for example `breakout, 1.8% above resistance` or `gap up, 3.2% on 2.4x the usual volume`.
-- **`no situation detected`:** CaSa has checked and found none. That is the usual answer, on about 64 of 100 days.
+- **The phase of the price,** when none of the names fits: `rising phase`, `falling phase`, `sideways phase` or
+  `phase not clear, no clear new low since 20/11`. That is the usual answer, on about 64 of 100 days.
+- **`no situation detected`:** there is no phase either, for example for crypto, whose data has no daily high and low.
 
 **The names.** Each has fixed conditions; it fits or it does not:
 
@@ -349,7 +351,7 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 When several fit, the newest one is shown. A breakout, a turn or a strong move stays in the line for up to five days, as long as
 the price still confirms it.
 
-**In the example.** Nothing on this list has happened, so the line says "no situation detected".
+**In the example.** Nothing on this list has happened, so the line names the phase: "phase not clear, no clear new high since 27/11".
 
 **In an hourly message** the line says `only in the daily analysis`: the situations are defined for daily prices.
 
@@ -362,7 +364,7 @@ the price still confirms it.
 - The limits depend on the asset: they are measured in average daily ranges (the usual distance between the high and the low
   of a day). For a calm stock that is about 2 %, for a coin often more than 5 %.
 
-All pictures and the exact rules: [Situation](glossary.md#situation) and [more situations](glossary.md#more-situations).
+All names in a numbered list, pictures and the exact rules: [Situation](glossary.md#situation) and [more situations](glossary.md#more-situations).
 
 ### Company: quality and valuation
 
@@ -872,7 +874,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
   chart, 450 hours in an hourly chart), shown for the prices of the chart.
 - **Phases (beta, with `phases = yes` in `[beta]` of `config.ini`, daily charts):** above the chart a flat band
   with the rising, sideways and falling stretches of the shown days, each as wide as its days and in a light
-  colour; the newest one is "Unknown" until it is 25 days old. Display only
+  colour; the newest one is "Unknown" until it is 25 days old, or when a rise or fall makes no clear progress for 12 days. Display only
   ([configuration.md](configuration.md)).
 
 </details>
@@ -1112,8 +1114,8 @@ Line 1 can be green (the price is above a rising 200-day average) while the line
 move is down and the 7-day average is low for the last 100 days. This is no contradiction: the trend looks at 200 days,
 the lines 3 to 7 and the Situation look at the last days.
 
-- `Situation: sharp fall` inside an uptrend describes the last days. It does not say that the trend has ended.
-- `Situation: strong rise` inside a downtrend works the same way round.
+- `Situation (beta): sharp fall` inside an uptrend describes the last days. It does not say that the trend has ended.
+- `Situation (beta): strong rise` inside a downtrend works the same way round.
 - The signal Positive-5 only comes above the 200-day average. That filter uses the long trend; it does not make the
   signal more reliable in the backtest. Activity>6 has no such filter: it comes in every trend.
 
@@ -1121,7 +1123,7 @@ the lines 3 to 7 and the Situation look at the last days.
 
 - **Trigger and Chart Activity:** the short average has crossed the longer one, on an ordinary day: 1/15 (normal). Only
   the trading volume of the last seven days is unusual.
-- **Situation:** none of the pictures CaSa knows is there.
+- **Situation:** none of the pictures CaSa knows is there, so the line names the phase: phase not clear, no clear new high since 27/11.
 - **In short and line 6:** the price itself hardly moved in five days.
 - **Line 1:** the trend over 200 days is up, but the price is closer to its average than on 95 % of the last
   100 days.

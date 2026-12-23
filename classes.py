@@ -13,6 +13,7 @@ import data_quality as dq
 import func
 import numpy as np
 import pandas as pd
+import phases
 from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
@@ -43,6 +44,7 @@ class GroupedState:
     amount_crypto_stock: float = 0
     score: float = 0   # Chart Activity (0-15)
     situation: Any = None   # func.find_situation(), daily analysis only ({} = none found)
+    phase: Any = None       # phases.newest_text(), daily analysis only: stands in the line Situation when there is none
     tech_indicators: Dict[str, Any] = field(default_factory=dict)
 
     # EMA / indicators
@@ -213,6 +215,7 @@ class CryptoStock:
         searched = func.pattern_charts(self.type, data_type == '100d')
         self.state.pattern = func.chart_pattern(df) if searched else None
         self.state.situation = func.find_situation(df, self.state.pattern) if data_type == '100d' else None
+        self.state.phase = phases.newest_text(df) if data_type == '100d' else None
         # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
         self.pattern_prices = df[['Date', 'Price']] if data_type == '100d' else None
         # the long history for the chart's volume profile (the values of the zones), before cutting
@@ -231,7 +234,7 @@ class CryptoStock:
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,
-                                                                            found_situation=self.state.situation)
+                                                                            found_situation=self.state.situation, phase=self.state.phase)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
