@@ -17,8 +17,8 @@ and an entry here is not a promise. Ideas and feedback are welcome:
 | [Done](#done) | Part of CaSa today (folded list) |
 | [Not planned](#not-planned) | Decided against, with the reason |
 
-One rule applies to every new signal: it is tried on past prices first (a backtest), and each message says what
-came out. So far no signal showed a proven advantage over an ordinary day
+One rule applies to every new signal: it is tried on past prices first (a backtest), and the result
+is published. So far no signal showed a proven advantage over an ordinary day
 ([Do the alerts predict anything?](backtest.md)).
 
 ## Partly built
@@ -36,8 +36,11 @@ came out. So far no signal showed a proven advantage over an ordinary day
 - [ ] **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
   calendar source. Today such dates can be saved with one tap after a Guide answer (📅 Save dates).
 - [ ] **ATR-based stop suggestion**, e.g. "Stop around 142 € (2× ATR)". ATR is the typical daily range of an asset;
-  the suggestion would fit the stop to how much the asset usually moves. Today only the AI gets the ATR14 and
-  compares the distance of your stop with it; CaSa itself suggests no stop.
+  the suggestion would fit the stop to how much the asset usually moves. Today the Guide's "At a glance" shows how many
+  daily ranges away the stop of your plan is ("Risk distance"); CaSa itself suggests no stop.
+- [ ] **Plan conditions.** Planned: a plan that also waits for a higher low, a close above the first rebound high or a
+  price above EMA12 or SMA200. Today a plan can watch a breakout (`break-above`) and sleep until a day, the Guide's plan
+  is saved with one tap, and the line Situation names a higher low without a connection to your plan.
 
 ## Planned
 
@@ -57,8 +60,6 @@ came out. So far no signal showed a proven advantage over an ordinary day
 
 **Alerts and events**
 
-- [ ] **Plan conditions:** higher low, close above the first rebound high, above EMA12/SMA200; the AI prompt writes
-  a ready plan line.
 - [ ] **Options expiry and market holidays:** the major expiry date (third Friday of March, June, September and
   December) is calculated automatically. Exchange holidays come from a fixed list.
 - [ ] **Crypto events:** known dates such as Bitcoin halvings in `events.ini`.
@@ -102,8 +103,9 @@ Ideas that are only built when a test or a precondition allows it.
   add other AI functions. It would be optional and off by default.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **Docker image:** CaSa as a ready container, with your files in a folder outside of it.
-- [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the settings of `config.ini`
-  in the chat. Adding an asset already works with `/new_asset`.
+- [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the other settings of
+  `config.ini` in the chat, for example the times. New assets, signals, target weights, your strategy text and the
+  privacy switches already work there.
 - [ ] **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
   than one year, but sends no reminder.
@@ -111,7 +113,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (40 entries)</summary>
+<summary>What is already part of CaSa (43 entries)</summary>
 
 **Usability**
 
@@ -168,24 +170,26 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule
   change can be checked against historical data.
-- [x] **Backtest result in alarm messages:** every alarm and info ends with the result of the backtest. No signal has
-  a proven edge for stocks or crypto, so the line says so ("no proven edge in the backtest") and points to the
-  🤖 Guide; you decide.
+- [x] **Backtest result in alarm messages:** every alarm and info that points up or down ends with "no proven edge in the
+  backtest" and points to the 🤖 Guide; you decide. Activity>6 has no direction, its last line says that the number
+  shows how unusual the day is, not where the price goes.
 
 **Indicators and charts**
 
-- [x] **Relative strength vs. index:** every stock message has a line "Market" (leading index and sector ETF today)
-  and the figure vsIndex (5 days vs. the index, bar = position within the last 100 days); the same values go to
-  the AI.
+- [x] **Relative strength vs. index:** the daily analysis of a stock compares it with its leading index and its sector ("Market
+  comparison") and shows the figure vsIndex: how many points better or worse than the index in five days. The same
+  values go to the AI.
 - [x] **Long-term trend for the AI:** 50- and 200-week averages (whole history of weekly closes from Yahoo, one
   request only when an AI button is used, kept for a day) in part A of the AI prompt, with the distance of the
   price and the change of the average over 13 and 4 weeks; stocks and the cryptos Bitcoin, Ethereum, Solana,
-  XRP, Chainlink, NEAR. Guide and Plan read the long-term trend from them instead of searching. Also the
+  XRP, Chainlink, NEAR. The Guide reads the long-term trend from them instead of searching. Also the
   all-time high (highest weekly high) with month and distance of the price; for cryptos the Bitcoin dominance
   (CoinGecko, today only) and the change of an altcoin against Bitcoin (30 and 100 days).
 - [x] **Own comparison index per asset:** the last field in `assets.ini` (e.g. `NVDA = Nvidia; on; Nasdaq-100`, also
-  a Yahoo symbol such as `SMH` for a theme) replaces the automatic index in the line "Market" and in the AI
+  a Yahoo symbol such as `SMH` for a theme) replaces the automatic index in the market comparison and in the AI
   prompt.
+- [x] **Volume profile and 1-year chart:** the chart shows at which prices most was traded; a button below `/analyse` sends
+  the chart of about one year.
 
 **Alerts and events**
 
@@ -209,6 +213,8 @@ Ideas that are only built when a test or a precondition allows it.
   (`/analyse`, plan and date alerts, Guide; the risk class in every alarm).
 - [x] **Company at a glance:** stock messages have a line "Company" with two words for quality and valuation, and
   the Lynch type of the company. For information: these figures did not tell good alarms from bad ones.
+- [x] **Checks of the loaded prices:** wrong order, doubled days, future dates and old prices are found before CaSa
+  calculates; too old a price sends no alarm.
 - [x] **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
 
 **Portfolio**
@@ -216,6 +222,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Total value and daily P&L** (profit and loss) in the evening summary.
 - [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
+- [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L and the alerts show the difference.
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**
@@ -235,6 +242,8 @@ What CaSa can do today is described in [Features](features.md); what changed in 
 - **X/Twitter tracking:** the API is expensive and the posts are hard to evaluate.
 - **Sideways market filter:** tested in the backtest without an edge (see
   [the method and result log](dev/backtesting.md)).
+- **A "chance of a rise" in percent:** 160 conditions were tested on past prices, and nothing held in later years. A
+  percentage would promise something CaSa cannot know ([the method and result log](dev/backtesting.md)).
 - **A paid version or functions only for sponsors:** CaSa stays free and the same for everyone. Sponsoring is
   a voluntary thank-you ([Support CaSa](../readme.md#support-casa)).
 

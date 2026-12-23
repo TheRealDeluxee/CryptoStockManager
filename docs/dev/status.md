@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 23/12/2026.
 
 ## Not released yet
 
+- **Roadmap check (23/12/2026, the user's word, on `main`):** all entries read against the code; five corrected (ATR, plan conditions now partly built, setup in Telegram, backtest line, relative strength), three done entries added (43), "chance of a rise" under "Not planned". The check is a rule in `CLAUDE.md`.
 - **`/strategy` without the list (23/12/2026, the user's word, beta 0.1.42b7, tag `beta-0.1.42b7`):** the buttons show name and %; `_strategy_view` names only targets without a button.
 - **Idea (23/12/2026, the user's word: documentation only):** optional MCP interface, roadmap "Considered". Nothing built; no code before a clear go.
 - **Strategy fit in the Guide, strategy text in Telegram (23/12/2026, on the user's word, beta 0.1.42b6, tag `beta-0.1.42b6`):** `classes.stock_shares`, `comparison_etf_line`, `strategy_fit`, `save_strategy_fit`, `set_strategy_text`; `main.portfolio_text`, `comparison_etf`, `STRATEGY_TASK`, `STRATEGY_FORM`, `STRATEGY_SEARCHES`, `STRATEGY_DETAILS`, `_fit_line`; `/strategy` -> Strategy text (`telegram_bot._strategy_text_view`). Only for single companies and only with rules or targets. Tests `tests/test_strategy_fit.py`. Open: no real Guide answer read (nine answers, about 2.70 USD, ask first), whether the verdict repeats is not tested; not seen in Telegram.
