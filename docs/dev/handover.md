@@ -16,7 +16,9 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b8** (tag `beta-0.1.42b8`, 23/12/2026): the line "Situation (beta)" names the newest phase when there is no situation; the newest
+- **Newest beta: 0.1.42b9** (tag `beta-0.1.42b9`, 23/12/2026): every situation has a number (1 to 31), early stages with a percentage, the phase always
+  in the line, a short breakout no longer changes the phase, all situations kept in `data/situations.csv`. Details: status.md. Not seen in Telegram.
+- Beta 0.1.42b8 before it (tag `beta-0.1.42b8`, 23/12/2026): the line "Situation (beta)" names the newest phase when there is no situation; the newest
   phase ends after 12 days without clear progress (`phases.py`); numbered list of all names in the glossary; backtests `phase_turn.py`,
   `phase_progress.py`. Not seen in Telegram.
 - Beta 0.1.42b7 before it (tag `beta-0.1.42b7`, 23/12/2026): `/strategy` without the list of targets, the buttons show them. Not
@@ -55,7 +57,7 @@ the repo is public. Last update: 23/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **1078 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **1097 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -162,6 +164,12 @@ goes out.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
    beta 0.1.42b2, not seen in Telegram. The animation in
    `docs/alerts.md` shows the new axis, the user's recordings (`telegram_message_diag.jpg`, `casa_demo.gif`) the old one.
+0. **Numbers, early stages, new phases and `situations.csv`: beta 0.1.42b9 (23/12/2026).** Next: the user looks at the line, the band and the evening
+   table in Telegram; new recordings of `docs/telegram_message.jpg`, `telegram_message_diag.jpg`, its animation and `casa_demo.gif` (they show the old
+   line; only the user can record them). `docs/situations.md` is written by `_archiv/docs_tools/draw_situations.py` (private store): change texts there.
+   Numbers never change; a new situation gets 32. More situations and the look at sequences: only later (backtesting.md, "Research options").
+0. Four more public scripts examined (23/12/2026, backtesting.md): triangles, wedges and channels are drawn well but come as
+   often in coin-flip prices. The user decided: not built, an idea in the roadmap ("Considered") only; do not offer it again.
 0. Five public scripts by QuantAlgo examined (23/12/2026, backtesting.md): not better than coin-flip prices; do not
    offer them again. New rule 22 there: a new idea is first counted on coin-flip prices.
 0. Trend turns examined (23/12/2026, `backtests/trend_turns.py`, backtesting.md): no mark tells a real turn from

@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b8"
+VERSION = "0.1.42b9"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -1409,6 +1409,20 @@ def stocks_old(manager):
     return not manager.df_stock_hd.empty and getattr(manager, 'stocks_date', None) != datetime.date.today()
 
 
+def store_situations(analysed):
+    """situations.csv: everything the search found on the last finished day. Extra information: an error (a file changed by
+    hand, a full disk) is logged and stops no alarm."""
+    try:
+        entries = [(item.type, item.symbol, item.search, df['Date'].iloc[-1], float(df['Price'].iloc[-1]),
+                    list(item.state.situations) + ([item.state.phase] if item.state.phase else []))
+                   for item, df, _ in analysed if item.state.situations is not None
+                   and not (getattr(item, 'quality', None) and item.quality.blocks('today'))]
+        if entries:
+            cl.store_situations(entries)
+    except (OSError, ValueError, KeyError, AttributeError) as error:
+        func.log_print(f"{cl.SITUATIONS_PATH} not written: {error}", 'WARN')
+
+
 class CryptoStockManager:
     def __init__(self, config_file_path="config.ini", output_dir="plots"):
         self.output_dir = output_dir
@@ -1685,6 +1699,8 @@ class CryptoStockManager:
                 # One failed asset must not block the others.
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", 'ERROR')
                 failed.append(f"{item.search}: {error}")
+        if data_type == '100d':
+            store_situations(analysed)
         if analysed:
             self.save_sent()
         # Status line for monitoring: one per run
@@ -2282,8 +2298,9 @@ class CryptoStockManager:
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
         item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
-        item.state.situation = func.find_situation(full, item.state.pattern)
-        item.state.phase = phases.newest_text(full)
+        item.state.situation = func.find_situation(full, item.state.pattern, func.pattern_charts(asset_type, True))
+        item.phase_history = item.phase_days(full)
+        item.state.phase = phases.newest(item.phase_history)
         df = func.cut_to_window(full)
         window_eur = eur[eur['Date'].isin(df['Date'])]
         item.state = func.calc_state_fuctions(item.state, df, item.dividends, eur=window_eur)
@@ -2360,7 +2377,7 @@ class CryptoStockManager:
         history = func.crypto_day_range(full, symbol) if asset_type == 'crypto' else full
         func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
                            func.chart_volume_bars(history, asset_type, symbol, '100d'),   # hourly bars: finer profile
-                           profile_df=history)
+                           profile_df=history, phase_df=item.phase_history)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol, alert=guide_id) if ask_ai else [])
         if ask_ai and not trigger:   # /analyse: on request the chart of the 250 days the zones come from
             rows += func.year_button(asset_type, symbol)
@@ -2393,7 +2410,8 @@ class CryptoStockManager:
                    + f"\n\n<i>{html.escape(func.decision_note('alarm', 'Buy'))}</i>")
         image_name = 'demo_' + uuid.uuid4().hex
         func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
-                           func.chart_volume_bars(full, asset_type, symbol, '100d'), profile_df=full)
+                           func.chart_volume_bars(full, asset_type, symbol, '100d'), profile_df=full,
+                           phase_df=item.phase_history)
         row = [('🤖 Guide (File)', 'demo|file')]
         if func.claude_available():
             row.append(('🤖 Guide (API)', 'demo|api'))
@@ -2425,7 +2443,8 @@ class CryptoStockManager:
             chart = func.crypto_day_range(chart, symbol)
         image_name = 'year_' + uuid.uuid4().hex
         func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, pattern,
-                           func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart)
+                           func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart,
+                           phase_df=item.phase_days(full))
         days = 'trading days' if asset_type == 'stock' else 'days'
         message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · 1 year\n"
                    f"The last {len(chart)} {days}, the time the zones R1/S1 come from, with the volume profile of the "
@@ -2547,8 +2566,11 @@ class CryptoStockManager:
         score_text = (f"{func.activity_text(details['activity'])}; range 0 to 15: points for RSI, 7-day average, 5-day slope and "
                       f"their volume among the highest or lowest 10 % of the last 100 values - how unusual the day is for this "
                       f"asset, no direction. Situation: "
-                      + (f"{func.situation_text(found)} (CaSa's name for what happened in the last days, a description, no signal)"
-                         if found else 'none that CaSa names'))
+                      + (f"{func.situation_text(found, item.state.phase)} (CaSa's own number and name for what happened in the last "
+                         f"days and for the phase of the price, a description, no signal"
+                         + ('; the percentage is the part of the way or of the days that is done, no chance'
+                            if any((one or {}).get('percent') is not None for one in (found, item.state.phase)) else '') + ')'
+                         if found or item.state.phase else 'none that CaSa names'))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 
@@ -2615,7 +2637,7 @@ class CryptoStockManager:
                                             state.amount_older_than_one_year, state.amount_older_than_one_year_pct,
                                             '100d', state.pattern, sr_zones, asset_type,
                                             yesterday_profit_pct=state.yesterday_profit_pct, live=item.live,
-                                            found_situation=state.situation)
+                                            found_situation=state.situation, phase=state.phase)
             signals = '; '.join(f"{labels.get(code, (code, ''))[0]} ({info.get('kind', 'alarm')}: "
                                 f"{labels.get(code, (code, '?'))[1]})"
                                 for code, info in today_alarms.items()) or 'none'

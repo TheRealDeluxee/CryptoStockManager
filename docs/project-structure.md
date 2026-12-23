@@ -15,7 +15,7 @@ Main program: loads the files, schedules analyses, handles commands from the bot
 Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image
 
 **`phases.py`**<br>
-Beta: the rising, sideways and falling stretches of a daily chart for the band above it (`[beta] phases`; the method of `backtests/phase_strip.py`, round 4), and the phase in the line Situation
+Beta: the rising, sideways and falling stretches of a daily chart for the band above it (`[beta] phases`), and the phase in the line Situation
 
 **`data_quality.py`**<br>
 Checks of the loaded prices before any calculation (order, doubled days, future rows, daily high and low, missing volume, the age of the last price) and the line "Data note"

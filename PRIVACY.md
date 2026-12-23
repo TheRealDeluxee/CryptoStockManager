@@ -57,6 +57,10 @@ Kept until: you delete them
 File: `alarm_journal.csv`, `guide_journal.csv`, `strategy_fit.json` (the last strategy fit per company)<br>
 Kept until: you delete them
 
+**The situations of the price per asset: number, days, percentage, closing price**<br>
+File: `situations.csv`<br>
+Kept until: you delete it. It is not part of any message or request
+
 **The log: what CaSa did, with the total value of your positions in the evening line**<br>
 File: `logfile.txt`<br>
 Kept until: about 1 MB, then one older file; or the button below `/status`

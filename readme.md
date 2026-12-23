@@ -157,6 +157,9 @@ Find a command and see how to use it.
 **[Understanding alerts and charts](docs/alerts.md)**<br>
 Read a message and its chart.
 
+**[Situations from 1 to 31](docs/situations.md)**<br>
+Look up the number of your message: a picture, an example and the typical mistake.
+
 **[Glossary](docs/glossary.md)**<br>
 What each figure means and how it is calculated.
 
@@ -192,7 +195,7 @@ CaSa is updated often. The stable version is **0.1.41**; the points marked "beta
 **Updates in December 2026**
 
 - Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day. *(beta)*
-- A second line, **Situation**, says what is happening: for example "breakout", "double top forming" or "gap up", with the numbers behind it. On most days nothing special happens: then it says whether the price is in a rising, falling or sideways phase. It describes the day and is no forecast. *(beta)*
+- A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". It always adds whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast. *(beta)*
 - The bars in the table are easier to read: a full green bar is always good, an almost empty red one always bad. *(beta)*
 - The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual. *(beta)*
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.

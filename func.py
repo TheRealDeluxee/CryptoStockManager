@@ -1068,13 +1068,14 @@ def pattern_charts(asset_type, daily):
     return daily and asset_type != 'crypto'
 
 
-def chart_pattern(df, recent=60):
+def chart_pattern(df, recent=60, statuses=('forming', 'breakout')):
     """Classic chart patterns like TradingView "Auto Chart Patterns": Double/Triple Top/Bottom and (Inverse) Head
     and Shoulders, from closing prices (no one-day wicks). df is the long history (250 values live). Returns the
     youngest pattern that is forming (all rules met, the price near its neckline) or broke out in the last 10
     values, or None. Positions are stored as "values ago" so that the chart can use the 100-value window.
     The rules (12/12/2026) make patterns rarer and clearer: a blind check found many unclear ones before.
-    CaSa calls it for daily stock charts only (pattern_charts)."""
+    CaSa calls it for daily stock charts only (pattern_charts). statuses: ('forming', 'waiting') also gives a pattern
+    whose price is still far from the neckline (the early stage of the situation)."""
     p = df['Price'].to_numpy(float)
     n = len(p)
     if n < 30:
@@ -1165,7 +1166,7 @@ def chart_pattern(df, recent=60):
                 add('Double Top' if top else 'Double Bottom', top, [a, t, b], ['1', '', '2'],
                     ((t[0], t[2]), (b[0], t[2])), extreme, 1)
 
-    found = [f for f in found if f['status'] in ('forming', 'breakout')]
+    found = [f for f in found if f['status'] in statuses]
     if not found:
         return None
     f = max(found, key=lambda f: (f['points'][-1][0], f['rank']))   # youngest, then most important
@@ -2761,7 +2762,7 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, c
 
 # per phase: colour of the text, light colour of the background, text
 PHASE_STYLES = {'rising': (PIC_GREEN, '#e3f1e4', '\u2197 Rising'), 'falling': (PIC_RED, '#fae3e3', '\u2198 Falling'),
-                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways'), 'unclear': ('#6d6d6d', '#ececec', '? Unknown')}
+                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways'), 'forming': ('#1f5fae', '#f1f5fb', '\u2192 Sideways?'), 'unclear': ('#6d6d6d', '#ececec', '? Unknown')}
 PHASE_BAND_HEIGHT = 0.05   # of the chart's height (0.075 with the dark lower edge until 0.1.34)
 
 
@@ -2845,7 +2846,7 @@ def volume_ticks(highest):
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
-                  profile_df=None):
+                  profile_df=None, phase_df=None):
     """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
     hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
     if privacy_telegram:   # [privacy] telegram: no average cost in the chart, drawn as for a watched asset
@@ -3228,7 +3229,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             plt.setp(ax.get_xticklabels() + ax.get_yticklabels(), fontweight='bold')
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
-            draw_phases(fig, ax1, df, profile_df)
+            draw_phases(fig, ax1, df, profile_df if phase_df is None else phase_df)
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
@@ -3489,6 +3490,19 @@ def activity_text(value):
 # situation starts or changes an alarm. "Range" = average daily range (ATR14) of the evening before the event: a very
 # large day must not raise the limit it is measured by. Rules, sources, counts: docs/dev/backtesting.md
 # "The situation without points".
+# Every name has a fixed number (the user, 23/12/2026): odd = up, even = down up to 24. Numbers are never given anew;
+# the next one is 32. docs/situations.md explains each.
+SITUATION_NUMBERS = {
+    'double bottom': 1, 'double top': 2, 'triple bottom': 3, 'triple top': 4, 'inverse head and shoulders': 5,
+    'head and shoulders': 6, 'turn at support': 7, 'turn at resistance': 8, 'breakout': 9, 'fall below support': 10,
+    'breakout held': 11, 'fall below support confirmed': 12, 'support regained': 13, 'failed breakout': 14, 'higher low': 15,
+    'lower high': 16, 'strong rise': 17, 'sharp fall': 18, 'gap up': 19, 'gap down': 20, 'new 52-week high': 21,
+    'new 52-week low': 22, 'rising phase': 23, 'falling phase': 24, 'sideways phase': 25, 'narrow price range': 26,
+    'back at the old resistance': 27, 'back at the old support': 28, 'breakout lost': 29, 'record volume': 30,
+    'phase not clear': 31, 'new 250-day high': 21, 'new 250-day low': 22}
+# Early stages ("No. 1 Potential double bottom (60%)"): shown from 50 % on, on 3 days in a row, until the situation is complete
+# or the figure falls below 40 %. The figure is the part of the way that is done, never a chance.
+STAGE_FROM, STAGE_UNTIL, STAGE_ROWS, STAGE_BACK = 50, 40, 3, 40
 SITUATIONS = {'turn at support': 1, 'breakout': 1, 'strong rise': 1,
               'turn at resistance': -1, 'fall below support': -1, 'sharp fall': -1}
 EVENT_DAYS = 5           # an event stands in the line on its day and the four days after it, while the price confirms it
@@ -3577,31 +3591,120 @@ def second_turn(closes, ranges, side):
     return (two + 1 + int(counts[0]), one, two) if len(counts) else None
 
 
-def find_situation(history, pattern=None):
-    """The situation of the last day as a dict (name, direction, distance, kind), {} without one. history: the long
-    history with its indicators; pattern: its chart_pattern(). direction 0: undecided. When several fit, the newest event
-    comes first, on the same day the order of the list `rank`; states (back at an old zone, a pattern that is forming, a
-    narrow range) only without an event. It stands in the message, the evening table and the Guide request and starts no
-    alarm (the user, 23/12/2026: Chart Activity triggers, the user looks at the situation to judge the day)."""
+def early_stages(closes, highs, lows, ranges, zone_at, shape_at, last):
+    """{number: (percent, price at which it is complete, direction)} of the situations that are forming on day `last`, from the
+    values up to this day only. ranges: the average daily range with the day itself."""
+    closes, highs, lows = closes[:last + 1], highs[:last + 1], lows[:last + 1]
+    price, unit, found = closes[-1], ranges[last], {}
+    if last < 21 or not unit > 0:
+        return found
+
+    def add(number, side, start, complete):
+        way = side * (complete - start)
+        share = side * (price - start) / way if way > 0 else 0
+        if 0 < share < 1 and share > found.get(number, (0,))[0]:
+            found[number] = (share, complete, side)
+
+    shape = shape_at(last)
+    if shape:   # from the last low (high) to a clear close beyond the neckline
+        side = -1 if shape['top'] else 1
+        add(SITUATION_NUMBERS[shape['name'].lower()], side, closes[last - shape['points'][-1][0]], shape['neck_now'] + side * unit / 2)
+    for side in (1, -1):
+        odd = 0 if side > 0 else 1
+        zone = zone_at(last - 1)[odd]
+        if zone:                                                           # breakout, fall below support: the last two ranges
+            near = zone['high'] if side > 0 else zone['low']
+            if (side * (closes[-21:-1] - near) <= 0).all():
+                add(9 + odd, side, near - 2 * side * unit, near + side * BREAK_RANGE * unit)
+        touch = lows if side > 0 else highs                                # turn at the zone on the other side
+        for touched in range(last, max(last - TURN_DAYS_BACK, 20) - 1, -1):
+            known = zone_at(touched - 1)[1 - odd]
+            if not known:
+                continue
+            near, far = (known['high'], known['low']) if side > 0 else (known['low'], known['high'])
+            away = side * (closes - near)
+            if (side * (touch[touched] - near) <= ranges[touched] / 4 and (side * (closes[touched:] - far)).min() >= 0
+                    and away[touched - 20:touched].max() >= TURN_BEFORE * ranges[touched] and away[touched:].max() < TURN_RANGE * unit):
+                add(7 + odd, side, near, near + side * TURN_RANGE * unit)
+        points = swing_points(closes, ranges[:last + 1])                   # higher low, lower high
+        if len(points) >= 2 and points[-1][1] == ('H' if side > 0 else 'L') and points[-2][1] != points[-1][1]:
+            one, between = int(points[-2][0]), int(points[-1][0])
+            two = between + int((side * closes[between:]).argmin())
+            earlier = side * closes[max(one - SWING_DAYS, 0):one]
+            if (two < last and len(earlier) == SWING_DAYS and two - one <= SWING_DAYS and earlier.max() - side * closes[one] >= SWING_FALL * ranges[one]
+                    and earlier.min() >= side * closes[one] and side * (closes[two] - closes[one]) >= SWING_HIGHER * ranges[two]):
+                add(15 + odd, side, closes[two], closes[two] + side * PATTERN_SWING_ATR * ranges[two])
+    return {number: (int(100 * share), complete, side) for number, (share, complete, side) in found.items()}
+
+
+def shown_stages(at, last, done):
+    """[(number, percent, price, direction, [(day, percent)] from the first of the days in a row on)] of the last day. at(day):
+    early_stages() of that day; done: the numbers that are complete."""
+    now, shown, days = at(last), [], {}
+    for number, (percent, complete, side) in now.items():
+        if number in done or percent < STAGE_UNTIL:
+            continue
+        values = []                                                        # newest first, back to the first day below STAGE_UNTIL
+        for day in range(last, max(last - STAGE_BACK, 0), -1):
+            days[day] = days.get(day) or at(day)
+            value = days[day].get(number, (0,))[0]
+            if value < STAGE_UNTIL:
+                break
+            values.append((day, value))
+        values.reverse()
+        first = next((k for k in range(len(values) - STAGE_ROWS + 1)
+                      if all(value >= STAGE_FROM for _, value in values[k:k + STAGE_ROWS])), None)
+        if first is not None:
+            shown.append((number, percent, complete, side, values[first:]))
+    return sorted(shown, key=lambda one: (-one[1], one[0]))
+
+
+def find_situation(history, pattern=None, patterns=False):
+    """The most important situation of the last day (find_situations), {} without one."""
+    return main_situation(find_situations(history, pattern, patterns))
+
+
+def main_situation(found):
+    """The first of find_situations() for the message; {} without one. Not the marks CaSa only stores (no number)."""
+    return next((one for one in found or () if one['number']), {})
+
+
+def find_situations(history, pattern=None, patterns=False):
+    """All situations of the last day, the most important first: dicts with number, name, direction, distance, kind, percent
+    (None = complete), since (its day; None without dates) and, for an early stage, days [(date, percent)]. history: the
+    long history with its indicators; pattern: its chart_pattern(); patterns: look for chart patterns that are still forming
+    (stocks). direction 0: undecided or not complete.
+    The order: (1) events of the last five days, the newest first, on the same day the order of the list `rank`; (2) back at an
+    old zone; (3) early stages, the most complete first, then the lower number; (4) the narrow range. The phase comes last
+    (situation_text). At the end two marks without a number that no message shows (the user, 23/12/2026: for a later look at
+    the structure of a trend): higher high, lower low.
+    Only values up to the last day of the history are used: a day in the past gives what CaSa would have said on it. It
+    starts no alarm (the user, 23/12/2026: Chart Activity triggers, the user looks at the situation to judge the day)."""
     if len(history) < ACTIVITY_MIN_VALUES:
-        return {}
+        return []
     day_range, wicks = atr14(history)
     if not day_range:   # an unchanged price
-        return {}
+        return []
     closes = history['Price'].to_numpy(float)
     highs, lows = ((history[column].to_numpy(float) for column in ('PriceHigh', 'PriceLow')) if wicks else (closes, closes))
     before = np.r_[closes[0], closes[:-1]]
     ranges = pd.Series(np.maximum(highs, before) - np.minimum(lows, before)).rolling(14, min_periods=1).mean().to_numpy()
+    with_day = ranges
     ranges = np.r_[ranges[0], ranges[:-1]]   # as known on the evening before each day
     price, last = closes[-1], len(closes) - 1
     prices = history[[column for column in ('Price', 'PriceHigh', 'PriceLow') if column in history]]   # small: many slices
     zones = {day: situation_zones(prices.iloc[:day + 1]) for day in range(max(last - BREAK_WATCH - EVENT_DAYS - 4, 14), last)}
     rank = ('failed', 'pattern completed', 'break', 'held', 'turn', 'gap', 'year', 'strong', 'second turn', 'record volume')
     events, states = [], []
+    dates = pd.to_datetime(history['Date']).reset_index(drop=True) if 'Date' in history else None
+
+    def entry(name, direction, distance, kind, day, percent=None, number=None):
+        return {'number': SITUATION_NUMBERS[name] if number is None else number, 'name': name, 'direction': direction,
+                'distance': distance, 'kind': kind, 'percent': percent, 'since': None if dates is None else dates.iloc[day]}
 
     def event(kind, day, name, direction, distance):
         if last - day < EVENT_DAYS:
-            events.append((last - day, rank.index(kind), {'name': name, 'direction': direction, 'distance': distance, 'kind': kind}))
+            events.append((last - day, rank.index(kind), entry(name, direction, distance, kind, day)))
 
     def apart(level):   # "1.8%" above or below it; "just" above it instead of "0.0%"
         share = f"{abs(price / level - 1) * 100:.1f}%"
@@ -3612,7 +3715,7 @@ def find_situation(history, pattern=None):
         side = 'above' if price > pattern['neck_now'] else 'below'
         neckline = f"{apart(pattern['neck_now'])} {side} the neckline"
         if pattern['status'] == 'breakout' and (side == 'above') == up:
-            event('pattern completed', last - pattern['at'][0], f"{pattern['name'].lower()} completed", 1 if up else -1, neckline)
+            event('pattern completed', last - pattern['at'][0], pattern['name'].lower(), 1 if up else -1, neckline)
 
     for side, zone, other in ((1, 'resistance', 'support'), (-1, 'support', 'resistance')):
         beyond, inside = ('above', 'below') if side > 0 else ('below', 'above')
@@ -3631,8 +3734,8 @@ def find_situation(history, pattern=None):
                 if held:
                     event('held', held, 'breakout held' if side > 0 else 'fall below support confirmed', side, f"{apart(near)} {beyond} {zone}")
             if last - day <= OLD_ZONE_DAYS and (side * (closes[day:] - near)).max() >= ranges[day] and side * (price - near) <= ranges[day] / 2:
-                states.append((0, {'name': f'back at the old {zone}', 'direction': 0, 'kind': f'old {zone}', 'distance':
-                                   f"{apart(near)} {beyond} it" if side * (price - near) > 0 else 'in its price area'}))
+                states.append((0, entry(f'back at the old {zone}', 0, f"{apart(near)} {beyond} it" if side * (price - near) > 0
+                                        else 'in its price area', f'old {zone}', last)))
 
         # a turn at the zone on the other side: a rise (side 1) from a support, a fall from a resistance
         touch = lows if side > 0 else highs
@@ -3696,25 +3799,72 @@ def find_situation(history, pattern=None):
     if times and volumes.iloc[-1] > volumes.iloc[:-1].max():
         event('record volume', last, 'record volume', 0, f"{times:.1f}x the usual, the most in 100 days")
 
-    if events:
-        return min(events, key=lambda one: one[:2])[2]
-    if pattern and pattern['status'] == 'forming':
-        states.append((1, {'name': f"{pattern['name'].lower()} forming", 'direction': 0, 'distance': neckline, 'kind': 'pattern forming'}))
     if 'BB_Upper' in history:
         width = ((history['BB_Upper'] - history['BB_Lower']) / history['BB_Mid']).tail(NARROW_DAYS).to_numpy(float)
         if len(width) == NARROW_DAYS and np.isfinite(width).all() and width[-1] < width[:-1].min():
-            states.append((2, {'name': 'narrow price range', 'direction': 0, 'distance': 'the narrowest in 6 months' if wicks
-                               else f'the narrowest in {NARROW_DAYS} days', 'kind': 'narrow range'}))
-    return min(states, key=lambda one: one[0])[1] if states else {}
+            states.append((2, entry('narrow price range', 0, 'the narrowest in 6 months' if wicks
+                                    else f'the narrowest in {NARROW_DAYS} days', 'narrow range', last)))
+
+    def once(ordered):   # the same name from two zones or two breaks of one: the first counts
+        kept = {}
+        for one in ordered:
+            kept.setdefault(one['number'], one)
+        return list(kept.values())
+
+    events = once(one[2] for one in sorted(events, key=lambda one: one[:2]))
+    states = once(one for _, one in sorted(states, key=lambda one: one[0]))
+
+    def zone_at(day):
+        if day not in zones:
+            zones[day] = situation_zones(prices.iloc[:day + 1]) if day >= 14 else [None, None]
+        return zones[day]
+
+    def shape_at(day):
+        return chart_pattern(history.iloc[:day + 1], statuses=('forming', 'waiting')) if patterns else None
+
+    names = {number: name for name, number in reversed(SITUATION_NUMBERS.items())}
+    stages = []
+    for number, percent, complete, side, values in shown_stages(
+            lambda day: early_stages(closes, highs, lows, with_day, zone_at, shape_at, day), last, {one['number'] for one in events}):
+        amount = format_euro(complete) if complete >= 1 else format_euro_short(complete)
+        stages.append({**entry(names[number], 0, f"complete {'above' if side > 0 else 'below'} {amount}", 'early stage',
+                               values[0][0], percent),
+                       'days': [] if dates is None else [(dates.iloc[day], value) for day, value in values]})
+
+    marks = []   # no message: the newest confirmed high above the one before, the newest confirmed low below the one before
+    points = swing_points(closes, with_day)
+    for side, letter, name in ((1, 'H', 'higher high'), (-1, 'L', 'lower low')):
+        same = [int(index) for index, kind, _ in points if kind == letter][-2:]
+        if len(same) == 2 and side * (closes[same[1]] - closes[same[0]]) >= SWING_HIGHER * with_day[same[1]]:
+            marks.append(entry(name, side, f"{abs(closes[same[1]] / closes[same[0]] - 1) * 100:.1f}%", 'mark', same[1], number=0))
+    return (events + [one for one in states if one['kind'] != 'narrow range'] + stages
+            + [one for one in states if one['kind'] == 'narrow range'] + marks)
+
+
+def situation_name(found):
+    """"No. 1 Double bottom", an early stage "No. 1 Potential double bottom (60%)"."""
+    if found.get('percent') is not None:
+        return f"No. {found['number']} Potential {found['name']} ({found['percent']}%)"
+    name = found['name'][:1].upper() + found['name'][1:]
+    return f"No. {found['number']} {name}" if found.get('number') else name
 
 
 def situation_text(found, phase=None):
-    """The situation in a message: "breakout, 1.8% above resistance", "gap up, 3.2% on 2.4x the usual volume"; without one
-    the newest phase in words (the user, 23/12/2026; phases.newest_text), without that (e.g. crypto: no daily high and
-    low) "no situation detected"."""
-    if not found:
-        return phase or 'no situation detected'
-    return ', '.join(part for part in (found['name'], found['distance']) if part)
+    """The situation in a message, always with its number and the phase (the user, 23/12/2026): "No. 9 Breakout, 1.8% above
+    resistance, in a falling phase"; without one the phase alone: "No. 25 Potential sideways phase (60%), 15 of 25 days".
+    phase: phases.newest(); without it (crypto: no daily high and low) and without a situation "no situation detected"."""
+    shown = found or phase
+    if not shown:
+        return 'no situation detected'
+    parts = [situation_name(shown), shown['distance']]
+    label = phase['label'] if phase else None
+    if label in ('rising', 'falling', 'sideways') and (found or phase['percent'] is not None):
+        parts.append(f'in a {label} phase')
+    elif found and label == 'forming':
+        parts.append(f"in a potential sideways phase ({phase['percent']}%)")
+    elif label == 'unclear' and (found or phase['percent'] is not None):
+        parts.append('phase not clear')
+    return ', '.join(part for part in parts if part)
 
 
 def score_signals(df):
@@ -4606,8 +4756,8 @@ def percentile_bar(good, label, tone=0):
 def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
                      asset_type=None, risk=None, risk_note=None, found_situation=None, phase=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
-    found_situation: find_situation() of the long history (daily analysis, {} = none found); without it (None) it
-    is looked for in df. phase: phases.newest_text() of the same history, shown when there is no situation.
+    found_situation: main_situation() of the long history (daily analysis, {} = none found); without it (None) it
+    is looked for in df. phase: phases.newest() of the same prices, always shown.
     risk: investment_risk() of the asset, shown below Chart Activity in every message (stored_risk);
     risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
@@ -5450,12 +5600,14 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
         found = row.get('Situation')
         if isinstance(found, dict):   # "Stock · breakout": up blue, down orange, undecided grey
             end = ax.transData.inverted().transform((kind_text.get_window_extent(renderer).x1, 0))[0]
-            words = f" · {found['name']}"
-            below = ax.text(end, y + 0.22, words, fontsize=PIC_SMALL, ha='left', va='center',
+            # an early stage without "Potential": the percentage says it, and the name stays readable in the small line
+            tail = f" {found['percent']}%" if found.get('percent') is not None else ''
+            words = f" · {situation_name({**found, 'percent': None})}"
+            below = ax.text(end, y + 0.22, words + tail, fontsize=PIC_SMALL, ha='left', va='center',
                             color=PIC_UP if found['direction'] > 0 else PIC_DOWN if found['direction'] < 0 else GREY)
             while len(words) > 12 and below.get_window_extent(renderer).x1 > gap + 12:   # "inverse head and shoulders …"
                 words = words[:-1]
-                below.set_text(words.rstrip() + '…')
+                below.set_text(words.rstrip() + '…' + tail)
         name = str(row['Name'])
         while len(name) > 4 and name_text.get_window_extent(renderer).x1 > gap:
             name = name[:-1]

@@ -27,6 +27,7 @@ Thumbs.db
 /guide_journal.csv
 /plan_meta.json
 /strategy_fit.json
+/situations.csv
 /ai_prompt.txt
 /ai_prompt.old.txt
 /logfile*.txt

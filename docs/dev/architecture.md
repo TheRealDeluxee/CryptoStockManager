@@ -65,10 +65,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   the main program still stops (systemd restarts it on the Pi).
 - Features in test: config.ini `[beta]` (`cl.read_beta`: `patterntraining` -> `func.help_training_pattern`,
   `phases` -> `func.beta_phases`; an old `[patterns]` helptrainingpattern is moved there by `cl.update_config`,
-  the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (round 4 of
-  `backtests/phase_strip.py`, T6 S20, copied unchanged and checked equal on 30 stocks) on the long history the
-  chart's volume profile gets (`profile_df`, 250 days), drawn by `func.draw_phases` in an inset above `ax1`; daily
-  charts only, nothing without a daily range or when the history ends on another day.
+  the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (since 0.1.42b9
+  the rules "V4", `phases4(calm=True)` and `range_start`; the rules of 0.1.42b8 are in `backtests/phases_b8.py`) on `item.phase_days()`: all loaded
+  days (two years), `phase_df` of `plot_and_save`; drawn by `func.draw_phases` in an inset above `ax1`; daily charts only, nothing without a daily range
+  or when the history ends on another day.
 - Data checks, stage 2 (20/12/2026): `data_quality.py` (pure functions, no network). `check_prices(df, kind,
   unit, now)` at the end of `get_stock` / `get_crypto` (so `backtests/common.load_prices` gets the same data):
   sort, rows after now + 1 day out, one row per local day (stocks, daily; else per time stamp), high/low per
@@ -85,7 +85,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   when Telegram refuses the edit); `update_casa` sends nothing on success; `update_report()` returns the result
   for the top of `startup_message(update)`.
 - Indicators and score: `score_signals` with `calc_stat_limits` (outer 30, 20, 10 % = 1 to 3 points with a sign: sentences, bar colours), `activity_points` / `activity_of` (Chart Activity 0 to 15: outer 10, 5, 2 % without a sign, and the side of the day), `activity_word` / `activity_text`,
-  `find_situation` (the situation shown: name, direction, distance, kind; from the long history with `situation_zones`, `zone_breaks`, `break_held`, `second_turn` and
+  `find_situations` (all of the day in their order: number, name, direction, distance, kind, percent, since; `main_situation` = the one shown; early stages from
+  `early_stages` / `shown_stages`; stored by `classes.store_situations` in `situations.csv` after each daily run; from the long history with `situation_zones`, `zone_breaks`, `break_held`, `second_turn` and
   `chart_pattern`; no alarm reads it; the old rules with points are in `backtests/old_situation.py`), `percentile_bar` (the rating in five squares),
   `analysis_details` (message, traffic lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).

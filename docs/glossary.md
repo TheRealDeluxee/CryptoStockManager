@@ -197,59 +197,65 @@ For VMA7 and VROC5 only the places from the top count.
 
 ### Situation
 
-Example: `Situation (beta): breakout, 1.8% above resistance`.
+Example: `Situation (beta): No. 9 Breakout, 1.8% above resistance, in a falling phase`.
 
 **The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis, and it is still in test (beta).
 
-**All names at a glance.** Look up the name of your message here. "Points up" and "points down" say where the price has gone, not where it will go.
+**All names at a glance.** Every situation has a fixed number. Tap a name for a picture, an example and the typical mistake. From 1 to 24 an odd number points up and an even one points down. That says where the price has gone, not where it will go.
 
-**Points up: good for the price so far**
+**Chart patterns**
 
-1. **Turn at support:** fell to a [support](#r1s1) and left it upwards
-2. **Breakout:** closed clearly above a [resistance](#r1s1)
-3. **Breakout held:** came back to the old resistance and turned up there
-4. **Support regained:** back above a support it had fallen below
-5. **Strong rise:** a very large rise within five days
-6. **Higher low:** after a large fall, a second low above the first
-7. **Gap up:** the whole day was traded above the day before
-8. **New 52-week high:** the highest close of a year
-9. **Double bottom completed:** a [pattern](#chart-patterns): held twice at the same low, then rose clearly above the high between
-10. **Triple bottom completed:** the same with three lows
-11. **Inverse head and shoulders completed:** three lows, the middle one the deepest, then a clear rise above the line over them
+- **1** [Double bottom](situations.md#no-1-double-bottom)
+- **2** [Double top](situations.md#no-2-double-top)
+- **3** [Triple bottom](situations.md#no-3-triple-bottom)
+- **4** [Triple top](situations.md#no-4-triple-top)
+- **5** [Inverse head and shoulders](situations.md#no-5-inverse-head-and-shoulders)
+- **6** [Head and shoulders](situations.md#no-6-head-and-shoulders)
 
-**Points down: bad for the price so far**
+**Support and resistance**
 
-12. **Turn at resistance:** rose to a resistance and left it downwards
-13. **Fall below support:** closed clearly below a support
-14. **Fall below support confirmed:** came back up to the old support and turned down there
-15. **Failed breakout:** back below the resistance within ten days
-16. **Breakout lost:** back below the resistance later, by day 40
-17. **Sharp fall:** a very large fall within five days
-18. **Lower high:** after a large rise, a second high below the first
-19. **Gap down:** the whole day was traded below the day before
-20. **New 52-week low:** the lowest close of a year
-21. **Double top completed:** a [pattern](#chart-patterns): failed twice at the same high, then fell clearly below the low between
-22. **Triple top completed:** the same with three highs
-23. **Head and shoulders completed:** three highs, the middle one the highest, then a clear fall below the line under them
+- **7** [Turn at support](situations.md#no-7-turn-at-support)
+- **8** [Turn at resistance](situations.md#no-8-turn-at-resistance)
+- **9** [Breakout](situations.md#no-9-breakout)
+- **10** [Fall below support](situations.md#no-10-fall-below-support)
+- **11** [Breakout held](situations.md#no-11-breakout-held)
+- **12** [Fall confirmed](situations.md#no-12-fall-confirmed)
+- **13** [Support regained](situations.md#no-13-support-regained)
+- **14** [Failed breakout](situations.md#no-14-failed-breakout)
 
-**Still open: no direction yet**
+**Highs, lows and large moves**
 
-24. **A chart pattern forming,** for example `double bottom forming`: the shape is there, the price has not passed its line yet
-25. **Record volume:** the most trading of 100 days
-26. **Back at the old resistance:** returned to it after a breakout
-27. **Back at the old support:** returned to it after a fall below it
-28. **Narrow price range:** the price hardly moves
+- **15** [Higher low](situations.md#no-15-higher-low)
+- **16** [Lower high](situations.md#no-16-lower-high)
+- **17** [Strong rise](situations.md#no-17-strong-rise)
+- **18** [Sharp fall](situations.md#no-18-sharp-fall)
+- **19** [Gap up](situations.md#no-19-gap-up)
+- **20** [Gap down](situations.md#no-20-gap-down)
+- **21** [New 52-week high](situations.md#no-21-new-52-week-high)
+- **22** [New 52-week low](situations.md#no-22-new-52-week-low)
 
-**Phases: when nothing of this has happened**
+**Phases**
 
-That is the usual case, on about 64 of 100 days. The line then names the newest [phase](#phases-beta) of the price:
+- **23** [Rising phase](situations.md#no-23-rising-phase)
+- **24** [Falling phase](situations.md#no-24-falling-phase)
+- **25** [Sideways phase](situations.md#no-25-sideways-phase)
 
-29. **Rising phase:** the price has been climbing for weeks
-30. **Falling phase:** the price has been falling for weeks
-31. **Sideways phase:** no clear direction for weeks
-32. **Phase not clear:** a new move is too young to have a name, or the last one has stopped. `no clear new low since 20/11` means: a fall has stopped, at least for now. After a rise it says `no clear new high`
+**Without a counterpart**
 
-When the phase is not known either, the line says `no situation detected`, for example for crypto, whose data has no daily high and low.
+- **26** [Narrow price range](situations.md#no-26-narrow-price-range)
+- **27** [Back at the old resistance](situations.md#no-27-back-at-the-old-resistance)
+- **28** [Back at the old support](situations.md#no-28-back-at-the-old-support)
+- **29** [Breakout lost](situations.md#no-29-breakout-lost)
+- **30** [Record volume](situations.md#no-30-record-volume)
+- **31** [Phase not clear](situations.md#no-31-phase-not-clear)
+
+**The end of the line names the phase.** It is always there: `in a rising phase`, `in a falling phase`, `in a sideways phase` or `phase not clear`. So you see at once whether a breakout goes with the last weeks or against them.
+
+**A percentage is an early stage.** `No. 1 Potential double bottom (60%), complete above 101.00 €` means: 60% of the way to the finished shape is done, and a close above €101 would complete it. `No. 25 Potential sideways phase (60%), 15 of 25 days` counts days instead. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%. It is **not** a probability: in CaSa's test about a third of the early double bottoms were completed.
+
+On about 61 of 100 days no event has happened. The line then names only the newest [phase](#phases-beta) of the price (23, 24, 25 or 31). `no clear new low since 20/11` means: a fall has stopped, at least for now. After a rise it says `no clear new high`.
+
+When the phase is not known either, the line says `no situation detected`, for example for crypto, which CaSa analyses by closing prices only.
 
 **Is "no clear new low" a bottom?** It can become one. Nobody knows it on that day: in CaSa's test about half of these falls and rises went on later. It is a reason to look closer, not a reason to buy.
 
@@ -277,9 +283,9 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 **The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one is shown.
+**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the message shows the newest one. CaSa keeps the others too: [situations.csv](configuration.md#situationscsv-created-automatically).
 
-**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): turn at support, 4.2% above support`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. Whether the turn holds is open.
+**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): No. 7 Turn at support, 4.2% above support, in a falling phase`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. The last weeks went down, so this is a move against them. Whether the turn holds is open.
 
 An hourly analysis is not searched: its line says `only in the daily analysis`.
 
@@ -303,15 +309,23 @@ Within ten days a close at least 1.5 ranges away from it again
 **Strong rise** (0.8), **sharp fall** (0.7)<br>
 The close is at least four ranges higher (lower) than five days ago. The volume and Chart Activity play no part
 
-**Which one is shown?** The newest event. On the same day: failed or lost breakout or support regained, completed pattern, breakout or fall below support, breakout held or fall confirmed, turn, gap, 52-week high or low, strong rise or sharp fall, higher low or lower high, record volume. Without an event: back at an old area, a pattern that is forming, a narrow price range
+**Which one is shown?** The newest event. On the same day: failed or lost breakout or support regained, completed pattern, breakout or fall below support, breakout held or fall confirmed, turn, gap, 52-week high or low, strong rise or sharp fall, higher low or lower high, record volume. Without an event: back at an old area, then the early stage with the highest percentage (on a tie the lower number), then a narrow price range. The phase is added to all of them
 
-Cryptocurrencies are measured by closing prices, because their data has no daily high and low.
+**Early stages** (No. 1 to 10, 15 and 16, and the phases 23 to 25)<br>
+Chart pattern: all rules of the shape are met; the way from the last low (high) to half a range beyond the neckline<br>
+Breakout, fall below support: the way from two ranges before the area to half a range beyond it<br>
+Turn: the way from the area to 1.5 ranges away from it<br>
+Higher low, lower high: the way from the second low (high) to two ranges away from it<br>
+Phases: the days, from 13 of 25 on<br>
+Shown from 50% on 3 days in a row, until complete or below 40%. The other numbers have none: they happen on one day, or too few early stages were completed (No. 11 and 12)
+
+Cryptocurrencies are measured by closing prices only. That is a limit of the prices CaSa loads for them (CoinGecko), not of crypto itself: for the volume profile of the chart it already uses the daily highs and lows of Binance.
 
 </details>
 
 ### More situations
 
-Example: `Situation (beta): gap up, 3.2% on 2.4x the usual volume`.
+Example: `Situation (beta): No. 19 Gap up, 3.2% on 2.4x the usual volume, in a sideways phase`.
 
 **The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, orange ones down. Grey names have no direction: it is still open.
 
@@ -319,7 +333,7 @@ Example: `Situation (beta): gap up, 3.2% on 2.4x the usual volume`.
   <img src="figures/situation_more.png" width="480" alt="Twelve small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, breakout held, breakout lost, higher low, lower high, back at the old resistance, narrow price range">
 </p>
 
-- **A chart pattern, forming or completed:** for example a double top or head and shoulders ([chart patterns](#chart-patterns)). *Forming* means: the shape is there, but the price has not passed the neckline yet. *Completed* means: it has, within the last five days. Stocks, ETFs and commodities only.
+- **A chart pattern:** for example a double top or head and shoulders ([chart patterns](#chart-patterns)). `Potential` with a percentage means: the shape is there, but the price has not passed the neckline yet. Without it: it has, within the last five days. Stocks, ETFs and commodities only.
 - **Failed breakout:** a [breakout](#situation) that did not last. Within ten days the price closed below the same area again. Whoever bought the breakout now mostly sits on a loss.
 - **Support regained:** the opposite. After a fall below support the price is back above the same area. When that took longer than ten days, the line names the days.
 - **Breakout lost:** the price stayed above the area for more than ten days and then closed below it after all, at most 40 days after the breakout.
@@ -335,10 +349,10 @@ Example: `Situation (beta): gap up, 3.2% on 2.4x the usual volume`.
 
 **What happens to a breakout afterwards?** CaSa watches it for 40 days. An example with a resistance at €100 and a stock that moves about €2 a day:
 
-- Day 1: a close at €101.50. The line says `breakout`.
+- Day 1: a close at €101.50. The line says `No. 9 Breakout`.
 - Day 6: €104. The price has clearly left the area.
-- Day 12: back at €100.50. The line says `back at the old resistance`: it is open what comes next.
-- Day 15: €102.50. The line says `breakout held`. With a close below the area instead it would say `breakout lost`.
+- Day 12: back at €100.50. The line says `No. 27 Back at the old resistance`: it is open what comes next.
+- Day 15: €102.50. The line says `No. 11 Breakout held`. With a close below the area instead it would say `No. 29 Breakout lost`.
 
 **Is a higher low the bottom?** Nobody knows that on this day. The low is named only once the price has risen clearly from it, often about a week later. And the price can still fall below both lows. For a buyer after a large fall it is a reason to look closer, not a reason to buy.
 
@@ -382,9 +396,6 @@ More volume than on each of the 99 days before. "Usual" is the middle value of t
 **Back at the old resistance** (1.9), **at the old support** (2.0)<br>
 A breakout (a fall below support) of the last 30 days; the price was at least one range beyond the area since then and never closed on its other side again; now it is inside the area or at most half a range away
 
-**Pattern forming** (1.3)<br>
-All points of the pattern are there, the price is at most one range from the neckline or already slightly beyond it
-
 **Narrow price range** (2.0)<br>
 The distance between the Bollinger Bands (20 days) in % of their middle is the smallest of 125 days
 
@@ -404,7 +415,7 @@ signal exists only in the daily analysis.
 **Two steps.** The number calls you, you judge the day:
 
 1. **The alert:** Chart Activity says *that* something unusual happens.
-2. **Your look:** the line [Situation](#situation) says *what* it is, for example `breakout` or `sharp fall`. Then read the
+2. **Your look:** the line [Situation](#situation) says *what* it is, for example `No. 9 Breakout` or `No. 18 Sharp fall`. Then read the
    lines 3 to 7 and the chart.
 
 **Example.** On Monday Chart Activity is 5. On Tuesday it is 8 with `sharp fall`: the message comes. On Wednesday it is
@@ -952,7 +963,7 @@ Imagine a long decline. ROC5 is −1%, yet its rank is 85 because most readings 
 **Read a message.** Suppose ROC5 is +10.3% at rank 97, and VROC5 is −35% at rank 15. The price rose more than on almost every one of the last 100 days, while trading dried up.
 
 - For [Chart Activity](#chart-activity) ROC5 gives 2 points and VROC5 none. Low volume takes nothing away there: the move is unusual either way.
-- For the points of the [situation](#situation) it does: a rise on falling volume is less convincing, so VROC5 takes 2 of the 10 points away.
+- The [situation](#situation) does not look at VROC5 either: a breakout is a breakout, whether much was traded or little.
 
 **What triggers a separate alert?** Positive-5 and Negative-5 use the signed move itself. With the default `seven_day_price_change` setting, look for a crossing above +10% or below −10%. Positive-5 also uses the [200-day filter](#vssma200). The configuration name is historical.
 
@@ -1378,7 +1389,7 @@ pattern.
 | "The price broke up out of a double bottom." | a clear close beyond the neckline |
 | "No chart pattern was found." | searched, nothing clear |
 
-When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `double bottom forming, 0.8% below the neckline`.
+When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `No. 1 Potential double bottom (80%), complete above 101.00 €`. It needs three days in a row for that, so the sentence can come first.
 
 A bottom pattern breaks upwards, a top pattern downwards. The signals "Pattern breakout up" and "Pattern
 breakout down" report a fresh breakout.
@@ -1408,14 +1419,19 @@ borderline or wrong. More: [Understanding alerts and charts](alerts.md) and [Con
 
 ### Phases (beta)
 
-A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase also stands in the line [Situation](#situation) when nothing else has happened, with or without the band.
+A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase is always part of the line [Situation](#situation), with or without the band.
 
 **What it means.** *In general:* a price history can be cut into stretches in which the price rose, fell or
 moved sideways. *In CaSa:* the band marks these stretches of the shown days as **↗ Rising**, **→ Sideways** or
 **↘ Falling**, side by side and each as wide as its days. A rise or fall of 22 days or more also shows its
-change. The newest stretch is **? Unknown** while it is younger than 25 days, because it can still turn.
+change. The newest stretch is **? Unknown** while it is younger than 25 days, because it can still turn. From day 13 on
+a calm stretch is called **→ Sideways?**: a sideways phase that is forming.
 
 **The price still stands far below its high. Why does the band no longer say "Falling"?** Because the fall has stopped making progress. An example: a stock falls from €100 to €70, rises to €78 and comes back to €69.50. That low is hardly lower than the first one. After 12 days without a *clearly* lower close the fall ends at its last clear low, €70, and the days after it are "Unknown". The fall may still go on: then the band says "Falling" again.
+
+**The price has just left its range. Why does the band still say "Sideways"?** Because a short breakout does not change the phase. The old phase stays until the new one has fulfilled its own rule. An example: a stock swings between €95 and €105 for two months, climbs to €112 in two weeks and is back at €100 two weeks later. The band says "Sideways" all the time. Had it kept rising, the new phase would have announced itself in the line Situation from day 13 on (`No. 23 Potential rising phase (52%)`) and taken over on day 25.
+
+**And when a rise pauses and then goes on steeply?** Then it is one rise. The price only has to climb clearly above the pause: by six of its usual daily ranges.
 
 **Why it is useful.** You see how the last months were made up without measuring the chart yourself.
 
@@ -1430,8 +1446,14 @@ stretch is only named after the fact. Hourly charts have no band.
 A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low. It ends
 after a fall of that size or after 20 days without progress. The newest rise already ends after 12 days without a
 clearly higher close: at least one usual daily range above the last one, after a dip above the high before that dip.
-It ends at its last clear high; the days after it are unknown, from 25 days on sideways. A pause of less than 15 days inside a trend and a
-trend of less than 25 days count as sideways. A fall is found the same way, mirrored. More:
+It ends at its last clear high; the days after it are unknown, from 25 days on sideways. A fall is found the same way, mirrored.
+
+**Pauses.** A pause of up to 30 days between two rises belongs to them, of up to 40 days when the second rise climbs 6 ranges above it.<br>
+**Short moves.** A rise of less than 25 days after a sideways phase belongs to it. So does a move out of the range and back within 60 days, and a trend that never leaves the range by more than one daily range. This holds for ranges of at most 9 daily ranges.<br>
+**After a jump.** When the price jumps by 3 daily ranges and then stays within 5, the sideways phase counts from the jump on.<br>
+**Sideways?** from day 13 to 24, while the closes stay within 5 daily ranges.
+
+All of it uses only the prices up to the shown day, from the two years CaSa loads. More:
 [Configuration](configuration.md).
 
 </details>

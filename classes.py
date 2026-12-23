@@ -43,8 +43,9 @@ class GroupedState:
     sell_money: float = 0
     amount_crypto_stock: float = 0
     score: float = 0   # Chart Activity (0-15)
-    situation: Any = None   # func.find_situation(), daily analysis only ({} = none found)
-    phase: Any = None       # phases.newest_text(), daily analysis only: stands in the line Situation when there is none
+    situation: Any = None   # func.main_situation(), daily analysis only ({} = none found)
+    situations: Any = None  # func.find_situations(): all of the day, for situations.csv
+    phase: Any = None       # phases.newest(), daily analysis only: always part of the line Situation
     tech_indicators: Dict[str, Any] = field(default_factory=dict)
 
     # EMA / indicators
@@ -66,6 +67,8 @@ class GroupedState:
 
 
 class CryptoStock:
+    phase_history = None   # phase_days() of the last daily analysis
+
 
     def __init__(self, symbol, search, crypto_or_stock):
         self.symbol = symbol
@@ -196,8 +199,22 @@ class CryptoStock:
         if df is not None:
             if data_type == '100d':   # all loaded days (2 years for stocks), before cutting to 300
                 self.dividends = func.dividends_per_share(df)
+                self.all_days = df   # the phases look at more days than the figures (phase_days)
             df = df.drop(columns='Dividend', errors='ignore').tail(history[data_type]).reset_index(drop=True)
         return df
+
+    def phase_days(self, df):
+        """Date, close, high and low of all loaded finished days (two years) for the phases, at the same rate as df (the
+        analysed days); df itself when it is all there is. The phases judge a move by the days before it: with 250 days
+        eleven of the 36 charts the user judged looked different (23/12/2026)."""
+        loaded = getattr(self, 'all_days', None)
+        if loaded is not None and func.has_daily_range(df):
+            loaded = loaded[loaded['Date'] <= df['Date'].iloc[-1]].reset_index(drop=True)
+            if len(loaded) > len(df) and loaded['Date'].iloc[-1] == df['Date'].iloc[-1]:
+                loaded = func.exchange_prices(loaded)
+                if func.has_daily_range(loaded) and math.isclose(loaded['Price'].iloc[-1], df['Price'].iloc[-1], rel_tol=1e-9):
+                    df = loaded
+        return df[[column for column in ('Date', 'Price', 'PriceHigh', 'PriceLow') if column in df]]
 
     def process_data(self, df, data_type):
 
@@ -214,8 +231,12 @@ class CryptoStock:
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
         searched = func.pattern_charts(self.type, data_type == '100d')
         self.state.pattern = func.chart_pattern(df) if searched else None
-        self.state.situation = func.find_situation(df, self.state.pattern) if data_type == '100d' else None
-        self.state.phase = phases.newest_text(df) if data_type == '100d' else None
+        self.state.situations = self.state.situation = self.state.phase = self.phase_history = None
+        if data_type == '100d':
+            self.phase_history = self.phase_days(df)
+            self.state.situations = func.find_situations(df, self.state.pattern, searched)
+            self.state.situation = func.main_situation(self.state.situations)
+            self.state.phase = phases.newest(self.phase_history)
         # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
         self.pattern_prices = df[['Date', 'Price']] if data_type == '100d' else None
         # the long history for the chart's volume profile (the values of the zones), before cutting
@@ -261,7 +282,7 @@ class CryptoStock:
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
             func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
-                               volume_bars, profile_df=history)
+                               volume_bars, profile_df=history, phase_df=getattr(self, 'phase_history', None))
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
@@ -303,7 +324,7 @@ class CryptoStock:
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
             # 0 to 15 (None = not available); the situation stands below the name
             'Chart Activity': self.state.score if len(df) >= func.ACTIVITY_MIN_VALUES else None,
-            'Situation': self.state.situation or None,
+            'Situation': self.state.situation or self.state.phase or None,   # without one the phase
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
             'Type': ('commodity' if self.type == 'stock' and func.is_commodity(self.symbol) else
                      'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type),
@@ -1785,7 +1806,7 @@ DATA_DIR = 'data'   # the user's files, apart from the program files (an update 
 # Up to 0.1.18 in the program folder. Also their copies (.bak) and the charts (plots) move.
 USER_FILES = ('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'valuealert.ini',
               'valuealert.old.ini', 'transactions.csv', 'alarm_journal.csv', 'guide_journal.csv', 'plan_meta.json',
-              'strategy_fit.json', 'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
+              'strategy_fit.json', 'situations.csv', 'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
               'fundamentals_cache.json', 'daily_results.pkl', 'plots')
 
 
@@ -2906,6 +2927,73 @@ def read_sent(path=SENT_PATH, today=None):
     except (OSError, ValueError, TypeError, AttributeError) as error:
         func.log_print(f"{path} not read, alarms of today can come again: {error}", 'WARN')
         return {}, set()
+
+
+# ── Situations (situations.csv) ────────────────────────────────────────────
+# Everything the situation search finds on a finished trading day, also what no message shows (the user, 23/12/2026): early
+# stages with their figure of every day, whether they were completed or broken off, the phases, and two marks without a number
+# (higher high, lower low). Only on this computer, for a later look at what follows what. Dates: "begin" is known only
+# afterwards, "recognised" is the first day CaSa could say it: an evaluation counts from "recognised", never from "begin".
+SITUATIONS_PATH = 'situations.csv'
+SITUATIONS_HEADER = ['type', 'symbol', 'name', 'number', 'situation', 'state', 'begin', 'recognised', 'completed', 'ended',
+                     'last_day', 'price', 'days']
+OPEN_STATES = ('forming', 'complete')   # then 'broken off' (it never was complete) or 'over'
+
+
+def read_situations(path=SITUATIONS_PATH):
+    """All rows of situations.csv (missing file = none)."""
+    try:
+        with open(path, newline='', encoding='utf-8-sig') as file:
+            reader = csv.DictReader(file, delimiter=';')
+            if reader.fieldnames != SITUATIONS_HEADER:
+                raise ValueError(f"{path} has a wrong or missing header.")
+            return list(reader)
+    except FileNotFoundError:
+        return []
+
+
+def store_situations(entries, path=SITUATIONS_PATH):
+    """Write the situations of a finished trading day, once per asset and day. entries: [(type, symbol, name, day, close,
+    found)], found = func.find_situations() and the phase. Returns the number of changed assets."""
+    rows, changed = read_situations(path), 0
+    newest, still_open = {}, {}
+    for row in rows:
+        key = (row['type'], row['symbol'])
+        newest[key] = max(newest.get(key, ''), row['last_day'], row['ended'])
+        if row['state'] in OPEN_STATES:
+            still_open.setdefault(key, []).append(row)
+    for asset_type, symbol, name, day, close, found in entries:
+        key, day = (asset_type, symbol.lower()), f"{pd.Timestamp(day):%Y-%m-%d}"
+        if day <= newest.get(key, ''):   # this day is stored already
+            continue
+        changed += 1
+        current = {row['situation']: row for row in still_open.get(key, [])}
+        for one in found:
+            forming, row = one.get('percent') is not None, current.pop(one['name'], None)
+            since = day if one.get('since') is None else f"{pd.Timestamp(one['since']):%Y-%m-%d}"
+            # complete before: a new one of the same kind has its own row (its day is later than the last stored one)
+            if row and row['state'] == 'complete' and (forming or one['kind'] not in ('phase', 'mark') and since > row['last_day']):
+                row.update(state='over', ended=day)
+                row = None
+            if row is None:
+                row = dict.fromkeys(SITUATIONS_HEADER, '')
+                row.update(type=key[0], symbol=key[1], name=name.replace(';', ','), number=one['number'] or '',
+                           situation=one['name'], state='forming', begin=since, recognised=day, price=f'{close:.6g}',
+                           days=' '.join(f"{pd.Timestamp(when):%Y-%m-%d}={value}" for when, value in one.get('days', [])[:-1]
+                                         if f"{pd.Timestamp(when):%Y-%m-%d}" < day))
+                rows.append(row)
+            if forming:
+                row['days'] = f"{row['days']} {day}={one['percent']}".strip()
+            elif row['state'] == 'forming':
+                row['state'] = 'complete'
+                row['completed'] = day
+            row['last_day'] = day
+        for row in current.values():     # no longer found
+            row.update(state='broken off' if row['state'] == 'forming' else 'over', ended=day)
+    if changed:
+        _write_lines(path, [';'.join(SITUATIONS_HEADER)]
+                     + [';'.join(str(row[column]) for column in SITUATIONS_HEADER) for row in rows])
+    return changed
 
 
 # ── Alarm journal (alarm_journal.csv) ──────────────────────────────────────

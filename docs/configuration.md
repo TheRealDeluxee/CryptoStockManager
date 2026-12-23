@@ -501,16 +501,18 @@ way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatic
 alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways**
 (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or
 fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still
-turn) or when a rise or fall has made no clear progress for 12 days. It is a display only, not a signal. The newest phase
-stands in the line [Situation](glossary.md#situation) of a message too, also with `phases = no`.
+turn) or when a rise or fall has made no clear progress for 12 days. **→ Sideways?** marks a sideways phase that is
+forming (day 13 to 24). It is a display only, not a signal. The newest phase
+is always part of the line [Situation](glossary.md#situation) of a message, also with `phases = no`.
 
 <details>
 <summary>How a phase is found</summary>
 
 A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low and ends
 after a fall of that size or 20 days without progress; the newest one already after 12 days without a clearly higher
-close, at its last clear high; a pause of less than 15 days inside a trend and a trend of
-less than 25 days count as sideways. Hourly charts have no band. A text that is wider than its stretch is
+close, at its last clear high. A pause of up to 30 days belongs to the trend around it. A short breakout does not end a
+sideways phase: the old phase stays until the new one is 25 days old. All rules:
+[glossary](glossary.md#phases-beta). Hourly charts have no band. A text that is wider than its stretch is
 shortened: without the change, then the arrow alone. It describes what happened and forecasts nothing. How it was
 chosen: tests with an eye check of real charts ([backtesting.md](dev/backtesting.md), "Phase
 strip").
@@ -1116,6 +1118,7 @@ meant to be changed, if you want to.
 | [guide_journal.csv](#guide_journalcsv-created-automatically) | Every Guide (API) answer and what the price did afterwards |
 | `plan_meta.json` | What CaSa remembers next to each plan ([planalert.ini](#planalertini-optional)) |
 | `strategy_fit.json` | The last [strategy fit](glossary.md#strategy-fit) of each company |
+| [situations.csv](#situationscsv-created-automatically) | Every situation CaSa found, with its early stage and its end |
 | [pattern_labels](#pattern_labels-folder-created-automatically) | Your verdicts on chart patterns |
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
@@ -1199,6 +1202,37 @@ market that includes dividends (DAX, MDAX, SDAX, TecDAX, OBX, a fund) the compar
 stock in between too; the change in % (`return_20`, `return_60`) is the price alone.
 
 </details>
+
+### situations.csv (created automatically)
+
+Everything the search for [situations](situations.md) finds in the daily analysis, also what a message does not show. One
+line per situation, updated once per finished trading day. The file stays on your device and is not part of any message or
+request. It lets you look up later what followed what. Delete it whenever you like; CaSa starts a new one.
+
+**`number`, `situation`**<br>
+The number and the name. Two marks have no number, because no message shows them: `higher high` and `lower low`. They say
+that the newest turning point of the price is above (below) the one before
+
+**`state`**<br>
+`forming`: an early stage<br>
+`complete`: finished and still valid<br>
+`broken off`: the early stage ended without being completed<br>
+`over`: it was complete and is no longer valid
+
+**`begin`, `recognised`**<br>
+The day it began, and the first day CaSa could say so. The first one is only known afterwards. To judge what would have been
+possible, count from `recognised`
+
+**`completed`, `ended`, `last_day`**<br>
+The day an early stage was completed, the first day it was gone, and the last day it was there
+
+**`price`**<br>
+The closing price in euro on the day it was recognised
+
+**`days`**<br>
+The percentage of every day of the early stage: `2026-03-04=60 2026-03-05=80`
+
+An older version of CaSa ignores the file. On days CaSa was off, nothing is written.
 
 ### guide_journal.csv (created automatically)
 

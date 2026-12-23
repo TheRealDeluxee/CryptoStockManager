@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b9] – 2026-12-23 (beta)
+
+### Added
+- Every **situation** has a fixed number from 1 to 31: `No. 9 Breakout, 1.8% above resistance`. The new page [Situations from 1 to 31](docs/situations.md) explains each with a picture and an example
+- **Early stages:** patterns, breakouts, turns, higher lows, lower highs and phases announce themselves with a percentage and what is missing: `No. 1 Potential double bottom (60%), complete above 101.00 €`, `No. 25 Potential sideways phase (60%), 15 of 25 days`. From 50 % on, after three days in a row, until complete or below 40 %. The percentage is the part of the way that is done, not a probability
+- `situations.csv`: all situations of every finished trading day, with their early stages, completion and end, also those a message does not show. It stays on your device
+
+### Changed
+- The line Situation always names the phase of the price: `..., in a falling phase`. The evening table shows the number and, without a situation, the phase
+- Phases (beta): a short breakout no longer changes the phase, the old one stays until the new one has lasted 25 days; a pause of up to 30 days belongs to the trend around it; a sideways phase after a jump counts from the jump on and shows as "Sideways?" from day 13. The phases use all loaded days (two years) instead of 250
+- The Guide request names the situation with its number and the phase
+
 ## [0.1.42b8] – 2026-12-23 (beta)
 
 ### Changed

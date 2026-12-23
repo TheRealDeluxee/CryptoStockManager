@@ -77,10 +77,15 @@ advantage in buying them. See the [glossary](glossary.md#situation).
 
 **What does "rising phase" or "phase not clear" in the line Situation mean?**
 CaSa has looked for the pictures it knows, for example a breakout, a chart pattern or a price gap, and none is there. That is the
-usual answer, on about 64 of 100 days. The line then names the newest phase of the price. "Phase not clear, no clear new low
+usual answer, on about 61 of 100 days. The line then names the newest phase of the price. "Phase not clear, no clear new low
 since 20/11" means: a fall has stopped, at least for now. "No situation detected" stands there when the phase is not known
-either, for example for crypto. None of it says anything about tomorrow. All names: [Situation](glossary.md#situation) and
-[more situations](glossary.md#more-situations).
+either, for example for crypto. None of it says anything about tomorrow. All names with a picture and an
+example: [Situations from 1 to 31](situations.md).
+
+**What does "Potential double bottom (60%)" mean? Is that a chance of 60%?**
+No. It is an early stage: 60% of the way to the finished shape is done. The line says what is missing, for example "complete
+above 101.00 €" or "15 of 25 days". Many early stages end without a result: in CaSa's test about a third of the early
+double bottoms were completed.
 
 **An alert says "look at the Situation". Is that good or bad news?**
 Neither yet. The signal Activity>6 only says that the day is unusual for this asset; in about half of the
