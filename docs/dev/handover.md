@@ -16,7 +16,9 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b6** (tag `beta-0.1.42b6`, 23/12/2026): Strategy fit in the Guide, the page "Strategy text" of `/strategy`, larger print in the pictures,
+- **Newest beta: 0.1.42b7** (tag `beta-0.1.42b7`, 23/12/2026): `/strategy` without the list of targets, the buttons show them. Not
+  seen in Telegram.
+- Beta 0.1.42b6 before it (tag `beta-0.1.42b6`, 23/12/2026): Strategy fit in the Guide, the page "Strategy text" of `/strategy`, larger print in the pictures,
   narrower journals and buttons, the mobile check in `CLAUDE.md`. Details: status.md, first two entries. Not seen in Telegram.
   Next: a paid trial with nine Guide answers (about 2.70 USD, ask first).
 - Beta 0.1.42b5 before it (tag `beta-0.1.42b5`, 23/12/2026): the Situation follows a breakout for 40 days (held, lost) and names a higher
@@ -50,7 +52,7 @@ the repo is public. Last update: 23/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **1073 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **1074 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.

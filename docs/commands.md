@@ -471,8 +471,8 @@ you want it to be.
 /strategy
 ```
 
-**What you get back:** "Your strategy" with the targets you have set, how much is assigned and how much is still
-free (of 100 %). Below it one button per stock and ETF that has a target, the highest first, and the button
+**What you get back:** "Your strategy" with how much is assigned and how much is still free (of 100 %). Below it one
+button per stock and ETF that has a target, with its %, the highest first, and the button
 **➕ Add target** for the others. While you have no target yet, all stocks and ETFs are listed at once.
 
 1. Tap an asset to change its target, or **➕ Add target** and then one of the assets without a target

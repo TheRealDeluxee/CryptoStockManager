@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b7] – 2026-12-23 (beta)
+
+### Changed
+- `/strategy`: the message no longer lists the targets, the buttons below it show the same names and %. Only a target whose asset is not in `assets.ini` any more is named in the text
+
 ## [0.1.42b6] – 2026-12-23 (beta)
 
 ### Added

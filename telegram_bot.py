@@ -1233,18 +1233,20 @@ _STRATEGY_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+back')  
 
 
 def _strategy_view(unused=False):
-    """Text (HTML) and buttons of /strategy: the targets, assigned and free %, one button per stock and ETF
-    with a target, and "➕ Add target" (the user, 22/12/2026: the assets without a target made the page long).
+    """Text (HTML) and buttons of /strategy: assigned and free %, one button per stock and ETF with its target (no list
+    in the text, it said the same: the user, 23/12/2026),
+    and "➕ Add target" (the user, 22/12/2026: the assets without a target made the page long).
     unused=True: the page behind that button, the stocks and ETFs without a target. While no target is set,
     the first page lists all of them itself."""
     stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
     targets = cl.read_targets()
     assigned = round(sum(targets.values()), 2)
-    lines = [html.escape(f"{stocks.get(key, key[1])[:24]:<24} {weight:>5g} %")   # pad first, then escape
-             for key, weight in sorted(targets.items(), key=lambda item: -item[1])]
+    # a target without a button (not in assets.ini any more) still counts in the sum: name it
+    lines = [html.escape(f"{key[1]} {weight:g} %") for key, weight in targets.items() if key not in stocks]
+    others = f"Not in assets.ini, but counted: {', '.join(lines)}\n" if lines else ''
     text = ("<b>Your strategy</b> – target share of your stocks and ETFs\n"
-            + (f"<pre>{chr(10).join(lines)}</pre>\n" if lines else "No targets yet.\n")
-            + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
+            + ("" if targets else "No targets yet.\n")
+            + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n{others}"
             "Tap an asset to change its target (0 removes it).\n"
             f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
             f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}.")
