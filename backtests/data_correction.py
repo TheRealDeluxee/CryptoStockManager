@@ -4,8 +4,8 @@ volume of the five values (func.ROC5 basis 'mean') and Yahoo's filler rows left 
 prices (the price files of 12/12/2026, no new download), otherwise exactly as all_alerts.py: walk forward day by day,
 func.alarm + func.filter, all alarms switched on, 20/60 days from the next open, baseline of the same asset,
 independent cases. No trades and no trial: the corrections are made because the old values were wrong, not because
-of a result. Faster than all_alerts.py: func.score_only is remembered per asset and day range
-(rsi_method.remembered_score_only). Not part of the program; method: docs/dev/backtesting.md.
+of a result. Faster than all_alerts.py: func.activity_of is remembered per asset and day range
+(rsi_method.remembered_activity). Not part of the program; method: docs/dev/backtesting.md.
 Run: python backtests/data_correction.py fillers                       (the filler rows in the price files)
      python backtests/data_correction.py run <old|new> [assets neutral crypto]
      python backtests/data_correction.py compare"""
@@ -17,7 +17,7 @@ import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import all_alerts   # noqa: E402  (its settings: all alarms switched on, 10 % for Positive-5)
-import rsi_method   # noqa: E402  (the memory of score_only)
+import rsi_method   # noqa: E402  (the memory of activity_of)
 from common import RESULTS, baseline, forward, judge   # noqa: E402
 
 import numpy as np   # noqa: E402
@@ -77,7 +77,7 @@ def variant(universe_name, which):
 
 def signals_of(ticker, df, asset_type):
     """All alarm events of one asset, as all_alerts.signals_of (without the trades)."""
-    func.score_only = rsi_method.remembered_score_only()
+    func.activity_of = rsi_method.remembered_activity()
     full = func.calc_indicator_fuctions(df.copy().reset_index(drop=True))
     state = types.SimpleNamespace(alarm_prev={})
     events = []
@@ -101,7 +101,7 @@ def signals_of(ticker, df, asset_type):
             if fwd is not None:
                 events.append(dict(fwd, asset=ticker, t=t, date=date, sign=sign,
                                    kind=all_alerts.LABELS.get(code, code)))
-    func.score_only = rsi_method.SCORE_ONLY
+    func.activity_of = rsi_method.ACTIVITY_OF
     return events
 
 

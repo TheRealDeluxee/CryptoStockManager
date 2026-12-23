@@ -110,18 +110,19 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (36 entries)</summary>
+<summary>What is already part of CaSa (37 entries)</summary>
 
 **Usability**
 
 - [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
-- [x] **Chart Activity:** one number from −15 to +15, with a word, says how unusual today is for the asset itself, and
-  the figures behind it with coloured bars (green, yellow, red).
+- [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
+- [x] **Situation:** a line that says what is happening (for example a breakout or a turn at support), how complete the
+  picture is and how far the price is from the area that matters.
 - [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
   (`1×`, `2×`, `3×`).
-- [x] **Simpler figures:** one compact numbered table of the figures with bars (position within the last 100
-  days).
+- [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,
+  almost empty and red is bad.
 
 **Setup**
 

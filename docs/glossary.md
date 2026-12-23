@@ -4,9 +4,9 @@
 
 Tap an underlined term in Telegram to jump straight to its explanation. Open the calculation at the end of an entry if you want to check the maths.
 
-**Why is my RSI green at 45?** The number measures recent gains against losses. The bar compares it with this asset's history. The colour reflects CaSa's scoring rule. [See the example](#rsi14).
+**Why is my RSI green at 45?** The number measures recent gains against losses. The bar rates it: 45 is low for this asset, and a low RSI is rated positive. So the bar is long and green. [See the example](#rsi14).
 
-**Why did Chart Activity fall while the price rose?** A rebound can lift the price while its seven-day average is still unusually low. [Follow the points](#chart-activity).
+**Does a high Chart Activity mean that the price rises?** No. It says how unusual the day is. The direction stands in the line [Situation](#situation) below it. [See what gives points](#chart-activity).
 
 **Did CaSa tell me to trade?** No. CaSa gives notices, not advice: an alert means a rule was met and no figure on this page is a forecast. CaSa's [historical tests](backtest.md) found no proven advantage for the signals tested.
 
@@ -17,7 +17,7 @@ Examples illustrate the rules. Where a chart uses simulated prices, the text giv
 The terms in the order in which a message shows them:
 
 - **The first lines:** [Lynch type](#lynch-type) · [Trigger](#trigger) · [100d and 100h](#100d-and-100h)
-- **The head of the message:** [Chart Activity](#chart-activity) · [Activity > 6](#activity--6) · [Oversold](#oversold) ·
+- **The head of the message:** [Chart Activity](#chart-activity) · [Situation](#situation) · [Activity > 6](#activity--6) · [Oversold](#oversold) ·
   [Company](#company) · [Investment Risk](#investment-risk)
 - **How CaSa compares:** [Compared with its own history (percentiles)](#compared-with-its-own-history) ·
   [The bars](#the-bars)
@@ -36,13 +36,13 @@ The terms in the order in which a message shows them:
 
 **[Chart Activity](#chart-activity)**<br>
 How unusual are today's chart figures, compared with the last 100 days of the same asset? In every message<br>
-Range: −15 to +15, 0 is normal
+Range: 0 to 15, 0 is an ordinary day
 
 **[Investment Risk](#investment-risk)**<br>
 How strongly did the price swing over five years? In every message<br>
 Range: 1 to 7
 
-They answer different questions and are never added up. A third line, [Company](#company), is made of words and is no number at all.
+They answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, on unusual days only, and [Company](#company) is made of words.
 
 ## The first lines
 
@@ -85,7 +85,7 @@ More: [Understanding alerts and charts](alerts.md).
 
 ### Trigger
 
-Example: `Trigger: High chart figures together (RSI, momentum, volume), price above the 200-day average (100d) – worth a look`
+Example: `Trigger: Breakout with unusual activity (100d) – worth a look`
 
 The trigger says what happened in the chart and caused the message. The words at the end say what the signal asks
 of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset you hold, "a
@@ -108,66 +108,60 @@ only in the daily analysis.
 
 ### Chart Activity
 
-Example: `Chart Activity: +8 (unusually high)`.
+Example: `Chart Activity: 8/15 (unusual)`.
 
-**The idea.** Every asset moves in its own way. A rise of 3% in five days is an ordinary week for one stock and a rare one for another. So CaSa compares five figures of today's chart with the last 100 days of the same asset (hourly analysis: the last 100 hours) and adds up what stands out. The result is one number from −15 to +15.
+**The idea.** Every asset moves in its own way. A rise of 3% in five days is an ordinary week for one stock and a rare one for another. So CaSa takes five figures of today's chart and asks: is this one of the highest or lowest values of the last 100 days of the same asset (hourly analysis: the last 100 hours)? Each figure at such an edge gives points. The sum is a number from 0 to 15. 0 is an ordinary day. The higher the number, the more unusual the day.
 
 <p align="center">
-  <img src="figures/activity_scale.png" width="480" alt="The scale of Chart Activity with 0 in the middle: 0 normal on 20 of 100 days, 1 and 2 slightly above or below normal, 3 and 4 above or below normal, 5 and 6 high or low, 7 to 9 unusually high or low on about 2 of 100 days per side, 10 and more extremely high or low on fewer than 1 of 100 days">
+  <img src="figures/activity_scale.png" width="480" alt="The scale of Chart Activity from 0 to 15: 0 and 1 normal on 48 of 100 days, 2 and 3 slightly unusual on 29, 4 to 6 noticeable on 17, 7 to 9 unusual on 5, 10 to 15 very unusual on 1 to 2 of 100 days">
 </p>
 
-**What the number says.**
+The days in the picture were counted over ten years and 134 assets, almost all of them stocks.
 
-- **0 is the middle:** nothing stands out, or the parts cancel each other out.
-- **The sign names the side:** plus = the points add up on the high side, minus = on the low side.
-- **The distance from 0 says how unusual it is:** +8 and −8 are equally far from normal.
+**Does 12/15 mean that the price rises?** No. The number has no direction. A crash and a rally, both on heavy trading, can show the same 12. What happens and in which direction says the line below it: [Situation](#situation).
 
-The scale is symmetric because CaSa is meant to warn early, and both ends are worth a look. The days in the picture were counted over ten years and 146 stocks, ETFs and coins.
+**Which figures give points?** The lines 3 to 7 of the table, each 0 to 3 points:
 
-**Is +8 a reason to buy?** No. "High" and "low" describe the chart, they do not rate it. +8 is no recommendation to buy, −8 none to sell, and neither gives a probability of a gain. CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number.
+- **[RSI14](#rsi14), [SMA7](#sma7-and-vma7) and [ROC5](#roc5-and-vroc5):** when they are unusually high or unusually low. Both sides count the same.
+- **[VMA7](#sma7-and-vma7) and [VROC5](#roc5-and-vroc5)**, the trading volume: only when they are unusually high. Little trading is no activity.
 
-**Which figures count?** Three parts, the lines 3 to 7 of the table:
-
-- **[RSI14](#rsi14):** −3 to +3. It is turned round: an unusually low RSI adds points, because the price fell a lot lately.
-- **[SMA7 with VMA7](#sma7-and-vma7):** −6 to +6. The level of the price, with the trading volume.
-- **[ROC5 with VROC5](#roc5-and-vroc5):** −6 to +6. The move of the last five days, with the change of the volume.
+| Among the last 100 days | Points |
+|---|---|
+| highest or lowest 10 % | 1 |
+| highest or lowest 5 % | 2 |
+| highest or lowest 2 % | 3 |
 
 The [200-day trend](#vssma200), [support and resistance](#r1s1), the [index](#vsindex), the company and the Investment Risk do not count.
 
-**How can it be high while the price falls?** An example with invented numbers. A price has fallen for weeks, 3% to 6% every five days. Over the last five days it lost only 1%:
+**Why are the points only added, never subtracted?** Because every edge is a reason to look. An example with invented points, a price that bounces after a sell-off:
 
-- The RSI is unusually low → **+2**.
-- The seven-day average ranks in the middle → **0**.
-- A loss of 1% is one of the better five-day moves of these weeks (+2), on slightly heavier trading (+1) → **+3**.
+- RSI14 is still unusually low → **2**
+- SMA7 is unusually low → **3**
+- ROC5 is unusually high, because the price jumped → **3**
+- VROC5 is unusually high, because many traded → **2**
 
-Together **+5 (high)**, although the price is still falling. The number says that the fall is unusually weak for these 100 days, not that the price rises.
+Together **10/15 (very unusual)**. If low counted as minus and high as plus, the parts would cancel each other out, and one of the rarest days would look like a quiet one.
 
-**How can 0 hide something extraordinary?** Because parts can cancel. Again with invented points:
+**Why does a green or red bar give no points?** The [colour of a bar](#the-bars) starts earlier than the points: among the highest or lowest 30 % of the 100 days, the points only among the outer 10 %. So `>85%` is coloured and gives 0 points. The folded part of the message says it for every line: "2 of 3 points for Chart Activity (among the highest 5%)."
 
-- RSI14 unusually low → **+3**
-- SMA7 unusually low on very heavy trading → **−6**
-- ROC5 unusually strong → **+3**
+**Does "Activity" mean trading volume?** Only partly. In stock trading "unusual activity" often means heavy trading. Here at most 6 of the 15 points come from the volume. Nor does the number measure how strongly the price swings: that is the Investment Risk.
 
-Together **0 (normal)**, on a day on which every part stands at an end of its range. That is not rare: on 23 of 100 days with a 0, at least one part was at such an end. So the number tells you how unusual the *sum* is. For the single figures look at the bars of the lines 3 to 7.
-
-**Does "Activity" mean trading volume?** Only partly. In stock trading "unusual activity" often means heavy trading. Here volume counts only together with a price that has a direction: record volume with a price in the middle of its range adds 0. Nor does the number measure how strongly the price swings: that is the Investment Risk.
-
-**Can I compare two assets?** Only in one way: +8 is a rare day for both. The moves behind it can be very different, 2% for a quiet stock and 20% for a coin, because each is measured against its own past.
+**Can I compare two assets?** Only in one way: 8/15 is a rare day for both. The moves behind it can be very different, 2% for a quiet stock and 20% for a coin, because each is measured against its own past.
 
 **Chart Activity or Investment Risk?** The first looks at today, the second at five years. All combinations are possible:
 
-- `Chart Activity: +1` with `Investment Risk: 6/7`: an ordinary day of an asset that swings a lot.
-- `Chart Activity: −8` with `Investment Risk: 2/7`: a rare day of an asset that is usually calm.
+- `Chart Activity: 1/15` with `Investment Risk: 6/7`: an ordinary day of an asset that swings a lot.
+- `Chart Activity: 11/15` with `Investment Risk: 2/7`: a rare day of an asset that is usually calm.
 
 **What CaSa does with it.**
 
-- The signal [Activity > 6](#activity--6) comes when the number rises above +6 in an uptrend.
-- The signal [Oversold](#oversold) needs −6 or lower within the last 10 days and then a turn upwards.
-- An alarm is marked as important when the number is above +5 for a rise signal or below −5 for a fall signal.
+- The signal [Activity > 6](#activity--6) comes when the number rises above 6 and the situation points up, in an uptrend.
+- The signal [Oversold](#oversold) needs a day above 6 with figures that point down, and within ten days a turn upwards.
+- An alarm is marked as important when the number is above 6 and the figures point the same way as the signal.
 
-**The trap.** Reading +8 as "80% chance" or as a grade. Look closer instead: which of the lines 3 to 7 has a coloured bar, and does the long trend in [line 1](#vssma200) point the same way?
+**The trap.** Reading 12 as "80% chance" or as a grade. It is neither: CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number. Look closer instead: read the line [Situation](#situation) first, then the lines 3 to 7.
 
-With fewer than 49 days (hours) of prices the line says `not available yet (too little history)`. Without usable volume data only the price points count.
+With fewer than 49 days (hours) of prices the line says `not available yet (too little history)`. Without usable volume data only the three price figures count, so the number ends at 9.
 
 More: [Understanding alerts and charts](alerts.md).
 
@@ -177,49 +171,99 @@ More: [Understanding alerts and charts](alerts.md).
 <summary>How is it calculated?</summary>
 
 <p align="center">
-  <img src="figures/activity_steps.gif" width="480" alt="Animation in four steps with sample figures: 1. five figures of today among their last 100 days, 2. their place gives points from minus 3 to plus 3, 3. the volume joins its price: RSI14 +2, SMA7 with VMA7 +5, ROC5 with VROC5 +1, 4. the sum is +8, unusually high">
+  <img src="figures/activity_steps.gif" width="480" alt="Animation in three steps with sample figures: 1. five figures of today among their last 100 days, 2. the places at the edge give points: RSI14 0, SMA7 2, VMA7 1, ROC5 3, VROC5 2, 3. the sum is 8 of 15, unusual">
 </p>
 
-**Step 1: the place.** For each of the five figures CaSa takes the share of the last 100 values that are at or below today's
-([compared with its own history](#compared-with-its-own-history)). For the RSI it takes 100 minus this share.
+**Step 1: the place.** For each of the five figures CaSa sorts the last 100 values, today's included, and counts today's place from the nearer edge. The highest value has place 1 from the top, the lowest has place 1 from the bottom. Equal values count as if they stood in front of today's: a value that many days share is no edge.
 
 **Step 2: the points.**
 
-| Position in % | Points |
-|---|---|
-| up to 10 | −3 |
-| up to 20 | −2 |
-| up to 30 | −1 |
-| between | 0 |
-| from 70 | +1 |
-| from 80 | +2 |
-| from 90 | +3 |
+- Place 1 or 2: **3 points**
+- Place 3 to 5: **2 points**
+- Place 6 to 10: **1 point**
+- From place 11 on: **0 points**
 
-When all of the last 100 values of a figure are the same, it gets 0 points.
+For VMA7 and VROC5 only the places from the top count.
 
-**Step 3: the volume joins its price.** The same rule for SMA7 with VMA7 and for ROC5 with VROC5:
+**Step 3: the sum.** Five figures with at most 3 points each: 0 to 15.
 
-- Price +2, volume +1 → **+3**. Volume strengthens points above 0.
-- Price −2, volume +1 → **−3**. It also strengthens points below 0.
-- Price 0, volume +3 → **0**. Volume alone adds nothing.
-- Price +2, volume −1 → **0**. Little volume takes the points of the price away.
-- Price +2, volume unknown → **+2**.
+**Example** (the animation, invented numbers). RSI14 has place 24 from the top: 0. SMA7 has place 4: 2. VMA7 has place 8: 1. ROC5 is the highest of the 100 days: 3. VROC5 has place 5: 2. Together 0 + 2 + 1 + 3 + 2 = **8/15**.
 
-As a formula, with **P** for the price points and **V** for the volume points:
+**The direction.** CaSa does not show it as a number, but uses it for the situation and the signals: the points of RSI14, SMA7 and ROC5 at the upper edge minus those at the lower edge. Above 0 the figures point up, below 0 down, at 0 they contradict each other.
 
-```math
-f(P,V)=\begin{cases}
-0 & P=0\text{ or }V<0 \\
-P+V & P>0, V\ge0 \\
-P-V & P<0, V\ge0
-\end{cases}
-```
+</details>
 
-**Step 4: the sum.** RSI points plus the two results: at most 3 + 6 + 6 = 15, at least −15.
+### Situation
 
-**Example** (the animation, invented numbers). The RSI is among the lowest 20%: +2. The seven-day average is among the highest 10% (+3) on
-volume among the highest 20% (+2): +5. The five-day move is among the highest 30% (+1), its volume in the middle (0): +1. Together
-2 + 5 + 1 = **+8**.
+Example: `Situation: breakout, 9 of 10, 1.8% above resistance`.
+
+**The idea.** Chart Activity says *how unusual* the day is. This line says *what is happening*: one of six pictures, how complete the picture is, and how far the price is from the price area that matters. The first three names point up, the last three down.
+
+<p align="center">
+  <img src="figures/situation.png" width="480" alt="Six small price charts with simulated data. Up: turn at support, breakout, strong rise. Down: turn at resistance, fall below support, sharp fall">
+</p>
+
+- **Turn at support:** the price fell to a [support](#r1s1) within the last ten days and has left it upwards.
+- **Breakout:** the price closed above a [resistance](#r1s1) that was still above it five days ago.
+- **Strong rise:** an unusual day upwards without one of these two pictures.
+- **Turn at resistance:** the price rose to a resistance within the last ten days and has left it downwards.
+- **Fall below support:** the price closed below a support that was still below it five days ago.
+- **Sharp fall:** an unusual day downwards without one of these two pictures.
+
+**What do the ten points count?** How much of the picture is there today:
+
+- **Distance, 0 to 3:** how clearly the price touched the area or broke through it. For a strong rise or a sharp fall: how much room is left up to the next area.
+- **Move, 0 to 3:** how strong the 5-day move ([ROC5](#roc5-and-vroc5)) is among the last 100 days.
+- **Volume, up to 2:** rising trading volume ([VROC5](#roc5-and-vroc5)) adds points, falling volume takes up to 2 away.
+- **Before, 0 to 2:** what usually comes before the picture. Before a turn at support that is a very low RSI and a low 7-day average, with a breakout a high 7-day average on heavy trading.
+
+**Is 10 of 10 a good chance?** No. The points say how complete the picture is, not what comes next. In CaSa's [backtest](#backtest) none of the six had a proven [edge](#edge). On made-up prices, where a coin decides whether a day goes up or down, the pictures come almost as often (11 instead of 12 of 100 days).
+
+**When does the line appear?** On about 12 of 100 days, in the daily analysis only:
+
+- a picture at a support or resistance has at least 8 points, or
+- Chart Activity is above 6 and the figures agree on a direction.
+
+No line means: none of the six pictures is there. It does not mean that nothing can happen.
+
+**Why can "strong rise" have only 3 points?** Because it needs no complete picture, only an unusual day upwards. Few points tell you what is missing: `strong rise, 3 of 10, close to resistance (+0.4%)` stands directly below a resistance, on falling volume. While the 5-day line falls CaSa never writes "strong rise", and while it rises never "sharp fall".
+
+**When is a resistance close?** That depends on the asset. 3% is far for a calm stock and an ordinary day for a coin. So CaSa measures the distance in average daily ranges (the usual distance between the high and the low of a day) and shows it in %. An example with a resistance 5% above the price:
+
+- A calm stock moves about 2% a day. 5% are two and a half usual days: `room to resistance (+5.0%)`, 3 points.
+- A coin moves about 6% a day. 5% are less than one usual day: `close to resistance (+5.0%)`, 1 point.
+
+**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation: turn at support, 9 of 10, 1.2% above support`: a rare day for this asset. The price fell to its support, has left it upwards and stands 1.2% above it. One of the ten points is missing. Whether the turn holds is open.
+
+**The trap.** Taking "room to resistance" for a chance of a gain. In CaSa's tests a lot of room up did not lead to better results, and a price that has just broken out often falls back. Look closer instead: where does the area lie in the chart, does the volume support the move ([VROC5](#roc5-and-vroc5)), and is there news?
+
+<details>
+<summary>What are the exact rules?</summary>
+
+The price areas are those of [R1/S1](#r1s1), from the last 250 days. Distances count from the nearer edge of an area. A "range" is the average daily range of 14 days (ATR14).
+
+**Turn at support**<br>
+The support as it was ten days ago, the lowest price of the last ten days in it (3 points) or at most half a range away from it (2), the close above it<br>
+Before: the RSI among its lowest 20 % on one of the ten days (1), SMA7 among its lowest 30 % today (1)
+
+**Breakout**<br>
+The nearest resistance as it was five days ago, the close above it by more than half a range (3 points) or less (2)<br>
+Before: SMA7 among its highest 30 % (1), VMA7 among its highest 30 % (1)
+
+**Strong rise**<br>
+Chart Activity above 6, the figures point up, none of the pictures above has 8 points<br>
+Room to the next resistance: more than two ranges or none above (3 points), more than one (2), more than half a range (1), less (0). Up to one range the line says "close", above it "room"<br>
+Before: as for a breakout
+
+**Turn at resistance, fall below support, sharp fall**<br>
+The same rules turned round
+
+**Move and volume, for all six**<br>
+Move: ROC5 among its highest (or lowest) 30, 20, 10 % gives 1, 2, 3 points. The first two pictures of each direction need at least 1<br>
+Volume: VROC5 among its highest 30 % gives 1, 20 % gives 2; among its lowest 30 % it takes 1 away, 20 % takes 2<br>
+The 5-day line must rise for an upward name and fall for a downward one
+
+When several pictures have 8 points or more, the one with the most is shown. Cryptocurrencies are measured by closing prices, because their data has no daily high and low.
 
 </details>
 
@@ -227,15 +271,19 @@ volume among the highest 20% (+2): +5. The five-day move is among the highest 30
 
 ### Activity > 6
 
-The name of a signal in the settings and in the tables (written `Activity>6`). In a message its trigger line says it
-in words: "High chart figures together (RSI, momentum, volume), price above the 200-day average".
+The name of a signal in the settings and in the tables (written `Activity>6`). In a message its trigger line names the
+situation: "Breakout with unusual activity" or "Strong rise with very unusual activity".
 
-**What it means.** [Chart Activity](#chart-activity) rose above +6 for the first time: it was +6 or lower the day
-before. +7 is the first value called "unusually high". The signal exists only in the daily analysis and only comes while the
-price is above its 200-day average ([vsSMA200](#vssma200)).
+**What it means.** Three things came together today, and the first two were not both true the day before:
 
-**Example.** A move from +6 to +7 sets it off. A move from +7 to +8 does not set it off again. An unusually low RSI can add
-points, so the phrase "high chart figures" means the sum, not every single line.
+- [Chart Activity](#chart-activity) is above 6. 7 is the first value called "unusual".
+- The [situation](#situation) points up: turn at support, breakout or strong rise.
+- The price is above its 200-day average ([vsSMA200](#vssma200)).
+
+The signal exists only in the daily analysis.
+
+**Example.** On Monday Chart Activity is 5. On Tuesday it is 8 with `strong rise`: the message comes. On Wednesday it is
+9 with `strong rise`: no second message.
 
 **When it can mislead.** In the [backtest](#backtest) this signal had no proven [edge](#edge). It tells you what
 happened in the chart, not what comes next.
@@ -248,14 +296,14 @@ The name of a signal ("Oversold, turning up"). Its trigger line reads "Strong se
 up".
 
 **What it means.** *In general:* "oversold" usually means an RSI below 30 ([RSI14](#rsi14)). *In CaSa:* the
-signal does not use this limit. It comes when [Chart Activity](#chart-activity) was −6 or lower on one of the
-last 10 days and the 12-day average ([EMA 12 and 26](#ema-12-and-26)) turns up today. It exists only in the daily
-analysis and has no filter for the 200-day average.
+signal does not use this limit. It comes when [Chart Activity](#chart-activity) was above 6 on one of the last 10
+days, with figures that point down, and the 12-day average ([EMA 12 and 26](#ema-12-and-26)) turns up today. It exists
+only in the daily analysis and has no filter for the 200-day average.
 
 **How to read it.** After a strong sell-off the short average has stopped falling. The message comes on the day
 of the turn, not on the day of the lowest price.
 
-**Can the alert arrive with RSI at 45?** Yes. Suppose Chart Activity reached −7 four sessions ago. The 12-day EMA fell yesterday and rises today. That meets the two conditions even if RSI never reached 30. Conversely, RSI at 25 alone cannot trigger this alert.
+**Can the alert arrive with RSI at 45?** Yes. Suppose Chart Activity was 8/15 four sessions ago, in a sharp fall. The 12-day EMA fell yesterday and rises today. That meets the two conditions even if RSI never reached 30. Conversely, RSI at 25 alone cannot trigger this alert.
 
 **When it can mislead.** A turn of the 12-day average is no proof that the fall is over. In the
 [backtest](#backtest) the signal had no proven [edge](#edge). By default it is switched off for cryptocurrencies.
@@ -401,19 +449,18 @@ whether today is unusual *for this asset*.
 
 **How to read it.**
 
-A rank near 99% is near the top of the comparison. The displayed rank is capped at 99% on lines 3–7. A rank near 50% is in the middle. Near 1% is at the bottom. The [bar colour](#the-bars) depends on the indicator.
+A rank near 99% is near the top of the comparison. The displayed rank is capped at 99% on lines 3–7. A rank near 50% is in the middle. Near 1% is at the bottom. Whether a high or a low rank is the good one depends on the figure: [the bars](#the-bars) show it.
 
 Not every line compares with the same thing:
 
 | Line | Compared with |
 |---|---|
-| vsSMA200 | the distance to the 200-day average on the 100 days before |
 | R1/S1 | no history: the share of the room up within the range from S1 to R1 |
 | RSI14, SMA7, VMA7, ROC5, VROC5 | the asset's own last 100 values, today's included |
-| vsIndex | the strength against the index on the 100 days before |
-| Profit, Safety, Growth, Price | the large companies of the same sector, not the past |
+| Profit, Growth, Price | the large companies of the same sector, not the past |
+| vsSMA200, vsIndex, Safety | fixed limits, the result is a word such as `up` |
 
-**Example.** `RSI14 45.4 >17%` means that in a full window, 17 readings were at or below 45.4 and 83 were higher. A low historical rank can occur well above the usual oversold threshold of 30.
+**Example.** `RSI14 45.4 <83%` means: lower than on 83 of the last 100 days. The sign shows the direction: `>` higher than, `<` lower than. Such a low place can occur well above the usual oversold threshold of 30.
 
 **When it can mislead.**
 
@@ -427,10 +474,11 @@ Not every line compares with the same thing:
 <summary>How is the position calculated?</summary>
 
 For the lines 3 to 7 (RSI14, SMA7, VMA7, ROC5, VROC5) the calculation is the one of [the bars](#the-bars): the
-share of the last 100 values at or below today's value, shown as at most 99. The points of the
-[Chart Activity](#chart-activity) use the same share.
+share of the last 100 values at or below today's value, shown as at most 99. [Chart Activity](#chart-activity) looks
+at the same 100 values, but only the outer 10 % give points.
 
-For vsSMA200 and vsIndex CaSa counts the share of the 100 values before today that are lower than today's value.
+The sentence of vsSMA200 ("closer to it than on 95% of the last 100 days") counts the share of the 100 values before
+today that are lower than today's value.
 For the company lines see the rank in [Profit, Safety, Price, Growth](#profit-safety-price-growth).
 
 CaSa loads 300 daily and 450 hourly values; the last 100 are evaluated.
@@ -439,11 +487,26 @@ CaSa loads 300 daily and 450 hourly values; the last 100 are evaluated.
 
 ### The bars
 
-Example: `🟩🟩🟩🟩⬜ >77%`.
+Example: `🟩🟩🟩🟩⬜ >88%`.
 
-**Read the length and colour separately.** Length shows the position on the scale for that row. On lines 3–7, `>77%` is a [historical rank](#compared-with-its-own-history). Each filled square covers roughly 20 percentage points. Colour shows how the rule interprets that reading.
+**The idea.** A bar is a rating in five steps. The fuller the bar, the better, on every line. The colour always fits the length:
 
-**Why can two green bars mean different things?** A short green RSI bar means the RSI ranks low. A long green SMA7 bar means the price average ranks high. Neither colour tells you whether the price rose today.
+- `🟩🟩🟩🟩🟩` clearly positive
+- `🟩🟩🟩🟩⬜` positive
+- `🟨🟨🟨⬜⬜` neutral
+- `🟥🟥⬜⬜⬜` negative
+- `🟥⬜⬜⬜⬜` clearly negative
+
+**Why can a low value have a full bar?** Because the bar rates the value, it does not draw it. For some figures the low side is the good one. An RSI of 45.4 that is lower than on 83 of the last 100 days is rated positive, so its bar is long and green: `RSI14 45.4 🟩🟩🟩🟩⬜ <83%`.
+
+**What does the text behind the bar say?** The same as the bar, in a number or a word:
+
+- `>88%`: higher than on 88% of the last 100 days. In the company lines: better than 88% of the companies.
+- `<83%`: lower than on 83% of the last 100 days. You see it where low is good: always at the RSI, and at the volume when the price line above it is red.
+- `50%↑`: the room up in the line [R1/S1](#r1s1).
+- A word: `up`, `mixed`, `down` for the trend, `above`, `equal`, `below` for the index, `safe`, `grey`, `risk` for Safety. These lines know only three lengths: full, half and one square.
+
+**What makes a line green or red?**
 
 **VsSMA200**<br>
 Green: trend up<br>
@@ -454,7 +517,7 @@ Green: from 2.0:1<br>
 Red: below 0.9:1
 
 **RSI14**<br>
-Green: among the lowest 30 % of its last 100 values<br>
+Green: among the lowest 30 % of its last 100 values, because the price fell a lot lately<br>
 Red: among the highest 30 %
 
 **SMA7, ROC5**<br>
@@ -480,15 +543,18 @@ Red: zone "risk"
 Everything in between is yellow: an unclear or mixed trend, a middle position, normal volume, a volume line
 whose price figure is yellow, the zone "grey".
 
-**Read volume with its partner.** VMA7 modifies SMA7. VROC5 modifies ROC5. A high volume rank reinforces the price points. A low volume rank cancels them. If price points are zero, the volume bar is neutral.
+**Read volume with its partner.** VMA7 belongs to SMA7, VROC5 to ROC5. High volume strengthens the price line above it, low volume makes it less convincing. If the price bar is yellow, the volume bar is yellow too.
 
-**Example.** A green ROC5 bar (+2) and a red VROC5 bar (−1) give **zero** together. The red bar tells you that the pair lost its positive points. The colours describe the inputs, not the final sum.
+**Two examples.**
+
+- ROC5 green, VROC5 red: the price rose more than on most of the last 100 days, but the trading volume fell. The red bar says that the rise is less convincing, not that the price falls.
+- SMA7 red, `VMA7 305.8M 🟥🟥⬜⬜⬜ <14%`: the price is low, and that on heavy trading. The volume was lower than now on 86 of 100 days. It counts against the asset, so the bar is short and red.
+
+**Colours are no points.** A bar gets its colour among the highest or lowest 30 % of the 100 days, [Chart Activity](#chart-activity) counts only the outer 10 %. A coloured bar often gives 0 points.
 
 **When it can mislead.** Green is not "buy" and red is not "sell": the colours describe single figures, and no
-figure of CaSa had a proven [edge](#edge). At least one square is always filled so that the colour shows, also
-for a position of 0 %. A line without a position shows five white squares, for example Growth when fewer than ten
-companies of the comparison have the figure. The bar of R1/S1 ends with `↑` and is no position in the past (see
-[R1/S1](#r1s1)); the bars of the company lines compare with other companies.
+figure of CaSa had a proven [edge](#edge). A line without a rating has no bar but a dash, for example `no data –`,
+`bank –` or `no R1 –`. The company lines compare with other companies, not with the past.
 
 More: [Understanding alerts and charts](alerts.md).
 
@@ -501,10 +567,13 @@ For the lines 3 to 7, from the last 100 values (today's included):
 \text{Position} = \left[ \frac{\text{Values at or below today's value}}{\text{All values}} \right] \times 100
 ```
 
-shown as at most 99. One square stands for 20 %, and at least one is filled so that the colour shows.
+shown as at most 99. When the low side is the good one, the text shows 100 minus this position, with `<`.
 
-The number of filled squares is the position divided by 20, rounded to the nearest whole number (at least 1, at
-most 5).
+The colour comes first, from the limits above. Then the percentage behind the bar sets the length:
+
+- Green: from 90 % on five squares, below four.
+- Yellow: always three squares.
+- Red: up to 10 % one square, above two.
 
 </details>
 
@@ -541,11 +610,10 @@ Positive-5 and Activity>6 only come while the price is above its 200-day average
 | within 1 % of the average | trading right at its average, the trend is unclear<br>**Colour:** yellow |
 | above a falling or below a rising average | the trend is not clearly up (or down)<br>**Colour:** yellow |
 
-The bar does not show the trend. It shows how today's distance compares with the distance on the 100 days
-before.
+The word behind the bar says the same: `up`, `mixed` or `down`.
 
-**Example.** `01 vsSMA200 +8.7% 🟩⬜⬜⬜⬜ >5%`: the price is 8.7 % above its rising 200-day average: the trend
-is up (green). The short bar says that the price is closer to its average than on 95 % of the last 100 days.
+**Example.** `01 vsSMA200 +8.7% 🟩🟩🟩🟩🟩 up`: the price is 8.7 % above its rising 200-day average, the trend is up. When
+the distance is unusual for the asset, the sentence of the line says so: "closer to it than on 95% of the last 100 days".
 
 **When it can mislead.**
 
@@ -569,7 +637,8 @@ is up (green). The short bar says that the price is closer to its average than o
 
 The average counts as rising when it is higher than 20 days before.
 
-The bar: the share of the 100 days before today on which the price divided by its SMA200 was lower than today.
+"Closer to it than on 95%": CaSa counts on how many of the 100 days before today the price divided by its SMA200 was lower
+than today. It says so only among the outer 10 %.
 
 </details>
 
@@ -597,10 +666,11 @@ helps when you think about a stop or a target of your own.
 | 0.9:1 to 1.1:1 | about as much room<br>**Colour:** yellow |
 | below 0.9:1 | less room to resistance than to support<br>**Colour:** red |
 
-The bar is no comparison with the past. It shows the room up as a share of the whole range from S1 (0 %) to R1
-(100 %) and ends with `↑`.
+The number behind the bar is no comparison with the past. It is the room up as a share of the whole range from S1 (0 %) to
+R1 (100 %) and ends with `↑`.
 
-**Example.** R1 is 6.9 % above the price and S1 5.4 % below it: the ratio is `1.3:1` and the bar shows `56%↑`.
+**Example.** R1 is 6.9 % above the price and S1 5.4 % below it: the ratio is `1.3:1`, the line ends with `56%↑`, and the bar
+is yellow.
 
 **When it can mislead.** It is information only: in the backtest a "good" ratio did not lead to better results.
 A price near its resistance is usually a strong one, and a resistance can break. A price near its high has no
@@ -632,7 +702,7 @@ is the highest, or whose low is the lowest, of the five days before and the five
 daily high and low, cryptocurrencies the closing prices. Turning points close to each other are merged into one
 area. R1 is the nearest area above the price, S1 the nearest below.
 
-The bar: room up divided by the sum of room up and room down, times 100.
+The number behind the bar: room up divided by the sum of room up and room down, times 100.
 
 </details>
 
@@ -658,15 +728,17 @@ A divergence is a reason to check the price again. Has it recovered above the hi
   <img src="figures/rsi.png" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound.">
 </p>
 
-**Why is 45.4 green?** In `03 RSI14 45.4 🟩⬜⬜⬜⬜ >17%`, the RSI is above 30. Yet 83 of 100 readings were higher. CaSa reverses that rank for scoring. A rank of 17 becomes 83, worth **+2 internal points**. The sentence of the message names both readings: "Apple's RSI is 45, above the usual oversold limit of 30, but lower than on 83% of the last 100 days."
+**Why is 45.4 green?** In `03 RSI14 45.4 🟩🟩🟩🟩⬜ <83%`, the RSI is above 30. Yet it was higher on 83 of the last 100 days. So the RSI is among the lowest 30 % of this asset's last 100 days, and CaSa rates that as positive. The sentence of the message names both readings: "Apple's RSI is 45, above the usual oversold limit of 30, but lower than on 83% of the last 100 days."
 
-- Rank at or below 30% → green, +1 to +3 points.
-- Rank between 30% and 70% → yellow, zero points.
-- Rank at or above 70% → red, −1 to −3 points.
+- Lower than on 70% of the days or more → green.
+- Between 30% and 70% → yellow.
+- Lower than on only 30% or fewer → red.
+
+**Does it count for Chart Activity?** Not at `<83%`. Only the outer 10% give points, and an unusually high RSI gives as many as an unusually low one: [Chart Activity](#chart-activity) asks how unusual the day is, not whether it is good.
 
 Even RSI 65 can be green if most recent readings were higher. A low rank describes the asset's own history. [vsIndex](#vsindex) answers a different question by comparing the asset with a market index.
 
-**Three different events.** RSI reaching 30, the bar turning green and the [Oversold alert](#oversold) can happen on different days. The alert requires a recent Chart Activity of −6 or lower and an upward turn in the 12-period EMA. Divergence is a visual example here, not part of that rule.
+**Three different events.** RSI reaching 30, the bar turning green and the [Oversold alert](#oversold) can happen on different days. The alert requires a recent day with Chart Activity above 6 whose figures point down, and an upward turn in the 12-period EMA. Divergence is a visual example here, not part of that rule.
 
 <details>
 <summary>How is RSI14 calculated?</summary>
@@ -687,8 +759,8 @@ gains and in the same way for the losses:
 
 When both smoothed averages are zero, CaSa sets RSI to 50. With gains alone it is 100, with losses alone it is 0.
 
-The points for Chart Activity: the share of the last 100 RSI values at or below today's, turned round (100 minus it),
-then the table in [Chart Activity: How is it calculated?](#internal-score)
+The points for Chart Activity: today's place among the last 100 RSI values, from the top or from the bottom, see
+[Chart Activity: How is it calculated?](#internal-score)
 
 </details>
 
@@ -707,16 +779,16 @@ Tomorrow the share closes at €100. That replaces €110 in the window, so the 
 
 **What does volume add?** VMA7 measures the average quantity traded. A high reading means many units changed hands. Every trade has a buyer and a seller. The quantity alone cannot tell you who initiated the trades or how many people took part.
 
-**How CaSa scores the pair.** CaSa ranks each average separately against its own history. It scores the **level** of the averages. Their slopes play no part in this pair.
+**What gives points?** CaSa ranks each average separately against its own history. It looks at the **level** of the averages. Their slopes play no part here. For [Chart Activity](#chart-activity) each figure counts on its own:
 
-- SMA7 at rank 85 and VMA7 at 75 → +2 and +1 give **+3**.
-- SMA7 at rank 15 and VMA7 at 75 → −2 and +1 give **−3**.
-- SMA7 at rank 50 → **0**, even on record volume.
-- VMA7 at rank 25 → **0** for the pair, whatever the price rank.
+- SMA7 at rank 97 and VMA7 at 92 → 2 and 1 point.
+- SMA7 at rank 4 and VMA7 at 92 → 2 and 1 point as well: unusually low counts like unusually high.
+- SMA7 at rank 85 → **0 points**, although its bar is green.
+- VMA7 at rank 5 → **0 points**: little trading is no activity.
 
 **What to check next.** During a long decline the level can remain low after a rebound. Compare [ROC5](#roc5-and-vroc5) for the recent direction. In a long rally a high level alone says little about whether the business is expensive. See [Price](#price-evebitda) for valuation.
 
-If too many of the last 20 volume readings are missing, the volume rows show `no data`. Missing volume contributes zero extra points, leaving the price points intact.
+If too many of the last 20 volume readings are missing, the volume rows show `no data`. Missing volume gives 0 points, the price figures count as usual.
 
 <details>
 <summary>How are SMA7 and VMA7 calculated?</summary>
@@ -729,8 +801,7 @@ If too many of the last 20 volume readings are missing, the volume rows show `no
 \text{VMA7} = \frac{\text{Sum of the last 7 daily volumes}}{7}
 ```
 
-SMA7 and VMA7 together give one part of Chart Activity: see
-[How is it calculated?](#internal-score)
+How a rank becomes points for Chart Activity: [How is it calculated?](#internal-score)
 
 </details>
 
@@ -748,11 +819,12 @@ Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price 
 
 **Read the sign before the rank.** A positive ROC5 means the fitted price line rises. A negative one means it falls. A single reading does not tell you whether the move is accelerating. Compare it with earlier readings.
 
-Imagine a long decline. ROC5 is −1%, yet its rank is 85 because most readings were worse. The line still slopes down. CaSa assigns **+2 price points**. Similarly, a volume trend of +5% can rank low after a series of much larger increases.
+Imagine a long decline. ROC5 is −1%, yet its rank is 85 because most readings were worse. The line still slopes down, although the bar is green. The message then says "a small fall compared with the last 100 days", and the [situation](#situation) is never called a rise. Similarly, a volume trend of +5% can rank low after a series of much larger increases.
 
-**How the pair contributes.** CaSa uses ranks for both rows. A middle volume rank leaves price points unchanged. A high rank reinforces their sign, a low rank cancels them. A middle price rank always gives zero for the pair.
+**Read a message.** Suppose ROC5 is +10.3% at rank 97, and VROC5 is −35% at rank 15. The price rose more than on almost every one of the last 100 days, while trading dried up.
 
-**Read a message.** Suppose ROC5 is +10.3% at rank 85, and VROC5 is −35% at rank 15. The first row contributes +2 before pairing. The second cancels those points. **Net contribution: 0.** The percentages alone would not tell you that.
+- For [Chart Activity](#chart-activity) ROC5 gives 2 points and VROC5 none. Low volume takes nothing away there: the move is unusual either way.
+- For the points of the [situation](#situation) it does: a rise on falling volume is less convincing, so VROC5 takes 2 of the 10 points away.
 
 **What triggers a separate alert?** Positive-5 and Negative-5 use the signed move itself. With the default `seven_day_price_change` setting, look for a crossing above +10% or below −10%. Positive-5 also uses the [200-day filter](#vssma200). The configuration name is historical.
 
@@ -782,8 +854,7 @@ volume would pull the start of the line to zero):
 A rare special case: when the line of the price starts at or below zero (a price that rose to several times its
 level within the five days), ROC5 is measured against the mean as well.
 
-ROC5 and VROC5 together give one part of Chart Activity: see
-[How is it calculated?](#internal-score)
+How a rank becomes points for Chart Activity: [How is it calculated?](#internal-score)
 
 </details>
 
@@ -811,8 +882,7 @@ DAX, MDAX or SDAX they belong to; ETFs and commodities: the MSCI World), or the 
 | −1pp to +1pp | about in line with the index<br>**Colour:** yellow |
 | below −1pp | the stock did worse than its index<br>**Colour:** red |
 
-The bar shows the strength of the stock against the index (the price of the stock divided by the index) compared
-with the 100 days before.
+The word behind the bar says the same: `above`, `equal` or `below`.
 
 **Example.** "Over five days Microsoft (+2.1%) did 0.9 points better than the S&P 500": vsIndex is `+0.9pp`, the
 bar is yellow.
@@ -827,7 +897,7 @@ bar is yellow.
   day that has both values, and the message names it.
 - The sentence above it in the message ("On the last trading day …") is about one day; vsIndex is about five.
 
-**Can I outperform and still lose money?** If the share loses 2% and its index loses 5%, the difference is +3 percentage points. Your €1,000 holding is still worth only €980 before costs. The bar ranks the price-to-index ratio, so its length can tell a different story from the five-day colour.
+**Can I outperform and still lose money?** If the share loses 2% and its index loses 5%, the difference is +3 percentage points. Your €1,000 holding is still worth only €980 before costs. The bar is full and green all the same: it rates the difference to the index, not your result.
 
 <details>
 <summary>How is vsIndex calculated?</summary>
@@ -849,9 +919,6 @@ Against an index that includes the dividends (DAX, MDAX, SDAX, TecDAX, OBX) or a
 counts its dividends too, so it does not look weaker on its ex-date; against a price index (S&P 500, FTSE 100,
 CAC 40 …) only its price. A stock quoted outside the euro is compared in the currency of its exchange.
 
-The bar: the share of the 100 days before today on which the price of the stock divided by the index was lower
-than today.
-
 </details>
 
 ### Profit, Safety, Price, Growth
@@ -864,8 +931,8 @@ valuation). Stocks only, in the daily analysis, from the yearly accounts at Yaho
 
 **What it means.** *In general:* four common questions about a company: does it earn well, can it pay its debts,
 does it grow, and how expensive is it? *In CaSa:* one figure for each question. The value is the figure itself;
-the bar compares the stock with the large companies of the same sector in CaSa's comparison list (about 30 per
-sector, 330 in all), not with its own past.
+the bar rates the stock among the large companies of the same sector in CaSa's comparison list (about 30 per
+sector, 330 in all), not against its own past.
 
 **Profit**<br>
 Gross profit divided by everything the company owns (total assets)
@@ -901,7 +968,7 @@ Green: top third<br>
 Red: bottom third
 
 **Price**<br>
-`>12%` = cheaper than 12 % of them: more bar is cheaper<br>
+`>12%` = cheaper than 12 % of them: the fuller the bar, the cheaper<br>
 Green: top third (cheap)<br>
 Red: bottom third (expensive)
 
@@ -911,7 +978,7 @@ on their balance sheet); `loss` in Price with an operating loss; `no data` when 
 payment and data companies get all four lines.
 
 **Example.** "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology
-companies. The business earns well on what it owns." and `12 Price 28x 🟥⬜⬜⬜⬜ >12%`: at 28 times its
+companies. The business earns well on what it owns." and `12 Price 28x 🟥🟥⬜⬜⬜ >12%`: at 28 times its
 EBITDA the stock is cheaper than only 12 % of the large companies of its sector, so more expensive than most.
 
 **When it can mislead.**
@@ -944,8 +1011,7 @@ guarantee."
 
 Where it misleads: it is the estimate of a model, no forecast. Losses weigh heavily in this model, also for a
 company with much cash: a high insolvency risk next to an operating loss gets this note in the message. The zone
-decides the colour and the word; the length of the bar is the position among the companies of the sector. In
-the line [Company](#company) the zone "risk" adds `(weak balance sheet)`.
+decides the colour, the length of the bar and the word. In the line [Company](#company) the zone "risk" adds `(weak balance sheet)`.
 
 #### Price (EV/EBITDA)
 

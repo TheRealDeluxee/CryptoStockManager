@@ -16,6 +16,7 @@ from common import RESULTS, ROOT   # noqa: E402
 
 sys.path.insert(0, ROOT)
 import func   # noqa: E402
+from old_score import with_volume   # noqa: E402
 
 HISTORY = 250             # as all_alerts.py: the first day that is judged
 LIMITS = (5, 6, 7, 8)
@@ -23,11 +24,10 @@ UNIVERSES = ('assets', 'neutral', 'crypto')
 
 
 def scores(window):
-    """(new, old) score of a window: the sum of func.score_only, and that sum plus the points of ROC5."""
+    """(new, old) score of a window: the sum of old_score.score_only, and that sum plus the points of ROC5."""
     signals, _ = func.score_signals(window)
-    _, score = func.tech_analyse1(signals['RSI14'], 0)
-    _, score = func.tech_analyse2(signals['ROC5'], signals['VROC5'], score)
-    _, score = func.tech_analyse3(signals['SMA7'], signals['VMA7'], score)
+    score = (signals['RSI14'] + with_volume(signals['ROC5'], signals['VROC5'])
+             + with_volume(signals['SMA7'], signals['VMA7']))
     return score, score + signals['ROC5']
 
 

@@ -84,8 +84,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Update messages (20/12/2026): `_cb_update` edits the offer (`text_html` + status, no buttons; a reply only
   when Telegram refuses the edit); `update_casa` sends nothing on success; `update_report()` returns the result
   for the top of `startup_message(update)`.
-- Indicators and score: `score_signals`, `calc_stat_limits`, `score_only` (the sum of the points, -15 to +15), `chart_activity` / `activity_number` / `activity_text` (the
-  same number in the line "Chart Activity", with its word), `analysis_details` (message, traffic lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
+- Indicators and score: `score_signals` with `calc_stat_limits` (outer 30, 20, 10 % = 1 to 3 points with a sign: sentences, bar colours, points of the
+  situation), `activity_points` / `activity_of` (Chart Activity 0 to 15: outer 10, 5, 2 % without a sign, and the side of the day), `activity_word` / `activity_text`,
+  `situation` / `situation_days` (name, points, direction, distance; needs `support_resistance` and `earlier_zones`), `percentile_bar` (the rating in five squares),
+  `analysis_details` (message, traffic lights, figure list), `support_resistance`, `chart_pattern`, `trend_phase`, `market_index`/`market_text`,
   `weekly_averages_text` (50/200 weeks for the AI).
 - Alarms: `ALERTS` (switches, backtest values), `alarm()`, `decision_note` (last line).
 - Quality figures of stocks: `fetch_quality` (Yahoo accounts; `financial_kind` = None, 'bank' or 'exchange' for

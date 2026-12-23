@@ -1,5 +1,6 @@
 """Count, no signal and no return (docs/dev/backtesting.md "How often each value of Chart Activity comes"): how often
-each value from -15 to +15 comes, by kind of asset; the old chart score (1-10, the place of the same number among its
+each value from -15 to +15 comes (Chart Activity of the beta 0.1.42b2; since then it runs from 0 to 15, counted by
+situation.py), by kind of asset; the old chart score (1-10, the place of the same number among its
 last 100) next to it; how often an ordinary value hides a figure at its limit; how long a rare value lasts.
 Price files of 20/12/2026; they hold one ETF only, so twelve large US ETFs (a fixed list, not chosen by performance) are
 loaded once from Yahoo in their own currency, as CaSa analyses them. Not part of the program.
@@ -15,6 +16,7 @@ import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import RESULTS, ROOT   # noqa: E402
+import old_score   # noqa: E402
 
 sys.path.insert(0, ROOT)
 import func   # noqa: E402
@@ -24,7 +26,13 @@ KINDS = ('Stocks', 'ETFs', 'Crypto')
 WINDOW = 100
 COLUMNS = ('RSI14', 'SMA7', 'VMA7', 'ROC5', 'VROC5')
 CHECKS = 300   # days compared with the functions of the program
+WORDS = ((10, 'extremely high', 'extremely low'), (7, 'unusually high', 'unusually low'), (5, 'high', 'low'),
+         (3, 'above normal', 'below normal'), (1, 'slightly above normal', 'slightly below normal'))   # of that beta
 ETFS = ('SPY', 'QQQ', 'IWM', 'EFA', 'EEM', 'XLK', 'XLF', 'XLE', 'XLV', 'GLD', 'TLT', 'VNQ')
+
+
+def word(value):
+    return next((high if value > 0 else low for limit, high, low in WORDS if abs(value) >= limit), 'normal')
 
 
 def points(series, invert):
@@ -41,7 +49,7 @@ def points(series, invert):
 
 
 def pair(price, volume):
-    """Price with its volume, as func.tech_analyse2 and 3."""
+    """Price with its volume, as old_score.with_volume."""
     volume = volume.fillna(0)
     both = np.where(price > 0, price + volume, np.where(price < 0, price - volume, 0))
     return pd.Series(np.where(volume < 0, 0, both), index=price.index).where(price.notna())
@@ -110,8 +118,8 @@ def check(days, fulls):
     """The same days with the functions of the program: the value must be equal."""
     for row in days.sample(CHECKS, random_state=1).itertuples():
         window = func.cut_to_window(fulls[row.asset].iloc[:row.day + 1])
-        assert func.chart_activity(func.score_only(window), len(window)) == row.activity, (row.asset, row.day)
-    print(f'{CHECKS} random days: Chart Activity as in the program\n')
+        assert old_score.score_only(window) == row.activity, (row.asset, row.day)
+    print(f'{CHECKS} random days: the number as that version of the program gave it\n')
 
 
 def share(mask):
@@ -139,8 +147,8 @@ def report(days):
           + ', '.join(f"{kind} {group['asset'].nunique()} ({len(group):,} days)" for kind, group in days.groupby('kind')))
     print('\nshare of days in %, Chart Activity:')
     print(by_kind(days, value).sort_index(ascending=False).round(2).to_string())
-    words = value.map(lambda x: func.activity_text(int(x)).split('(')[1][:-1])
-    order = list(dict.fromkeys(func.activity_text(x).split('(')[1][:-1] for x in range(15, -16, -1)))
+    words = value.map(word)
+    order = list(dict.fromkeys(word(x) for x in range(15, -16, -1)))
     print('\nshare of days in %, the words:')
     print(by_kind(days, words).reindex(order).round(1).to_string())
     for name, reached in (('0', value == 0), ('+7 and more', value >= 7), ('-7 and less', value <= -7)):
@@ -189,7 +197,7 @@ def picture(days):
     axes[2].set_title('Distance from 0, by kind of asset', loc='left', fontweight='bold', color=dark, fontsize=12)
     axes[2].legend(frameon=False, fontsize=9, ncols=3, loc='upper right')
     axes[0].set_xticks(range(1, 11))
-    axes[1].set_xticks(range(-15, 16, 3), [func.activity_number(x) for x in range(-15, 16, 3)])
+    axes[1].set_xticks(range(-15, 16, 3), [func.minus(f'{x:+d}') if x else '0' for x in range(-15, 16, 3)])
     axes[2].set_xticks(range(6), steps[::-1])
     for axis in axes:
         axis.set_ylabel('% of days', color=dark, fontsize=9)

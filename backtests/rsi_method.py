@@ -4,8 +4,9 @@ contains the RSI rank, so the two alarms built on the score - Score>8 and Overso
 otherwise exactly as all_alerts.py (walk forward, func.alarm + func.filter, 20/60 days, baseline of the same asset,
 independent cases), on the same prices. Switch rule: Wilder unless one alarm in one universe has with Wilder an
 excess (independent cases, 60 days) at least 1 point lower in both halves. Trials: 2 methods x 2 alarms = 4.
-Faster than all_alerts.py: func.score_only is remembered per asset and day range (the score of a window depends only
-on its rows; `check` shows that the signals are the same as without it).
+Faster than all_alerts.py: func.activity_of is remembered per asset and day range (it depends only on the rows of a
+window; `check` shows that the signals are the same as without it). The result of 12/12/2026 stands on the score of that
+time (old_score.py); a run today tests the alarms of today.
 Not part of the program; method: docs/dev/backtesting.md.
 Run: python backtests/rsi_method.py prices                     (load the prices of assets and neutral once)
      python backtests/rsi_method.py check <ticker>             (memo = no memo, on one stock)
@@ -26,7 +27,7 @@ import pandas as pd   # noqa: E402
 
 func = all_alerts.func
 CUTLER = func.calculate_rsi
-SCORE_ONLY = func.score_only
+ACTIVITY_OF = func.activity_of
 CODES = {'141', '151'}                       # Score>8, Oversold: the alarms built on the score
 TEST = 'RSI method (Wilder vs. simple means)'
 LIMIT = -1.0                                 # Wilder at least 1 point worse in both halves: keep the simple means
@@ -57,24 +58,24 @@ def wilder_rsi(df, window=14):
     return rsi.mask((avg_gain == 0) & (avg_loss == 0), 50.0)
 
 
-def remembered_score_only():
-    """func.score_only with a memory per asset: key = first date, last date and length of the window (all windows
+def remembered_activity():
+    """func.activity_of with a memory per asset: key = first date, last date and length of the window (all windows
     are rows of the same table of indicators; cut_to_window only adds columns)."""
     memory = {}
 
-    def score_only(df):
+    def activity_of(df):
         if 'Date' not in df or df.empty:
-            return SCORE_ONLY(df)
+            return ACTIVITY_OF(df)
         key = (df['Date'].iloc[0], df['Date'].iloc[-1], len(df))
         if key not in memory:
-            memory[key] = SCORE_ONLY(df)
+            memory[key] = ACTIVITY_OF(df)
         return memory[key]
-    return score_only
+    return activity_of
 
 
 def signals_of(ticker, df, asset_type, memo=True):
     """Score>8 and Oversold events of one asset, as all_alerts.signals_of (without the trades)."""
-    func.score_only = remembered_score_only() if memo else SCORE_ONLY
+    func.activity_of = remembered_activity() if memo else ACTIVITY_OF
     full = func.calc_indicator_fuctions(df.copy().reset_index(drop=True))
     state = types.SimpleNamespace(alarm_prev={})
     events = []
@@ -96,7 +97,7 @@ def signals_of(ticker, df, asset_type, memo=True):
             fwd = forward(df, t, 1, HORIZONS)
             if fwd is not None:
                 events.append(dict(fwd, asset=ticker, t=t, date=date, sign=1, kind=all_alerts.LABELS.get(code, code)))
-    func.score_only = SCORE_ONLY
+    func.activity_of = ACTIVITY_OF
     return events
 
 
@@ -251,7 +252,7 @@ def lynch():
 
 
 def check(ticker):
-    """The memory of score_only gives exactly the signals of the program (first 400 days of one stock)."""
+    """The memory of activity_of gives exactly the signals of the program (first 400 days of one stock)."""
     use('cutler')
     data = load_prices(universe('assets'), 'assets')
     name, df = data[ticker]

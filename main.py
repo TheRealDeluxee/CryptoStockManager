@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b2"
+VERSION = "0.1.42b3"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -645,7 +645,7 @@ READING THE DATA
 - A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable judgement or plan: rate "Insufficient data" and say what is missing; do not derive exact levels from such data. Name the affected figure and its date first: one doubtful figure (e.g. a one-day change of another day) does not make the rest of the price series unusable - keep using the unaffected data and mark only what depends on the affected figure. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
 - The volume words are rankings against the last 100 values (see Volume basis), not the volume of one day; the data end with the close of the trading day named in A. Do not use low volume as the main argument unless the basis is clear.
 - Above or below an average is the price location; a trend direction needs a slope or a return. Keep daily and weekly results apart.
-- "Compared with 100 days" is a historical position, not a probability: the 80th percentile is not an 80 % chance. Chart Activity (-15 to +15) adds up such positions of price and volume: call it high, normal or low, never positive or negative. A high value can stand above a falling price, a value near 0 can hide parts that cancel each other out, and it compares the asset only with itself, not with other assets.
+- "Compared with 100 days" is a historical position, not a probability: the 80th percentile is not an 80 % chance. Chart Activity (0 to 15) counts how many figures of price and volume are among their highest or lowest 10 %: it says how unusual the day is for this asset only, never up or down, good or bad. The situation next to it names the direction; its points say how complete the picture is, not how likely a gain is, and neither had a proven edge in my backtest.
 - Keep the signs of returns and volume changes. Low volume weakens a move but does not prove it false.
 - Support and resistance are possible reaction areas, not guaranteed floors or ceilings. A chart pattern can be forming, confirmed, failed or expired; its target stays conditional.
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
@@ -1374,7 +1374,7 @@ class CryptoStockManager:
         self.crypto_items_hd = []
         self.stock_items_hh = []
         self.stock_items_hd = []
-        cols = ['Name', 'Piece [€]', '7d P&L [%]', '1d P&L [%]', 'Chart Activity',
+        cols = ['Name', 'Piece [€]', '7d P&L [%]', '1d P&L [%]', 'Chart Activity', 'Situation',
                 'Type', 'Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]', 'Dividends [€]']
         self.df_crypto_hd = pd.DataFrame(columns=cols)
         self.df_stock_hd = pd.DataFrame(columns=cols)
@@ -2031,7 +2031,7 @@ class CryptoStockManager:
             try:
                 cl.journal_add(item.type, item.symbol, item.search, code, data_type,
                                live['date'] if live else df['Date'].iloc[-1],
-                               live['price'] if live else df['Price'].iloc[-1], item.state.score, item.state.watch_list)
+                               live['price'] if live else df['Price'].iloc[-1], f'{item.state.score}/{func.ACTIVITY_MAX}', item.state.watch_list)
             except (OSError, ValueError) as error:
                 func.log_print(f"Alarm journal: {item.symbol} {code} not recorded: {error}", 'WARN')
 
@@ -2172,6 +2172,7 @@ class CryptoStockManager:
         full = func.exchange_prices(full)   # stocks: the analysis on the exchange's prices at one rate
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
+        item.state.situations = func.situation_days(full)
         item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
         df = func.cut_to_window(full)
         window_eur = eur[eur['Date'].isin(df['Date'])]
@@ -2187,7 +2188,7 @@ class CryptoStockManager:
                            else func.stored_risk(asset_type, symbol, max_age_days=1))
         details = func.analysis_details(df, item.state.pattern, 'days', sr_zones, market,
                                         name=name, quality_info=quality_info, asset_type=asset_type, risk=risk,
-                                        risk_note=risk_note)
+                                        risk_note=risk_note, situations=item.state.situations)
         details['market'] = market
         details['quality'] = quality_info
         details['risk'] = risk
@@ -2424,9 +2425,12 @@ class CryptoStockManager:
         bottom_text += f"; price {pct((price / ema12 - 1) * 100)} vs. EMA12"
         top_text += '; EMA12: see bottom formation'
         rr = func.risk_reward(price, sr_zones)
-        score_text = (f"{func.activity_text(details['activity'])}; range -15 to +15, the sum of RSI, 7-day average and 5-day "
-                      f"slope, each with its volume and ranked against the last 100 values - high or low for this asset, not "
-                      f"positive or negative")
+        found = details['situation']
+        score_text = (f"{func.activity_text(details['activity'])}; range 0 to 15: points for RSI, 7-day average, 5-day slope and "
+                      f"their volume among the highest or lowest 10 % of the last 100 values - how unusual the day is for this "
+                      f"asset, no direction. Situation: "
+                      + (f"{func.situation_text(found)} (CaSa's name for the picture of the day; the points say how complete it "
+                         f"is, not how likely a gain is)" if found else 'none that CaSa names'))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 
@@ -2492,7 +2496,8 @@ class CryptoStockManager:
             today_alarms, _, _ = func.alarm(df, name, state.watch_list, state.current_profit_pct,
                                             state.amount_older_than_one_year, state.amount_older_than_one_year_pct,
                                             '100d', state.pattern, sr_zones, asset_type,
-                                            yesterday_profit_pct=state.yesterday_profit_pct, live=item.live)
+                                            yesterday_profit_pct=state.yesterday_profit_pct, live=item.live,
+                                            situations=state.situations)
             signals = '; '.join(f"{labels.get(code, (code, ''))[0]} ({info.get('kind', 'alarm')}: "
                                 f"{labels.get(code, (code, '?'))[1]})"
                                 for code, info in today_alarms.items()) or 'none'
@@ -3577,7 +3582,7 @@ class CryptoStockManager:
 DEMO_ASSET = ('stock', 'AAPL', 'Apple')
 DEMO_MARK = 'Demo – not a real signal'
 # the trigger shown fits the chart of the day: above the 200-day average, otherwise (titles as in func.alarm)
-DEMO_TRIGGERS = (func.SCORE8_TRIGGER, '100-day low, the 12-day average turns up')
+DEMO_TRIGGERS = ('12 > 26-day average', '100-day low, the 12-day average turns up')
 DEMO_MAX_WAIT = 120   # seconds the main loop may wait for the chosen moment
 
 job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)

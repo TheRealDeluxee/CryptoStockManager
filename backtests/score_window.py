@@ -47,14 +47,14 @@ def points(percent):
 
 
 def pair(price, volume):
-    """A price figure with its volume figure, as func.tech_analyse2 and tech_analyse3."""
+    """A price figure with its volume figure, as old_score.with_volume."""
     if volume < 0:
         return 0
     return price + volume if price > 0 else price - volume if price < 0 else 0
 
 
 def score_of(p):
-    """The internal score from the points of RSI14, SMA7, VMA7, ROC5, VROC5 (func.score_only)."""
+    """The internal score from the points of RSI14, SMA7, VMA7, ROC5, VROC5 (old_score.score_only)."""
     return p[0] + pair(p[3], p[4]) + pair(p[1], p[2])
 
 

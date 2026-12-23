@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b3] – 2026-12-23 (beta)
+
+### Added
+- The line **Situation** in the daily analysis says what is happening, for example `Situation: breakout, 9 of 10, 1.8% above resistance`. Six names: turn at support, breakout, strong rise, turn at resistance, fall below support, sharp fall. The ten points count the distance to the price area, the 5-day move, the volume and what came before; they say how complete the picture is and are no chance of a gain. The line comes on about 12 of 100 days
+- The evening table "Daily Screening" shows the situation in small letters below the name
+
+### Changed
+- **Chart Activity** runs from 0 to 15 and has no sign any more, for example `Chart Activity: 8/15 (unusual)`. It adds up how far RSI14, SMA7, VMA7, ROC5 and VROC5 are at the edge of the last 100 days (outer 10, 5, 2 % = 1, 2, 3 points; volume only when high). Before, plus and minus cancelled out: an unusual day could show 0
+- **The bars** are a rating in five steps: a full green bar is always good, an almost empty red one always bad, and the colour always fits the length. Before, the length was the position and a high RSI had a long red bar. The text behind the bar says the same, for example `<83%` = lower than on 83 % of the days. The lines vsSMA200 and vsIndex end with a word (`up`, `mixed`, `down`; `above`, `equal`, `below`); a line without a rating shows a dash instead of white squares
+- The signal **Activity>6** needs an upward situation on top of Chart Activity above 6 and the 200-day average, and its trigger line names it ("Breakout with unusual activity"). **Oversold** follows a day above 6 whose figures point down. Both come about as often as before (2.6 and 3.2 times a year per asset), but often on other days
+- The evening table shows Chart Activity in one colour that grows with the number. The Guide gets the new number and the situation. Entries of the alarm journal from before keep their old number
+- Backtest of the new form (8 variants, ten years, 134 assets): no edge, neither for the two signals nor for the six situations. After Oversold the price did 1.3 points worse in the neutral group than with the form before (measurable there, not in the watch list)
+- Docs: glossary and alerts page explain Chart Activity, the situations and the bars in the new form, with new pictures; the page about the backtest shows the two signals as they are today
+
 ## [0.1.42b2] – 2026-12-23 (beta)
 
 ### Changed

@@ -26,3 +26,4 @@ date;test;trials;counted;script
 23/12/2026;What a trend turn looks like, real and failed;8;no mark tells real from failed turns, the idea steady rise with volume no edge (DSR 0.00);trend_turns.py
 23/12/2026;What stands before a rise;18;planned: 5 single conditions, 5 pairs, 5 sets of three, model, trees, similar days (searched to 2021 among 160 conditions and 9170 pairs), none holds from 2022 on;before_a_rise.py
 23/12/2026;RSI14 crosses 60 or 40 with the EMA20;2;planned: up and down, no edge (DSR <= 0.02);rsi_cross.py
+23/12/2026;Chart Activity 0-15 and the situation;10;planned 8: two alarms and six situations, no edge (DSR <= 0.06), plus the old form of the two alarms for the comparison;situation.py

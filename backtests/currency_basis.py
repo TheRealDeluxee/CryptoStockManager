@@ -18,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import all_alerts   # noqa: E402  (its settings: all alarms switched on, 10 % for Positive-5)
 import data_correction   # noqa: E402  (the price files without filler rows, the euro events)
-import rsi_method   # noqa: E402  (the memory of score_only)
+import rsi_method   # noqa: E402  (the memory of activity_of)
 from common import HOLDOUT, RESULTS, US_LARGE, baseline, forward, judge, load_prices, setup   # noqa: E402
 
 import numpy as np   # noqa: E402
@@ -55,7 +55,7 @@ def market_prices(df):
 
 def signals_of(ticker, signal_df, outcome_df, asset_type):
     """All alarm events of one asset: alarms on signal_df, outcomes on outcome_df (as data_correction.signals_of)."""
-    func.score_only = rsi_method.remembered_score_only()
+    func.activity_of = rsi_method.remembered_activity()
     full = func.calc_indicator_fuctions(signal_df.copy().reset_index(drop=True))
     state = types.SimpleNamespace(alarm_prev={})
     events = []
@@ -79,7 +79,7 @@ def signals_of(ticker, signal_df, outcome_df, asset_type):
             if fwd is not None:
                 events.append(dict(fwd, asset=ticker, t=t, date=date, sign=sign,
                                    kind=all_alerts.LABELS.get(code, code)))
-    func.score_only = rsi_method.SCORE_ONLY
+    func.activity_of = rsi_method.ACTIVITY_OF
     return events
 
 

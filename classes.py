@@ -41,7 +41,8 @@ class GroupedState:
     dividends_last_day: float = 0   # of them with an ex-date on the last day (part of the day's P&L)
     sell_money: float = 0
     amount_crypto_stock: float = 0
-    score: float = 0
+    score: float = 0   # Chart Activity (0-15)
+    situations: Any = None   # func.situation_days(), daily analysis: today and the day before
     tech_indicators: Dict[str, Any] = field(default_factory=dict)
 
     # EMA / indicators
@@ -209,6 +210,7 @@ class CryptoStock:
         df = func.exchange_prices(df)   # stocks: the analysis on the exchange's prices at one rate
         df = func.indicators_long(df, data_type)   # the long history: 250 days / 450 hours
         self.state.sr_zones = func.support_resistance(df)  # before cutting: needs the long history
+        self.state.situations = func.situation_days(df) if data_type == '100d' else None
         searched = func.pattern_charts(self.type, data_type == '100d')
         self.state.pattern = func.chart_pattern(df) if searched else None
         # daily charts (crypto too): kept with the user's answer to the pattern buttons (pattern_labels)
@@ -228,7 +230,8 @@ class CryptoStock:
         risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
-                                                                            live=self.live, risk=risk, risk_note=risk_note)
+                                                                            live=self.live, risk=risk, risk_note=risk_note,
+                                                                            situations=self.state.situations)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
@@ -295,7 +298,9 @@ class CryptoStock:
             'Piece [€]': round(float(self.live['price'] if self.live else df['Price'].iloc[-1]), 2),
             '7d P&L [%]': round(self.state.current_seven_days_slope_pct, 2),
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
-            'Chart Activity': func.chart_activity(self.state.score, len(df)),   # -15 to +15 (None = not available)
+            # 0 to 15 (None = not available); the situation stands below the name
+            'Chart Activity': self.state.score if len(df) >= func.ACTIVITY_MIN_VALUES else None,
+            'Situation': self.state.situations[0] if self.state.situations else None,
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
             'Type': ('commodity' if self.type == 'stock' and func.is_commodity(self.symbol) else
                      'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type),

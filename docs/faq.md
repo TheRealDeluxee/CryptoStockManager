@@ -66,10 +66,18 @@ In tests on ten years of past prices (backtests) no signal had a proven advantag
 at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
 
 **Does a high Chart Activity mean I should buy?**
-No. Chart Activity (−15 to +15) says how unusual today's chart is, compared with the last 100 days of the same asset or, in the
-hourly analysis of cryptocurrencies, with the last 100 hours. A high number is no recommendation to buy, a low one none to sell,
-and neither is a chance in percent. It says nothing about the company and does not rank two assets. See
+No. Chart Activity (0 to 15) says how unusual today's chart is, compared with the last 100 days of the same asset or, in the
+hourly analysis of cryptocurrencies, with the last 100 hours. It has no direction: a crash and a rally can both show 12. It is no
+chance in percent, says nothing about the company and does not rank two assets. See
 [Understanding alerts and charts](alerts.md).
+
+**Does "Situation: breakout, 9 of 10" mean a 90 % chance?**
+No. The ten points say how complete the picture is, not what comes next. None of the six situations had a proven advantage in the
+tests. See the [glossary](glossary.md#situation).
+
+**Why is the bar full when the value in front of it is low?**
+Because the bar rates the value. A full green bar is always good, a short red one always bad. For the RSI the low side is the
+good one, for example. See [The bars](glossary.md#the-bars).
 
 **What do RSI14, vsSMA200, R1/S1, FIFO or "Lynch type" mean?**
 The [glossary](glossary.md) explains every short name of the messages in plain words.

@@ -322,11 +322,11 @@ Positive-5: the 5-day trend line is above +10 % (the value of `seven_day_price_c
 Default: alarm; alarm; all
 
 **`score8`**<br>
-Activity>6: Chart Activity is above +6 for the first time and the price is above its 200-day average<br>
+Activity>6: the first day with Chart Activity above 6 and a situation that points up, the price above its 200-day average<br>
 Default: info; alarm; all
 
 **`oversold`**<br>
-Oversold: after a strong sell-off (Chart Activity -6 or lower) the 12-day average turns up<br>
+Oversold: after a strong sell-off (Chart Activity above 6 with falling prices) the 12-day average turns up<br>
 Default: alarm; off; all
 
 **`cross_ema_sell`**<br>

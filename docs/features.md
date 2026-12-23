@@ -60,7 +60,7 @@ that something happened, not what to do.
   watch, most fall signals only for assets you hold.
 - Signals use finished trading days only (crypto: the close at 00:00 UTC). The loss limit and the sell zone of a
   plan use the current price and say "Intraday" while the day runs.
-- Trend filter: Positive-5 and Activity>6 only come above the 200-day average. Oversold, 100-day low and 100-day
+- Trend filter: Positive-5 and Activity>6 only come above the 200-day average, Activity>6 also only with an upward situation. Oversold, 100-day low and 100-day
   high report when the 12-day average turns.
 - Infos end with the same reminder without the words "buy" or "sell".
 - The times of the analysis (default 09:30, 17:45 and 22:30) are in `config.ini` `[schedule]`:
@@ -75,11 +75,14 @@ that something happened, not what to do.
 *Understand your investments.*
 
 Every message, and `/analyse` for one asset at any time, shows the same short picture. A plain first sentence
-("In short: …") comes first, then three lines and a table of figures with coloured bars: green is good, yellow
-neutral, red bad.
+("In short: …") comes first, then a few lines and a table of figures. Each figure has a bar: full and green is good, half and yellow neutral,
+almost empty and red bad.
 
-**Chart Activity** (−15 to +15)<br>
-How unusual today's chart is, compared with the asset's own last 100 days. 0 is normal; high and low are both worth a look. It is no promise of rising prices and no ranking of assets
+**Chart Activity** (0 to 15)<br>
+How unusual today's chart is, compared with the asset's own last 100 days. 0 is a normal day, 15 a very unusual one. The number has no direction: a strong rise and a sharp fall can both show 12
+
+**Situation** (on about 12 of 100 days)<br>
+What is happening, how complete the picture is and how far the price is from the area that matters, for example "breakout, 9 of 10, 1.8% above resistance". It describes the day and is no forecast
 
 **Company** (stocks)<br>
 Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector
@@ -93,8 +96,8 @@ Whether it did better or worse than its market over the last five days
 **Fear & Greed** (Bitcoin)<br>
 The mood of the crypto market today. Background only
 
-**Example:** *"Chart Activity: +5 (high) · Company: strong quality, high valuation ·
-Investment Risk: 5/7 (medium-high)"* reads as: the chart figures are higher than usual for this share, the business is good, the share is
+**Example:** *"Chart Activity: 5/15 (noticeable) · Company: strong quality, high valuation ·
+Investment Risk: 5/7 (medium-high)"* reads as: today is a noticeable day for this share, the business is good, the share is
 not cheap, and it swings more than the world stock market.
 
 Each message has a folded part **What do these indicators mean?** that explains every line of its table in one
@@ -105,7 +108,7 @@ sentence. More: [Understanding alerts and charts](alerts.md) and the [glossary](
 
 | Feature | Available for |
 |---|---|
-| Daily analysis, Chart Activity, Investment Risk | all assets |
+| Daily analysis, Chart Activity, Situation, Investment Risk | all assets |
 | Hourly analysis | crypto only |
 | Company line and company figures, quarterly results | stocks |
 | Market comparison | stocks (home index and US sector ETF); ETFs and commodities are compared with the MSCI World |
@@ -125,8 +128,10 @@ analysed like stocks, without company figures.
 - **Data:** stocks, ETFs and commodities from Yahoo Finance, cryptocurrencies from CoinGecko. 300 daily and 450
   hourly values are loaded; the last 100 are evaluated.
 - **Chart Activity:** the sum of points from five calculations on price and volume: RSI14, the 7-day averages of price and volume
-  (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). A move without volume behind it is rated lower.
-  Formulas: [glossary](glossary.md#chart-activity).
+  (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). Each gives 1, 2 or 3 points among the outer 10, 5 or
+  2 % of the last 100 days; for the volume only a high value counts. Formulas: [glossary](glossary.md#chart-activity).
+- **Situation:** up to ten points for the distance to support or resistance, the 5-day move, the volume and what came
+  before. Rules: [glossary](glossary.md#situation).
 - **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the
   7-day trend slope.
 - **Company:** profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly

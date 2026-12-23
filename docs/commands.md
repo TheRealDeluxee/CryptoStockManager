@@ -130,8 +130,8 @@ line it starts at once:
 ```
 
 **What you get back:** first the reply "Daily analysis for … queued (without alarm)." Then one message with the
-chart of the last 100 days, the line "In short", Chart Activity, for stocks the Company line, the Investment Risk
-and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
+chart of the last 100 days, the line "In short", Chart Activity, on some days the Situation, for stocks the Company line, the
+Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
 Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
 **🤖 Guide (API)** (see [AI Guide](#ai-guide)), and **1 year chart**.

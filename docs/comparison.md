@@ -134,8 +134,7 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
 2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
-   ([method, results and references](backtest.md)), and each message says whether it had an edge. Two signals
-   (Activity>6 and Oversold) were measured in an earlier form and not again with today's limit. The loss limit
+   ([method, results and references](backtest.md)), and each message says whether it had an edge. The loss limit
    and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
 3. **Your plan, not a generic one.** Buy zone and sell zone are checked every hour, the stop at each daily close.
@@ -495,7 +494,7 @@ signal has no proven edge?
 the signal, with a public record; 2 for a public record of how the ratings did; 3.5 for signals that were tested
 without an edge and calls that are tracked against the market; 4–4.5 for untested signals or no record; 5 for no
 signals. A tool's own record counts, not the user's strategies. CaSa's 3.5 rests on its published backtest
-([backtest.md](backtest.md)): eight alerts and nine further ideas tested on ten years of prices with rules fixed
+([backtest.md](backtest.md)): eight alerts and ten further ideas tested on ten years of prices with rules fixed
 in advance, none with an edge.
 
 **Your portfolio and plan: 20 %.** Your buys with profit and loss, stocks and crypto together, dividends, a split of

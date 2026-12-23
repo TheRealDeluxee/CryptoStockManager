@@ -18,7 +18,9 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `risk_warnings.py` | the three warnings as information about risk (20/12/2026): the lowest point of the 60 days after the signal against the usual one of the same asset; no risk information |
 | `slope_volume.py` | price slope and volume (20/12/2026): a steep rise with falling or rising volume, a slow rise with rising volume, on CaSa's own ranks of ROC5 and VROC5 |
 | `trend_turns.py` | not a signal: real and failed trend turns after a downtrend (23/12/2026), seven marks known on the day the price is 10 % above the low, among them a steady rise with volume; 8 trials, no mark tells them apart |
-| `chart_activity.py` | not a signal: how often each value of Chart Activity (-15 to +15) comes for stocks, ETFs and crypto, old scale against new; counts and a picture, no return |
+| `chart_activity.py` | not a signal: how often each value of the older Chart Activity (-15 to +15, beta 0.1.42b2) comes for stocks, ETFs and crypto, old scale against new; counts and a picture, no return |
+| `situation.py` | Chart Activity from 0 to 15 and the situation (23/12/2026): how often both come, on real and on coin-flip prices, the result after the six situations, the two alarms before and after the change; 8 trials |
+| `old_score.py` | not a test: the score of -15 to +15 the program used until 0.1.42b2, for the tests made with it |
 | `before_a_rise.py` | not a signal: which ranges of 32 figures, which combinations and which models stand before a rise (23/12/2026); searched to 2021, checked once from 2022; 18 trials, none holds |
 | `rsi_cross.py` | RSI14 above 60 / below 40 with the EMA20, a public TradingView indicator (23/12/2026); 2 trials, no edge |
 | `phase_strip.py` | not a signal: the phase strip of the chart (rising / sideways / falling, the user's idea 20/12/2026), how stable it is from day to day (four rounds of variants), blind eye checks of 30 charts and charts with the strip for the user |

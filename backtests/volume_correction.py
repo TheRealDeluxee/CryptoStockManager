@@ -5,6 +5,8 @@ longer counts as a rise in func.tech_analyse2 and func.tech_analyse3 - on the sa
 func.alarm + func.filter, all alarms switched on, 20/60 days from the next open, baseline of the same asset,
 independent cases. No trades and no trial: the correction is made because volume without a direction is not a
 rise, not because of a result. Not part of the program; method: docs/dev/backtesting.md.
+It cannot be repeated with the program of today: since 23/12/2026 the alarms no longer stand on this score. Run it with
+CaSa 0.1.42b2 or older.
 Run: python backtests/volume_correction.py run <old|new> [assets neutral crypto]
      python backtests/volume_correction.py compare"""
 import os
@@ -16,6 +18,8 @@ import data_correction as base   # noqa: E402  (its walk forward and its compari
 from common import RESULTS   # noqa: E402
 
 func = base.func
+if not hasattr(func, 'tech_analyse2'):
+    raise SystemExit('Run this test with CaSa 0.1.42b2 or older: the alarms no longer stand on this score.')
 NEW2, NEW3 = func.tech_analyse2, func.tech_analyse3
 
 

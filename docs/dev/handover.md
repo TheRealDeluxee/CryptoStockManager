@@ -16,9 +16,10 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Beta 0.1.42b2 committed and tagged** (`beta-0.1.42b2`, 23/12/2026; pushed only if `origin` has the tag): Chart Activity (-15 to +15) instead of the
-  chart score, the signal Activity>6; status.md, decisions.md. Not seen in Telegram.
-- **Newest beta: 0.1.42b1** (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
+- **Newest beta: 0.1.42b3** (tag `beta-0.1.42b3`, 23/12/2026): Chart Activity 0 to 15 without a sign, the new line Situation, the
+  bars as a rating (full and green = good), Activity>6 and Oversold on the new number. Not seen in Telegram.
+- Beta 0.1.42b2 before it (tag `beta-0.1.42b2`, 23/12/2026): Chart Activity from -15 to +15, volume axis in multiples.
+- Beta 0.1.42b1 before it (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
   target and "➕ Add target" (`telegram_bot._strategy_view`). Not seen in Telegram.
 - **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`). It adds `/portfolio` as a menu (Overview, Transactions,
   Strategy; `telegram_bot._PORTFOLIO_MENU`, `_transactions_page`, `tests/test_portfolio_menu.py`); the command
@@ -41,7 +42,7 @@ the repo is public. Last update: 23/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **992 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **1017 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -55,15 +56,14 @@ the repo is public. Last update: 23/12/2026.
 
 ## 3. Files involved (last session)
 
-- `func.py`: `PERCENTILE_EMPTY` (with the result of the bot test in its comment), `privacy_telegram`,
-  `privacy_guide`, `older_text`, `create_pnl_image(amounts=)`.
-- `classes.py`: `read_privacy`, `set_privacy_setting`, `update_config` (`[privacy]`), `target_text`.
-- `main.py`: `load_privacy`, the queue command `reload_privacy`, the position lines of the Guide request.
-- `telegram_bot.py`: `_cmd_privacy`, `_cb_privacy`, `_SETTINGS_MENU` (six buttons).
-- `install_casa.bat`: `newest_releases`, `choose_release`, `installed_version`, `tag_key`, `tag_name`.
-- Report a problem: `func.hide_amounts`, `report_log`; `main.report_details`, `report_url`, `report_hardware`,
-  `package_versions`, `send_report`; `telegram_bot._cmd_report`; `tests/test_report.py`; the forms
-  `.github/ISSUE_TEMPLATE/*.yml` (add with `git add -f`: `/.github/` is in `.git/info/exclude`).
+- `func.py`: `activity_points`, `activity_of`, `activity_word`, `activity_text`, `situation`, `situation_days`, `earlier_zones`, `percentile_bar`,
+  `analysis_details` (`row`, `line`), `alarm` (codes 141 and 151), `create_table_image`.
+- `classes.py` (`state.situations`, `get_summary`), `main.py` (`AI_API_TASKS`, `DEMO_TRIGGERS`, journal "8/15").
+- `backtests/situation.py` (new), `old_score.py` (new, the score until 0.1.42b2 for old tests), `trials.csv`.
+- Pictures: `docs/figures/activity_scale.png`, `activity_steps.gif`, `situation.png` (drawn by `_archiv/docs_tools/draw_activity.py`),
+  `docs/daily_summary.jpg`, `docs/telegram_message.jpg`, `docs/casa_demo.gif` (one line replaced).
+- Tests (private): `test_situation.py`, `test_chart_activity.py`, `test_analysis.py` and seven others.
+- Before that session:
 - Pages: `PRIVACY.md`, `SECURITY.md`, `docs/security.md` (new or rewritten), all of `docs/*.md` reworked,
   `readme.md` ("Support CaSa", "Latest Version" per month, table rows), `docs/roadmap.md`,
   `docs/dev/sponsors-profile.md`; pictures `docs/telegram_message.jpg`, `telegram_message_diag.jpg`,
@@ -74,6 +74,8 @@ the repo is public. Last update: 23/12/2026.
 
 ## 4. What changed (last session)
 
+- 23/12/2026: the points of Chart Activity no longer cancel each other; what happens stands in its own line; a bar always says how
+  good a value is (decisions.md, last three entries). Backtest: no edge; Oversold worse than its old form in the neutral group.
 - Privacy switches (`/settings` → Privacy): quantities, average cost and euro amounts become percentages,
   separately for CaSa's messages and for the Guide request.
 - Review of security, privacy and law: `PRIVACY.md`, pages without absolute promises, no claim of GDPR
@@ -104,8 +106,10 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 - **Ideas without an edge** (backtesting.md): do not offer them as signals. Stop searching a return edge; judge
   alarms by risk information, rarity and plan discipline.
 - **A higher word limit for the Guide** made the answers longer (a test reminds of it): keep 350.
-- The names "Chart Activity" and "Investment Risk" are the user's (23/12/2026): do not offer a rename again. Only
-  high and low, never good/bad or positive/negative for the number; it is the internal score, no rank.
+- **A count can miss what the program does:** the backtest first took the days before from the full window, the program from the
+  shortened one. Compare with `func.alarm` before reading any result (`situation.py check`).
+- The names "Chart Activity" and "Investment Risk" are the user's (23/12/2026): do not offer a rename again. The
+  number has no direction and is no rating; the situation is never called a chance or a signal.
 - **Nothing stands before a rise that can be used** (23/12/2026, 32 figures, pairs, sets of three, models): do not
   offer a "chance of a rise" and no further search on daily prices.
 
@@ -122,8 +126,9 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
-0. Beta 0.1.42b2: push of commit and tag only on the user's yes. After it: look at a real message, the evening table and a Guide answer. `docs/telegram_message.jpg` and
-   `docs/casa_demo.gif` have two replaced lines; new recordings by the user would be better.
+0. **First:** beta 0.1.42b3 in Telegram. The user chose the new Oversold (told that it did worse in the neutral group). Look at a real
+   message (width of the words `below` / `mixed`), the evening table and a Guide answer. `docs/casa_demo.gif` shows the old bars
+   and an old trigger text: a new recording by the user is needed.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
    beta 0.1.42b2, not seen in Telegram. The animation in
    `docs/alerts.md` shows the new axis, the user's recordings (`telegram_message_diag.jpg`, `casa_demo.gif`) the old one.
