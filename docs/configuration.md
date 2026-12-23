@@ -48,7 +48,8 @@ File: `[targets]` in [strategy.txt](#strategytxt)
 In the file: a line in `[strategy]` of [strategy.txt](#strategytxt)
 
 **Write down my own rules for the AI**<br>
-Only in the file: `[strategy]` in [strategy.txt](#strategytxt)
+`/strategy` → **Strategy text** → **Change**<br>
+In the file: `[strategy]` in [strategy.txt](#strategytxt)
 
 **Create a plan with buy zone, sell zone and stop**<br>
 `/plan_alert`<br>
@@ -97,8 +98,8 @@ Written by: `/record`<br>
 Do you edit it?: No
 
 **`strategy.txt`**<br>
-Written by: `/strategy` (target weights)<br>
-Do you edit it?: Only for your own rules for the AI
+Written by: `/strategy` (target weights, risk profile and your own rules)<br>
+Do you edit it?: Not needed
 
 **`planalert.ini`**<br>
 Written by: `/plan_alert`<br>
@@ -677,10 +678,12 @@ MSFT       = 5
 
 [strategy]
 Risk profile: balanced
-A world ETF is the base, single stocks are additions.
-I buy quality companies after a clear fall, when the price has turned up again.
-Holding period: at least one year. No leverage.
-Loss budget per new position in EUR: 100
+A world ETF is the base.
+Single stocks are additions.
+I buy quality after a clear fall,
+when the price has turned up again.
+Holding period: at least one year.
+Loss budget per position in EUR: 100
 ```
 
 **`[targets]`**<br>
@@ -729,6 +732,15 @@ class and the ratio itself and can only make the Guide's answer stricter; the re
 The limits are rules of thumb, not tested values. Choose the profile that fits what you can afford to lose, not only what you
 dare. An older CaSa passes the line on to the AI as part of your text.
 
+#### Comparison ETF
+
+For a single company the Guide asks whether it offers more than your world ETF ([Strategy fit](glossary.md#strategy-fit)). It takes
+the ETF with your largest target. To choose another one, write a line of its own into `[strategy]`:
+
+```ini
+Comparison ETF: VWCE.DE
+```
+
 **[targets]**: for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are
 independent: a target does not switch the alarms on or off. Each alarm and info of the asset ends with the line
 `Share / Target: 3.0 % / 5 % (about 420 € below the target)`, or without the amount when the target is reached
@@ -738,8 +750,8 @@ signal: whether it is a good moment is up to you.
 **In Telegram:** the target weights are easiest to set with `/strategy` (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
 `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write
-`strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are written in the
-file.
+`strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are
+read and changed with `/strategy` → **Strategy text**; the file before the change is kept as `strategy.txt.bak`.
 
 <details>
 <summary>Details: above the target and special cases</summary>
@@ -1101,6 +1113,7 @@ meant to be changed, if you want to.
 | [alarm_journal.csv](#alarm_journalcsv-created-automatically) | Every alarm and what the price did afterwards |
 | [guide_journal.csv](#guide_journalcsv-created-automatically) | Every Guide (API) answer and what the price did afterwards |
 | `plan_meta.json` | What CaSa remembers next to each plan ([planalert.ini](#planalertini-optional)) |
+| `strategy_fit.json` | The last [strategy fit](glossary.md#strategy-fit) of each company |
 | [pattern_labels](#pattern_labels-folder-created-automatically) | Your verdicts on chart patterns |
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
@@ -1159,8 +1172,8 @@ and day once. This shows over time whether the alarms also work on new data and 
 1st of each month the report comes with the evening summary:
 
 ```text
-Alarm            n  weeks    20d    60d
-Oversold        17    2/3   +1.4   +2.0
+Alarm            n weeks   20d   60d
+Oversold        17   2/3  +1.4  +2.0
 ```
 
 **`n`**<br>
@@ -1192,9 +1205,9 @@ Insufficient data). 4 and 13 weeks later CaSa fills in what the price did. On th
 follows the alarm journal:
 
 ```text
-Rating       n  weeks     4w    13w    low
-Attractive   3    1/2   +2.1   +4.0   -6.5
-Balanced    11    4/7   -0.8   -1.5   -9.0
+Rating     n weeks    4w   13w   low
+Attract.   3   1/2  +2.1  +4.0  -6.5
+Balanced  11   4/7  -0.8  -1.5  -9.0
 ```
 
 **`n`**<br>

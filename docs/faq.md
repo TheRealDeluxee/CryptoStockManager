@@ -114,9 +114,14 @@ bills each request. The table is in [Features](features.md#two-ways-to-ask-an-ai
 No. The line `Opportunity` is the same for every profile. Only the second line changes: it says whether a purchase fits the limits
 of your profile. See [Risk profile](configuration.md#risk-profile).
 
+**Does "Strategy fit: Good" mean that I should buy?**
+No. It says that the company suits your portfolio in the long run. Whether today is a good moment is a question of its own: see
+the lines above it and [Strategy fit](glossary.md#strategy-fit).
+
 **What does the AI get to see?**
 The request contains the figures of the asset and, to fit the answer to you, your position in it (quantity, average
-cost, profit or loss), your target weight, your plan, your own rules and your risk profile from `strategy.txt`. With Guide (File) you
+cost, profit or loss), your target weight, your plan, your own rules and your risk profile from `strategy.txt`. For a single
+company it also contains the list of your stocks and ETFs with target and share in percent, without amounts. With Guide (File) you
 see the whole text before you upload it, and it goes to the AI app you choose. With Guide (API) it goes to Anthropic.
 
 ## Your data

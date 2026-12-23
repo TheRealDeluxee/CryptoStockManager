@@ -54,7 +54,7 @@ File: `planalert.ini`, `events.ini`, `strategy.txt`<br>
 Kept until: you delete them
 
 **A record of sent alarms and Guide ratings, with prices and the Guide's reason when it suggested no plan**<br>
-File: `alarm_journal.csv`, `guide_journal.csv`<br>
+File: `alarm_journal.csv`, `guide_journal.csv`, `strategy_fit.json` (the last strategy fit per company)<br>
 Kept until: you delete them
 
 **The log: what CaSa did, with the total value of your positions in the evening line**<br>
@@ -155,9 +155,12 @@ to you:
 
 - your position in this asset: quantity, average cost, value, profit or loss, and its share of your holdings;
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
-- your own rules and your risk profile from `strategy.txt`.
+- your own rules and your risk profile from `strategy.txt`;
+- for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
+  share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
+  [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
 
-It holds no name, no address, no account number and no other asset of yours.
+It holds no name, no address and no account number.
 
 **Where the request goes**<br>
 Guide (File): To you, as a file in Telegram. You upload it to an AI app of your choice<br>
@@ -182,7 +185,7 @@ only when you tap the button below it.
   With it on: No quantity, no average cost and no euro amount of a position in what CaSa sends you: profit or loss and the share of your portfolio in percent instead. Charts are drawn as for a watched asset (no line at your average cost), the evening table shows percentages, the weekly trading result is not sent, and the log no longer names the value of your positions
 
   **Guide request**<br>
-  With it on: The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount
+  With it on: The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount. The list of your stocks and ETFs has percentages only and stays
 
   What stays: `/record` and `/transactions` show what you recorded, because you ask for exactly that. Messages already in the chat are not changed. From a profit in percent and the price, the average cost can be worked out. With only **Messages** on, an AI answer can repeat an amount it got in the request: switch on both. Your own text in `strategy.txt` is sent as it is.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.

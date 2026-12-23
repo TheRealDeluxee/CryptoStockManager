@@ -481,6 +481,14 @@ free (of 100 %). Below it one button per stock and ETF that has a target, the hi
    **➕ Add target** again.
 3. The overview comes back for the next asset. **✅ Done** closes it, **⬅ Back** shows the menu `/portfolio`.
 
+**Strategy text** shows your own rules for the Guide. **Change** lets you write them anew:
+
+1. Tap the text to copy it, when you want to change only a part.
+2. Send the whole new text as one message, at most 3,500 characters.
+3. CaSa shows it once more. **✅ Save** replaces the old text, **✖ Cancel** keeps it.
+
+Targets and risk profile stay as they are.
+
 **Risk profile** opens a page with three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
 
@@ -489,7 +497,7 @@ A number above the free rest is rejected. The shares are shown in the messages f
 <details>
 <summary>Details: where it is saved, your own rules, typed form</summary>
 
-- The targets are saved in `strategy.txt`. In the same file, section `[strategy]`, you can write your own rules
+- The targets are saved in `strategy.txt`. In the same file, section `[strategy]`, are your own rules
   for the AI Guide ([Configuration](configuration.md)).
 - Target weights exist for stocks and ETFs only, not for crypto.
 - `/strategie` does the same as `/strategy`.
@@ -660,7 +668,8 @@ trend (about 1 minute). The question loses its buttons after the tap, so a secon
 - On top a short verdict: the main finding, its reason and when to check again (a condition and a date at the
   latest).
 - **At a glance** and **Price levels**: CaSa's own figures, not the AI's.
-- Four open sections: why, what speaks against it, the 3-month plan and the 5-year plan.
+- Open sections: why, what speaks against it, the 3-month plan and the 5-year plan. For a single company also whether it fits
+  your strategy.
 - A trading plan with the values for `planalert.ini`, only when it has a real chance of success. Otherwise
   "No plan:" and why.
 
@@ -680,13 +689,16 @@ The two Record buttons stay after saving.
 
 - **At a glance** starts with `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data. That is the
   Guide's rating for the next three months. With a [risk profile](configuration.md#risk-profile) a second line says whether a
-  purchase fits it (in an AI app it reads `Profile fit:` and CaSa cannot check it). Then CaSa's own figures follow: the Investment risk, and
+  purchase fits it (in an AI app it reads `Profile fit:` and CaSa cannot check it). For a single company
+  `Strategy fit:` says whether it belongs into your portfolio at all ([what it means](glossary.md#strategy-fit)). Then CaSa's own figures follow: the Investment risk, and
   `Price condition:` No plan, Not yet met, Met, Invalidated or Unable to verify, with the condition CaSa watches.
   With a stop in the plan also `Potential`, `Downside to stop`, `Risk distance` in daily ranges and the
   `Potential/risk ratio`.
-- **The four sections.** "Why" and "what speaks against it" each have their own headline that says what was found
+- **The sections.** "Why" and "what speaks against it" each have their own headline that says what was found
   for this asset; the second one names the confirmed dates of the next 4 weeks in one line. Then the 3-month plan
   and the 5-year plan. Claude searches the web for news.
+- **Does it fit your strategy?** For a single company, when you have written down rules or targets: what it adds to your stocks
+  and ETFs, its drawbacks, at most one alternative and whether following it is worthwhile.
 - **Checked, nothing relevant.** When needed, a short last section names the checks that brought nothing for the
   rating (for example big investors), without details, so the text stays short.
 - **Follow-up.** When the asset already has a plan or an earlier Guide answer, the answer is a follow-up: what was

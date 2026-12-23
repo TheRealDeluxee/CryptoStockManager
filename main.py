@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b5"
+VERSION = "0.1.42b6"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -514,6 +514,81 @@ def profile_text(profile):
             f"purchases are not affected.")
 
 
+def comparison_etf(targets, shares, text):
+    """The ETF a single stock is compared with: the line "Comparison ETF: ..." of the strategy text, else the ETF with the
+    largest target, else the largest one held; '' without any."""
+    chosen = cl.comparison_etf_line(text)
+    if chosen:
+        return chosen
+    held = sorted((row for row in shares if row[2]), key=lambda row: -row[2])
+    for key in [row[0] for row in shares if row[0] in targets] + [row[0] for row in held]:
+        try:
+            if func.is_etf(key[1]):
+                return key[1].upper()
+        except Exception as error:   # extra information: must not stop the Guide
+            func.log_print(f"{key[1]}: ETF or not is unknown: {error}", 'WARN')
+    return ''
+
+
+SHARES_MAX = 40   # so many stocks and ETFs in the Guide request; the smallest ones beyond it are only counted
+
+
+def portfolio_text(symbol, asset_type='stock'):
+    """My stocks and ETFs with target and share now for the strategy check of the Guide: percentages only, never an amount.
+    With the comparison ETF and the last strategy fit. '' without targets and without a strategy text."""
+    try:
+        targets, text = cl.read_strategy()
+        held, names = cl.held_assets(cl.read_transactions()), cl.read_assets()
+    except (OSError, ValueError, configparser.Error) as error:
+        func.log_print(f"Strategy check of the Guide without the portfolio: {error}", 'WARN')
+        return ''
+    if not targets and not text:
+        return ''
+    asked, shares = (asset_type, symbol.lower()), cl.stock_shares(targets, cl.position_values, held)
+    lines = []
+    for key, target, now in shares[:SHARES_MAX]:
+        line = f"- {names.get(key, key[1].upper())} ({key[1].upper()}): " + ('no target' if target is None else f"target {target:g} %")
+        line += ', share now not known' if now is None else f", now {now:.1f} %"
+        if target is not None and now is not None:
+            line += f" ({now - target:+.1f} points)"
+        lines.append(line + (' - the asset of this request' if key == asked else ''))
+    if len(shares) > SHARES_MAX:
+        lines.append(f"- {len(shares) - SHARES_MAX} smaller ones, not listed")
+    if not lines:
+        lines.append('- none, no targets and no holdings recorded')
+    total = sum(targets.values())
+    result = ["My stocks and ETFs (percent of all my stocks and ETFs, crypto not counted; target = wanted, now = actual):", *lines,
+              f"My targets add up to {total:g} %." if targets else 'I have set no targets.']
+    if asked not in {row[0] for row in shares}:
+        result.append('The asset of this request: no target, not held.')
+    if any(row[2] is None for row in shares):
+        result.append('The actual shares are not known at the moment (not every holding has been analysed since the start).')
+    result.append(f"Comparison ETF: {comparison_etf(targets, shares, text) or 'none of my own, use an all-world ETF'}.")
+    earlier = cl.read_strategy_fits().get(f"{asset_type}|{symbol.lower()}")
+    if earlier:
+        result.append(f"Earlier strategy fit of this company: {earlier['fit']} on {earlier.get('date', 'an unknown day')}"
+                      + (f" (reason then: {earlier['reason']})" if earlier.get('reason') else '') + '.')
+    return '\n'.join(result)
+
+
+# The part of the Guide task for a single company when there is a strategy (the user, 23/12/2026): is it worth owning and
+# following at all? The comparison with the world ETF moves here from the 5-year plan. CaSa reads the line (classes.strategy_fit).
+STRATEGY_TASK = """STRATEGY FIT
+A question of its own beside the rating: do I want to own this company at all, and is following it worth my time? Judge it for years, from the business and my strategy: a missing entry signal never makes it worse, a low price or a good chart never makes an unsuitable company better. Keep apart an excellent company, an attractive price and a sensible addition to my portfolio. How much the price fluctuates, my limit for the risk class and my entry rules belong to the rating and the profile: do not count them here a second time. Write below the line "Opportunity: ..." (and below "Profile fit: ..." when that is asked for) one line that starts with exactly "Strategy fit: Good", "Strategy fit: Limited", "Strategy fit: Poor" or "Strategy fit: Insufficient data", then " - " and the main reason in at most 15 words (CaSa reads this line). "Good": a candidate for my target portfolio with a clear benefit beyond the comparison ETF. "Limited": worth following only for a special opportunity that my rules allow, not as a lasting position. "Poor": hardly worth following even for that. "Insufficient data": essential facts about the business or my strategy are missing; unknown actual shares alone are no such reason - then judge with my targets and say so.
+Check the business model, its competitive advantage, profitability, debt, need for capital and long-term growth against my strategy; which industries, countries, currencies and dependencies of my list "My stocks and ETFs" it adds or doubles; how much of it the comparison ETF already holds (only from current figures of the fund with their date; not found means "not checked", never an estimate); and whether a benefit that can be explained pays for the risk of a single company - most single stocks did worse than the whole market over their listed life (Bessembinder 2018). Without a clear benefit the comparison ETF is the better place for the money: say so. Keep my targets (wanted) apart from the shares now (actual). For an asset with a target or in my portfolio, check whether the reason for it still holds. An earlier strategy fit stays unless something concrete has changed since: name it when you change the word.
+Name at most one alternative in the short answer, as "worth checking", with one current fact and its source that speaks for it: a competitor, a company with the same source of growth or one that suits my list better. Never choose it for its past price rise, never call it better without comparable current figures for both, and name none when none convinces: this company can be the best choice, and so can no further single stock. A change of my targets is only a proposal with its reason, and my own limits are never loosened. Only when my targets add up to 95 % or more, say which target would have to shrink and whether that exchange is justified.
+The section for it stands directly before "# 5-year plan", with the fixed headline "# Does it fit your strategy?" and at most 80 words: what the company adds, its main drawbacks, the alternative if there is one, whether following it is worthwhile and what would change this judgement. The comparison with the ETF stands only here; the 5-year plan agrees with this section and does not repeat it.
+
+"""
+# with STRATEGY_TASK: the passages of the Guide task that change (each must be there, _task_part)
+STRATEGY_FORM = [('at most 350 words without the plan block', 'at most 430 words without the plan block'),
+                 ('Layout - five sections and, when needed, a short sixth,', 'Layout - the five sections below, the one of '
+                  'STRATEGY FIT before the 5-year plan and, when needed, a short last one,')]
+STRATEGY_SEARCHES = 'At most four of your web searches serve this check.\n'   # API only: news and dates need the others
+STRATEGY_DETAILS = """One subsection of the details, "Alternatives", holds the strategy check in full. For a company without a target that I do not hold, compare it there with up to three alternatives and the comparison ETF in one table with the same criteria for all: a direct competitor, a company with the same source of growth and one that suits my list better (from another industry only with the reason why it suits my strategy). Criteria: business and growth, profitability, debt, valuation, main risk, what it adds to my list - current figures with source and date, "not found" where there is none. Then two or three sentences: which one suits my strategy best and why, or that the figures do not allow an order.
+"""
+
+
 # The part of the Guide task for a chosen risk profile: without one the request stays as it was. The rating is the same for
 # every profile (the user, 23/12/2026); CaSa checks the line afterwards (classes.checked_fit).
 PROFILE_TASK = """RISK PROFILE
@@ -834,7 +909,8 @@ FILE_BLOCK_PLACES = (('block after its short explanation', 'block in the appendi
 # line "Opportunity: ..." stays English (CaSa reads it), the code blocks as specified (the bot reads them).
 GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
 GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {language} instead of English. Keep in "
-                       "English only the line 'Opportunity: ...' (and 'Profile fit: ...') below the first headline; inside the "
+                       "English only the line 'Opportunity: ...' (and 'Profile fit: ...' and the words 'Strategy fit: Good', "
+                       "'Limited', 'Poor' or 'Insufficient data') below the first headline; inside the "
                        "code blocks keep every key word and the format of dates and numbers "
                        "exactly as specified.")
 
@@ -863,6 +939,10 @@ GUIDE_OPTIONAL = [
     ('strategy', _task_part('If Position names my long-term buying strategy', 'when the rating rests on it.\n')),
     ('strategy', _task_part(' With a buying strategy in Position, end this section', 'does not justify selling at any price.')),
 ]
+# moves to the section of STRATEGY_TASK when that is part of the request
+ETF_PASSAGE = _task_part(' for a single stock why it rather than more of the world stock market', 'say so when nothing clear,')
+for _old, _new in STRATEGY_FORM:
+    _task_part(_old, _old)
 
 
 def guide_request(question, plan_command=None, event_command=None, language='en', details=False, context=None):
@@ -878,9 +958,16 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
             task = task.replace(passage, '')
     if context and context.get('profile'):
         task = task.replace('\nFORM\n', '\n' + PROFILE_TASK + 'FORM\n', 1)
+    if context and context.get('fit'):
+        for old, new in STRATEGY_FORM + [(ETF_PASSAGE, '')]:
+            task = task.replace(old, new)
+        task = task.replace('\nFORM\n', '\n' + STRATEGY_TASK.rstrip('\n') + '\n' + ('' if details else STRATEGY_SEARCHES)
+                            + '\nFORM\n', 1)
     question, task = without_output_part(question, task)
     if details:
-        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE).replace(GLANCE_API_RULE, GLANCE_FILE_RULE) + FILE_DETAILS
+        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE).replace(GLANCE_API_RULE, GLANCE_FILE_RULE) + (
+            FILE_DETAILS.replace('At the very end, one more section', STRATEGY_DETAILS + 'At the very end, one more section')
+            if context and context.get('fit') else FILE_DETAILS)
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
     if event_command:
@@ -2355,6 +2442,11 @@ class CryptoStockManager:
             strategy, profile = '', None
         if profile:
             strategy = f"{strategy}\n{profile_text(profile)}".strip()
+        # a single company: does it fit my strategy? Only then my other stocks and ETFs are part of the request (in percent)
+        shares = portfolio_text(symbol) if (asset_type == 'stock' and not func.is_commodity(symbol)
+                                            and not func.is_etf(symbol)) else ''
+        if shares:
+            strategy = f"{strategy or 'No rules of my own.'}\n{shares}"
 
         price = float(df['Price'].iloc[-1])
 
@@ -2643,7 +2735,7 @@ class CryptoStockManager:
             extras['context'] = {'crypto': asset_type == 'crypto',
                                  'company': asset_type == 'stock' and not (commodity or etf),
                                  'follow_up': current is not None or bool(earlier) or '(passed)' in saved_dates,
-                                 'strategy': bool(target), 'profile': bool(profile)}
+                                 'strategy': bool(target), 'profile': bool(profile), 'fit': bool(shares)}
             extras.update(profile=profile, risk_class=investment['class'] if investment else None)
             extras.update(condition=condition[0], ratio=found['ratio'] if found else None,
                           stop=current['stop'] if current and current['status'] != 'ended' else None,
@@ -2723,10 +2815,12 @@ class CryptoStockManager:
         glance = extras.get('glance', '')
         if rating:   # shown once, in "At a glance" with CaSa's own lines
             text = re.sub(r'(?im)^[\s*_>#-]*Opportunity[*_]*\s*:.*\n?', '', text, count=1)
-            glance = glance.replace(RATING_LINE, f"Opportunity: {rating}" + self._profile_line(text, block, rating, extras))
+            glance = glance.replace(RATING_LINE, f"Opportunity: {rating}" + self._profile_line(text, block, rating, extras)
+                                    + self._fit_line(asset_type, symbol, text, extras))
         else:
             glance = glance.replace(RATING_LINE + '\n', '').replace(RATING_LINE, '')
         text = re.sub(r'(?im)^[\s*_>#-]*Profile fit[*_]*\s*:.*\n?', '', text)   # it stands in "At a glance"
+        text = re.sub(r'(?im)^[\s*_>#-]*Strategy fit[*_]*[ \t]*:.*\n?', '', text)
         text = with_glance(text, glance)   # CaSa's own figures below the short verdict
         head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
@@ -2798,6 +2892,22 @@ class CryptoStockManager:
                    + (html.escape('\n'.join(suggested)) + '\n' if suggested else '')
                    + f"{warning}{replaces}".lstrip('\n'),
                    [[('✅ Save as plan', f'aiplanok|{key}')]] + buttons)
+
+    @staticmethod
+    def _fit_line(asset_type, symbol, text, extras):
+        """'\\nStrategy fit: Limited (worth following only for a special opportunity)' for "At a glance", with the earlier word
+        when it changed; '' when it was not asked for or the Guide gave none. Kept for the next request (strategy_fit.json)."""
+        found = cl.strategy_fit(text) if (extras.get('context') or {}).get('fit') else None
+        if not found:
+            return ''
+        fit, reason = found
+        earlier = cl.read_strategy_fits().get(f"{asset_type}|{symbol.lower()}")
+        try:
+            cl.save_strategy_fit(asset_type, symbol, fit, reason)
+        except OSError as error:   # extra information: the paid answer is shown anyway
+            func.log_print(f"{cl.STRATEGY_FIT_FILE} not written: {error}", 'WARN')
+        before = (f"; {earlier.get('date', 'before')}: {earlier['fit']}" if earlier and earlier['fit'] != fit else '')
+        return f"\nStrategy fit: {fit} ({cl.STRATEGY_FITS[fit]}{before})"
 
     @staticmethod
     def _profile_line(text, block, rating, extras):

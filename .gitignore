@@ -15,6 +15,7 @@ Thumbs.db
 /assets.ini
 /assets.ini.bak
 /strategy.txt
+/strategy.txt.bak
 /events.ini
 /planalert.ini
 /valuealert.ini
@@ -25,6 +26,7 @@ Thumbs.db
 /alarm_journal.csv.bak
 /guide_journal.csv
 /plan_meta.json
+/strategy_fit.json
 /ai_prompt.txt
 /ai_prompt.old.txt
 /logfile*.txt

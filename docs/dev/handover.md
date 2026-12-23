@@ -16,7 +16,10 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b5** (tag `beta-0.1.42b5`, 23/12/2026): the Situation follows a breakout for 40 days (held, lost) and names a higher
+- **Newest beta: 0.1.42b6** (tag `beta-0.1.42b6`, 23/12/2026): Strategy fit in the Guide, the page "Strategy text" of `/strategy`, larger print in the pictures,
+  narrower journals and buttons, the mobile check in `CLAUDE.md`. Details: status.md, first two entries. Not seen in Telegram.
+  Next: a paid trial with nine Guide answers (about 2.70 USD, ask first).
+- Beta 0.1.42b5 before it (tag `beta-0.1.42b5`, 23/12/2026): the Situation follows a breakout for 40 days (held, lost) and names a higher
   low and a lower high. Not seen in Telegram.
 - Beta 0.1.42b4 before it (tag `beta-0.1.42b4`, 23/12/2026): the line Situation always stands in the daily analysis, without points and
   with fixed conditions per name (`func.find_situation`); Activity>6 looks at Chart Activity alone (up and down, no direction); a risk
@@ -47,7 +50,7 @@ the repo is public. Last update: 23/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **1045 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **1073 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -81,6 +84,7 @@ the repo is public. Last update: 23/12/2026.
 
 ## 4. What changed (last session)
 
+- 23/12/2026: the Guide says whether a company fits the user's strategy; the request holds the stocks and ETFs in percent (PRIVACY.md).
 - 23/12/2026: Situation always shown; further situations from the books (patterns, gaps, failed breakout, 52-week high ...). They come
   as often on coin-flip prices: descriptions only, no alarm.
 - 23/12/2026: Activity>6 triggers on the number alone; the user judges the day by the line Situation (decisions.md, last entry).

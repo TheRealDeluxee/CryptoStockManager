@@ -199,6 +199,8 @@ CaSa is updated often. The stable version is **0.1.41**; the points marked "beta
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
 - You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it. *(beta)*
+- For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money. *(beta)*
+- You can read and change your own rules for the AI in the chat, without opening a file. *(beta)*
 - The strategy page shows only the stocks you have set a target for; the others are behind one button. *(beta)*
 - Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.

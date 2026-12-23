@@ -75,8 +75,6 @@ came out. So far no signal showed a proven advantage over an ordinary day
   only, never with trading rights.
 - [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on ATR, e.g. at
   most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
-- [ ] **Investment rules in Telegram:** read and change your own rules for the Guide in the chat. Today they are
-  written into the file `strategy.txt` ([Configuration](configuration.md#strategytxt)).
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 
@@ -110,7 +108,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (38 entries)</summary>
+<summary>What is already part of CaSa (40 entries)</summary>
 
 **Usability**
 
@@ -150,6 +148,9 @@ Ideas that are only built when a test or a precondition allows it.
   its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
   comes as a file for any AI chat.
 - [x] **Risk profile:** cautious, balanced or risk-taking. The Guide's answer says in a line of its own whether a purchase fits it.
+- [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
+  stocks and ETFs and your world ETF.
+- [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 

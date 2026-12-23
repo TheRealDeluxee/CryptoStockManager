@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b6] – 2026-12-23 (beta)
+
+### Added
+- **Strategy fit** in the Guide, for single companies and only with rules or targets in `/strategy`: Good, Limited, Poor or Insufficient data. It says whether the company belongs into your portfolio at all, apart from the rating for three months and from your risk profile. A new section "Does it fit your strategy?" (at most 80 words) compares it with your stocks and ETFs and with your world ETF and names at most one alternative; Guide (File) compares up to three in the details. The last answer is kept (`strategy_fit.json`), a change is shown
+- For this the Guide request holds the list of your stocks and ETFs with target and share **in percent** (no amounts, no crypto), see PRIVACY.md. A line `Comparison ETF: ...` in the strategy text chooses the ETF; otherwise the one with your largest target counts
+- `/strategy` → **Strategy text**: read your own rules in the chat and change them. The new text is shown once more before it is saved; the file before it stays as `strategy.txt.bak`
+
+### Changed
+- Pictures in Telegram are readable on a phone without zooming: larger small print in the daily screening, the daily P&L, the transactions, the trading result and the chart (legend, "usual", the line below the chart); the daily P&L with shares is narrower
+- The alarm journal and the Guide journal have narrower tables: every line fits a phone
+- Long names in the button lists of `/smart_alert` and `/strategy` are shortened, so that on/off and the % stay readable; the two privacy buttons stand below each other, "Back" below Add and Delete has its own row
+
 ## [0.1.42b5] – 2026-12-23 (beta)
 
 ### Added

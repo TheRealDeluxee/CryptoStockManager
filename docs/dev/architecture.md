@@ -185,7 +185,7 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 (`type;symbol;name;action;qty;price;net amount;date;wallet`), `alarm_journal.csv`, `guide_journal.csv`, `ai_prompt.txt`,
 `logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
 `func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
-(`save_daily_results` / `load_daily_results`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
+(`save_daily_results` / `load_daily_results`), `strategy_fit.json` (last strategy fit per company, `cl.read_strategy_fits`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
 reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day). Formats: [configuration.md](../configuration.md).
 `pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when
 `config.ini [beta] patterntraining = yes`, read by `cl.read_beta` into

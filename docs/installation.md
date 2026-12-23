@@ -261,11 +261,15 @@ The four steps: [1 Write the image](#step-1-write-the-image) · [2 Log in once](
 
 ### Hardware
 
-| | Minimum | Recommended |
-|---|---|---|
-| Raspberry Pi | Pi 4, 2 GB | Pi 5, 8 GB (room for an own AI model) |
-| Storage | microSD 32 GB, A2 | NVMe SSD (M.2 HAT) |
-| Extras | official power supply | official 27 W power supply, Active Cooler |
+**Minimum**<br>
+Raspberry Pi: Pi 4, 2 GB<br>
+Storage: microSD 32 GB, A2<br>
+Extras: official power supply
+
+**Recommended**<br>
+Raspberry Pi: Pi 5, 8 GB (room for an own AI model)<br>
+Storage: NVMe SSD (M.2 HAT)<br>
+Extras: official 27 W power supply, Active Cooler
 
 64-bit only (Pi 3, 4, 5, Zero 2 W); the Zero 2 W (512 MB) is too small. An AI model trained on the PC runs on the
 Pi 5 without an AI accelerator.

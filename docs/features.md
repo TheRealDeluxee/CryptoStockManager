@@ -275,7 +275,11 @@ How: `config.ini`
 
 **Your own rules**<br>
 How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
-How: `strategy.txt`
+How: `/strategy` → Strategy text
+
+**Strategy fit**<br>
+For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
+How: your rules or targets in `/strategy`
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
@@ -347,7 +351,8 @@ Guide (File): None<br>
 Guide (API): Your own Claude API key in `config.ini`
 
 **Your data:** the request holds the figures of the asset and, to fit the answer to you, your position in it,
-your target weight, your plan, your own rules and your risk profile. With Guide (File) you can read all of it first. With Guide (API)
+your target weight, your plan, your own rules and your risk profile. For a single
+company also the list of your stocks and ETFs in percent. With Guide (File) you can read all of it first. With Guide (API)
 it goes to Anthropic. See [Privacy](../PRIVACY.md#the-guide-and-ai-services).
 
 A plan or a date the AI proposes is saved only when you tap the button below the answer.

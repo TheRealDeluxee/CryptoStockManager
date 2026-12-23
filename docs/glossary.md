@@ -29,7 +29,7 @@ The terms in the order in which a message shows them:
 - **In the chart:** [EMA 12 and 26](#ema-12-and-26) · [Bollinger Bands](#bollinger-bands) ·
   [Volume profile](#volume-profile) · [Chart patterns](#chart-patterns) · [Phases (beta)](#phases-beta)
 - **Your own position:** [FIFO](#fifo) · [P&L](#pl) · [Loss limit](#loss-limit) ·
-  [Buy zone, sell zone, stop](#buy-zone-sell-zone-stop)
+  [Buy zone, sell zone, stop](#buy-zone-sell-zone-stop) · [Strategy fit](#strategy-fit)
 - **The tests:** [Backtest](#backtest) · [Edge](#edge)
 - [Other lines of a message](#other-lines-of-a-message)
 
@@ -1452,6 +1452,40 @@ CaSa checks none of the three prices. A stop in CaSa is a message after the dail
 broker. More: [Configuration](configuration.md) and [Features](features.md#investment-planning).
 
 **Why did I get no stop alert at noon?** Suppose the plan stop is €90. The price dips to €88 and closes at €92. The daily close did not trigger that stop. A separate [loss limit](#loss-limit) may still have been crossed during the day.
+
+### Strategy fit
+
+Example: `Strategy fit: Limited (worth following only for a special opportunity)`. The line stands in an answer of the
+[AI Guide](commands.md#ai-guide), for single companies only.
+
+**What it is.** The Guide's answer to the question: do you want to own this company at all, and is it worth your time to follow it?
+
+**How is that different from `Opportunity`?** An example: a very good company costs far too much today. `Opportunity` can be
+Unattractive, because it looks at the next three months. `Strategy fit` can still be Good, because it looks at the business, for
+years. The other way round, a cheap price does not make a company suit you.
+
+**The three lines, three questions**
+
+- **Opportunity:** is the situation attractive for the next three months?
+- **For your profile:** does a purchase today agree with your [risk profile](configuration.md#risk-profile) and your rules?
+- **Strategy fit:** does the company belong into your portfolio?
+
+**What it says**
+
+- **Good:** a candidate for your target portfolio. The company adds something your world ETF does not give you.
+- **Limited:** worth following only for a special opportunity, for example after a large fall. Not a lasting position.
+- **Poor:** hardly worth following.
+- **Insufficient data:** essential information is missing.
+
+**What the Guide looks at.** The business, its debts and its growth; what the company adds to your stocks and ETFs or doubles in
+them; and whether it offers more than your own world ETF. It may name one alternative as "worth checking". With Guide (File) the
+details compare up to three alternatives in a table.
+
+**Why does the answer stay the same next time?** A company does not change every week. CaSa keeps the last answer of Guide (API)
+and gives it to the next request. A change needs a reason, and the line then also shows the earlier word.
+
+**The trap.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is
+has not been tested. The line comes only when you have written down rules or targets (`/strategy`).
 
 ## The tests
 

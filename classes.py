@@ -690,6 +690,56 @@ def set_risk_profile(profile, path=STRATEGY_FILE):
     _write_lines(path, kept)
 
 
+STRATEGY_TEXT_MAX = 3500   # typed in Telegram: one message holds 4096 characters
+
+
+def strategy_text_error(text):
+    """Why a typed text cannot become the strategy text, '' when it can."""
+    if not text.strip():
+        return 'The text is empty.'
+    if len(text) > STRATEGY_TEXT_MAX:
+        return f"The text has {len(text)} characters, at most {STRATEGY_TEXT_MAX} fit here."
+    for line in text.splitlines():
+        if line.strip().lower() in ('[targets]', '[strategy]'):
+            return f"A line must not be '{line.strip()}': that starts a section of the file."
+        if line.strip().startswith(('#', ';')):
+            return f"A line must not start with '{line.strip()[0]}': CaSa would skip it as a comment."
+    return ''
+
+
+def set_strategy_text(text, path=STRATEGY_FILE):
+    """Writes the user's own rules to strategy.txt [strategy] in place of the old ones (/strategy -> Strategy text). Targets,
+    comments and the risk profile stay (a profile line in the new text counts); the file before it is kept as .bak."""
+    error = strategy_text_error(text)
+    if error:
+        raise ValueError(error)
+    ensure_strategy_file(path)
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    new = [line.rstrip() for line in text.strip().splitlines()]
+    profile = next((_risk_profile_of(line) for line in new if _risk_profile_of(line)), None) or read_risk_profile(path)
+    new = [line for line in new if _risk_profile_of(line) is None]
+    if profile:
+        new.insert(0, f"Risk profile: {profile}")
+    kept, section, at = [], None, None
+    for line in lines:
+        if line.strip().lower() in ('[targets]', '[strategy]'):
+            section = line.strip().lower()
+        elif section == '[strategy]' and not line.strip().startswith(('#', ';')):
+            continue
+        kept.append(line)
+        if section == '[strategy]':   # below the heading and its comments
+            at = len(kept)
+    if at is None:
+        kept += ['', '[strategy]']
+        at = len(kept)
+    if at < len(kept):   # [targets] stands below: an empty line between them
+        new.append('')
+    kept[at:at] = new
+    shutil.copy(path, path + '.bak')
+    _write_lines(path, kept)
+
+
 def profile_fit(text):
     """The line 'Profile fit: First part' of a Guide answer -> 'first part'; None without it or with another word."""
     match = re.search(r'^[\s*_>#-]*Profile fit[*_]*\s*:\s*[*_]*\s*([A-Za-z ]+)', text or '', re.IGNORECASE | re.MULTILINE)
@@ -718,6 +768,59 @@ def checked_fit(fit, profile, rating, risk_class, ratio):
     if fit == 'fits' and (risk_class is None or risk_class > rules['risk_class']):
         return 'first part', f"investment risk {risk_class}/7" if risk_class else 'the investment risk is not known'
     return fit, ''
+
+
+# Does a company belong into the user's portfolio at all (the user, 23/12/2026)? Three steps, each with what to do, instead of
+# "strong" and "good", which an AI cannot tell apart reliably. Apart from the rating (today) and the profile (a purchase).
+STRATEGY_FITS = {'Good': 'a candidate for your target portfolio', 'Limited': 'worth following only for a special opportunity',
+                 'Poor': 'hardly worth following', 'Insufficient data': 'essential information is missing'}
+STRATEGY_FIT_FILE = 'strategy_fit.json'   # the last answer per company: it should not change with every request
+
+
+def strategy_fit(text):
+    """The line 'Strategy fit: Limited - <reason>' of a Guide answer -> ('Limited', reason); None without it."""
+    match = re.search(r'^[\s*_>#-]*Strategy fit[*_]*[ \t]*:[ \t*_]*(' + '|'.join(STRATEGY_FITS) + r')\b[*_]*(.*)$', text or '',
+                      re.IGNORECASE | re.MULTILINE)
+    if not match:
+        return None
+    word = next(fit for fit in STRATEGY_FITS if fit.lower() == match.group(1).lower())
+    return word, ' '.join(match.group(2).strip(' \t-–—:.,*_').split())[:200]
+
+
+def read_strategy_fits(path=STRATEGY_FIT_FILE):
+    """{'stock|v': {'fit', 'reason', 'date'}}; {} when the file is missing or damaged (it only holds extras)."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            data = json.load(file)
+        return {key: entry for key, entry in data.items() if isinstance(entry, dict) and entry.get('fit') in STRATEGY_FITS}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def save_strategy_fit(asset_type, symbol, fit, reason, path=STRATEGY_FIT_FILE):
+    """Keeps the last strategy fit of a company for the next request. Missing data never replace an earlier answer."""
+    fits, key = read_strategy_fits(path), f"{asset_type}|{symbol.lower()}"
+    if fit == 'Insufficient data' and key in fits:
+        return
+    fits[key] = {'fit': fit, 'reason': reason, 'date': datetime.now().strftime('%d/%m/%Y')}
+    _write_lines(path, json.dumps(fits, indent=1, ensure_ascii=False).splitlines())
+
+
+def comparison_etf_line(text):
+    """'VWCE.DE' for a line "Comparison ETF: VWCE.DE" of the strategy text, '' without one."""
+    match = re.search(r'^\s*comparison etf\s*[:=]\s*([A-Za-z0-9.^-]{1,20})\s*$', text or '', re.IGNORECASE | re.MULTILINE)
+    return match.group(1).rstrip('.').upper() if match else ''
+
+
+def stock_shares(targets, values, held):
+    """[(key, target % or None, share now % or None)] of all stocks and ETFs with a target or held, largest target first.
+    The share is None for every asset while not every holding has been analysed (as target_status)."""
+    stocks = {asset for asset in held if asset[0] == 'stock'}
+    base = sum(values[asset] for asset in stocks) if stocks and stocks <= set(values) else 0
+    known = base > 0 or not stocks
+    rows = [(key, targets.get(key), None if not known else values[key] / base * 100 if key in stocks else 0.0)
+            for key in set(targets) | stocks]
+    return sorted(rows, key=lambda row: (-(row[1] or 0), -(row[2] or 0), row[0]))
 
 
 def read_targets(path=STRATEGY_FILE):
@@ -1679,7 +1782,7 @@ DATA_DIR = 'data'   # the user's files, apart from the program files (an update 
 # Up to 0.1.18 in the program folder. Also their copies (.bak) and the charts (plots) move.
 USER_FILES = ('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'valuealert.ini',
               'valuealert.old.ini', 'transactions.csv', 'alarm_journal.csv', 'guide_journal.csv', 'plan_meta.json',
-              'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
+              'strategy_fit.json', 'ai_prompt.txt', 'ai_prompt.old.txt', 'logfile.txt', 'logfile.old.txt', 'update_done.txt',
               'fundamentals_cache.json', 'daily_results.pkl', 'plots')
 
 
@@ -2974,12 +3077,12 @@ def journal_report(path=JOURNAL_PATH):
     final = max(JOURNAL_HORIZONS)
     order = [code for code in ALARM_NAMES if code in stats] + sorted(set(stats) - set(ALARM_NAMES))
     number = lambda value: f"{value:+.1f}" if value is not None else '–'
-    lines = [f"{'Alarm':<15}{'n':>3}{'weeks':>7}{'20d':>7}{'60d':>7}"]
+    lines = [f"{'Alarm':<14}{'n':>4} {'weeks':>5}{'20d':>6}{'60d':>6}"]   # at most 36 characters: a phone breaks longer lines
     for code in order:
         e = stats[code]
         weeks = f"{e[f'done_{final}']}/{e['weeks']}"
-        lines.append(f"{e['alarm'][:15]:<15}{e['count']:>3}{weeks:>7}{number(e['excess_20']):>7}"
-                     f"{number(e['excess_60']):>7}")
+        lines.append(f"{e['alarm'][:14]:<14}{e['count']:>4} {weeks:>5}{number(e['excess_20']):>6}"
+                     f"{number(e['excess_60']):>6}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Alarm journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
             f"n = alarms. weeks = weeks with a {final}-day result / weeks with alarms (alarms of one week count "
@@ -3415,24 +3518,24 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
         return ''
     final = max(GUIDE_WEEKS)
     number = lambda value: f"{value:+.1f}" if value is not None else '–'
-    short = {'Unattractive': 'Unattract.', 'Insufficient data': 'No data'}
+    short = {'Attractive': 'Attract.', 'Unattractive': 'Unattr.', 'Insufficient data': 'No data'}   # 36 characters a line
     rated = [rating for rating in GUIDE_RATINGS if rating in stats]   # method 2: the opportunity rating
     words = [v for v in GUIDE_VERDICTS if v in stats] + sorted(set(stats) - set(GUIDE_VERDICTS) - set(rated))
     lines = []
     if rated:
-        lines.append(f"{'Rating':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}{'low':>7}")
+        lines.append(f"{'Rating':<8}{'n':>4} {'weeks':>5}{'4w':>6}{'13w':>6}{'low':>6}")
         for rating in rated:
             e = stats[rating]
             weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
-            lines.append(f"{short.get(rating, rating):<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
-                         f"{number(e['excess_13w']):>7}{number(e['low']):>7}")
+            lines.append(f"{short.get(rating, rating):<8}{e['count']:>4} {weeks:>5}{number(e['excess_4w']):>6}"
+                         f"{number(e['excess_13w']):>6}{number(e['low']):>6}")
     if words:
-        lines += ([''] if rated else []) + [f"{'Verdict':<10}{'n':>4}{'weeks':>7}{'4w':>7}{'13w':>7}"]
+        lines += ([''] if rated else []) + [f"{'Verdict':<8}{'n':>4} {'weeks':>5}{'4w':>6}{'13w':>6}"]
         for verdict in words:
             e = stats[verdict]
             weeks = f"{e[f'done_{final}w']}/{e['weeks']}"
-            lines.append(f"{verdict[:10]:<10}{e['count']:>4}{weeks:>7}{number(e['excess_4w']):>7}"
-                         f"{number(e['excess_13w']):>7}")
+            lines.append(f"{verdict[:8]:<8}{e['count']:>4} {weeks:>5}{number(e['excess_4w']):>6}"
+                         f"{number(e['excess_13w']):>6}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Guide journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
             f"n = Guide answers (a second answer for the same asset and close replaces the first). weeks = weeks "

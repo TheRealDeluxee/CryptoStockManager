@@ -976,7 +976,9 @@ Sell-zone 125.00 € (+8.7 %, +100.00 €)
 Price now 115.00 €
 Buy-zone (top) 108.00 € (-6.1 %, -70.00 €)
 Stop-plan 105.80 € (-8.0 %, -92.00 €)
-The stop-plan is a message after the daily close, not an order: after a price gap the loss can be larger.
+The stop-plan is a message after the
+daily close, not an order: after a
+price gap the loss can be larger.
 ```
 
 **How to read it.** "Your position" gives the value, the total profit or loss in percent and the share of your

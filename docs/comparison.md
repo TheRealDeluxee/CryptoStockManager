@@ -165,16 +165,16 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 ## Test table: open-source projects
 
-| Product | Price | Quality rating |
-|---|---|---|
-| **CaSa** | free ¹ | **GOOD (2.0)** |
-| **freqtrade** | free | **SATISFACTORY (3.1)** |
-| **TradingAgents** | free ² | **SATISFACTORY (3.5)** |
-| **Ghostfolio** | free ³ | **ADEQUATE (3.6)** |
-| **intelligent-trading-bot** | free | **ADEQUATE (3.6)** |
-| **AI Hedge Fund** | free ² | **ADEQUATE (3.7)** |
-| **Portfolio Performance** | free ⁴ | **ADEQUATE (3.7)** |
-| **Telegram Crypto Alerts** | free ⁵ | **ADEQUATE (3.8)** |
+| Product and price | Quality rating |
+|---|---|
+| **CaSa**<br>free ¹ | **GOOD**<br>(2.0) |
+| **freqtrade**<br>free | **SATISFACTORY**<br>(3.1) |
+| **TradingAgents**<br>free ² | **SATISFACTORY**<br>(3.5) |
+| **Ghostfolio**<br>free ³ | **ADEQUATE**<br>(3.6) |
+| **intelligent-trading-bot**<br>free | **ADEQUATE**<br>(3.6) |
+| **AI Hedge Fund**<br>free ² | **ADEQUATE**<br>(3.7) |
+| **Portfolio Performance**<br>free ⁴ | **ADEQUATE**<br>(3.7) |
+| **Telegram Crypto Alerts**<br>free ⁵ | **ADEQUATE**<br>(3.8) |
 
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>
@@ -312,17 +312,17 @@ provider.
 
 ## Test table: commercial apps
 
-| Product | Price | Quality rating |
-|---|---|---|
-| **CaSa** | free ¹ | **GOOD (2.0)** |
-| **Seeking Alpha** | about 300 USD a year ⁶ | **GOOD (2.5)** |
-| **Simply Wall St** | 0 to about 21.50 USD a month ⁶ | **GOOD (2.5)** |
-| **TradingView** | 0 to 199.95 € a month ⁷ | **GOOD (2.5)** |
-| **Scalable Capital** | app free ⁸ | **SATISFACTORY (2.9)** |
-| **TrendSpider** | about 82 to 321 USD a month ⁹ | **SATISFACTORY (3.0)** |
-| **getquin** | 0 to 149.99 € a year ⁷ | **SATISFACTORY (3.1)** |
-| **Parqet** | 0 to 29.99 € a month ⁷ | **SATISFACTORY (3.2)** |
-| **Finanzfluss Copilot** | 0 to 69.99 € a year ⁷ | **ADEQUATE (3.6)** |
+| Product and price | Quality rating |
+|---|---|
+| **CaSa**<br>free ¹ | **GOOD**<br>(2.0) |
+| **Seeking Alpha**<br>about 300 USD a year ⁶ | **GOOD**<br>(2.5) |
+| **Simply Wall St**<br>0 to about 21.50 USD a month ⁶ | **GOOD**<br>(2.5) |
+| **TradingView**<br>0 to 199.95 € a month ⁷ | **GOOD**<br>(2.5) |
+| **Scalable Capital**<br>app free ⁸ | **SATISFACTORY**<br>(2.9) |
+| **TrendSpider**<br>about 82 to 321 USD a month ⁹ | **SATISFACTORY**<br>(3.0) |
+| **getquin**<br>0 to 149.99 € a year ⁷ | **SATISFACTORY**<br>(3.1) |
+| **Parqet**<br>0 to 29.99 € a month ⁷ | **SATISFACTORY**<br>(3.2) |
+| **Finanzfluss Copilot**<br>0 to 69.99 € a year ⁷ | **ADEQUATE**<br>(3.6) |
 
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>

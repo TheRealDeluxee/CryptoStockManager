@@ -579,7 +579,7 @@ HELP_TEXT = (
         "  Transactions (/transactions) – all transactions; below them Buy, Sell and Sell all (/record, also in "
         "one line) and the transactions of one asset\n"
         "  Strategy (/strategy) – target weights of your stocks and ETFs: tap an asset, type the %, see what is "
-        "still free; Risk profile for the Guide\n"
+        "still free; Strategy text (your own rules, read and change) and Risk profile for the Guide\n"
         "\n"
         "<b>System</b>\n"
         "/settings – one menu with six buttons:\n"
@@ -990,12 +990,21 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
 
 
+BUTTON_HALF = 18   # so many characters of one of two buttons in a row are readable on a phone 375 pixels wide
+
+
+def _half_button(name, end=''):
+    """Text of one of two buttons in a row: a long name is shortened, so that the end (the state, the %) stays readable."""
+    room = BUTTON_HALF - len(end)
+    return (name if len(name) <= room else name[:room - 1].rstrip() + '…') + end
+
+
 def _alarm_keyboard():
     # All assets from assets.ini with their current alarm state; tapping toggles. Only on/off: the target weights
     # are shown and set in /strategy (clearer, the names stay readable on the phone)
     entries = cl.read_assets()
     active = cl.read_assets(alarm_only=True)
-    buttons = [InlineKeyboardButton(f"{name}: {'on' if key in active else 'off'}",
+    buttons = [InlineKeyboardButton(_half_button(name, ': on' if key in active else ': off'),
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in entries.items()]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
@@ -1238,14 +1247,14 @@ def _strategy_view(unused=False):
             + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n"
             "Tap an asset to change its target (0 removes it).\n"
             f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
-            f"Your own rules for the Guide: {cl.STRATEGY_FILE}, section [strategy].")
+            f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}.")
     # highest target first; the assets without a target in the order of assets.ini
     ordered = sorted(stocks.items(), key=lambda item: -targets.get(item[0], 0))
     with_target = [item for item in ordered if item[0] in targets]
     without = [item for item in ordered if item[0] not in targets]
 
     def button_rows(items):
-        buttons = [InlineKeyboardButton(f"{name} · {targets[key]:g} %" if key in targets else name,
+        buttons = [InlineKeyboardButton(_half_button(name, f" · {targets[key]:g} %") if key in targets else name,
                                         callback_data=f"strat|{key[1]}")
                    for key, name in items if len(f"strat|{key[1]}".encode()) <= 64]
         return [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
@@ -1256,7 +1265,8 @@ def _strategy_view(unused=False):
     rows = button_rows(with_target) if with_target else button_rows(without)
     if with_target and without:
         rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
-    rows.append([InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
+    rows.append([InlineKeyboardButton('Strategy text', callback_data='strat|+text'),
+                 InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
 
@@ -1281,6 +1291,36 @@ def _risk_profile_view():
     if now:
         rows.append([InlineKeyboardButton('No profile', callback_data='strat|+risk|none')])
     return text, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
+
+
+def _strategy_text_view():
+    """The page "Strategy text" of /strategy (the user, 23/12/2026): the own rules of strategy.txt, to read, copy and change."""
+    text = cl.read_strategy()[1]
+    head = "<b>Strategy text</b> – your own rules for the Guide\n"
+    back = [_STRATEGY_BACK]
+    if func.telegram_length(html.escape(text, quote=False)) > cl.STRATEGY_TEXT_MAX + 200:   # written by hand: too long for one message
+        return (f"{head}<pre>{html.escape(text[:3000], quote=False)}</pre>\n… This is the beginning only. The text has {len(text)} "
+                f"characters, too many to change it here: please edit {cl.STRATEGY_FILE}.", InlineKeyboardMarkup([back]))
+    shown = f"<pre>{html.escape(text, quote=False)}</pre>\n" if text else 'No text yet.\n'
+    return (head + shown + "The Guide gets this text with every request.",
+            InlineKeyboardMarkup([[InlineKeyboardButton('Change', callback_data='strat|+text|change')], back]))
+
+
+async def _on_strategy_rules(update, context, strategy):
+    """Typed strategy text: shown again and saved only after a tap, because it replaces the old one."""
+    text = update.message.text.strip()
+    error = cl.strategy_text_error(text)
+    if error:
+        await update.message.reply_text(f"{_safe(error)}\nPlease send the whole text again.",
+                                        reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
+        return
+    strategy['draft'] = text
+    old = cl.read_strategy()[1]
+    await update.message.reply_text(
+        f"<b>Your new strategy text</b>\n<pre>{html.escape(text, quote=False)}</pre>\n"
+        f"{len(text)} characters" + (f", before {len(old)}. It replaces the old text." if old else '.'),
+        parse_mode='HTML', reply_markup=InlineKeyboardMarkup(
+            [[InlineKeyboardButton('✅ Save', callback_data='strat|+text|save')], _STRATEGY_CANCEL]))
 
 
 def _strategy_free(symbol):
@@ -1324,6 +1364,30 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             return
         await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
         return
+    if choice == '+text|change':
+        for other in ('trade', 'event', 'plan'):   # only one guided input at a time
+            context.user_data.pop(other, None)
+        context.user_data['strategy'] = {'rules': True}
+        await query.message.reply_text(
+            "Send your new strategy text as one message. It replaces the whole old text; targets and risk profile stay.\n"
+            "To change only a part: tap the text above to copy it, paste it here, change it and send it.\n"
+            f"At most {cl.STRATEGY_TEXT_MAX} characters.", reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
+        return
+    if choice in ('+text', '+text|save'):   # the page "Strategy text", or the typed text is saved
+        draft = (context.user_data.pop('strategy', None) or {}).get('draft')
+        try:
+            if choice == '+text|save':
+                if not draft:   # an old button, or another input started since
+                    await query.edit_message_text('This text is no longer waiting. Nothing changed. Please start again: /strategy')
+                    return
+                cl.set_strategy_text(draft)
+            text, keyboard = _strategy_text_view()
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}')
+            return
+        await query.edit_message_text(('✅ Saved.\n\n' if draft and choice != '+text' else '') + text, parse_mode='HTML',
+                                      reply_markup=keyboard)
+        return
     if choice.startswith('+risk'):   # the page "Risk profile", or one of its buttons
         context.user_data.pop('strategy', None)
         chosen = choice.partition('|')[2]
@@ -1356,7 +1420,10 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def _on_strategy_text(update, context, strategy):
-    """Typed % in /strategy: checked against the free %, saved, then the overview again."""
+    """Typed % in /strategy: checked against the free %, saved, then the overview again. Or the new strategy text."""
+    if strategy.get('rules'):
+        await _on_strategy_rules(update, context, strategy)
+        return
     text = update.message.text.strip().lower().replace(',', '.').rstrip('%').strip()
     keyboard = InlineKeyboardMarkup([_STRATEGY_CANCEL])
     try:
@@ -1501,7 +1568,6 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             row = [InlineKeyboardButton('➕ Add event', callback_data='evg|add')]
             if upcoming:
                 row.append(InlineKeyboardButton('🗑 Delete event', callback_data='evg|del'))
-            row.append(_BACK_ALERTS)
             messages, current = [], '<b>Events</b>' if upcoming else 'No upcoming events.'
             for event in upcoming:
                 box = _event_box(event, today)
@@ -1514,7 +1580,7 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             for number, text in enumerate(messages):
                 last = number == len(messages) - 1
                 await update.message.reply_text(text, parse_mode='HTML',
-                                                reply_markup=InlineKeyboardMarkup([row]) if last else None)
+                                                reply_markup=InlineKeyboardMarkup([row, [_BACK_ALERTS]]) if last else None)
             return
         # also a dates block copied from a Guide answer: the asset, then one date per line
         words = [word for word in context.args if word.strip('`')]
@@ -1741,7 +1807,6 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             row = [InlineKeyboardButton('➕ Add plan', callback_data='plg|add')]
             if plans:
                 row.append(InlineKeyboardButton('🗑 Delete plan', callback_data='plg|del'))
-            row.append(_BACK_ALERTS)
             # every plan in its own box; several messages when they do not fit into one (4096 characters),
             # the buttons below the last one
             messages, current = [], '<b>Plan alerts</b>' if plans else 'No plan alerts yet.'
@@ -1756,7 +1821,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             for number, text in enumerate(messages):
                 last = number == len(messages) - 1
                 await update.message.reply_text(text, parse_mode='HTML',
-                                                reply_markup=InlineKeyboardMarkup([row]) if last else None)
+                                                reply_markup=InlineKeyboardMarkup([row, [_BACK_ALERTS]]) if last else None)
             return
         block = cl.split_plan_command(update.message.text or '')
         if block:
@@ -2303,8 +2368,8 @@ def _privacy_view():
     privacy = cl.read_privacy()
     words = {key: 'amounts hidden' if privacy[key] else 'amounts shown' for key in cl.PRIVACY_KEYS}
     keyboard = InlineKeyboardMarkup([[InlineKeyboardButton(
-        f"{PRIVACY_LABELS[key]}: {'show' if privacy[key] else 'hide'} amounts", callback_data=f'priv|{key}')
-        for key in cl.PRIVACY_KEYS], [_BACK_SETTINGS]])
+        f"{PRIVACY_LABELS[key]}: {'show' if privacy[key] else 'hide'} amounts", callback_data=f'priv|{key}')]
+        for key in cl.PRIVACY_KEYS] + [[_BACK_SETTINGS]])
     return PRIVACY_TEXT.format(**words), keyboard
 
 
