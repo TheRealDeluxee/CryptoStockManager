@@ -108,7 +108,7 @@ Ideas that are only built when a test or a precondition allows it.
   The details follow below for anyone who wants them.
 - [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
 - [x] **Situation:** a line in every daily analysis that says what is happening: a breakout and whether it held, a turn at support,
-  a higher low, a price gap and more, always with a fixed number from 1 to 31 and the phase of the price. Patterns, breakouts and
+  a higher low, a price gap and more, always with a fixed number from 1 to 31. The folded part explains it and names the phase of the price. Patterns, breakouts and
   phases announce themselves with a percentage. All situations of a day are kept on your device.
 - [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
   (`1×`, `2×`, `3×`).

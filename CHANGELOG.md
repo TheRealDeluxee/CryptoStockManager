@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b10] – 2026-12-23 (beta)
+
+### Changed
+- The line **Situation** at the top is short: number and name (`No. 9 Breakout`). The details are in the folded part, in a new block "Situation": the figures, the first day, what the name means, the phase of the price, all other situations of the day and a chart pattern when there is one. Each name links to its picture and example
+- The sentence "No chart pattern was found." and the line "Pattern:" below the folded part are gone; a pattern that was found stands in the block "Situation"
+
 ## [0.1.42b9] – 2026-12-23 (beta)
 
 ### Added

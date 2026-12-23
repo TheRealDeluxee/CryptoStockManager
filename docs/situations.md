@@ -2,13 +2,13 @@
 
 Every daily message names the situation of the price, with a fixed number. Look up your number here.
 
-**An example.** `Situation (beta): No. 9 Breakout, 1.8% above resistance, in a falling phase`. Number 9 always means the same, today and in a year. The end of the line always names the phase of the price. When nothing special has happened, the phase stands there alone: `No. 25 Sideways phase`.
+**An example.** `Situation (beta): No. 9 Breakout`. Number 9 always means the same, today and in a year. The figures, the first day and the phase of the price stand in the folded part of the message, in the block **Situation**. When nothing special has happened, the line names the phase: `No. 25 Sideways phase`.
 
 **Odd or even?** From 1 to 24 an odd number points up and an even one points down. From 25 on this rule does not apply.
 
-**What does a percentage mean?** `No. 1 Potential double bottom (60%), complete above 101.00 €` is an early stage: 60% of the way to the finished shape is done. At 100% it is complete, and the word "Potential" is gone. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%.
+**What does a percentage mean?** `No. 1 Potential double bottom (60%)` is an early stage: 60% of the way to the finished shape is done. At 100% it is complete, and the word "Potential" is gone. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%.
 
-**60% of what?** The end of the line says it. For a shape it is a price: `complete above 101.00 €`. For a phase it is time: `15 of 25 days`. The price is where the shape is complete as of today; it can move a little from day to day.
+**60% of what?** The folded part says it. For a shape it is a price: `complete above 101.00 €`. For a phase it is time: `15 of 25 days`. The price is where the shape is complete as of today; it can move a little from day to day.
 
 **60% is not a probability.** It does not say that the shape will be completed in 60 of 100 cases. Many early stages end without a result.
 
@@ -512,7 +512,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 ## Good to know
 
-**Several at once.** On about one day in ten CaSa finds more than one situation. The message shows one, in this order: the newest finished situation, then a return to an old support or resistance, then the early stage with the highest percentage, then a narrow price range. The phase is always added.
+**Several at once.** On about one day in ten CaSa finds more than one situation. The top of the message shows one, in this order: the newest finished situation, then a return to an old support or resistance, then the early stage with the highest percentage, then a narrow price range. The others and the phase stand in the folded part.
 
 **Nothing is lost.** All situations of a day are kept on your own device, also the ones the message does not show: [situations.csv](configuration.md#situationscsv-created-automatically).
 

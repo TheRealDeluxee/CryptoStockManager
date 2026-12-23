@@ -255,7 +255,8 @@ class CryptoStock:
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,
-                                                                            found_situation=self.state.situation, phase=self.state.phase)
+                                                                            found_situation=self.state.situation, phase=self.state.phase,
+                                                                            situations=self.state.situations)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "

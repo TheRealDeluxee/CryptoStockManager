@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b9"
+VERSION = "0.1.42b10"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -2298,7 +2298,8 @@ class CryptoStockManager:
         full = func.indicators_long(full)   # the long history: 250 days (50 more loaded for the 200-day average)
         sr_zones = func.support_resistance(full)  # before cutting: needs the long history
         item.state.pattern = func.chart_pattern(full) if func.pattern_charts(asset_type, True) else None
-        item.state.situation = func.find_situation(full, item.state.pattern, func.pattern_charts(asset_type, True))
+        item.state.situations = func.find_situations(full, item.state.pattern, func.pattern_charts(asset_type, True))
+        item.state.situation = func.main_situation(item.state.situations)
         item.phase_history = item.phase_days(full)
         item.state.phase = phases.newest(item.phase_history)
         df = func.cut_to_window(full)
@@ -2316,7 +2317,7 @@ class CryptoStockManager:
         details = func.analysis_details(df, item.state.pattern, 'days', sr_zones, market,
                                         name=name, quality_info=quality_info, asset_type=asset_type, risk=risk,
                                         risk_note=risk_note, found_situation=item.state.situation,
-                                        phase=item.state.phase)
+                                        phase=item.state.phase, situations=item.state.situations)
         details['market'] = market
         details['quality'] = quality_info
         details['risk'] = risk

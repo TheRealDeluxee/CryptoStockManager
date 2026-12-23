@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 23/12/2026.
 
 ## Not released yet
 
+- **Short line Situation, block "Situation" in the folded part (23/12/2026, the user's word after b9; beta 0.1.42b10, tag `beta-0.1.42b10`):** `func.situation_short` (top line), `func.situation_details` with `SITUATION_MEANINGS` and `situation_link`, `analysis_details(situations=)`, `DETAILS_MAX`; `phases.newest` has `longer`. The line "Pattern:" and "No chart pattern was found." are gone. `situation_text` (long form) only for the Guide request. Tests: end of `tests/test_situation_stages.py`. Looked at with six real assets on the PC, not in Telegram.
 - **Numbers, early stages, phases V4, `situations.csv` (23/12/2026, the user's go "einbauen und testen, noch ohne etwas hochzuladen", then "Ja"; beta 0.1.42b9, tag `beta-0.1.42b9`):**
   `func.SITUATION_NUMBERS`, `find_situations` (all, in order), `main_situation`, `early_stages`, `shown_stages`, `situation_name`, `situation_text(found, phase)`;
   `chart_pattern(statuses=)`; `phases.newest` (replaces `newest_text`), `range_start`, `phases4(calm=, note=)`; `classes.phase_days` (two years instead of 250

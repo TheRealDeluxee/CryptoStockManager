@@ -84,7 +84,7 @@ almost empty and red bad.
 How unusual today's chart is, compared with the asset's own last 100 days. 0 is a normal day, 15 a very unusual one. The number has no direction: a strong rise and a sharp fall can both show 12
 
 **Situation**<br>
-What is happening, with a fixed number: for example "No. 9 Breakout, 1.8% above resistance, in a falling phase". Shapes and phases announce themselves with a percentage: "No. 1 Potential double bottom (60%)". On most days only the phase stands there, for example "No. 25 Sideways phase". It describes the day and is no forecast (beta, [all 31 numbers](situations.md))
+What is happening, with a fixed number: for example "No. 9 Breakout". The folded part of the message explains it: the figures, the first day, the phase of the price and a chart pattern. Shapes and phases announce themselves with a percentage: "No. 1 Potential double bottom (60%)". On most days only the phase stands there, for example "No. 25 Sideways phase". It describes the day and is no forecast (beta, [all 31 numbers](situations.md))
 
 **Company** (stocks)<br>
 Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector
@@ -135,7 +135,7 @@ analysed like stocks, without company figures.
 - **Situation:** fixed conditions for what has happened: breakouts and whether they held, turns at support and resistance, higher lows and
   lower highs, moves
   of several daily ranges, chart patterns, price gaps, 52-week highs and lows, record volume, the return to an old level, a
-  narrow range ([rules](glossary.md#situation)). The newest one is named, always with the phase of the price. Patterns, breakouts,
+  narrow range ([rules](glossary.md#situation)). The newest one stands at the top; the figures, the phase of the price and all others of the day are in the folded part. Patterns, breakouts,
   turns and phases also have an early stage with a percentage. All situations of a day are kept in `data/situations.csv`.
 - **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the
   7-day trend slope.

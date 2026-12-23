@@ -335,7 +335,7 @@ def _found(history, shown):
 
 def newest(history, shown=SHOWN):
     """The newest phase for the line Situation: number, name, direction, percent (None: complete, else the part of the 25 days
-    that has passed, from 50 % on), distance (the words behind it), label (of the band) and since (its first day). None without
+    that has passed, from 50 % on), distance (the words behind it), label (of the band), since (its first day) and longer (it began before the shown days). None without
     phases (chart_phases). A young rise or fall is announced while the band still shows the old phase."""
     found, young = _found(history, shown)
     if not found:
@@ -347,7 +347,7 @@ def newest(history, shown=SHOWN):
         begin = first if days is None else len(dates) - days
         return {'number': number, 'name': name, 'direction': direction, 'label': label, 'since': dates.iloc[max(begin, 0)],
                 'percent': None if days is None else min(100 * days // LEAST, 99),
-                'distance': detail if days is None else f'{days} of {LEAST} days', 'kind': 'phase'}
+                'distance': detail if days is None else f'{days} of {LEAST} days', 'kind': 'phase', 'longer': begin <= 0}
 
     if young and young[1] * 2 >= LEAST:
         return phase(23 if young[0] > 0 else 24, f'{NAMES[young[0]]} phase', young[0], young[1])

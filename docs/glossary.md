@@ -197,9 +197,9 @@ For VMA7 and VROC5 only the places from the top count.
 
 ### Situation
 
-Example: `Situation (beta): No. 9 Breakout, 1.8% above resistance, in a falling phase`.
+Example: `Situation (beta): No. 9 Breakout`.
 
-**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis, and it is still in test (beta).
+**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a number and a name. The figures behind it are in the folded part of the message, in the block **Situation**. The line stands in every daily analysis, and it is still in test (beta).
 
 **All names at a glance.** Every situation has a fixed number. Tap a name for a picture, an example and the typical mistake. From 1 to 24 an odd number points up and an even one points down. That says where the price has gone, not where it will go.
 
@@ -249,11 +249,11 @@ Example: `Situation (beta): No. 9 Breakout, 1.8% above resistance, in a falling 
 - **30** [Record volume](situations.md#no-30-record-volume)
 - **31** [Phase not clear](situations.md#no-31-phase-not-clear)
 
-**The end of the line names the phase.** It is always there: `in a rising phase`, `in a falling phase`, `in a sideways phase` or `phase not clear`. So you see at once whether a breakout goes with the last weeks or against them.
+**The block Situation also names the phase.** For example `Phase: No. 24 Falling phase, since 05/11`. So you see whether a breakout goes with the last weeks or against them.
 
-**A percentage is an early stage.** `No. 1 Potential double bottom (60%), complete above 101.00 €` means: 60% of the way to the finished shape is done, and a close above €101 would complete it. `No. 25 Potential sideways phase (60%), 15 of 25 days` counts days instead. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%. It is **not** a probability: in CaSa's test about a third of the early double bottoms were completed.
+**A percentage is an early stage.** `No. 1 Potential double bottom (60%)` means: 60% of the way to the finished shape is done. The folded part says what is missing: `complete above 101.00 €`. For a phase CaSa counts days instead: `15 of 25 days`. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%. It is **not** a probability: in CaSa's test about a third of the early double bottoms were completed.
 
-On about 61 of 100 days no event has happened. The line then names only the newest [phase](#phases-beta) of the price (23, 24, 25 or 31). `no clear new low since 20/11` means: a fall has stopped, at least for now. After a rise it says `no clear new high`.
+On about 61 of 100 days no event has happened. The line then names only the newest [phase](#phases-beta) of the price (23, 24, 25 or 31). `no clear new low since 20/11` in the folded part means: a fall has stopped, at least for now. After a rise it says `no clear new high`.
 
 When the phase is not known either, the line says `no situation detected`, for example for crypto, which CaSa analyses by closing prices only.
 
@@ -283,9 +283,9 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 **The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the message shows the newest one. CaSa keeps the others too: [situations.csv](configuration.md#situationscsv-created-automatically).
+**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one stands at the top and the others behind "Also" in the folded part. CaSa keeps them all: [situations.csv](configuration.md#situationscsv-created-automatically).
 
-**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): No. 7 Turn at support, 4.2% above support, in a falling phase`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. The last weeks went down, so this is a move against them. Whether the turn holds is open.
+**Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): No. 7 Turn at support`: a rare day for this asset. The price fell to its support and has left it upwards. The folded part adds how far: `4.2% above support`, and `Phase: No. 24 Falling phase`. The last weeks went down, so this is a move against them. Whether the turn holds is open.
 
 An hourly analysis is not searched: its line says `only in the daily analysis`.
 
@@ -325,7 +325,7 @@ Cryptocurrencies are measured by closing prices only. That is a limit of the pri
 
 ### More situations
 
-Example: `Situation (beta): No. 19 Gap up, 3.2% on 2.4x the usual volume, in a sideways phase`.
+Example: `Situation (beta): No. 19 Gap up`, in the folded part with its figures: `3.2% on 2.4x the usual volume`.
 
 **The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, orange ones down. Grey names have no direction: it is still open.
 
@@ -1368,7 +1368,7 @@ and again until the area holds 70 % of the volume.
 
 ### Chart patterns
 
-Pink lines in the chart, with the name of the pattern, and the line `Pattern: …` below the figures.
+Pink lines in the chart, with the name of the pattern, and the line `Chart pattern: …` in the block Situation of the folded part.
 
 **What it means.** *In general:* chart patterns are shapes in a price line that chart readers take as a sign of
 a turn, for example two peaks at the same height (a double top). *In CaSa:* six patterns are searched: double top
@@ -1385,11 +1385,11 @@ pattern.
 
 | In the message | Meaning |
 |---|---|
-| "A possible double bottom is forming, not confirmed yet." | all rules of the shape are met and the price is near the neckline, but has not broken it |
-| "The price broke up out of a double bottom." | a clear close beyond the neckline |
-| "No chart pattern was found." | searched, nothing clear |
+| "Possible double bottom …, not confirmed yet." | all rules of the shape are met and the price is near the neckline, but has not broken it |
+| "Double Bottom … the price broke up." | a clear close beyond the neckline |
+| no such line | nothing clear was found, or the chart is not searched |
 
-When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `No. 1 Potential double bottom (80%), complete above 101.00 €`. It needs three days in a row for that, so the sentence can come first.
+When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `No. 1 Potential double bottom (80%)`. It needs three days in a row for that, so the line in the folded part can come first.
 
 A bottom pattern breaks upwards, a top pattern downwards. The signals "Pattern breakout up" and "Pattern
 breakout down" report a fresh breakout.
@@ -1419,7 +1419,7 @@ borderline or wrong. More: [Understanding alerts and charts](alerts.md) and [Con
 
 ### Phases (beta)
 
-A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase is always part of the line [Situation](#situation), with or without the band.
+A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase always stands in the block [Situation](#situation) of the folded part, with or without the band.
 
 **What it means.** *In general:* a price history can be cut into stretches in which the price rose, fell or
 moved sideways. *In CaSa:* the band marks these stretches of the shown days as **↗ Rising**, **→ Sideways** or

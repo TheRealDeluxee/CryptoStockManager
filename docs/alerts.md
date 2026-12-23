@@ -49,7 +49,7 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart Activity](glossary.md#chart-activity): 1/15 (normal)**<br>
-> **[Situation](glossary.md#situation) (beta): No. 31 Phase not clear, no clear new high since 27/11**<br>
+> **[Situation](glossary.md#situation) (beta): No. 31 Phase not clear**<br>
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment Risk](glossary.md#investment-risk): 5/7 (medium-high)**
 >
@@ -118,7 +118,9 @@ lines:
 > The company figures describe the business. In CaSa's test (2023–2026) they did not tell good alarms from bad
 > ones.
 >
-> No chart pattern was found.
+> **Situation**<br>
+> Phase: [No. 31 Phase not clear](situations.md#no-31-phase-not-clear), no clear new high since 27/11. The last rise or fall has
+> stopped, or a new move is too young to have a name.
 >
 > **Risk**<br>
 > Investment Risk: 5/7 (medium-high) · 1.7 times as volatile as the world stock market · largest fall in 5
@@ -132,7 +134,7 @@ happen: `/demo` picks one that fits the trend of the day.
 On an unusual day the first two lines look like this, for example:
 
 > **[Chart Activity](glossary.md#chart-activity): 8/15 (unusual)**<br>
-> **[Situation](glossary.md#situation) (beta): No. 9 Breakout, 1.8% above resistance, in a rising phase**
+> **[Situation](glossary.md#situation) (beta): No. 9 Breakout**
 
 In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
 the text of a real message on a phone, the answer to `/analyse` for another stock:
@@ -331,15 +333,30 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 ### Situation
 
-**What it means.** The line below Chart Activity says what has happened. It is in test (beta) and always stands there, with one of these texts:
+**What it means.** The line below Chart Activity says what has happened. It is in test (beta) and always stands there. It is short on purpose:
 
-- **A number, a name and its figures,** with the phase at the end: `No. 9 Breakout, 1.8% above resistance, in a falling phase`.
-- **An early stage** with a percentage: `No. 1 Potential double bottom (60%), complete above 101.00 €`. 60% of the way is done.
+- **A number and a name:** `No. 9 Breakout`.
+- **An early stage** with a percentage: `No. 1 Potential double bottom (60%)`. 60% of the way is done.
   It is no probability. It appears from 50% on, after three days.
 - **The phase alone,** when none of the names fits: `No. 23 Rising phase`, `No. 24 Falling phase`, `No. 25 Sideways phase` or
-  `No. 31 Phase not clear, no clear new low since 20/11`. That is the usual answer, on about 61 of 100 days. A new phase
-  announces itself too: `No. 25 Potential sideways phase (60%), 15 of 25 days`.
+  `No. 31 Phase not clear`. That is the usual answer, on about 61 of 100 days. A new phase
+  announces itself too: `No. 25 Potential sideways phase (60%)`.
 - **`no situation detected`:** there is no phase either, for example for crypto, which CaSa analyses by closing prices only.
+
+**The details** stand in the folded part of the message, in the block **Situation**:
+
+> **Situation**<br>
+> [No. 9 Breakout](situations.md#no-9-breakout), 1.8% above resistance, since 21/12. The price closed clearly above a resistance
+> that had held for at least 20 days.<br>
+> Phase: [No. 24 Falling phase](situations.md#no-24-falling-phase), since 05/11. The price falls, with small rebounds in between.<br>
+> Also: [No. 17 Strong rise](situations.md#no-17-strong-rise), 11.4% up in 5 days.
+
+- The first line is the situation from the top, with its figures, its first day and what it means.
+- **Phase** says whether the last weeks went up, down or sideways. A breakout in a falling phase goes against them.
+- **Also** names everything else that fits today.
+- **Chart pattern** is added only when CaSa has found one ([more](#the-explanations-below-the-table)).
+- In an early stage the line says what is missing: `complete above 101.00 €` or `15 of 25 days`.
+- Tap a name for its picture and an example.
 
 **The names.** Each has fixed conditions; it fits or it does not:
 
@@ -351,11 +368,11 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 - **Still open:** every early stage, record volume, back at the old resistance or support, narrow price
   range
 
-When several fit, the newest one is shown. All of them are kept on your device
+When several fit, the newest one stands at the top and the others in the folded part. All of them are kept on your device
 ([situations.csv](configuration.md#situationscsv-created-automatically)). A breakout, a turn or a strong move stays in the line for up to five days, as long as
 the price still confirms it.
 
-**In the example.** Nothing on this list has happened, so the line names the phase: "No. 31 Phase not clear, no clear new high since 27/11".
+**In the example.** Nothing on this list has happened, so the line names the phase: "No. 31 Phase not clear". The folded part adds "no clear new high since 27/11".
 
 **In an hourly message** the line says `only in the daily analysis`: the situations are defined for daily prices.
 
@@ -744,17 +761,14 @@ studies behind them measure about 12 months, so they are no timing signal.
 </details>
 
 <details>
-<summary>Chart pattern: the sentence and the line "Pattern"</summary>
+<summary>Chart pattern: the line in the block "Situation"</summary>
 
-Daily charts of stocks, ETFs and commodities only. Crypto and hourly analyses have no pattern sentence, and the
-Guide is told that patterns were not searched.
+Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are not searched, and the Guide is told so.
 
-- At the end of the folded part: one short sentence without a buy or sell signal, e.g. "A possible head and
-  shoulders is forming, not confirmed yet." (only when the price is near the neckline, the line the price must
-  break to complete the pattern), "The price broke up out of a double bottom." or "No chart pattern was found."
-- Below the folded part, when a pattern was found: one line **Pattern:** with the pattern, what it means in
-  plain words, the price that would complete it (forming) or the closing price that ends it (after a breakout),
-  and the sentence "In CaSa's backtests chart patterns gave no reliable advantage."
+- When CaSa has found a pattern, the block **Situation** of the folded part ends with a line **Chart pattern:** the pattern, what it
+  means in plain words, the price that would complete it (forming) or the closing price that ends it (after a breakout), and the
+  sentence "In CaSa's backtests chart patterns gave no reliable advantage."
+- Without a pattern there is no such line.
 - There is no price target: the patterns had no edge in the backtests, also the stricter ones.
 - The pattern is drawn in pink in the chart.
 
@@ -1128,7 +1142,7 @@ the lines 3 to 7 and the Situation look at the last days.
 
 - **Trigger and Chart Activity:** the short average has crossed the longer one, on an ordinary day: 1/15 (normal). Only
   the trading volume of the last seven days is unusual.
-- **Situation:** none of the pictures CaSa knows is there, so the line names the phase: No. 31 Phase not clear, no clear new high since 27/11.
+- **Situation:** none of the pictures CaSa knows is there, so the line names the phase: No. 31 Phase not clear.
 - **In short and line 6:** the price itself hardly moved in five days.
 - **Line 1:** the trend over 200 days is up, but the price is closer to its average than on 95 % of the last
   100 days.

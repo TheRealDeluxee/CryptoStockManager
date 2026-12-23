@@ -3867,6 +3867,100 @@ def situation_text(found, phase=None):
     return ', '.join(part for part in parts if part)
 
 
+def situation_short(found, phase=None):
+    """The line at the top of a message: number and name only, the details stand in the folded part (the user, 23/12/2026)."""
+    shown = found or phase
+    return situation_name(shown) if shown else 'no situation detected'
+
+
+# One plain sentence per number for the folded part, as in docs/situations.md
+SITUATION_MEANINGS = {
+    1: 'The price fell twice to about the same low and then rose clearly above the high between the two lows.',
+    2: 'The price rose twice to about the same high and then fell clearly below the low between the two highs.',
+    3: 'The price fell three times to about the same low and then rose clearly above the highs between them.',
+    4: 'The price rose three times to about the same high and then fell clearly below the lows between them.',
+    5: 'Three lows, the middle one clearly the deepest, then a clear rise above the line over them.',
+    6: 'Three highs, the middle one clearly the highest, then a clear fall below the line under them.',
+    7: 'The price fell to a support, did not break through it and has clearly left it upwards.',
+    8: 'The price rose to a resistance, did not break through it and has clearly left it downwards.',
+    9: 'The price closed clearly above a resistance that had held for at least 20 days.',
+    10: 'The price closed clearly below a support that had held for at least 20 days.',
+    11: 'After a breakout the price came back to the old resistance and turned up there again.',
+    12: 'After a fall below a support the price came back up to it and turned down there again.',
+    13: 'The price fell below a support and is back above it.',
+    14: 'The price broke through a resistance and was back below it within ten days.',
+    15: 'After a large fall the price made a second low that is higher than the first.',
+    16: 'After a large rise the price made a second high that is lower than the first.',
+    17: 'Within five days the price rose as far as it usually moves in four whole days.',
+    18: 'Within five days the price fell as far as it usually moves in four whole days.',
+    19: 'On this day the price stayed clearly above everything of the day before.',
+    20: 'On this day the price stayed clearly below everything of the day before.',
+    21: 'The highest closing price of this time, and the first one for at least 20 days.',
+    22: 'The lowest closing price of this time, and the first one for at least 20 days.',
+    23: 'The price climbs, with small dips in between.',
+    24: 'The price falls, with small rebounds in between.',
+    25: 'The price moves up and down without getting anywhere.',
+    26: 'The price moves less than at any time in the last six months.',
+    27: 'The price has come back to a resistance it had broken through. It is open whether it holds from above.',
+    28: 'The price has come back to a support it had fallen below. It is open whether it holds from below.',
+    29: 'The price stayed above a resistance for more than ten days and then fell back below it.',
+    30: 'More was traded than on any of the last 100 days.',
+    31: 'The last rise or fall has stopped, or a new move is too young to have a name.'}
+
+
+def situation_link(found):
+    """The name with its number as a link to its block in docs/situations.md (Telegram HTML)."""
+    title = 'fall confirmed' if found['number'] == 12 else found['name'].replace('250-day', '52-week')
+    anchor = f"no-{found['number']}-{title.replace(' ', '-')}"
+    return f'<a href="{GLOSSARY_URL.replace("glossary.md", "situations.md")}#{anchor}">{html.escape(situation_name(found))}</a>'
+
+
+DETAILS_MAX = 3500   # visible characters of analysis_details(): Telegram takes 4096, the caller adds the trigger and the risk
+
+
+def situation_details(situations, phase=None, pattern_text=None, last=None, brief=False):
+    """The block "Situation" of the folded part (Telegram HTML; the user, 23/12/2026): the situation of the top line with its
+    figures, its first day and one sentence on what it means, the phase, all others of the day and the chart pattern.
+    situations: find_situations(); pattern_text: the description of a found chart pattern; last: the last day.
+    brief: without the sentences on the meaning and with the names only of the others (a very long message)."""
+    found = [one for one in situations or () if one['number']]
+
+    def described(one):
+        parts = [situation_link(one), one['distance']]
+        since = one.get('since')
+        if one.get('longer'):
+            parts.append('for 100 days or longer')
+        elif since is not None and one['percent'] is None and (last is None or since < pd.Timestamp(last)):
+            parts.append(f'since {since:%d/%m}')
+        return ', '.join([parts[0]] + [html.escape(part, quote=False) for part in parts[1:] if part])
+
+    def explained(one):
+        meaning = SITUATION_MEANINGS[one['number']]
+        if brief:
+            return f'{described(one)}.'
+        if one['percent'] is None:
+            return f'{described(one)}. {meaning}'
+        return f"{described(one)}. Complete would mean: {meaning[:1].lower() + meaning[1:]}"
+
+    lines = ['<b>Situation</b>']
+    if found:
+        lines.append(explained(found[0]))
+    if phase:
+        lines.append(f'Phase: {explained(phase)}')
+        if phase['percent'] is not None and phase['label'] != 'forming':
+            lines[-1] += (' Until then the phase is not clear.' if phase['label'] == 'unclear' else
+                          f" Until then it is a {phase['label']} phase.")
+    if not found and not phase:
+        lines.append('Nothing that CaSa has a name for.')
+    if len(found) > 1:
+        lines.append('Also: ' + '; '.join(situation_link(one) if brief else described(one) for one in found[1:]) + '.')
+    if any(one['percent'] is not None for one in found + ([phase] if phase else [])):
+        lines.append('The percentage is the part of the way or of the days that is done, no probability.')
+    if pattern_text:
+        lines.append(f'Chart pattern: {html.escape(pattern_text, quote=False)}')
+    return '\n'.join(lines)
+
+
 def score_signals(df):
     """Position of RSI14, SMA7, VMA7, ROC5, VROC5 within the last 100 values: (signals -3..+3, quantiles)."""
     signals, quantiles = {}, {}
@@ -4754,10 +4848,12 @@ def percentile_bar(good, label, tone=0):
 
 
 def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
-                     asset_type=None, risk=None, risk_note=None, found_situation=None, phase=None):
+                     asset_type=None, risk=None, risk_note=None, found_situation=None, phase=None,
+                     situations=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
     found_situation: main_situation() of the long history (daily analysis, {} = none found); without it (None) it
-    is looked for in df. phase: phases.newest() of the same prices, always shown.
+    is looked for in df. phase: phases.newest() of the same prices. situations: find_situations(), all of the day for the
+    folded part (without it only found_situation).
     risk: investment_risk() of the asset, shown below Chart Activity in every message (stored_risk);
     risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
@@ -4815,19 +4911,12 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     rr = risk_reward(price, sr_zones) if sr_zones is not None else None
 
     rsi_now = float(df['RSI14'].iloc[-1])
-    # Pattern: the full description follows below the figures; in the summary only one short sentence. Crypto and
-    # hourly charts are not searched (pattern_charts): no sentence there, and the AI is told so (no brackets: the
+    # Pattern: described in the block Situation of the folded part. Crypto and
+    # hourly charts are not searched (pattern_charts): nothing there, and the AI is told so (no brackets: the
     # /ai prompt cuts the first bracket off)
     searched = pattern_charts(asset_type, unit == 'days')
     pattern_text = (pattern['sentence'] if pattern else 'No chart pattern detected.' if searched else
                     'Not searched: CaSa looks for chart patterns in daily stock charts only.')
-    if not pattern:
-        pattern_sentence = 'No chart pattern was found.' if searched else None
-    else:
-        kind = pattern['name'].lower()
-        article = 'an' if kind[:1] in 'aeiou' else 'a'
-        pattern_sentence = (f"A possible {kind} is forming, not confirmed yet." if pattern['status'] != 'breakout' else
-                            f"The price broke {'down' if pattern['top'] else 'up'} out of {article} {kind}.")
     # The summary: short paragraphs (trend and position, the figures of Chart Activity, market and pattern, the
     # company) with the asset name and real numbers; each sentence ends with the numbers of its figures in the list
     # below. Each entry: (paragraph 0-3, sentence without the numbers, its lines in the numbered figure list)
@@ -5157,9 +5246,13 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
                           + html.escape(f"{sentence.rstrip('.')}. {meaning}", quote=False))
     if quality_info and not hourly:   # what the company lines are worth (the test of 21/12/2026)
         lines_text.append('\n' + html.escape(COMPANY_NOTE, quote=False))   # its own paragraph: about both headlines
-    if pattern_sentence:
-        lines_text.append('\n' + html.escape(pattern_sentence, quote=False))
-    described = "<b>What do these indicators mean?</b>\n" + "\n".join(lines_text)
+    if not hourly and len(df) >= ACTIVITY_MIN_VALUES:   # daily: the details of the line Situation, with the chart pattern
+        everything = situations if situations is not None else [found] if found else []
+        last_day = df['Date'].iloc[-1] if 'Date' in df else None
+        blocks = ['\n' + situation_details(everything, phase, pattern_text if pattern else None, last_day, brief)
+                  for brief in (False, True)]
+    else:
+        blocks = ['']
     if len(notes) != len(numbered):   # never a description with the number of another line
         raise ValueError(f"{len(notes)} descriptions for {len(numbered)} lines of the table")
 
@@ -5168,7 +5261,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     head = [f"{glossary_link('Chart Activity', 'chart-activity')}: {activity_text(activity)}"]
     # always there (the user, 23/12/2026); looked for on daily prices only
     shown = (activity_text(None) if activity is None else 'only in the daily analysis' if unit != 'days' else
-             situation_text(found, phase))
+             situation_short(found, phase))
     head.append(f"{glossary_link('Situation', 'situation')} (beta): {html.escape(shown)}")
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
@@ -5203,9 +5296,11 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
             short += (f" {'Falling' if vchange < 0 else 'Weak'} trading volume makes the {move} less convincing.")
     summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
     table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
-    message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
-    if pattern:
-        message += f"\n\n<b>Pattern:</b> {html.escape(pattern_text)}"
+    for block in blocks:   # the short form of the block Situation only when the message would get too long
+        described = "<b>What do these indicators mean?</b>\n" + "\n".join(lines_text + ([block] if block else []))
+        message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
+        if telegram_length(message) <= DETAILS_MAX:
+            break
     # score: the number for the alarms, also with a short history; direction: 1 up, -1 down, 0 unclear
     return {'score': score, 'activity': activity, 'direction': direction,
             'situation': found, 'quantiles': quantiles, 'message': message, 'texts': {'pattern': pattern_text}}
@@ -5302,7 +5397,7 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, sr_zones=None, asset_type=None,
           yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
-          risk_note=None, found_situation=None, phase=None):
+          risk_note=None, found_situation=None, phase=None, situations=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
     price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
     marked "Intraday" while the day runs."""
@@ -5314,7 +5409,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     details = analysis_details(df, pattern, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
                                name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note,
-                               found_situation=found_situation, phase=phase)
+                               found_situation=found_situation, phase=phase, situations=situations)
     # the class in the head (analysis_details), the comparison and the largest fall in the folded part
     details['message'] = with_folded(details['message'], risk_folded(risk))
     score = details['score']

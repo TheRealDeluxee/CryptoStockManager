@@ -16,7 +16,9 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b9** (tag `beta-0.1.42b9`, 23/12/2026): every situation has a number (1 to 31), early stages with a percentage, the phase always
+- **Newest beta: 0.1.42b10** (tag `beta-0.1.42b10`, 23/12/2026): the top line Situation is number and name only, the details with phase, other
+  situations and chart pattern are the block "Situation" of the folded part. Not seen in Telegram.
+- Beta 0.1.42b9 before it (tag `beta-0.1.42b9`, 23/12/2026): every situation has a number (1 to 31), early stages with a percentage, the phase always
   in the line, a short breakout no longer changes the phase, all situations kept in `data/situations.csv`. Details: status.md. Not seen in Telegram.
 - Beta 0.1.42b8 before it (tag `beta-0.1.42b8`, 23/12/2026): the line "Situation (beta)" names the newest phase when there is no situation; the newest
   phase ends after 12 days without clear progress (`phases.py`); numbered list of all names in the glossary; backtests `phase_turn.py`,
@@ -164,6 +166,7 @@ goes out.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
    beta 0.1.42b2, not seen in Telegram. The animation in
    `docs/alerts.md` shows the new axis, the user's recordings (`telegram_message_diag.jpg`, `casa_demo.gif`) the old one.
+0. **Short line Situation with the details in the folded part (23/12/2026): beta 0.1.42b10, not seen in Telegram.** Details: status.md, first entries.
 0. **Numbers, early stages, new phases and `situations.csv`: beta 0.1.42b9 (23/12/2026).** Next: the user looks at the line, the band and the evening
    table in Telegram; new recordings of `docs/telegram_message.jpg`, `telegram_message_diag.jpg`, its animation and `casa_demo.gif` (they show the old
    line; only the user can record them). `docs/situations.md` is written by `_archiv/docs_tools/draw_situations.py` (private store): change texts there.

@@ -503,7 +503,7 @@ alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising*
 fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still
 turn) or when a rise or fall has made no clear progress for 12 days. **→ Sideways?** marks a sideways phase that is
 forming (day 13 to 24). It is a display only, not a signal. The newest phase
-is always part of the line [Situation](glossary.md#situation) of a message, also with `phases = no`.
+always stands in the block [Situation](glossary.md#situation) of the folded part of a message, also with `phases = no`.
 
 <details>
 <summary>How a phase is found</summary>
