@@ -16,7 +16,9 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b4** (tag `beta-0.1.42b4`, 23/12/2026): the line Situation always stands in the daily analysis, without points and
+- **Newest beta: 0.1.42b5** (tag `beta-0.1.42b5`, 23/12/2026): the Situation follows a breakout for 40 days (held, lost) and names a higher
+  low and a lower high. Not seen in Telegram.
+- Beta 0.1.42b4 before it (tag `beta-0.1.42b4`, 23/12/2026): the line Situation always stands in the daily analysis, without points and
   with fixed conditions per name (`func.find_situation`); Activity>6 looks at Chart Activity alone (up and down, no direction); a risk
   profile for the Guide (`/strategy` -> Risk profile). Not seen in Telegram, no real Guide answer read.
 - Beta 0.1.42b3 before it (tag `beta-0.1.42b3`, 23/12/2026): Chart Activity 0 to 15 without a sign, the new line Situation, the
@@ -140,10 +142,11 @@ goes out.
    validation. Waiting for the user's decision on it.
 0. **Risk profile for the Guide: built on 23/12/2026, beta 0.1.42b4.** Details: status.md, decisions.md. Open: a test with real Guide answers
    (paid, about 2.70 USD, ask first) and a look at the page in Telegram.
-0. **Next steps of the situation, proposed, not decided:** the full life of a breakout (held, failed after day 10, retest failed), "higher low" /
-   "lower high", all situations of a day to the Guide, marks in the chart, then about 200 charts judged by the user before any model.
+0. **Step 2 of the situation is built (23/12/2026, beta 0.1.42b5):** a breakout is followed for 40 days (held, lost), higher low / lower high
+   (status.md, backtesting.md). Next, proposed, not decided: all situations of a day to the Guide, marks in the chart, then about 200 charts
+   judged by the user before any model.
 0. **First:** the user checks the concept of the situations (`_archiv/konzept_situationen.md`, German, only local) with another AI. Open:
-   the phase as an addition to the line, verdict buttons, whether Pattern up/down stay as messages of their own. Then beta 0.1.42b4 in Telegram. The user chose the new Oversold (told that it did worse in the neutral group). Look at a real
+   the phase as an addition to the line, verdict buttons, whether Pattern up/down stay as messages of their own. Then beta 0.1.42b5 in Telegram. The user chose the new Oversold (told that it did worse in the neutral group). Look at a real
    message (width of the words `below` / `mixed`), the evening table and a Guide answer. `docs/casa_demo.gif` shows the old bars
    and an old trigger text: a new recording by the user is needed.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of

@@ -396,6 +396,28 @@ points; only 15 % of the failed breakouts had a shown breakout before, because e
   equal shares say that chance makes the names as often, not that a test for gains was run.
 - **Known gaps:** a breakout that falls back after the tenth day gets no name; whether the names fit what a person sees was not measured.
 
+### The full life of a breakout, higher low (written down on 23/12/2026, before counting; no result looked at)
+
+The user's go for step 2. All limits use the range of the evening before the break (it stays the same for the whole life). Up; down is the
+same turned round.
+
+- **Failed breakout:** as above, a close on the old side of the whole zone within 10 days.
+- **Breakout lost** (down: support regained): the same close on day 11 to 40. The line names the days since the break.
+- **Breakout held** (down: fall below support confirmed, because "support held" would read as the opposite): after the break a close at least one range beyond the zone, within 30 days of the break a close at
+  most half a range beyond it or inside it, never one on its old side, then within 10 days a close one range beyond it again.
+- **Run out:** none of this within its time: no name, the watch ends.
+- **Higher low / lower high:** turning points of the closes (`swing_points`: a low counts once the price has risen two ranges from it). The first low was
+  the lowest close of 60 days after a fall of at least 6 ranges; the second one at most 60 days later and at least half a range higher. It is
+  named from the day the second low counts, for up to 5 days, while the price stays above it.
+- **Check (counting only):** share of the days on real and coin-flip prices, `situation.py now`; no name above 5 % of the days; random real cases
+  looked at as charts.
+
+**Counted** (134 assets, 250 days each, real / coin flip, % of the days): breakout held 1.2 / 1.5, fall below support confirmed 1.0 / 0.8, breakout lost
+0.8 / 1.0, support regained 1.7 / 1.4 (with day 11 to 40; before 1.0), higher low 1.4 / 1.3, lower high 1.5 / 1.1. A name on 35.5 / 35.2 % of the
+days (before 31). Each comes about once a year per asset. 18 random real cases looked at: each showed what its name says, one (a breakout held at a
+lower zone while a higher one was just lost) is hard to read. `find_situation` takes 11 instead of 23 ms (smaller slices, `has_daily_range`), 432
+windows with identical zones. No return computed.
+
 ### Activity>6 without the situation (counted on 23/12/2026, no result looked at)
 
 The user's word: Chart Activity triggers in general, the user judges the day by the line Situation. Activity>6 is now the

@@ -334,13 +334,14 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 **What it means.** The line below Chart Activity says what has happened. It always stands there, with one of two texts:
 
 - **A name with its figures,** for example `breakout, 1.8% above resistance` or `gap up, 3.2% on 2.4x the usual volume`.
-- **`no situation detected`:** CaSa has checked and found none. That is the usual answer, on about 69 of 100 days.
+- **`no situation detected`:** CaSa has checked and found none. That is the usual answer, on about 64 of 100 days.
 
 **The names.** Each has fixed conditions; it fits or it does not:
 
-- **Upwards:** turn at support, breakout, strong rise, support regained, gap up, new 52-week high, a completed double or
-  triple bottom or inverse head and shoulders
-- **Downwards:** turn at resistance, fall below support, sharp fall, failed breakout, gap down, new 52-week low, a
+- **Upwards:** turn at support, breakout, strong rise, support regained, breakout held, higher low, gap up, new
+  52-week high, a completed double or triple bottom or inverse head and shoulders
+- **Downwards:** turn at resistance, fall below support, sharp fall, failed breakout, breakout lost, fall below
+  support confirmed, lower high, gap down, new 52-week low, a
   completed double or triple top or head and shoulders
 - **Still open:** a chart pattern that is only forming, record volume, back at the old resistance or support, narrow price
   range

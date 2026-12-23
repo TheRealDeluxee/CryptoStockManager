@@ -117,8 +117,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
 - [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
-- [x] **Situation:** a line in every daily analysis that says what is happening: a breakout, a turn at support, a chart
-  pattern that is forming, a price gap and more, or "no situation detected".
+- [x] **Situation:** a line in every daily analysis that says what is happening: a breakout and whether it held, a turn at support,
+  a higher low, a chart pattern that is forming, a price gap and more, or "no situation detected".
 - [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
   (`1×`, `2×`, `3×`).
 - [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,

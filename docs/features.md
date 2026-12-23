@@ -132,7 +132,8 @@ analysed like stocks, without company figures.
 - **Chart Activity:** the sum of points from five calculations on price and volume: RSI14, the 7-day averages of price and volume
   (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). Each gives 1, 2 or 3 points among the outer 10, 5 or
   2 % of the last 100 days; for the volume only a high value counts. Formulas: [glossary](glossary.md#chart-activity).
-- **Situation:** fixed conditions for what has happened: breakouts and failed breakouts, turns at support and resistance, moves
+- **Situation:** fixed conditions for what has happened: breakouts and whether they held, turns at support and resistance, higher lows and
+  lower highs, moves
   of several daily ranges, chart patterns, price gaps, 52-week highs and lows, record volume, the return to an old level, a
   narrow range ([rules](glossary.md#situation)). The newest one is named.
 - **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the

@@ -846,6 +846,11 @@ def indicators_long(df, data_type='100d'):
     return calc_indicator_fuctions(df).tail(LONG_HISTORY[data_type]).reset_index(drop=True)
 
 
+def has_daily_range(df):
+    """True when every value has a daily high and low (stocks; crypto has closing prices only)."""
+    return all(column in df and np.isfinite(df[column].to_numpy(float)).all() for column in ('PriceHigh', 'PriceLow'))
+
+
 def support_resistance(df, order=5):
     """Nearest resistance above and nearest support below the current price.
     Stocks: pivots from daily high/low (wicks, as drawn on TradingView); crypto: closing prices
@@ -853,7 +858,7 @@ def support_resistance(df, order=5):
     p = df['Price'].to_numpy(float)
     if len(p) < 2 * order + 2:
         return None, None
-    has_wicks = 'PriceHigh' in df and 'PriceLow' in df and df[['PriceHigh', 'PriceLow']].notna().all().all()
+    has_wicks = has_daily_range(df)
     highs = df['PriceHigh'].to_numpy(float) if has_wicks else p
     lows = df['PriceLow'].to_numpy(float) if has_wicks else p
 
@@ -3491,6 +3496,12 @@ ZONE_AGE = 20            # the high (low) of the whole period is a level only on
 BREAK_RANGE = 0.5        # a close beyond a zone by half a range ...
 BREAK_FRESH = 20         # ... after 20 days without a close beyond it
 FAILED_WITHIN = 10       # failed breakout, support regained: back within 10 days after the break of the same zone
+BREAK_WATCH = 40         # a break is watched for 40 days: lost later than 10 days after it, or held:
+HELD_RANGE = 1.0         # one range away from the zone, back at it within OLD_ZONE_DAYS ...
+HELD_WITHIN = 10         # ... and within 10 days one range away again, never closed on the old side
+SWING_FALL = 6.0         # higher low: the first low after a fall of 6 ranges, the lowest close of ...
+SWING_DAYS = 60          # ... 60 days; the second one at most 60 days later ...
+SWING_HIGHER = 0.5       # ... and at least half a range higher
 TURN_DAYS_BACK = 10      # turn: the zone was touched within 10 days ...
 TURN_RANGE = 1.5         # ... and the close is 1.5 ranges away from it again ...
 TURN_BEFORE = 4.0        # ... after a move of 4 ranges towards it within 20 days
@@ -3500,7 +3511,6 @@ YEAR_VALUES = 250        # 52 weeks of trading days
 YEAR_PAUSE = 20          # new 52-week high (low): the last one at least 20 days ago
 OLD_ZONE_DAYS = 30       # back at the old resistance (support): broken within the last 30 days
 NARROW_DAYS = 125        # the narrowest Bollinger bands of about six months
-SITUATION_DAYS = OLD_ZONE_DAYS + BREAK_FRESH   # days looked at one by one
 
 
 def situation_zones(df):
@@ -3508,10 +3518,9 @@ def situation_zones(df):
     be a few days old. Nothing has happened at such a price yet, so it is no level here (23/12/2026: it was one in 33 % of
     the breakouts and 56 % of the failed ones)."""
     found = list(support_resistance(df))
-    wicks = 'PriceHigh' in df and 'PriceLow' in df and df[['PriceHigh', 'PriceLow']].notna().all().all()
     for side, column in enumerate(('PriceHigh', 'PriceLow')):
         if found[side] and not found[side]['touches']:
-            values = df[column if wicks else 'Price'].to_numpy(float)
+            values = df[column if has_daily_range(df) else 'Price'].to_numpy(float)
             if len(values) - 1 - int(values.argmin() if side else values.argmax()) < ZONE_AGE:
                 found[side] = None
     return found
@@ -3522,7 +3531,7 @@ def zone_breaks(closes, ranges, zones, side):
     through a support. zones: {day: situation_zones() of that evening}. The zone is taken as it was before the move (one to
     five days ago), so the days of the move do not draw it; the price had not closed beyond it for BREAK_FRESH days."""
     found = []
-    for day in range(len(closes) - OLD_ZONE_DAYS - 1, len(closes)):
+    for day in range(max(len(closes) - BREAK_WATCH - EVENT_DAYS, 1), len(closes)):
         best = None
         for back in range(1, 6):
             zone = zones.get(day - back, (None, None))[0 if side > 0 else 1]
@@ -3544,6 +3553,30 @@ def zone_breaks(closes, ranges, zones, side):
     return found
 
 
+def break_held(closes, day, near, limit, side):
+    """The day on which a break has held: the price left the zone (limit: one range of the evening before the break), came back
+    to it and left it again; None while it has not. The caller has checked that no close fell back behind the zone."""
+    beyond = side * (closes - near)
+    left = next((d for d in range(day + 1, len(closes)) if beyond[d] >= HELD_RANGE * limit), None)
+    back = next((d for d in range(left + 1, min(day + OLD_ZONE_DAYS + 1, len(closes))) if beyond[d] <= limit / 2), None) if left else None
+    return next((d for d in range(back + 1, min(back + HELD_WITHIN + 1, len(closes))) if beyond[d] >= HELD_RANGE * limit), None) if back else None
+
+
+def second_turn(closes, ranges, side):
+    """(day it counts, first low, second low) as positions, for the newest higher low (side 1) or lower high (side -1); None
+    without one. The low counts from the day the close stands PATTERN_SWING_ATR ranges above it, so later prices never move it."""
+    points = [int(index) for index, kind, _ in swing_points(closes, ranges) if kind == ('L' if side > 0 else 'H')]
+    if len(points) < 2:
+        return None
+    one, two = points[-2:]
+    before = side * closes[max(one - SWING_DAYS, 0):one]
+    if (len(before) < SWING_DAYS or two - one > SWING_DAYS or before.max() - side * closes[one] < SWING_FALL * ranges[one]
+            or before.min() < side * closes[one] or side * (closes[two] - closes[one]) < SWING_HIGHER * ranges[two]):
+        return None
+    counts = np.flatnonzero(side * (closes[two + 1:] - closes[two]) >= PATTERN_SWING_ATR * ranges[two])
+    return (two + 1 + int(counts[0]), one, two) if len(counts) else None
+
+
 def find_situation(history, pattern=None):
     """The situation of the last day as a dict (name, direction, distance, kind), {} without one. history: the long
     history with its indicators; pattern: its chart_pattern(). direction 0: undecided. When several fit, the newest event
@@ -3561,9 +3594,9 @@ def find_situation(history, pattern=None):
     ranges = pd.Series(np.maximum(highs, before) - np.minimum(lows, before)).rolling(14, min_periods=1).mean().to_numpy()
     ranges = np.r_[ranges[0], ranges[:-1]]   # as known on the evening before each day
     price, last = closes[-1], len(closes) - 1
-    first = max(last - SITUATION_DAYS, 14)
-    zones = {day: situation_zones(history.iloc[:day + 1]) for day in range(max(last - OLD_ZONE_DAYS - 5, first), last)}
-    rank = ('failed', 'pattern completed', 'break', 'turn', 'gap', 'year', 'strong', 'record volume')
+    prices = history[[column for column in ('Price', 'PriceHigh', 'PriceLow') if column in history]]   # small: many slices
+    zones = {day: situation_zones(prices.iloc[:day + 1]) for day in range(max(last - BREAK_WATCH - EVENT_DAYS - 4, 14), last)}
+    rank = ('failed', 'pattern completed', 'break', 'held', 'turn', 'gap', 'year', 'strong', 'second turn', 'record volume')
     events, states = [], []
 
     def event(kind, day, name, direction, distance):
@@ -3585,14 +3618,19 @@ def find_situation(history, pattern=None):
         beyond, inside = ('above', 'below') if side > 0 else ('below', 'above')
         for day, near, far in zone_breaks(closes, ranges, zones, side):
             back = np.flatnonzero(side * (closes[day + 1:] - far) < 0)      # closes on the old side of the whole zone
-            if len(back):   # Wyckoff's upthrust and spring; later than 10 days it is no failed break any more
-                if back[0] < FAILED_WITHIN and side * (price - far) < 0:
-                    event('failed', day + 1 + int(back[0]), 'failed breakout' if side > 0 else 'support regained', -side,
-                          f"{apart(far)} {inside} {zone}")
+            if len(back):   # Wyckoff's upthrust and spring; later than 10 days it was a break and is lost now
+                after = 1 + int(back[0])
+                if after <= BREAK_WATCH and side * (price - far) < 0:
+                    late = after > FAILED_WITHIN
+                    event('failed', day + after, ('breakout lost' if late else 'failed breakout') if side > 0 else 'support regained', -side,
+                          f"{apart(far)} {inside} {zone}" + (f", {after} days after the {'breakout' if side > 0 else 'fall'}" if late else ''))
                 continue
+            held = break_held(closes, day, near, ranges[day], side)
             if side * (price - near) > 0:
                 event('break', day, 'breakout' if side > 0 else 'fall below support', side, f"{apart(near)} {beyond} {zone}")
-            if (side * (closes[day:] - near)).max() >= ranges[day] and side * (price - near) <= ranges[day] / 2:
+                if held:
+                    event('held', held, 'breakout held' if side > 0 else 'fall below support confirmed', side, f"{apart(near)} {beyond} {zone}")
+            if last - day <= OLD_ZONE_DAYS and (side * (closes[day:] - near)).max() >= ranges[day] and side * (price - near) <= ranges[day] / 2:
                 states.append((0, {'name': f'back at the old {zone}', 'direction': 0, 'kind': f'old {zone}', 'distance':
                                    f"{apart(near)} {beyond} it" if side * (price - near) > 0 else 'in its price area'}))
 
@@ -3623,6 +3661,13 @@ def find_situation(history, pattern=None):
                 begin -= 1
             event('strong', begin, 'strong rise' if side > 0 else 'sharp fall', side,
                   f"{abs(price / closes[-6] - 1) * 100:.1f}% {'up' if side > 0 else 'down'} in 5 days")
+
+        turned = second_turn(closes, ranges, side)
+        if turned and side * (price - closes[turned[2]]) > 0:
+            _, one, two = turned
+            when = f" of {pd.Timestamp(history['Date'].iloc[one]):%d/%m}" if 'Date' in history else ' before it'
+            event('second turn', turned[0], 'higher low' if side > 0 else 'lower high', side,
+                  f"{abs(closes[two] / closes[one] - 1) * 100:.1f}% {beyond} the {'low' if side > 0 else 'high'}{when}")
 
     # the volume of the day as a multiple of the usual one (the axis of the chart); None: unknown or not usable
     volumes = history['Volume'].tail(100) if 'Volume' in history else pd.Series(dtype=float)

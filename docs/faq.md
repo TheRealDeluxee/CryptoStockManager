@@ -77,7 +77,7 @@ advantage in buying them. See the [glossary](glossary.md#situation).
 
 **What does "no situation detected" mean?**
 CaSa has looked for the pictures it knows, for example a breakout, a chart pattern or a price gap, and none is there. That is the
-usual answer, on about 69 of 100 days. It says nothing about tomorrow. All names: [Situation](glossary.md#situation) and
+usual answer, on about 64 of 100 days. It says nothing about tomorrow. All names: [Situation](glossary.md#situation) and
 [more situations](glossary.md#more-situations).
 
 **An alert says "look at the Situation". Is that good or bad news?**

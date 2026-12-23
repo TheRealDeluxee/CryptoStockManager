@@ -9,6 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b5] – 2026-12-23 (beta)
+
+### Added
+- Situation: CaSa follows a breakout for 40 days. New names: **breakout held** (the price came back to the old resistance and turned up there), **breakout lost** (a close below it on day 11 to 40, until now without a name) and, for a fall below a support, **fall below support confirmed**; `support regained` counts up to 40 days too
+- Situation: **higher low** after a large fall and **lower high** after a large rise, for example `Situation: higher low, 6.2% above the low of 28/08`
+- The line has a name on about 36 of 100 days (before: 31). The new names come about as often on made-up prices: descriptions, no signals, and they start no alert
+
+### Changed
+- The search for the situation takes about half the time
+
 ## [0.1.42b4] – 2026-12-23 (beta)
 
 ### Added

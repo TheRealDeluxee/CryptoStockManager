@@ -199,7 +199,7 @@ For VMA7 and VROC5 only the places from the top count.
 
 Example: `Situation: breakout, 1.8% above resistance`.
 
-**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis. When nothing on CaSa's list has happened it reads `no situation detected`. That is the usual answer, on about 69 of 100 days. It does not mean that nothing can happen.
+**The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a name and the figures behind it. It stands in every daily analysis. When nothing on CaSa's list has happened it reads `no situation detected`. That is the usual answer, on about 64 of 100 days. It does not mean that nothing can happen.
 
 These are the six main names. The left column points up, the right one down.
 
@@ -214,7 +214,7 @@ These are the six main names. The left column points up, the right one down.
 - **Fall below support:** the price closed clearly below a support that had held before.
 - **Sharp fall:** the opposite of the strong rise.
 
-There are also [more situations](#more-situations), for example a price gap or a failed breakout.
+There are also [more situations](#more-situations), for example a price gap, a failed breakout or a higher low.
 
 **What does "clearly" mean?** That depends on the asset. 3% is a lot for a calm stock and an ordinary day for a coin. So CaSa measures in average daily ranges: the usual distance between the high and the low of a day. An example with a resistance at €100:
 
@@ -225,7 +225,7 @@ There are also [more situations](#more-situations), for example a price gap or a
 
 **The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern and a failed breakout stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one is shown.
+**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one is shown.
 
 **Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation: turn at support, 4.2% above support`: a rare day for this asset. The price fell to its support and has left it upwards; it stands 4.2% above it. Whether the turn holds is open.
 
@@ -238,20 +238,20 @@ An hourly analysis is not searched: its line says `only in the daily analysis`.
 
 The price areas are found like those of [R1/S1](#r1s1), from the last 250 days. An area counts when the price has turned there at least once, or when it is the highest (lowest) price of the period and at least 20 days old. Distances count from the nearer edge. A "range" is the average daily range of 14 days (ATR14), always as it was before the event, so that a very large day does not raise its own limit. Behind each name: on how many of 100 days it stands in the message (134 assets, 250 days each).
 
-**Breakout** (4.5), **fall below support** (2.9)<br>
+**Breakout** (4.3), **fall below support** (2.7)<br>
 A close at least half a range beyond the area, as it was one to five days before<br>
 In the 20 days before this move no close beyond the area<br>
 The volume and Chart Activity play no part
 
-**Turn at support** (4.3), **turn at resistance** (4.3)<br>
+**Turn at support** (4.0), **turn at resistance** (3.9)<br>
 Before: within 20 days the price was at least four ranges away from the area<br>
 Then a low (high) in the area or at most a quarter of a range away from it, and no close on its far side<br>
 Within ten days a close at least 1.5 ranges away from it again
 
-**Strong rise** (0.9), **sharp fall** (0.7)<br>
+**Strong rise** (0.8), **sharp fall** (0.7)<br>
 The close is at least four ranges higher (lower) than five days ago. The volume and Chart Activity play no part
 
-**Which one is shown?** The newest event. On the same day: failed breakout or support regained, completed pattern, breakout or fall below support, turn, gap, 52-week high or low, strong rise or sharp fall, record volume. Without an event: back at an old area, a pattern that is forming, a narrow price range
+**Which one is shown?** The newest event. On the same day: failed or lost breakout or support regained, completed pattern, breakout or fall below support, breakout held or fall confirmed, turn, gap, 52-week high or low, strong rise or sharp fall, higher low or lower high, record volume. Without an event: back at an old area, a pattern that is forming, a narrow price range
 
 Cryptocurrencies are measured by closing prices, because their data has no daily high and low.
 
@@ -261,20 +261,34 @@ Cryptocurrencies are measured by closing prices, because their data has no daily
 
 Example: `Situation: gap up, 3.2% on 2.4x the usual volume`.
 
-**The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, the orange one down. Grey names have no direction: it is still open.
+**The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, orange ones down. Grey names have no direction: it is still open.
 
 <p align="center">
-  <img src="figures/situation_more.png" width="480" alt="Eight small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, back at the old resistance, narrow price range">
+  <img src="figures/situation_more.png" width="480" alt="Twelve small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, breakout held, breakout lost, higher low, lower high, back at the old resistance, narrow price range">
 </p>
 
 - **A chart pattern, forming or completed:** for example a double top or head and shoulders ([chart patterns](#chart-patterns)). *Forming* means: the shape is there, but the price has not passed the neckline yet. *Completed* means: it has, within the last five days. Stocks, ETFs and commodities only.
 - **Failed breakout:** a [breakout](#situation) that did not last. Within ten days the price closed below the same area again. Whoever bought the breakout now mostly sits on a loss.
-- **Support regained:** the opposite. After a fall below support the price is back above the same area within ten days.
+- **Support regained:** the opposite. After a fall below support the price is back above the same area. When that took longer than ten days, the line names the days.
+- **Breakout lost:** the price stayed above the area for more than ten days and then closed below it after all, at most 40 days after the breakout.
+- **Breakout held:** after the breakout the price moved away, came back to the old resistance and turned up there. The old resistance has now worked as a support.
+- **Fall below support confirmed:** the opposite. The price came back up to the old support and turned down there.
+- **Higher low:** after a large fall the price made a low, rose, fell again and turned *above* the first low. The sellers no longer pushed it as far down.
+- **Lower high:** the opposite after a large rise. The second high is lower than the first: the buyers no longer pushed it as far up.
 - **Gap up, gap down:** the whole day was traded clearly above (below) everything of the day before. Often there is news behind it. The line also names the volume. Not for crypto, which is traded day and night.
 - **New 52-week high, new 52-week low:** the highest (lowest) closing price of 250 trading days, the first one for at least 20 days. Crypto is traded every day of the week, so 250 days are only about eight months: there the line says `new 250-day high`.
 - **Record volume:** the most trading of the last 100 days. It says that something moved many people, not who wins.
 - **Back at the old resistance, back at the old support:** the price broke through the area within the last 30 days and has come back to it. Now it shows whether the area holds from the other side.
 - **Narrow price range:** the [Bollinger Bands](#bollinger-bands) are narrower than on any of the last 125 days. The price hardly moves.
+
+**What happens to a breakout afterwards?** CaSa watches it for 40 days. An example with a resistance at €100 and a stock that moves about €2 a day:
+
+- Day 1: a close at €101.50. The line says `breakout`.
+- Day 6: €104. The price has clearly left the area.
+- Day 12: back at €100.50. The line says `back at the old resistance`: it is open what comes next.
+- Day 15: €102.50. The line says `breakout held`. With a close below the area instead it would say `breakout lost`.
+
+**Is a higher low the bottom?** Nobody knows that on this day. The low is named only once the price has risen clearly from it, often about a week later. And the price can still fall below both lows. For a buyer after a large fall it is a reason to look closer, not a reason to buy.
 
 **A quiet range means a big move is coming, does it not?** Many books say so: after calm days the price often swings more again. But nobody can read from it whether it goes up or down. That is why the name is grey.
 
@@ -290,8 +304,19 @@ Example: `Situation: gap up, 3.2% on 2.4x the usual volume`.
 **Pattern completed** (1.0)<br>
 A close beyond the neckline by at least half a range within the last five days, the price still beyond it
 
-**Failed breakout** (1.1), **support regained** (1.0)<br>
-First a breakout (a fall below support) by the rules above, then within ten days a close on the old side of the whole area. The price is still there
+**Failed breakout** (1.1), **breakout lost** (0.8), **support regained** (1.7)<br>
+First a breakout (a fall below support) by the rules above, then a close on the old side of the whole area. The price is still there<br>
+Failed: within ten days. Lost: on day 11 to 40. Support regained: within 40 days
+
+**Breakout held** (1.2), **fall below support confirmed** (1.0)<br>
+After the breakout (the fall) a close at least one range beyond the area<br>
+Within 30 days of the breakout a close inside the area or at most half a range away from it, never one on its old side<br>
+Then within ten days a close one range beyond it again. The range is always the one before the breakout
+
+**Higher low** (1.4), **lower high** (1.5)<br>
+The first low is the lowest close of 60 days, after a fall of at least six ranges<br>
+The second low comes at most 60 days later and is at least half a range higher<br>
+A low counts once the price has closed two ranges above it. The price is still above the second low. For the highs the other way round
 
 **Gap up** (0.5), **gap down** (0.5)<br>
 The gap between today's low and yesterday's high (or today's high and yesterday's low) is at least half a range. A fall by the dividend on its day does not count
@@ -302,13 +327,13 @@ Closing prices of 250 trading days, the last high (low) at least 20 days ago
 **Record volume** (0.6)<br>
 More volume than on each of the 99 days before. "Usual" is the middle value of these 100 days
 
-**Back at the old resistance** (2.0), **at the old support** (2.2)<br>
+**Back at the old resistance** (1.9), **at the old support** (2.0)<br>
 A breakout (a fall below support) of the last 30 days; the price was at least one range beyond the area since then and never closed on its other side again; now it is inside the area or at most half a range away
 
-**Pattern forming** (1.6)<br>
+**Pattern forming** (1.3)<br>
 All points of the pattern are there, the price is at most one range from the neckline or already slightly beyond it
 
-**Narrow price range** (2.1)<br>
+**Narrow price range** (2.0)<br>
 The distance between the Bollinger Bands (20 days) in % of their middle is the smallest of 125 days
 
 </details>
