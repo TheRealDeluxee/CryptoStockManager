@@ -435,8 +435,8 @@ You should now see `Daily analysis for … queued (without alarm).` and shortly 
 this asset. For a new asset the answer adds that it can take about a minute longer, because CaSa first loads five
 years of prices. If chart and text arrive, your setup works.
 
-The analysis shows the chart score (1–10), the investment risk (1–7) and a table of figures. A high chart score is
-no promise of rising prices; the [glossary](glossary.md#chart-score) explains each figure.
+The analysis shows Chart Activity (−15 to +15: today against the asset's own last 100 days), the Investment Risk
+(1–7) and a table of figures. A high number is no promise of rising prices; the [glossary](glossary.md#chart-activity) explains each figure.
 
 ### 4. Choose your alerts: `/alert`
 

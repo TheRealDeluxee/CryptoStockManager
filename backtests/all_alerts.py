@@ -1,5 +1,5 @@
 """Backtest (planned 01/12/2026, docs/dev/backtesting.md): all CaSa alarms and infos again with the full method.
-Walk forward day by day as the program sees it (250 values, 100-value window, score rank, func.alarm and
+Walk forward day by day as the program sees it (250 values, 100-value window, func.alarm and
 func.filter as in the program), all signals switched on. Chart patterns are left out (tested on 28/11/2026, no
 edge, and too slow day by day); the loss limit needs your own position (no backtest).
 Direction: rise expected for Positive-5, Score>8, Oversold, Cross-EMA Buy, 100-day low; fall expected for
@@ -40,9 +40,8 @@ def signals_of(ticker, df, asset_type):
     for t in range(HISTORY + 10, len(full) - max(HORIZONS) - 1):
         hist = full.iloc[t - HISTORY + 1:t + 1].reset_index(drop=True)
         try:
-            rank = func.score_rank(hist)
             window = func.cut_to_window(hist)
-            alarms, _, _ = func.alarm(window, ticker, False, 0, 0, 0, '100d', None, rank, None, asset_type)
+            alarms, _, _ = func.alarm(window, ticker, False, 0, 0, 0, '100d', None, None, asset_type)
         except Exception:
             continue
         try:

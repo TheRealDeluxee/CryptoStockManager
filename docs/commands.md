@@ -130,7 +130,7 @@ line it starts at once:
 ```
 
 **What you get back:** first the reply "Daily analysis for … queued (without alarm)." Then one message with the
-chart of the last 100 days, the line "In short", the Chart score, for stocks the Company line, the Investment risk
+chart of the last 100 days, the line "In short", Chart Activity, for stocks the Company line, the Investment Risk
 and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
 Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
@@ -266,7 +266,7 @@ Sets each signal to **Alarm** (rings), **Info** (silent) or **Off**, separately 
 ```
 
 **What you get back:** an overview with one button per signal and its setting in words, for example
-`Positive-5: Alarm`, or `Score>6: Stocks Info · Crypto Alarm` when the two differ. A tap opens the signal: what it
+`Positive-5: Alarm`, or `Activity>6: Stocks Info · Crypto Alarm` when the two differ. A tap opens the signal: what it
 means and all choices at once.
 
 | Row of buttons | Choices |
@@ -570,6 +570,7 @@ buy zone? Add `break-above = <price>` to the line or to the block:
 
 "Breakout" reminds you of your own level. It is not a signal with a proven advantage: in CaSa's
 [tests](backtest.md) a close above a resistance after a base was not better than buying on any other day.
+Many breakouts out of a sideways phase fall back within the first days, however convincing they look in the chart.
 
 **Rules for the prices.** A plan needs a buy zone or a sell zone. The sell zone must be above the buy zone. The
 stop must be below the sell zone and not above the buy zone. Otherwise CaSa names the reason and saves nothing.

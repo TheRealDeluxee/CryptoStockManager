@@ -9,10 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b2] – 2026-12-23 (beta)
+
 ### Changed
 
-- Messages: the chart score reads `Chart score: 8 of 10 (high)` instead of `8/10`, like the line `Investment risk: 5 of 7` below it. The request to the Guide writes it the same way. The number itself is unchanged.
-- Messages: the descriptions of the lines 3 to 7 say what the chart score really does. The lines SMA7 and ROC5 no longer say "raises the chart score" when the volume line below takes their points away. The RSI line speaks of what is usual for the asset, no longer of "overbought" or a "more likely" pullback. A 5-day trend line (price or volume) that falls but ranks high is called "a small fall compared with the last 100 days", no longer "strong" or "rose" (and the other way round). Scores, colours and alarms are unchanged.
+- **Chart Activity** replaces the chart score. Every message shows one number from −15 to +15 with a word, for example `Chart Activity: +8 (unusually high)`: how unusual today's chart is compared with the last 100 days of the same asset. 0 is normal; the sign says on which side the day lies, the distance from 0 how unusual it is. High and low are no ratings and no advice. The number is the sum of the points of the lines 3 to 7, the same one the signals and the Guide use, so it can be recalculated from the table. Before, "10/10" came on 16 % of all days, sometimes with a sum near 0
+- Daily charts: the volume bars show on the left how many times the usual volume was traded (`1×`, `2×`, `3×`) and next to the last bar the amount. A dashed line marks the usual volume, the median of the shown days. Hourly charts are unchanged
+- The risk line has the same form: `Investment Risk: 5/7 (medium-high)`
+- The signal "Score>6" is called **Activity>6**. When it comes is unchanged, and so are all other alarms; the key `score8` in `config.ini` stays, and old entries of the alarm journal appear under the new name
+- The evening table "Daily Screening" shows the number in the column Chart Activity, blue above 0 and orange below 0. After the update this table and `/portfolio` are complete again with the next daily analysis
+- Docs: the glossary explains Chart Activity with a picture of the scale and a short animation of how the number is built; all examples and pictures show the new line. The links of older messages still open the right part
+- Messages: the descriptions of the lines 3 to 7 say what each line really does to the score. The lines SMA7 and ROC5 no longer say it raises the score when the volume line below takes their points away. The RSI line speaks of what is usual for the asset, no longer of "overbought" or a "more likely" pullback. A 5-day trend line (price or volume) that falls but ranks high is called "a small fall compared with the last 100 days", no longer "strong" or "rose" (and the other way round). Scores, colours and alarms are unchanged.
 - Docs: the pages on GitHub are laid out for phones. Most tables became short blocks with a bold title, numbered steps or lists; the readme groups its links under "Learn more"; the roadmap is a checklist; the test tables of the comparison are a ranking with the grades per criterion in a folded block. No table is wider than a phone screen (375 pixels) any more. Nothing in the program changed.
 - Docs: the glossary answers the questions a message raises ("Why is my RSI green at 45?", "Why did my score fall while the price rose?") with small examples in figures, and five pictures with simulated prices show the RSI against the price, the 7-day average, the 5-day trend line, the two averages and the Bollinger Bands. It says how equal values are counted and that a volume line can cancel the points of its price line. Nothing in the program changed.
 

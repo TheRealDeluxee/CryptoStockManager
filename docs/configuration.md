@@ -322,11 +322,11 @@ Positive-5: the 5-day trend line is above +10 % (the value of `seven_day_price_c
 Default: alarm; alarm; all
 
 **`score8`**<br>
-Score>6: the internal score is above 6 for the first time and the price is above its 200-day average<br>
+Activity>6: Chart Activity is above +6 for the first time and the price is above its 200-day average<br>
 Default: info; alarm; all
 
 **`oversold`**<br>
-Oversold: after a strong sell-off (internal score -6 or lower) the 12-day average turns up<br>
+Oversold: after a strong sell-off (Chart Activity -6 or lower) the 12-day average turns up<br>
 Default: alarm; off; all
 
 **`cross_ema_sell`**<br>
@@ -361,7 +361,7 @@ Default: info; info; all
 Pattern breakout downwards (double or triple top, head and shoulders). Daily stock charts only; the second value (crypto) has no effect<br>
 Default: info; info; portfolio_only
 
-The key is called `score8` although the limit is 6: the name stays so that existing files keep working. The
+The key of Activity>6 is called `score8`: the name stays so that existing files keep working. The
 default follows one idea: buy-relevant signals for `all`, sell-relevant ones `portfolio_only`. `cross_ema_sell`
 and `loss_limit` need your position and only come for assets you hold anyway.
 
@@ -1024,7 +1024,7 @@ Not held: Plan: Ended before buying (no purchase)<br>
 Held: Plan: Exit – "Your planned exit level has been breached: review your position and decide whether to follow your planned exit."
 
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price
-moving around the mark does not send a message every hour). Like an alarm it is one message with chart, score and
+moving around the mark does not send a message every hour). Like an alarm it is one message with chart, Chart Activity and
 figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**,
 target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended
 **🗑 Delete plan** (when you hold the asset also Record sell and Sell all).
@@ -1115,7 +1115,7 @@ overwritten.
 
 ### alarm_journal.csv (created automatically)
 
-Every sent alarm is recorded with date, asset, alarm, price and score, the same alarm of the same asset, period
+Every sent alarm is recorded with date, asset, alarm, price and Chart Activity, the same alarm of the same asset, period
 and day once. This shows over time whether the alarms also work on new data and not only in the backtest. On the
 1st of each month the report comes with the evening summary:
 

@@ -1,6 +1,6 @@
 """Backtest: do the CaSa alarms work differently for cyclical stocks (Lynch) than for the others?
 Walk forward over the last 5 years of each stock in assets.ini, every day as the program sees it (250 values,
-100-value window, score rank), all signals switched on, chart patterns left out (tested before). Result after
+100-value window), all signals switched on, chart patterns left out (tested before). Result after
 20 and 60 trading days in the signal direction, compared with an average day of the same group.
 Cyclical = Yahoo sector Basic Materials, Energy, Industrials, Consumer Cyclical or industry with
 'Semiconductor' / 'Auto'. Also writes the Lynch type preview. Not part of the program; method: docs/dev/backtesting.md."""
@@ -88,9 +88,8 @@ for symbol, name, cyclical in stocks:
     for t in range(max(260, n - DAYS - 60), n - 60):
         hist = full.iloc[t - 249:t + 1].reset_index(drop=True)
         try:
-            rank = func.score_rank(hist)
             df = func.cut_to_window(hist)
-            alarms, _, _ = func.alarm(df, name, False, 0, 0, 0, '100d', None, rank, None, 'stock')
+            alarms, _, _ = func.alarm(df, name, False, 0, 0, 0, '100d', None, None, 'stock')
         except Exception:
             continue
         try:

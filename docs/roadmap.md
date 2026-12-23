@@ -110,15 +110,17 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (35 entries)</summary>
+<summary>What is already part of CaSa (36 entries)</summary>
 
 **Usability**
 
 - [x] **One-line summary** at the top of every message: "In short: …" says what happened, without a recommendation.
   The details follow below for anyone who wants them.
-- [x] **Easier score:** a chart score from 1 to 10, and the figures behind it with coloured bars (green, yellow,
-  red).
-- [x] **Simpler score blocks:** one compact numbered table of the figures with bars (position within the last 100
+- [x] **Chart Activity:** one number from −15 to +15, with a word, says how unusual today is for the asset itself, and
+  the figures behind it with coloured bars (green, yellow, red).
+- [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
+  (`1×`, `2×`, `3×`).
+- [x] **Simpler figures:** one compact numbered table of the figures with bars (position within the last 100
   days).
 
 **Setup**

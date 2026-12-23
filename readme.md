@@ -25,7 +25,7 @@ It runs on your own computer or a Raspberry Pi. Free and open source. No subscri
 CaSa sends an alert for the signals you chose, as an alarm or a silent info.
 
 **Understand an investment**<br>
-Every message shows a chart score, the company's quality and valuation, and a risk class from 1 to 7.
+Every message shows in one number how unusual the chart is for this asset, the company's quality and valuation, and a risk class from 1 to 7.
 
 **Keep track of your money**<br>
 CaSa records your buys and sells and sends your profit or loss every evening.
@@ -187,10 +187,12 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.41**; the point marked "beta" is in the test version 0.1.42 and comes to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.41**; the points marked "beta" are in the test version 0.1.42 and come to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **Updates in December 2026**
 
+- Every message shows **Chart Activity**: one number from −15 to +15 that says how unusual today's chart is for this asset. 0 is normal, high and low are both worth a look, and neither is advice. *(beta)*
+- The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual. *(beta)*
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
@@ -203,7 +205,7 @@ CaSa is updated often. The stable version is **0.1.41**; the point marked "beta"
 - Trying a test version on the Raspberry Pi? One button under `/update` takes you back to the stable version.
 - The pictures have a new, clearer look: one modern font everywhere, the daily profit table says whether a position is above or below your own target, and the trading result shows its three main figures on top.
 - You can hide the amounts of your positions, so that messages show percentages instead of euro.
-- Every message now starts with one sentence that says what happened, followed by a score for the chart and a risk class from 1 to 7.
+- Every message now starts with one sentence that says what happened, followed by a number for the chart and a risk class from 1 to 7.
 - The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell.
 - A new page lists exactly which data goes to which service: [Privacy](PRIVACY.md).
 - The whole documentation was rewritten for beginners, with a [glossary](docs/glossary.md) that explains every figure.

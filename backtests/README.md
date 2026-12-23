@@ -17,6 +17,10 @@ in CaSa. Method, success rule and all results so far: [docs/dev/backtesting.md](
 | `earnings_drift.py` | planned: drift after a positive or negative earnings surprise |
 | `risk_warnings.py` | the three warnings as information about risk (20/12/2026): the lowest point of the 60 days after the signal against the usual one of the same asset; no risk information |
 | `slope_volume.py` | price slope and volume (20/12/2026): a steep rise with falling or rising volume, a slow rise with rising volume, on CaSa's own ranks of ROC5 and VROC5 |
+| `trend_turns.py` | not a signal: real and failed trend turns after a downtrend (23/12/2026), seven marks known on the day the price is 10 % above the low, among them a steady rise with volume; 8 trials, no mark tells them apart |
+| `chart_activity.py` | not a signal: how often each value of Chart Activity (-15 to +15) comes for stocks, ETFs and crypto, old scale against new; counts and a picture, no return |
+| `before_a_rise.py` | not a signal: which ranges of 32 figures, which combinations and which models stand before a rise (23/12/2026); searched to 2021, checked once from 2022; 18 trials, none holds |
+| `rsi_cross.py` | RSI14 above 60 / below 40 with the EMA20, a public TradingView indicator (23/12/2026); 2 trials, no edge |
 | `phase_strip.py` | not a signal: the phase strip of the chart (rising / sideways / falling, the user's idea 20/12/2026), how stable it is from day to day (four rounds of variants), blind eye checks of 30 charts and charts with the strip for the user |
 | `quality_data.py`, `quality_filter.py`, `quality_retest.py` | planned: quality figures as known at the time (SEC data, US companies), the filter alone, then with the retest pattern, stop and depot |
 | `power_check.py` | not a signal: synthetic events with and without a built-in edge; the release rule (`common.judge`) must find the edge and nothing else (external review 20/12/2026, finding H1); used by `tests/test_backtest_power.py`, run directly it prints the share released over 12 seeds |

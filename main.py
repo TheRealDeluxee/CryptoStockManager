@@ -35,7 +35,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b1"
+VERSION = "0.1.42b2"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -84,7 +84,7 @@ EUR prices from {source}; compare levels only with this source.
 - Quality vs. about 100 large US and European companies (yearly accounts): {quality}
 - Analysts' profit estimates: {estimates}
 - Next quarterly results: {results_date}
-- Program score: {score}
+- Chart Activity: {score}
 - Signals today: {signals}
 
 My strategy (my own rules from strategy.txt; use them for the decision - they are not proven to be profitable):
@@ -96,7 +96,7 @@ Use CaSa's data for all technical figures, price levels, market comparisons and 
 - Rates and dollar only as far as they matter for this asset: a surprise against the expected central bank decision counts more than the decision itself; the policy rate and bond yields are different figures (yields and dollar from A, search only what the market expects). Crypto: US monetary policy and risk appetite; stock: also debt, refinancing, sales markets and currencies; ETF: its holdings; ECB or Bank of Japan when relevant. Keep the effect on business or demand apart from the pure conversion into euro. No fixed inverse relation and no buy or sell signal from it; yields, dollar and rate expectations together count as one sign.
 
 C. Rules
-- Merge identical signals - averages, MACD and the score come from the same prices and count as one sign, not as independent confirmations; minor points in one sentence.
+- Merge identical signals - averages, MACD and Chart Activity come from the same prices and count as one sign, not as independent confirmations; minor points in one sentence.
 - Technicals only from part A; news with date and source; "not verifiable" in A means CaSa had too few data.
 - Price levels critically: a period low or low RSI is only a possible support or recovery.
 - A bottom, breakout or retest only with dates and prices from A (daily closes, swing points, support/resistance): which zone was broken on which day, and when it was tested; name each zone with its role (e.g. the low that broke, a resistance with two touches). My retest is a fall back to a zone the price broke upwards; a rise back to a support that broke downwards tests it from below as resistance - a sign of weakness, not my retest. If A does not show it, write 'not shown by CaSa's data' - that is not the same as 'it did not happen'.
@@ -104,7 +104,7 @@ C. Rules
 - {evidence}
 
 D. Output
-1. Decision in three sentences: (1) {decision}, the long-term trend from the 50- and 200-week averages in A (is today a pull-back within it or a break of it?), both market phases, main reason. (2) Support/resistance in euro; bottom/top formation only if decisive. (3) Program score and investment risk class from A; confidence (high/medium/low).
+1. Decision in three sentences: (1) {decision}, the long-term trend from the 50- and 200-week averages in A (is today a pull-back within it or a break of it?), both market phases, main reason. (2) Support/resistance in euro; bottom/top formation only if decisive. (3) Chart Activity and investment risk class from A; confidence (high/medium/low).
 2. Decision drivers: max. four points (technicals, news, valuation): what is proven and what it means for me.
 3. Trading plan table (scenario | observable signal | my action):
 {plan}
@@ -115,6 +115,7 @@ D. Output
 # Earlier default templates (SHA-256 of the text): an unchanged template with one of them is replaced by
 # the current one. Your own changes are never overwritten.
 OLD_AI_PROMPT_HASHES = {
+    'c59f290c82ff7e6096b6afcbc5e082803686c8ab2c886718d0f00cf521c441a3',   # "Program score" instead of Chart Activity (0.1.42b1)
     'f8fca6f77cd0906a2fbfcd2b5aaa8f43d6f80d9f62e36c82ec39815a1ead4708',   # before the risk lines (AI evaluation 20/12/2026)
     'cd0e9906282afdfddb0460315860c716857af4065c01a312dfa74214c21be480',   # before the retest direction and the flow periods
     'b701d4775ae65ad6f4078232a7ea0159cceb44c0edd0e8f83cbaadd55205947e',   # before the quality line
@@ -140,8 +141,8 @@ OLD_AI_PROMPT_HASHES = {
 }
 # Backtest findings for the AI (54 own assets, up to 14 years, 20 days after a signal vs. an average day)
 AI_EVIDENCE = {
-    'stock': ("My backtest (12/2026, all CaSa alarms, infos and the score; stocks, ETFs and crypto, 5-10 years): "
-              "none had a proven edge - the signals and the score describe the chart, they do not forecast it."),
+    'stock': ("My backtest (12/2026, all CaSa alarms, infos and Chart Activity; stocks, ETFs and crypto, 5-10 years): "
+              "none had a proven edge - the signals and Chart Activity describe the chart, they do not forecast it."),
 }
 AI_EVIDENCE['crypto'] = AI_EVIDENCE['stock']
 PLAN_RESISTANCE_GAP = 5.0   # plan check: sell-zone more than this many % below the resistance is reported
@@ -513,7 +514,7 @@ def glance_lines(asset_type, symbol, investment, personal, mood=True, overview=N
     if overview is not None:   # the Guide: its rating first (RATING_LINE), CaSa's own lines after the risk
         lines.append(RATING_LINE)
     if short:
-        lines.append(f"Investment risk: {short}")
+        lines.append(f"Investment Risk: {short}")
     lines += overview or []
     if asset_type == 'stock':
         stress = func.stress_short()
@@ -582,7 +583,7 @@ def glance_text(glance, ladder):
     return '\n\n'.join(parts)
 
 
-GENERAL_RISK = ('Investment risk:', 'Market stress:', 'Mood:')   # the same for everyone: background
+GENERAL_RISK = ('Investment Risk:', 'Market stress:', 'Mood:')   # the same for everyone: background
 
 
 def glance_html(glance, ladder):
@@ -644,7 +645,7 @@ READING THE DATA
 - A contradiction needs the same asset, figure, period, currency and price type. A weekly return cannot disprove a one-day move; different indicators and periods may disagree. If a real conflict or missing essential data prevents a reliable judgement or plan: rate "Insufficient data" and say what is missing; do not derive exact levels from such data. Name the affected figure and its date first: one doubtful figure (e.g. a one-day change of another day) does not make the rest of the price series unusable - keep using the unaffected data and mark only what depends on the affected figure. A stop that was already hit is named on its own. With holdings, never suggest ignoring a stop while checking data.
 - The volume words are rankings against the last 100 values (see Volume basis), not the volume of one day; the data end with the close of the trading day named in A. Do not use low volume as the main argument unless the basis is clear.
 - Above or below an average is the price location; a trend direction needs a slope or a return. Keep daily and weekly results apart.
-- "Compared with 100 days" is a historical position, not a probability: a score of 8 of 10 is not an 80 % chance.
+- "Compared with 100 days" is a historical position, not a probability: the 80th percentile is not an 80 % chance. Chart Activity (-15 to +15) adds up such positions of price and volume: call it high, normal or low, never positive or negative. A high value can stand above a falling price, a value near 0 can hide parts that cancel each other out, and it compares the asset only with itself, not with other assets.
 - Keep the signs of returns and volume changes. Low volume weakens a move but does not prove it false.
 - Support and resistance are possible reaction areas, not guaranteed floors or ceilings. A chart pattern can be forming, confirmed, failed or expired; its target stays conditional.
 - Same direction as the market alone is not "in line" (CaSa says "in line" only when at most 1 percentage point apart). If the asset moved more than 1 point more or less than the market (up or down), the market explains at most its own part; the rest stays unconfirmed unless a source names the cause.
@@ -674,7 +675,7 @@ The visible answer answers four questions: How attractive is the situation today
 4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks: which part CaSa's data already shows (with dates and prices) and which confirmation is still missing; keep "not there" (CaSa's data shows the opposite, e.g. no zone has been broken) apart from "not shown by CaSa's data" (the data cannot show it), e.g. "Your entry pattern is not complete: the lows at ... € and ... € suggest a possible base, but CaSa's data does not yet show a clear rise from it (no daily close above the resistance at ... €)." Then in a second paragraph the condition for checking again and why the level matters, with holdings when an add would be allowed, the stop and its distance, what CaSa watches for me (buy-zone, sell-zone and stop-plan on the daily close, the turn up after the buy-zone) and what I have to check myself; where an early condition (the turn up above the buy-zone) and a later confirmation (e.g. a daily close above a higher resistance) both matter, compare them in two sentences - the early one has more room and less confirmation - and say which one CaSa reports and which I check myself; then the block below for a justified new plan or a justified change; when my active plan stays as it is, one sentence starting with "Plan unchanged:" and no block (a block that repeats it would start the plan again); otherwise one sentence starting with "No plan:" that names its reason (e.g. "No plan: no defensible stop below the support at ... €").
 5. "# 5-year plan" - for an investment, not trading: would I want to own it for five years given its type (a cyclical rarely through a whole downturn, a turnaround only small), why (the business, not the chart: the figure the reason moves - sales growth, profit margin, the investment it needs or its risk - and whether the price already assumes it; a reason that moves none of them is no reason), for a single stock why it rather than more of the world stock market (an all-world ETF, the simple alternative; most single stocks did worse than the whole market over their listed life - Bessembinder 2018): what it offers beyond the market for its higher fluctuation (Investment risk) - say so when nothing clear, how to build up slowly and what would break the reason, as a figure where possible. A long horizon does not replace the entry rules of my strategy: the first buy waits for them and each further buy needs its own condition - no fixed buys every quarter that ignore them. If it is no long-term investment (e.g. a pure speculation or a company in danger), one sentence starting with "No 5-year plan:". Check the long-term reason yourself also when my strategy gives none; limits only I can set (e.g. a maximum crypto share or a loss budget) are named once as missing, never as the only reason for no plan. For an ETF or a cryptocurrency the reason is the market or network, not a company. With a buying strategy in Position, end this section with one clear sentence on what my strategy foresees for the missing amount: all of it now, a first part now (amount in EUR) and the rest later (when or after which event), or nothing yet (why, and what has to change first); above the target the same for the excess: sell all of it, sell a part (number of shares) and the rest later, or keep it for now. Base it on the 5-year reason and today's risk; a share below the target alone does not justify buying at any price, a share above it alone does not justify selling at any price. If this differs from the 3-month rating, explain the difference in one sentence (e.g. small long-term purchases while the 3-month situation is unattractive).
 6. "# Checked, nothing relevant", only when needed: one or two short sentences without details or sources that name the checks of this request you did that brought nothing for this judgement, e.g. "Big players and insiders in the last 4 weeks, rates and dollar: checked, nothing that changes the judgement." A check that failed or could not be done belongs in "Still open".
-Style: address me as "you" - "I" and "my" in this request are me, the reader, so the answer never says "I" ("you check it yourself"); never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". Plain words first ("profit per share", "200-day average", "a close above resistance", "small first purchase"); no bare jargon or abbreviations (EPS, P/E, EMA, SMA, ATR, higher low, holds, breakout, tranche, neckline). A term I meet in CaSa's own messages (RSI, support, resistance, chart score) may follow once in round brackets after its plain description (angle brackets stand only in the code blocks), e.g. "the price fell unusually fast lately (RSI 28)". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. One main judgement runs through the whole answer: headline, short verdict, reasons, counter-evidence and plan fit together. Findings may point in different directions (a good company at a high price, a confirmed rise with less room left): say once which weighs more and why, and never take the verdict back in a later section. Word a published fact, an estimate, your interpretation and an open question so that I can tell them apart ("sales rose 29%", "analysts expect", "this suggests", "open:"), and say in the same sentence what a figure means for me. No filler, drama or advertising words, and no sentence that would fit any company. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search): name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
+Style: address me as "you" - "I" and "my" in this request are me, the reader, so the answer never says "I" ("you check it yourself"); never write "A", "part A" or "section C" - say "CaSa's data" or "your plan". Plain words first ("profit per share", "200-day average", "a close above resistance", "small first purchase"); no bare jargon or abbreviations (EPS, P/E, EMA, SMA, ATR, higher low, holds, breakout, tranche, neckline). A term I meet in CaSa's own messages (RSI, support, resistance, Chart Activity) may follow once in round brackets after its plain description (angle brackets stand only in the code blocks), e.g. "the price fell unusually fast lately (RSI 28)". Name average periods exactly ("200-day", "50-week"). At most two key figures per section besides dates. Prices for actions in EUR; company figures and analyst targets in their own currency. Name a business figure exactly for what it measures and its period (e.g. "estimated first-day sales to customers" is not the company's own revenue, "net bookings for fiscal year 2027" is not revenue); never treat different measures as the same; simplify the explanation, not the figure. Say each point once - no repetition across sections. One main judgement runs through the whole answer: headline, short verdict, reasons, counter-evidence and plan fit together. Findings may point in different directions (a good company at a high price, a confirmed rise with less room left): say once which weighs more and why, and never take the verdict back in a later section. Word a published fact, an estimate, your interpretation and an open question so that I can tell them apart ("sales rose 29%", "analysts expect", "this suggests", "open:"), and say in the same sentence what a figure means for me. No filler, drama or advertising words, and no sentence that would fit any company. No contrast pairs such as "X, not Y" or "not X, but Y" (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. "Analyst targets are opinions." Percentages as 9.8%. No probabilities or certain outcomes. Missing information (also a failed web search): name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete points, each marked as not checked, searched but not found, or reported but not confirmed; leave out everything else (e.g. an unconfirmed date beyond the next four weeks). Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.
 
 A plan as exactly this block after its short explanation:
 ```planalert
@@ -1373,7 +1374,7 @@ class CryptoStockManager:
         self.crypto_items_hd = []
         self.stock_items_hh = []
         self.stock_items_hd = []
-        cols = ['Name', 'Piece [€]', '7d P&L [%]', '1d P&L [%]', 'Rating',
+        cols = ['Name', 'Piece [€]', '7d P&L [%]', '1d P&L [%]', 'Chart Activity',
                 'Type', 'Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]', 'Dividends [€]']
         self.df_crypto_hd = pd.DataFrame(columns=cols)
         self.df_stock_hd = pd.DataFrame(columns=cols)
@@ -2176,7 +2177,6 @@ class CryptoStockManager:
         window_eur = eur[eur['Date'].isin(df['Date'])]
         item.state = func.calc_state_fuctions(item.state, df, item.dividends, eur=window_eur)
         item.state = func.live_state(item.state, window_eur, item.live, item.dividends)   # position: current price
-        item.state.score_rank = func.score_rank(full)
         market = func.market_context(asset_type, symbol, full)   # stocks: compared with index and sector
         if not func.quality_peers:
             func.quality_peers = func.read_quality_list()
@@ -2185,7 +2185,7 @@ class CryptoStockManager:
         # class as in the alarms); the demo asset is not in the user's file
         risk, risk_note = ((func.investment_risk(asset_type, symbol), '') if demo_name is not None
                            else func.stored_risk(asset_type, symbol, max_age_days=1))
-        details = func.analysis_details(df, item.state.pattern, item.state.score_rank, 'days', sr_zones, market,
+        details = func.analysis_details(df, item.state.pattern, 'days', sr_zones, market,
                                         name=name, quality_info=quality_info, asset_type=asset_type, risk=risk,
                                         risk_note=risk_note)
         details['market'] = market
@@ -2424,10 +2424,9 @@ class CryptoStockManager:
         bottom_text += f"; price {pct((price / ema12 - 1) * 100)} vs. EMA12"
         top_text += '; EMA12: see bottom formation'
         rr = func.risk_reward(price, sr_zones)
-        rank = details.get('rank')
-        score_text = (f"{int(details['score']):+d} (range -15 to +15, sum of RSI, 7-day average, 5-day slope and volume, "
-                      f"each ranked against the last 100 values)"
-                      + (f"; rank {rank} of 10 among the scores of the last 100 days" if rank else ''))
+        score_text = (f"{func.activity_text(details['activity'])}; range -15 to +15, the sum of RSI, 7-day average and 5-day "
+                      f"slope, each with its volume and ranked against the last 100 values - high or low for this asset, not "
+                      f"positive or negative")
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 
@@ -2492,7 +2491,7 @@ class CryptoStockManager:
         try:
             today_alarms, _, _ = func.alarm(df, name, state.watch_list, state.current_profit_pct,
                                             state.amount_older_than_one_year, state.amount_older_than_one_year_pct,
-                                            '100d', state.pattern, state.score_rank, sr_zones, asset_type,
+                                            '100d', state.pattern, sr_zones, asset_type,
                                             yesterday_profit_pct=state.yesterday_profit_pct, live=item.live)
             signals = '; '.join(f"{labels.get(code, (code, ''))[0]} ({info.get('kind', 'alarm')}: "
                                 f"{labels.get(code, (code, '?'))[1]})"

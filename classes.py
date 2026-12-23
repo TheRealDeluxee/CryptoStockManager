@@ -60,7 +60,6 @@ class GroupedState:
     zero_line: Optional[float] = None
     sr_zones: Any = None  # (resistance, support) from the long history
     pattern: Any = None   # chart pattern (func.chart_pattern) or None
-    score_rank: Any = None   # score 1-10 as rank (func.score_rank) or None
 
 
 class CryptoStock:
@@ -217,7 +216,6 @@ class CryptoStock:
         # the long history for the chart's volume profile (the values of the zones), before cutting
         self.profile_history = (data_type, df[[column for column in ('Date', 'Price', 'PriceHigh', 'PriceLow',
                                                                      'PriceNative', 'Volume') if column in df]])
-        self.state.score_rank = func.score_rank(df)   # 1-10 vs. the last 100 values, before cutting
         # stocks, daily: today's move compared with the leading index and the sector ETF
         market = func.market_context(self.type, self.symbol, df) if data_type == '100d' else None
         quality_info = (func.quality(self.symbol, self.search, func.quality_peers, prices=df)
@@ -228,7 +226,7 @@ class CryptoStock:
         self.state = func.live_state(self.state, eur, self.live, self.dividends)   # the current price of a running day
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
         risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
-        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.score_rank, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
+        alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note)
         alarms_filter = func.filter(alarms, self.state)
@@ -297,7 +295,7 @@ class CryptoStock:
             'Piece [€]': round(float(self.live['price'] if self.live else df['Price'].iloc[-1]), 2),
             '7d P&L [%]': round(self.state.current_seven_days_slope_pct, 2),
             '1d P&L [%]': round(self.state.current_one_day_price_change_pct, 2),
-            'Rating': self.state.score_rank or 0,   # score 1-10 (0 = not available)
+            'Chart Activity': func.chart_activity(self.state.score, len(df)),   # -15 to +15 (None = not available)
             # 'etf' only for the label below the name in the summary tables (Yahoo quoteType)
             'Type': ('commodity' if self.type == 'stock' and func.is_commodity(self.symbol) else
                      'etf' if self.type == 'stock' and func.is_etf(self.symbol) else self.type),
@@ -2712,7 +2710,7 @@ JOURNAL_HORIZONS = (20, 60)   # trading days (crypto: days), as in the backtest;
 JOURNAL_COSTS = 0.2           # % for buying and selling together, as in the backtest (backtests/common.COSTS)
 JOURNAL_MIN_WEEKS = 30        # independent weeks with a result before drawing conclusions (backtest rule 6)
 NO_INDEX = '-'                # Bitcoin: no market to compare with, its own change counts
-ALARM_NAMES = {'121': 'Positive-5', '141': 'Score>6', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
+ALARM_NAMES = {'121': 'Positive-5', '141': 'Activity>6', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
@@ -2840,7 +2838,7 @@ def journal_stats(path=JOURNAL_PATH):
     rows = read_journal(path)
     stats = {}
     for row in rows:
-        entry = stats.setdefault(row['code'], {'alarm': row['alarm'], 'count': 0, 'weeks': set(), 'waiting': 0,
+        entry = stats.setdefault(row['code'], {'alarm': ALARM_NAMES.get(row['code'], row['alarm']), 'count': 0, 'weeks': set(), 'waiting': 0,
                                                'cases': {h: {} for h in JOURNAL_HORIZONS}})
         entry['count'] += 1
         week = pd.to_datetime(row['date'], format='%d/%m/%Y').isocalendar()[:2]

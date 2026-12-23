@@ -52,7 +52,7 @@ that something happened, not what to do.
 <details>
 <summary>The ten signals and their rules</summary>
 
-- The signals: Positive-5, Score>6, Oversold, Cross-EMA Buy, Cross-EMA Sell, Negative-5, 100-day high, 100-day
+- The signals: Positive-5, Activity>6, Oversold, Cross-EMA Buy, Cross-EMA Sell, Negative-5, 100-day high, 100-day
   low, pattern breakout and Loss limit. What each one means and how it did in the backtest:
   [Alarms and infos](alerts.md#alarms-and-infos).
 - Each signal is set separately for stocks and for crypto, in `/smart_alert_config` or in `config.ini`
@@ -60,7 +60,7 @@ that something happened, not what to do.
   watch, most fall signals only for assets you hold.
 - Signals use finished trading days only (crypto: the close at 00:00 UTC). The loss limit and the sell zone of a
   plan use the current price and say "Intraday" while the day runs.
-- Trend filter: Positive-5 and Score>6 only come above the 200-day average. Oversold, 100-day low and 100-day
+- Trend filter: Positive-5 and Activity>6 only come above the 200-day average. Oversold, 100-day low and 100-day
   high report when the 12-day average turns.
 - Infos end with the same reminder without the words "buy" or "sell".
 - The times of the analysis (default 09:30, 17:45 and 22:30) are in `config.ini` `[schedule]`:
@@ -78,13 +78,13 @@ Every message, and `/analyse` for one asset at any time, shows the same short pi
 ("In short: …") comes first, then three lines and a table of figures with coloured bars: green is good, yellow
 neutral, red bad.
 
-**Chart score** (1–10)<br>
-How favourable the recent price and trading activity looks compared with the asset's own last 100 days. A high score is no promise of rising prices
+**Chart Activity** (−15 to +15)<br>
+How unusual today's chart is, compared with the asset's own last 100 days. 0 is normal; high and low are both worth a look. It is no promise of rising prices and no ranking of assets
 
 **Company** (stocks)<br>
 Two words: how good the business is (strong, average, weak) and how expensive it is (low, average, high), compared with about 30 large companies of its sector
 
-**Investment risk** (1–7)<br>
+**Investment Risk** (1–7)<br>
 How strongly the price moved over five years. 1 is calm, 7 very volatile
 
 **vsIndex** (stocks, ETFs, commodities)<br>
@@ -93,9 +93,9 @@ Whether it did better or worse than its market over the last five days
 **Fear & Greed** (Bitcoin)<br>
 The mood of the crypto market today. Background only
 
-**Example:** *"Chart score: 8 of 10 (high) · Company: strong quality, high valuation · Investment risk: 5 of 7"*
-reads as: the price has been moving up, the business is good, the share is not cheap, and it swings more than the
-world stock market.
+**Example:** *"Chart Activity: +5 (high) · Company: strong quality, high valuation ·
+Investment Risk: 5/7 (medium-high)"* reads as: the chart figures are higher than usual for this share, the business is good, the share is
+not cheap, and it swings more than the world stock market.
 
 Each message has a folded part **What do these indicators mean?** that explains every line of its table in one
 sentence. More: [Understanding alerts and charts](alerts.md) and the [glossary](glossary.md).
@@ -105,7 +105,7 @@ sentence. More: [Understanding alerts and charts](alerts.md) and the [glossary](
 
 | Feature | Available for |
 |---|---|
-| Daily analysis, chart score, investment risk | all assets |
+| Daily analysis, Chart Activity, Investment Risk | all assets |
 | Hourly analysis | crypto only |
 | Company line and company figures, quarterly results | stocks |
 | Market comparison | stocks (home index and US sector ETF); ETFs and commodities are compared with the MSCI World |
@@ -124,16 +124,16 @@ analysed like stocks, without company figures.
 
 - **Data:** stocks, ETFs and commodities from Yahoo Finance, cryptocurrencies from CoinGecko. 300 daily and 450
   hourly values are loaded; the last 100 are evaluated.
-- **Chart score:** from five calculations on price and volume: RSI14, the 7-day averages of price and volume
+- **Chart Activity:** the sum of points from five calculations on price and volume: RSI14, the 7-day averages of price and volume
   (SMA7/VMA7) and the 5-day trend of price and volume (ROC5/VROC5). A move without volume behind it is rated lower.
-  Formulas: [glossary](glossary.md#chart-score).
+  Formulas: [glossary](glossary.md#chart-activity).
 - **Other signals:** crossovers of the 12-day and 26-day average (EMA 12/26), Bollinger Bands (20, 2) and the
   7-day trend slope.
 - **Company:** profitability, financial safety (Altman Z''), price (EV/EBITDA) and growth from the yearly
   accounts, each ranked against about 30 companies of the same sector from a fixed list of 330 that comes with
   CaSa. Card, payment and data companies get all four figures, banks and insurers only Growth. Information only:
-  it changes no alarm and no score ([glossary](glossary.md#company)).
-- **Investment risk:** CaSa's own class 1–7. It applies the limits of the EU risk classes for investment products
+  it changes neither an alarm nor Chart Activity ([glossary](glossary.md#company)).
+- **Investment Risk:** CaSa's own class 1–7. It applies the limits of the EU risk classes for investment products
   to five years of daily closes in euro; it is not the official class of a fund, and a class changes only after
   four months in another class. The folded block **Risk** adds
   the comparison with the world stock market (FTSE All-World) and the largest fall of five years. The classes are
@@ -146,7 +146,7 @@ analysed like stocks, without company figures.
 - **Fear & Greed:** for Bitcoin, with the days in the same zone and how often it was lower since 2018 (source:
   Alternative.me). Buying after a fall below 20 showed no proven edge in the backtest.
 - **Other currencies:** a stock can be watched at its home exchange (NVDA, ASML.AS …) with its real volume.
-  Signals, zones, patterns and score use the prices of that exchange, so a move of the exchange rate is not taken
+  Signals, zones, patterns and Chart Activity use the prices of that exchange, so a move of the exchange rate is not taken
   for a move of the stock. Your position, profit and loss are in euro.
 - **Data checks:** CaSa checks the loaded prices (order, doubled days, missing volume, age). A problem appears as
   one line "Data note". With a last price older than 10 working days (crypto: 2 days) no alarm and no Guide
@@ -180,7 +180,8 @@ that builds it step by step: [The chart](alerts.md#the-chart).
 
 - No weekend gaps. Prices are on the right axis in euro; a stock quoted outside the euro is drawn in the currency
   of its exchange, with the euro values in the legend.
-- Also drawn: the 12-day and 26-day averages (EMA), R2 and S2 as lines, and the volume bars.
+- Also drawn: the 12-day and 26-day averages (EMA), R2 and S2 as lines, and the volume bars (in daily charts also as
+  a multiple of the usual volume).
 - Support and resistance come from the turning points of 250 days (stocks: daily high and low).
 - The volume profile uses hourly bars over the same 250 days. For crypto they come from Binance.
 - **Chart patterns** are searched in daily charts of stocks, ETFs and commodities. Only clear patterns are shown,
@@ -211,7 +212,7 @@ yours.
 and the profit and loss of your positions with a total row.
 
 <p align="center">
-  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and the score (sample figures)">
+  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and Chart Activity (sample figures)">
 </p>
 
 **Once a week (Sunday 12:00)** the trading result of the last 13 weeks follows: what your sales earned or lost per
@@ -362,7 +363,7 @@ A plan or a date the AI proposes is saved only when you tap the button below the
 <summary>What CaSa sends to the AI</summary>
 
 `/ai_prompt` creates the same request as a file, with an extra section Details and no limit on web searches;
-`/ai_api_guide` asks the Guide (API), which gets the data in a shorter form. The request holds: technical data, support and resistance with risk and reward, chart pattern, score, the market
+`/ai_api_guide` asks the Guide (API), which gets the data in a shorter form. The request holds: technical data, support and resistance with risk and reward, chart pattern, Chart Activity, the market
 phase of the asset and its market, the long-term trend (50- and 200-week averages, distance to the all-time
 high), the measured facts behind a bottom or top formation, the last 10 daily closes with the largest one-day
 move and the typical daily range (ATR14), rates and dollar (US yields, dollar index,

@@ -84,9 +84,8 @@ def signals_of(ticker, df, asset_type):
     for t in range(HISTORY + 10, len(full) - max(HORIZONS) - 1):
         hist = full.iloc[t - HISTORY + 1:t + 1].reset_index(drop=True)
         try:
-            rank = func.score_rank(hist)
             window = func.cut_to_window(hist)
-            alarms, _, _ = func.alarm(window, ticker, False, 0, 0, 0, '100d', None, rank, None, asset_type)
+            alarms, _, _ = func.alarm(window, ticker, False, 0, 0, 0, '100d', None, None, asset_type)
         except Exception:
             continue
         try:

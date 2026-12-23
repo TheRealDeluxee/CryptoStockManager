@@ -135,7 +135,7 @@ Each of these exists somewhere else. No other tool in this comparison has all si
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
 2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
    ([method, results and references](backtest.md)), and each message says whether it had an edge. Two signals
-   (Score>6 and Oversold) were measured in an earlier form and not again with today's limit. The loss limit
+   (Activity>6 and Oversold) were measured in an earlier form and not again with today's limit. The loss limit
    and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
 3. **Your plan, not a generic one.** Buy zone and sell zone are checked every hour, the stop at each daily close.

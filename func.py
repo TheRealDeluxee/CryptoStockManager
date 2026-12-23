@@ -40,6 +40,9 @@ import multiprocessing as mp
 # SIL Open Font License), so the pictures look the same on Windows and on a Raspberry Pi; without the files
 # matplotlib's own font is used.
 PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK, PIC_ORANGE = '#1e8449', '#c0392b', '#8a8a8a', '#222222', '#ca6f1e'
+# Chart Activity in a picture: high blue, low orange, stronger with the distance from 0 (steps 0, 1-4, 5-9, 10 and more).
+# Not green and red: those colours would rate the place among the last 100 days as good or bad.
+PIC_HIGH, PIC_LOW = ('#e4e4e4', '#bcd6f5', '#2a6fc4', '#174a8c'), ('#e4e4e4', '#f6cfa8', '#b8560b', '#7f3a05')
 PIC_FONT = 'Inter'
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
 
@@ -830,7 +833,7 @@ def cut_to_window(df, window=100):
     return df
 
 
-# Values of the long history the analysis uses (support/resistance, chart patterns, score rank, AI prompt) and
+# Values of the long history the analysis uses (support/resistance, chart patterns, AI prompt) and
 # the values loaded before it only for the indicators: the 200-day average needs 200 values before each of the
 # 100 shown days (until 13/12/2026 only 250 days were loaded: figure 1 compared the last 50 days, not 100)
 LONG_HISTORY = {'100d': 250, '100h': 450}
@@ -2098,7 +2101,7 @@ def compute_risk(asset_type, symbol):
 
 def stored_risk(asset_type, symbol, max_age_days=RISK_FILE_DAYS):
     """The investment risk of an asset from RISK_FILE -> (risk as investment_risk() or None, note for the line
-    "Investment risk: ..." without a class, '' with one). An entry that is missing or older than max_age_days is
+    "Investment Risk: ..." without a class, '' with one). An entry that is missing or older than max_age_days is
     computed once and written; after a failed load "not available" for RISK_RETRY_SECONDS without a new try."""
     key = f"{asset_type}|{symbol.lower()}"
     entry = _risk_entries().get(key)
@@ -2148,7 +2151,7 @@ def update_risks(assets, pause=RISK_PAUSE):
 
 def risk_folded(risk):
     """The block "Risk" of an alarm for the folded part: the class with the world market and the largest fall."""
-    return '<b>Risk</b>\n' + html.escape(f"Investment risk: {risk_short(risk)}", quote=False) if risk else ''
+    return '<b>Risk</b>\n' + html.escape(f"Investment Risk: {risk_short(risk)}", quote=False) if risk else ''
 
 
 def with_folded(message, folded):
@@ -2181,11 +2184,11 @@ def risk_prompt_text(risk):
 
 
 def risk_short(risk):
-    """The investment risk in a few words for 'At a glance', e.g. '6 of 7 (high) · 3.6 times as volatile as the world
+    """The investment risk in a few words for 'At a glance', e.g. '6/7 (high) · 3.6 times as volatile as the world
     stock market · largest fall in 5 years -66 %'; '' without it."""
     if risk is None:
         return ''
-    parts = [f"{risk['class']} of 7 ({risk['word']})"]
+    parts = [f"{risk['class']}/7 ({risk['word']})"]
     if risk['factor'] is not None:
         parts.append(f"{risk['factor']:.1f} times as volatile as the world stock market"
                      if abs(risk['factor'] - 1) > 0.05 else 'about as volatile as the world stock market')
@@ -2820,6 +2823,23 @@ def split_at_level(x, values, level):
     return np.array(xs), np.where(ys >= level, ys, np.nan), np.where(ys <= level, ys, np.nan)
 
 
+def usual_volume(volume):
+    """The usual volume of the shown days: their median (half of the days had more, half less), so a single record
+    day hardly moves it. Days without a volume are left out; None when no day has one."""
+    values = pd.to_numeric(volume, errors='coerce').to_numpy(float)
+    values = values[np.isfinite(values) & (values > 0)]
+    return float(np.median(values)) if len(values) else None
+
+
+def volume_ticks(highest):
+    """Marks of the volume axis as multiples of the usual volume, 0 first: 1x, 2x, 3x ..., in larger steps for a
+    high record day (at most four marks above 0)."""
+    step = next((s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500) if highest / s < 5), None)
+    if step is None:
+        step = 10 ** math.ceil(math.log10(highest / 4))
+    return [step * i for i in range(int(highest // step) + 1)] if highest >= step else [0, step]
+
+
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
                   profile_df=None):
     """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
@@ -3088,6 +3108,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
 
         # Legend in the free space bottom right (next to the volume bars, below the volume profile): the same tags
         # as left of the chart, the price next to it (own currency below): no extra height above the chart
+        usual = usual_volume(df['Volume']) if 'Volume' in df.columns and data_type != '100h' else None
+        legend_x = 18 if usual else 0   # points to the right: room for the amounts next to the volume bars
         step = 64 / max(len(handles), 4)   # points per entry, the four entries fill the height of the volume chart
         for number, (name, color, text) in enumerate(handles):
             y_offset = -step * (number + 0.5)
@@ -3095,13 +3117,13 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             # the tags left-aligned and in line with the euro price
             euro, _, native = text.partition('\n')
             y_euro = y_offset + (3.2 if native else 0)
-            ax3.annotate(name, (1, 1), xycoords='axes fraction', xytext=(-57, y_euro), textcoords='offset points',
+            ax3.annotate(name, (1, 1), xycoords='axes fraction', xytext=(legend_x - 57, y_euro), textcoords='offset points',
                          ha='left', va='center', fontsize=6, color='white', fontweight='bold', annotation_clip=False,
                          bbox=dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none'))
-            ax3.annotate(euro, (1, 1), xycoords='axes fraction', xytext=(-44, y_euro),
+            ax3.annotate(euro, (1, 1), xycoords='axes fraction', xytext=(legend_x - 44, y_euro),
                          textcoords='offset points', ha='left', va='center', fontsize=6, annotation_clip=False)
             if native:
-                ax3.annotate(native, (1, 1), xycoords='axes fraction', xytext=(-44, y_offset - 3.6),
+                ax3.annotate(native, (1, 1), xycoords='axes fraction', xytext=(legend_x - 44, y_offset - 3.6),
                              textcoords='offset points', ha='left', va='center', fontsize=5, fontstyle='italic',
                              color='#555555', annotation_clip=False)
 
@@ -3174,6 +3196,27 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                     color=colors, alpha=0.7, linewidth=0)
 
             ax3.margins(x=0.01)  # some margin so that nothing is cut off
+
+            # daily charts (the user's design of 23/12/2026): on the left how many times the usual volume of the shown
+            # days, right next to the last bar the traded amount at the same heights, a dashed line at 1x. Not in hourly charts:
+            # there some hours of the day (e.g. the opening) always trade more, 2x would be normal
+            if usual:
+                marks = volume_ticks(df['Volume'].max() / usual)
+                heights = [mark * usual for mark in marks]
+                ax3.set_ylim(0, max(df['Volume'].max(), heights[-1]) * 1.05)
+                ax3.set_yticks(heights, ['0' if not mark else f'{mark}×' for mark in marks])
+                amounts = ax3.secondary_yaxis(len(df), transform=ax3.transData)   # the side where the bars end
+                amounts.spines[:].set_visible(False)
+                amounts.yaxis.tick_right()
+                amounts.set_yticks(heights, ['0' if not mark else human_format(height, None)
+                                             for mark, height in zip(marks, heights)])
+                amounts.tick_params(labelsize=7, labelcolor='#555555', pad=2)   # marks as on the left
+                plt.setp(amounts.get_yticklabels(), fontweight='bold')
+                ax3.plot([-0.5, len(df) - 0.5], [usual, usual], color='black', linewidth=0.7,
+                         linestyle=(0, (2, 2)), alpha=0.6)
+                ax3.annotate('usual', (0, usual), xycoords=('axes fraction', 'data'), xytext=(-24, 0),
+                             textcoords='offset points', ha='right', va='center', fontsize=5.5, color='#555555',
+                             annotation_clip=False)
 
         # every axis label in the font of the zone labels R1/S1 (the user's wish 20/12/2026): bold, 7 points, grey
         for ax in (ax1, ax2, ax3):
@@ -3379,20 +3422,32 @@ def risk_reward(price, sr_zones):
             'support': support['center'] if support else None}
 
 
-def score_rank(full, window=100):
-    """Score 1-10 as a rank: today's score compared with the scores of the last `window` values of the
-    same asset (10 = among the strongest 10 %). full = long history with indicators."""
-    scores = []
-    for end in range(max(30, len(full) - window + 1), len(full) + 1):
-        try:
-            # only the score (no message text); the 100 values before "end" as in cut_to_window()
-            scores.append(score_only(full.iloc[max(0, end - 100):end]))
-        except ValueError:
-            continue
-    if len(scores) < 20:
-        return None
-    today = scores[-1]
-    return max(1, math.ceil(sum(s <= today for s in scores) / len(scores) * 10))
+# Chart Activity (the user, 23/12/2026) is the internal score itself, -15 to +15: one number for the messages, the alarms
+# and the Guide. Before, the messages showed its place among the last 100 scores (chart score 1-10), so an internal +2
+# could read "9 of 10". The words follow how often the values come (330,352 days, backtests/chart_activity.py): 0 on 20 %
+# of the days, 1-2 on 40 %, 3-4 on 26 %, 5-6 on 10 %, 7-9 on 4 %, 10 and more on 0.3 %. High and low, never positive and
+# negative: a high value can stand above a falling price.
+CHART_ACTIVITY_WORDS = ((10, 'extremely high', 'extremely low'), (7, 'unusually high', 'unusually low'), (5, 'high', 'low'),
+                        (3, 'above normal', 'below normal'), (1, 'slightly above normal', 'slightly below normal'))
+ACTIVITY_MIN_VALUES = 49   # fewer days (hours) say too little for a value in the message (the limit of the chart score)
+
+
+def chart_activity(score, values):
+    """The score (score_only) as Chart Activity; None with fewer than ACTIVITY_MIN_VALUES values."""
+    return int(score) if values >= ACTIVITY_MIN_VALUES else None
+
+
+def activity_number(value):
+    """+4, 0 or \u22124 (the minus sign of print)."""
+    return minus(f'{value:+d}') if value else '0'
+
+
+def activity_text(value):
+    """Chart Activity in a message: "+8 (unusually high)"."""
+    if value is None:
+        return 'not available yet (too little history)'
+    word = next((high if value > 0 else low for limit, high, low in CHART_ACTIVITY_WORDS if abs(value) >= limit), 'normal')
+    return f'{activity_number(value)} ({word})'
 
 
 def score_signals(df):
@@ -3412,7 +3467,7 @@ def score_signals(df):
 
 
 def score_only(df):
-    """Score -15..+15 like analysis_details(), without building the message (fast, for score_rank and alarms).
+    """Score -15..+15 like analysis_details(), without building the message (fast, for the alarms).
     Until 21/12/2026 the points of ROC5 were added a second time at the end (range -18..+18, from an early
     version, no reason written down); removed on the user's word: the 5-day move counts once, with its volume."""
     signals, _ = score_signals(df)
@@ -4283,13 +4338,13 @@ def percentile_bar(percent, label='>{:.0f}%', tone=0):
     return f"{square * filled}{PERCENTILE_EMPTY * (PERCENTILE_STEPS - filled)} {label.format(percent)}"
 
 
-def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
+def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, name=None, quality_info=None,
                      asset_type=None, risk=None, risk_note=None):
     """Shared figures for alarms and /analyse; this function sends nothing. name: the asset in the sentences.
-    risk: investment_risk() of the asset, shown below the chart score in every message (stored_risk);
+    risk: investment_risk() of the asset, shown below Chart Activity in every message (stored_risk);
     risk_note: the words of that line when there is no class ("not available ...").
     quality_info: quality() of a stock (daily analysis): one more sentence and four figure lines.
-    rank: score 1-10 from score_rank(); unit: 'days' (daily analysis) or 'hours' (hourly analysis);
+    unit: 'days' (daily analysis) or 'hours' (hourly analysis);
     sr_zones: (resistance, support) from support_resistance() for the risk/reward line."""
     signals, quantiles = score_signals(df)
     # Score parts: each assessment sentence raises (🟢) or lowers (🔴) the score
@@ -4372,7 +4427,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
         article = 'an' if kind[:1] in 'aeiou' else 'a'
         pattern_sentence = (f"A possible {kind} is forming, not confirmed yet." if pattern['status'] != 'breakout' else
                             f"The price broke {'down' if pattern['top'] else 'up'} out of {article} {kind}.")
-    # The summary: short paragraphs (trend and position, the figures of the chart score, market and pattern, the
+    # The summary: short paragraphs (trend and position, the figures of Chart Activity, market and pattern, the
     # company) with the asset name and real numbers; each sentence ends with the numbers of its figures in the list
     # below. Each entry: (paragraph 0-3, sentence without the numbers, its lines in the numbered figure list)
     who = name or 'The asset'
@@ -4588,7 +4643,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
     # ---- the message (the user's layout of 21/12/2026): "In short", both scores below each other with a word, the
     # whole table visible, then - folded - one description per line with the same number (what moves the
-    # score today stands in the lines of the score; a paragraph "Why is the chart score" below it was
+    # score today stands in the lines of the score; a paragraph "Why is the score high" below it was
     # removed on the user's word: the glossary explains the score). Each description: the value, where it stands, a rating (the colour of its bar in a word) and what
     # it means; trend, entry and a confirmed turn are told apart (a price far above its average is good for the
     # trend and less attractive for an anti-cyclical entry). No advice from a single figure.
@@ -4607,10 +4662,10 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
             return (f"This strengthens line {line_number} in its direction; the volume does not say whether buyers "
                     f"or sellers drive it.")
         if amount > 0:
-            return f"Line {line_number} has no clear direction, so the volume counts nothing for the score."
+            return f"Line {line_number} has no clear direction, so the volume counts nothing for Chart Activity."
         if amount < 0 and price:
             return f"This takes the points of line {line_number} away: the move is less convincing."
-        return 'No effect on the chart score.'
+        return 'No effect on Chart Activity.'
 
     trend_known = math.isfinite(sma200)
     notes.append(('Trend and price levels', 'vsSMA200', 'vssma200', trend_tone if trend_known else None,
@@ -4626,30 +4681,30 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                       f"{rr_sentence} ({rr['ratio']:.1f}:1)" if with_ratio else rr_sentence,
                       'Information only: a good ratio did not lead to better results in CaSa\'s backtest.'
                       if with_ratio else 'Without both levels there is no ratio.'))
-    part = 'Price and trading volume (the chart score)'
+    part = 'Price and trading volume (Chart Activity)'
     notes.append((part, 'RSI14', 'rsi14', sign(signals['RSI14']), rsi_sentence,
-                  "A low RSI for this asset raises the chart score. That is no confirmed turn."
+                  "A low RSI for this asset raises Chart Activity. That is no confirmed turn."
                   if signals['RSI14'] > 0 else
-                  "A high RSI for this asset lowers the chart score. That is no forecast of a pullback."
+                  "A high RSI for this asset lowers Chart Activity. That is no forecast of a pullback."
                   if signals['RSI14'] < 0 else
-                  f"Usual for this asset in the last 100 {span}: no effect on the chart score."))
+                  f"Usual for this asset in the last 100 {span}: no effect on Chart Activity."))
     sma7_now = df['SMA7'].iloc[-1] if 'SMA7' in df else float('nan')
     vma7_now = df['VMA7'].iloc[-1] if 'VMA7' in df else float('nan')
     level = {-3: 'very low', -2: 'low', -1: 'a little low', 0: 'normal', 1: 'a little high', 2: 'high', 3: 'very high'}
     def price_meaning(points, amount, raises, lowers):
         """What a price line does to the score: its points count only when its volume line is not low."""
         if not points:
-            return 'No effect on the chart score.'
+            return 'No effect on Chart Activity.'
         if amount < 0:
-            return (f"Alone it would {'raise' if points > 0 else 'lower'} the chart score, but line "
+            return (f"Alone it would {'raise' if points > 0 else 'lower'} Chart Activity, but line "
                     f"{len(notes) + 2} (the volume) takes these points away.")
         return raises if points > 0 else lowers
 
     notes.append((part, 'SMA7', 'sma7-and-vma7', sign(direction),
                   seven.replace('average price', f"average price ({format_euro_short(sma7_now)})", 1)
                   if math.isfinite(sma7_now) else seven,
-                  price_meaning(direction, volume, 'A high level raises the chart score.',
-                                f"A low level lowers the chart score, also after a rise of a few {span}.")))
+                  price_meaning(direction, volume, 'A high level raises Chart Activity.',
+                                f"A low level lowers Chart Activity, also after a rise of a few {span}.")))
     notes.append((part, 'VMA7', 'sma7-and-vma7',
                   volume_tone(direction, volume) if math.isfinite(quantiles['VMA7']) else None,
                   (f"The average trading volume of seven {span} ({human_format(vma7_now, None)}) is "
@@ -4658,7 +4713,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
                   volume_meaning(direction, volume, len(notes)) if math.isfinite(quantiles['VMA7'])
                   else 'The volume cannot be rated.'))
     notes.append((part, 'ROC5', 'roc5-and-vroc5', sign(push), momentum_sentence,
-                  price_meaning(push, flow, 'It raises the chart score.', 'It lowers the chart score.')))
+                  price_meaning(push, flow, 'It raises Chart Activity.', 'It lowers Chart Activity.')))
     notes.append((part, 'VROC5', 'roc5-and-vroc5',
                   volume_tone(push, flow) if math.isfinite(quantiles['VROC5']) else None,
                   volume_sentence if math.isfinite(quantiles['VROC5']) else 'No trading volume is available',
@@ -4710,19 +4765,17 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     if len(notes) != len(numbered):   # never a description with the number of another line
         raise ValueError(f"{len(notes)} descriptions for {len(numbered)} lines of the table")
 
-    # the two scores below each other, each with a word. The chart score: low (1-3), medium (4-7), high (8-10) - a
-    # word for the number, not for the price ("strong" stood above a falling price, 0.1.33)
-    score_word = '' if rank is None else 'low' if rank <= 3 else 'high' if rank >= 8 else 'medium'
-    head = [f"{glossary_link('Chart score', 'chart-score')}: "
-            + (f"{rank} of 10 ({score_word})" if rank is not None else 'not available yet (too little history)')]
+    # the lines below each other: Chart Activity (activity_text), the company, the investment risk
+    activity = chart_activity(score, len(df))
+    head = [f"{glossary_link('Chart Activity', 'chart-activity')}: {activity_text(activity)}"]
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
         head.append(f"{glossary_link('Company', 'company')}: {html.escape(company_line['line'])}")
     if risk:
-        head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {risk['class']} of 7 ({risk['word']} risk)")
+        head.append(f"{glossary_link('Investment Risk', 'investment-risk')}: {risk['class']}/7 ({risk['word']})")
     elif risk_note:
-        head.append(f"{glossary_link('Investment risk', 'investment-risk')}: {html.escape(risk_note)}")
+        head.append(f"{glossary_link('Investment Risk', 'investment-risk')}: {html.escape(risk_note)}")
     head = "<b>" + "\n".join(head) + "</b>"
     # In short: what happened, no forecast - trend of line 1, the price over five values, five days against the
     # index; a second sentence when falling volume weakens the move
@@ -4754,7 +4807,7 @@ def analysis_details(df, pattern=None, rank=None, unit='days', sr_zones=None, ma
     # assessments without header (e.g. for the /ai prompt)
     texts = {'rsi': rsi_text, 'trend': text3.split(': ', 1)[-1], 'short': text2.split(': ', 1)[-1],
              'pattern': pattern_text}
-    return {'score': score, 'rank': rank, 'quantiles': quantiles, 'message': message, 'texts': texts}
+    return {'score': score, 'activity': activity, 'quantiles': quantiles, 'message': message, 'texts': texts}
 
 
 # Alarm and info switches (config.ini [alerts], see classes.read_alert_settings)
@@ -4766,10 +4819,10 @@ ALERTS = {
     #       plain description (for /smart_alert_config))
     'positive5':      (('121',), 'Positive-5', 'alarm', 'alarm', '5-day trend line +10 % (uptrend)',
                        'the trend line of the last 5 days rose more than 10 %'),
-    'score8':         (('141',), 'Score>6', 'info', 'alarm', 'score above 6 for the first time (uptrend)',
-                       'the overall rating is very high for the first time'),
+    'score8':         (('141',), 'Activity>6', 'info', 'alarm', 'Chart Activity above +6 for the first time (uptrend)',
+                       'Chart Activity rises above +6 in an uptrend'),
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
-                       'after a strong sell-off (score -6 or lower) the 12-day average turns up',
+                       'after a strong sell-off (Chart Activity -6 or lower) the 12-day average turns up',
                        'after a strong fall the price turns up again'),
     'cross_ema_sell': (('201',), 'Cross-EMA Sell', 'alarm', 'alarm',
                        'the 12-day average falls below the 26-day average (only own positions)',
@@ -4795,7 +4848,7 @@ ALERTS = {
                        'head and shoulders; daily stock charts only)',
                        'a chart pattern breaks down'),
 }
-SCORE8_TRIGGER = 'High chart figures together (RSI, momentum, volume), price above the 200-day average'   # the trigger line of Score>6
+SCORE8_TRIGGER = 'High chart figures together (RSI, momentum, volume), price above the 200-day average'   # the trigger line of Activity>6
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
 # Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
@@ -4805,7 +4858,8 @@ ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 
                         'high100': 'portfolio_only', 'low100': 'all', 'pattern_up': 'all',
                         'pattern_down': 'portfolio_only'}
 ALERT_KINDS = ('alarm', 'info', 'off')
-# The limit of the internal score (-15..+15) for "Score>6" (above it) and "Oversold, turning up" (at or below
+# The limit of the score (Chart Activity, -15..+15) for "Activity>6" (above it; its name was Score>6 until 0.1.42b1)
+# and "Oversold, turning up" (at or below
 # minus it). 8 until 22/12/2026, when the score still counted the points of ROC5 twice (-18..+18); 6 keeps both
 # signals about as frequent as before (backtests/score_limit.py: 3,458 signal days against 3,621; counts only,
 # no return decided). The key of the setting stays score8 (config.ini of the users).
@@ -4843,7 +4897,7 @@ alert_settings = {}   # set by main.py from config.ini
 alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfolio_only'}
 
 
-def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, rank=None, sr_zones=None, asset_type=None,
+def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, sr_zones=None, asset_type=None,
           yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
           risk_note=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
@@ -4854,7 +4908,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     tech_indicators = None  
     score = 0
 
-    details = analysis_details(df, pattern, rank, 'days' if data_type == '100d' else 'hours', sr_zones, market,
+    details = analysis_details(df, pattern, 'days' if data_type == '100d' else 'hours', sr_zones, market,
                                quality_info=quality_info,
                                name=symbol, asset_type=asset_type, risk=risk, risk_note=risk_note)
     # the class in the head (analysis_details), the comparison and the largest fall in the folded part
@@ -4915,7 +4969,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
 
     # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
     # see emit).
-    # Trend filter: Positive-5 and Score>6 only above the SMA200 (uptrend); without 200 values it does not block.
+    # Trend filter: Positive-5 and Activity>6 only above the SMA200 (uptrend); without 200 values it does not block.
     sma200 = df['SMA200'].iloc[-1] if 'SMA200' in df else np.nan
     uptrend = not df['Price'].iloc[-1] <= sma200
     roc_now, roc_before = df['ROC5'].iloc[-1], df['ROC5'].iloc[-2]
@@ -4932,10 +4986,9 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         emit('positive5', "121", "Buy", f"5-day trend line {roc_now:+.1f} % > +{seven_day_price_change:g} %", value_ts,
              None)
 
-    # Score>6: first daily value above SCORE_LIMIT (no proven edge for stocks or crypto, docs/dev/backtesting.md)
+    # Activity>6: first daily value above SCORE_LIMIT (no proven edge for stocks or crypto, docs/dev/backtesting.md)
     if daily and uptrend and score > SCORE_LIMIT and score_before() <= SCORE_LIMIT:
-        # the trigger in words: "Score > 8" (the internal score) next to "Chart score 10 of 10" read like one
-        # figure with two values (review 20/12/2026); the signal keeps its name (Score>6) in the settings
+        # the trigger in words (review 20/12/2026); the number stands below it in the line Chart Activity
         emit('score8', "141", "Buy", SCORE8_TRIGGER, value_ts,
              None)
 
@@ -5217,7 +5270,7 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
     # columns (x position, alignment)
     col = {'rank': (0.025, 'center'), 'name': (0.06, 'left'), 'price': (0.45, 'right'),
-           'bar': (0.49, 0.71), 'd1': (0.82, 'right'), 'd7': (0.91, 'right'), 'rating': (0.965, 'center')}
+           'bar': (0.48, 0.69), 'd1': (0.80, 'right'), 'd7': (0.89, 'right'), 'activity': (0.95, 'center')}
 
     # title
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
@@ -5226,7 +5279,7 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     # header
     header_y = 1.0
     for key, label in (('rank', '#'), ('name', 'NAME'), ('price', 'PRICE'), ('d1', '1D P&L'),
-                       ('d7', '7D'), ('rating', 'SCORE')):
+                       ('d7', '7D'), ('activity', 'CHART\nACTIVITY')):
         x, align = col[key]
         ax.text(x, header_y, label, fontsize=6.5, color=GREY, fontweight='bold', ha=align, va='center')
     ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
@@ -5238,7 +5291,7 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
     for i, row in df.iterrows():
         y = header_y + 1 + i
-        d1, d7, rating = row['1d P&L [%]'], row['7d P&L [%]'], int(row['Rating'])
+        d1, d7, activity = row['1d P&L [%]'], row['7d P&L [%]'], row['Chart Activity']
 
         # background: best row (with gain) tinted green, otherwise alternating light
         if i == 0 and d1 > 0:
@@ -5271,9 +5324,12 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
         ax.text(col['d1'][0], y, minus(f"{d1:+.2f} %"), fontsize=9, color=pct_color(d1), fontweight='bold', ha='right', va='center')
         ax.text(col['d7'][0], y, minus(f"{d7:+.1f} %"), fontsize=7.5, color=pct_color(d7), ha='right', va='center')
 
-        # score 1-10 as a small coloured badge: green from 8, red up to 3, grey in between (– = not available)
-        badge = GREEN if rating >= 8 else RED if 1 <= rating <= 3 else GREY
-        ax.text(col['rating'][0], y, str(rating) if rating else '–', fontsize=7.5, color='white', fontweight='bold',
+        # Chart Activity as a small badge: the sign and the colour give the direction, the strength the distance from 0
+        activity = None if pd.isna(activity) else int(activity)
+        step = sum(abs(activity or 0) >= limit for limit in (1, 5, 10))
+        badge = (PIC_LOW if (activity or 0) < 0 else PIC_HIGH)[step]
+        ax.text(col['activity'][0], y, '–' if activity is None else activity_number(activity), fontsize=7.5,
+                color='white' if step > 1 else DARK, fontweight='bold',
                 ha='center', va='center',
                 bbox=dict(boxstyle='round,pad=0.3', facecolor=badge, edgecolor='none'))
 

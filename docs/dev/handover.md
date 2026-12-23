@@ -5,7 +5,7 @@ screen each at most; history belongs in `CHANGELOG.md`, not here). The details s
 [status.md](status.md) (state, not seen yet, open points), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 22/12/2026.
+the repo is public. Last update: 23/12/2026.
 
 ## 1. Goal
 
@@ -16,6 +16,8 @@ the repo is public. Last update: 22/12/2026.
 
 ## 2. Current state
 
+- **Beta 0.1.42b2 committed and tagged** (`beta-0.1.42b2`, 23/12/2026; pushed only if `origin` has the tag): Chart Activity (-15 to +15) instead of the
+  chart score, the signal Activity>6; status.md, decisions.md. Not seen in Telegram.
 - **Newest beta: 0.1.42b1** (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
   target and "➕ Add target" (`telegram_bot._strategy_view`). Not seen in Telegram.
 - **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`). It adds `/portfolio` as a menu (Overview, Transactions,
@@ -39,7 +41,7 @@ the repo is public. Last update: 22/12/2026.
   `plan` / `plan_reason` of the Guide journal. Details: status.md, decisions.md.
 - Sleeping plans (0.1.39): `active-from` in `/plan_alert` and in the Guide's block; saved as a `start`
   in the future, `main._plan_wake`, `tests/test_sleeping_plans.py`. Details: status.md, decisions.md.
-- **946 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
+- **992 tests pass** in the `.venv` (about 1 minute). Tests, `pytest.ini` and `CLAUDE.md` are in the private
   second repository (Git store `.git-private`, see `CLAUDE.md`), pushed.
 - **On the Pi:** the user ran the betas up to b14 (a real `/analyse` on the phone with the white squares; the
   privacy switches: "läuft"). 0.1.38 itself was not seen there by Claude.
@@ -102,7 +104,10 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 - **Ideas without an edge** (backtesting.md): do not offer them as signals. Stop searching a return edge; judge
   alarms by risk information, rarity and plan discipline.
 - **A higher word limit for the Guide** made the answers longer (a test reminds of it): keep 350.
-- The names "Chart score" and "Investment risk" stay (the user's decision): do not offer a rename again.
+- The names "Chart Activity" and "Investment Risk" are the user's (23/12/2026): do not offer a rename again. Only
+  high and low, never good/bad or positive/negative for the number; it is the internal score, no rank.
+- **Nothing stands before a rise that can be used** (23/12/2026, 32 figures, pairs, sets of three, models): do not
+  offer a "chance of a rise" and no further search on daily prices.
 
 ## 6. Next step
 
@@ -117,14 +122,19 @@ goes out.
    430 and 1280 pixels, light and dark). Not seen on GitHub itself or on a real iPhone: the checkboxes of the
    roadmap (the API mode for files does not draw them), formulas, the pictures. 50 of 87 code blocks scroll
    sideways at 375 pixels (lines of files, logs, long commands): left as they are. Rule and tools: `CLAUDE.md`.
-0. Chart score "8 of 10" instead of "8/10" (23/12/2026, the user's word; messages, Guide request, docs,
-   tests): not released. New pictures from the user are needed after the next beta: `docs/telegram_message.jpg`
-   and `docs/casa_demo.gif` still show the slash.
+0. Beta 0.1.42b2: push of commit and tag only on the user's yes. After it: look at a real message, the evening table and a Guide answer. `docs/telegram_message.jpg` and
+   `docs/casa_demo.gif` have two replaced lines; new recordings by the user would be better.
+0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
+   beta 0.1.42b2, not seen in Telegram. The animation in
+   `docs/alerts.md` shows the new axis, the user's recordings (`telegram_message_diag.jpg`, `casa_demo.gif`) the old one.
+0. Five public scripts by QuantAlgo examined (23/12/2026, backtesting.md): not better than coin-flip prices; do not
+   offer them again. New rule 22 there: a new idea is first counted on coin-flip prices.
+0. Trend turns examined (23/12/2026, `backtests/trend_turns.py`, backtesting.md): no mark tells a real turn from
+   a failed one, also not a steady rise with volume; do not offer it as a signal.
 0. Glossary revised by the user (22/12/2026): a revised `docs/glossary.md` and five pictures in
    `docs/figures/` were taken over after a check against the code; details in `docs/dev/status.md`. The
    sentences of the lines RSI14, SMA7, ROC5 and VROC5 were corrected afterwards on the user's word (texts only,
-   not released, not seen with a real message). Still open for the user's decision: (d) 100 equal
-   scores give 10/10 (`score_rank` counts ties in full) - a change of the rank rule needs a backtest; (e)
+   not released, not seen with a real message). Still open for the user's decision: (e)
    `>77%` reads as "more than" although ties count. `CLAUDE.md` names the question form of RSI14, SMA7/VMA7
    and ROC5/VROC5 as the model for new entries since 23/12/2026.
 0. Glossary in a teaching style (22/12/2026, the user showed pages of a beginner's book on chart reading: "so

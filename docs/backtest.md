@@ -52,8 +52,8 @@ For cryptocurrencies the test allows no conclusion either way
 **The test has limits.** With ten years of prices it could only have seen an edge of roughly 2 to 6 points in 60 days<br>
 "No proven edge" is not "proved useless". A smaller effect may exist, in either direction; this test cannot show it
 
-**Two of the eight alerts were not measured in today's form.** Score>6 and Oversold were tested with the limit 8
-of an earlier form of the internal score. Today's limit is 6, and the returns after these two alarms were not
+**Two of the eight alerts were not measured in today's form.** Activity>6 and Oversold were tested with the limit 8
+of an earlier form of Chart Activity. Today's limit is 6, and the returns after these two alarms were not
 measured again. See
 [the rules that were tested and the rules of today](#the-rules-that-were-tested-and-the-rules-of-today).
 
@@ -147,7 +147,7 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | Signal (expected) | Neutral group | Private watch list |
 |---|---|---|
 | Positive-5 (rise) | −0.1 (−0.1) | +0.3 (0.1) |
-| Score>6 ¹ (rise) | −0.3 (−0.3) | +0.2 (0.1) |
+| Activity>6 ¹ (rise) | −0.3 (−0.3) | +0.2 (0.1) |
 | Oversold ¹ (rise) | ±0.0 (0.0) | +0.5 (0.3) |
 | 100-day low (rise) | +1.4 (1.4) | +0.8 (0.6) |
 | Cross-EMA Buy (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
@@ -155,31 +155,31 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | Negative-5 (fall) | −1.2 (−0.9) | +2.0 (1.1) |
 | 100-day high (fall) | +0.7 (0.9) | +0.2 (0.1) |
 
-¹ Measured with the limit 8 of an earlier form of the internal score; the limit 6 of today's score gives about as many signals, its results were not measured again.
+¹ Measured with the limit 8 of an earlier form of Chart Activity; the limit 6 of today gives about as many signals, its results were not measured again.
 
 ### The rules that were tested and the rules of today
 
-The footnote ¹ marks two rows whose rule changed after the measurement. Both signals are built on CaSa's internal
-score, the sum behind the chart score.
+The footnote ¹ marks two rows whose rule changed after the measurement. Both signals are built on
+[Chart Activity](glossary.md#chart-activity), the sum of points in the head of every message.
 
-**Internal score**<br>
+**Chart Activity**<br>
 Measured in the test: An earlier form that counted the 5-day move (ROC5) twice<br>
 In CaSa today: Counts the 5-day move once; runs from −15 to +15
 
-**Score>6**<br>
-Measured in the test: Internal score above 8<br>
-In CaSa today: Internal score above 6
+**Activity>6**<br>
+Measured in the test: Chart Activity above 8<br>
+In CaSa today: Chart Activity above 6
 
 **Oversold**<br>
-Measured in the test: Internal score of −8 or lower before the turn<br>
-In CaSa today: Internal score of −6 or lower before the turn
+Measured in the test: Chart Activity of −8 or lower before the turn<br>
+In CaSa today: Chart Activity of −6 or lower before the turn
 
 **Excess after 60 days**<br>
 Measured in the test: The two rows of the table above<br>
 In CaSa today: **Not measured**
 
 > **Read the two rows with this in mind.** They are results of the earlier rule, not of today's alarms. For
-> today's limit only the *number* of signals was counted, no return. Whether today's Score>6 and Oversold do
+> today's limit only the *number* of signals was counted, no return. Whether today's Activity>6 and Oversold do
 > better, worse or the same after 60 days is not known. CaSa therefore treats them like every other alert: no
 > proven edge.
 
@@ -188,7 +188,7 @@ In CaSa today: **Not measured**
 
 The limit 6 was chosen so that the alarm comes about as often as before, not because of any return.
 
-- **Score>6:** in the stocks of the test, today's score was above 6 on 3,458 signal days; the earlier score was
+- **Activity>6:** in the stocks of the test, today's score was above 6 on 3,458 signal days; the earlier score was
   above 8 on 3,621. 64 % of today's signal days were signal days of the earlier rule too. So about a third of
   today's signal days were not signal days of the rule that was tested.
 - **Oversold:** days with a score at or below the limit: 10,033 with today's score and −6, against 8,950 with the

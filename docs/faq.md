@@ -65,16 +65,16 @@ Details: [Configuration](configuration.md).
 In tests on ten years of past prices (backtests) no signal had a proven advantage over an ordinary day. An alert is a reason to look
 at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
 
-**Does a high score mean I should buy?**
-No. The chart score from 1 to 10 compares the current chart with the last 100 days of the same asset or, in the
-hourly analysis of cryptocurrencies, with the last 100 hours. A score of 9 of 10 does not mean a 90% chance that
-the price rises. It says nothing about the company and does not forecast the price. See
+**Does a high Chart Activity mean I should buy?**
+No. Chart Activity (−15 to +15) says how unusual today's chart is, compared with the last 100 days of the same asset or, in the
+hourly analysis of cryptocurrencies, with the last 100 hours. A high number is no recommendation to buy, a low one none to sell,
+and neither is a chance in percent. It says nothing about the company and does not rank two assets. See
 [Understanding alerts and charts](alerts.md).
 
 **What do RSI14, vsSMA200, R1/S1, FIFO or "Lynch type" mean?**
 The [glossary](glossary.md) explains every short name of the messages in plain words.
 
-**What does the investment risk from 1 to 7 mean?**
+**What does the Investment Risk from 1 to 7 mean?**
 How much the price of the asset moved over the last five years: 1 is the lowest class, 7 the highest. CaSa
 calculates it from past prices; it is not the official risk class of a product, and a future loss can be larger.
 
