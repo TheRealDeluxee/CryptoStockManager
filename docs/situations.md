@@ -8,7 +8,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 **What does a percentage mean?** `No. 1 Potential double bottom (60%)` is an early stage: 60% of the way to the finished shape is done. At 100% it is complete, and the word "Potential" is gone. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%.
 
-**60% of what?** The folded part says it. For a shape it is a price: `complete above 101.00 €`. For a phase it is time: `15 of 25 days`. The price is where the shape is complete as of today; it can move a little from day to day.
+**60% of what?** The folded part says it, as a price: `complete above 101.00 €`. The price is where the shape is complete as of today; it can move a little from day to day.
 
 **60% is not a probability.** It does not say that the shape will be completed in 60 of 100 cases. Many early stages end without a result.
 
@@ -385,42 +385,42 @@ Every daily message names the situation of the price, with a fixed number. Look 
 ### No. 23: Rising phase
 
 <p align="center">
-  <img src="figures/situations/23.png" width="420" alt="Rising phase, a simulated price line: The price has been climbing for at least 25 trading days, about five weeks.">
+  <img src="figures/situations/23.png" width="420" alt="Rising phase, a simulated price line: The price climbs, with small dips in between.">
 </p>
 
-**What has happened:** The price has been climbing for at least 25 trading days, about five weeks.
+**What has happened:** The price climbs, with small dips in between.
 
 **Example:** A stock rises from €90 to €108 in seven weeks. Small dips in between belong to it.
 
-**What 60% means:** The rise is 15 of 25 days old. Until then a short move upwards does not end a sideways phase.
+**What 60% means:** There is none: a phase has no early stage.
 
 **The typical mistake:** Thinking the phase tells you about tomorrow. It describes the last weeks. Its end only shows afterwards.
 
 ### No. 24: Falling phase
 
 <p align="center">
-  <img src="figures/situations/24.png" width="420" alt="Falling phase, a simulated price line: The price has been falling for at least 25 trading days, about five weeks.">
+  <img src="figures/situations/24.png" width="420" alt="Falling phase, a simulated price line: The price falls, with small rebounds in between.">
 </p>
 
-**What has happened:** The price has been falling for at least 25 trading days, about five weeks.
+**What has happened:** The price falls, with small rebounds in between.
 
 **Example:** A stock falls from €110 to €92 in seven weeks. Small rebounds in between belong to it.
 
-**What 60% means:** The fall is 15 of 25 days old. Until then a short move downwards does not end a sideways phase.
+**What 60% means:** There is none: a phase has no early stage.
 
 **The typical mistake:** Buying every small rebound. Inside a fall there are many days with a plus.
 
 ### No. 25: Sideways phase
 
 <p align="center">
-  <img src="figures/situations/25.png" width="420" alt="Sideways phase, a simulated price line: For at least 25 trading days the price has moved up and down without getting anywhere.">
+  <img src="figures/situations/25.png" width="420" alt="Sideways phase, a simulated price line: The price moves up and down without getting anywhere.">
 </p>
 
-**What has happened:** For at least 25 trading days the price has moved up and down without getting anywhere.
+**What has happened:** The price moves up and down without getting anywhere.
 
 **Example:** A stock falls to €95. After that it swings between €94 and €99 for five weeks. A short move out of this range and back does not end the phase.
 
-**What 60% means:** The price has stayed in its range for 15 of 25 days.
+**What 60% means:** There is none: a phase has no early stage.
 
 **The typical mistake:** "Nothing is happening, so nothing will." A sideways phase can end upwards or downwards.
 
@@ -499,16 +499,16 @@ Every daily message names the situation of the price, with a fixed number. Look 
 ### No. 31: Phase not clear
 
 <p align="center">
-  <img src="figures/situations/31.png" width="420" alt="Phase not clear, a simulated price line: The last rise or fall has stopped, or a new move is too young to have a name.">
+  <img src="figures/situations/31.png" width="420" alt="Phase not clear, a simulated price line: CaSa no longer gives this number: the newest phase is always rising, falling or sideways.">
 </p>
 
-**What has happened:** The last rise or fall has stopped, or a new move is too young to have a name.
+**What has happened:** CaSa no longer gives this number: the newest phase is always rising, falling or sideways.
 
-**Example:** A stock falls from €110 to €92 and has moved between €92 and €96 for two weeks. That is too short for a sideways phase.
+**Example:** You may still find No. 31 in older lines of your file `situations.csv`. A stock had fallen from €110 to €92 and had moved between €92 and €96 for two weeks.
 
-**What 60% means:** There is none for this number. Once the new phase is half formed, its own number appears, for example `No. 25 Potential sideways phase (60%)`.
+**What 60% means:** Not used here. This has happened or it has not, so there is no early stage.
 
-**The typical mistake:** "No clear new low" does not mean that the bottom is reached. The fall may still go on.
+**The typical mistake:** Giving the number a new meaning. It stays reserved, so that old lines can still be read.
 
 ## Good to know
 

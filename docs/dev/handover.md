@@ -16,7 +16,9 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b11** (tag `beta-0.1.42b11`, 24/12/2026): the Guide calls a complete entry pattern complete and its plan note says when a first
+- **Newest beta: 0.1.42b12** (tag `beta-0.1.42b12`, 24/12/2026): the phases by a new method (`phases.py`, version 6), no "Unknown", no percentage of a phase,
+  No. 31 reserved. Not seen in Telegram, time on the Pi not measured.
+- Beta 0.1.42b11 before it (tag `beta-0.1.42b11`, 24/12/2026): the Guide calls a complete entry pattern complete and its plan note says when a first
   part was already allowed ([caution-test.md](caution-test.md)); all asset buttons by name; the older depot tests use the random order. Not seen
   in Telegram.
 - Beta 0.1.42b10 before it (tag `beta-0.1.42b10`, 23/12/2026): the top line Situation is number and name only, the details with phase, other
@@ -173,6 +175,7 @@ goes out.
 0. Volume axis of the daily charts in multiples of the usual volume (23/12/2026, status.md): part of
    beta 0.1.42b2, not seen in Telegram. The animation in
    `docs/alerts.md` shows the new axis, the user's recordings (`telegram_message_diag.jpg`, `casa_demo.gif`) the old one.
+0. **Phases, version 6: beta 0.1.42b12 (24/12/2026), not seen in Telegram.** Details: status.md, first entry; test: backtesting.md, "Phase band, version 6". Next: the user looks at band and line. On the Pi: measure the time of the first analysis of a day. Frozen version, targets and prices of the 30 charts: `_archiv/phasen_aufgabe/v6/` and `urteil/` (private). Do not tune the settings again.
 0. **Short line Situation with the details in the folded part (23/12/2026): beta 0.1.42b10, not seen in Telegram.** Details: status.md, first entries.
 0. **Numbers, early stages, new phases and `situations.csv`: beta 0.1.42b9 (23/12/2026).** Next: the user looks at the line, the band and the evening
    table in Telegram; new recordings of `docs/telegram_message.jpg`, `telegram_message_diag.jpg`, its animation and `casa_demo.gif` (they show the old

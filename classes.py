@@ -204,9 +204,10 @@ class CryptoStock:
         return df
 
     def phase_days(self, df):
-        """Date, close, high and low of all loaded finished days (two years) for the phases, at the same rate as df (the
-        analysed days); df itself when it is all there is. The phases judge a move by the days before it: with 250 days
-        eleven of the 36 charts the user judged looked different (23/12/2026)."""
+        """Date, close, high and low of all loaded finished days (two years) for the phases; df (the analysed days) when it is
+        all there is. In the currency of the exchange: the rate of a new day must not move the phases of the old ones. The
+        phases judge a move by the days before it: with 250 days eleven of the 36 charts the user judged looked different
+        (23/12/2026)."""
         loaded = getattr(self, 'all_days', None)
         if loaded is not None and func.has_daily_range(df):
             loaded = loaded[loaded['Date'] <= df['Date'].iloc[-1]].reset_index(drop=True)
@@ -214,6 +215,9 @@ class CryptoStock:
                 loaded = func.exchange_prices(loaded)
                 if func.has_daily_range(loaded) and math.isclose(loaded['Price'].iloc[-1], df['Price'].iloc[-1], rel_tol=1e-9):
                     df = loaded
+        if 'PriceNative' in df and df['PriceNative'].iloc[-1] > 0:
+            rate = df['Price'].iloc[-1] / df['PriceNative'].iloc[-1]
+            df = df.assign(**{column: df[column] / rate for column in ('Price', 'PriceHigh', 'PriceLow') if column in df})
         return df[[column for column in ('Date', 'Price', 'PriceHigh', 'PriceLow') if column in df]]
 
     def process_data(self, df, data_type):
@@ -2608,7 +2612,7 @@ BETA_COMMENTS = [
     '#   when CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder',
     '#   pattern_labels to train a pattern model later',
     '# phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days',
-    '#   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)',
+    '#   (display only, not a signal; the newest stretch can still change with the next days)',
     '# betaupdates: yes = the update check also offers beta versions (e.g. 0.1.36b1): new functions earlier,',
     '#   they may still change or have errors; no = only stable versions',
 ]

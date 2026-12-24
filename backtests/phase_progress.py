@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
-import phases  # noqa: E402
+import phase_old as phases  # noqa: E402  (the method up to 0.1.42b11)
 from phase_turn import DAYS, LOOK, jobs  # noqa: E402
 
 STRICT = 'strict' in sys.argv or os.environ.get('PHASE_STRICT') == '1'

@@ -49,7 +49,7 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > In short: Apple is in an uptrend and moved little over the last five days (−0.3%), 3.6 points worse than the S&P 500.
 >
 > **[Chart Activity](glossary.md#chart-activity): 1/15 (normal)**<br>
-> **[Situation](glossary.md#situation) (beta): No. 31 Phase not clear**<br>
+> **[Situation](glossary.md#situation) (beta): No. 25 Sideways phase**<br>
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment Risk](glossary.md#investment-risk): 5/7 (medium-high)**
 >
@@ -119,8 +119,8 @@ lines:
 > ones.
 >
 > **Situation**<br>
-> Phase: [No. 31 Phase not clear](situations.md#no-31-phase-not-clear), no clear new high since 27/11. The last rise or fall has
-> stopped, or a new move is too young to have a name.
+> Phase: [No. 25 Sideways phase](situations.md#no-25-sideways-phase), for 100 days or longer. The price moves up and down
+> without getting anywhere.
 >
 > **Risk**<br>
 > Investment Risk: 5/7 (medium-high) · 1.7 times as volatile as the world stock market · largest fall in 5
@@ -338,9 +338,8 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 - **A number and a name:** `No. 9 Breakout`.
 - **An early stage** with a percentage: `No. 1 Potential double bottom (60%)`. 60% of the way is done.
   It is no probability. It appears from 50% on, after three days.
-- **The phase alone,** when none of the names fits: `No. 23 Rising phase`, `No. 24 Falling phase`, `No. 25 Sideways phase` or
-  `No. 31 Phase not clear`. That is the usual answer, on about 61 of 100 days. A new phase
-  announces itself too: `No. 25 Potential sideways phase (60%)`.
+- **The phase alone,** when none of the names fits: `No. 23 Rising phase`, `No. 24 Falling phase` or
+  `No. 25 Sideways phase`. That is the usual answer, on about 61 of 100 days.
 - **`no situation detected`:** there is no phase either, for example for crypto, which CaSa analyses by closing prices only.
 
 **The details** stand in the folded part of the message, in the block **Situation**:
@@ -355,7 +354,7 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 - **Phase** says whether the last weeks went up, down or sideways. A breakout in a falling phase goes against them.
 - **Also** names everything else that fits today.
 - **Chart pattern** is added only when CaSa has found one ([more](#the-explanations-below-the-table)).
-- In an early stage the line says what is missing: `complete above 101.00 €` or `15 of 25 days`.
+- In an early stage the line says what is missing: `complete above 101.00 €`.
 - Tap a name for its picture and an example.
 
 **The names.** Each has fixed conditions; it fits or it does not:
@@ -372,7 +371,7 @@ When several fit, the newest one stands at the top and the others in the folded 
 ([situations.csv](configuration.md#situationscsv-created-automatically)). A breakout, a turn or a strong move stays in the line for up to five days, as long as
 the price still confirms it.
 
-**In the example.** Nothing on this list has happened, so the line names the phase: "No. 31 Phase not clear". The folded part adds "no clear new high since 27/11".
+**In the example.** Nothing on this list has happened, so the line names the phase: "No. 25 Sideways phase". The folded part adds "for 100 days or longer".
 
 **In an hourly message** the line says `only in the daily analysis`: the situations are defined for daily prices.
 
@@ -892,8 +891,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
   chart, 450 hours in an hourly chart), shown for the prices of the chart.
 - **Phases (beta, with `phases = yes` in `[beta]` of `config.ini`, daily charts):** above the chart a flat band
   with the rising, sideways and falling stretches of the shown days, each as wide as its days and in a light
-  colour; the newest one is "Unknown" until it is 25 days old, or when a rise or fall makes no clear progress for 12 days, and
-  "Sideways?" while a sideways phase is forming. Display only
+  colour. The newest one can still change with the next days. The 1-year chart shows them for its last 100 days. Display only
   ([configuration.md](configuration.md)).
 
 </details>
@@ -1142,9 +1140,9 @@ the lines 3 to 7 and the Situation look at the last days.
 
 - **Trigger and Chart Activity:** the short average has crossed the longer one, on an ordinary day: 1/15 (normal). Only
   the trading volume of the last seven days is unusual.
-- **Situation:** none of the pictures CaSa knows is there, so the line names the phase: No. 31 Phase not clear.
+- **Situation:** none of the pictures CaSa knows is there, so the line names the phase: No. 25 Sideways phase.
 - **In short and line 6:** the price itself hardly moved in five days.
-- **Line 1:** the trend over 200 days is up, but the price is closer to its average than on 95 % of the last
+- **Line 1:** the trend over 200 days is up although the last 100 days went sideways, but the price is closer to its average than on 95 % of the last
   100 days.
 - **Line 8:** over five days Apple did 3.6 points worse than the S&P 500.
 - **Company:** a strong business at a high valuation.

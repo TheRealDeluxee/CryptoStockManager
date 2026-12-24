@@ -14,7 +14,7 @@ import numpy as np
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 warnings.filterwarnings('ignore')
 import func  # noqa: E402
-import phases  # noqa: E402
+import phase_old as phases  # noqa: E402  (the method up to 0.1.42b11)
 from phase_turn import jobs  # noqa: E402
 
 DAYS = 50

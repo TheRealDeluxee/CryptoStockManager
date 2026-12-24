@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Phases, version 6 (24/12/2026, the user's "Ja, einbauen", then "Ja, veröffentlichen"; beta 0.1.42b12, tag `beta-0.1.42b12`):** `phases.py` new (numpy only), `chart_phases` and `newest` with the same callers; `classes.phase_days` gives the prices of the exchange; `func.PHASE_STYLES`, `situation_text`, `situation_details` without "forming", "unclear" and the early stage of a phase; No. 31 reserved. Old method: `backtests/phase_old.py`. Equal to the frozen test version on 504 of 506 views (the two others by the rounding to seven digits). Looked at with real prices of four assets on the PC. About 0.15 to 0.3 seconds per asset and new day on the PC, then kept; **not measured on the Pi**, not seen in Telegram. The recordings `telegram_message*.jpg` and the animation may show other phases.
+
 - **Lists of assets by name (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** `_by_name` in `telegram_bot.py` sorts the buttons of `/analyse`, Guide,
   `/smart_alert`, the pickers of `_asset_keyboard` and the assets with the same or no target in `/strategy`. `assets.ini` is not touched. Not seen in Telegram.
 - **Guide: complete pattern and honest plan note (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** two sentences of `AI_API_TASKS['decision']` (section 4 and the

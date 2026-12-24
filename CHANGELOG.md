@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b12] – 2026-12-24 (beta)
+
+### Changed
+
+- **Phases are found by a new method** (band above the chart, line Situation, beta): on 15 real charts kept for the final test it named the whole order of the phases on 9, the method before it on 4. Every day now is rising, falling or sideways: "Unknown", "Sideways?" and the percentage of a phase are gone. The 1-year chart shows the phases of its last 100 days.
+- **No. 31 "Phase not clear" is no longer given.** The number stays reserved for older lines in `situations.csv`.
+
 ## [0.1.42b11] – 2026-12-24 (beta)
 
 ### Changed

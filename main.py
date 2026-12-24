@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b11"
+VERSION = "0.1.42b12"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -2569,8 +2569,8 @@ class CryptoStockManager:
                       f"asset, no direction. Situation: "
                       + (f"{func.situation_text(found, item.state.phase)} (CaSa's own number and name for what happened in the last "
                          f"days and for the phase of the price, a description, no signal"
-                         + ('; the percentage is the part of the way or of the days that is done, no chance'
-                            if any((one or {}).get('percent') is not None for one in (found, item.state.phase)) else '') + ')'
+                         + ('; the percentage is the part of the way that is done, no chance'
+                            if (found or {}).get('percent') is not None else '') + ')'
                          if found or item.state.phase else 'none that CaSa names'))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})

@@ -77,7 +77,7 @@ Ideas that are only built when a test or a precondition allows it.
   `Ticker.news`). It shows that something is happening, not in which direction.
 - [ ] **More chart patterns:** triangles, wedges, channels and flags in addition to the existing patterns. In a first count
   triangles, wedges and channels came as often in random prices as in real ones, so they would only describe the chart.
-- [ ] **More situations:** for example a trend that turns, a bottom that forms, fading volume or a closed price gap. The 31 of
+- [ ] **More situations:** for example a trend that turns, a bottom that forms, fading volume or a closed price gap. Those of
   today are tried first. A new one must describe something the others do not say yet; it need not forecast anything.
 - [ ] **What follows what:** a look at the kept situations: which one was followed by which other one, and how often. It needs
   many months of records first.
@@ -109,7 +109,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Chart Activity:** one number from 0 to 15, with a word, says how unusual today is for the asset itself.
 - [x] **Situation:** a line in every daily analysis that says what is happening: a breakout and whether it held, a turn at support,
   a higher low, a price gap and more, always with a fixed number from 1 to 31. The folded part explains it and names the phase of the price. Patterns, breakouts and
-  phases announce themselves with a percentage. All situations of a day are kept on your device.
+  turns announce themselves with a percentage. All situations of a day are kept on your device.
 - [x] **Volume compared with usual:** the daily chart shows the volume bars also as a multiple of the usual volume
   (`1×`, `2×`, `3×`).
 - [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,

@@ -247,13 +247,13 @@ Example: `Situation (beta): No. 9 Breakout`.
 - **28** [Back at the old support](situations.md#no-28-back-at-the-old-support)
 - **29** [Breakout lost](situations.md#no-29-breakout-lost)
 - **30** [Record volume](situations.md#no-30-record-volume)
-- **31** [Phase not clear](situations.md#no-31-phase-not-clear)
+- **31** [Phase not clear](situations.md#no-31-phase-not-clear): reserved, no longer given
 
 **The block Situation also names the phase.** For example `Phase: No. 24 Falling phase, since 05/11`. So you see whether a breakout goes with the last weeks or against them.
 
-**A percentage is an early stage.** `No. 1 Potential double bottom (60%)` means: 60% of the way to the finished shape is done. The folded part says what is missing: `complete above 101.00 €`. For a phase CaSa counts days instead: `15 of 25 days`. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%. It is **not** a probability: in CaSa's test about a third of the early double bottoms were completed.
+**A percentage is an early stage.** `No. 1 Potential double bottom (60%)` means: 60% of the way to the finished shape is done. The folded part says what is missing: `complete above 101.00 €`. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%. It is **not** a probability: in CaSa's test about a third of the early double bottoms were completed.
 
-On about 61 of 100 days no event has happened. The line then names only the newest [phase](#phases-beta) of the price (23, 24, 25 or 31). `no clear new low since 20/11` in the folded part means: a fall has stopped, at least for now. After a rise it says `no clear new high`.
+On about 61 of 100 days no event has happened. The line then names only the newest [phase](#phases-beta) of the price (23, 24 or 25).
 
 When the phase is not known either, the line says `no situation detected`, for example for crypto, which CaSa analyses by closing prices only.
 
@@ -311,13 +311,12 @@ The close is at least four ranges higher (lower) than five days ago. The volume 
 
 **Which one is shown?** The newest event. On the same day: failed or lost breakout or support regained, completed pattern, breakout or fall below support, breakout held or fall confirmed, turn, gap, 52-week high or low, strong rise or sharp fall, higher low or lower high, record volume. Without an event: back at an old area, then the early stage with the highest percentage (on a tie the lower number), then a narrow price range. The phase is added to all of them
 
-**Early stages** (No. 1 to 10, 15 and 16, and the phases 23 to 25)<br>
+**Early stages** (No. 1 to 10, 15 and 16)<br>
 Chart pattern: all rules of the shape are met; the way from the last low (high) to half a range beyond the neckline<br>
 Breakout, fall below support: the way from two ranges before the area to half a range beyond it<br>
 Turn: the way from the area to 1.5 ranges away from it<br>
 Higher low, lower high: the way from the second low (high) to two ranges away from it<br>
-Phases: the days, from 13 of 25 on<br>
-Shown from 50% on 3 days in a row, until complete or below 40%. The other numbers have none: they happen on one day, or too few early stages were completed (No. 11 and 12)
+Shown from 50% on 3 days in a row, until complete or below 40%. The other numbers have none: they are phases, they happen on one day, or too few early stages were completed (No. 11 and 12)
 
 Cryptocurrencies are measured by closing prices only. That is a limit of the prices CaSa loads for them (CoinGecko), not of crypto itself: for the volume profile of the chart it already uses the daily highs and lows of Binance.
 
@@ -1424,36 +1423,34 @@ A flat band above the daily chart. Beta: it only appears with `phases = yes` in 
 **What it means.** *In general:* a price history can be cut into stretches in which the price rose, fell or
 moved sideways. *In CaSa:* the band marks these stretches of the shown days as **↗ Rising**, **→ Sideways** or
 **↘ Falling**, side by side and each as wide as its days. A rise or fall of 22 days or more also shows its
-change. The newest stretch is **? Unknown** while it is younger than 25 days, because it can still turn. From day 13 on
-a calm stretch is called **→ Sideways?**: a sideways phase that is forming.
+change. The 1-year chart shows the phases of its last 100 days.
 
-**The price still stands far below its high. Why does the band no longer say "Falling"?** Because the fall has stopped making progress. An example: a stock falls from €100 to €70, rises to €78 and comes back to €69.50. That low is hardly lower than the first one. After 12 days without a *clearly* lower close the fall ends at its last clear low, €70, and the days after it are "Unknown". The fall may still go on: then the band says "Falling" again.
+**The price still stands far below its high. Why does the band no longer say "Falling"?** Because the fall has stopped. An example: a stock falls from €100 to €70 and then moves between €69 and €74 for four weeks. The fall is over, and the four weeks are a sideways phase of their own, at a lower level.
 
-**The price has just left its range. Why does the band still say "Sideways"?** Because a short breakout does not change the phase. The old phase stays until the new one has fulfilled its own rule. An example: a stock swings between €95 and €105 for two months, climbs to €112 in two weeks and is back at €100 two weeks later. The band says "Sideways" all the time. Had it kept rising, the new phase would have announced itself in the line Situation from day 13 on (`No. 23 Potential rising phase (52%)`) and taken over on day 25.
+**The price has just left its range. Why does the band still say "Sideways"?** Because a short way out and back is no phase. An example: a stock swings between €95 and €105 for two months, climbs to €112 in two weeks and is back at €100 two weeks later. The band says "Sideways" all the time. Had it stayed at €112, the quick climb would be a phase, however few days it took. A single candle never is one.
 
-**And when a rise pauses and then goes on steeply?** Then it is one rise. The price only has to climb clearly above the pause: by six of its usual daily ranges.
+**And when a rise pauses and then goes on?** A few calm days belong to the rise. A calm of several weeks between two rises is a sideways phase.
 
 **Why it is useful.** You see how the last months were made up without measuring the chart yourself.
 
 **When it can mislead.** It is display only, not a signal: it describes what happened and forecasts nothing. A
 stretch is only named after the fact. Hourly charts have no band.
 
-**Why was the last stretch unknown?** A 12-day rebound may later become part of a longer rising phase. A label visible on an old chart today may have been unavailable at the time. Never assume that the full coloured history was visible to an investor on each past day.
+**Why did the last stretch change afterwards?** The newest days are the hardest to judge: nobody knows yet whether a small rise goes on. A new close can turn the newest phase over, and now and then a new trend is named some days late. In CaSa's test the older days of the band hardly changed: on average about 3 of 100 from one day to the next. Never assume that the band you see on an old chart was already visible on that day.
+
+**How good is it?** On 40 real charts whose phases a person had judged, CaSa found the whole order on 24. On the others at least one phase was missing, too many or different. A short, very high peak is easily missed.
 
 <details>
 <summary>How is a phase found?</summary>
 
-A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low. It ends
-after a fall of that size or after 20 days without progress. The newest rise already ends after 12 days without a
-clearly higher close: at least one usual daily range above the last one, after a dip above the high before that dip.
-It ends at its last clear high; the days after it are unknown, from 25 days on sideways. A fall is found the same way, mirrored.
+CaSa measures the closing prices in usual daily ranges (the median of 250 days), so a calm and a lively stock are judged alike.
 
-**Pauses.** A pause of up to 30 days between two rises belongs to them, of up to 40 days when the second rise climbs 6 ranges above it.<br>
-**Short moves.** A rise of less than 25 days after a sideways phase belongs to it. So does a move out of the range and back within 60 days, and a trend that never leaves the range by more than one daily range. This holds for ranges of at most 9 daily ranges.<br>
-**After a jump.** When the price jumps by 3 daily ranges and then stays within 5, the sideways phase counts from the jump on.<br>
-**Sideways?** from day 13 to 24, while the closes stay within 5 daily ranges.
+**1. Many proposals.** It draws up many ways to cut the last months into rising, falling and flat pieces. The random numbers behind them are fixed: the same prices always give the same band.<br>
+**2. Simple rules.** A short calm inside a trend is a pause. A short way up and at once back to the old level is no phase. The same holds downwards.<br>
+**3. Points.** Every proposal gets points: how well straight lines fit the prices, how few pieces it needs, how large its moves are. Its borders are moved to the days that fit best.<br>
+**4. Seven days vote.** All of it is done as of today and as of each of the six days before. The proposal that agrees best with these seven looks is shown, so that one new close rarely turns the band over.
 
-All of it uses only the prices up to the shown day, from the two years CaSa loads. More:
+All of it uses only the prices up to the shown day, in the currency of the exchange. It needs at least 100 days with a daily high and low. More:
 [Configuration](configuration.md).
 
 </details>

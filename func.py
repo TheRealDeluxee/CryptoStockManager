@@ -2762,7 +2762,7 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, c
 
 # per phase: colour of the text, light colour of the background, text
 PHASE_STYLES = {'rising': (PIC_GREEN, '#e3f1e4', '\u2197 Rising'), 'falling': (PIC_RED, '#fae3e3', '\u2198 Falling'),
-                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways'), 'forming': ('#1f5fae', '#f1f5fb', '\u2192 Sideways?'), 'unclear': ('#6d6d6d', '#ececec', '? Unknown')}
+                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways')}
 PHASE_BAND_HEIGHT = 0.05   # of the chart's height (0.075 with the dark lower edge until 0.1.34)
 
 
@@ -3851,19 +3851,14 @@ def situation_name(found):
 
 def situation_text(found, phase=None):
     """The situation in a message, always with its number and the phase (the user, 23/12/2026): "No. 9 Breakout, 1.8% above
-    resistance, in a falling phase"; without one the phase alone: "No. 25 Potential sideways phase (60%), 15 of 25 days".
+    resistance, in a falling phase"; without one the phase alone: "No. 25 Sideways phase".
     phase: phases.newest(); without it (crypto: no daily high and low) and without a situation "no situation detected"."""
     shown = found or phase
     if not shown:
         return 'no situation detected'
     parts = [situation_name(shown), shown['distance']]
-    label = phase['label'] if phase else None
-    if label in ('rising', 'falling', 'sideways') and (found or phase['percent'] is not None):
-        parts.append(f'in a {label} phase')
-    elif found and label == 'forming':
-        parts.append(f"in a potential sideways phase ({phase['percent']}%)")
-    elif label == 'unclear' and (found or phase['percent'] is not None):
-        parts.append('phase not clear')
+    if found and phase:
+        parts.append(f"in a {phase['label']} phase")
     return ', '.join(part for part in parts if part)
 
 
@@ -3905,7 +3900,7 @@ SITUATION_MEANINGS = {
     28: 'The price has come back to a support it had fallen below. It is open whether it holds from below.',
     29: 'The price stayed above a resistance for more than ten days and then fell back below it.',
     30: 'More was traded than on any of the last 100 days.',
-    31: 'The last rise or fall has stopped, or a new move is too young to have a name.'}
+    31: 'No longer given: the newest phase always has one of the three names.'}   # kept for older rows of situations.csv
 
 
 def situation_link(found):
@@ -3947,15 +3942,12 @@ def situation_details(situations, phase=None, pattern_text=None, last=None, brie
         lines.append(explained(found[0]))
     if phase:
         lines.append(f'Phase: {explained(phase)}')
-        if phase['percent'] is not None and phase['label'] != 'forming':
-            lines[-1] += (' Until then the phase is not clear.' if phase['label'] == 'unclear' else
-                          f" Until then it is a {phase['label']} phase.")
     if not found and not phase:
         lines.append('Nothing that CaSa has a name for.')
     if len(found) > 1:
         lines.append('Also: ' + '; '.join(situation_link(one) if brief else described(one) for one in found[1:]) + '.')
-    if any(one['percent'] is not None for one in found + ([phase] if phase else [])):
-        lines.append('The percentage is the part of the way or of the days that is done, no probability.')
+    if any(one['percent'] is not None for one in found):
+        lines.append('The percentage is the part of the way that is done, no probability.')
     if pattern_text:
         lines.append(f'Chart pattern: {html.escape(pattern_text, quote=False)}')
     return '\n'.join(lines)

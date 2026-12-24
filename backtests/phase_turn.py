@@ -12,7 +12,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
-import phases  # noqa: E402
+import phase_old as phases  # noqa: E402  (the method up to 0.1.42b11)
 
 VARIANTS = ('today', 'ema12 falls 3 days', 'ema12 below ema26', 'swing 2.5 ATR', 'swing + ema12 falls')
 DAYS, LOOK = 61, 60

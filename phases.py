@@ -1,367 +1,460 @@
-"""Phases of the daily chart (beta, config.ini [beta] phases = yes): rising, sideways and falling stretches of the
-shown 100 days, drawn as a band above the price. Display only, not a signal: it describes what happened, it does not
-forecast. The method is round 4 of the tests in docs/dev/backtesting.md ("Phase strip", variant T6 S20) from
-backtests/phase_strip.py: the swings of the closes in units of the median daily range (ATR) of the
-last 250 days, a trend from a move of 6 ATR, its end after a fall of 6 ATR or 20 days without progress, a newest
-phase younger than 25 days "unclear". Since 23/12/2026 (the user's charts of a fall that had run sideways for weeks)
-the newest rise or fall also ends after 12 days without clear progress ("Phase band, stricter progress"). Since 0.1.42b9
-the old phase stays until the new one fulfils its rule (phases4 with calm=True, range_start; found on charts the user judged,
-"the start of a range after a jump" there). Everything is worked out from the days up to the shown one, never from later ones."""
+"""Phases of the daily chart: rising, sideways and falling stretches of the last 100 days, for the band above the price (beta,
+config.ini [beta] phases = yes) and for the line Situation. Display only, not a signal: it describes what happened, it does not
+forecast. The method since 0.1.42b12 ("Phase band, version 6" in docs/dev/backtesting.md; the one before: backtests/phase_old.py):
+
+1. Candidates. A course is a chain of straight strokes plus a disturbance that fades slowly from day to day, all in usual daily
+   ranges (ATR). Every possible chain gets a probability; 120 chains are drawn (fixed random numbers, so the same prices always give
+   the same answer) and the user's rules are applied: a short calm inside a trend is a pause, up and at once back is no phase.
+2. Borders. The borders of each candidate are moved by a few days to where its line fits the closes best.
+3. Points. Every candidate gets points for things a person can check: how well the line fits, how many pieces it has, how high the
+   trends are, how short its calms are ... (function `traits`). The weights in LONG and SHORT were fitted on made-up courses with
+   known phases.
+4. Calm. Steps 1 to 3 are done as of today and as of each of the 6 days before, always without the later days. These 7 readings vote
+   day by day; shown is the candidate that agrees best with the votes. So one new close rarely turns the band over.
+
+Everything is worked out from the days up to the shown one, never from later ones."""
+from collections import Counter
+from copy import copy
+
 import numpy as np
 import pandas as pd
 
-SHOWN, EDGE = 100, 5                      # days shown, a cut piece needs this many shown days
-WINDOW, SWING, MARGIN = 350, 2.5, 1.0     # days worked through, zigzag turn and margin in ATR
-MEDIAN, GAP, LEAST = 250, 15, 25          # ATR median of 250 days; pause, shortest phase
-TURN, STALL = 6, 20                       # the chosen variant (round 4, T6 S20)
-QUIET = 12                                # the newest phase ends after so many days without clear progress
-# calm=True, all in usual daily ranges (ATR) or days:
-CALM, EDGE_ATR = 9, 1                     # a sideways range is at most 9 high; a trend that leaves it by at most 1 belongs to it
-DETOUR = 60                               # out of a sideways range and back into it within 60 days belongs to it
-PAUSE, LONG_PAUSE = 30, 40                # a pause inside a trend: up to 30 days, 40 when the trend then goes on TURN beyond it
-RANGE, JUMP, NEAR = 5, 3, 2               # range_start: at most 5 high, after a day of 3; the trend ends 2 below its highest close
-ROWS, BACK = 3, 30                        # a range counts once it was found on 3 days in a row; days looked back
-FORMING = 13                              # from day 13 of 25 on (52 %) a sideways phase that forms is named
-NAMES = {1: 'rising', -1: 'falling', 0: 'sideways', 2: 'unclear'}
+SHOWN, LOOK, WINDOW, LONGEST = 100, 150, 190, 110   # days shown, judged, worked through; longest single stroke
+HISTORY = 350                               # days the usual daily range comes from
+NAMES = ('falling', 'sideways', 'rising')
+NOISES = ((0.80, 0.60), (0.85, 0.75))       # (share of a disturbance left the next day, usual new part in ATR); the prices choose
+LEVELS = np.array((-1.6, -0.8, 0, 0.8, 1.6))    # a corner lies that many ATR beside the median of 5 days
+CLIP = 1.6                                  # a single day counts for at most that many ATR
+STROKE, FLAT_BONUS = 8.0, 3.0               # price of a stroke; a sideways stroke is cheaper by the bonus
+DRIFT, DRIFT_COST = 1.0, 1.5                # a sideways stroke may drift that far for free, the rest is squared
+CALM = 10                                   # shortest sideways stroke before the rules are applied, in days
+LEAST_MOVE, FULL_MOVE, MOVE_COST = 3.5, 5.0, 0.5    # a trend stroke moves at least LEAST_MOVE; below FULL_MOVE it costs extra
+CORNER = 2.0                                # extra price of a corner inside a trend
+YOUNG, YOUNG_FLAT, YOUNG_TREND = 15, 10.0, 3.0      # a newest stroke under 15 days costs extra (sideways, trend)
+PAUSE = 0.7                                 # a calm shorter than that share of the shorter trend beside it is a pause
+TOWER, SAME = 14, 0.4                       # up and back within 14 days each, to nearly the same level, is no phase
+EDGE_MOVE = 4.0                             # a trend cut by the left edge must still move that much in the shown part
+DRAWS, READINGS = 120, 7                    # chains drawn; readings of the last days that vote
+MOST = 8                                    # candidates that are judged
+FIRST = 30                                  # the window begins at the highest close of its first days
+ORDER = 0.3                                 # bonus for a likely order
 
 
-def atr(df, window=14):
-    """Wilder's average true range."""
+def usual_range(df):
+    """Median of Wilder's average true range over 250 days."""
     close = df['Price'].astype(float)
-    prev = close.shift(1)
-    true_range = pd.concat([df['PriceHigh'] - df['PriceLow'], (df['PriceHigh'] - prev).abs(),
-                            (df['PriceLow'] - prev).abs()], axis=1).max(axis=1)
-    return true_range.ewm(alpha=1 / window, adjust=False).mean()
-
-def structure(close, atr_, turn, stall):
-    """Round 3: [[start, direction]] (1 rising, -1 falling, 0 sideways) worked out day by day from the swings of the
-    closes (a zigzag that turns after SWING ATR). Sideways until the close is `turn` ATR above the first low of the
-    chain of rising swing lows that ends at the latest one (rising from that low) or `turn` ATR below the first high
-    of the chain of falling swing highs (falling from it). A rise ends when the close is `turn` ATR below its highest
-    close, falls MARGIN ATR below its latest swing low, or made no progress for `stall` days (progress: a close
-    MARGIN ATR above the last progress close, or a swing low MARGIN ATR above the one before); it ends at the last
-    progress close or a higher one after it before the first pullback of SWING ATR, sideways after it."""
-    n = len(close)
-    seg = [[0, 0]]
-    swings = {1: [], -1: []}                  # confirmed swing highs (1) and lows (-1)
-    zz_dir, zz_ext, low, high = 0, 0, 0, 0
-    st = {'mode': 0, 'base': 0}
-
-    def chain_start(s, t):
-        points = [i for i in swings[-s] if i >= st['base']]
-        if not points:
-            return st['base'] + int(np.argmin(s * close[st['base']:t + 1]))
-        k = len(points) - 1
-        while k > 0 and s * (close[points[k - 1]] - close[points[k]]) < 0:
-            k -= 1
-        return points[k]
-
-    def begin(s, start, t):
-        while seg and seg[-1][0] >= start:
-            seg.pop()
-        seg.append([start, s])
-        ext = start + int(np.argmax(s * close[start:t + 1]))
-        lows = [i for i in swings[-s] if i >= start]
-        st.update(mode=s, peak=ext, anchor=ext, ext=ext, progress=ext,
-                  last=close[lows[-1]] if lows else close[start],
-                  locked=bool((s * (close[ext] - close[ext:t + 1])).max() >= SWING * atr_[t]))
-
-    for t in range(1, n):
-        c, a = close[t], atr_[t]
-        new = None
-        if zz_dir == 0:                       # the first swing
-            low = t if c < close[low] else low
-            high = t if c > close[high] else high
-            if c - close[low] >= SWING * a:
-                swings[-1].append(low)
-                zz_dir, zz_ext = 1, t
-            elif close[high] - c >= SWING * a:
-                swings[1].append(high)
-                zz_dir, zz_ext = -1, t
-        elif zz_dir * (c - close[zz_ext]) >= 0:
-            zz_ext = t
-        elif zz_dir * (close[zz_ext] - c) >= SWING * a:
-            swings[zz_dir].append(zz_ext)
-            new = (zz_dir, zz_ext)
-            zz_dir, zz_ext = -zz_dir, t
-        s = st['mode']
-        if s:
-            if new and new[0] == -s:                                   # a swing low in a rise
-                if s * (close[new[1]] - st['last']) >= MARGIN * a:
-                    st['progress'] = t
-                st['last'] = close[new[1]]
-            if s * (c - close[st['peak']]) > 0:
-                st['peak'] = t
-            if s * (c - close[st['anchor']]) >= MARGIN * a:
-                st.update(anchor=t, ext=t, locked=False, progress=t)
-            elif not st['locked']:
-                if s * (c - close[st['ext']]) > 0:
-                    st['ext'] = t
-                elif s * (close[st['ext']] - c) >= SWING * a:
-                    st['locked'] = True
-            if (s * (close[st['peak']] - c) >= turn * a or s * (st['last'] - c) > MARGIN * a
-                    or t - st['progress'] >= stall):
-                if st['ext'] + 1 <= t:
-                    seg.append([st['ext'] + 1, 0])
-                st.update(mode=0, base=st['ext'])
-        if st['mode'] == 0:
-            for s in (1, -1):
-                start = chain_start(s, t)
-                if s * (c - close[start]) >= turn * a:
-                    begin(s, start, t)
-                    break
-    return seg
-
-def last_progress(close, unit, start, s):
-    """(day of the last clear progress, day of the last clear high or low) of a rise (s 1) or fall (-1) from `start`.
-    Clear progress: a close MARGIN ATR beyond the last such close or, after a pullback of SWING ATR, beyond the high or
-    low before that pullback - a low only a little under the one before is none."""
-    anchor = ext = progress = start
-    locked = False
-    for t in range(start + 1, len(close)):
-        if s * (close[t] - close[ext if locked else anchor]) >= MARGIN * unit[t]:
-            anchor = ext = progress = t
-            locked = False
-        elif not locked and s * (close[t] - close[ext]) > 0:
-            ext = t
-        elif not locked and s * (close[ext] - close[t]) >= SWING * unit[t]:
-            locked = True
-    return progress, ext
+    before = close.shift(1)
+    span = pd.concat([df['PriceHigh'] - df['PriceLow'], (df['PriceHigh'] - before).abs(), (df['PriceLow'] - before).abs()], axis=1).max(axis=1)
+    return span.ewm(alpha=1 / 14, adjust=False).mean().rolling(250, min_periods=20).median().iloc[-1]
 
 
-def _within(pieces, close, unit):
-    """Rises and falls that stay in the range of the sideways piece before them become sideways, also a short way out of the
-    range and back into it."""
-    def old_range(piece):
-        values = close[max(piece[0] - 1, 0):piece[1] + 1]
-        fits = not piece[2] and len(values) >= 15 and np.ptp(values) <= CALM * unit
-        return (values.min() - EDGE_ATR * unit, values.max() + EDGE_ATR * unit) if fits else None
-
-    for before, piece in zip(pieces, pieces[1:]):
-        limits = old_range(before) if piece[2] else None
-        if limits and limits[0] <= close[piece[0]:piece[1] + 1].min() and close[piece[0]:piece[1] + 1].max() <= limits[1]:
-            piece[2] = 0
-    for before, there, back in zip(pieces, pieces[1:], pieces[2:]):
-        if there[2] and back[2] == -there[2] and there[1] - there[0] + 1 < LEAST and back[1] - there[0] + 1 <= DETOUR:
-            limits = old_range(before)
-            if limits and limits[0] <= close[back[1]] <= limits[1]:
-                there[2] = back[2] = 0
-    return pieces
+def without_candles(y):
+    """One close far off and back the next day counts as if it had not happened (a single candle is never a phase)."""
+    y = y.copy()
+    for t in range(1, len(y) - 1):
+        there, back = y[t] - y[t - 1], y[t] - y[t + 1]
+        least = min(abs(there), abs(back))
+        if there * back > 0 and least > 1.8 and abs(y[t - 1] - y[t + 1]) < 0.6 * least:
+            y[t] = (y[t - 1] + y[t + 1]) / 2
+    return y
 
 
-def _resumed(pieces, close, unit):
-    """A rise, a pause of up to LONG_PAUSE days and a rise that reaches TURN ATR beyond the pause are one rise at once, however
-    young the second one is (a fall the same way)."""
-    for before, pause, after in zip(pieces, pieces[1:], pieces[2:]):
-        s = after[2]
-        if s and before[2] == s and pause[2] == 0 and pause[1] - pause[0] + 1 <= LONG_PAUSE:
-            edge = (s * close[max(pause[0] - 1, 0):pause[1] + 1]).max()
-            if (s * close[after[0]:after[1] + 1]).max() >= edge + TURN * unit:
-                pause[2] = s
-    return pieces
+def median_of_five(y):
+    """The median of each day and the two days on both sides of it (the first and last close repeated at the ends)."""
+    return np.median(np.lib.stride_tricks.sliding_window_view(np.pad(y, 2, mode='edge'), 5), axis=1)
 
 
-def phases4(df, turn=TURN, stall=STALL, shown=SHOWN, window=WINDOW, quiet=QUIET, calm=False, note=None):
-    """Round 4: the phases of round 3 with four changes. (1) The ATR is the median of the daily ATR over the last
-    MEDIAN days, so a fast fall does not raise its own bar. (2) The piece cut by the left edge is judged on its
-    shown part: it starts at the lowest (rising) or highest (falling) close before its first move of `turn` ATR
-    there, sideways before; without such a move it is sideways. (3) A trend phase shorter than LEAST days that is
-    not the newest is sideways; a sideways stretch shorter than GAP days between two phases of the same direction
-    belongs to them (pauses first, then short phases, then pauses again). (4) The newest phase is "unclear" while it is younger than LEAST days.
-    (5) A newest rise or fall without clear progress for `quiet` days (last_progress) ends at its last clear high or
-    low; the days after it are "unclear", from LEAST days on sideways. quiet=None: without it, as in the tests.
-    calm=True (the program since 0.1.42b9): with _within and _resumed; a sideways phase stays while a new trend is younger
-    than LEAST days. note: a dict that gets 'young' = (direction, days) of such a trend."""
-    part = df.tail(window)
-    close = part['Price'].to_numpy(float)
-    unit = atr(part).rolling(MEDIAN, min_periods=20).median().bfill().to_numpy()
-    n = len(close)
-    first = n - min(shown, n)
-    seg = structure(close, unit, turn, stall)
-    pieces = [[start, (seg[k + 1][0] if k + 1 < len(seg) else n) - 1, s] for k, (start, s) in enumerate(seg)]
-    for k, (start, end, s) in enumerate(pieces):                      # (2)
-        if start < first <= end:
-            if s:
-                moved = s * close[first:end + 1]
-                hit = np.nonzero(moved - np.minimum.accumulate(moved) >= turn * unit[first:end + 1])[0]
-                if len(hit):
-                    low = first + int(np.argmin(moved[:hit[0] + 1]))
-                    pieces[k:k + 1] = ([[start, first - 1, s]] + ([[first, low - 1, 0]] if low > first else [])
-                                       + [[low, end, s]])
-                else:
-                    pieces[k:k + 1] = [[start, first - 1, s], [first, end, 0]]
-            break
+def log_sum(x, axis):
+    top = x.max(axis=axis, keepdims=True)
+    top = np.where(np.isfinite(top), top, 0)
+    with np.errstate(divide='ignore'):
+        return np.log(np.exp(x - top).sum(axis=axis)) + np.squeeze(top, axis)
 
-    def joined(items):
-        out = []
-        for start, end, s in items:
-            if out and out[-1][2] == s:
-                out[-1][1] = end
+
+# What a stroke costs extra after the one before (rows: before, columns: next; falling, sideways, rising)
+AFTER = np.array([[-CORNER, 0, 0], [0, -np.inf, 0], [0, 0, -CORNER]])
+
+
+class Chains:
+    """All chains of strokes under one kind of disturbance, summed up day by day (forward pass)."""
+
+    def __init__(self, y, middle, stays, new):
+        n, fade = len(y), 1 - stays
+        mean = y.mean()
+        self.closes = y - mean
+        self.level = (middle - mean)[:, None] + LEVELS
+        steps = np.r_[0, np.clip(np.diff(y), -CLIP, CLIP)]
+        seen = steps + fade * (np.r_[y[0], y[:-1]] - mean)
+        days = np.arange(n, dtype=float)
+        self.fade, self.sums = fade, tuple(np.r_[0, np.cumsum(v)] for v in (seen, seen * seen, seen * days))
+        self.new, self.cache, self.first_own = new, {}, n
+        self.scores = [None] * n                    # day: (first possible start, scores[kind, start, level there, level here])
+        self.before = np.full((n, 3, len(LEVELS)), -np.inf)
+        self.before[0] = 0
+        for j in range(1, n):
+            self.add(j)
+
+    def add(self, j):
+        """All strokes that end on day j."""
+        level, fade, (s1, s2, sx) = self.level, self.fade, self.sums
+        i = np.arange(max(0, j - LONGEST), j)
+        k = (j - i)[:, None, None].astype(float)
+        a = level[i][:, :, None]
+        move = level[j][None, None, :] - a
+        slope = move / k
+        base, tilt = np.clip(slope, -CLIP, CLIP) + fade * a, fade * slope
+        t1, t2 = (s1[j + 1] - s1[i + 1])[:, None, None], (s2[j + 1] - s2[i + 1])[:, None, None]
+        tx = (sx[j + 1] - sx[i + 1])[:, None, None] - (i + 1)[:, None, None] * t1
+        miss = t2 - 2 * base * t1 - 2 * tilt * tx + base * base * k + base * tilt * k * (k - 1) + tilt * tilt * (k - 1) * k * (2 * k - 1) / 6
+        fit = -miss / (2 * self.new * self.new) - STROKE
+        size = np.abs(move)
+        flat = fit + FLAT_BONUS - DRIFT_COST * np.maximum(0, size - DRIFT) ** 2
+        flat[(j - i < CALM) & (i > 0)] = -np.inf
+        trend = np.where((size >= LEAST_MOVE) & (k >= 2), fit - MOVE_COST * np.maximum(0, FULL_MOVE - size) ** 2, -np.inf)
+        score = np.stack([np.where(move < 0, trend, -np.inf), flat, np.where(move > 0, trend, -np.inf)])
+        score += self.before[i].transpose(1, 0, 2)[:, :, :, None]
+        self.scores[j] = i[0], score
+        total = log_sum(score.reshape(3, -1, len(LEVELS)), 1)
+        self.before[j] = log_sum(total[:, None, :] + AFTER[:, :, None], 0)
+
+    def as_of(self, end):
+        """The same chains as they looked on the day end: the medians of its last two days did not know the days after it."""
+        then = copy(self)
+        then.level, then.before, then.scores = self.level.copy(), self.before.copy(), self.scores.copy()
+        then.own, then.first_own = {}, end - 1
+        for j in (end - 1, end):
+            then.level[j] = np.median(self.closes[np.minimum(np.arange(j - 2, j + 3), end)]) + LEVELS
+            then.add(j)
+        return then
+
+    def choices(self, j, kind, b):
+        """Running sum of the probabilities of all strokes that can end on day j before a stroke of that kind (None: day j is the last)."""
+        cache = self.cache if j < self.first_own else self.own
+        if (j, kind, b) not in cache:
+            first, score = self.scores[j]
+            if kind is None:
+                young = np.maximum(0, 1 - (j - first - np.arange(score.shape[1])) / YOUNG)
+                w = score - np.array((YOUNG_TREND, YOUNG_FLAT, YOUNG_TREND))[:, None, None, None] * young[None, :, None, None]
             else:
-                out.append([start, end, s])
+                w = score[..., b] + AFTER[:, kind][:, None, None]
+            top = w.max()
+            run = np.cumsum(np.exp(w - top).ravel())
+            cache[j, kind, b] = run, w.shape, first, top + np.log(run[-1])
+        return cache[j, kind, b]
+
+    def drawn(self, end, dice):
+        """{chain: share of the draws} up to the day end, and how well this kind of disturbance explains the prices."""
+        out, todo = Counter(), [((), end, None, 0, np.arange(len(dice)))]
+        while todo:                                 # draws that are still together are handled together
+            chain, j, kind, b, who = todo.pop()
+            if j == 0:
+                out[chain] += len(who) / len(dice)
+                continue
+            run, shape, first, _ = self.choices(j, kind, b)
+            pick = np.minimum(np.searchsorted(run, dice[who, len(chain) % dice.shape[1]] * run[-1], side='right'), len(run) - 1)
+            for p in set(pick.tolist()):
+                q, here = divmod(p, shape[3]) if kind is None else (p, b)
+                q, a = divmod(q, shape[2])
+                k, i = divmod(q, shape[1])
+                todo.append((((first + i, j, k - 1), *chain), first + i, k, a, who[pick == p]))
         return out
 
-    def paused(items, gap=GAP):
-        items = joined(items)
-        for k in range(1, len(items) - 1):
-            if (not items[k][2] and items[k][1] - items[k][0] + 1 < gap
-                    and items[k - 1][2] and items[k - 1][2] == items[k + 1][2]):
-                items[k][2] = items[k - 1][2]
-        return joined(items)
+    def evidence(self, end):
+        """How well this kind of disturbance explains the prices up to that day (logarithm)."""
+        return self.choices(end, None, 0)[3] - end * np.log(self.new)
 
-    if calm:
-        pieces = _resumed(_within(pieces, close, unit[-1]), close, unit[-1])
-    pieces = paused(pieces)                                            # (3): pauses, short phases, pauses
-    for piece in pieces[:-1]:
-        if piece[2] and piece[1] - piece[0] + 1 < LEAST:
-            piece[2] = 0
-    if calm:
-        pieces = _resumed(joined(_within(joined(pieces), close, unit[-1])), close, unit[-1])
-    pieces = paused(pieces, PAUSE if calm else GAP)
-    if pieces[-1][1] - pieces[-1][0] + 1 < LEAST:                       # (4)
-        if note is not None and pieces[-1][2]:
-            note['young'] = (pieces[-1][2], pieces[-1][1] - pieces[-1][0] + 1)
-        pieces[-1][2] = 0 if calm and len(pieces) > 1 and pieces[-2][2] == 0 else 2
-    if quiet and pieces[-1][2] in (1, -1):                              # (5)
-        progress, ext = last_progress(close, unit, seg[-1][0], pieces[-1][2])
-        if n - 1 - progress >= quiet and pieces[-1][0] <= ext < n - 1:
-            pieces[-1][1] = ext
-            pieces.append([ext + 1, n - 1, 2 if n - 1 - ext < LEAST else 0])
-    out = []
-    for start, end, s in pieces:
-        if end < first:
+
+def by_the_rules(chain, middle):
+    """The pieces (first day, last day, side) of a chain after the user's rules 2 and 3."""
+    pieces = [list(chain[0])]
+    for a, b, side in chain[1:]:                    # strokes of one trend
+        if side == pieces[-1][2]:
+            pieces[-1][1] = b
+        else:
+            pieces.append([a, b, side])
+    k = 1
+    while k < len(pieces) - 1:
+        (a, b, before), (_, c, side), (_, d, after) = pieces[k - 1:k + 2]
+        if not side and before == after and c - b < PAUSE * min(b - a, d - c):
+            pieces[k - 1:k + 2] = [[a, d, before]]
+            k = 1
             continue
-        start = max(start, first)
-        if not out and end - start + 1 < EDGE and end < n - 1:
-            continue
-        out.append([start, end, s])
-    return [(start - first, end - first, NAMES[s]) for start, end, s in joined(out)]
+        if k < len(pieces) - 2 and not before and side * after == -1 and not pieces[k + 2][2] and max(c - b, d - c) <= TOWER:
+            there, back = abs(middle[c] - middle[b]), abs(middle[d] - middle[c])
+            if abs(there - back) < SAME * max(there, back):
+                pieces[k - 1:k + 3] = [[a, pieces[k + 2][1], 0]]
+                k = 1
+                continue
+        k += 1
+    return pieces
 
 
-def _after_trend(history):
-    """(first day after the last rise or fall, its first day, its direction, the ATR) as positions in the history; None when the
-    newest phase is no stretch after a rise or fall."""
-    shown = min(SHOWN, len(history))
-    found, offset = phases4(history, shown=shown, calm=True), len(history) - shown
-    if len(found) < 2 or found[-1][2] not in ('unclear', 'sideways') or found[-2][2] not in ('rising', 'falling'):
+def painted(pieces, end):
+    """One side per day of the last LOOK days."""
+    out = np.zeros(end + 1, int)
+    for k, (a, b, side) in enumerate(pieces):
+        if k and k == len(pieces) - 1 and not side and b - a < 4:
+            side = pieces[k - 1][2]
+        out[a + 1 if a else 0:b + 1] = side
+    return out[-LOOK:]
+
+
+def order(sides):
+    """The sides one after the other, without remains of fewer than 4 days (10 at the left edge)."""
+    cuts = [0, *(np.flatnonzero(sides[1:] != sides[:-1]) + 1).tolist(), len(sides)]
+    known = [int(sides[a]) for a, b in zip(cuts, cuts[1:]) if b - a >= (4 if a else 10)]
+    return tuple(x for k, x in enumerate(known) if not k or x != known[k - 1])
+
+
+# The weight of every trait. "noisy" and "rough" belong to the chart: they shift a weight on noisy or strongly moving charts.
+# LONG: judged on the last 150 days, so that a trend cut by the left edge is seen whole. SHORT: the same things on the 100 shown days.
+LONG = {
+    'share': 0.4952, 'slow fit': -0.00622, 'raw fit': -0.00116, 'pieces': 0.2923,
+    'below 9': 0.01331, 'below 7': -0.05417, 'short calm': -1.87, 'calm drifts': -0.0408,
+    'calm is wide': -0.01759, 'pause': 1.011, 'there and back': -1.002, 'short first trend': 0.4013,
+    'one trend only': -1.138, 'bent': -0.1146, 'pieces squared': 0.002679, 'smallest move': -0.0381,
+    'smallest move / spread': 0.132, 'longest calm': 0.1586, 'pieces, noisy': -0.2187, 'fit, noisy': -0.01061,
+    'below 7, noisy': 0.02139, 'below 7, rough': -0.01534, 'turns, rough': 0.169, 'capped fit': -0.02036,
+}
+SHORT = {
+    'slow fit': -0.02149, 'raw fit': 0.006393, 'pieces': -1.114, 'below 9': 0.431,
+    'below 7': -0.266, 'short calm': -5.017, 'calm drifts': -0.2213, 'calm is wide': 0.1676,
+    'pause': -2.245, 'there and back': -1.35, 'short first trend': -0.666, 'one trend only': 0.9697,
+    'bent': -1.783, 'pieces squared': 0.04549, 'smallest move': 0.1616, 'smallest move / spread': 0.4654,
+    'longest calm': -1.802, 'pieces, noisy': 0.6396, 'fit, noisy': 0.03181, 'below 7, noisy': -0.272,
+    'below 7, rough': -0.2427, 'turns, rough': -0.4303, 'capped fit': 0.05214,
+}
+
+
+def pieces_of(band):
+    """[(first day, day after the last, side)]"""
+    cuts = [0, *(np.flatnonzero(band[1:] != band[:-1]) + 1).tolist(), len(band)]
+    return [(a, b, int(band[a])) for a, b in zip(cuts, cuts[1:])]
+
+
+def faded(x, stays):
+    """What is new each day when that share of a disturbance stays (last axis = days)."""
+    return np.concatenate([x[..., :1] * (1 - stays * stays) ** 0.5, x[..., 1:] - stays * x[..., :-1]], axis=-1)
+
+
+def line_of(pieces, n):
+    """Rows whose sum, each times its height, is the line: one constant and one ramp per trend."""
+    days = np.arange(1, n + 1)
+    return np.array([np.ones(n)] + [np.clip((days - a) / (b - a), 0, 1) for a, b, side in pieces if side])
+
+
+def fitted(rows, y, stays):
+    """(heights, daily misses) of the best line under a disturbance of which that share stays."""
+    x, target = faded(rows, stays), faded(y, stays)
+    heights = np.linalg.solve(x @ x.T + 1e-3 * np.eye(len(x)), x @ target)
+    return heights, target - heights @ x
+
+
+def with_best_borders(y, band, noise):
+    """The band with every border moved by up to a few days to where the line fits best."""
+    parts = pieces_of(band)
+    sides, borders = [side for _, _, side in parts], [a for a, _, _ in parts] + [len(band)]
+
+    def cost(at):
+        miss = fitted(line_of(list(zip(at, at[1:], sides)), len(y)), y, 0.8)[1]
+        return np.log1p(miss * miss / (4 * noise * noise)).sum()
+
+    best = cost(borders)
+    for steps in ((4, -4, 2, -2), (1, -1)):
+        for k in range(1, len(sides)):
+            for step in steps:
+                at = borders.copy()
+                at[k] += step
+                if at[k] - at[k - 1] < (10 if k == 1 else 4 if sides[k - 1] else 8) or at[k + 1] - at[k] < (4 if sides[k] else 8):
+                    continue
+                value = cost(at)
+                if value < best - 1e-9:
+                    best, borders = value, at
+                    break
+    return np.repeat(sides, np.diff(borders))
+
+
+def traits(y, band, share, noise, noisy, rough):
+    """The 24 things a candidate gets points for."""
+    parts, n, turns = pieces_of(band), len(y), 0
+    rows = line_of(parts, n)
+    heights, miss = fitted(rows, y, 0.8)
+    line = heights @ rows
+    spread = np.std(y - line) + 0.3
+    miss_slow, miss_raw = fitted(rows, y, 0.95)[1], fitted(rows, y, 0.0)[1]
+    moves = iter(heights[1:])
+    height = [side * next(moves) if side else 0 for _, _, side in parts]
+    sizes = np.abs(heights[1:])
+    t = dict.fromkeys(LONG, 0.0)
+    for k, (a, b, side) in enumerate(parts):
+        days, inside, part = b - a, 0 < k < len(parts) - 1, y[a:b]
+        if side:
+            t['below 9'] += max(0, 9 - height[k])
+            t['below 7'] += max(0, 7 - height[k])
+            if days > 12:
+                t['bent'] += np.abs(part - line[a:b]).mean() / spread * days / 30
+            if k + 1 < len(parts) and parts[k + 1][2] == -side:
+                turns += 1
+                both = parts[k + 1][1] - a
+                if both < 30 and abs(height[k] - abs(height[k + 1])) < 5:
+                    t['there and back'] += 1 - both / 40
+            if k == 0:
+                t['short first trend'] += max(0, 20 - days) / 20
+        else:
+            t['longest calm'] = max(t['longest calm'], days / 50)
+            if days > 5:
+                day = np.arange(days) - (days - 1) / 2
+                t['calm drifts'] += abs(day @ part / (day @ day)) * days
+                t['calm is wide'] += max(0, np.ptp(np.convolve(part, np.ones(3) / 3, 'valid')) - 4)
+            if inside:
+                t['short calm'] += max(0, 12 - days) / 12
+                if parts[k - 1][2] == parts[k + 1][2]:
+                    t['pause'] += max(0, 0.7 - days / min(a - parts[k - 1][0], parts[k + 1][1] - b))
+    t['share'] = np.log(share + 0.01)
+    t['slow fit'] = -n / 2 * np.log((miss_slow ** 2).mean() + 0.02)
+    t['raw fit'] = -n / 2 * np.log((miss_raw ** 2).mean() + 0.1)
+    t['capped fit'] = -np.minimum(np.abs(miss) / noise, 3).sum()
+    t['pieces'], t['pieces squared'], t['one trend only'] = len(parts), len(parts) ** 2, float(len(parts) == 1 and parts[0][2] != 0)
+    t['smallest move'] = min(sizes.min() if len(sizes) else 10, 10)
+    t['smallest move / spread'] = min(t['smallest move'] / spread, 8)
+    t['pieces, noisy'] = len(parts) * noisy
+    t['fit, noisy'] = -2.5 * np.log1p(miss ** 2 / (4 * noise * noise)).sum() * noisy
+    t['below 7, noisy'], t['below 7, rough'], t['turns, rough'] = t['below 7'] * noisy, t['below 7'] * rough, turns * rough
+    return t
+
+
+def points(y, band, share, weights):
+    """All traits of a band times their weights."""
+    noise = daily_noise(y)
+    rough = np.log((np.std(y[5:] - y[:-5]) + 1e-9) / (np.std(np.diff(y)) + 1e-9))
+    found = traits(y - y.mean(), band, share, noise, np.log(noise / 0.6), rough)
+    return sum(weight * found[name] for name, weight in weights.items())
+
+
+def daily_noise(y):
+    """Usual daily change of the closes, without the odd large one."""
+    return max(np.median(np.abs(np.diff(y))) / 0.6745, 0.25)
+
+
+def shown_part(y, band):
+    """The shown days of a band. A trend cut by the left edge that has almost ended counts as sideways."""
+    first, band = len(band) - SHOWN, band.copy()
+    for a, b, side in pieces_of(band):
+        if side and a < first < b:
+            rest = np.convolve(np.pad(side * y[first:b], 2, mode='edge'), np.ones(5) / 5, 'valid')
+            if rest[-1] - rest[0] < EDGE_MOVE:
+                band[a:b] = 0
+    return band[first:]
+
+
+def reading(y, shares, bands):
+    """(chances, bands) of the candidates up to the last day of y: borders moved to the best fit, points turned into chances."""
+    noise, values, moved = daily_noise(y), [], []
+    for share, band in zip(shares, bands):
+        band = with_best_borders(y - y.mean(), band, noise)
+        values.append(points(y, band, share, LONG) + points(y[-SHOWN:], shown_part(y, band), share, SHORT))
+        moved.append(band)
+    chance = np.exp(np.array(values) - max(values))
+    return chance / chance.sum(), moved
+
+
+def voted(y, readings):
+    """The band that agrees best with the readings of the last days (newest first). Every reading votes, with its chances, on the
+    days it knew. Shown is one of the candidates, never a mixture: the one with the most votes per day, plus a bonus for a likely order."""
+    votes, voters, found = np.zeros((SHOWN, 3)), np.zeros((SHOWN, 1)), Counter()
+    for ago, (chance, bands) in enumerate(readings):
+        for c, band in zip(chance, bands):
+            band = np.r_[band, np.full(ago, band[-1])]                  # an older one goes on as it ended
+            n = min(len(band), len(y))
+            band = shown_part(y[-n:], band[-n:])
+            votes[np.arange(SHOWN - ago), band[:SHOWN - ago] + 1] += c
+            found[tuple(band.tolist())] += c / len(readings)
+        voters[:SHOWN - ago] += 1
+    votes /= voters
+    likely = Counter()
+    for band, c in found.items():
+        likely[order(np.array(band))] += c
+    return max((np.array(band) for band in sorted(found)), key=lambda b: votes[np.arange(SHOWN), b + 1].mean() + ORDER * likely[order(b)])
+
+
+def middle_band(found):
+    """Of all bands with one order the one that agrees best with the others (not the most frequent: that one changes by chance)."""
+    share = np.array([s for s, _ in found])
+    bands = np.array([np.frombuffer(b, int) for _, b in found])
+    agree = sum(((bands == side) @ ((bands == side) * share[:, None]).sum(0) for side in (-1, 0, 1)))
+    return bands[int(np.argmax(np.round(agree, 6)))]
+
+
+def candidates(models, middle, end, dice):
+    """(shares, bands) of the most frequent orders up to the day end, each with its middle band."""
+    trust = np.array([m.evidence(end) for m in models])
+    trust = np.exp(trust - trust.max())
+    trust /= trust.sum()
+    found, orders = Counter(), {}
+    for model, t in zip(models, trust):
+        if t > 0.03:                                # the other one would not change the vote
+            for chain, share in model.drawn(end, dice).items():
+                found[painted(by_the_rules(chain, middle), end).tobytes()] += share * t
+    for band, share in found.items():
+        orders.setdefault(order(np.frombuffer(band, int)), []).append((share, band))
+    most = sorted(orders.values(), key=lambda c: -sum(s for s, _ in c))[:MOST]
+    return [sum(s for s, _ in c) for c in most], [middle_band(c) for c in most]
+
+
+def sides_of(df):
+    """One side per day for the last 100 days (1 rising, 0 sideways, -1 falling); None without enough data or a daily range."""
+    closes = df['Price'].to_numpy(float)[-WINDOW:]
+    if len(df) < SHOWN or not np.isfinite(closes).all():
         return None
-    unit = atr(history.tail(WINDOW)).rolling(MEDIAN, min_periods=20).median().iloc[-1]
-    return found[-1][0] + offset, found[-2][0] + offset, 1 if found[-2][2] == 'rising' else -1, unit
-
-
-def _jump_start(close, latest, first, s, unit):
-    """The first day of a range (RANGE ATR high, no direction) right after a day of JUMP ATR in the direction of the trend."""
-    steps = s * np.diff(close, prepend=close[0]) / unit
-    for begin in range(max(first + 1, 1), latest):
-        part = close[begin:]
-        tall = np.ptp(part)
-        if (tall <= RANGE * unit and steps[max(begin - 4, 0):begin + 1].max() >= JUMP
-                and abs(np.polyfit(np.arange(len(part)), part, 1)[0]) * (len(part) - 1) <= tall / 2):
-            return begin
-    return None
-
-
-def range_start(history):
-    """The first day (position in the history) of the sideways range the price has been in since a jump ended the last rise or
-    fall, None without one. Found on ROWS days in a row; then it stays until a close is 1 ATR outside the range."""
-    if _after_trend(history) is None:
+    unit = usual_range(df.tail(HISTORY))
+    if not (np.isfinite(unit) and unit > 0):
         return None
-    close = history['Price'].to_numpy(float)
-    kept, row = None, []
-    for end in range(max(len(close) - BACK, 60), len(close) + 1):
-        state, c = _after_trend(history.iloc[:end]), close[:end]
-        if state is None:
-            kept, row = None, []
-            continue
-        latest, first, s, unit = state
-        row = (row + [_jump_start(c, latest, first, s, unit)])[-ROWS:]
-        if kept is not None and (kept <= first or c[-1] > c[kept:-1].max() + unit or c[-1] < c[kept:-1].min() - unit):
-            kept = None
-        if kept is None and len(row) == ROWS and None not in row:
-            kept = row[-1]
-    if kept is None:
-        return None
-    part = s * close[kept:]                                             # the trend goes on until close to its highest (lowest) close
-    return max(kept, min(kept + int(np.flatnonzero(part >= part.max() - NEAR * unit)[0]), latest))
+    unit = np.exp(np.round(np.log(unit) * 50) / 50)     # steps of 2 %, and a first day that is the same tomorrow: old days stay as they are
+    y = without_candles(closes / unit)
+    y = y[int(np.argmax(y[:FIRST])) if len(y) > SHOWN + FIRST else 0:]
+    middle = median_of_five(y)
+    models = [Chains(y, middle, *noise) for noise in NOISES]
+    dice = np.random.default_rng(0).random((DRAWS, 12))
+    dice[:, 0] = (np.arange(DRAWS) + 0.5) / DRAWS   # evenly spread, so that few draws are enough
+    readings = []
+    for end in range(len(y) - 1, max(SHOWN - 2, len(y) - 1 - READINGS), -1):
+        readings.append(reading(y[max(0, end - LOOK + 1):end + 1], *candidates([m.as_of(end) for m in models], middle, end, dice)))
+    return voted(y, readings)
 
 
-def _newest(history, shown):
-    """(phases of chart_phases, young new trend (direction, days) or None)."""
-    note = {}
-    found = phases4(history, shown=shown, calm=True, note=note)
-    if len(found) > 1 and found[-1][2] in ('unclear', 'sideways') and found[-2][2] in ('rising', 'falling'):
-        close, offset = history['Price'].to_numpy(float), len(history) - min(shown, len(history))
-        begin = range_start(history)
-        start = max(begin - offset, found[-2][0] + 1) if begin is not None else found[-1][0]
-        if begin is not None or found[-1][2] == 'unclear':
-            days = len(history) - offset - start
-            unit = atr(history.tail(WINDOW)).rolling(MEDIAN, min_periods=20).median().iloc[-1]
-            tight = begin is not None or np.ptp(close[offset + start:]) <= RANGE * unit
-            label = 'sideways' if days >= LEAST else 'forming' if days >= FORMING and tight and 'young' not in note else 'unclear'
-            found[-2] = (found[-2][0], start - 1, found[-2][2])
-            found[-1] = (start, found[-1][1], label)
-    return found, note.get('young')
+KEPT = 500                                  # results kept: a finished day is worked out once, however often it is analysed
+_known = {}
 
 
-_last = {}                                # the newest result: message, table and chart ask for the same one
+def chart_phases(history, shown=SHOWN):
+    """[(first, last, label)] with the labels "rising", "falling" and "sideways", as positions in the last `shown` rows of history
+    (Date, Price, PriceHigh, PriceLow; the long history of the chart). Only the last 100 days have phases: with 250 shown days the
+    first position is 150. [] without enough data or without a daily range (e.g. missing highs and lows)."""
+    if history is None or len(history) < SHOWN or not {'Price', 'PriceHigh', 'PriceLow'} <= set(history):
+        return []
+    prices = history[['Price', 'PriceHigh', 'PriceLow']].tail(HISTORY).astype(float)
+    with np.errstate(divide='ignore', invalid='ignore'):                # seven digits: a new download can differ in the last ones
+        digits = 10.0 ** (6 - np.floor(np.log10(np.abs(prices))))
+    prices = (prices * digits).round() / digits
+    key = prices.to_numpy().tobytes()
+    if key not in _known:
+        if len(_known) >= KEPT:
+            _known.pop(next(iter(_known)))
+        sides = sides_of(prices)
+        _known[key] = [] if sides is None else [(a, b - 1, NAMES[side + 1]) for a, b, side in pieces_of(sides)]
+    offset = shown - SHOWN
+    return [(max(a + offset, 0), b + offset, label) for a, b, label in _known[key] if b + offset >= 0]
 
 
-def chart_phases(history, shown):
-    """[(first, last, label)] of the last `shown` rows of history (Date, Price, PriceHigh, PriceLow; the long history
-    of the chart), indices 0..shown-1; [] without enough data or without a daily range (e.g. missing highs and lows).
-    The last label can be "forming": a sideways phase that is not 25 days old yet."""
-    return _found(history, shown)[0]
-
-
-def _found(history, shown):
-    if history is None or len(history) < max(shown, 60) or not {'Price', 'PriceHigh', 'PriceLow'} <= set(history):
-        return [], None
-    part = history.tail(WINDOW)
-    unit = atr(part).rolling(MEDIAN, min_periods=20).median()
-    if not np.isfinite(unit.iloc[-1]) or unit.iloc[-1] <= 0:
-        return [], None
-    prices = history[['Price', 'PriceHigh', 'PriceLow']]
-    key = (shown, len(history), float(prices['Price'].sum()), float(prices['PriceHigh'].sum()), float(prices['PriceLow'].sum()))
-    if key not in _last:
-        try:
-            result = _newest(prices, shown)
-        except (ValueError, IndexError):
-            result = [], None
-        if len(_last) > 4:
-            _last.clear()
-        _last[key] = result
-    return list(_last[key][0]), _last[key][1]
-
-
-def newest(history, shown=SHOWN):
-    """The newest phase for the line Situation: number, name, direction, percent (None: complete, else the part of the 25 days
-    that has passed, from 50 % on), distance (the words behind it), label (of the band), since (its first day) and longer (it began before the shown days). None without
-    phases (chart_phases). A young rise or fall is announced while the band still shows the old phase."""
-    found, young = _found(history, shown)
+def newest(history):
+    """The newest phase for the line Situation: number, name, direction, label (of the band), since (its first day) and longer (it
+    began before the shown days). percent and distance are always empty: a phase has no early stage. None without phases
+    (chart_phases)."""
+    found = chart_phases(history)
     if not found:
         return None
     first, _, label = found[-1]
-    dates = pd.to_datetime(history['Date'].tail(shown)).reset_index(drop=True)
-
-    def phase(number, name, direction, days=None, detail=''):
-        begin = first if days is None else len(dates) - days
-        return {'number': number, 'name': name, 'direction': direction, 'label': label, 'since': dates.iloc[max(begin, 0)],
-                'percent': None if days is None else min(100 * days // LEAST, 99),
-                'distance': detail if days is None else f'{days} of {LEAST} days', 'kind': 'phase', 'longer': begin <= 0}
-
-    if young and young[1] * 2 >= LEAST:
-        return phase(23 if young[0] > 0 else 24, f'{NAMES[young[0]]} phase', young[0], young[1])
-    if label == 'forming':
-        return phase(25, 'sideways phase', 0, len(dates) - first)
-    if label != 'unclear':
-        number, direction = {'rising': (23, 1), 'falling': (24, -1), 'sideways': (25, 0)}[label]
-        return phase(number, f'{label} phase', direction)
-    detail = ''
-    if len(found) > 1 and found[-2][2] in ('rising', 'falling'):
-        s = 1 if found[-2][2] == 'rising' else -1
-        close = history['Price'].tail(shown).to_numpy(float)
-        top = found[-2][0] + int(np.argmax(s * close[found[-2][0]:first + 1]))
-        unit = atr(history.tail(WINDOW)).rolling(MEDIAN, min_periods=20).median().iloc[-1]
-        if top < len(close) - 1 and (s * (close[top + 1:] - close[top])).max() < MARGIN * unit:
-            detail = f"no clear new {'high' if s > 0 else 'low'} since {dates.iloc[top]:%d/%m}"
-    return phase(31, 'phase not clear', 0, detail=detail)
+    number, direction = {'rising': (23, 1), 'falling': (24, -1), 'sideways': (25, 0)}[label]
+    return {'number': number, 'name': f'{label} phase', 'direction': direction, 'label': label,
+            'since': pd.to_datetime(history['Date'].iloc[first - SHOWN]), 'percent': None, 'distance': '', 'kind': 'phase',
+            'longer': first == 0}

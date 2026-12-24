@@ -252,7 +252,7 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 #   when CaSa found none, "There is a pattern" (and which one) or "No pattern"; saved in the folder
 #   pattern_labels to train a pattern model later
 # phases: a band above the daily chart with the rising, sideways and falling stretches of the shown days
-#   (display only, not a signal; the newest stretch stays "Unknown" until it is 25 days old)
+#   (display only, not a signal; the newest stretch can still change with the next days)
 # betaupdates: yes = the update check also offers beta versions: new functions earlier,
 #   they may still change or have errors; no = only stable versions
 patterntraining = no
@@ -500,22 +500,19 @@ way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatic
 **Phases (`phases = yes`, beta):** a flat band above every daily chart (alarms, infos, `/analyse`, plan and date
 alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways**
 (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or
-fall of 22 days or more, and the newest stretch as **? Unknown** while it is younger than 25 days (it can still
-turn) or when a rise or fall has made no clear progress for 12 days. **→ Sideways?** marks a sideways phase that is
-forming (day 13 to 24). It is a display only, not a signal. The newest phase
+fall of 22 days or more. The newest stretch can still change with the next days. The 1-year chart shows the phases of
+its last 100 days only. The band needs at least 100 days of prices with a daily high and low, so cryptocurrencies have
+none. It is a display only, not a signal. The newest phase
 always stands in the block [Situation](glossary.md#situation) of the folded part of a message, also with `phases = no`.
 
 <details>
 <summary>How a phase is found</summary>
 
-A rise starts when the price climbs 6 times its usual daily range (the median of 250 days) from a low and ends
-after a fall of that size or 20 days without progress; the newest one already after 12 days without a clearly higher
-close, at its last clear high. A pause of up to 30 days belongs to the trend around it. A short breakout does not end a
-sideways phase: the old phase stays until the new one is 25 days old. All rules:
+CaSa tries many ways to cut the last months into rising, falling and flat pieces and takes the one that fits the prices
+best with few pieces. A single candle, or a short way up and at once back, is no phase. All steps:
 [glossary](glossary.md#phases-beta). Hourly charts have no band. A text that is wider than its stretch is
 shortened: without the change, then the arrow alone. It describes what happened and forecasts nothing. How it was
-chosen: tests with an eye check of real charts ([backtesting.md](dev/backtesting.md), "Phase
-strip").
+chosen: tests with real charts whose phases a person had judged ([backtesting.md](dev/backtesting.md), "Phase band, version 6").
 
 </details>
 

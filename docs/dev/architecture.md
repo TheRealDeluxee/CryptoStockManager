@@ -65,8 +65,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   the main program still stops (systemd restarts it on the Pi).
 - Features in test: config.ini `[beta]` (`cl.read_beta`: `patterntraining` -> `func.help_training_pattern`,
   `phases` -> `func.beta_phases`; an old `[patterns]` helptrainingpattern is moved there by `cl.update_config`,
-  the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (since 0.1.42b9
-  the rules "V4", `phases4(calm=True)` and `range_start`; the rules of 0.1.42b8 are in `backtests/phases_b8.py`) on `item.phase_days()`: all loaded
+  the old file kept as config.ini.bak). Phase band: `phases.chart_phases(history, shown)` (version 6,
+  since 24/12/2026: `Chains` draws candidates, `reading` gives them points, `voted` lets seven days vote; results of finished days are kept in
+  `_known`; the rules before it are in `backtests/phase_old.py`, those of 0.1.42b8 in `backtests/phases_b8.py`) on `item.phase_days()`: all loaded
   days (two years), `phase_df` of `plot_and_save`; drawn by `func.draw_phases` in an inset above `ax1`; daily charts only, nothing without a daily range
   or when the history ends on another day.
 - Data checks, stage 2 (20/12/2026): `data_quality.py` (pure functions, no network). `check_prices(df, kind,
