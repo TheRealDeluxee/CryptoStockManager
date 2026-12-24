@@ -16,11 +16,13 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
-- **On `main` after b14, no version yet (24/12/2026):** "Yearly chart", shorter text of the hourly chart, five GIFs in the glossary, new `daily_summary.jpg`; the GIFs
-  of No. 11, 12, 29 and the corrected picture of No. 14; open: a GIF for No. 14 from the new picture (first entry of status.md).
-- **Newest beta: 0.1.42b14** (tag `beta-0.1.42b14`, 24/12/2026): the hourly chart with candles (stocks and crypto), the protection against deleted and damaged
+- **Newest beta: 0.1.42b15** (tag `beta-0.1.42b15`, 24/12/2026): buttons "Yearly chart" and "Hourly chart", shorter text of the hourly chart; docs: eight
+  GIFs, corrected picture of No. 14, new `daily_summary.jpg`, phases in `comparison.md`, languages on the roadmap. Not seen in Telegram. Open: a GIF for
+  No. 14 from the new picture, new recordings (status.md), the Pine source of two scripts from the user for a second look at the phase comparison.
+  After it: the stable version 0.1.42 (b1-b15 as one version), only on the user's "Yes, 0.1.42". Pillow has an open finding without a fix.
+- Beta 0.1.42b14 before it (tag `beta-0.1.42b14`, 24/12/2026): the hourly chart with candles (stocks and crypto), the protection against deleted and damaged
   entries, the complete Guide request (`tests/test_guide_data.py`), all pages checked against the program. Details: first entries of status.md. Not seen in
-  Telegram. After it: the stable version 0.1.42 (b1-b14 as one version), only on the user's "Yes, 0.1.42". Pillow has an open finding without a fix.
+  Telegram.
 - Beta 0.1.42b13 before it (tag `beta-0.1.42b13`, 24/12/2026): the folded part "What do these indicators mean?" by groups, about a third shorter; the
   block Situation with phase, events and chart pattern apart. Details: first entry of status.md. Not seen in Telegram.
 - Beta 0.1.42b12 before it (tag `beta-0.1.42b12`, 24/12/2026): the phases by a new method (`phases.py`, version 6), no "Unknown", no percentage of a phase,

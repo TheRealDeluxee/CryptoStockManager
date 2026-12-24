@@ -4,7 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
-- **Buttons, hourly text, five animated pictures (24/12/2026, the user's words; on `main`, no version yet):** buttons "Yearly chart" and "Hourly chart"; the
+- **Buttons, hourly text, five animated pictures (24/12/2026, the user's words; beta 0.1.42b15, tag `beta-0.1.42b15`):** buttons "Yearly chart" and "Hourly chart"; the
   user's text below the hourly chart (crypto: "hours" instead of "trading hours"); `rsi`, `level`, `roc`, `ema`, `bands` as GIF in the glossary, the PNG
   stays for `prefers-reduced-motion`; `docs/daily_summary.jpg` drawn anew with numbers. 41 other GIFs were left out (motion without a use). Three-step
   GIFs for No. 11, 12 and 29 are in `situations.md` (`ANIMATED` in `draw_situations.py`); No. 13 and 27 stay pictures. `situations/14.png` was wrong
@@ -14,7 +14,7 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
   `main.hour_chart`, `func.crypto_candles`, `draw_candles`, `plot_and_save(candles=True)`, `tests/test_hour_chart.py`; the hourly messages (crypto) too (`func.alarm_candles`, picture only). Built like the daily chart (the user's wish), zones
   and volume profile of 450 hours, no phases, no chart pattern, no signal. Seen as
   pictures of real prices at 375 pixels, not in Telegram.
-- **Check before the stable version (24/12/2026; beta 0.1.42b14):** the stable 0.1.42 waits for the user's "Yes, 0.1.42"; then b1-b14 become one changelog entry. Every page was checked against the program by separate readers, about 40 wrong sentences corrected (mostly message texts from
+- **Check before the stable version (24/12/2026; beta 0.1.42b14):** the stable 0.1.42 waits for the user's "Yes, 0.1.42"; then b1-b15 become one changelog entry. Every page was checked against the program by separate readers, about 40 wrong sentences corrected (mostly message texts from
   before the shorter folded part); security review of the difference to v0.1.41: two low findings, both fixed (`telegram_bot._error_place`: no text of the user in
   the log; the reason of an earlier strategy fit marked as an AI answer). `pip-audit`: pillow 13.0.0, CVE-2026-137940 (ImageMath, moderate, no fixed version yet);
   CaSa does not use ImageMath and opens no pictures from outside: raise pillow when a fix is out. Open, unchanged: in a group chat every member can control CaSa.
