@@ -4568,6 +4568,7 @@ def fetch_quality(symbol):
             'profit_before': profit_before, 'safety_before': safety_before, 'growth': growth, 'sector': info.get('sector') or '', 'industry': info.get('industry') or '',
             'cap_eur': cap_eur, 'eps': info.get('trailingEps'), 'eps_next': info.get('forwardEps'),
             'book_ratio': info.get('priceToBook'), 'cash': cash, 'past': past, 'past_now': past_now, 'fcf': fcf,
+            'year_end': f"{pd.Timestamp(inc.columns[0]):%m/%Y}" if growth is not None else None,
             'fcf_end': fcf_end, 'fcf_kind': fcf_kind, 'fcf_net': fcf_net, 'cap_books': cap_books,
             'sales_usd': sales_usd}
 
@@ -4632,11 +4633,11 @@ def quality_figures(symbol, refresh=True):
 
 def _quality_due(entry):
     """True when the figures are missing or older than QUALITY_DAYS. Figures saved before the year before or the
-    valuation on the yearly accounts were added (no 'safety_before' or 'past_now') are loaded again once, so are
+    valuation on the yearly accounts were added (no 'safety_before' or 'past_now') or without the name of the fiscal year ('year_end') are loaded again once, so are
     financial companies saved before financial_kind (True: Visa was a bank); after a failed load the old figures stay for a day
     ('tried'), not loaded again in every analysis."""
     return ((entry is None or time.time() - entry.get('time', 0) > QUALITY_DAYS * 86400
-             or not (entry.get('etf') or ('safety_before' in entry and 'past_now' in entry))
+             or not (entry.get('etf') or ('safety_before' in entry and 'past_now' in entry and 'year_end' in entry))
              or entry.get('financial') is True)
             and time.time() - (entry or {}).get('tried', 0) > 86400)
 
@@ -4898,7 +4899,9 @@ def quality(symbol, name, peers, prices=None):
         None if financial else f"Altman Z'' {safety:.1f} ({zone})" + before('safety_before', '{:.1f}') if safety is not None else None,
         'EV/EBITDA: operating loss' if price == 'loss' else f"EV/EBITDA {price:.1f}" + (f" (cheaper than {shares['price']:.0f} % of the {groups['price']})" if shares['price'] is not None else '') if isinstance(price, (int, float)) else None,
         past_text(own.get('past'), past_now),
-        f"revenue growth last year {growth:+.0f} %" if growth is not None else None,
+        # the year by name: after new results Yahoo's yearly accounts can still end a year earlier than the news
+        'revenue growth ' + (f"in the fiscal year to {own['year_end']}" if own.get('year_end') else 'last year')
+        + f" {growth:+.0f} %" if growth is not None else None,
         cash_text(own.get('cash')),
         None if financial else implied_text(own, prices),
         {'bank': 'bank, insurer or asset manager: profit, safety and EV/EBITDA figures not applicable',

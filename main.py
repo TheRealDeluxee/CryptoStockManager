@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b2"
+VERSION = "0.1.43b3"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -878,8 +878,9 @@ FILE_CHANGES = [
     ('a short guide for a beginner without stock-market knowledge',
      'a personal finance article for a beginner without stock-market knowledge'),
     (API_SEARCH_RULE, FILE_SEARCH_RULE),
-    ('Technical figures only when they change what I should do.',
-     'In the upper part technical figures only when they change what I should do; the detailed part explains the others that matter.'),
+    (' Technical figures only when they change what I should do.', ''),   # the style says it for the article
+    (" Say explicitly whether CaSa sends a message at this level with the active or the suggested plan (it only reports the "
+     "plan's three prices) - if not, say that I have to check it myself.", ''),   # the plan block watches it
     ('for my saved plan they stand in Plan check, for a plan you suggest CaSa shows them below your block, so write no ratio of '
      'your own.',
      'for my saved plan they stand in Plan check (use them as given). For a plan you suggest compute them the same way, because '
@@ -893,10 +894,33 @@ FILE_CHANGES = [
     ('the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain")',
      'say what the plan really does (e.g. "it limits the downside, no new buying", not "it protects the gain")'),
     ('never move a level just to match a headline', 'never move a level just to match a sentence'),
-    # an answer of 25/12/2026 gave a block with a ratio of 0.1:1 "only to watch"
-    ('the risks outweigh the setup - these are the only reasons', 'the risks outweigh the setup (for a plan you suggest always when '
-     'the ratio from its entry is below 1:1: write "No plan:" with the ratio and what would have to change, never a block only to '
-     'watch) - these are the only reasons'),
+    ("for reassessing the rating: a level from CaSa's data,", "for reassessing the rating: a level my active or your suggested plan "
+     'watches (with an active plan that stays, one of its own prices with the action the plan has there),'),
+    # the plan alert does the watching, never the user (25/12/2026): a block whenever there is something sensible to watch
+    ('Only when justified, in EUR from', 'The plan alert does the watching for me: whenever there is a sensible level to watch, '
+     'give the block, also when my strategy foresees nothing yet. In EUR from'),
+    ('No plan when reliable levels or a defensible stop are missing, the data are in conflict or the risks outweigh the setup - '
+     'these are the only reasons: that I have no saved plan yet ("no plan" in part A only means CaSa watches no price for this '
+     'asset) is never one, so judge a new plan on its merits. An investment risk class above a limit of my profile or my strategy '
+     'is no reason either: give the plan block as usual when levels and stop justify it, say in the sentence before the block '
+     'that the class (e.g. 6 of 7) is above my limit, and begin the note with "Risk above your limit." - the plan then watches '
+     'the prices for me, and the line about my profile still says whether a purchase fits.',
+     'Without holdings the block watches the level my entry waits for: a resistance as break-above (buy-zone empty) or a support '
+     'as buy-zone, stop-plan below the confirmed low, sell-zone at the next upper level of CaSa\'s data (swing high, resistance or '
+     '250-day high). While my rules do not allow the purchase, one sentence directly before the block starts with "No purchase '
+     'yet:" and names what is missing with potential, fall and ratio at that level; with a class above my limit the note begins '
+     'with "Risk above your limit." A poor ratio, a high class, an open condition or a weak rating never removes the block, and '
+     'I never have to watch a price myself that CaSa can watch. "No plan:" only when nothing sensible can be watched: reliable '
+     'levels, a confirmed low or a defensible stop are missing, or the data are in conflict.'),
+    ('If the reassessment level and stop-plan differ and', 'If a reassessment level below today\'s price and stop-plan differ and'),
+    ('so without a good 3-month setup write', 'so without a level that can be watched write'),
+    ('name the day and close from which the low would count as confirmed, so that I ask again then.', 'name the day from which the '
+     'low would count as confirmed; that day goes into the dates block as the day to check again.'),
+    ('Where my strategy foresees nothing yet:', 'With break-above: "No purchase yet, little room. CaSa alerts after a daily close '
+     'above the level; then ask the Guide again." Where my strategy foresees nothing yet and with a buy-zone:'),
+    ('Estimates stay out of it; without confirmed dates there is no block.', 'Estimates stay out of it. The last line of the block, '
+     'always, is the day to check again from the summary, also when it is later than 4 weeks: "DD/MM/YYYY Check again with the '
+     'Guide" (a day without another line; CaSa reminds me the day before with a new analysis).'),
     ('do not invent a minimum ratio', 'do not invent a further minimum ratio'),
 ]
 # after the commands for the bot are in (guide_request)
@@ -910,7 +934,8 @@ FILE_PROFILE = [
      'part"; (4) otherwise "Fits".'),
 ]
 FILE_STRATEGY = [
-    ('Name at most one alternative in the short answer, as "worth checking"', 'Compare as described there, but put forward at most one alternative, as "worth checking"'),
+    (' Only when my targets add up to 95 % or more, say which target would have to shrink and whether that exchange is justified.', ''),
+    ('Name at most one alternative in the short answer, as "worth checking"', 'Compare as described there, but put forward at most one alternative from outside my list, as "worth checking"'),
     ('and the main reason in at most 15 words (CaSa reads this line)', 'and in at most 15 words the core of the portfolio review: '
      'what the company would do to my target portfolio'),
     ('The section for it stands directly before "# 5-year plan", with the fixed headline "# Does it fit your strategy?" and at '
@@ -926,7 +951,7 @@ FILE_STRATEGY = [
      '- Could it replace or partly take over a target? Compare it only with the position that has the most similar task in my '
      'list, by business, risk and benefit, never by the latest price move. For a company with a target ask whether that target '
      'still fits.\n'
-     '- The result, exactly one of two. "Keep the targets:" and the reason - as good a result as a change, and always the result '
+     '- The result, exactly one of two. "Keep the targets:" and the reason - always the result '
      'with "Limited", "Poor" or "Insufficient data" or when you cannot name a concrete benefit. Or "Possible change of the '
      'targets:" with the benefit and its price in one sentence, then one line for each target that changes ("name: old % -> new '
      '%"), "all others unchanged" and the new sum: exactly 100 % when my targets add up to 100 % today (otherwise my sum of today '
@@ -939,40 +964,65 @@ FILE_STRATEGY = [
 ]
 FILE_ALTERNATIVES = [
     ('One subsection of the details, "Alternatives", holds the strategy check in full. For', 'The section ends with the alternatives. For'),
-    ('in one table with the same criteria for all:', 'with the same criteria for all, as one block of at most 50 words per company (a '
-     'table would be too wide for the phone):'),
+    ('compare it there with up to three alternatives and the comparison ETF in one table with the same criteria for all:',
+     'name there at most two alternatives that are not in my list "My stocks and ETFs" yet, each as one block of at most 50 words '
+     'with the same criteria; no block for the asset of this request, its figures stand '
+     'above, and the comparison ETF in one sentence.'),
+    (' a direct competitor, a company with the same source of growth and one that suits my list better (from another industry only '
+     'with the reason why it suits my strategy).', ''),   # STRATEGY_TASK names the kinds
+    ('Then two or three sentences: which one suits my strategy best and why, or that the figures do not allow an order.',
+     'Then in two sentences which one suits my strategy best and why. When no alternative convinces, leave this part out.'),
 ]
 # the sections 2 to 6 of the short answer hold what has to be checked and said: in the file as parts of the article
 FILE_POINTS = {
     '2': [('2. Why (its own headline, see FORM), at most two paragraphs, with the points that carry the rating for this asset:',
            '- The business, its price and the news - the points that carry the rating for this asset:'),
-          ('rates and dollar in one or two sentences, only when they change the rating', 'rates and dollar only when they change '
-           'the rating')],
+          (' (e.g. "a cyclical near the top of its cycle", "a steady large company", "a fast grower")', ''),
+          (' (e.g. "a dip within a rising long-term trend" or "a break of it")', ''),
+          (' (e.g. the last big launch or a similar result)', ''),
+          ('only when reliably found; big players', 'only when it adds an insight of its own; analysts in one paragraph (which way '
+           'their expectations moved, how far and why; years after the next one only in the 5-year section); big players'),
+          (', with whether it supports or contradicts the rating', ', in one sentence with whether it supports or contradicts the rating'),
+          ('rates and dollar in one or two sentences, only when they change the rating', 'rates and dollar in at most three '
+           'sentences, only when they change the rating')],
     '3': [('3. What speaks against it (its own headline, see FORM), one paragraph:', '- What speaks against it:'),
           (' Then, if there are any, the confirmed dates of the next 4 weeks that can change the situation as the dates block '
            'below. As the last line "Still open: ..." when needed (see Style).', '')],
     '4': [('4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks:',
            '- The plan in detail: my entry pattern in connected text, no list of checks:'),
           ('Then in a second paragraph the condition', 'Then the condition'),
+          ('what CaSa watches for me (buy-zone, sell-zone and stop-plan on the daily close, the turn up after the buy-zone) and what '
+           'I have to check myself; where', 'and what CaSa watches for me; where'),
+          (' - and say which one CaSa reports and which I check myself', ''),
+          (', e.g. "Your entry pattern is not complete: the lows at ... € and ... € suggest a possible base, but CaSa\'s data does '
+           'not yet show a clear rise from it (no daily close above the resistance at ... €)."', '.'),
           ('; then the block below for a justified new plan or a justified change; when my active plan stays as it is, one '
            'sentence starting with "Plan unchanged:" and no block (a block that repeats it would start the plan again); otherwise '
            'one sentence starting with "No plan:" that names its reason (e.g. "No plan: no defensible stop below the support at '
            '... €").',
-           '. For a plan with a block show the calculation step by step so that I can follow it: entry, stop-plan, potential, fall '
-           'and ratio, and the size of a first buy only with a loss budget of my strategy (see PLAN).')],
+           '. Show the calculation of a plan step by step: entry, stop-plan, potential, fall and ratio, the size of a first buy '
+           'only with a loss budget. With holdings keep four answers apart, each with its own condition, and say which one applies '
+           'today: keep (its reason), buy a further part (my entry rules and room up to my target weight), sell a part (sell-zone '
+           'or what my plan says) and sell everything (a daily close below stop-plan or the break of the 5-year reason). My active '
+           'plan and its note come first: where its note is unclear or contradicts '
+           'a price or my strategy, say so and give the block again with the same prices and a corrected note.')],
     '5': [('5. "# 5-year plan" - for an investment, not trading:', 'The 5-year plan - for an investment, not trading:')],
     '6': [('6. "# Checked, nothing relevant", only when needed: one or two short sentences', '"Checked, nothing relevant:", only '
            'when needed: one or two short sentences')],
 }
 FILE_STYLE = [
+    (' (e.g. "Targets are opinions, not proof of value", "a reason to look again, not a signal") - state only what is true, e.g. '
+     '"Analyst targets are opinions."', ' - state only what is true.'),
+    (' (e.g. an unconfirmed date beyond the next four weeks)', ''),
+    (' (e.g. "estimated first-day sales to customers" is not the company\'s own revenue, "net bookings for fiscal year 2027" is '
+     'not revenue)', ''),
+    (' (a good company at a high price, a confirmed rise with less room left)', ''),
     ('no bare jargon or abbreviations (EPS, P/E, EMA, SMA, ATR, higher low, holds, breakout, tranche, neckline). A term I meet in '
      "CaSa's own messages (RSI, support, resistance, Chart Activity) may follow once in round brackets after its plain "
      'description (angle brackets stand only in the code blocks), e.g. "the price fell unusually fast lately (RSI 28)".',
      'then the technical term once in round brackets, so that I learn it along the way (angle brackets stand only in the code '
-     'blocks): "the price fell unusually fast lately (RSI 28)", "the price rose above an important level (breakout)", "the price '
-     'comes back to a level it has broken upwards (retest)", "on a typical day the price moves by about 3 € (ATR14)", "an area '
-     'where the price often turned down (resistance)", "the price is 18 times the yearly profit (price/earnings ratio)", "money '
-     'left after the necessary investments (free cash flow)". Explain a term where it first appears and use it freely '
+     'blocks): "the price fell unusually fast lately (RSI 28)", "the price comes back to a level it has broken upwards (retest)", '
+     '"the price is 18 times the yearly profit (price/earnings ratio)". Explain a term where it first appears and use it freely '
      'afterwards; a term that explains nothing here stays out.'),
     ('At most two key figures per section besides dates.',
      'In the summary at most three figures besides dates; in the detailed part as many as the explanation needs, each with what '
@@ -987,23 +1037,23 @@ FILE_STYLE = [
 ]
 FILE_FORM = """
 FORM
-English. Explain as simply as possible, analyse as thoroughly as necessary: an article like in a good business paper or an independent consumer magazine, critical, calm and clear for someone who knows nothing about the stock market. Whoever stops after 10 seconds knows what my strategy foresees, after one minute the reasons, the plan and the dates; the detailed part has no word limit, but each section has to help me understand the judgement. I read it on the phone: short paragraphs of connected text, few lists, at most three small tables in the whole answer, none with more than three columns, no disclaimer. "Short verdict" in this request means parts 1 to 3.
+English. Explain as simply as possible, analyse as thoroughly as necessary: an article like in a good business paper or an independent consumer magazine, critical, calm and clear for someone who knows nothing about the stock market. Whoever stops after 10 seconds knows what my strategy foresees, after one minute the reasons, the plan and the dates; the detailed part explains why. About 1,800 to 2,000 words in all, the upper part about 300 of them without its two blocks; more only for a complicated case. The research stays complete, the article is a selection. I read it on the phone: short paragraphs of connected text, few lists, no disclaimer. At most three tables, each only where it is easier to read than sentences: the latest results, the valuation against its own past, the calculation of the plan - nothing else in a table, at most three columns. "Short verdict" in this request means parts 1 to 3.
 
 THE UPPER PART, in this order, each fact only once:
 1. "# " and a headline of at most twelve words: the name of the asset and today's central question, e.g. "# Nvidia: is the fall a chance or a warning?" It leaves the answer open; a rumour stays a rumour.
-2. "**Your strategy foresees: ...**" with exactly one of these answers. Without holdings: "wait", "a small first part", "the whole planned position" or "no purchase"; with holdings: "keep the position", "keep it and buy a further part", "sell a part" or "sell everything". It follows from my rules, targets and active plan, never from the rating alone, and is no advice of yours: no "recommendation", no "you should". When two answers fit, take the more cautious one. A purchase needs every rule of mine that this size asks for; a sale needs a rule that is met (a daily close below stop-plan, the sell-zone, a target weight that is exceeded, the break of my 5-year reason). It agrees with the line "Profile fit", if there is one: "Fits" - the whole position is possible, "First part" - a small or further part, "Not yet" or insufficient data - wait, "Does not fit" - no purchase; with holdings the last two mean keep the position unless a rule for selling is met. Without a strategy, a target and an active plan leave this line out and say in the summary that CaSa holds no rules of mine.
-3. The summary, 60 to 100 words without a headline: how attractive the situation is and why, the strongest point against it and, as the last sentence, what would change this judgement - the condition for reassessing (see DECISION) and a date by which I check again at the latest (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "Check again at a daily close above 46,304 € or on 15/01/2027 at the latest." A data conflict that changes the rating or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
-4. "# Your 3-month plan": at most three sentences on what is still open in my entry pattern (or that it is complete), what CaSa watches and what I check myself. Then exactly one of: the plan block below for a justified new plan or a justified change; "Plan unchanged:" and one sentence when my active plan stays as it is (a block that repeats it would start the plan again); "No plan:" and one sentence with its reason (e.g. "No plan: no defensible stop below the support at ... €") and the price level I can watch myself, as CaSa sends no message for it. Never build a plan only to have a block.
-5. "# Dates": the dates block below with one sentence on why these dates matter here. The next quarterly results in a sentence of their own, also when they are later than 4 weeks, as confirmed or as an estimate. Without a confirmed date say so, or that it was not checked.
+2. "**Your strategy foresees: ...**" with exactly one of these answers. Without holdings: "wait", "a small first part", "the whole planned position" or "no purchase"; with holdings: "keep the position", "keep it and buy a further part", "sell a part" or "sell everything". It follows from my rules, targets and active plan, never from the rating alone, and is no advice of yours: no "recommendation", no "you should". When two answers fit, take the more cautious one. A purchase needs every rule of mine that this size asks for; a sale needs a rule that is met (a daily close below stop-plan, the sell-zone, the break of my 5-year reason; a share above its target only speaks against buying more unless my strategy says to sell). It agrees with the line "Profile fit", if there is one: "Fits" - the whole position is possible, "First part" - a small or further part, "Not yet" or insufficient data - wait, "Does not fit" - no purchase; with holdings the last two mean keep the position unless a rule for selling is met. Without a strategy, a target and an active plan leave this line out and say in the summary that CaSa holds no rules of mine.
+3. The summary, 60 to 100 words without a headline: how attractive the situation is and why, the strongest point against it and, as the last sentence, when CaSa reports again: the level of the plan block (or of my active plan) and the day to check again, a weekday (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "With the two blocks below CaSa reports a daily close above 46,304 € and reminds you to check again on 15/01/2027." Keep the chance apart from what can be done now: with "wait" or "no purchase" the first sentence says both, what is attractive and which rule of mine does not allow a purchase yet. A data conflict that changes the rating or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
+4. "# Your 3-month plan": at most three sentences on what is still open in my entry pattern (or that it is complete) and what CaSa watches. Then exactly one of: the plan block below for a new plan or a justified change, without holdings with "No purchase yet: ..." before it while my rules do not allow a purchase (see PLAN); "Plan unchanged:" and one sentence when my active plan stays as it is (a block would start it again: only for new prices or a wrong note); "No plan:" and one sentence with its reason, only when nothing sensible can be watched (e.g. "No plan: the low of 15/12 is not confirmed yet; the day to check again is in the dates block below").
+5. "# Dates": the dates block below, its last line the day to check again, with one sentence on why these dates matter here. The next quarterly results in a sentence of their own, also when they are later than 4 weeks, as confirmed or as an estimate. Without a confirmed date say so, or that it was not checked.
 6. "# At a glance": at most ten list items, each a figure or word with its meaning in a few words; figures of CaSa's data unchanged, no item without data: the price with the day of the close; "Opportunity: Attractive", "Opportunity: Balanced", "Opportunity: Unattractive" or "Opportunity: Insufficient data" (exactly these words, an explanation behind them in round brackets); then "Profile fit: ..." and "Strategy fit: ..." when asked for above; for a company what the quality line says about profit, safety and growth, and its price against its own past and against the companies of that line (say what it is compared with, e.g. "cheaper than at its own past year-ends", never a bare "strong" or "cheap"); the investment risk (class, compared with the world stock market, largest fall of the last five years); the price condition and, when Plan check gives them, potential, downside to stop, risk distance in daily ranges and the potential/risk ratio; my position (value and share of my holdings) and its loss to stop-plan and in a fall like the largest of the last five years; the market stress or the mood.
 
 THE DETAILED PART
-"# " and the name of the asset with "in detail". Below it sections with "## " headlines written for this asset, each stating its finding, so that the headlines alone tell the main results ("## Sales grow, but more slowly", "## The price recovers, the long downtrend remains"; never a bare "Valuation", "Risks" or "Technical analysis"). Start with what happened and why it matters, tell cause and effect, then the points below in the order that explains this asset best, joined where they belong together. Tell an ETF from its index, largest holdings and industries, a cryptocurrency from its network, its use and the flows of money. Do every check of this request. The points are candidates, not a list to fill: what supports, contradicts or changes the rating, the risk or the plan gets its place with its result; a check that changed nothing is only named in the last section. Each section rests on figures from CaSa's data or on dated sources.
+"# " and the name of the asset with "in detail". Below it sections with "## " headlines written for this asset, each stating its finding, so that the headlines alone tell the main results ("## Sales grow, but more slowly"; never a bare "Valuation" or "Risks"). Start with what happened and why it matters, tell cause and effect, then the points below in the order that explains this asset best, joined where they belong together. Tell an ETF from its index, largest holdings and industries, a cryptocurrency from its network, its use and the flows of money. The points are candidates, not a list to fill. A piece of information gets its place only when it changes the chance, the risk, my plan or how the asset fits my portfolio, or when I need it to understand one of these; a check that changed nothing is only named in the last section. Each section rests on figures from CaSa's data or on dated sources.
 {business}
 {against}
-- The price in CaSa's data: what the figures show and how you read them, with the largest move and its cause.
+- The price in CaSa's data, one section for course, averages, signals and Chart Activity together: what they show as a whole, with the largest move and its cause. Name CaSa's phase once with number, name and first day (e.g. "No. 24 Falling phase, since 23/10/2026"), also a situation of the day, and say what it means for this judgement (when A gives them).
 {plan}
-- The next three months: a good, a middle and a bad course, each with what would show it and what it would mean for my plan - no probabilities.
+- The next three months: a good, a middle and a bad course, each in at most two sentences: what would show it and what it would mean for my plan - no probabilities.
 
 THE LAST SECTIONS
 "# " and the question whether I would want to own the asset for five years. {five}
@@ -1055,7 +1105,7 @@ GUIDE_LANGUAGE_FILE = (" below the first headline;", ' in "At a glance";')   # w
 FILE_LANGUAGE_NOTE = {
     'de': (' Translate all other fixed words and headlines: "Deine Strategie sieht vor: noch warten" (or "eine kleine erste '
            'Position", "die ganze geplante Position", "kein Kauf", "Position behalten", "behalten und einen weiteren Teil '
-           'kaufen", "einen Teil verkaufen", "alles verkaufen"), "Dein 3-Monats-Plan", "Kein Plan:", "Plan unverändert:", '
+           'kaufen", "einen Teil verkaufen", "alles verkaufen"), "Dein 3-Monats-Plan", "Noch kein Kauf:", "Kein Plan:", "Plan unverändert:", '
            '"Termine", "Auf einen Blick", "Zielgewichte beibehalten:", "Mögliche Anpassung der Zielgewichte:", "Noch offen:", "Geprüft, nichts Wichtiges:". Write numbers and dates the German '
            'way outside the code blocks and address me as "du".'),
     'fr': (' Translate all other fixed words and headlines too, e.g. "Votre stratégie prévoit : attendre", "Pas de plan :", '

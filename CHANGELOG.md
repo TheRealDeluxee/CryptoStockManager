@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b3] – 2026-12-25 (beta)
+
+### Changed
+
+- **Guide (File)**: the plan alert watches the price for you again. Whenever there is a sensible level to watch, the answer has the block to copy, also when your strategy still says "wait". A line "No purchase yet:" above it names what is missing. This replaces the rule of 0.1.43b2 that left the block out
+- Guide (File): the day to check again is now a line of the dates block, so CaSa reminds you
+- Guide (File): the summary says at once what is attractive and which rule does not allow a purchase yet. At most three tables, the phase of the price with its first day, and alternatives only from companies that are not in your list yet
+- Guide (File): shorter, about 2,000 words in all. The AI still checks everything, but the article only takes what matters for the chance, the risk, your plan or your portfolio
+- Guide (File), for an asset you hold: keeping, buying more, selling a part and selling everything are kept apart, each with its own condition. When the note of your plan is unclear, the answer brings the same prices with a corrected note
+- Guide (API and File): the growth of the revenue names its fiscal year
+
 ## [0.1.43b2] – 2026-12-25 (beta)
 
 ### Changed

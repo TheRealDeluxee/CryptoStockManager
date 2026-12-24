@@ -639,7 +639,7 @@ answer and send it to the bot:
 | Block in the answer starts with | What it saves |
 |---|---|
 | `/plan_alert <symbol>` | the suggested plan (instead of the button **Save as plan** of the API answer) |
-| `/event_alert <symbol>` | the confirmed dates of the next 4 weeks (instead of the button **Save dates**) |
+| `/event_alert <symbol>` | the confirmed dates of the next 4 weeks and the day to check again (instead of the button **Save dates**) |
 
 #### How the answer is built
 
@@ -651,11 +651,12 @@ A headline with the main question, and one line with what **your own strategy** 
 
 **One minute**<br>
 A short summary: why, what speaks against it and what would change the judgement. Directly below it your **3-month plan**
-with the block to copy, or "No plan:" with the reason and the price level you can watch yourself. Then the **dates** of the
-next four weeks, also as a block to copy, and **At a glance** with the most important figures.
+with the block to copy. While your rules do not allow a purchase yet, a line "No purchase yet:" above it says why, and the plan
+watches the price for you. "No plan:" stands there only when nothing sensible can be watched. Then the **dates** of the next
+four weeks, also as a block to copy: its last line reminds you to check again. Then **At a glance** with the most important figures.
 
-**Five minutes or more**<br>
-An article about the asset. Its headlines already tell the main results. It explains the business, the price, what speaks
+**About ten minutes**<br>
+An article about the asset: the whole answer has about 2,000 words. It leaves out what does not help your decision. Its headlines already tell the main results. It explains the business, the price, what speaks
 against it, how the plan is calculated and how the next three months could go. Then come the five years, whether the
 company fits your strategy, open questions and the sources.
 

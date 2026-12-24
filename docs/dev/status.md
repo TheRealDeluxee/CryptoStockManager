@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Open (25/12/2026):** a share traded in New York but compared with an Asian index (TAIEX): Taipei closes before New York opens, so "stronger than the market" of one day can be a mere time shift. Found by a trial answer, not changed.
+
+- **Guide (File): plan block whenever a level can be watched, day to check again as a date, four answers for a holding, about 2,000 words, growth with its fiscal year (25/12/2026; beta 0.1.43b3, tag `beta-0.1.43b3`):** decisions.md, `FILE_CHANGES`, `FILE_FORM`, `FILE_POINTS`, `fetch_quality`.
+
 - **Guide (File): portfolio review, no plan below 1:1; profit estimates fixed (25/12/2026; beta 0.1.43b2, tag `beta-0.1.43b2`):** decisions.md, `FILE_STRATEGY`, `FILE_CHANGES`, `func.estimate_trend`. Not seen in a real answer.
 
 - **Situations page rewritten (24/12/2026, the user's form; on GitHub, no new version):** `TEXT` in `draw_situations.py`, two folded blocks per entry (rules, tests), decisions.md. Pictures unchanged. Tests: `test_every_entry_has_the_form_the_user_chose`, `test_the_rules_on_the_page_are_those_of_the_program`.

@@ -19,6 +19,7 @@ the repo is public. Last update: 24/12/2026.
 - **Guide (File) as an article (24/12/2026):** `file_task`, `FILE_FORM` in `main.py`; docs in `commands.md`. In beta 0.1.43b1. Next: the user tries it in the AI app; then decide about Guide (API).
 - **Light and dark pictures (24/12/2026):** all 58 pictures of the docs, `docs/dark/`, `docs/light/`, tools `themes.py` and `check_themes.py`, test `test_doc_themes.py`. On GitHub, no new version; look at GitHub in both modes, also with a GitHub theme that differs from the system.
 - **Guide: a risk class above the limit is only a hint (24/12/2026):** `AI_API_TASKS` and `PROFILE_TASK` in `main.py`. On GitHub, goes into the next version; not tried with a real answer (paid, ask first).
+- **After the second real answer (25/12/2026):** the plan block is back as the normal case, the article has about 2,000 words, four answers for a holding (status.md). In beta 0.1.43b3. Next: a real answer from the user for a holding.
 - **After the first real answer of Guide (File) (25/12/2026):** portfolio review, "No plan:" below 1:1, estimates of the finished year (status.md, first entry). In beta 0.1.43b2. Next: the user reads a new answer.
 - **Situations page (24/12/2026):** all 31 entries rewritten with opportunity or risk, rules and tests folded (decisions.md). On GitHub.
 - **Learning along the way (24/12/2026, the user's wish):** own part in the readme and `features.md`, a question in the FAQ. On GitHub.
@@ -26,7 +27,8 @@ the repo is public. Last update: 24/12/2026.
 - **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).
-- **Newest beta: 0.1.43b2** (tag `beta-0.1.43b2`, 25/12/2026): the entry on the first real answer above. Not seen in Telegram.
+- **Newest beta: 0.1.43b3** (tag `beta-0.1.43b3`, 25/12/2026): the entry on the second real answer above. Not seen in Telegram.
+- Beta 0.1.43b2 before it (tag `beta-0.1.43b2`, 25/12/2026): the entry on the first real answer above. Not seen in Telegram.
 - Beta 0.1.43b1 before it (tag `beta-0.1.43b1`, 24/12/2026): Guide (File) as an article, a risk class above the limit is only a hint, link in the top line Situation, AGPLv3. Not seen in Telegram; no answer with the corrected profile check read yet. Open, ask the user: two wrong sentences in the API request (size of a first buy, date with the year first).
 - **Newest stable release: 0.1.42** (tag `v0.1.42`, 24/12/2026) = the betas b1-b15 as one version (one entry in the changelog). Not seen in Telegram by
   Claude. Open: a GIF for No. 14 from the new picture, new recordings of Telegram (first entries of status.md), a paid trial of nine Guide answers (about
