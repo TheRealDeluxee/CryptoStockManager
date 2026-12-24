@@ -86,9 +86,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
   before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
   it is not signed ([Security](security.md)).
-- [ ] **Optional MCP interface:** allow AI assistants to access CaSa's analyses through MCP (Model Context Protocol, an open
-  standard), periodically review investment strategies and watchlists, and explore potential new assets using additional
-  information sources. Suggestions require user confirmation. Optional and disabled by default.
+- [ ] **Regular AI review (optional):** an AI assistant could check from time to time whether your watchlist and strategy still
+  fit, and suggest new assets, for example through an MCP interface. You decide.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the other settings of
   `config.ini` in the chat, for example the times. New assets, signals, target weights, your strategy text and the
