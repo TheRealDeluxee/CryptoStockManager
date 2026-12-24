@@ -430,7 +430,7 @@ Trend, support, resistance, RSI, trading volume, valuation: the underlined headi
 
 **Reading a price move**<br>
 The line Situation gives what happened a name, for example a breakout or a falling phase. All of them with a picture, an
-example, how to read it, what would support or contradict that, and the typical mistake:
+example, the opportunity or risk that could follow, what would strengthen or contradict this view, and the typical mistake:
 [Situations from 1 to 31](situations.md).
 
 **Judging a company**<br>

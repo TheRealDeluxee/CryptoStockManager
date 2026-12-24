@@ -191,7 +191,7 @@ No edge
 The price behaved as on ordinary days. No edge
 
 **Ranking by 12-month momentum (Jegadeesh & Titman 1993) and by nearness to the 52-week high (George & Hwang 2004)**<br>
-Worked in one half only. No edge; with 35 quarters and about 100 stocks the test is far smaller than the studies
+Momentum worked in one half only, nearness to the high in neither group in both halves. No edge; with 35 quarters and about 100 stocks the test is far smaller than the studies
 
 **Drift after an earnings surprise**<br>
 Too few cases in the first half, nothing in the second, as in Martineau (2022)

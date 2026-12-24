@@ -1,33 +1,42 @@
 # Situations from 1 to 31
 
-Every daily message names the situation of the price, with a fixed number. Look up your number here.
+Every daily message names the situation of the price, with a fixed number. Look up your number here: what has happened, what could follow from it, and what to watch next.
 
 **An example.** `Situation (beta): No. 9 Breakout`. Number 9 always means the same, today and in a year. The figures, the first day and the phase of the price stand in the folded part of the message, in the block **Situation**. When nothing special has happened, the line names the phase: `No. 25 Sideways phase`.
 
+**Could and may are meant that way.** Each entry says which opportunity or risk many investors would see in the picture. That is a plausible reading, not a proven advantage. CaSa tested the chart patterns and an earlier version of six situations on ten years of prices ([the backtest](backtest.md)): none did reliably better than an ordinary day. The others have not been tested for gains. The last block of each entry says which is the case.
+
+**So how does it help you?** You learn to read a chart, you know what to watch next, and you see when an idea is wrong. CaSa sees prices and volume, not why people buy or sell. Look at the news and the company before you decide.
+
 **Odd or even?** From 1 to 24 an odd number points up and an even one points down. From 25 on this rule does not apply.
 
-**What does a percentage mean?** `No. 1 Potential double bottom (60%)` is an early stage: 60% of the way to the finished shape is done. At 100% it is complete, and the word "Potential" is gone. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%.
+<details>
+<summary>What does a percentage mean?</summary>
+
+`No. 1 Potential double bottom (60%)` is an early stage: 60% of the way to the finished shape is done. At 100% it is complete, and the word "Potential" is gone. An early stage appears from 50% on, once it has lasted three days, and goes away below 40%.
 
 **60% of what?** The folded part says it, as a price: `complete above 101.00 €`. The price is where the shape is complete as of today; it can move a little from day to day.
 
 **60% is not a probability.** It does not say that the shape will be completed in 60 of 100 cases. Many early stages end without a result.
 
-**Which numbers have a percentage?** Only No. 1 to 10, 15 and 16. For these the entry says what 60% means. The others have happened or they have not. No. 11 and 12 have none because too few of their early stages were completed in CaSa's test: about one in seven and one in four.
+**Which numbers have a percentage?** Only No. 1 to 10, 15 and 16. For these the block "How does CaSa recognise this situation?" says what 60% means. The others have happened or they have not. No. 11 and 12 have none because too few of their early stages were completed in CaSa's test: about one in seven and one in four.
 
-**What does it mean for you as an investor?** Four points help you to judge a situation yourself:
+</details>
 
-- **How to read it:** the usual reading of such a picture.
-- **What may be behind it:** possible reasons. CaSa sees prices and volume, not why people buy or sell.
-- **What would support this:** what to watch for next.
-- **What would speak against it:** when to drop the idea.
-
-**A reading is no forecast.** The chart patterns and an earlier version of six situations were tested on ten years of prices ([the backtest](backtest.md)). None had a proven advantage. The others have not been tested. Use the four points to learn and to look closer, not as a reason to buy or sell on their own.
+<details>
+<summary>How to read the examples, the rules and the tests</summary>
 
 **The examples** use one stock that usually moves €2 a day. A stock that swings more needs larger moves for the same name. Prices are closing prices unless something else is written.
 
+**A "usual day"** in the rules is the average distance between the high and the low of a day over the last 14 days (ATR14). In the examples it is €2.
+
+**An "ordinary day"** in the tests is any other day of the same stocks. A percentage point is the difference between two percentages: 3% instead of 2% is one point more.
+
 **The pictures.** Blue points up, orange points down, grey is still open. The thick part of the line is the move that gives the name.
 
-**Cryptocurrencies.** CaSa analyses them by closing prices only. Chart patterns, gaps and phases need the high and low of each day, so these numbers do not appear there.
+**Cryptocurrencies.** CaSa analyses them by closing prices only. Gaps and phases need the high and low of each day, so these numbers do not appear there. Chart patterns are not searched either: in a check by eye most of those found for cryptocurrencies were wrong.
+
+</details>
 
 ## All numbers
 
@@ -81,6 +90,8 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 ### No. 1: Double bottom
 
+**Twice the price stopped falling at about the same level: a possible turn upwards.**
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/situations/01.png">
@@ -88,23 +99,49 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price fell twice to about the same low and then rose clearly above the high between the two lows.
+**What happened?**<br>
+A stock falls to €90, rises to €100 and falls back to €90. This time it climbs past the high in between and closes at €101. That high of €100 is the line to pass (neckline).
 
-**Example:** A stock falls to €90, rises to €100, falls back to €90 and then closes at €101. The €100 in the middle is called the neckline.
+**What opportunity could arise?**<br>
+Twice, buyers may have found €90 cheap enough to step in. Now they even pay more than at the high in between. The fall could be over.
 
-**What 60% means:** The price has covered 60% of the way from the second low to that close: about €96.60 on the way from €90 to €101. In CaSa's test about one in three was completed.
+**What would strengthen this view?**<br>
+The price stays above €100, also when it comes back to that level.
 
-**How to read it:** Possible turn upwards.
+**What speaks against it?**<br>
+A close back below €100 is a first warning. Below €90 the pattern has failed. The typical mistake is to rely on it too early: "It held twice, so it will hold again." While the price is still below €100, it can just as well fall below €90.
 
-**What may be behind it:** Twice, buyers may have found €90 cheap enough to step in. With €101 they have now also paid more than at the high in between.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays above €100, also when it comes back to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back below €100 is a first warning. Below €90 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** "It held twice, so it will hold again." While the price is still below the neckline, it can just as well fall below €90.
+- The two lows are at most 3% apart, and at most 0.3 times the height of the pattern. Between them lie at least 20 days
+
+- From the lows to the neckline it is at least three usual days
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last low. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the second low to that close: about €96.60 on the way from €90 to €101
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, on 126 stocks and ETFs over about ten years: 268 trades of this pattern, +2.5% per trade against +1.6% on random days. This single figure looks good, but it can be luck: the test was made for all patterns together. All three bottom patterns together: +1.4% per trade against +1.6% on random days with the same exit. That is no proven advantage.
+
+**Early stages:** about one in three was completed (16 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ### No. 2: Double top
+
+**Twice the price got no higher than about the same level: a possible turn downwards.**
 
 <p align="center">
   <picture>
@@ -113,23 +150,49 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price rose twice to about the same high and then fell clearly below the low between the two highs.
+**What happened?**<br>
+A stock rises to €110, falls to €100 and rises to €110 again. Then it drops through the low in between and closes at €99. That low of €100 is the line that gave way (neckline).
 
-**Example:** A stock rises to €110, falls to €100, rises to €110 again and then closes at €99. Here the €100 is the neckline.
+**What risk could arise?**<br>
+At €110 there may not have been enough buyers, twice. Now sellers accept less than at the low in between. Part of the earlier rise could be lost again.
 
-**What 60% means:** The price has covered 60% of the way from the second high to that close: about €103.40 on the way from €110 to €99. In CaSa's test about one in three was completed.
+**What would strengthen this view?**<br>
+The price stays below €100, also after a rebound to that level.
 
-**How to read it:** Possible turn downwards.
+**What speaks against it?**<br>
+A close back above €100 is a first warning that the view is wrong. Above €110 the pattern has failed. The typical mistake is to sell at the second high because it "looks like a double top". Many such prices simply rise on.
 
-**What may be behind it:** Twice, there may not have been enough buyers at €110. Now sellers accept less than at the low in between.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays below €100, also when it comes back up to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back above €100 is a first warning. Above €110 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** Selling at the second high because it "looks like a double top". Many such prices simply rise on.
+- The two highs are at most 3% apart, and at most 0.3 times the height of the pattern. Between them lie at least 20 days
+
+- From the highs to the neckline it is at least three usual days
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last high. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the second high to that close: about €103.40 on the way from €110 to €99
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but only together with double bottoms and both head and shoulders patterns (126 stocks and ETFs, 776 completed patterns). After 60 days they were 1.5 percentage points worse than an ordinary day in the first half of the years and 1.2 worse in the second, each in the direction of the pattern. With an earlier version of the rules (1,234 patterns) it was 0.2 better and 2.1 worse. No proven advantage.
+
+**Early stages:** about one in three was completed (26 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ### No. 3: Triple bottom
+
+**Three times sellers failed to push the price clearly lower: a possible turn upwards.**
 
 <p align="center">
   <picture>
@@ -138,23 +201,51 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The same as a double bottom, but with three lows at about the same height.
+**What happened?**<br>
+A stock falls to €90, €91 and €90 and rises to about €100 in between. Then it closes at €101, above the highs between the lows (neckline).
 
-**Example:** A stock falls to €90, €91 and €90 and rises to about €100 in between. Then it closes at €101.
+**What opportunity could arise?**<br>
+Around €90 every wave of selling found enough buyers. After the third try there may be few left who still want to sell. Then even modest demand could lift the price.
 
-**What 60% means:** The price has covered 60% of the way from the third low to that close, here about €96.60.
+**What would strengthen this view?**<br>
+The price stays above €100 and does not fall back between the old lows and highs.
 
-**How to read it:** Possible turn upwards.
+**What speaks against it?**<br>
+Back below €100 the price is in its old range again. Below €90 the pattern has failed. The typical mistake: "Three lows are safer than two." CaSa's tests found no proven advantage for any chart pattern.
 
-**What may be behind it:** Sellers have tried three times and have not pushed the price clearly below €90. They may be running out of shares to sell.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays above €100, also when it comes back to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back below €100 is a first warning. Below €90 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** "Three lows are safer than two." CaSa's tests found no proven advantage for any chart pattern.
+- The three lows are at most 3% apart, and at most 0.3 times the height of the pattern. The same holds for the two highs between them
+
+- Between the first and the last low lie at least 20 days. From the lows to the neckline it is at least three usual days
+
+- The neckline is the higher one of the two highs
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last low. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the third low to that close, here about €96.60
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, on 126 stocks and ETFs over about ten years: 110 trades of this pattern, +0.2 to +0.3% per trade against about +1.5% on random days. All three bottom patterns together: +1.4% per trade against +1.6% on random days with the same exit. That is no proven advantage.
+
+**Early stages:** only 1 to 7 cases in the test, too few to say how many were completed.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ### No. 4: Triple top
+
+**Three times buyers failed to push the price clearly higher: a possible turn downwards.**
 
 <p align="center">
   <picture>
@@ -163,23 +254,51 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The same as a double top, but with three highs at about the same height.
+**What happened?**<br>
+A stock rises to €110, €109 and €110 and falls to about €100 in between. Then it closes at €99, below the lows between the highs (neckline).
 
-**Example:** A stock rises to €110, €109 and €110 and falls to about €100 in between. Then it closes at €99.
+**What risk could arise?**<br>
+Whoever waited for new highs has been disappointed three times. Some may lose patience and sell. With fewer buyers at €100 than before, the price could slide further.
 
-**What 60% means:** The price has covered 60% of the way from the third high to that close, here about €103.40.
+**What would strengthen this view?**<br>
+The price stays below €100, and rebounds end before they reach it.
 
-**How to read it:** Possible turn downwards.
+**What speaks against it?**<br>
+A close back above €100 weakens the view. The typical mistake is to take the third high for a wall: if the price closes above €110, the pattern is over, and the rise may go on.
 
-**What may be behind it:** Buyers have tried three times and have not pushed the price clearly above €110. They may be losing patience.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays below €100, also when it comes back up to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back above €100 is a first warning. Above €110 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** Taking the third high for a wall. If the price closes clearly above it, the pattern is over.
+- The three highs are at most 3% apart, and at most 0.3 times the height of the pattern. The same holds for the two lows between them
+
+- Between the first and the last high lie at least 20 days. From the highs to the neckline it is at least three usual days
+
+- The neckline is the lower one of the two lows
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last high. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the third high to that close, here about €103.40
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Not on its own. The other chart patterns had no proven advantage.
+
+**Early stages:** only 1 to 7 cases in the test, too few to say how many were completed.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ### No. 5: Inverse head and shoulders
+
+**The last fall was weaker than the one before: a possible turn upwards.**
 
 <p align="center">
   <picture>
@@ -188,23 +307,49 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** Three lows, the middle one clearly the deepest, then a clear rise above the line over them.
+**What happened?**<br>
+A stock falls to €95, recovers, falls to €88, recovers and then only falls to €95 again. After that it closes at €101. The deepest low is the head, the two others are the shoulders. The line over them is at €100 (neckline).
 
-**Example:** A stock falls to €95, then to €88, then only to €95 and closes at €101. The middle low is the head, the other two are the shoulders.
+**What opportunity could arise?**<br>
+The last time, sellers did not get the price down to €88 any more. The pressure to sell could be easing, and the downtrend may be ending.
 
-**What 60% means:** The price has covered 60% of the way from the last shoulder to that close: about €98.60 on the way from €95 to €101.
+**What would strengthen this view?**<br>
+The price stays above €100, also when it comes back to that line.
 
-**How to read it:** Possible turn upwards.
+**What speaks against it?**<br>
+Below €100 the view gets weaker, below the last shoulder at €95 clearly weaker. Below €88 the pattern has failed. The typical mistake is to see it everywhere: with a little imagination almost any chart has three lows, so CaSa only names clear ones.
 
-**What may be behind it:** The last fall was weaker than the one before: it ended at €95, not at €88. The pressure to sell may be easing.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays above €100, also when it comes back to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back below €100 is a first warning, one below the last shoulder at €95 a stronger one. Below €88 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** Seeing it everywhere. With a little imagination almost any chart has three lows, so CaSa only names clear ones.
+- The head is more than 3% and at least one usual day below both shoulders. The shoulders are at most 4.5% apart, and at most 0.45 times the height of the pattern
+
+- The neckline runs through the two highs beside the head. They may differ by at most half the height. From the head to the line it is at least three usual days
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last low. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the last shoulder to that close: about €98.60 on the way from €95 to €101. In this example CaSa shows it only from about €99 on: until then the last shoulder does not count yet
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, on 126 stocks and ETFs over about ten years: 129 trades of this pattern, +0.2 to +0.3% per trade against about +1.5% on random days. All three bottom patterns together: +1.4% per trade against +1.6% on random days with the same exit. That is no proven advantage.
+
+**Early stages:** only 1 to 7 cases in the test, too few to say how many were completed.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ### No. 6: Head and shoulders
+
+**The last rise was weaker than the one before: a possible turn downwards.**
 
 <p align="center">
   <picture>
@@ -213,25 +358,51 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** Three highs, the middle one clearly the highest, then a clear fall below the line under them.
+**What happened?**<br>
+A stock rises to €105, dips, rises to €112, dips and then only reaches €105. After that it closes at €99. The highest peak is the head, the two others are the shoulders. The line under them is at €100 (neckline).
 
-**Example:** A stock rises to €105, then to €112, then only to €105 and closes at €99.
+**What risk could arise?**<br>
+The last rise got nowhere near the old high. The wish to buy may be fading. If those who bought near the top sell to limit their loss, a long rise could end.
 
-**What 60% means:** The price has covered 60% of the way from the last shoulder to that close: about €101.40 on the way from €105 to €99.
+**What would strengthen this view?**<br>
+The price stays below €100, and a rebound to that line fails.
 
-**How to read it:** Possible turn downwards.
+**What speaks against it?**<br>
+Above €100 the view gets weaker, above the last shoulder at €105 clearly weaker. Above €112 the pattern has failed. The typical mistake is to believe that the price must now fall as far as the head was high. CaSa shows no such target: its tests found no advantage.
 
-**What may be behind it:** The last rise was weaker than the one before: it ended at €105, not at €112. The wish to buy may be fading.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays below €100, also when it comes back up to that level.
+- Closing prices only, so a spike within a day does not count. A turning point counts once the price has closed two usual days away from it
 
-**What would speak against it:** A close back above €100 is a first warning, one above the last shoulder at €105 a stronger one. Above €112 CaSa no longer counts the pattern.
+- Before the pattern, within 60 days, the price had closed on the other side of the neckline: there was a trend that can turn
 
-**The typical mistake:** Believing that the price must now fall as far as the head was high. CaSa shows no such target: its tests found no advantage.
+- The head is more than 3% and at least one usual day above both shoulders. The shoulders are at most 4.5% apart, and at most 0.45 times the height of the pattern
+
+- The neckline runs through the two lows beside the head. They may differ by at most half the height. From the head to the line it is at least three usual days
+
+- Complete: a close at least half a usual day beyond the neckline, at most 20 days after the last high. The name stays up to five days, as long as the price is still beyond the neckline
+
+**What 60% means:** the price has covered 60% of the way from the last shoulder to that close: about €101.40 on the way from €105 to €99. In this example CaSa shows it only from about €101 on downwards: until then the last shoulder does not count yet
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but only together with double bottoms and both head and shoulders patterns (126 stocks and ETFs, 776 completed patterns). After 60 days they were 1.5 percentage points worse than an ordinary day in the first half of the years and 1.2 worse in the second, each in the direction of the pattern. With an earlier version of the rules (1,234 patterns) it was 0.2 better and 2.1 worse. No proven advantage.
+
+**Early stages:** only 1 to 7 cases in the test, too few to say how many were completed.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too. These figures are for all six patterns together.
+
+</details>
 
 ## Support and resistance
 
 ### No. 7: Turn at support
+
+**The price fell to a level where it had turned before, and it turned there again.**
 
 <p align="center">
   <picture>
@@ -240,23 +411,47 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price fell to a [support](glossary.md#r1s1), did not break through it and has clearly left it upwards.
+**What happened?**<br>
+A stock has already turned upwards at €100 before. Such a level is called a [support](glossary.md#r1s1). Now it falls from €109 to €100, does not break through and is back at €103 or more within ten days.
 
-**Example:** The support is at €100. A stock falls from €109 to €100 and is back at €103 or more within ten days.
+**What opportunity could arise?**<br>
+Buyers may have been waiting around €100, as before. A rebound could follow. The level also gives you a clear point at which the idea would be wrong.
 
-**What 60% means:** The price has covered 60% of the way from the support to €103, so it is at about €101.80. In CaSa's test about half were completed.
+**What would strengthen this view?**<br>
+The price keeps rising and passes €109, where the last fall began.
 
-**How to read it:** Possible turn upwards.
+**What speaks against it?**<br>
+A close below €100: then the support has not held after all, and CaSa may name No. 10. The typical mistake: "The support holds, so nothing can happen." It has held this time, no more.
 
-**What may be behind it:** Around €100 buyers may have been waiting, as they did there before.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price keeps rising and passes €109, where the last fall began.
+- The support is a price area where the price has turned at least once in the last 250 days, or the lowest price of that time if it is at least 20 days old
 
-**What would speak against it:** A close below €100. Then the support has not held.
+- Within the 20 days before, the price was at least four usual days above it
 
-**The typical mistake:** "The support holds, so nothing can happen." It has held this time. A later close below it is No. 10.
+- The low of a day reaches the area or comes within a quarter of a usual day of it. No close below the area
+
+- Within ten days a close at least 1.5 usual days above it. The name stays up to five days
+
+**What 60% means:** the price has covered 60% of the way from the support to €103, so it is at about €101.80
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 1.5 percentage points **lower** than after an ordinary day, in both groups. No proven advantage.
+
+**Early stages:** about half were completed (47% of 60 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 4.3 of 100 days. On made-up prices, where a coin decides between up and down, it was 4.2. So chance alone draws this picture too.
+
+</details>
 
 ### No. 8: Turn at resistance
+
+**The price rose to a level where it had turned before, and it turned down there again.**
 
 <p align="center">
   <picture>
@@ -265,23 +460,47 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price rose to a [resistance](glossary.md#r1s1), did not break through it and has clearly left it downwards.
+**What happened?**<br>
+A stock has already turned downwards at €100 before. Such a level is called a [resistance](glossary.md#r1s1). Now it rises from €91 to €100, does not get through and is back at €97 or less within ten days.
 
-**Example:** The resistance is at €100. A stock rises from €91 to €100 and is back at €97 or less within ten days.
+**What risk could arise?**<br>
+Some holders may have used €100 to sell, as before. As long as they do, the price could struggle there, and part of the last rise could be lost.
 
-**What 60% means:** The price has covered 60% of the way from the resistance to €97, so it is at about €98.20. In CaSa's test a little less than half were completed.
+**What would strengthen this view?**<br>
+The price keeps falling and drops below €91, where the last rise began.
 
-**How to read it:** Possible turn downwards.
+**What speaks against it?**<br>
+A close above €100: then the resistance has not held, and CaSa may name No. 9. The typical mistake is to take it for the end of a rise. Often the price only takes a break and tries again.
 
-**What may be behind it:** Around €100 some holders may have used the price to sell, as they did there before.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price keeps falling and drops below €91, where the last rise began.
+- The resistance is a price area where the price has turned at least once in the last 250 days, or the highest price of that time if it is at least 20 days old
 
-**What would speak against it:** A close above €100. Then the resistance has not held.
+- Within the 20 days before, the price was at least four usual days below it
 
-**The typical mistake:** Taking it for the end of a rise. Often the price only takes a break and tries again.
+- The high of a day reaches the area or comes within a quarter of a usual day of it. No close above the area
+
+- Within ten days a close at least 1.5 usual days below it. The name stays up to five days
+
+**What 60% means:** the price has covered 60% of the way from the resistance to €97, so it is at about €98.20
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 0.4 percentage points lower than after an ordinary day in one group and 0.1 higher in the other. No proven advantage.
+
+**Early stages:** a little less than half were completed (43% of 55 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 4.3 of 100 days. On made-up prices, where a coin decides between up and down, it was 4.4. So chance alone draws this picture too.
+
+</details>
 
 ### No. 9: Breakout
+
+**The price has passed a level that had stopped it before.**
 
 <p align="center">
   <picture>
@@ -290,23 +509,47 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price closed clearly above a resistance that it had not passed for at least 20 days.
+**What happened?**<br>
+For weeks a stock did not get above €100 (resistance). Now it closes at €101.50. This stock usually moves €2 a day, so a close at €101 or higher is enough.
 
-**Example:** The resistance is at €100. This stock has to close at €101 or higher, because it usually moves €2 a day.
+**What opportunity could arise?**<br>
+Buyers now pay more than the price at which others used to sell. There may be good news behind it, or few sellers are left at that level. A new rise could begin.
 
-**What 60% means:** The count starts at €96 and ends at €101. At 60% the price is at about €99: close to the resistance, but not through it.
+**What would strengthen this view?**<br>
+The price stays above €100. If it comes back to that level and turns up again, it has passed a first test (No. 11).
 
-**How to read it:** Strength, not yet proven.
+**What speaks against it?**<br>
+A close back below €100. Within ten days CaSa calls it No. 14, a failed breakout. The typical mistake: "Now it goes up." Many breakouts fall back within days, and CaSa's tests found no advantage in buying them.
 
-**What may be behind it:** Buyers now pay more than the €100 at which the price turned back before. There may be news behind it, or few people left who want to sell at that price.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays above €100. If it comes back to that level and turns up again, it becomes No. 11.
+- A close at least half a usual day above the resistance, as it was one to five days before
 
-**What would speak against it:** A close back below €100. Within ten days CaSa calls it No. 14.
+- In the 20 days before this move no close above it
 
-**The typical mistake:** "Now it goes up." Many breakouts fall back within days (No. 14). CaSa's tests found no advantage in buying them.
+- Trading volume and Chart Activity play no part. The name stays up to five days, as long as the price is above the level
+
+**What 60% means:** the count starts two usual days below the resistance, here at €96, and ends at €101. At 60% the price is at about €99: close to the level, but not through it
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 0.3 and 0.5 percentage points **lower** than after an ordinary day. No proven advantage.
+
+**A related test:** buying a break of a resistance after a calm base at a support was no better than buying on any day.
+
+**Early stages:** 4 of 10 were completed. That is too few cases for a firm figure.
+
+**Chance or not?** In a count of 134 assets the name stood on 4.5 of 100 days. On made-up prices, where a coin decides between up and down, it was 4.0. So chance alone draws this picture too.
+
+</details>
 
 ### No. 10: Fall below support
+
+**The price has dropped through a level that had held before.**
 
 <p align="center">
   <picture>
@@ -315,23 +558,45 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price closed clearly below a support that had held for at least 20 days.
+**What happened?**<br>
+For weeks a stock turned upwards at €100 (support). Now it closes at €98.50. This stock usually moves €2 a day, so a close at €99 or lower is enough.
 
-**Example:** The support is at €100. This stock has to close at €99 or lower, because it usually moves €2 a day.
+**What risk could arise?**<br>
+The buyers who used to be there at €100 are missing this time. There may be bad news, or holders may be limiting their loss. The fall could go on until new buyers appear.
 
-**What 60% means:** The count starts at €104 and ends at €99. At 60% the price is at about €101: close to the support, but not through it.
+**What would strengthen this view?**<br>
+The price stays below €100. If it comes back up to that level and turns down again, the fall is confirmed (No. 12).
 
-**How to read it:** Weakness, not yet proven.
+**What speaks against it?**<br>
+A close back above €100. Within 40 days CaSa calls it No. 13. The typical mistake is to sell in a panic without looking at the news: sometimes the price is back above the level a few days later.
 
-**What may be behind it:** The buyers who were there at €100 before are missing this time. There may be news behind it, or holders who want to limit their loss.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** The price stays below €100. If it comes back up to that level and turns down again, it becomes No. 12.
+- A close at least half a usual day below the support, as it was one to five days before
 
-**What would speak against it:** A close back above €100. Within 40 days CaSa calls it No. 13.
+- In the 20 days before this move no close below it
 
-**The typical mistake:** Selling in a panic without looking at the news. Sometimes the price is back above the support a few days later (No. 13).
+- Trading volume and Chart Activity play no part. The name stays up to five days, as long as the price is below the level
+
+**What 60% means:** the count starts two usual days above the support, here at €104, and ends at €99. At 60% the price is at about €101: close to the level, but not through it
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 3.2 and 0.7 percentage points **higher** than after an ordinary day: the opposite of what the picture suggests. Neither figure is proof of anything.
+
+**Early stages:** 2 of 7 were completed. That is too few cases for a firm figure.
+
+**Chance or not?** In a count of 134 assets the name stood on 2.9 of 100 days. On made-up prices, where a coin decides between up and down, it was 3.1. So chance alone draws this picture too.
+
+</details>
 
 ### No. 11: Breakout held
+
+**A breakout has passed its first test: the old hurdle has held from above.**
 
 <p align="center">
   <picture>
@@ -342,21 +607,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a breakout the price came back to the old resistance and turned up there again.
+**What happened?**<br>
+A stock breaks through €100, rises to €105 and falls back to €100.50. There it turns and closes at €103, without a close below €100 on the way.
 
-**Example:** A stock breaks through €100, rises to €105 and falls back to €100.50. Then it closes at €103, without a close below €100 on the way.
+**What opportunity could arise?**<br>
+At €100 the price used to turn down. Now buyers step in there: the old ceiling may have become a floor. If that lasts, the rise could go on from a firmer base than on the day of the breakout.
 
-**How to read it:** Strength that has passed a first test.
+**What would strengthen this view?**<br>
+A close above €105, the high after the breakout.
 
-**What may be behind it:** At €100 the price used to turn back. Now buyers may be stepping in there: the old resistance would then work as a support.
+**What speaks against it?**<br>
+A close below €100: then the level has not held after all. The typical mistake: "Now the level is proven." It has held once. The next visit is a new test.
 
-**What would support this:** A close above €105, the high after the breakout.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close below €100. Then the old resistance has not held after all.
+- First No. 9: a breakout. Then a close at least one usual day above the old resistance
 
-**The typical mistake:** "Now the level is proven." It has held once. The next visit is a new test.
+- Within 30 days of the breakout a close back at the level: inside the price area or at most half a usual day above it, never below the area
+
+- Within ten days after that a close one usual day above it again. The usual day is always the one before the breakout
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Early stages:** about one in seven was completed in the test (15% of 23 cases). That is why this number has no percentage.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.2 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.5. So chance alone draws this picture too.
+
+</details>
 
 ### No. 12: Fall confirmed
+
+**A fall has passed its first test: the old floor has held from below.**
 
 <p align="center">
   <picture>
@@ -367,21 +654,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a fall below a support the price came back up to it and turned down there again.
+**What happened?**<br>
+A stock falls through €100 to €95 and climbs back to €99.50. There it turns and closes at €97, without a close above €100 on the way.
 
-**Example:** A stock falls below €100 to €95 and rises back to €99.50. Then it closes at €97, without a close above €100 on the way.
+**What risk could arise?**<br>
+Holders who missed the way out may have used the return to €100 to sell. The old floor may have become a ceiling. Recoveries could then keep ending there, and the fall could go on.
 
-**How to read it:** Weakness that has passed a first test.
+**What would strengthen this view?**<br>
+A close below €95, the low after the fall.
 
-**What may be behind it:** Holders who missed the way out may have used the return to €100 to sell. The old support would then work as a resistance.
+**What speaks against it?**<br>
+A close above €100: then the price has regained the old level (No. 13). The typical mistake is to buy on the way back up because the stock "is cheap again". The old support can now slow the price down.
 
-**What would support this:** A close below €95, the low after the fall.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close above €100. Then the price has regained the old support.
+- First No. 10: a fall below support. Then a close at least one usual day below the old support
 
-**The typical mistake:** Buying the way back up because the stock "is cheap again". The old support can now slow the price down.
+- Within 30 days of the fall a close back at the level: inside the price area or at most half a usual day below it, never above the area
+
+- Within ten days after that a close one usual day below it again. The usual day is always the one before the fall
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Early stages:** about one in four was completed in the test (24% of 30 cases). That is why this number has no percentage.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.8. So chance alone draws this picture too.
+
+</details>
 
 ### No. 13: Support regained
+
+**The price fell through a level and has fought its way back.**
 
 <p align="center">
   <picture>
@@ -390,21 +699,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price fell below a support and is back above it within 40 days.
+**What happened?**<br>
+A stock had turned upwards at €100 before (support). Then it falls to €96, and a few days later it closes at €102.
 
-**Example:** The support is at €100. A stock falls to €96 and closes at €102 a few days later.
+**What opportunity could arise?**<br>
+The fall may have been a false alarm: too few sellers followed, or bad news weighed less than first thought. Those who sold too early may want to buy again, and that could carry the recovery.
 
-**How to read it:** Recovery after a setback.
+**What would strengthen this view?**<br>
+The price moves away from €100 upwards and does not close below it again.
 
-**What may be behind it:** The fall below €100 may have brought no lasting sellers, or bad news weighed less than first thought.
+**What speaks against it?**<br>
+A close back below €100, and even more one below €96, the low of the fall. The typical mistake is to forget the fall: the price has shown that it can go below this level.
 
-**What would support this:** The price stays above €100 and moves away from it.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close back below €100, and even more one below €96, the low of the fall.
+- First No. 10: a fall below support
 
-**The typical mistake:** Forgetting the fall. The price has shown that it can go below this level.
+- Then, within 40 days, a close above the whole price area of the old support. The price is still there
+
+- When it took longer than ten days, the line in the message names the days
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.7 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.4. So chance alone draws this picture too.
+
+</details>
 
 ### No. 14: Failed breakout
+
+**The price passed a hurdle, but could not stay above it.**
 
 <p align="center">
   <picture>
@@ -413,23 +742,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price broke through a resistance and was back below it within ten days.
+**What happened?**<br>
+A stock closes at €104, above the hurdle at €100 (resistance). Six days later it closes at €98.
 
-**Example:** A stock closes at €104, above the resistance at €100. Six days later it closes at €98.
+**What risk could arise?**<br>
+Above €100 there may have been too few buyers to carry the price on. Whoever bought the breakout now mostly has a loss, and some of them may sell. That could push the price down further.
 
-**How to read it:** Setback after strength.
+**What would strengthen this view?**<br>
+The price stays below €100 and moves away from it.
 
-**What may be behind it:** Above €100 there may have been too few buyers to carry the price on.
+**What speaks against it?**<br>
+A close back above €100, and even more one above €104, the high of the breakout. The typical mistake is to hold on only because "the breakout was real", without asking what has changed.
 
-**What would support this:** The price stays below €100 and moves away from it.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close back above €100, and even more one above €104, the high of the breakout.
+- First No. 9: a breakout
 
-**The typical mistake:** Holding on because "the breakout was real". Whoever bought it now mostly sits on a loss.
+- Then, within ten days, a close below the whole price area of the resistance. The price is still there
+
+- From day 11 to day 40 the same fall is called No. 29, breakout lost
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 1.1 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too.
+
+</details>
 
 ## Highs, lows and large moves
 
 ### No. 15: Higher low
+
+**After a large fall sellers no longer got the price down to the old low: a possible first sign of a turn.**
 
 <p align="center">
   <picture>
@@ -438,23 +787,45 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a large fall the price made a second low that is higher than the first.
+**What happened?**<br>
+A stock falls from €108 to €90, recovers to €99 and falls again. This time it already turns at €93. CaSa names it once the price is back at €97.
 
-**Example:** A stock falls from €108 to €90, rises to €99 and falls again, but only to €93. It is named once the price is back at €97.
+**What opportunity could arise?**<br>
+The pressure to sell could be easing: buyers are already willing to pay €93 instead of waiting for €90. A bottom may be forming, and a recovery could follow.
 
-**What 60% means:** The price has covered 60% of the way from the second low to €97, so it is at about €95.40. In CaSa's test about half were completed.
+**What would strengthen this view?**<br>
+A close above €99, the high between the two lows.
 
-**How to read it:** Early sign of recovery.
+**What speaks against it?**<br>
+A close below €93 is a warning. Below €90 the idea of a bottom has failed. The typical mistake: "That was the bottom." Nobody knows that on this day. The price can still fall below both lows.
 
-**What may be behind it:** Selling pressure may be easing: buyers stepped in at €93, before the price reached the old low of €90.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** A close above €99, the high between the two lows.
+- The first low is the lowest close of 60 days, after a fall of at least six usual days
 
-**What would speak against it:** A close below €93, the second low. Below €90 the low is no longer higher, and the idea is off.
+- The second low comes at most 60 days later and is at least half a usual day higher
 
-**The typical mistake:** "That was the bottom." Nobody knows that on this day. The price can still fall below both lows.
+- A low counts once the price has closed two usual days above it, here at €97. The price is still above the second low. The name stays up to five days
+
+**What 60% means:** the price has covered 60% of the way from the second low to €97, so it is at about €95.40
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Early stages:** about half were completed (48% of 29 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 1.4 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.3. So chance alone draws this picture too.
+
+</details>
 
 ### No. 16: Lower high
+
+**After a large rise buyers no longer got the price up to the old high: a possible first sign of weakness.**
 
 <p align="center">
   <picture>
@@ -463,23 +834,45 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a large rise the price made a second high that is lower than the first.
+**What happened?**<br>
+A stock rises from €92 to €110, falls to €101 and rises again. This time it already turns at €107. CaSa names it once the price is back at €103.
 
-**Example:** A stock rises from €92 to €110, falls to €101 and rises again, but only to €107. It is named once the price is back at €103.
+**What risk could arise?**<br>
+The wish to buy could be fading: at €107 the sellers were already stronger. The rise may be coming to an end, and gains made so far could shrink.
 
-**What 60% means:** The price has covered 60% of the way from the second high to €103, so it is at about €104.60. In CaSa's test about four in ten were completed.
+**What would strengthen this view?**<br>
+A close below €101, the low between the two highs.
 
-**How to read it:** Early sign of weakness.
+**What speaks against it?**<br>
+A close above €107 speaks against it. Above €110 the idea is off, for the price is making new highs again. The typical mistake: "The rise is over." It has lost strength for now, nothing more.
 
-**What may be behind it:** The wish to buy may be fading: the price turned at €107, before it reached the old high of €110.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would support this:** A close below €101, the low between the two highs.
+- The first high is the highest close of 60 days, after a rise of at least six usual days
 
-**What would speak against it:** A close above €107, the second high. Above €110 the high is no longer lower, and the idea is off.
+- The second high comes at most 60 days later and is at least half a usual day lower
 
-**The typical mistake:** "The rise is over." It has lost strength for now. A new high is still possible.
+- A high counts once the price has closed two usual days below it, here at €103. The price is still below the second high. The name stays up to five days
+
+**What 60% means:** the price has covered 60% of the way from the second high to €103, so it is at about €104.60
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Early stages:** about four in ten were completed (40% of 41 cases).
+
+**Chance or not?** In a count of 134 assets the name stood on 1.5 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.1. So chance alone draws this picture too.
+
+</details>
 
 ### No. 17: Strong rise
+
+**The price has risen unusually fast. The reason decides what it is worth.**
 
 <p align="center">
   <picture>
@@ -488,21 +881,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** Within five days the price rose as far as it usually moves in four whole days.
+**What happened?**<br>
+A stock usually moves €2 a day. Now it climbs from €100 to €109 within five days, more than four times its usual day.
 
-**Example:** This stock usually moves €2 a day, so €8 are needed: from €100 to €108 or more within five days.
+**What opportunity could arise?**<br>
+If good news has changed the company itself, such as strong quarterly figures or a new forecast, the market may still be working out what it is worth. Then the rise could last. The line [vsIndex](glossary.md#vsindex) helps to see whether only this stock rose or the whole market.
 
-**How to read it:** Unusual strength. Look for the reason.
+**What would strengthen this view?**<br>
+The price keeps most of the rise over the next days, and you find a lasting reason.
 
-**What may be behind it:** Often there is news: quarterly figures, a takeover, a new forecast. Sometimes the whole market rises. The line [vsIndex](glossary.md#vsindex) helps to tell the two apart.
+**What speaks against it?**<br>
+The price soon falls back to €100. Without news a fast rise can vanish just as fast. The typical mistake is to buy in a hurry because everyone else does. Look for the news first.
 
-**What would support this:** The price keeps most of the rise over the next days, and the news changes something about the company itself.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** The price soon falls back to €100, where the rise began.
+- The close is at least four usual days higher than five trading days ago, here at €108 or more
 
-**The typical mistake:** Buying in a hurry because everyone else does. Look for the news first.
+- The usual day is measured before the rise, so that the rise does not raise its own limit
+
+- Trading volume and Chart Activity play no part
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 1.6 percentage points higher than after an ordinary day in one group and 0.5 lower in the other. No proven advantage.
+
+**A related test:** after a steep rise without much trading, and after a slow rise with growing trading, the price behaved as on ordinary days.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.9 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.3. So chance alone draws this picture too.
+
+</details>
 
 ### No. 18: Sharp fall
+
+**The price has fallen unusually fast. The reason decides how serious it is.**
 
 <p align="center">
   <picture>
@@ -511,21 +926,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** Within five days the price fell as far as it usually moves in four whole days.
+**What happened?**<br>
+A stock usually moves €2 a day. Now it drops from €100 to €91 within five days, more than four times its usual day.
 
-**Example:** This stock usually moves €2 a day, so €8 are needed: from €100 to €92 or less within five days.
+**What risk could arise?**<br>
+If the news has damaged the company itself, such as weak figures or a lowered forecast, the fall could go on. If only the mood was bad, the price may have fallen too far, which patient investors see as an opportunity. The line [vsIndex](glossary.md#vsindex) helps to see whether the whole market fell.
 
-**How to read it:** Unusual weakness. Look for the reason.
+**What would strengthen this view?**<br>
+The price does not recover over the next days, and you find a lasting reason.
 
-**What may be behind it:** Often there is news: weak quarterly figures, a lowered forecast. Sometimes the whole market falls. The line [vsIndex](glossary.md#vsindex) helps to tell the two apart.
+**What speaks against it?**<br>
+The price soon climbs back to €100. The typical mistake is the opposite one: "It has fallen so far, now it must rise." A cheaper price alone is no reason for a rebound.
 
-**What would support this:** The price does not recover over the next days, and the news changes something about the company itself.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** The price soon climbs back to €100, where the fall began.
+- The close is at least four usual days lower than five trading days ago, here at €92 or less
 
-**The typical mistake:** "It has fallen so far, now it must rise." A cheaper price alone is no reason for a rebound.
+- The usual day is measured before the fall, so that the fall does not raise its own limit
+
+- Trading volume and Chart Activity play no part
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Yes, but with an earlier version of the rules: ten years, two groups of stocks (45 and 102), 60 trading days after the event. The price stood 0.6 and 1.3 percentage points **higher** than after an ordinary day. That is too little to call it a rebound rule. No proven advantage.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.7 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.8. So chance alone draws this picture too.
+
+</details>
 
 ### No. 19: Gap up
+
+**Overnight the price jumped up and did not come back during the day.**
 
 <p align="center">
   <picture>
@@ -534,21 +969,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** On this day the price stayed clearly above everything of the day before.
+**What happened?**<br>
+Yesterday the highest price was €100. Today the lowest price is €101.50. Nothing was traded in between: that is the gap.
 
-**Example:** Yesterday the highest price was €100. Today the lowest price is €101.50. Nothing was traded in between: that is the gap.
+**What opportunity could arise?**<br>
+Something may have become known while the exchange was closed, often quarterly figures. Suddenly nobody wants to sell at the old price. If the news really makes the company more valuable, the higher level could last.
 
-**How to read it:** Sudden strength. Look for the reason.
+**What would strengthen this view?**<br>
+The price stays above €101.50, so the gap remains open. High trading volume shows that many took part.
 
-**What may be behind it:** Something may have become known while the exchange was closed, so that nobody wanted to sell at the old price any more.
+**What speaks against it?**<br>
+The price falls back below €100. Then the gap is closed, and the jump is gone. The typical mistake: "Every gap gets closed." Many do, but nobody knows when.
 
-**What would support this:** The price stays above €101.50, so the gap remains open. High trading volume shows that many took part.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** The price falls back below €100. Then the gap is closed.
+- Today's lowest price is above yesterday's highest price, by at least half a usual day
 
-**The typical mistake:** "Every gap gets closed." Many do, but nobody knows when. Often there is news behind it, for example quarterly figures.
+- The message also names the size of the gap and how much was traded
+
+- Only on the day itself and only for assets with a daily high and low, so not for cryptocurrencies, which are traded day and night
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**A related test:** rising prices after surprisingly good quarterly figures. Too few cases in the first half of the years, nothing in the second.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.5 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.5. So chance alone draws this picture too.
+
+</details>
 
 ### No. 20: Gap down
+
+**Overnight the price jumped down and did not come back during the day.**
 
 <p align="center">
   <picture>
@@ -557,21 +1014,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** On this day the price stayed clearly below everything of the day before.
+**What happened?**<br>
+Yesterday the lowest price was €100. Today the highest price is €98.50. Nobody could sell at a price in between: that is the gap.
 
-**Example:** Yesterday the lowest price was €100. Today the highest price is €98.50. The fall on the day of a dividend does not count.
+**What risk could arise?**<br>
+Something bad may have become known while the exchange was closed. If the company itself has changed, the old price may not return for a long time. The gap also shows a risk of every stop: the sale can happen far below the price you set.
 
-**How to read it:** Sudden weakness. Look for the reason.
+**What would strengthen this view?**<br>
+The price stays below €98.50, so the gap remains open. High trading volume shows that many wanted to get out.
 
-**What may be behind it:** Something may have become known while the exchange was closed, so that nobody wanted to pay the old price any more.
+**What speaks against it?**<br>
+The price climbs back above €100. Then the gap is closed, and the shock may have been exaggerated. The typical mistake is to buy at once because it "must" come back. Read the news first.
 
-**What would support this:** The price stays below €98.50, so the gap remains open. High trading volume shows that many took part.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** The price climbs back above €100. Then the gap is closed.
+- Today's highest price is below yesterday's lowest price, by at least half a usual day
 
-**The typical mistake:** Buying at once because it "must" come back. Read the news first: often the company itself has changed.
+- The fall by the dividend on its day does not count: on that day the price drops because the money goes to the shareholders
+
+- Only on the day itself and only for assets with a daily high and low, so not for cryptocurrencies
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.5 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.4. So chance alone draws this picture too.
+
+</details>
 
 ### No. 21: New 52-week high
+
+**The price is higher than at any close of the past year.**
 
 <p align="center">
   <picture>
@@ -580,21 +1057,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The highest closing price of a year, and the first one for at least 20 days.
+**What happened?**<br>
+For a year no close was above €100. Today the stock closes at €102.
 
-**Example:** For a year no close was above €100. Today the stock closes at €102.
+**What opportunity could arise?**<br>
+Everyone who bought at a closing price of the last year now has a profit, before costs. So hardly anyone is waiting to get out without a loss, and that could make further rises easier. Often a company that is doing well stands behind it.
 
-**How to read it:** Strength over a long time.
+**What would strengthen this view?**<br>
+The price stays above €100, the high before, and the business grows along with the price.
 
-**What may be behind it:** Everyone who bought at a closing price of the last year is now in profit, before costs. Few of them have a loss they want to get out of.
+**What speaks against it?**<br>
+A close back below €100: then the new high did not last. There are two typical mistakes: "Too expensive now" and "It keeps rising now". The high alone says neither.
 
-**What would support this:** The price stays above €100, the high before.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close back below €100. Then the new high did not last.
+- The highest close of 250 trading days, which is about a year
 
-**The typical mistake:** "Too expensive now." Or: "It keeps rising now." The high alone says neither.
+- The last such high was at least 20 days ago, so a steady climb is not named every day
+
+- Cryptocurrencies are traded every day, so 250 days are only about eight months. There the name is "new 250-day high"
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** Not as a single event. A related test ranked about 100 stocks by how near they were to their yearly high: the third nearest to it was 0.4 percentage points better per quarter than all in the first half of the years and 0.2 worse in the second. In a second list of 45 stocks it was worse in both halves. No proven advantage.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.4 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.4. So chance alone draws this picture too.
+
+</details>
 
 ### No. 22: New 52-week low
+
+**The price is lower than at any close of the past year.**
 
 <p align="center">
   <picture>
@@ -603,23 +1100,43 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The lowest closing price of a year, and the first one for at least 20 days.
+**What happened?**<br>
+For a year no close was below €100. Today the stock closes at €98.
 
-**Example:** For a year no close was below €100. Today the stock closes at €98.
+**What risk could arise?**<br>
+Everyone who bought at a closing price of the last year now has a loss. Some may sell as soon as the price recovers a little, and that could slow every rebound. A long fall can also mean that the business is getting worse.
 
-**How to read it:** Weakness over a long time.
+**What would strengthen this view?**<br>
+The price stays below €100, the low before, and the company's figures get weaker too.
 
-**What may be behind it:** Everyone who bought at a closing price of the last year now has a loss. Some may sell as soon as the price recovers a little.
+**What speaks against it?**<br>
+A close back above €100: then the new low did not last. If the business is healthy, a low price can even interest patient investors. There are two typical mistakes: "It cannot fall any lower" (it can) and taking a low price for a cheap company.
 
-**What would support this:** The price stays below €100, the low before.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close back above €100. Then the new low did not last.
+- The lowest close of 250 trading days, which is about a year
 
-**The typical mistake:** "It cannot fall any lower." It can. A low price is not the same as a cheap company.
+- The last such low was at least 20 days ago, so a steady fall is not named every day
+
+- Cryptocurrencies are traded every day, so 250 days are only about eight months. There the name is "new 250-day low"
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.1 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.2. So chance alone draws this picture too.
+
+</details>
 
 ## Phases
 
 ### No. 23: Rising phase
+
+**For weeks the price has been climbing, with small dips in between.**
 
 <p align="center">
   <picture>
@@ -628,19 +1145,45 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price climbs, with small dips in between.
+**What happened?**<br>
+A stock rises from €90 to €108 in seven weeks. On the way it dips from €95 to €93 and from €101 to €99. Such dips belong to the rise.
 
-**Example:** A stock rises from €90 to €108 in seven weeks. Small dips in between belong to it.
+**What opportunity could arise?**<br>
+Buyers have been stronger than sellers for weeks. Such a rise (uptrend) can last longer than many expect. Those who hold the stock could profit as long as it goes on.
 
-**How to read it:** Strength over the last weeks.
+**What would strengthen this view?**<br>
+Each dip ends higher than the one before, and new highs follow.
 
-**What would support this:** Each dip ends higher than the one before, and new highs follow.
+**What speaks against it?**<br>
+A close below €99, the last dip. One small dip alone does not end the phase. The typical mistake is to think that the phase tells you about tomorrow. It describes the last weeks, and its end only shows afterwards.
 
-**What would speak against it:** A close below €99, the last dip. One small dip alone does not end the phase.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**The typical mistake:** Thinking the phase tells you about tomorrow. It describes the last weeks. Its end only shows afterwards.
+- CaSa cuts the last months into stretches that rise, fall or move sideways, and names the newest one. It measures the closing prices in usual daily ranges, so calm and lively stocks are judged alike
+
+- A short calm belongs to the rise. A quick jump up and back to the old level is no phase, one that stays is
+
+- It needs at least 100 days with a daily high and low, so there are no phases for cryptocurrencies
+
+- All steps: [Phases](glossary.md#phases-beta)
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. A related test, buying when the price comes back to its rising 200-day average, was right in 56.6% of the cases, against 55.5% on ordinary days. No proven advantage.
+
+**Does CaSa see the phases like a person?** On 40 real charts judged by a person it found the whole order on 24. On the others at least one phase was missing, too many or different.
+
+**Can it change afterwards?** Yes. The newest days are the hardest to judge: a new close can turn the newest phase over. Of the older days about 3 of 100 changed from one day to the next.
+
+</details>
 
 ### No. 24: Falling phase
+
+**For weeks the price has been falling, with small rebounds in between.**
 
 <p align="center">
   <picture>
@@ -649,19 +1192,45 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price falls, with small rebounds in between.
+**What happened?**<br>
+A stock falls from €110 to €92 in seven weeks. On the way it rebounds from €105 to €107 and from €99 to €101. Such rebounds belong to the fall.
 
-**Example:** A stock falls from €110 to €92 in seven weeks. Small rebounds in between belong to it.
+**What risk could arise?**<br>
+Sellers have been stronger than buyers for weeks. Such a fall (downtrend) can last longer than many expect, and whoever buys early could sit on a loss for a long time.
 
-**How to read it:** Weakness over the last weeks.
+**What would strengthen this view?**<br>
+Each rebound ends lower than the one before, and new lows follow.
 
-**What would support this:** Each rebound ends lower than the one before, and new lows follow.
+**What speaks against it?**<br>
+A close above €101, the last rebound. One small rebound alone does not end the phase. The typical mistake is to buy every small rebound: inside a fall there are many days with a plus.
 
-**What would speak against it:** A close above €101, the last rebound. One small rebound alone does not end the phase.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**The typical mistake:** Buying every small rebound. Inside a fall there are many days with a plus.
+- CaSa cuts the last months into stretches that rise, fall or move sideways, and names the newest one. It measures the closing prices in usual daily ranges, so calm and lively stocks are judged alike
+
+- A short calm belongs to the fall. A quick drop and back to the old level is no phase, one that stays is
+
+- It needs at least 100 days with a daily high and low, so there are no phases for cryptocurrencies
+
+- All steps: [Phases](glossary.md#phases-beta)
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether a falling phase is followed by lower or higher prices than usual is not known.
+
+**Does CaSa see the phases like a person?** On 40 real charts judged by a person it found the whole order on 24. On the others at least one phase was missing, too many or different.
+
+**Can it change afterwards?** Yes. The newest days are the hardest to judge: a new close can turn the newest phase over. Of the older days about 3 of 100 changed from one day to the next.
+
+</details>
 
 ### No. 25: Sideways phase
+
+**For weeks the price has been moving up and down without getting anywhere.**
 
 <p align="center">
   <picture>
@@ -670,21 +1239,47 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price moves up and down without getting anywhere.
+**What happened?**<br>
+A stock falls to €95. After that it swings between €94 and €99 for five weeks.
 
-**Example:** A stock falls to €95. After that it swings between €94 and €99 for five weeks. A short move out of this range and back does not end the phase.
+**Why is it interesting?**<br>
+Buyers and sellers are about equally strong. After a fall this can be a pause or the start of a bottom, after a rise a pause or the start of a top. The edges of the range show you where a decision could come.
 
-**How to read it:** Direction still open.
+**What would strengthen this view?**<br>
+For a direction: the price leaves the range between €94 and €99 and stays outside.
 
-**What would support this:** The price keeps turning between €94 and €99.
+**What speaks against it?**<br>
+Against a direction: it keeps turning inside the range. A short move out and back does not end the phase. The typical mistake: "Nothing is happening, so nothing will." A sideways phase can end upwards or downwards.
 
-**What would speak against it:** The price leaves this range and stays outside. A short move out and back does not count.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**The typical mistake:** "Nothing is happening, so nothing will." A sideways phase can end upwards or downwards.
+- CaSa cuts the last months into stretches that rise, fall or move sideways, and names the newest one. It measures the closing prices in usual daily ranges, so calm and lively stocks are judged alike
+
+- A short calm inside a rise or a fall is only a pause, one of several weeks is a phase. A short move out of the range and back does not count. Slow drifting is sideways too
+
+- It needs at least 100 days with a daily high and low, so there are no phases for cryptocurrencies
+
+- All steps: [Phases](glossary.md#phases-beta)
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. CaSa has not measured either which way sideways phases usually end.
+
+**Does CaSa see the phases like a person?** On 40 real charts judged by a person it found the whole order on 24. On the others at least one phase was missing, too many or different.
+
+**Can it change afterwards?** Yes. The newest days are the hardest to judge: a new close can turn the newest phase over. Of the older days about 3 of 100 changed from one day to the next.
+
+</details>
 
 ## Without a counterpart
 
 ### No. 26: Narrow price range
+
+**The price moves less than at any time in the last six months.**
 
 <p align="center">
   <picture>
@@ -693,21 +1288,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price moves less than at any time in the last six months.
+**What happened?**<br>
+A stock used to swing between €94 and €106. Now it only moves between €99 and €101.
 
-**Example:** A stock used to swing between €94 and €106. Now it only moves between €99 and €101.
+**Why is it interesting?**<br>
+Buyers and sellers seem to agree on the price for now, or many are waiting for news such as quarterly figures. Many books say that a larger move often follows such calm. It may be worth looking up which date comes next.
 
-**How to read it:** Direction still open.
+**What would strengthen this view?**<br>
+For a direction: a clear close outside the range of €99 to €101. Even then the price can still turn back.
 
-**What may be behind it:** Buyers and sellers may agree on the price for now, or many are waiting for news such as quarterly figures.
+**What speaks against it?**<br>
+Against a direction: as long as the price stays inside, there is nothing to read from it. The typical mistake: "A big move is coming, and it goes up." Nobody can read the direction from the calm.
 
-**What would support this:** The price stays between €99 and €101. As long as it does, there is nothing to read from it.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A clear close outside this range. Only then does the price show a direction, and it can still turn back.
+- CaSa measures the width of the [Bollinger Bands](glossary.md#bollinger-bands). They lie closer together the less the price moves
 
-**The typical mistake:** "A big move is coming, and it goes up." Calm often ends with a larger move, but nobody can read its direction from it.
+- The width today is smaller than on any other of the last 125 days, about six months of trading
+
+- It only stands at the top when nothing else has happened
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 2.1 of 100 days. On made-up prices, where a coin decides between up and down, it was 2.0. So chance alone draws this picture too.
+
+</details>
 
 ### No. 27: Back at the old resistance
+
+**The price is back at the hurdle it broke through: now it is being tested.**
 
 <p align="center">
   <picture>
@@ -716,21 +1331,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a breakout the price has come back to the level it broke through.
+**What happened?**<br>
+A stock breaks through €100, rises to €106 and is now back at €100.50.
 
-**Example:** A stock breaks through €100, rises to €106 and is now back at €100.50.
+**Why is it interesting?**<br>
+Here it could show whether the breakout was real. Some who bought early may be taking their profit. Others may have waited for just this lower price. If they are strong enough, the old ceiling becomes a floor.
 
-**How to read it:** Open: the breakout is being tested.
+**What would strengthen this view?**<br>
+For the breakout: the price turns up again without a close below €100. A clear rise makes it No. 11.
 
-**What may be behind it:** Some who bought early may be taking their profit. Others may have waited for this lower price.
+**What speaks against it?**<br>
+Against the breakout: a close below €100. CaSa then calls it No. 14 or, after more than ten days, No. 29. The typical mistake is to decide too early. On this day both ways are still open.
 
-**What would support this:** For the breakout: the price turns up again without a close below €100. A clear rise makes it No. 11.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** Against the breakout: a close below €100. CaSa then calls it No. 14 or, after more than ten days, No. 29.
+- A breakout (No. 9) within the last 30 days
 
-**The typical mistake:** Deciding too early. It is still open: it may become No. 11 (held), No. 14 (failed) or No. 29 (lost).
+- After it the price had closed at least one usual day above the old resistance
+
+- Now it is at most half a usual day above it or inside its price area, with no close below the area since the breakout
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 2.0 of 100 days. On made-up prices, where a coin decides between up and down, it was 2.6. So chance alone draws this picture too.
+
+</details>
 
 ### No. 28: Back at the old support
+
+**The price has climbed back to the floor it fell through: now it is being tested.**
 
 <p align="center">
   <picture>
@@ -739,21 +1374,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** After a fall below a support the price has come back up to that level.
+**What happened?**<br>
+A stock falls through €100 to €94 and is now back at €99.50.
 
-**Example:** A stock falls below €100 to €94 and is now back at €99.50.
+**Why is it interesting?**<br>
+Here it could show whether the fall was more than a slip. Some may see the lower price as a bargain. Others may use the return to €100 to get out. If they are in the majority, the old floor becomes a ceiling.
 
-**How to read it:** Open: the fall is being tested.
+**What would strengthen this view?**<br>
+For a recovery: a close above €100. CaSa then calls it No. 13.
 
-**What may be behind it:** Some may see the lower price as a bargain. Others may use the return to €100 to get out.
+**What speaks against it?**<br>
+Against a recovery: the price turns down again without a close above €100. A clear fall makes it No. 12. The typical mistake is to take the way back for a rescue. On this day both ways are still open.
 
-**What would support this:** For the fall: the price turns down again without a close above €100. A clear fall makes it No. 12.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** Against the fall: a close above €100. CaSa then calls it No. 13.
+- A fall below support (No. 10) within the last 30 days
 
-**The typical mistake:** Taking the way back for a rescue. It is still open: it may become No. 12 (confirmed) or No. 13 (regained).
+- After it the price had closed at least one usual day below the old support
+
+- Now it is at most half a usual day below it or inside its price area, with no close above the area since the fall
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 2.2 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.8. So chance alone draws this picture too.
+
+</details>
 
 ### No. 29: Breakout lost
+
+**A breakout held for weeks and has failed after all.**
 
 <p align="center">
   <picture>
@@ -764,21 +1419,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** The price stayed above a resistance for more than ten days and then fell below it after all.
+**What happened?**<br>
+A stock breaks through €100, reaches €106 and stays above €100 for four weeks. Then it closes at €98.
 
-**Example:** A stock breaks through €100 and stays above it for four weeks. Then it closes at €98.
+**What risk could arise?**<br>
+The buyers who carried the price for weeks may have become fewer. Everyone who bought above €100 now has a loss, and that is more people than after a quick failure. If they want to get out, rebounds could end early.
 
-**How to read it:** Setback after strength.
+**What would strengthen this view?**<br>
+The price stays below €100 and moves away from it.
 
-**What may be behind it:** The buyers who carried the price for four weeks may have become fewer. Those who bought above €100 now have a loss, and some may want to get out.
+**What speaks against it?**<br>
+A close back above €100, and even more one above €106, the high after the breakout. The typical mistake is to mix it up with No. 14. There the price falls back within ten days, here later, by day 40.
 
-**What would support this:** The price stays below €100 and moves away from it.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** A close back above €100, and even more one above €106, the high after the breakout.
+- First No. 9: a breakout
 
-**The typical mistake:** Mixing it up with No. 14. There the price falls back within ten days, here later, by day 40.
+- Then, on day 11 to 40 after it, the first close below the whole price area of the old resistance. The price is still there
+
+- After day 40 CaSa no longer watches the breakout, so a later fall does not get this name
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.8 of 100 days. On made-up prices, where a coin decides between up and down, it was 1.0. So chance alone draws this picture too.
+
+</details>
 
 ### No. 30: Record volume
+
+**More shares were traded than on any of the last 100 days: something has moved many people.**
 
 <p align="center">
   <picture>
@@ -787,21 +1462,41 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** More shares were traded than on any of the last 100 days.
+**What happened?**<br>
+Usually about 1 million shares change hands. Today it is 4 million, while the price goes from €100 to €101.
 
-**Example:** Usually about 1 million shares change hands. Today it is 4 million, while the price goes from €100 to €101.
+**Why is it interesting?**<br>
+So much trading rarely comes without a reason: quarterly figures, news, a large investor, or a day on which index funds rearrange their shares. If the reason changes the company itself, a larger move could follow, up or down.
 
-**How to read it:** Open. Look for the reason.
+**What would strengthen this view?**<br>
+You find such a reason, and the price moves clearly on the days after.
 
-**What may be behind it:** Quarterly figures, news, a large investor, or a day on which index funds have to rearrange their shares.
+**What speaks against it?**<br>
+There is only a technical reason, such as a change in an index, and volume and price are soon back to normal. The typical mistake: "Everyone is buying." For every share bought, one is sold. Volume says how much was traded, not who is right.
 
-**What would support this:** You find a reason that changes something about the company itself, and the price moves clearly on the days after.
+<details>
+<summary>How does CaSa recognise this situation?</summary>
 
-**What would speak against it:** There is only a technical reason, such as a change in an index, and volume and price are back to normal soon.
+- The trading volume of the day is higher than on each of the 99 trading days before
 
-**The typical mistake:** "Everyone is buying." For every share bought, one is sold. Volume says how much was traded, not who is right.
+- The message says how many times the usual volume it was. The direction of the price plays no part
+
+- Only on the day itself
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+**Tested for gains?** No. Whether the price does better or worse than usual after it is not known.
+
+**Chance or not?** In a count of 134 assets the name stood on 0.6 of 100 days. On made-up prices, where a coin decides between up and down, it was 0.7. So chance alone draws this picture too.
+
+</details>
 
 ### No. 31: Phase not clear
+
+**A number from an earlier version. CaSa no longer gives it.**
 
 <p align="center">
   <picture>
@@ -810,11 +1505,27 @@ Every daily message names the situation of the price, with a fixed number. Look 
   </picture>
 </p>
 
-**What has happened:** CaSa no longer gives this number: the newest phase is always rising, falling or sideways.
+**What happened?**<br>
+A stock had fallen from €110 to €92 and had moved between €92 and €96 for two weeks. At that time CaSa left open whether this was a pause or a new phase. Today the newest phase is always [rising](#no-23-rising-phase), [falling](#no-24-falling-phase) or [sideways](#no-25-sideways-phase).
 
-**Example:** You may still find No. 31 in older lines of your file `situations.csv`. A stock had fallen from €110 to €92 and had moved between €92 and €96 for two weeks.
+**Why is the number still here?**<br>
+You may still find No. 31 in older lines of your file `situations.csv`. The number stays reserved so that these lines can still be read. It points neither to an opportunity nor to a risk.
 
-**The typical mistake:** Giving the number a new meaning. It stays reserved, so that old lines can still be read.
+**The typical mistake:** giving the number a new meaning.
+
+<details>
+<summary>How does CaSa recognise this situation?</summary>
+
+Not any more: there is no rule for it in the program.
+
+</details>
+
+<details>
+<summary>What do the historical tests show?</summary>
+
+Nothing: it was not tested, and it no longer comes.
+
+</details>
 
 ## Good to know
 

@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Documentation
+
+- [Situations from 1 to 31](docs/situations.md): every entry is written anew for beginners. It says in plain words what has happened, which opportunity or risk could follow, what would strengthen this view and what speaks against it. Two folded blocks hold the exact rules and what the tests on past prices showed, also when there was no test
+
 ## [0.1.43b1] – 2026-12-24 (beta)
 
 ### Changed

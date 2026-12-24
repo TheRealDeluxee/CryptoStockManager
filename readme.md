@@ -189,7 +189,7 @@ Find a command and see how to use it.
 Read a message and its chart.
 
 **[Situations from 1 to 31](docs/situations.md)**<br>
-Look up the number of your message: a picture, an example and the typical mistake.
+Look up the number of your message: what has happened, which opportunity or risk could follow, and what to watch next.
 
 **[Glossary](docs/glossary.md)**<br>
 What each figure means and how it is calculated.
