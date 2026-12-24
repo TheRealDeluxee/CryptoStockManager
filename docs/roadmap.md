@@ -149,7 +149,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **The Guide:** a button below a message asks Claude for an assessment in plain language. It rates the
   situation for the next three months (Attractive, Balanced, Unattractive or Insufficient data), looks back at
   its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
-  comes as a file for any AI chat.
+  comes as a file for any AI chat, which then answers like a magazine article.
 - [x] **Risk profile:** cautious, balanced or risk-taking. The Guide's answer says in a line of its own whether a purchase fits it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF.

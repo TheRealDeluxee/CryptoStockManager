@@ -641,6 +641,26 @@ answer and send it to the bot:
 | `/plan_alert <symbol>` | the suggested plan (instead of the button **Save as plan** of the API answer) |
 | `/event_alert <symbol>` | the confirmed dates of the next 4 weeks (instead of the button **Save dates**) |
 
+#### How the answer is built
+
+You can stop reading at any point.
+
+**10 seconds**<br>
+A headline with the main question, and one line with what **your own strategy** foresees today, for example
+`Your strategy foresees: wait`. Without a strategy, a target or a plan of yours this line is left out.
+
+**One minute**<br>
+A short summary: why, what speaks against it and what would change the judgement. Directly below it your **3-month plan**
+with the block to copy, or "No plan:" with the reason and the price level you can watch yourself. Then the **dates** of the
+next four weeks, also as a block to copy, and **At a glance** with the most important figures.
+
+**Five minutes or more**<br>
+An article about the asset. Its headlines already tell the main results. It explains the business, the price, what speaks
+against it, how the plan is calculated and how the next three months could go. Then come the five years, whether the
+company fits your strategy, open questions and the sources.
+
+New terms are explained first and named in brackets: "the price fell unusually fast lately (RSI 28)".
+
 #### Ask follow-up questions
 
 With **Guide (File)**, upload the file to your AI app. After the first answer, stay in the same chat and ask about
@@ -684,12 +704,9 @@ the bot.
 <details>
 <summary>Details: what the file asks for, typed command</summary>
 
-- The file holds the same data and rules as the Guide (API) and asks for the same short answer. The AI may search
+- The file holds the same data, checks and rules as the Guide (API). Only the form of the answer differs. The AI may search
   the web as often as it needs.
-- Below the short answer the file asks for a section **At a glance** with at most four lines of CaSa's risk
-  figures. Then **Details** with everything behind it in at most six subsections: every check whose result
-  matters with that result, the news with links, the figures used and the scenarios for three months. At the end
-  an **Appendix** with the plan block, the dates block, the last close of the data and the sources.
+- CaSa does not see the answer. So the AI itself compares the plan with your risk profile, and no button saves it.
 - Any AI app that takes text files and can search the web works. The request was written for and tested with
   Claude.
 - An answer in an AI app makes no entry in the Guide journal.
@@ -736,7 +753,7 @@ The two Record buttons stay after saving.
 
 - **At a glance** starts with `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data. That is the
   Guide's rating for the next three months. With a [risk profile](configuration.md#risk-profile) a second line says whether a
-  purchase fits it (in an AI app it reads `Profile fit:` and CaSa cannot check it). For a single company
+  purchase fits it (with Guide (File) it reads `Profile fit:` and CaSa cannot check it). For a single company
   `Strategy fit:` says whether it belongs into your portfolio at all ([what it means](glossary.md#strategy-fit)). Then CaSa's own figures follow: the Investment risk, and
   `Price condition:` No plan, Not yet met, Met, Invalidated or Unable to verify, with the condition CaSa watches.
   With a stop in the plan also `Potential`, `Downside to stop`, `Risk distance` in daily ranges and the

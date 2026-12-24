@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42"
+VERSION = "0.1.43b1"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -861,44 +861,178 @@ EVENT_COMMAND_HEAD = """Dates as exactly this code block inside section 3 (what 
 {command}
 """
 
-# Guide (File) only (the user's wish of 14/12/2026): the AI app costs nothing per search or word, so no search limit,
-# and below the short answer (the same as the API's) a section "# Details" without a word limit.
+# Guide (File) only: the AI app costs nothing per search or word, so no search limit (14/12/2026), and the answer is an
+# article with three reading depths (the user, 24/12/2026) instead of the short answer with details and appendix.
+# The data, the checks and the rules are the same as in the API request: only the passages below differ.
 API_SEARCH_RULE = ("Do the full check in the background; the visible answer stays short. Stop when the main reason, "
                    "the strongest counter-evidence and the next event are supported. You have at most 20 web "
                    "searches, failed ones included: combine related topics in one search, the most important first "
                    "(latest results or news, the cause of the largest move, the dates), and never start more "
                    "searches at once than you have left - a batch over the limit fails as a whole.")
-FILE_SEARCH_RULE = ("Do the full check: the short answer stays short, everything else goes into the details at its "
-                    "end (see DETAILS). There is no limit on web searches here: search as much as the check needs, "
+FILE_SEARCH_RULE = ("Do the full check: the upper part of the answer stays short, everything that matters goes into the "
+                    "detailed part (see FORM). There is no limit on web searches here: search as much as the check needs, "
                     "the most important first (latest results or news, the cause of the largest move, the dates), "
                     "and combine related topics in one search.")
-FILE_DETAILS = """
+# passages of the Guide task and what they say in the file; each must be there (checked below, at the start)
+FILE_CHANGES = [
+    ('a short guide for a beginner without stock-market knowledge',
+     'a personal finance article for a beginner without stock-market knowledge'),
+    (API_SEARCH_RULE, FILE_SEARCH_RULE),
+    ('Technical figures only when they change what I should do.',
+     'In the upper part technical figures only when they change what I should do; the detailed part explains the others that matter.'),
+    ('for my saved plan they stand in Plan check, for a plan you suggest CaSa shows them below your block, so write no ratio of '
+     'your own.',
+     'for my saved plan they stand in Plan check (use them as given). For a plan you suggest compute them the same way, because '
+     'CaSa does not read this answer: potential = sell-zone / entry - 1, fall = 1 - stop-plan / entry, ratio = (sell-zone - '
+     'entry) / (entry - stop-plan); entry is the buy-zone (its upper price), in a pure breakout plan break-above, with holdings '
+     "today's price."),
+    ('the size of a first buy is loss budget / (entry - stop) in euro; without one give no euro amount',
+     'the number of shares of a first buy is loss budget / (entry - stop-plan), times the entry its amount in euro; without one '
+     'give no amount'),
+    ('the full date with the year first, no other date in the line', 'the full date first, no other date in the line'),
+    ('the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain")',
+     'say what the plan really does (e.g. "it limits the downside, no new buying", not "it protects the gain")'),
+    ('never move a level just to match a headline', 'never move a level just to match a sentence'),
+]
+# after the commands for the bot are in (guide_request)
+FILE_DATES = [('block inside section 3 (what speaks against it), before "Still open"', 'block in the section "# Dates"')]
+FILE_PROFILE = [
+    ('CaSa checks the risk class and the ratio of the plan itself.',   # the order of classes.checked_fit
+     'CaSa does not read this answer, so check the line yourself; the first that applies counts: (1) "Unattractive", one of my '
+     'rules stands against it, or the class is above the highest one for a small first part ("a small first part in every '
+     'class" excludes none) - "Does not fit"; (2) insufficient data, no stop with room up, a ratio below my minimum or an open '
+     'entry condition - "Not yet"; (3) the class is above the one for a full purchase, or the results are close - "First '
+     'part"; (4) otherwise "Fits".'),
+]
+FILE_STRATEGY = [
+    ('Name at most one alternative in the short answer, as "worth checking"', 'Compare as described there, but put forward at most one alternative, as "worth checking"'),
+    ('The section for it stands directly before "# 5-year plan", with the fixed headline "# Does it fit your strategy?" and at '
+     'most 80 words: what', 'The section for it stands directly behind the one on the five years (see FORM), with the headline '
+     '"# Does it fit your strategy?": what'),
+]
+FILE_ALTERNATIVES = [
+    ('One subsection of the details, "Alternatives", holds the strategy check in full. For', 'The section ends with the alternatives. For'),
+    ('in one table with the same criteria for all:', 'with the same criteria for all, as one short block per company (a table '
+     'would be too wide for the phone):'),
+]
+# the sections 2 to 6 of the short answer hold what has to be checked and said: in the file as parts of the article
+FILE_POINTS = {
+    '2': [('2. Why (its own headline, see FORM), at most two paragraphs, with the points that carry the rating for this asset:',
+           '- The business, its price and the news - the points that carry the rating for this asset:'),
+          ('rates and dollar in one or two sentences, only when they change the rating', 'rates and dollar only when they change '
+           'the rating')],
+    '3': [('3. What speaks against it (its own headline, see FORM), one paragraph:', '- What speaks against it:'),
+          (' Then, if there are any, the confirmed dates of the next 4 weeks that can change the situation as the dates block '
+           'below. As the last line "Still open: ..." when needed (see Style).', '')],
+    '4': [('4. "# 3-month plan": my entry pattern in one short connected paragraph, no list of checks:',
+           '- The plan in detail: my entry pattern in connected text, no list of checks:'),
+          ('Then in a second paragraph the condition', 'Then the condition'),
+          ('; then the block below for a justified new plan or a justified change; when my active plan stays as it is, one '
+           'sentence starting with "Plan unchanged:" and no block (a block that repeats it would start the plan again); otherwise '
+           'one sentence starting with "No plan:" that names its reason (e.g. "No plan: no defensible stop below the support at '
+           '... €").',
+           '. For a plan with a block show the calculation step by step so that I can follow it: entry, stop-plan, potential, fall '
+           'and ratio, and the size of a first buy only with a loss budget of my strategy (see PLAN).')],
+    '5': [('5. "# 5-year plan" - for an investment, not trading:', 'The 5-year plan - for an investment, not trading:')],
+    '6': [('6. "# Checked, nothing relevant", only when needed: one or two short sentences', '"Checked, nothing relevant:", only '
+           'when needed: one or two short sentences')],
+}
+FILE_STYLE = [
+    ('no bare jargon or abbreviations (EPS, P/E, EMA, SMA, ATR, higher low, holds, breakout, tranche, neckline). A term I meet in '
+     "CaSa's own messages (RSI, support, resistance, Chart Activity) may follow once in round brackets after its plain "
+     'description (angle brackets stand only in the code blocks), e.g. "the price fell unusually fast lately (RSI 28)".',
+     'then the technical term once in round brackets, so that I learn it along the way (angle brackets stand only in the code '
+     'blocks): "the price fell unusually fast lately (RSI 28)", "the price rose above an important level (breakout)", "the price '
+     'comes back to a level it has broken upwards (retest)", "on a typical day the price moves by about 3 € (ATR14)", "an area '
+     'where the price often turned down (resistance)", "the price is 18 times the yearly profit (price/earnings ratio)", "money '
+     'left after the necessary investments (free cash flow)". Explain a term where it first appears and use it freely '
+     'afterwards; a term that explains nothing here stays out.'),
+    ('At most two key figures per section besides dates.',
+     'In the summary at most three figures besides dates; in the detailed part as many as the explanation needs, each with what '
+     'it means here.'),
+    ('Say each point once - no repetition across sections.',
+     'The detailed part deepens the summary and never repeats it; say each point once there.'),
+    ('name it only if it could change the judgement, in one last line "Still open: ..." with at most three short, concrete '
+     'points, each marked', 'name it only if it could change the judgement, in the last section behind "Still open:" as short, '
+     'concrete points, each marked'),
+    ('Say each gap (missing pattern, no plan, open data) once, in the section where it belongs.',
+     'Name a gap (missing pattern, no plan) in the upper part in one short sentence and explain it once in the detailed part.'),
+]
+FILE_FORM = """
+FORM
+English. Explain as simply as possible, analyse as thoroughly as necessary: an article like in a good business paper or an independent consumer magazine, critical, calm and clear for someone who knows nothing about the stock market. Whoever stops after 10 seconds knows what my strategy foresees, after one minute the reasons, the plan and the dates; the detailed part has no word limit, but each section has to help me understand the judgement. I read it on the phone: short paragraphs of connected text, few lists, no table with more than three columns, no disclaimer. "Short verdict" in this request means parts 1 to 3.
 
-DETAILS (only in this request)
-After the short answer (the 5-year plan, or "Checked, nothing relevant" when there is one), one more section "# Details" to read later: what stands behind the short answer and helps to check it. It goes deeper than the short answer instead of repeating it, as connected text in at most six subsections with their own headlines, only those that matter for this asset (e.g. the business and its latest results, the news and the cause of the largest move, the price in CaSa's data, the market and rates, the risks with the scenarios for the next three months and what would show each one, the 5-year reason): every check whose result matters for the judgement, with that result (a check without one stays a name in "Checked, nothing relevant"), the news and results with date and source (links allowed here), the figures from CaSa's data you used and how you read them, and what you searched but did not find. Each subsection rests on figures from CaSa's data or on dated sources; leave out what rests on neither. Short lists and tables are allowed here, in plain words as above.
-At the very end, one more section "# Appendix": the plan block and the dates block (in this request they stand here; where their sections above would have them, one sentence says that they are in the appendix; without a plan block the appendix repeats the reason of the "No plan:" sentence in a few words, never a bare "no plan"), the close CaSa's data end with, and the sources with date and link. The limits of FORM (words, key figures, no tables or links) apply to the short answer only; it keeps its form and stands on its own: whoever reads only the short answer knows how the situation is rated."""
-# "At a glance": CaSa adds it to the API answer itself (with_glance); in the file the AI app writes it from part A
-GLANCE_API_RULE = ('CaSa shows "At a glance" itself below your short verdict: your rating, the price condition, the '
-                   'potential and the ratio from Plan check, the investment risk, the market stress or '
-                   'the mood, my position and its loss to stop-plan in euro, and the price levels of my plan. Do not '
-                   'repeat these figures; name them only where they change the rating. ')
-GLANCE_FILE_RULE = ('Below the short verdict, one more section "# At a glance" with at most seven short lines from '
-                    "CaSa's data, figures unchanged (the word limit and the limit of key figures do not apply to it): the "
-                    'price condition and, when Plan check gives them, potential, downside to stop, risk distance in '
-                    'daily ranges and the potential/risk ratio; the '
-                    'investment risk (class, compared with the world stock market, largest fall), the market stress or '
-                    'the mood, my position (value and share of my holdings) and its loss to stop-plan and in a fall like '
-                    'the largest of the last five years; leave out a line without data. ')
-# in the file the plan and dates blocks stand in the appendix (FILE_DETAILS)
-FILE_BLOCK_PLACES = (('block after its short explanation', 'block in the appendix at the end (see DETAILS)'),
-                     ('block inside section 3 (what speaks against it), before "Still open"',
-                      'block in the appendix at the end (see DETAILS)'))
+THE UPPER PART, in this order, each fact only once:
+1. "# " and a headline of at most twelve words: the name of the asset and today's central question, e.g. "# Nvidia: is the fall a chance or a warning?" It leaves the answer open; a rumour stays a rumour.
+2. "**Your strategy foresees: ...**" with exactly one of these answers. Without holdings: "wait", "a small first part", "the whole planned position" or "no purchase"; with holdings: "keep the position", "keep it and buy a further part", "sell a part" or "sell everything". It follows from my rules, targets and active plan, never from the rating alone, and is no advice of yours: no "recommendation", no "you should". When two answers fit, take the more cautious one. A purchase needs every rule of mine that this size asks for; a sale needs a rule that is met (a daily close below stop-plan, the sell-zone, a target weight that is exceeded, the break of my 5-year reason). It agrees with the line "Profile fit", if there is one: "Fits" - the whole position is possible, "First part" - a small or further part, "Not yet" or insufficient data - wait, "Does not fit" - no purchase; with holdings the last two mean keep the position unless a rule for selling is met. Without a strategy, a target and an active plan leave this line out and say in the summary that CaSa holds no rules of mine.
+3. The summary, 60 to 100 words without a headline: how attractive the situation is and why, the strongest point against it and, as the last sentence, what would change this judgement - the condition for reassessing (see DECISION) and a date by which I check again at the latest (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "Check again at a daily close above 46,304 € or on 15/01/2027 at the latest." A data conflict that changes the rating or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
+4. "# Your 3-month plan": at most three sentences on what is still open in my entry pattern (or that it is complete), what CaSa watches and what I check myself. Then exactly one of: the plan block below for a justified new plan or a justified change; "Plan unchanged:" and one sentence when my active plan stays as it is (a block that repeats it would start the plan again); "No plan:" and one sentence with its reason (e.g. "No plan: no defensible stop below the support at ... €") and the price level I can watch myself, as CaSa sends no message for it. Never build a plan only to have a block.
+5. "# Dates": the dates block below with one sentence on why these dates matter here. The next quarterly results in a sentence of their own, also when they are later than 4 weeks, as confirmed or as an estimate. Without a confirmed date say so, or that it was not checked.
+6. "# At a glance": at most ten list items, each a figure or word with its meaning in a few words; figures of CaSa's data unchanged, no item without data: the price with the day of the close; "Opportunity: Attractive", "Opportunity: Balanced", "Opportunity: Unattractive" or "Opportunity: Insufficient data" (exactly these words, an explanation behind them in round brackets); then "Profile fit: ..." and "Strategy fit: ..." when asked for above; for a company what the quality line says about profit, safety and growth, and its price against its own past and against the companies of that line (say what it is compared with, e.g. "cheaper than at its own past year-ends", never a bare "strong" or "cheap"); the investment risk (class, compared with the world stock market, largest fall); the price condition and, when Plan check gives them, potential, downside to stop, risk distance in daily ranges and the potential/risk ratio; my position (value and share of my holdings) and its loss to stop-plan and in a fall like the largest of the last five years; the market stress or the mood.
+
+THE DETAILED PART
+"# " and the name of the asset with "in detail". Below it sections with "## " headlines written for this asset, each stating its finding, so that the headlines alone tell the main results ("## Sales grow, but more slowly", "## The price recovers, the long downtrend remains"; never a bare "Valuation", "Risks" or "Technical analysis"). Start with what happened and why it matters, tell cause and effect, then the points below in the order that explains this asset best, joined where they belong together. Tell an ETF from its index, largest holdings and industries, a cryptocurrency from its network, its use and the flows of money. Do every check of this request. The points are candidates, not a list to fill: what supports, contradicts or changes the rating, the risk or the plan gets its place with its result; a check that changed nothing is only named in the last section. Each section rests on figures from CaSa's data or on dated sources.
+{business}
+{against}
+- The price in CaSa's data: what the figures show and how you read them, with the largest move and its cause.
+{plan}
+- The next three months: a good, a middle and a bad course, each with what would show it and what it would mean for my plan - no probabilities.
+
+THE LAST SECTIONS
+"# " and the question whether I would want to own the asset for five years. {five}
+{fit}"# Open questions, data and sources": "Still open:" (see Style); {checked} Also what you searched but did not find, the day of the close CaSa's data end with, and the sources with publisher, date and link. In the text a source stands as the publisher's name and the date in round brackets, e.g. "(Reuters, 05/12/2026)"; a link is allowed.
+
+{style}
+
+FOLLOW-UP QUESTIONS (after this answer)
+I may ask about any figure, calculation, source or other scenario, also about data of this request that the article does not mention. Answer under the same rules from CaSa's data and dated sources, show the calculation, and say when something is not in the data or may be out of date. Change your judgement only for a new fact or a mistake and name it, never because I repeat a view. When the plan changes, give the complete block again.
+
+"""
+
+
+def _changed(text, changes, name):
+    """The text with every (old, new) of changes; ValueError when an old passage is not there exactly once."""
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise ValueError(f"Guide (File): {name}: passage not found once: {old[:60]!r}")
+        text = text.replace(old, new)
+    return text
+
+
+def file_task(task, profile=False, fit=False):
+    """The Guide task for the file: the form of the short answer replaced by the article (FILE_FORM), which takes over
+    what the sections 2 to 6 and the style ask for. profile, fit: PROFILE_TASK / STRATEGY_TASK are part of the task."""
+    task = _changed(task, FILE_CHANGES + (FILE_PROFILE if profile else []) + (FILE_STRATEGY if fit else []), 'task')
+    begin, end = task.index('\nFORM\n'), task.index(PLAN_BLOCK_HEAD)
+    lines = task[begin:end].split('\n')
+    points = {}
+    for number, changes in FILE_POINTS.items():
+        point = next(line for line in lines if line.startswith(f'{number}. '))
+        points[number] = _changed(point, changes, f'section {number}')
+    style = _changed(next(line for line in lines if line.startswith('Style: ')), FILE_STYLE, 'style')
+    alternatives = _changed(STRATEGY_DETAILS, FILE_ALTERNATIVES, 'alternatives') if fit else ''
+    form = FILE_FORM
+    for key, value in (('business', points['2']), ('against', points['3']), ('plan', points['4']), ('five', points['5']),
+                       ('fit', f'"# Does it fit your strategy?": see STRATEGY FIT. {alternatives}' if fit else ''),
+                       ('checked', points['6']), ('style', style)):
+        form = form.replace('{' + key + '}', value)
+    return task[:begin] + form + task[end:]
 
 
 # The answer language of the Guide, asked by the bot before each Guide (the user's wish of 13/12/2026): the request
 # stays English (one template, ai_prompt.txt unchanged), one line at its very end asks for another language. The
 # line "Opportunity: ..." stays English (CaSa reads it), the code blocks as specified (the bot reads them).
 GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
+GUIDE_LANGUAGE_FILE = (" below the first headline;", ' in "At a glance";')   # where the lines stand in the file
+# the fixed words of the article in the language of the answer: nothing reads them (CaSa does not see the answer)
+FILE_LANGUAGE_NOTE = {
+    'de': (' Translate all other fixed words and headlines: "Deine Strategie sieht vor: noch warten" (or "eine kleine erste '
+           'Position", "die ganze geplante Position", "kein Kauf", "Position behalten", "behalten und einen weiteren Teil '
+           'kaufen", "einen Teil verkaufen", "alles verkaufen"), "Dein 3-Monats-Plan", "Kein Plan:", "Plan unverändert:", '
+           '"Termine", "Auf einen Blick", "Noch offen:", "Geprüft, nichts Wichtiges:". Write numbers and dates the German '
+           'way outside the code blocks and address me as "du".'),
+    'fr': (' Translate all other fixed words and headlines too, e.g. "Votre stratégie prévoit : attendre", "Pas de plan :", '
+           '"Encore ouvert :".')}
 GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {language} instead of English. Keep in "
                        "English only the line 'Opportunity: ...' (and 'Profile fit: ...' and the words 'Strategy fit: Good', "
                        "'Limited', 'Poor' or 'Insufficient data') below the first headline; inside the "
@@ -942,7 +1076,7 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
     plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
     '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates".
     language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end.
-    details (file only): no limit on web searches and a section "# Details" below the short answer."""
+    details (file only): no limit on web searches, the answer as an article (file_task)."""
     task = AI_API_TASKS['decision']
     for condition, passage in GUIDE_OPTIONAL if context else ():   # context: {condition: True/False}, None = all
         if not context.get(condition, True):
@@ -956,18 +1090,21 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
                             + '\nFORM\n', 1)
     question, task = without_output_part(question, task)
     if details:
-        task = task.replace(API_SEARCH_RULE, FILE_SEARCH_RULE).replace(GLANCE_API_RULE, GLANCE_FILE_RULE) + (
-            FILE_DETAILS.replace('At the very end, one more section', STRATEGY_DETAILS + 'At the very end, one more section')
-            if context and context.get('fit') else FILE_DETAILS)
+        task = file_task(task, profile=bool(context and context.get('profile')), fit=bool(context and context.get('fit')))
     if plan_command:
         task = task.replace(PLAN_BLOCK_HEAD, PLAN_COMMAND_HEAD.format(command=plan_command))
     if event_command:
         task = task.replace(EVENT_BLOCK_HEAD, EVENT_COMMAND_HEAD.format(command=event_command))
     if details:
-        for old, new in FILE_BLOCK_PLACES:
-            task = task.replace(old, new)
+        task = _changed(task, FILE_DATES, 'dates')
     note = GUIDE_LANGUAGE_NOTE.format(language=GUIDE_LANGUAGES[language]) if language in GUIDE_LANGUAGES else ''
+    if details and note:
+        note = _changed(note, [GUIDE_LANGUAGE_FILE], 'language') + FILE_LANGUAGE_NOTE.get(language, '')
     return question + task + note
+
+
+for _context in (None, dict(profile=True, fit=True)):   # a passage that no longer fits is found at the start and in the tests
+    guide_request('', details=True, context=_context, language='de')
 
 
 GUIDE_RULE = re.compile(r'[-–—_*]{3,}')   # a separator line such as "---": not shown

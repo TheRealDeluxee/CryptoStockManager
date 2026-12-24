@@ -225,6 +225,8 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 **Updates in December 2026**
 
+- The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. (beta)
+- A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example. (beta)
 - Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day.
 - A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". The folded part of the message explains it in plain words and says whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast.
 - **Rising, falling and sideways phases** of the price are named in the message. The newest phase can still change with the next days.

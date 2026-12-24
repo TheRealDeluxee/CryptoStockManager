@@ -354,6 +354,10 @@ Guide (API): Claude
 Guide (File): None from CaSa<br>
 Guide (API): Anthropic bills each request
 
+**The answer**<br>
+Guide (File): An article. Short at the top, everything explained below. [How it is built](commands.md#how-the-answer-is-built)<br>
+Guide (API): Short, for a message in Telegram
+
 **Follow-up questions**<br>
 Guide (File): Yes, in your AI app. [See an example conversation.](commands.md#ask-follow-up-questions)<br>
 Guide (API): No, one reply per request
@@ -370,7 +374,7 @@ it goes to Anthropic. See [Privacy](../PRIVACY.md#the-guide-and-ai-services).
 A plan or a date the AI proposes is saved only when you tap the button below the answer.
 
 <details>
-<summary>What the Guide answer contains</summary>
+<summary>What the answer of Guide (API) contains</summary>
 
 - **Short verdict:** a headline with the main finding and three or four sentences: how attractive the situation
   is, why, what your plan foresees and when to check again (a condition and a date at the latest).
@@ -392,7 +396,7 @@ A plan or a date the AI proposes is saved only when you tap the button below the
 <details>
 <summary>What CaSa sends to the AI</summary>
 
-`/ai_prompt` creates the same request as a file, with an extra section Details and no limit on web searches;
+`/ai_prompt` creates the same request as a file, without a limit on web searches and with an answer in the form of an article;
 `/ai_api_guide` asks the Guide (API) with the same data. The request holds: technical data, support and resistance with risk and reward, chart pattern, Chart Activity, every situation of the day, the phase of the price, the market
 phase of the asset and its market, the long-term trend (50- and 200-week averages, distance to the all-time
 high), the measured facts behind a bottom or top formation, the last 10 daily closes with the largest one-day

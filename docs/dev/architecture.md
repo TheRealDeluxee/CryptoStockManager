@@ -32,7 +32,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   Bitcoin's Fear & Greed line) and `glance_text`, which `_ai_question` puts into `extras['glance']` and `ai_api`
   inserts after the short verdict (`with_glance`; the journal keeps the AI's text). Part A of the prompt:
   `personal_prompt_text`, `func.risk_prompt_text`, `func.stress_prompt_text` / `fear_greed_prompt_text`. The File
-  request swaps `GLANCE_API_RULE` for `GLANCE_FILE_RULE` and adds `FILE_DETAILS` and `FILE_BLOCK_PLACES`.
+  request replaces the part FORM by `FILE_FORM` (`file_task`): the lists `FILE_CHANGES`, `FILE_POINTS` and `FILE_STYLE` name each passage that differs; one that is gone from `AI_API_TASKS` stops the start and the tests.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
 - Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi; only a tag `v<n>.<n>.<n>`;

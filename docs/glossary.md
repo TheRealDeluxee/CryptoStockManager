@@ -1591,7 +1591,7 @@ years. The other way round, a cheap price does not make a company suit you.
 
 **What the Guide looks at.** The business, its debts and its growth; what the company adds to your stocks and ETFs or doubles in
 them; and whether it offers more than your own world ETF. It may name one alternative as "worth checking". With Guide (File) the
-details compare up to three alternatives in a table.
+answer compares up to three alternatives.
 
 **Why does the answer stay the same next time?** A company does not change every week. CaSa keeps the last answer of Guide (API)
 and gives it to the next request. A change needs a reason, and the line then also shows the earlier word.

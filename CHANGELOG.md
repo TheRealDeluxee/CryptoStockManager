@@ -9,8 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b1] – 2026-12-24 (beta)
+
 ### Changed
 
+- **Guide (File)** now asks for an answer that reads like a magazine article: at the top what your own strategy foresees, a short summary, your plan, the dates and the most important figures; below it an article that explains everything step by step ([how the answer is built](docs/commands.md#how-the-answer-is-built)). Data, checks and rules are the same as before. Guide (API) is unchanged
 - The line Situation at the top of a message: a tap on the number and name, for example `No. 9 Breakout`, opens their entry with picture and example, as in the folded part
 - Guide: an investment risk class above your limit no longer stops a plan alert. The Guide suggests the plan as usual when levels and stop are clear, and adds a hint that the risk is above your limit. Whether a purchase fits your risk profile still stands in its own line
 - License: GNU Affero General Public License version 3 (AGPLv3) instead of GPLv3. New: whoever lets others use a changed version over a network must offer them its source code. Nothing changes for using CaSa yourself. Versions up to 0.1.42 are now offered under the AGPLv3 as well; the rights given with their earlier license (GPLv3, the oldest MIT) remain
