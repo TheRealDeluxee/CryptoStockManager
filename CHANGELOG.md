@@ -7,33 +7,41 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [0.1.42b15] – 2026-12-24 (beta)
+## [0.1.42] – 2026-12-24
 
-### Changed
-
-- The button "1 year chart" below `/analyse` is called **Yearly chart**, to fit **Hourly chart**
-- The text below the hourly chart is shorter
-
-### Documentation
-
-- Glossary: the pictures of RSI14, SMA7, ROC5, EMA and Bollinger Bands are animated; with reduced motion the still picture stays
-- The sample picture of the daily screening shows the numbers of the situations
-- Situations page: No. 11, 12 and 29 show their course in three steps as an animation. The picture of No. 14 was wrong: its price fell back after 12 days, not within ten
-- Comparison: a new part on finding rising, sideways and falling phases, measured on 30 charts against public methods, with its limits
-- Roadmap: more languages in Telegram are planned
-
-## [0.1.42b14] – 2026-12-24 (beta)
+The test versions 0.1.42b1 to 0.1.42b15 as one stable version.
 
 ### Added
 
+- **Chart Activity** replaces the chart score: one number from 0 to 15, for example `Chart Activity: 8/15 (unusual)`, says how unusual today's chart is compared with the last 100 days of the same asset. It has no direction and is no rating. It adds up how far RSI14, SMA7, VMA7, ROC5 and VROC5 are at the edge of these 100 days (outer 10, 5, 2 % = 1, 2, 3 points; volume only when high)
+- **Situation (beta)**: a line in the daily analysis names what is happening, with a fixed number from 1 to 31: `No. 9 Breakout`. The folded part has the figures, the first day, what the name means and all other situations of the day. Some announce themselves with a percentage: the part of the way that is done, not a probability. Each name has its picture and example in [Situations from 1 to 31](docs/situations.md). Situations are descriptions, no signals, and start no alert
+- **Phases (beta)**: the line Situation and the band above the chart say whether the price is in a rising, falling or sideways phase. On 15 real charts kept for the final test the method named the whole order of the phases on 9. The newest phase can still change with the next days
+- `situations.csv`: all situations of every finished trading day. It stays on your device
+- **Risk profile** for the Guide: cautious, balanced or risk-taking, chosen with `/strategy` → Risk profile. The rating stays the same for every profile; a second line says whether a purchase fits yours. Your own rules and your loss budget come first
+- **Strategy fit** in the Guide, for single companies and only with rules or targets in `/strategy`: Good, Limited, Poor or Insufficient data. It says whether the company belongs into your portfolio at all and compares it with your world ETF. For this the Guide request holds the list of your stocks and ETFs with target and share **in percent** (no amounts, no crypto), see PRIVACY.md. A line `Comparison ETF: ...` in the strategy text chooses the ETF. The last answer is kept in `strategy_fit.json`
+- `/strategy` → **Strategy text**: read your own rules in the chat and change them. The file before the change stays as `strategy.txt.bak`
 - **Hourly chart**: a button below `/analyse` sends the last 100 hours of a stock or a coin as candles, built like the daily chart, with support, resistance and volume profile of the last 450 hours. For a coin without a price at Binance it is a line. Only a picture, no signal
-- **"CaSa cannot start"**: when a damaged file stops the start, one Telegram message names the file, the line and what to do. Before, only the log had it and Telegram stayed silent
+- **"CaSa cannot start"**: when a damaged file stops the start, one Telegram message names the file, the line and what to do. Before, only the log had it
 
 ### Changed
 
+- **The bars** are a rating in five steps: a full green bar is always good, an almost empty red one always bad. The text behind the bar says the same, for example `<83%` = lower than on 83 % of the days. The lines vsSMA200 and vsIndex end with a word; a line without a rating shows a dash
+- **What do these indicators mean?** (folded part of a message) is shorter: lines that belong together share one text, and a colour is explained where it surprises
+- The signal "Score>6" is called **Activity>6**. It looks at Chart Activity alone, on days up and down and in every trend, and has no direction: no "worth a look", never marked as important; the alarm journal writes `none` as its direction. It comes about 7 instead of 2.6 times a year per asset. The key `score8` in `config.ini` and its settings stay (stocks: info, crypto: alarm)
+- **Oversold** follows a day with Chart Activity above 6 whose figures point down. It comes about as often as before, but often on other days
+- The mark "important" of an alarm looks at Chart Activity and the direction of its figures
+- Daily charts: the volume bars show on the left how many times the usual volume was traded (`1×`, `2×`, `3×`) and next to the last bar the amount. A dashed line marks the usual volume
+- The button "1 year chart" below `/analyse` is called **Yearly chart**
 - The chart of an hourly message (crypto) shows candles instead of a line when Binance has the coin. Figures, zones and alarms are unchanged
-- **The Guide request holds everything a message shows**: every situation of the day (before: only the first) with its first day, since when the phase lasts and why it can differ from the market phase, the place of the RSI among the last 100 days, and how many times the usual volume was traded on the last day. It says when the profit includes dividends
+- The risk line has the form `Investment Risk: 5/7 (medium-high)`
+- The evening table "Daily Screening" shows Chart Activity and the situation. This table and `/portfolio` are complete again with the first daily analysis after the update
+- `/strategy` shows a button with name and % only for the stocks and ETFs that have a target; **➕ Add target** opens the list of the others
+- Every list of assets to tap is in alphabetical order; the order of `assets.ini` stays as it is
+- Pictures and tables in Telegram are readable on a phone without zooming: larger small print, narrower journals, shortened names in button lists
+- **The Guide request holds everything a message shows**: every situation of the day with its first day, since when the phase lasts and why it can differ from the market phase, the place of the RSI among the last 100 days, and how many times the usual volume was traded on the last day. It says when the profit includes dividends
+- Guide: when your entry pattern has everything your strategy requires, the answer says "Your entry pattern is complete". The note of a suggested plan says when your rules already allowed a small first part
 - With your own `ai_prompt.txt` the log names the data your version leaves out
+- Entries of the alarm journal from before keep their old number. After "Back to stable" to 0.1.41 or older, the monthly report counts an entry of Activity>6 as a sell alarm
 
 ### Security
 
@@ -49,136 +57,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Documentation
 
-- Every page was checked against the program; about 40 outdated examples, settings and statements were corrected
-
-## [0.1.42b13] – 2026-12-24 (beta)
-
-### Changed
-
-- **What do these indicators mean?** (folded part of a message) is about a third shorter: lines that belong together share one text (`Momentum (6–7)`), Chart Activity names the unusual values and whether they are high or low, and a colour is explained where it surprises. The table, all calculations, alarms and the Guide request are unchanged
-- The block **Situation** lists the phase, each event and the chart pattern separately, always in this order, and says when the 200-day trend and the phase point in different directions; what there is not is left out
-- The investment risk and the market stress in the folded part are written as sentences; results of the backtest stand in the glossary
-
-## [0.1.42b12] – 2026-12-24 (beta)
-
-### Changed
-
-- **Phases are found by a new method** (band above the chart, line Situation, beta): on 15 real charts kept for the final test it named the whole order of the phases on 9, the method before it on 4. Every day now is rising, falling or sideways: "Unknown", "Sideways?" and the percentage of a phase are gone. The 1-year chart shows the phases of its last 100 days.
-- **No. 31 "Phase not clear" is no longer given.** The number stays reserved for older lines in `situations.csv`.
-
-## [0.1.42b11] – 2026-12-24 (beta)
-
-### Changed
-- Telegram: every list of assets to tap (`/analyse`, Guide, `/smart_alert`, plan, date, purchase, targets without a weight) is in alphabetical order; the order of `assets.ini` stays as it is
-- Guide: when your entry pattern has everything your strategy requires, the answer says "Your entry pattern is complete"; a retest your strategy only welcomes no longer counts as missing. The note of a suggested plan says when your rules already allowed a small first part, instead of always "Only watch for now". The rating itself is unchanged
-- Backtests: the older depot tests also play the signals of one day in 100 random orders and show the costs at which nothing is left and the result when bought one day later; the depot is computed about 25 times faster
-
-## [0.1.42b10] – 2026-12-23 (beta)
-
-### Changed
-- The line **Situation** at the top is short: number and name (`No. 9 Breakout`). The details are in the folded part, in a new block "Situation": the figures, the first day, what the name means, the phase of the price, all other situations of the day and a chart pattern when there is one. Each name links to its picture and example
-- The sentence "No chart pattern was found." and the line "Pattern:" below the folded part are gone; a pattern that was found stands in the block "Situation"
-
-## [0.1.42b9] – 2026-12-23 (beta)
-
-### Added
-- Every **situation** has a fixed number from 1 to 31: `No. 9 Breakout, 1.8% above resistance`. The new page [Situations from 1 to 31](docs/situations.md) explains each with a picture and an example
-- **Early stages:** patterns, breakouts, turns, higher lows, lower highs and phases announce themselves with a percentage and what is missing: `No. 1 Potential double bottom (60%), complete above 101.00 €`, `No. 25 Potential sideways phase (60%), 15 of 25 days`. From 50 % on, after three days in a row, until complete or below 40 %. The percentage is the part of the way that is done, not a probability
-- `situations.csv`: all situations of every finished trading day, with their early stages, completion and end, also those a message does not show. It stays on your device
-
-### Changed
-- The line Situation always names the phase of the price: `..., in a falling phase`. The evening table shows the number and, without a situation, the phase
-- Phases (beta): a short breakout no longer changes the phase, the old one stays until the new one has lasted 25 days; a pause of up to 30 days belongs to the trend around it; a sideways phase after a jump counts from the jump on and shows as "Sideways?" from day 13. The phases use all loaded days (two years) instead of 250
-- The Guide request names the situation with its number and the phase
-
-## [0.1.42b8] – 2026-12-23 (beta)
-
-### Changed
-- The line **Situation** is marked as `(beta)`. Without a situation it names the newest phase of the price: `rising phase`, `falling phase`, `sideways phase` or, for example, `phase not clear, no clear new low since 20/11`. `no situation detected` only stands there when the phase is not known either (e.g. crypto)
-- Phases (beta): the newest rise or fall ends after 12 days without clear progress, at its last clear high or low; the days after it are "Unknown". Before, a low hardly below the last one kept a phase "Falling" for weeks
-
-### Documentation
-- Glossary, [Situation](docs/glossary.md#situation): all 32 names in one numbered list with the chart patterns and the phases, sorted into points up, points down, still open and phases
-
-## [0.1.42b7] – 2026-12-23 (beta)
-
-### Changed
-- `/strategy`: the message no longer lists the targets, the buttons below it show the same names and %. Only a target whose asset is not in `assets.ini` any more is named in the text
-
-## [0.1.42b6] – 2026-12-23 (beta)
-
-### Added
-- **Strategy fit** in the Guide, for single companies and only with rules or targets in `/strategy`: Good, Limited, Poor or Insufficient data. It says whether the company belongs into your portfolio at all, apart from the rating for three months and from your risk profile. A new section "Does it fit your strategy?" (at most 80 words) compares it with your stocks and ETFs and with your world ETF and names at most one alternative; Guide (File) compares up to three in the details. The last answer is kept (`strategy_fit.json`), a change is shown
-- For this the Guide request holds the list of your stocks and ETFs with target and share **in percent** (no amounts, no crypto), see PRIVACY.md. A line `Comparison ETF: ...` in the strategy text chooses the ETF; otherwise the one with your largest target counts
-- `/strategy` → **Strategy text**: read your own rules in the chat and change them. The new text is shown once more before it is saved; the file before it stays as `strategy.txt.bak`
-
-### Changed
-- Pictures in Telegram are readable on a phone without zooming: larger small print in the daily screening, the daily P&L, the transactions, the trading result and the chart (legend, "usual", the line below the chart); the daily P&L with shares is narrower
-- The alarm journal and the Guide journal have narrower tables: every line fits a phone
-- Long names in the button lists of `/smart_alert` and `/strategy` are shortened, so that on/off and the % stay readable; the two privacy buttons stand below each other, "Back" below Add and Delete has its own row
-
-## [0.1.42b5] – 2026-12-23 (beta)
-
-### Added
-- Situation: CaSa follows a breakout for 40 days. New names: **breakout held** (the price came back to the old resistance and turned up there), **breakout lost** (a close below it on day 11 to 40, until now without a name) and, for a fall below a support, **fall below support confirmed**; `support regained` counts up to 40 days too
-- Situation: **higher low** after a large fall and **lower high** after a large rise, for example `Situation: higher low, 6.2% above the low of 28/08`
-- The line has a name on about 36 of 100 days (before: 31). The new names come about as often on made-up prices: descriptions, no signals, and they start no alert
-
-### Changed
-- The search for the situation takes about half the time
-
-## [0.1.42b4] – 2026-12-23 (beta)
-
-### Added
-- The line **Situation** always stands in the daily analysis. Without a situation it says `no situation detected`, in an hourly message `only in the daily analysis`
-- More situations: a chart pattern that is forming or completed (for example `double top forming, 0.8% above the neckline`), failed breakout, support regained, gap up and gap down, new 52-week high and low, record volume, back at the old resistance or support, narrow price range. They describe the day and start no alert
-- The evening table and the Guide request show them too; in the table a situation without a direction is grey
-- **Risk profile** for the Guide: cautious, balanced or risk-taking, chosen with `/strategy` → Risk profile (saved as one line in `strategy.txt`). The rating `Opportunity` stays the same for every profile; a second line says whether a purchase fits yours, for example `For your profile (balanced): a small first part fits (investment risk 6/7)`. Your own rules and your loss budget come first. CaSa checks the risk class and the potential/risk ratio itself. Without a profile the answer stays as it was
-
-### Changed
-- **The Situation has no points any more**, for example `Situation: breakout, 1.8% above resistance` instead of `breakout, 9 of 10, ...`. Every name has fixed conditions: it fits or it does not. When several fit, the newest one is shown; a breakout, a turn or a strong move stays up to five days while the price confirms it. The line has a name on about 31 of 100 days (before: 12). All rules are in the glossary
-- "Strong rise" and "sharp fall" have a rule of their own: at least four average daily ranges within five days. Chart Activity plays no part any more
-- The signal **Activity>6** and the line Situation are separate now: Chart Activity above 6 alone triggers, on days up and down and in every trend, and the Situation tells you what is happening. Trigger line: `Unusual chart activity (100d) – look at the Situation`. Before, it needed an upward situation and a price above the 200-day average. It comes about 7 instead of 2.6 times a year per asset; the settings stay (stocks: info, crypto: alarm)
-- Activity>6 has no direction any more: no "worth a look", no "Not a buy decision", never marked as important; the alarm journal writes `none` as its direction. An older version counts such an entry as a sell alarm in its monthly report
-- No situation changes an alarm: the mark "important" of the other alarms looks only at Chart Activity and the direction of its figures
-- Docs: the glossary entry "Situation" is rewritten, "More situations" is new, both with a picture and the exact rules. The names were counted on real and on made-up prices: they come about equally often on both, so they are descriptions, no signals
-
-### Fixed
-- Situation: a clear breakout on falling volume was never named; the volume cannot hide one any more
-- Situation: a high or low that is only days old no longer counts as a resistance or support
-
-## [0.1.42b3] – 2026-12-23 (beta)
-
-### Added
-- The line **Situation** in the daily analysis says what is happening, for example `Situation: breakout, 9 of 10, 1.8% above resistance`. Six names: turn at support, breakout, strong rise, turn at resistance, fall below support, sharp fall. The ten points count the distance to the price area, the 5-day move, the volume and what came before; they say how complete the picture is and are no chance of a gain. The line comes on about 12 of 100 days
-- The evening table "Daily Screening" shows the situation in small letters below the name
-
-### Changed
-- **Chart Activity** runs from 0 to 15 and has no sign any more, for example `Chart Activity: 8/15 (unusual)`. It adds up how far RSI14, SMA7, VMA7, ROC5 and VROC5 are at the edge of the last 100 days (outer 10, 5, 2 % = 1, 2, 3 points; volume only when high). Before, plus and minus cancelled out: an unusual day could show 0
-- **The bars** are a rating in five steps: a full green bar is always good, an almost empty red one always bad, and the colour always fits the length. Before, the length was the position and a high RSI had a long red bar. The text behind the bar says the same, for example `<83%` = lower than on 83 % of the days. The lines vsSMA200 and vsIndex end with a word (`up`, `mixed`, `down`; `above`, `equal`, `below`); a line without a rating shows a dash instead of white squares
-- The signal **Activity>6** needs an upward situation on top of Chart Activity above 6 and the 200-day average, and its trigger line names it ("Breakout with unusual activity"). **Oversold** follows a day above 6 whose figures point down. Both come about as often as before (2.6 and 3.2 times a year per asset), but often on other days
-- The evening table shows Chart Activity in one colour that grows with the number. The Guide gets the new number and the situation. Entries of the alarm journal from before keep their old number
-- Backtest of the new form (8 variants, ten years, 134 assets): no edge, neither for the two signals nor for the six situations. After Oversold the price did 1.3 points worse in the neutral group than with the form before (measurable there, not in the watch list)
-- Docs: glossary and alerts page explain Chart Activity, the situations and the bars in the new form, with new pictures; the page about the backtest shows the two signals as they are today
-
-## [0.1.42b2] – 2026-12-23 (beta)
-
-### Changed
-
-- **Chart Activity** replaces the chart score. Every message shows one number from −15 to +15 with a word, for example `Chart Activity: +8 (unusually high)`: how unusual today's chart is compared with the last 100 days of the same asset. 0 is normal; the sign says on which side the day lies, the distance from 0 how unusual it is. High and low are no ratings and no advice. The number is the sum of the points of the lines 3 to 7, the same one the signals and the Guide use, so it can be recalculated from the table. Before, "10/10" came on 16 % of all days, sometimes with a sum near 0
-- Daily charts: the volume bars show on the left how many times the usual volume was traded (`1×`, `2×`, `3×`) and next to the last bar the amount. A dashed line marks the usual volume, the median of the shown days. Hourly charts are unchanged
-- The risk line has the same form: `Investment Risk: 5/7 (medium-high)`
-- The signal "Score>6" is called **Activity>6**. When it comes is unchanged, and so are all other alarms; the key `score8` in `config.ini` stays, and old entries of the alarm journal appear under the new name
-- The evening table "Daily Screening" shows the number in the column Chart Activity, blue above 0 and orange below 0. After the update this table and `/portfolio` are complete again with the next daily analysis
-- Docs: the glossary explains Chart Activity with a picture of the scale and a short animation of how the number is built; all examples and pictures show the new line. The links of older messages still open the right part
-- Messages: the descriptions of the lines 3 to 7 say what each line really does to the score. The lines SMA7 and ROC5 no longer say it raises the score when the volume line below takes their points away. The RSI line speaks of what is usual for the asset, no longer of "overbought" or a "more likely" pullback. A 5-day trend line (price or volume) that falls but ranks high is called "a small fall compared with the last 100 days", no longer "strong" or "rose" (and the other way round). Scores, colours and alarms are unchanged.
-- Docs: the pages on GitHub are laid out for phones. Most tables became short blocks with a bold title, numbered steps or lists; the readme groups its links under "Learn more"; the roadmap is a checklist; the test tables of the comparison are a ranking with the grades per criterion in a folded block. No table is wider than a phone screen (375 pixels) any more. Nothing in the program changed.
-- Docs: the glossary answers the questions a message raises ("Why is my RSI green at 45?", "Why did my score fall while the price rose?") with small examples in figures, and five pictures with simulated prices show the RSI against the price, the 7-day average, the 5-day trend line, the two averages and the Bollinger Bands. It says how equal values are counted and that a volume line can cancel the points of its price line. Nothing in the program changed.
-
-## [0.1.42b1] – 2026-12-22 (beta)
-
-### Changed
-- `/strategy` shows a button only for the stocks and ETFs that have a target. **➕ Add target** opens the list of the others, **⬅ Back** returns to the targets. Before, every asset was a button and the ones with a target were hard to find in a long list
+- The pages on GitHub are laid out for phones, and the glossary answers the questions a message raises with small examples and pictures
+- Backtest of Chart Activity and its two signals (8 variants, ten years, 134 assets): no edge, as before. The older depot tests also play the signals of one day in random order
+- Some pictures of the glossary and of the situations show their course as an animation; with reduced motion the still picture stays
+- Comparison: a new part on finding rising, sideways and falling phases, measured on 30 charts against public methods, with its limits
+- Every page was checked against the program for this version; outdated examples and settings were corrected
 
 ## [0.1.41] – 2026-12-22
 

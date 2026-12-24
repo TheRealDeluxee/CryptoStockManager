@@ -16,11 +16,11 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b15** (tag `beta-0.1.42b15`, 24/12/2026): buttons "Yearly chart" and "Hourly chart", shorter text of the hourly chart; docs: eight
-  GIFs, corrected picture of No. 14, new `daily_summary.jpg`, phases in `comparison.md`, languages on the roadmap. Not seen in Telegram. Open: a GIF for
-  No. 14 from the new picture, new recordings (status.md). The phase comparison with
-  the two original Pine scripts is done (backtesting.md): nothing to take over.
-  After it: the stable version 0.1.42 (b1-b15 as one version), only on the user's "Yes, 0.1.42". Pillow has an open finding without a fix.
+- **Newest stable release: 0.1.42** (tag `v0.1.42`, 24/12/2026) = the betas b1-b15 as one version (one entry in the changelog). Not seen in Telegram by
+  Claude. Open: a GIF for No. 14 from the new picture, new recordings of Telegram (first entries of status.md), a paid trial of nine Guide answers (about
+  2.70 USD, ask first), Pillow has an open finding without a fix. The phase comparison with two original Pine scripts is done (backtesting.md): nothing
+  to take over.
+- Beta 0.1.42b15 before it (tag `beta-0.1.42b15`): buttons "Yearly chart" and "Hourly chart", animated pictures, phases in `comparison.md`.
 - Beta 0.1.42b14 before it (tag `beta-0.1.42b14`, 24/12/2026): the hourly chart with candles (stocks and crypto), the protection against deleted and damaged
   entries, the complete Guide request (`tests/test_guide_data.py`), all pages checked against the program. Details: first entries of status.md. Not seen in
   Telegram.
@@ -53,7 +53,7 @@ the repo is public. Last update: 24/12/2026.
 - Beta 0.1.42b2 before it (tag `beta-0.1.42b2`, 23/12/2026): Chart Activity from -15 to +15, volume axis in multiples.
 - Beta 0.1.42b1 before it (tag `beta-0.1.42b1`, 22/12/2026): `/strategy` with only the assets that have a
   target and "➕ Add target" (`telegram_bot._strategy_view`). Not seen in Telegram.
-- **Newest stable release: 0.1.41** (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`). It adds `/portfolio` as a menu (Overview, Transactions,
+- Stable 0.1.41 before it (tag `v0.1.41`, 22/12/2026) = beta 0.1.41b1 (tag `beta-0.1.41b1`). It adds `/portfolio` as a menu (Overview, Transactions,
   Strategy; `telegram_bot._PORTFOLIO_MENU`, `_transactions_page`, `tests/test_portfolio_menu.py`); the command
   menu has five entries. Not seen in Telegram.
 - Stable 0.1.40 before it (tag `v0.1.40`, 22/12/2026): the betas 0.1.40b1-b4 (below) as one version,

@@ -190,27 +190,27 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.41**; the points marked "beta" are in the test version 0.1.42 and come to everyone with the next stable version. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.42**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **Updates in December 2026**
 
-- Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day. *(beta)*
-- A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". The folded part of the message explains it in plain words and says whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast. *(beta)*
-- **Rising, falling and sideways phases** are recognised better on real charts, and every day has one of these three names; "phase not clear" is gone. The newest phase can still change with the next days. *(beta)*
-- The folded part **What do these indicators mean?** is shorter and easier to read: figures that belong together are explained together, in plain words. *(beta)*
-- The bars in the table are easier to read: a full green bar is always good, an almost empty red one always bad. *(beta)*
-- The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual. *(beta)*
+- Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day.
+- A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". The folded part of the message explains it in plain words and says whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast.
+- **Rising, falling and sideways phases** of the price are named in the message. The newest phase can still change with the next days.
+- The folded part **What do these indicators mean?** is shorter and easier to read: figures that belong together are explained together, in plain words.
+- The bars in the table are easier to read: a full green bar is always good, an almost empty red one always bad.
+- The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual.
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
-- A new button below an analysis shows the **last 100 hours as candles**, for stocks and coins. The hourly alerts for coins have candles too. *(beta)*
-- A deleted asset or a faulty line in one of your files no longer stops your other plans and dates. CaSa tells you in the chat what is wrong and what to do, also when it cannot start. *(beta)*
+- A new button below an analysis shows the **last 100 hours as candles**, for stocks and coins. The hourly alerts for coins have candles too.
+- A deleted asset or a faulty line in one of your files no longer stops your other plans and dates. CaSa tells you in the chat what is wrong and what to do, also when it cannot start.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
-- You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it. *(beta)*
-- For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money. *(beta)*
-- You can read and change your own rules for the AI in the chat, without opening a file. *(beta)*
-- When everything your own buying rules ask for is there, the AI assessment says so plainly, also in the note of the plan it suggests. *(beta)*
-- Your assets are in alphabetical order wherever you choose one in the chat. *(beta)*
-- The strategy page shows only the stocks you have set a target for; the others are behind one button. *(beta)*
+- You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it.
+- For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money.
+- You can read and change your own rules for the AI in the chat, without opening a file.
+- When everything your own buying rules ask for is there, the AI assessment says so plainly, also in the note of the plan it suggests.
+- Your assets are in alphabetical order wherever you choose one in the chat.
+- The strategy page shows only the stocks you have set a target for; the others are behind one button.
 - Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.
 - A trading plan can tell you when the price closes above a level you set, for example a resistance.
