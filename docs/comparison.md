@@ -24,6 +24,7 @@ eight commercial apps, graded like a consumer product test.**
 - [Our advice](#our-advice)
 - [What only CaSa combines](#what-only-casa-combines)
 - [Where others are better](#where-others-are-better)
+- [Finding rising, sideways and falling phases](#finding-rising-sideways-and-falling-phases)
 - [Test table: open-source projects](#test-table-open-source-projects)
 - [Test table: commercial apps](#test-table-commercial-apps)
 - [Grading key](#grading-key)
@@ -162,6 +163,60 @@ Each of these exists somewhere else. No other tool in this comparison has all si
   MCP server, so ChatGPT, Claude and others can read your data. CaSa's AI answers come in its own Telegram chat.
 - **Handling:** polished apps that need no setup (all commercial apps). CaSa needs a computer or a Raspberry Pi and
   your own Telegram bot; its settings are text files and Telegram menus, in English only.
+
+## Finding rising, sideways and falling phases
+
+CaSa names the [phase](glossary.md#phases-beta) a price is in: rising, sideways or falling (beta). Many public scripts do
+something similar. How close does each method come to what a person sees in the chart?
+
+**The test (24/12/2026).** 30 real charts of 100 days, 22 stocks and 8 cryptocurrencies. The right phases were proposed by eye by the
+AI that helps to build CaSa and confirmed by CaSa's author. The other methods were rebuilt with their usual settings,
+nothing was tuned for the test.
+
+| Method | All phases right ¹⁰ | Days right |
+|---|---|---|
+| **CaSa** | **18 of 30** | **80 %** |
+| Straight lines | 11 of 30 | 75 % |
+| ADX | 5 of 30 | 58 % |
+| Range detector | 3 of 30 | 47 % |
+| Markov model | 2 of 30 | 33 % |
+| Always "sideways" | 2 of 30 | 58 % |
+
+¹⁰ The right phases in the right order. A border may lie some days off.
+
+<details>
+<summary>What the methods do</summary>
+
+**Straight lines**<br>
+Splits the price into the straight pieces that fit best. A piece that hardly moves counts as sideways.
+
+**ADX**<br>
+A figure for the strength of a trend, common in TradingView scripts. Up to 25 counts as sideways.
+
+**Range detector**<br>
+Looks for 20 days in which the price stays close to its average, after the idea of the Range Detector by LuxAlgo.
+Rebuilt from its description, not the original code.
+
+**Markov model**<br>
+Sorts the days into three groups by daily change and range. Common in projects on GitHub.
+
+**Always "sideways"**<br>
+No method at all. It shows what is reached without looking at the price.
+
+</details>
+
+**What the result does not say:**
+
+- **It is not an independent test.** 15 of the 30 charts had helped to choose CaSa's method. On the other 15 CaSa got 9 fully
+  right and the straight lines 7.
+- **The lead over the straight lines is small.** In the days it can be chance.
+- **The others have another job.** ADX and the Markov model describe the state of a single day. The range detector only looks for
+  sideways ranges.
+- **CaSa is often wrong too.** On 12 of 30 charts at least one phase was missing, too many or different.
+- **A phase is no forecast.** It describes what the price has done.
+
+TrendSpider and several TradingView scripts colour the stages of a trend by a moving average. None of the pages we read
+names a test against the judgement of a person. The grades in the tables below do not include the phases.
 
 ## Test table: open-source projects
 
