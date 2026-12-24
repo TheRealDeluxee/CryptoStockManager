@@ -4,6 +4,13 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Deleted or damaged entries in the user's files (24/12/2026, the user's question and word; on `main`, in no version yet):** `read_plans` / `read_events` take `problems=[]`: a faulty
+  entry is left out and described there; without the list they raise as before. `classes.entry_problem_text`, `file_error_text` (never quotes a line),
+  `NotInAssets`, `unreadable_files`; `main._notify_once`, `_file_problem`, `_entry_problems`, `report_failed_start` (`start_error.txt`; one direct
+  request to Telegram because the bot does not run yet). The conversions of the journals, plans and the AI prompt at the start are guarded one by one. Tests:
+  `tests/test_robust_files.py`. Known limit: a deleted heading in `planalert.ini` still stops the whole file (told with the line), because the values can no
+  longer be matched to an asset. Not seen in Telegram.
+
 - **Folded part by groups (24/12/2026, the user's text and word; beta 0.1.42b13, tag `beta-0.1.42b13`):** `func.analysis_details` builds `paragraphs` (headline, glossary anchor, names of the
   table lines, text); the numbers are looked up by the name of the line and every line must be told once, or it raises. `quality()['short']` holds the
   two company texts (`sentences` and `descriptions` are gone), `situation_details(situations, phase, pattern, last, brief, trend)` phase / event / chart

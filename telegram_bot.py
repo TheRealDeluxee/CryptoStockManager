@@ -1572,13 +1572,14 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         if not context.args:
             # like /plan_alert: every event in its own box, the buttons below the last message
             today = datetime.now().date()
-            upcoming = [event for event in cl.read_events() if event['date'] >= today]
+            problems = []
+            upcoming = [event for event in cl.read_events(problems=problems) if event['date'] >= today]
+            problems = [problem for problem in problems if not problem['done']]
             row = [InlineKeyboardButton('➕ Add event', callback_data='evg|add')]
-            if upcoming:
+            if upcoming or problems:
                 row.append(InlineKeyboardButton('🗑 Delete event', callback_data='evg|del'))
             messages, current = [], '<b>Events</b>' if upcoming else 'No upcoming events.'
-            for event in upcoming:
-                box = _event_box(event, today)
+            for box in [_event_box(event, today) for event in upcoming] + _problem_boxes(problems, 'event'):
                 if func.telegram_length(current + '\n\n' + box) > 4000:
                     messages.append(current)
                     current = box
@@ -1667,9 +1668,11 @@ async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             await query.message.reply_text('Or cancel:', reply_markup=InlineKeyboardMarkup([_EVENT_CANCEL]))
         elif action == 'del':
             today = datetime.now().date()
-            upcoming = [event for event in cl.read_events() if event['date'] >= today]
+            problems = []
+            upcoming = [event for event in cl.read_events(problems=problems) if event['date'] >= today]
+            upcoming += [problem for problem in problems if not problem['done']]   # also one whose asset was deleted
             # one button per event (Telegram allows at most 64 bytes of button data)
-            buttons = [[InlineKeyboardButton(f"🗑 {event['date']:%d/%m} {event['name']}",
+            buttons = [[InlineKeyboardButton(f"🗑 {_event_label(event, '%d/%m')}",
                                              callback_data=f"evdel|{event['key']}")]
                        for event in upcoming if len(f"evdelok|{event['key']}".encode()) <= 64]
             if buttons:
@@ -1727,23 +1730,39 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         await query.edit_message_text('Not deleted.')
         return
     try:
-        event = next((e for e in cl.read_events() if e['key'] == key), None)
+        problems = []
+        event = next((e for e in cl.read_events(problems=problems) + problems if e['key'] == key), None)
         if action == 'evdel':
             if event is None:
                 await query.edit_message_text('This event no longer exists.')
                 return
-            text = f" – {event['text']}" if event['text'] else ''
+            text = f" – {event['text']}" if event['text'] and event not in problems else ''
             keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'evdelok|{key}'),
                                               InlineKeyboardButton('Cancel', callback_data='evdelno|')]])
-            await query.edit_message_text(f"Delete this event?\n{event['date']:%d/%m/%Y} {event['name']}{text}",
+            await query.edit_message_text(f"Delete this event?\n{_event_label(event)}{text}",
                                           reply_markup=keyboard)
             return
         cl.delete_event(key)   # action == 'evdelok'
     except (OSError, ValueError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {_safe(error)}\nNot deleted.')
         return
-    name = f"{event['date']:%d/%m/%Y} {event['name']}" if event else key
+    name = _event_label(event) if event else key
     await query.edit_message_text(f'Event deleted: {name}')
+
+
+def _event_label(event, form='%d/%m/%Y'):
+    """'31/12/2026 Nvidia'; only the name for a faulty entry without a readable date."""
+    return f"{event['date']:{form}} {event['name']}" if event['date'] else event['name']
+
+
+def _problem_boxes(problems, kind):
+    """The plans or dates CaSa leaves out, below the others: what is wrong and what to do."""
+    boxes = []
+    for problem in problems:
+        if not problem['done']:
+            title, text = cl.entry_problem_text(problem, kind)
+            boxes.append(f"<b>{html.escape(title)}</b>\n{html.escape(text)}")
+    return boxes
 
 
 PLAN_FORMAT = ('Format: /plan_alert <symbol or name> <buy-zone> <sell-zone> <stop-plan> <note>\n'
@@ -1811,15 +1830,15 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     args = context.args or []
     try:
         if not args:
-            plans = cl.read_plans()
+            problems = []
+            plans = cl.read_plans(problems=problems)
             row = [InlineKeyboardButton('➕ Add plan', callback_data='plg|add')]
-            if plans:
+            if plans or problems:
                 row.append(InlineKeyboardButton('🗑 Delete plan', callback_data='plg|del'))
             # every plan in its own box; several messages when they do not fit into one (4096 characters),
             # the buttons below the last one
             messages, current = [], '<b>Plan alerts</b>' if plans else 'No plan alerts yet.'
-            for plan in plans:
-                box = _plan_box(plan)
+            for box in [_plan_box(plan) for plan in plans] + _problem_boxes(problems, 'plan'):
                 if func.telegram_length(current + '\n\n' + box) > 4000:
                     messages.append(current)
                     current = box
@@ -1869,7 +1888,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             cl.check_break_above(new['support'], 0, new['target'], new['stop'], new['break_above'], price=now)
         # an active plan is never replaced silently: the same plan again saves nothing (start and status
         # stay), a different one shows old -> new and asks
-        old = next((p for p in cl.read_plans() if p['symbol'] == symbol.lower()), None)
+        old = next((p for p in cl.read_plans(problems=[]) if p['symbol'] == symbol.lower()), None)
         if old and old['status'] != 'ended':
             changes = cl.plan_changes(old, new)
             if not changes:
@@ -1891,7 +1910,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {_safe(error)}\nNot saved.\n\n{PLAN_FORMAT}')
         return
-    plan = next(p for p in cl.read_plans() if p['symbol'] == symbol.lower())
+    plan = next(p for p in cl.read_plans(problems=[]) if p['symbol'] == symbol.lower())
     prices = cl.plan_text(plan)
     text = '\n'.join(part for part in (f"Plan {'replaced' if replaced else 'saved'}: {name}",
                                        prices or 'no 3-month plan', cl.plan_long_text(plan)) if part)
@@ -1900,7 +1919,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                       asset_type)
         text += f"\nCurrent price {func.format_euro(now)}."
     except Exception:
-        pass
+        pass   # only an extra: the plan is saved
     sleeps = cl.plan_sleep_text(plan)
     if sleeps:
         text += (f"\nThe plan {sleeps}: CaSa checks no price and sends no message before that day. On that day "
@@ -2019,7 +2038,8 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                                           reply_markup=_asset_keyboard(cl.read_assets(), 'plg|asset', cancel=False))
             await query.message.reply_text('Or cancel:', reply_markup=InlineKeyboardMarkup([_PLAN_CANCEL]))
         elif action == 'del':
-            plans = cl.read_plans()
+            problems = []
+            plans = cl.read_plans(problems=problems) + problems   # also one whose asset was deleted
             buttons = [[InlineKeyboardButton(f"🗑 {p['name']}", callback_data=f"pldel|{p['key']}")] for p in plans
                        if len(f"pldelok|{p['key']}".encode()) <= 64]
             if buttons:
@@ -2034,7 +2054,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             name = cl.read_assets().get((asset_type, symbol), symbol)
             plan = {'type': asset_type, 'symbol': symbol, 'name': name, 'support': None, 'max_entry': 0.0,
                     'target': None, 'stop': None, 'note': ''}
-            plan['replaces'] = any(p['symbol'] == symbol for p in cl.read_plans())
+            plan['replaces'] = any(p['symbol'] == symbol for p in cl.read_plans(problems=[]))
             context.user_data['plan'] = plan
             try:
                 now = await asyncio.to_thread(func.current_price, symbol.upper() if asset_type == 'stock' else symbol,
@@ -2051,7 +2071,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             elif action == 'keep':
                 await query.edit_message_text('Nothing changed: your plan stays as it is.')
             else:
-                saved = next((p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower()), None)
+                saved = next((p for p in cl.read_plans(problems=[]) if p['symbol'] == new['symbol'].lower()), None)
                 if cl.plan_signature(saved) != new['base']:   # changed in between (e.g. by a Guide answer)
                     await query.edit_message_text('Not saved: your plan was changed in the meantime. '
                                                   'Show it with /plan_alert and send the new plan again.')
@@ -2060,7 +2080,7 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                                          thesis=new['thesis'], breaks=new['breaks'],
                                          active_from=new.get('active_from'), break_above=new.get('break_above'))
                 _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
-                saved = next(p for p in cl.read_plans() if p['symbol'] == new['symbol'].lower())
+                saved = next(p for p in cl.read_plans(problems=[]) if p['symbol'] == new['symbol'].lower())
                 sleeps = cl.plan_sleep_text(saved)
                 await query.edit_message_text(f"Plan replaced: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}"
                                               + (f"\nThe plan {sleeps}." if sleeps else ''))
@@ -2120,14 +2140,15 @@ async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.edit_message_text('Not deleted.')
         return
     try:
-        plan = next((p for p in cl.read_plans() if p['key'].lower() == key.lower()), None)
+        problems = []
+        plan = next((p for p in cl.read_plans(problems=problems) + problems if p['key'].lower() == key.lower()), None)
         if action == 'pldel':
             if plan is None:
                 await _show(query, 'This plan no longer exists (already deleted).')
                 return
             keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'pldelok|{key}'),
                                               InlineKeyboardButton('Cancel', callback_data='pldelno|')]])
-            await _show(query, f"Delete this plan?\n{_plan_line(plan)}", reply_markup=keyboard)
+            await _show(query, f"Delete this plan?\n{plan['name'] if plan in problems else _plan_line(plan)}", reply_markup=keyboard)
             return
         cl.delete_plan(key)   # action == 'pldelok'
     except (OSError, ValueError, configparser.Error) as error:

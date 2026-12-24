@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **"CaSa cannot start"**: when a damaged file stops the start, one Telegram message names the file, the line and what to do. Before, only the log had it and Telegram stayed silent
+
+### Fixed
+
+- **An asset deleted from `assets.ini` no longer stops all plans and dates.** Its plan in `planalert.ini` or date in `events.ini` made CaSa leave out every plan (with its stop) and every reminder, and Telegram could not delete the entry. Now only this entry is left out, one message says what to do, and `/plan_alert` and `/event_alert` show it with its delete button. The same for a plan or date with a missing or wrong value
+- The message about a file that cannot be read comes once instead of every hour, in plain words with the line and the solution
+- A damaged journal, `ai_prompt.txt` or `plan_meta.json` no longer stops the start or the plans
+- `plan_meta.json` is written as a whole: a power cut cannot leave half a file
+
 ## [0.1.42b13] – 2026-12-24 (beta)
 
 ### Changed

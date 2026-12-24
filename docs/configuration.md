@@ -1119,6 +1119,7 @@ meant to be changed, if you want to.
 | [pattern_labels](#pattern_labels-folder-created-automatically) | Your verdicts on chart patterns |
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
+| `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
 | `daily_results.pkl` | The last daily analysis, so that `/portfolio` works right after a restart |
 | `sent_alarms.json` | The alarms and today's date reminders already sent, so that a restart sends nothing twice |
 | `risk_cache.json` | The investment risk of your assets, computed at night |
@@ -1439,19 +1440,31 @@ What to do: Correct the line and start CaSa again ([What CaSa checks at the star
 
 **"Positions without prices"**<br>
 You hold an asset according to `transactions.csv` that is missing in `assets.ini`. It is not in the daily P&L and gets no Loss limit<br>
-What to do: Add the symbol to `assets.ini`, or use the same symbol in both files
+What to do: Add the symbol again with `/new_asset` or in `assets.ini`, or use the same symbol in both files
+
+**"Plan not checked: …" or "Date not checked: …"**<br>
+This one plan or date cannot be used: its asset was deleted from `assets.ini`, or a value in it is missing or wrong. All others are checked as usual. The message comes once, not every hour; `/plan_alert`, `/event_alert` and `/status` show it too<br>
+What to do: Add the asset again with `/new_asset`, correct the entry in the file, or delete it with `/plan_alert` or `/event_alert`
+
+**"CaSa cannot start"**<br>
+A file CaSa needs for the start is damaged or missing, e.g. a line in `assets.ini` without `=`. No prices are checked. The message comes once per error<br>
+What to do: Correct the file and line named in the message. On the Raspberry Pi CaSa then starts by itself, on Windows start it again
+
+**"… not saved as UTF-8"**<br>
+An editor saved the file in an older format, so letters such as ä or é cannot be read<br>
+What to do: In Notepad choose "Save as" and the encoding "UTF-8"
 
 **"⚠ Not used: … in the CaSa folder"**<br>
 A file of yours is next to `main.py` and in `data`. CaSa uses the one in `data`<br>
 What to do: Delete the old one or move your changes to `data`
 
-**"events.ini faulty: …" in the start message, or "events.ini could not be read: …"**<br>
-A line in `events.ini` is wrong, e.g. a date not as `DD/MM/YYYY` or a symbol that is not in `assets.ini`<br>
+**"events.ini faulty: …" in the start message, or "events.ini could not be read"**<br>
+The whole file cannot be read, e.g. the heading `[events]` was deleted. No date is checked until it is corrected<br>
 What to do: Correct the line named in the message
 
-**"planalert.ini could not be read: …"**<br>
-A plan is wrong, e.g. an unknown setting or a stop-plan above the sell-zone. No plan is checked until it is corrected<br>
-What to do: Correct the plan named in the message
+**"planalert.ini could not be read"**<br>
+The whole file cannot be read, e.g. the heading of a plan such as `[TSM]` was deleted. No plan is checked until it is corrected<br>
+What to do: Correct the line named in the message
 
 **"assets.ini could not be read: …"**<br>
 A line in `assets.ini` is wrong<br>

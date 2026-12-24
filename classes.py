@@ -609,8 +609,7 @@ def ensure_strategy_file(path=STRATEGY_FILE):
     """Creates strategy.txt with the explanation when it is missing. True if created."""
     if os.path.exists(path):
         return False
-    with open(path, 'w', encoding='utf-8') as file:
-        file.write(STRATEGY_TEMPLATE)
+    _write_text(path, STRATEGY_TEMPLATE)
     return True
 
 
@@ -995,27 +994,93 @@ def take_asset(words, assets, types=('crypto', 'stock')):
     raise ValueError(f"'{text}' is not in assets.ini {section} (neither as symbol nor as name).")
 
 
-def read_events(path="events.ini", assets_path="assets.ini"):
+def file_error_text(error):
+    """The error of a file of the user in plain words, without quoting its line (it could hold a key)."""
+    if isinstance(error, UnicodeError):
+        return 'the file is not saved as UTF-8 (in Notepad: Save as, Encoding "UTF-8")'
+    source = os.path.basename(str(getattr(error, 'source', '') or 'the file'))
+    if isinstance(error, configparser.MissingSectionHeaderError):
+        return f"{source}, line {error.lineno}: above this line a heading in square brackets is missing"
+    if isinstance(error, configparser.ParsingError):
+        lines = ', '.join(str(number) for number, _line in error.errors[:5])
+        return f"{source}, line {lines}: not in the form 'name = value'"
+    if isinstance(error, configparser.DuplicateOptionError):
+        return (f"{source}, line {error.lineno}: '{error.option}' stands twice in [{error.section}] (or the heading of the "
+                f"second entry was deleted)")
+    if isinstance(error, configparser.DuplicateSectionError):
+        return f"{source}, line {error.lineno}: [{error.section}] stands twice"
+    if isinstance(error, configparser.NoOptionError):
+        return f"[{error.section}] {error.option} is missing"
+    if isinstance(error, configparser.NoSectionError):
+        return f"the section [{error.section}] is missing"
+    return str(error)
+
+
+def unreadable_files(names=('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'transactions.csv',
+                            'ai_prompt.txt', 'alarm_journal.csv', 'guide_journal.csv')):
+    """The files of the user that are there but not saved as UTF-8 (a UnicodeDecodeError does not name its file)."""
+    broken = []
+    for name in names:
+        try:
+            with open(name, encoding='utf-8-sig') as file:
+                file.read()
+        except UnicodeError:
+            broken.append(name)
+        except OSError:
+            continue
+    return broken
+
+
+class NotInAssets(ValueError):
+    """A plan or a date whose asset is not in assets.ini (any more)."""
+
+
+def entry_problem_text(problem, kind):
+    """(title, text) for one plan (kind 'plan') or date (kind 'event') CaSa leaves out: what is wrong, what still works and
+    what to do. problem: an entry of the list `problems` of read_plans / read_events."""
+    word, file, command = {'plan': ('plan', PLAN_FILE, '/plan_alert'), 'event': ('date', 'events.ini', '/event_alert')}[kind]
+    name = problem['name']
+    if problem['missing']:
+        reason = f"{name} has a {word} in {file}, but it is not in assets.ini."
+        fix = f"add {name} again with /new_asset, or delete the {word} with {command}."
+    else:
+        reason = problem['text'] + ('' if problem['text'].endswith('.') else '.')
+        fix = f"correct this entry in {file}, or delete it with {command}."
+    return (f"{word.capitalize()} not checked: {name}",
+            f"{reason}\nAll other {word}s are checked as usual.\nWhat to do: {fix}")
+
+
+def read_events(path="events.ini", assets_path="assets.ini", problems=None):
     """Events from events.ini: name = symbol; DD/MM/YYYY; description.
-    Type (crypto/stock) and name come from assets.ini. Missing file = no events."""
+    Type (crypto/stock) and name come from assets.ini. Missing file = no events.
+    problems: a list; a faulty event (e.g. its asset was deleted from assets.ini) is then left out and described there
+    instead of raising, so that it does not stop the others. 'done': its day is over."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding="utf-8-sig") or not config.has_section('events'):
         return []
     assets = read_assets(assets_path)
     events = []
     for key, value in config.items('events'):
-        parts = [part.strip() for part in value.split(';', 2)]
-        if len(parts) < 2:
-            raise ValueError(f"{path}, event '{key}': format is symbol; DD/MM/YYYY; description")
-        symbol = parts[0].lower()
+        parts, date = [part.strip() for part in value.split(';', 2)], None
         try:
-            date = datetime.strptime(parts[1].replace('.', '/'), '%d/%m/%Y').date()
-        except ValueError:
-            raise ValueError(f"{path}, event '{key}': invalid date '{parts[1]}' (format DD/MM/YYYY)") from None
-        matches = [asset_type for asset_type in ('crypto', 'stock') if (asset_type, symbol) in assets]
-        if len(matches) != 1:
-            problem = 'not in assets.ini' if not matches else 'listed as crypto and stock in assets.ini'
-            raise ValueError(f"{path}, event '{key}': {parts[0]} is {problem}.")
+            if len(parts) < 2:
+                raise ValueError(f"{path}, event '{key}': format is symbol; DD/MM/YYYY; description")
+            symbol = parts[0].lower()
+            try:
+                date = datetime.strptime(parts[1].replace('.', '/'), '%d/%m/%Y').date()
+            except ValueError:
+                raise ValueError(f"{path}, event '{key}': invalid date '{parts[1]}' (format DD/MM/YYYY)") from None
+            matches = [asset_type for asset_type in ('crypto', 'stock') if (asset_type, symbol) in assets]
+            if len(matches) != 1:
+                problem = 'not in assets.ini' if not matches else 'listed as crypto and stock in assets.ini'
+                raise (ValueError if matches else NotInAssets)(f"{path}, event '{key}': {parts[0]} is {problem}.")
+        except ValueError as error:
+            if problems is None:
+                raise
+            problems.append({'key': key, 'name': parts[0] or key, 'text': str(error), 'date': date,
+                             'missing': isinstance(error, NotInAssets),
+                             'done': date is not None and date < datetime.now().date()})
+            continue
         events.append({'key': key, 'symbol': symbol, 'type': matches[0], 'name': assets[(matches[0], symbol)],
                        'date': date, 'text': parts[2] if len(parts) > 2 else ''})
     return sorted(events, key=lambda event: event['date'])
@@ -1256,7 +1321,7 @@ def _asset_type(symbol, assets, path):
     matches = [asset_type for asset_type in ('crypto', 'stock') if (asset_type, symbol) in assets]
     if len(matches) != 1:
         problem = 'not in assets.ini' if not matches else 'listed as crypto and stock in assets.ini'
-        raise ValueError(f"{path}: {symbol} is {problem}.")
+        raise (ValueError if matches else NotInAssets)(f"{path}: {symbol} is {problem}.")
     return matches[0]
 
 
@@ -1341,9 +1406,11 @@ def check_plan(support, max_entry, target, stop, long_term=False):
         raise ValueError('The stop-plan must not be above the buy-zone.')
 
 
-def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
+def read_plans(path=PLAN_FILE, assets_path="assets.ini", problems=None):
     """Plans from planalert.ini, one per asset. Type (crypto/stock) and name come from assets.ini.
-    Missing file = no plans."""
+    Missing file = no plans.
+    problems: a list; a faulty plan (e.g. its asset was deleted from assets.ini) is then left out and described there
+    instead of raising: it must not stop the check of all other plans and their stops. 'done': the plan had ended."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding="utf-8-sig"):
         return []
@@ -1378,7 +1445,12 @@ def read_plans(path=PLAN_FILE, assets_path="assets.ini"):
             if status not in PLAN_STATUS:
                 raise ValueError(f"unknown status '{status}'")
         except ValueError as error:
-            raise ValueError(f"{path}, plan [{section}]: {error}") from None
+            if problems is None:
+                raise ValueError(f"{path}, plan [{section}]: {error}") from None
+            problems.append({'key': section, 'name': section.strip(), 'text': f"{path}, plan [{section}]: {error}",
+                             'missing': isinstance(error, NotInAssets),
+                             'done': values.get('status', '').strip().lower().startswith('ended')})
+            continue
         plans.append({'key': section, 'symbol': symbol, 'type': asset_type, 'name': assets[(asset_type, symbol)],
                       'support': support, 'max_entry': max_entry, 'target': target, 'stop': stop,
                       'note': ' '.join(values.get('note', '').split()), 'start': start,
@@ -1420,14 +1492,13 @@ def read_plan_meta(path=PLAN_META_FILE):
     try:
         with open(path, encoding='utf-8') as file:
             data = json.load(file)
-        return data if isinstance(data, dict) else {}
+        return {key: entry for key, entry in data.items() if isinstance(entry, dict)} if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
 def _write_plan_meta(meta, path):
-    with open(path, 'w', encoding='utf-8') as file:
-        json.dump(meta, file, indent=1, ensure_ascii=False)
+    _write_text(path, json.dumps(meta, indent=1, ensure_ascii=False))   # never half-written (power cut on the Pi)
 
 
 def set_plan_meta(plan, path=PLAN_FILE, **values):
@@ -1604,7 +1675,7 @@ def add_plan(symbol, support, max_entry, target, stop, note, path=PLAN_FILE, ass
             lines.pop()
         lines += [''] + new
     try:   # the plan that is replaced stays for the Guide's comparison (extras: must never stop the saving)
-        before = next((plan for plan in read_plans(path, assets_path) if plan['symbol'] == symbol), None)
+        before = next((plan for plan in read_plans(path, assets_path, problems=[]) if plan['symbol'] == symbol), None)
     except (OSError, ValueError, configparser.Error):
         before = None
     _write_lines(path, lines)
@@ -1970,10 +2041,16 @@ def update_transactions_header(path="transactions.csv"):
 def _write_text(path, text):
     # Write a complete new file first, then replace it: a crash never leaves a half-written file
     directory = os.path.dirname(os.path.abspath(path))
-    with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=directory, suffix='.tmp', delete=False,
-                                     newline='') as file:
-        file.write(text)
-    os.replace(file.name, path)
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=directory, suffix='.tmp', delete=False,
+                                         newline='') as file:
+            temp_path = file.name
+            file.write(text)
+        os.replace(temp_path, path)
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
 
 
 def read_transactions(path="transactions.csv"):
@@ -2019,7 +2096,10 @@ def read_transactions(path="transactions.csv"):
             if parsed_date.date() > datetime.now().date():
                 raise ValueError("Transactions must not be in the future.")
         except ValueError as error:
-            raise ValueError(f"transactions.csv, line {line}: {error}") from error
+            text = str(error)
+            if 'could not convert string' in text:
+                text = 'the quantity, the price or the net amount is missing or no number.'
+            raise ValueError(f"transactions.csv, line {line}: {text}") from error
     return rows
 
 
@@ -2052,7 +2132,7 @@ def split_adjust_plans(path=PLAN_FILE, assets_path="assets.ini", today=None):
     meta_path = _plan_meta_path(path)
     meta = read_plan_meta(meta_path)
     done = []
-    for plan in read_plans(path, assets_path):
+    for plan in read_plans(path, assets_path, problems=[]):   # a faulty plan is reported by the plan check
         entry = meta.get(plan['symbol'], {})
         seen = entry.get('split_until') or str(entry.get('ref_time', ''))[:10]
         if plan['type'] != 'stock' or entry.get('prices') != _plan_prices(plan) or not seen:

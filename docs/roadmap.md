@@ -41,6 +41,9 @@ is published. So far no signal showed a proven advantage over an ordinary day
 **Indicators and charts**
 
 - [ ] **European sector ETFs** for European stocks (the sector comparison uses US sector ETFs today).
+- [ ] **Hourly chart (optional):** a button below `/analyse`, like the one for the 1-year chart, sends a chart of the last
+  days in hourly steps. It can show candles instead of a line: each candle shows the opening, highest, lowest and closing
+  price of one hour. Display only, not a signal.
 
 **Alerts and events**
 

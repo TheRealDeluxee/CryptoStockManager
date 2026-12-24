@@ -407,7 +407,7 @@ def saved_dates_text(symbol, asset_type, today=None):
     '' without any. The Guide says what a passed date brought and does not suggest a saved one again."""
     today = today or datetime.date.today()
     try:
-        events = cl.read_events()
+        events = cl.read_events(problems=[])
     except (OSError, ValueError, configparser.Error):
         return ''
     rows = [event for event in events if event['symbol'] == symbol.lower() and event['type'] == asset_type
@@ -418,7 +418,7 @@ def saved_dates_text(symbol, asset_type, today=None):
 
 def find_plan(symbol, asset_type):
     """The plan of an asset in planalert.ini, None without one."""
-    return next((plan for plan in cl.read_plans()
+    return next((plan for plan in cl.read_plans(problems=[])
                  if plan['symbol'] == symbol.lower() and plan['type'] == asset_type), None)
 
 
@@ -1424,21 +1424,16 @@ class CryptoStockManager:
         # Bring config.ini up to date first (old section name, new settings), then read it
         for change in cl.update_config(config_file_path):
             func.log_print(f"config.ini: {change}")
-        update_ai_prompt(config_file_path)   # AI prompt template ai_prompt.txt (0.1.13: config.ini [ai_prompt])
+        for name, step in (('ai_prompt.txt', lambda: update_ai_prompt(config_file_path)),   # 0.1.13: config.ini [ai_prompt]
+                           ('guide_journal.csv', self._update_guide_journal), ('alarm_journal.csv', self._update_journal),
+                           ('planalert.ini', self._update_plans)):
+            try:
+                step()
+            except (OSError, ValueError, configparser.Error) as error:   # no reason to stand still: the alarms go on
+                func.log_print(f"{name} could not be brought up to date: {cl.file_error_text(error)}", 'WARN')
         if cl.update_transactions_header():   # 0.1.14 and before -> qty, price, net amount, date, wallet
             func.log_print("transactions.csv: new columns price and wallet (empty), amount_eur is now "
                            "net amount; the old file is kept as transactions.csv.bak")
-        if cl.update_guide_journal_header():   # an older CaSa -> today's columns (0.1.40: plan, plan_reason)
-            func.log_print("guide_journal.csv: new columns (empty in the rows so far); the old file is kept as "
-                           "guide_journal.csv.bak")
-        if cl.update_journal_header():   # 0.1.15 and before -> market comparison and 60-day result
-            func.log_print("alarm_journal.csv: new columns for the market comparison and the 60-day result; "
-                           "the old file is kept as alarm_journal.csv.bak")
-        cl.update_plan_header()   # explanation at the top of planalert.ini (wording of 0.1.14)
-        if cl.update_plan_keys():   # support/max_entry/target/stop -> buy-zone/sell-zone/stop-plan
-            func.log_print("planalert.ini: support, max_entry, target, stop renamed to buy-zone, sell-zone, stop-plan")
-        for change in cl.convert_value_alerts():   # price alerts up to 0.1.11 -> plans
-            func.log_print(change)
         for change in cl.update_assets_format():   # 0.1.15 and before: Name; stock; 0|1|2; currency; index; target
             func.log_print(change)
         if cl.ensure_strategy_file():
@@ -1453,9 +1448,16 @@ class CryptoStockManager:
         func.commodities = cl.read_commodities()   # [commodities]: no company figures, a group of their own
         func.binance_pairs_ini = cl.read_binance_pairs()   # Binance pair per crypto (assets.ini, last field)
         cl.read_schedule(config_file_path)   # a wrong time in [schedule] stops the start with a clear message
-        func.seven_day_price_change = config.getfloat('alertsconfig', 'seven_day_price_change')
-        func.previous_alarm_change = config.getfloat('alertsconfig', 'previous_alarm_change')
-        func.total_loss_limit = config.getfloat('alertsconfig', 'total_loss_limit')
+        values = {}
+        for key in ('seven_day_price_change', 'previous_alarm_change', 'total_loss_limit'):
+            try:
+                values[key] = config.getfloat('alertsconfig', key)
+            except ValueError:
+                raise ValueError(f"config.ini [alertsconfig] {key} is empty or no number (e.g. "
+                                 f"{key} = {-5 if key == 'total_loss_limit' else 1})") from None
+        func.seven_day_price_change = values['seven_day_price_change']
+        func.previous_alarm_change = values['previous_alarm_change']
+        func.total_loss_limit = values['total_loss_limit']
         limits = (func.seven_day_price_change, func.previous_alarm_change, func.total_loss_limit)
         if not all(math.isfinite(value) for value in limits):
             raise ValueError('Alarm values must be finite numbers.')
@@ -1515,6 +1517,26 @@ class CryptoStockManager:
         self.pending_events = {}   # dates of a Guide answer waiting for the button "Save dates" (in memory only)
         self.guide_answered = {}   # (type, symbol) -> time the last Guide (API) request for it was done
         self.load_daily_results()   # the last daily analysis before the start, until the next one
+
+    @staticmethod
+    def _update_guide_journal():
+        if cl.update_guide_journal_header():   # an older CaSa -> today's columns (0.1.40: plan, plan_reason)
+            func.log_print("guide_journal.csv: new columns (empty in the rows so far); the old file is kept as "
+                           "guide_journal.csv.bak")
+
+    @staticmethod
+    def _update_journal():
+        if cl.update_journal_header():   # 0.1.15 and before -> market comparison and 60-day result
+            func.log_print("alarm_journal.csv: new columns for the market comparison and the 60-day result; "
+                           "the old file is kept as alarm_journal.csv.bak")
+
+    @staticmethod
+    def _update_plans():
+        cl.update_plan_header()   # explanation at the top of planalert.ini (wording of 0.1.14)
+        if cl.update_plan_keys():   # support/max_entry/target/stop -> buy-zone/sell-zone/stop-plan
+            func.log_print("planalert.ini: support, max_entry, target, stop renamed to buy-zone, sell-zone, stop-plan")
+        for change in cl.convert_value_alerts():   # price alerts up to 0.1.11 -> plans
+            func.log_print(change)
 
     def save_sent(self):
         """Alarms and reminders sent so far to sent_alarms.json (read again at the next start)."""
@@ -1596,8 +1618,8 @@ class CryptoStockManager:
             if set(missing_held) != self.missing_held_notified:   # once, not on every reload
                 func.pushover("<b>Positions without prices</b>\nYou hold these assets according to transactions.csv, "
                               f"but they are missing in assets.ini: <b>{html.escape(', '.join(missing_held))}</b>\n"
-                              "They are not in the daily P&L and get no loss limit alarm. Add the symbol to "
-                              "assets.ini or use the same symbol as there in transactions.csv.", html_format=True)
+                              "They are not in the daily P&L and get no loss limit alarm.\nWhat to do: add the "
+                              "symbol again with /new_asset or in assets.ini, or use the same symbol as there in transactions.csv.", html_format=True)
         self.missing_held_notified = set(missing_held)
         # the Binance pair of each crypto (daily high/low of the chart's volume profile): looked up once and written
         # into assets.ini, where it can be changed (tickers of all cryptos in one CoinGecko request)
@@ -1763,7 +1785,7 @@ class CryptoStockManager:
             with open(UPDATE_DONE_FILE, encoding='utf-8') as file:
                 old, _, wanted = file.read().strip().partition('|')
             os.remove(UPDATE_DONE_FILE)
-        except OSError as error:
+        except (OSError, UnicodeError) as error:
             func.log_print(f"Update note could not be read: {error}", 'WARN')
             return ''
         if version_key(VERSION) == version_key(wanted):
@@ -1912,10 +1934,16 @@ class CryptoStockManager:
                  ('planalert.ini', cl.read_plans), ('events.ini', cl.read_events), ('strategy.txt', cl.read_targets))
         for name, read in files:
             try:
-                values[name] = read()
+                if name in ('planalert.ini', 'events.ini'):   # one faulty entry: the others still work
+                    problems = []
+                    values[name] = read(problems=problems)
+                    checks += [('warn', f"{name}: {problem['name']} is not in assets.ini, not checked" if problem['missing']
+                                else problem['text']) for problem in problems if not problem['done']]
+                else:
+                    values[name] = read()
                 readable.append(name)
             except (OSError, UnicodeError, ValueError, configparser.Error) as error:
-                checks.append(('warn', f"{name} not readable: {error}"))
+                checks.append(('warn', f"{name} not readable: {cl.file_error_text(error)}"))
         doubled = cl.doubled_user_files(func.PROGRAM_DIR)
         if doubled:   # an old copy next to the one in data (e.g. from an old setup wizard)
             checks.append(('warn', f"Not used, in the CaSa folder instead of {cl.DATA_DIR}: {', '.join(doubled)}"))
@@ -2107,7 +2135,7 @@ class CryptoStockManager:
             problems.append('hourly analysis has not run yet')
         parts.append(f"alarms since start {self.alarms_sent}")
         try:
-            parts.append(f"plan alerts {sum(plan['status'] != 'ended' for plan in cl.read_plans())}")
+            parts.append(f"plan alerts {sum(plan['status'] != 'ended' for plan in cl.read_plans(problems=[]))}")
         except (OSError, ValueError, configparser.Error) as error:
             problems.append(f"planalert.ini: {error}")
         memory = process_memory()   # of the main program
@@ -2518,7 +2546,7 @@ class CryptoStockManager:
                     "- Sell-zone / stop-plan | at which price do I take profits, which daily close ends it? | how much do I sell?")
         # The current plan from planalert.ini: the AI keeps it unless it names a concrete trigger for a change
         try:
-            current = next((plan for plan in cl.read_plans()
+            current = next((plan for plan in cl.read_plans(problems=[])
                             if plan['symbol'] == symbol.lower() and plan['type'] == asset_type), None)
             long_term = cl.plan_long_text(current) if current else ''   # the 5-year reason: news is checked against it
             current_plan = 'none' if current is None else (
@@ -3171,13 +3199,42 @@ class CryptoStockManager:
         message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
+    def _notify_once(self, key, title, text):
+        """A message about a file, once: the checks run every hour. The same problem is named again only after it was gone
+        or after a new start. text None: solved."""
+        known = self.__dict__.setdefault('file_problems', {})
+        if text is None:
+            known.pop(key, None)
+        elif known.get(key) != text:
+            known[key] = text
+            func.log_print(f"{title}: {' '.join(text.split())}", 'WARN')
+            func.pushover(f"<b>{html.escape(title)}</b>\n{html.escape(text)}", html_format=True)
+
+    def _file_problem(self, file, error):
+        """The whole file cannot be read, so nothing of it is checked."""
+        what = {'planalert.ini': 'No plan and no stop-plan is', 'events.ini': 'No date is'}[file]
+        self._notify_once(file, f'{file} could not be read',
+                          f"{cl.file_error_text(error)}\n{what} checked until this is solved.\n"
+                          f"What to do: correct the file in the folder {cl.DATA_DIR}.")
+
+    def _entry_problems(self, kind, file, problems):
+        """One message per plan or date that is left out (cl.entry_problem_text); solved ones are forgotten."""
+        self._notify_once(file, '', None)   # the file itself can be read
+        found = {f"{file}|{problem['key']}": cl.entry_problem_text(problem, kind) for problem in problems if not problem['done']}
+        for key in [key for key in self.file_problems if key.startswith(f'{file}|') and key not in found]:
+            self._notify_once(key, '', None)
+        for key, (title, text) in found.items():
+            self._notify_once(key, title, text)
+
     def event_reminders(self):
         """Events from events.ini: one reminder the day before, followed by a daily analysis like /analyse."""
+        problems = []
         try:
-            events = cl.read_events()
+            events = cl.read_events(problems=problems)
         except (OSError, ValueError, configparser.Error) as error:
-            func.pushover(f'events.ini could not be read: {error}')
+            self._file_problem('events.ini', error)
             return
+        self._entry_problems('event', 'events.ini', problems)
         tomorrow = datetime.date.today() + datetime.timedelta(days=1)
         for event in events:
             key = f"{event['key']}_before"
@@ -3207,15 +3264,16 @@ class CryptoStockManager:
         to Friday from 08:00), the stop with the finished daily closes (_plan_closes). The buy zone sends no message (only its status,
         the message comes at the turn: _plan_turn). Each message once per change of the status;
         whether you hold the asset (transactions.csv) decides the wording. The plan ends at the stop."""
+        problems = []
         try:
             self._plan_splits()   # before any check: a plan in old shares would break its stop-plan at once
-            all_plans = cl.read_plans()
+            all_plans = cl.read_plans(problems=problems)   # one faulty plan never stops the others and their stops
             transactions = cl.read_transactions()
             held = cl.held_assets(transactions)
         except (OSError, ValueError, configparser.Error) as error:
-            func.log_print(f'planalert.ini could not be read: {error}', 'CRITICAL')
-            func.pushover(f'planalert.ini could not be read: {error}')
+            self._file_problem('planalert.ini', error)
             return
+        self._entry_problems('plan', 'planalert.ini', problems)
         self._long_term_check(all_plans)   # 5-year views: once a day, also when the 3-month plan has ended
         # 3-month plans: only plans with prices
         plans = [plan for plan in all_plans if plan['status'] != 'ended'
@@ -3618,11 +3676,11 @@ class CryptoStockManager:
         try:
             entries = cl.read_assets(alarm_only=True)
         except (OSError, ValueError, configparser.Error) as error:
-            func.pushover(f'assets.ini could not be read: {error}')
+            func.pushover(f'assets.ini could not be read: {cl.file_error_text(error)}')
             return
         tomorrow = datetime.date.today() + datetime.timedelta(days=1)
         try:   # dates already in events.ini have their own reminder: no second message
-            planned = {(event['symbol'], event['date']) for event in cl.read_events()}
+            planned = {(event['symbol'], event['date']) for event in cl.read_events(problems=[])}
         except (OSError, ValueError, configparser.Error):
             planned = set()
         for (asset_type, symbol), name in entries.items():
@@ -3655,9 +3713,9 @@ class CryptoStockManager:
         host, system = system_name()
         lines += [f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}"]
         try:   # no "next event" line (list with /event_alert), but a faulty events.ini is reported at the start
-            cl.read_events()
+            cl.read_events(problems=[])   # one faulty date is reported by event_reminders
         except (OSError, ValueError, configparser.Error) as error:
-            lines.append(f"events.ini faulty: {html.escape(str(error))}")
+            lines.append(f"events.ini faulty: {html.escape(cl.file_error_text(error))}")
         if self.moved_files:   # only at the first start after 0.1.18
             lines.append(f"📁 Your files (assets.ini, transactions.csv …) are now in the folder {cl.DATA_DIR}")
         doubled = cl.doubled_user_files(func.PROGRAM_DIR)
@@ -3781,6 +3839,37 @@ def guarded(job, name=None):
     return run
 
 
+START_ERROR_FILE = 'start_error.txt'   # the last start error told in Telegram: the service tries again every 30 seconds
+
+
+def report_failed_start(error):
+    """CaSa cannot start (e.g. a line of assets.ini was damaged): the bot does not run yet, so one message goes straight to
+    Telegram - otherwise nothing at all would come. The same error is sent once until a start works. Without a readable
+    token and chat only the log has it."""
+    text = cl.file_error_text(error)
+    if isinstance(error, UnicodeError):
+        text = f"{', '.join(cl.unreadable_files()) or 'A file'}: {text}"
+    func.log_print(f"CaSa cannot start: {text}", 'CRITICAL')
+    try:
+        if os.path.exists(START_ERROR_FILE):
+            with open(START_ERROR_FILE, encoding='utf-8', errors='replace') as file:
+                if file.read() == text:
+                    return
+        bot = telegram_bot._load_config()
+        func.telegram_token = bot['token'].strip()   # masked in the text below
+        message = func.mask_secrets(
+            f"CaSa cannot start\n{text}\nNo prices are checked and no alarms come until this is solved.\n"
+            f"What to do: correct this file in the folder {cl.DATA_DIR}. On the Raspberry Pi CaSa then starts by itself "
+            "within a minute, on Windows start it again.")
+        answer = requests.post(f"https://api.telegram.org/bot{func.telegram_token}/sendMessage",
+                               json={'chat_id': bot['chat_id'].strip(), 'text': message[:4000]}, timeout=15)
+        if answer.ok:   # not reached: the next attempt tells it
+            with open(START_ERROR_FILE, 'w', encoding='utf-8') as file:
+                file.write(text)
+    except (OSError, ValueError, configparser.Error) as problem:   # requests' errors are OSErrors; their text holds the token
+        func.log_print(f"The start error could not be sent to Telegram ({type(problem).__name__})", 'WARN')
+
+
 def run_program():
     # The user's files (config.ini, assets.ini, logfile.txt ...) are in the folder data, the working folder:
     # relative paths mean data, also when CaSa is started from another folder. Up to 0.1.18 they were in the
@@ -3820,6 +3909,7 @@ def run_program():
                 manager.last_daily_update = old_manager.last_daily_update
                 manager.stocks_date = getattr(old_manager, 'stocks_date', None)   # missing before 0.1.16
                 manager.missing_held_notified = old_manager.missing_held_notified   # no second notice
+                manager.file_problems = getattr(old_manager, 'file_problems', {})
                 manager.plan_stop_checked = old_manager.plan_stop_checked
                 manager.plan_turn_checked = old_manager.plan_turn_checked
                 manager.plan_zone_sent = old_manager.plan_zone_sent
@@ -3828,6 +3918,8 @@ def run_program():
             bot_process = mp.Process(target=telegram_bot.run_standalone,
                                      args=(notify_q, command_q), daemon=True)
             bot_process.start()
+            if os.path.exists(START_ERROR_FILE):   # the start works again
+                os.remove(START_ERROR_FILE)
             manager.moved_files, moved = moved, []   # named once in the start message
             manager.startup_message(manager.update_report())   # after an update: "Update complete" at its top
             schedule.clear()
@@ -3888,6 +3980,8 @@ def run_program():
             func.log_print('Program stopped.')
         except Exception as error:
             func.log_print(f'Program error: {error}\n{traceback.format_exc()}', 'CRITICAL')
+            if bot_process is None:   # before the bot ran: nobody else could say it
+                report_failed_start(error)
         finally:
             schedule.clear()
             if bot_process is not None and bot_process.is_alive():

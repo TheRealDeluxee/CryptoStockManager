@@ -16,6 +16,8 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
+- **On `main`, in no version yet (24/12/2026):** a deleted asset or a damaged entry no longer stops all plans and dates; "CaSa cannot start" comes to Telegram; new
+  `tests/test_robust_files.py`. Details: first entry of status.md. After it: the stable version 0.1.42 (b1-b13 as one version), only on the user's "Yes, 0.1.42".
 - **Newest beta: 0.1.42b13** (tag `beta-0.1.42b13`, 24/12/2026): the folded part "What do these indicators mean?" by groups, about a third shorter; the
   block Situation with phase, events and chart pattern apart. Details: first entry of status.md. Not seen in Telegram.
 - Beta 0.1.42b12 before it (tag `beta-0.1.42b12`, 24/12/2026): the phases by a new method (`phases.py`, version 6), no "Unknown", no percentage of a phase,
