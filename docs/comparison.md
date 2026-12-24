@@ -181,6 +181,7 @@ nothing was tuned for the test.
 | Range detector | 3 of 30 | 47 % |
 | Markov model | 2 of 30 | 33 % |
 | Always "sideways" | 2 of 30 | 58 % |
+| Weinstein stages | 0 of 30 | 54 % |
 
 ¹⁰ The right phases in the right order. A border may lie some days off.
 
@@ -194,14 +195,21 @@ Splits the price into the straight pieces that fit best. A piece that hardly mov
 A figure for the strength of a trend, common in TradingView scripts. Up to 25 counts as sideways.
 
 **Range detector**<br>
-Looks for 20 days in which the price stays close to its average, after the idea of the Range Detector by LuxAlgo.
-Rebuilt from its description, not the original code.
+Looks for 20 days in which the price stays close to its average. The rule of the script
+[Range Detector](https://www.luxalgo.com/library/indicator/range-detector/) by LuxAlgo. It has no rising and falling
+phases, so the change over 20 days gives the direction of the other days. The script averages the daily range over 500 days, the test
+charts have only 350.
 
 **Markov model**<br>
 Sorts the days into three groups by daily change and range. Common in projects on GitHub.
 
 **Always "sideways"**<br>
 No method at all. It shows what is reached without looking at the price.
+
+**Weinstein stages**<br>
+Four stages from a 30-day average and breakouts from the range of the last 30 days. The rule of the script
+[Weinstein Stage Cycle Tracker](https://www.tradingview.com/script/FyDa5AFy-Weinstein-Stage-Cycle-Tracker-MarkitTick/) by
+MarkitTick. Its stages 1 and 3 count as sideways.
 
 </details>
 
@@ -211,7 +219,8 @@ No method at all. It shows what is reached without looking at the price.
   right and the straight lines 7.
 - **The lead over the straight lines is small.** In the days it can be chance.
 - **The others have another job.** ADX and the Markov model describe the state of a single day. The range detector only looks for
-  sideways ranges.
+  sideways ranges, mostly narrow ones. The Weinstein stages change late and are meant mainly for weekly charts, which were not
+  tested.
 - **CaSa is often wrong too.** On 12 of 30 charts at least one phase was missing, too many or different.
 - **A phase is no forecast.** It describes what the price has done.
 
