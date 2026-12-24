@@ -15,9 +15,14 @@
 
 CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram** message when something worth your attention happens. Each message says in plain words what changed, with a chart and the figures behind it.
 
+**You learn as you go.** With every message you read, you get to know the key terms, what the figures say and how to read a price move. No course, no textbook.
+
 It runs on your own computer or a Raspberry Pi. Free and open source. No subscription. No automatic trading.
 
-![A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)](docs/casa_demo.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/casa_demo.gif">
+  <img src="docs/light/casa_demo.gif" alt="A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)">
+</picture>
 
 ## What can CaSa do for you?
 
@@ -48,8 +53,10 @@ Everything in detail: [Features](docs/features.md).
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/casa_typical_day.png">
-    <img src="docs/casa_typical_day.gif" width="720" alt="A day with CaSa. You see a €78 price alert on your watch, open Telegram, check the chart and upload the Guide (File) report to your AI app. You ask out loud whether it’s a good time to sell and what resistance near €80 means.">
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/casa_typical_day.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/light/casa_typical_day.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/casa_typical_day.gif">
+    <img src="docs/light/casa_typical_day.gif" width="720" alt="A day with CaSa. You see a €78 price alert on your watch, open Telegram, check the chart and upload the Guide (File) report to your AI app. You ask out loud whether it’s a good time to sell and what resistance near €80 means.">
   </picture>
 </p>
 
@@ -57,12 +64,31 @@ The stock is up 4% today. Is now a good time to sell? [See how to ask a follow-u
 
 This is a simplified example with made-up prices and the times CaSa starts with. The price alert at €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold; the real message has a chart of 100 days and more figures. The checks after the close in Asia (09:30), Europe (17:45) and the USA (22:30) send a message only when a signal you chose appears. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).
 
+## Learn about stocks along the way
+
+You do not have to know the terms before you start. CaSa explains them when they come up, using an investment you follow yourself.
+
+**1. Read what happened**<br>
+A plain sentence stands near the top of each analysis: where does the trend point, and how did the price move over the last five days?
+
+**2. See what it means**<br>
+Open "What do these indicators mean?" in the message. Short texts explain today's figures, for example why a low RSI has a green bar.
+
+**3. Look up what you do not know**<br>
+Tap an underlined heading in the message to open its entry in the [glossary](docs/glossary.md). Terms such as RSI or resistance are explained there for beginners. Names such as "No. 9 Breakout" lead to a [picture and the typical mistake](docs/situations.md).
+
+**4. Ask your own questions**<br>
+Upload the Guide (File) to your AI app and [keep asking](docs/commands.md#ask-follow-up-questions) until it is clear.
+
+The same terms come back day after day, on different investments. So you gradually learn how to deal with stocks, what the main terms mean and how to interpret market moves. This helps you understand what has happened. It does not tell you where the price goes next.
+
 ## Is CaSa right for you?
 
 **CaSa fits if you …**
 
 - invest for years and want to look less often
 - want to understand why an alert came
+- want to learn about stocks step by step, without a course
 - are willing to run a small program yourself
 - prefer your data on your own computer
 

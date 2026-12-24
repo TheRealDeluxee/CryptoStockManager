@@ -16,6 +16,11 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
+- **Light and dark pictures (24/12/2026):** all 58 pictures of the docs, `docs/dark/`, `docs/light/`, tools `themes.py` and `check_themes.py`, test `test_doc_themes.py`. On GitHub, no new version; look at GitHub in both modes, also with a GitHub theme that differs from the system.
+- **Guide: a risk class above the limit is only a hint (24/12/2026):** `AI_API_TASKS` and `PROFILE_TASK` in `main.py`. On GitHub, goes into the next version; not tried with a real answer (paid, ask first).
+- **Situations page (24/12/2026):** "What 60% means" only where there is an early stage; four new points per entry for the investor (decisions.md). On GitHub.
+- **Learning along the way (24/12/2026, the user's wish):** own part in the readme and `features.md`, a question in the FAQ. On GitHub.
+- **Top line Situation with a link to its entry (24/12/2026):** built and tested, on GitHub; goes into the next version.
 - **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).

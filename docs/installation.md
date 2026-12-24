@@ -294,7 +294,10 @@ Pi 5 without an AI accelerator.
    - Tab *Services*: **Enable SSH** → *Use password authentication*. **SSH** is the way to type commands on the Pi
      from your PC, over the network; the Pi then needs no screen and no keyboard.
 
-   ![Tab General of the settings in Raspberry Pi Imager 1.8.5](imager_settings.png)
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="dark/imager_settings.png">
+     <img src="imager_settings.png" alt="Tab General of the settings in Raspberry Pi Imager 1.8.5">
+   </picture>
 7. **Save** → **Yes** → **Yes**: the card is written (all data on it is deleted).
 8. Put the card into the Pi, connect power (and LAN), wait 2–3 minutes.
 
@@ -340,10 +343,13 @@ You should now get the start message from your bot in Telegram, within a minute:
    last window of the wizard shows it)
 3. Tick **Connect using different credentials** → **Finish**
 4. User `casa-user`, the password from the wizard (step 2/4), tick **Remember my credentials** (picture below). A
-   yellow note that guest access is blocked is normal at the first connection: Windows tried your Windows user, which
+   warning that guest access is blocked is normal at the first connection: Windows tried your Windows user, which
    the Pi does not know – enter `casa-user` and the password there
 
-   ![Windows asks for the user name and password of the network drive casa-pi](windows_credentials.png)
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="windows_credentials.png">
+     <img src="light/windows_credentials.png" alt="Windows asks for the user name and password of the network drive casa-pi">
+   </picture>
 
 You should now see your CaSa folder as a drive in the Explorer (`/home/casa-user/Python` on the Pi); your files are
 in its folder `data`: `config.ini`, `assets.ini`, `transactions.csv`, `logfile.txt`, `plots` …
@@ -579,7 +585,7 @@ Look at the details the window names: `journalctl -u casa -n 50` and `logfile.tx
 **`Setup cancelled, nothing was changed.`**<br>
 Start again at any time with `casa-setup`
 
-**A yellow note in Windows that guest access is blocked**<br>
+**A warning in Windows that guest access is blocked**<br>
 Normal at the first connection to the network drive: enter `casa-user` and the password of the drive
 
 ### After the start

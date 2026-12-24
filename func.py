@@ -5307,7 +5307,10 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     # always there (the user, 23/12/2026); looked for on daily prices only
     shown = (activity_text(None) if activity is None else 'only in the daily analysis' if unit != 'days' else
              situation_short(found, phase))
-    head.append(f"{glossary_link('Situation', 'situation')} (beta): {html.escape(shown)}")
+    named = (found or phase) if activity is not None and unit == 'days' else None
+    # the number and name lead to their own entry, as in the folded part (the user, 24/12/2026)
+    shown = situation_link(named) if named and named.get('number') else html.escape(shown)
+    head.append(f"{glossary_link('Situation', 'situation')} (beta): {shown}")
     company_line = company_summary(quality_info) if quality_info and not hourly else None
     if company_line:   # no score and no rating of an alarm: the glossary says so; "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word

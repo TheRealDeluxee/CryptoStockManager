@@ -2,7 +2,7 @@
 
 [← Back to the README](../readme.md)
 
-Tap an underlined term in Telegram to jump straight to its explanation. Open the calculation at the end of an entry if you want to check the maths.
+Tap an underlined term in Telegram to jump straight to its explanation. Open the calculation at the end of an entry if you want to check the maths. You do not have to read this page from top to bottom: look up one term when it appears in a message, and you learn them along the way.
 
 **Why is my RSI green at 45?** The number measures recent gains against losses. The bar rates it: 45 is low for this asset, and a low RSI is rated positive. So the bar is long and green. [See the example](#rsi14).
 
@@ -115,7 +115,10 @@ Example: `Chart Activity: 8/15 (unusual)`.
 **The idea.** Every asset moves in its own way. A rise of 3% in five days is an ordinary week for one stock and a rare one for another. So CaSa takes five figures of today's chart and asks: is this one of the highest or lowest values of the last 100 days of the same asset (hourly analysis: the last 100 hours)? Each figure at such an edge gives points. The sum is a number from 0 to 15. 0 is an ordinary day. The higher the number, the more unusual the day.
 
 <p align="center">
-  <img src="figures/activity_scale.png" width="480" alt="The scale of Chart Activity from 0 to 15: 0 and 1 normal on 48 of 100 days, 2 and 3 slightly unusual on 29, 4 to 6 noticeable on 17, 7 to 9 unusual on 5, 10 to 15 very unusual on 1 to 2 of 100 days">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/activity_scale.png">
+    <img src="figures/activity_scale.png" width="480" alt="The scale of Chart Activity from 0 to 15: 0 and 1 normal on 48 of 100 days, 2 and 3 slightly unusual on 29, 4 to 6 noticeable on 17, 7 to 9 unusual on 5, 10 to 15 very unusual on 1 to 2 of 100 days">
+  </picture>
 </p>
 
 The days in the picture were counted over ten years and 134 assets, almost all of them stocks.
@@ -173,7 +176,10 @@ More: [Understanding alerts and charts](alerts.md).
 <summary>How is it calculated?</summary>
 
 <p align="center">
-  <img src="figures/activity_steps.gif" width="480" alt="Animation in three steps with sample figures: 1. five figures of today among their last 100 days, 2. the places at the edge give points: RSI14 0, SMA7 2, VMA7 1, ROC5 3, VROC5 2, 3. the sum is 8 of 15, unusual">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/activity_steps.gif">
+    <img src="figures/activity_steps.gif" width="480" alt="Animation in three steps with sample figures: 1. five figures of today among their last 100 days, 2. the places at the edge give points: RSI14 0, SMA7 2, VMA7 1, ROC5 3, VROC5 2, 3. the sum is 8 of 15, unusual">
+  </picture>
 </p>
 
 **Step 1: the place.** For each of the five figures CaSa sorts the last 100 values, today's included, and counts today's place from the nearer edge. The highest value has place 1 from the top, the lowest has place 1 from the bottom. Equal values count as if they stood in front of today's: a value that many days share is no edge.
@@ -262,7 +268,10 @@ When the phase is not known either, the line says `no situation detected`, for e
 **The six main names as pictures.** The left column points up, the right one down.
 
 <p align="center">
-  <img src="figures/situation.png" width="480" alt="Six small price charts with simulated data. Up: turn at support, breakout, strong rise. Down: turn at resistance, fall below support, sharp fall">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/situation.png">
+    <img src="figures/situation.png" width="480" alt="Six small price charts with simulated data. Up: turn at support, breakout, strong rise. Down: turn at resistance, fall below support, sharp fall">
+  </picture>
 </p>
 
 - **Turn at support:** the price fell to a [support](#r1s1), did not close below it and has clearly left it upwards.
@@ -329,7 +338,10 @@ Example: `Situation (beta): No. 19 Gap up`, in the folded part with its figures:
 **The idea.** Books on charts describe more than six pictures. CaSa looks for these as well. Blue names point up, orange ones down. Grey names have no direction: it is still open.
 
 <p align="center">
-  <img src="figures/situation_more.png" width="480" alt="Twelve small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, breakout held, breakout lost, higher low, lower high, back at the old resistance, narrow price range">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/situation_more.png">
+    <img src="figures/situation_more.png" width="480" alt="Twelve small price charts with simulated data: double bottom completed, gap up, failed breakout, support regained, new 52-week high, record volume, breakout held, breakout lost, higher low, lower high, back at the old resistance, narrow price range">
+  </picture>
 </p>
 
 - **A chart pattern:** for example a double top or head and shoulders ([chart patterns](#chart-patterns)). `Potential` with a percentage means: the shape is there, but the price has not passed the neckline yet. Without it: it has, within the last five days. Stocks, ETFs and commodities only.
@@ -863,7 +875,12 @@ Line 3. RSI is the Relative Strength Index, here over 14 days: a number from 0 t
 A divergence is a reason to check the price again. Has it recovered above the high between the two lows? A weaker decline can still continue. Smaller losses alone do not make RSI rise on a falling day. CaSa does not search for divergences and has not tested them.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/rsi.png"><img src="figures/rsi.gif" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound."></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/rsi.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/rsi.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/rsi.gif">
+    <img src="figures/rsi.gif" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound.">
+  </picture>
 </p>
 
 **Why is 45.4 green?** In `03 RSI14 45.4 🟩🟩🟩🟩⬜ <83%`, the RSI is above 30. Yet it was higher on 83 of the last 100 days. So the RSI is among the lowest 30 % of this asset's last 100 days, and CaSa rates that as positive. The message explains the colour: "The bar is green because the RSI is lower than on most of the last 100 days."
@@ -912,7 +929,12 @@ trading volume (how much was traded).
 Tomorrow the share closes at €100. That replaces €110 in the window, so the new average is €97.57. The price has risen twice, but the average has fallen. Compare the incoming close with the one leaving the window.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/level.png"><img src="figures/level.gif" width="480" alt="The close rises from €93 to €100 while SMA7 falls from €99 to €97.57."></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/level.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/level.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/level.gif">
+    <img src="figures/level.gif" width="480" alt="The close rises from €93 to €100 while SMA7 falls from €99 to €97.57.">
+  </picture>
 </p>
 
 **What does volume add?** VMA7 measures the average quantity traded. A high reading means many units changed hands. Every trade has a buyer and a seller. The quantity alone cannot tell you who initiated the trades or how many people took part.
@@ -952,7 +974,12 @@ Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price 
 **Why can the line disagree with the price?** Take five closes of €100, €110, €106, €99 and €102. The first and last closes show a 2% gain. The fitted line slopes down from €104.80 to €102, about −2.67%. The high second close and weak fourth close influence the slope. A message therefore names both: "The 5-day trend line of the price rises much more than usual (+10.3%); the price itself is 9.1% higher than five days ago." That change is measured from the close five days before, one day more than the line covers.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/roc.png"><img src="figures/roc.gif" width="480" alt="Five closes rise from €100 to €102 but the fitted line drops 2.67%."></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/roc.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/roc.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/roc.gif">
+    <img src="figures/roc.gif" width="480" alt="Five closes rise from €100 to €102 but the fitted line drops 2.67%.">
+  </picture>
 </p>
 
 **Read the sign before the rank.** A positive ROC5 means the fitted price line rises. A negative one means it falls. A single reading does not tell you whether the move is accelerating. Compare it with earlier readings.
@@ -1257,7 +1284,12 @@ Cross-EMA Buy the price did slightly worse than on an average day. A general "go
 **A turn is different from a crossover.** If the fast average rises from €96 to €97 while the slow average stays near €100, the fast line has turned up but remains below the slow one. In a sideways market the lines can cross repeatedly as the price moves back and forth. This is called a *whipsaw*.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/ema.png"><img src="figures/ema.gif" width="480" alt="EMA12 turns upward before crossing EMA26."></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/ema.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/ema.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/ema.gif">
+    <img src="figures/ema.gif" width="480" alt="EMA12 turns upward before crossing EMA26.">
+  </picture>
 </p>
 
 <details>
@@ -1279,7 +1311,7 @@ than two days before. "Turns down" is the mirror of it.
 
 ### Bollinger Bands
 
-Two thin grey lines in the chart with a light grey area between them.
+Two thin grey lines in the chart with a shaded area between them.
 
 **The idea.** How far does a price usually move away from its average? Take the 20-day average and measure how
 much the closes of these 20 days scattered around it. Draw one line twice that scatter above the average and one
@@ -1307,7 +1339,12 @@ range or at its edge, and whether the asset is calm (narrow bands) or restless (
 **When it can mislead.** A price at the upper band is not "too high" and one at the lower band is not "cheap": the bands only describe the last 20 days.
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/bands.png"><img src="figures/bands.gif" width="480" alt="Bands contract as prices cluster and widen as prices spread out again."></picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/bands.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/bands.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/bands.gif">
+    <img src="figures/bands.gif" width="480" alt="Bands contract as prices cluster and widen as prices spread out again.">
+  </picture>
 </p>
 
 <details>
@@ -1341,7 +1378,7 @@ price. A long bar marks a price at which much changed hands, a short one a range
 daily chart, 450 hours in an hourly chart) and is shown for the prices of the chart. You see where the volume
 formed and how the price passed the zones R1 and S1.
 
-**How to read it.** The longest row is the price with the most volume. The darker part is the value area: the
+**How to read it.** The longest row is the price with the most volume. The more strongly coloured part is the value area: the
 rows around it that hold 70 % of the volume.
 
 **Example.** A long row near €100 means the profile allocates a large share of past trading to that price area. It cannot show how many investors still hold those shares or how many orders are waiting there today.

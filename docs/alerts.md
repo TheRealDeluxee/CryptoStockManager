@@ -127,10 +127,15 @@ On an unusual day the first two lines look like this, for example:
 In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
 the text of a real message on a phone, the answer to `/analyse` for another stock:
 
-![The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, the chart figures in one number, the situation, company and investment risk, the table of twelve figures with their bars, and the folded explanation](telegram_message.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark/telegram_message.jpg">
+  <img src="telegram_message.jpg" alt="The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, the chart figures in one number, the situation, company and investment risk, the table of twelve figures with their bars, and the folded explanation">
+</picture>
 
 The chart above the text and the buttons below it are not in the picture. The line Situation and the bars are drawn in
 their current form.
+The pictures on this page follow the light or dark mode of GitHub. In Telegram the colours of the text follow your app;
+the charts and tables CaSa sends always have a light background.
 
 ### The message at a glance
 
@@ -321,7 +326,7 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 ### Situation
 
-**What it means.** The line below Chart Activity says what has happened. It is in test (beta) and always stands there. It is short on purpose:
+**What it means.** The line below Chart Activity says what has happened. Tap the number and name for its entry with a picture and an example. It is in test (beta) and always stands there. It is short on purpose:
 
 - **A number and a name:** `No. 9 Breakout`.
 - **An early stage** with a percentage: `No. 1 Potential double bottom (60%)`. 60% of the way is done.
@@ -774,13 +779,16 @@ Hourly charts show **candles** instead of a line. One candle is one hour: the th
 closing price, the thin line from the lowest to the highest. Green: the hour closed at or above its opening, red:
 below. Without prices from Binance it stays a line.
 
-![A chart from CaSa: the black price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the volume bars below and the legend with the prices of A, R1 and S1](telegram_message_diag.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark/telegram_message_diag.jpg">
+  <img src="telegram_message_diag.jpg" alt="A chart from CaSa: the solid price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the volume bars below and the legend with the prices of A, R1 and S1">
+</picture>
 
-A real chart of a watched US stock (grey background, prices in US dollars). The coloured band at the very top
+A real chart of a watched US stock, with prices in US dollars. The coloured band at the very top
 is the phase band, a function in test that is off unless you switch it on.
 
-**Black line**<br>
-The price. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background
+**Solid line**<br>
+The price: black in the chart you get, white in the dark picture here. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
@@ -788,7 +796,7 @@ The deviation in % from your average buy price (0 % is your buy price); for an a
 **Right axis**<br>
 The prices in euro; a stock quoted outside the euro in the currency of its exchange
 
-**Black tag "A" on the left**<br>
+**Tag "A" on the left**<br>
 The current price, with its deviation in % left of it
 
 **Dotted lines**<br>
@@ -800,17 +808,17 @@ Crossovers of the two averages: green pointing up, red pointing down
 **Dots**<br>
 The 100-day high (red) and low (green) of the fast average
 
-**Two thin grey lines with a light grey area**<br>
+**Two thin grey lines with a shaded area**<br>
 Bollinger Bands: the usual range of the price around its 20-day average
 
-**Light bands with the tags R1 and S1**<br>
+**Shaded bands with the tags R1 and S1**<br>
 The nearest resistance above (red) and support below (green) the price
 
 **Thin dashed lines R2, S2**<br>
 The next zone beyond R1 and S1
 
 **Grey bars on the right**<br>
-Volume profile: how much was traded at each price; the darker part holds 70 % of the volume, the longest row is the price with the most volume
+Volume profile: how much was traded at each price; the more strongly coloured part holds 70 % of the volume, the longest row is the price with the most volume
 
 **Bars below the chart**<br>
 The trading volume of each day: green when the close was higher than the one before, red when not<br>
@@ -832,16 +840,19 @@ The time the chart shows, e.g. "100 day chart, 250 day zones and volume profile"
 **Step by step.** The animation builds the chart above in twelve steps, one element at a time (one minute, then
 it starts again):
 
-![Animation How to read a CaSa chart, twelve steps: the price line, the latest price, support, resistance, Bollinger Bands, moving averages, crossings, highs and lows, daily volume, volume by price, market phases, putting it together](telegram_message_diag_animation.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="telegram_message_diag_animation.gif">
+  <img src="light/telegram_message_diag_animation.gif" alt="Animation How to read a CaSa chart, twelve steps: the price line, the latest price, support, resistance, Bollinger Bands, moving averages, crossings, highs and lows, daily volume, volume by price, market phases, putting it together">
+</picture>
 
-The animation is an explanation drawn in dark colours. CaSa's own chart looks like the picture at the top of
+The animation is an explanation with its own colours. CaSa's own chart looks like the picture at the top of
 this section.
 
-**How to read it.** Start with the black line and the tag A: where is the price, and how did it get there? Then
+**How to read it.** Start with the solid line and the tag A: where is the price, and how did it get there? Then
 look at the bands: S1 below and R1 above are the price areas where falls and rises stopped before. If you hold
 the asset, the colour of the line shows at once whether the price is above or below your buy price.
 
-**In the example.** Apple is a watched asset: a black line on a grey background. The chart is in US dollars (the
+**In the example.** Apple is a watched asset. The chart is in US dollars (the
 text below it says "100 day chart in USD, …"); the euro values are in the legend.
 
 **When it can mislead.**
@@ -900,7 +911,7 @@ weighted with its full daily volume (Yahoo's hourly bars miss the opening and cl
 their own bars (crypto: Binance's hourly volume, as CoinGecko's is a 24-hour sum). Without hourly bars each
 day's volume is spread from its low to its high (crypto: Binance's day candles; without a Binance pair or
 answer from the previous to the current price); the chart does not mark this. As many rows as the data carry
-(40 to 150: a row about a third of a bar's normal range). The darker part is the value area (70 % of the
+(40 to 150: a row about a third of a bar's normal range). The more strongly coloured part is the value area (70 % of the
 volume).
 
 </details>
@@ -1445,7 +1456,10 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
 name; on days without stock analysis only crypto:
 
-![Daily Screening of crypto, a stock and an ETF in one table: ranking by today's change with bar, 7-day change and Chart Activity (sample figures)](daily_summary.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
+  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: ranking by today's change with bar, 7-day change and Chart Activity (sample figures)">
+</picture>
 
 - **#**: rank, sorted by today's change (best first); the best row is tinted green when it gained
 - **Price**: current price in €
@@ -1463,7 +1477,10 @@ name; on days without stock analysis only crypto:
 Once a week (Sunday 12:00, `config.ini` `[schedule]` `trading_result`) and with `/portfolio`: your profit or
 loss from sales, week by week (from `transactions.csv`, FIFO: the oldest buy counts as sold first).
 
-![Trading result of the last 13 weeks: three figures on top, realised profit per week as bars, the open positions as the column "Now" (sample figures)](trading_result.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark/trading_result.jpg">
+  <img src="trading_result.jpg" alt="Trading result of the last 13 weeks: three figures on top, realised profit per week as bars, the open positions as the column &quot;Now&quot; (sample figures)">
+</picture>
 
 - **Three figures on top**: *Realised* is the sum of the bars of these 13 weeks. *Unrealised* is the profit or
   loss of your open positions if sold today, counted since their buys (not only these 13 weeks). *Total* is the

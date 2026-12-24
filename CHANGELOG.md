@@ -11,12 +11,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- The line Situation at the top of a message: a tap on the number and name, for example `No. 9 Breakout`, opens their entry with picture and example, as in the folded part
+- Guide: an investment risk class above your limit no longer stops a plan alert. The Guide suggests the plan as usual when levels and stop are clear, and adds a hint that the risk is above your limit. Whether a purchase fits your risk profile still stands in its own line
 - License: GNU Affero General Public License version 3 (AGPLv3) instead of GPLv3. New: whoever lets others use a changed version over a network must offer them its source code. Nothing changes for using CaSa yourself. Versions up to 0.1.42 are now offered under the AGPLv3 as well; the rights given with their earlier license (GPLv3, the oldest MIT) remain
 
 ### Documentation
 
 - New page [Name and logo](TRADEMARK.md): which versions are official, and when a changed version needs a name of its own
 - Guide (File): the pages now show that you can ask follow-up questions in your AI app, with an [example](docs/commands.md#ask-follow-up-questions)
+- The readme, the features and the FAQ now show how you learn the terms and how to read price moves while you use CaSa
+- Situations from 1 to 31: each entry now also says how to read it, what may be behind it, what would support this and what would speak against it
+- Situations from 1 to 31: "What 60% means" stands only where a situation has an early stage
+- All pictures and animations of the pages have a light and a dark version and follow the light or dark mode of GitHub. The logo stays as it is
 - New animation "A typical day with CaSa"; the comparison names which tools allow follow-up questions to an AI (not graded)
 
 ## [0.1.42] – 2026-12-24

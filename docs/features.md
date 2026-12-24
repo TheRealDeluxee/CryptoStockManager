@@ -18,6 +18,7 @@ CaSa gives notices, not advice. It cannot buy or sell, and no alert is a forecas
 | know what my investments are worth | [Portfolio](#portfolio) |
 | stick to my own rules | [Investment planning](#investment-planning) |
 | get a second opinion in plain words | [AI Guide](#ai-guide) |
+| learn the terms and how to read a price move | [Learn along the way](#learn-along-the-way) |
 | not miss quarterly results or my own dates | [Events and reminders](#events-and-reminders) |
 | let it run without looking after it | [Monitoring and reliability](#monitoring-and-reliability) |
 | know where my data goes and what CaSa cannot do | [Privacy and limitations](#privacy-and-limitations) |
@@ -222,14 +223,20 @@ yours.
 and the profit and loss of your positions with a total row.
 
 <p align="center">
-  <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and Chart Activity (sample figures)">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
+    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets ranked by today's change, with the 7-day change and Chart Activity (sample figures)">
+  </picture>
 </p>
 
 **Once a week (Sunday 12:00)** the trading result of the last 13 weeks follows: what your sales earned or lost per
 week, dividends included.
 
 <p align="center">
-  <img src="trading_result.jpg" width="420" alt="The trading result of the last 13 weeks as weekly bars (sample figures)">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/trading_result.jpg">
+    <img src="trading_result.jpg" width="420" alt="The trading result of the last 13 weeks as weekly bars (sample figures)">
+  </picture>
 </p>
 
 More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](configuration.md#transactionscsv).
@@ -403,6 +410,35 @@ The 50- and 200-week averages of cryptos come from Yahoo, so far only for Bitcoi
 Chainlink and NEAR.
 
 </details>
+
+---
+
+## Learn along the way
+
+*Get to know stocks while you use CaSa.*
+
+You need no knowledge of the stock market to begin. Every daily analysis is also a small lesson, on an investment you follow
+yourself.
+
+**The key terms**<br>
+Trend, support, resistance, RSI, trading volume, valuation: the underlined headings in the message lead to the
+[glossary](glossary.md), which explains these terms for beginners.
+
+**Reading a price move**<br>
+The line Situation gives what happened a name, for example a breakout or a falling phase. All of them with a picture, an
+example, how to read it, what would support or contradict that, and the typical mistake:
+[Situations from 1 to 31](situations.md).
+
+**Judging a company**<br>
+Profit, growth and price are compared with other large companies of the same sector; safety estimates the risk of
+bankruptcy. A sentence says what each result means.
+
+**Dealing with your own investments**<br>
+With a [plan](#investment-planning) you decide in advance when you would buy or sell. The
+[alarm journal](#monitoring-and-reliability) shows what happened after earlier alarms.
+
+**What you get from it:** the same terms come back again and again, so you get to know them by using them. CaSa has no lessons
+and no tests, and knowing the terms is no promise of better returns.
 
 ---
 

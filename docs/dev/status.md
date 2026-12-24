@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Light and dark pictures of the docs (24/12/2026, the user's package and order; on GitHub, no new version):** 51 embeddings on 6 pages through `themes.picture_tag`, 58 pairs. `draw_activity.py` and `draw_situations.py` draw both designs (light ones pixel-equal to before). Fixed in the package: an empty blue field in the first 14 frames of the light chart animation. Checked at 360 to 1280 pixels in both designs. No script exists for the pictures of RSI, levels, ROC, EMA, bands, the animations and the sample tables: a change needs both versions by hand. Seen on GitHub itself: not yet.
+- **Guide: risk class above the limit = hint, plan alert all the same (24/12/2026, the user's word; on GitHub, no new version):** decisions.md, last entry; docs in `configuration.md`. Real answer: not tried.
+- **Link in the top line Situation (24/12/2026, the user's wish):** number and name lead to their entry in `situations.md` (`situation_link` in `analysis_details`),
+  as in the folded part. Not seen in Telegram.
 - **Buttons, hourly text, five animated pictures (24/12/2026, the user's words; beta 0.1.42b15, tag `beta-0.1.42b15`):** buttons "Yearly chart" and "Hourly chart"; the
   user's text below the hourly chart (crypto: "hours" instead of "trading hours"); `rsi`, `level`, `roc`, `ema`, `bands` as GIF in the glossary, the PNG
   stays for `prefers-reduced-motion`; `docs/daily_summary.jpg` drawn anew with numbers. 41 other GIFs were left out (motion without a use). Three-step

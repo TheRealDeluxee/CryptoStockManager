@@ -16,6 +16,11 @@ No. On Windows a setup wizard asks a few questions; for a Raspberry Pi there is 
 CaSa in Telegram with buttons and commands. Your list of stocks and a few settings are plain text files.
 See [Installation](installation.md).
 
+**Do I need to know about stocks?**
+No. CaSa explains its figures in plain words, and the underlined headings in the messages lead to the [glossary](glossary.md). If you read
+the messages regularly, you learn the main terms and how to read a price move along the way.
+See [Learn along the way](features.md#learn-along-the-way).
+
 **Do I need a Raspberry Pi?**
 No. CaSa runs on a Windows or Linux computer. A Raspberry Pi is the easy way to let it run day and night.
 

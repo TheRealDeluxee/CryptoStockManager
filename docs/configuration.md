@@ -729,6 +729,10 @@ Quarterly results within 14 days: a small first part before them is possible
 opportunity is unattractive, the data are not sufficient or there is no stop, a new purchase never fits. CaSa checks the risk
 class and the ratio itself and can only make the Guide's answer stricter; the reason stands in brackets.
 
+**A risk class above your profile does not stop a plan.** The Guide still suggests a plan alert when there are clear levels and a
+stop. It adds a hint that the risk is above your limit, also in the note of the plan. So CaSa can watch the prices for you, and
+you decide later. Without a clear stop there is no plan, whatever the risk class.
+
 The limits are rules of thumb, not tested values. Choose the profile that fits what you can afford to lose, not only what you
 dare. An older CaSa passes the line on to the AI as part of your text.
 
