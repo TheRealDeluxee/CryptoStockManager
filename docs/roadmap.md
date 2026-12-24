@@ -86,8 +86,14 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
   before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
   it is not signed ([Security](security.md)).
-- [ ] **Regular AI review (optional):** an AI assistant could check from time to time whether your watchlist and strategy still
-  fit, and suggest new assets, for example through an MCP interface. You decide.
+- [ ] **Regular AI reviews (optional)**<br>
+  An AI assistant could periodically review your strategy, check whether your watchlist still fits it and reassess your
+  original reasons for watching each asset. It could also suggest new assets worth exploring.<br>
+  Using CaSa's analyses, current news and other relevant sources, for example through an MCP interface, it would explain each
+  suggestion and highlight the main risk.<br>
+  "Everything still fits" is a valid outcome, too.<br>
+  Nothing changes without your confirmation.<br>
+  Off by default. You decide.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the other settings of
   `config.ini` in the chat, for example the times. New assets, signals, target weights, your strategy text and the
