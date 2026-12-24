@@ -204,6 +204,8 @@ CaSa is updated often. The stable version is **0.1.41**; the points marked "beta
 - You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it. *(beta)*
 - For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money. *(beta)*
 - You can read and change your own rules for the AI in the chat, without opening a file. *(beta)*
+- When everything your own buying rules ask for is there, the AI assessment says so plainly, also in the note of the plan it suggests. *(beta)*
+- Your assets are in alphabetical order wherever you choose one in the chat. *(beta)*
 - The strategy page shows only the stocks you have set a target for; the others are behind one button. *(beta)*
 - Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.

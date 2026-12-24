@@ -23,10 +23,10 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (RESULTS, ROOT, atr, benchmark_curve, best_of_random, clusters, cross_signals,   # noqa: E402
-                    curve_exact, data_report, deflated_sharpe, depot_hurdle, hold_curve, load_prices,
-                    matched_control, matched_table, pbo, portfolio, print_best_of_random, print_data_report,
-                    print_robustness, release, retest_entries, setup, simulate_trade, trade_report, trade_pools,
-                    universe, verdict)
+                    curve_exact, data_report, deflated_sharpe, depot_hurdle, extra_lines, hold_curve,
+                    later_return, later_trades, load_prices, matched_control, matched_table, order_line, pbo,
+                    portfolio_orders, print_best_of_random, print_data_report, print_robustness, release,
+                    retest_entries, setup, simulate_trade, trade_report, trade_pools, universe, verdict)
 
 import numpy as np   # noqa: E402
 import pandas as pd   # noqa: E402
@@ -114,7 +114,8 @@ def trades_of(ticker, df, signals, middle, seed):
                     last_exit = trade['exit_t']
                     trades.append(dict(trade, asset=ticker, date=pd.Timestamp(dates[t]), kind=kind,
                                        exit_rule=exit_name, stop_type=stop_type, variant=variant,
-                                       control=control))
+                                       control=control,
+                                       later_ret=later_return(df, t, stop=stop, skip_invalid=True, **kwargs)))
                 not_bought[variant] = (skipped, busy)
     return trades, not_bought
 
@@ -128,14 +129,17 @@ def etf_curve(start, end):
 
 def depot_figures(records, data, risk):
     """Depot of one variant (shared rules point 6 with risk, rule 18b with risk=None) against the ETF and the
-    equal-weight universe over the same days."""
-    figures, curve = portfolio(records, data, slots=10, risk=risk)
-    if not figures or len(curve) < 2:
+    equal-weight universe over the same days. The hurdle uses the middle run of the random orders (rule 18c, for
+    runs since 24/12/2026; the results of 09/12/2026 used the order of the list and stay as they are)."""
+    result = portfolio_orders(records, data, slots=10, risk=risk)
+    if result is None:
         return None
-    strategy, etf = curve_exact(curve), curve_exact(etf_curve(curve.index[0], curve.index[-1]))
+    figures, curve, strategy = result['figures'], result['curve'], result['middle']
+    etf = curve_exact(etf_curve(curve.index[0], curve.index[-1]))
     hold = curve_exact(hold_curve(data, curve.index[0], curve.index[-1]))
     passed, reason = depot_hurdle(strategy, etf)
-    return {'depot': strategy, 'etf': etf, 'hold': hold, 'passed': passed, 'reason': reason, 'figures': figures}
+    return {'depot': strategy, 'etf': etf, 'hold': hold, 'passed': passed, 'reason': reason, 'figures': figures,
+            'order': order_line(result)}
 
 
 def run(universe_name):
@@ -221,6 +225,9 @@ def run(universe_name):
                       f"{depot['figures']['trades taken']} taken, "
                       f"{depot['figures']['trades skipped (no free part)']} skipped (10 positions full), "
                       f"invested {depot['figures']['avg share invested %']} %")
+                print(f"      {depot['order']}")
+        for line in extra_lines(records, later_trades(records)):
+            print(f"   {line}")
         all_row = table.set_index('part').loc['all'] if 'all' in set(table['part']) else None
         years = max(1e-9, (last - first).days / 365.25)
         summary.append({

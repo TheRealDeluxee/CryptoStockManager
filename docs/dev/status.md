@@ -1,9 +1,19 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 23/12/2026.
+Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Lists of assets by name (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** `_by_name` in `telegram_bot.py` sorts the buttons of `/analyse`, Guide,
+  `/smart_alert`, the pickers of `_asset_keyboard` and the assets with the same or no target in `/strategy`. `assets.ini` is not touched. Not seen in Telegram.
+- **Guide: complete pattern and honest plan note (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** two sentences of `AI_API_TASKS['decision']` (section 4 and the
+  note). Reason and test: [caution-test.md](caution-test.md) - 24 answers before, 36 after the change: pattern called complete in 16 of 16 good answers,
+  bad cases 0 of 16 Attractive. Test: `test_guide_names_a_complete_pattern_and_an_allowed_first_part`.
+- **Depot tests: random order in the older scripts too (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** `common.print_portfolio` and
+  `dip_vs_trend.depot_figures` use `portfolio_orders` (rule 18c) and print the span and the two extra lines (rule 18d, `later_ret` per trade).
+  The depot is prepared once per test (`_depot_plan`, `_play_depot`): about 25 times faster, the same figures as before (30 depots compared). The
+  trades of all four scripts are unchanged on a few stocks; no full run, no earlier result computed again. The cross-check with TradingView (SAP, 31 trades) is
+  noted in backtesting.md. Seen, not changed: a depot of coins leaves out purchases on a weekend (the calendar has only weekdays).
 - **Short line Situation, block "Situation" in the folded part (23/12/2026, the user's word after b9; beta 0.1.42b10, tag `beta-0.1.42b10`):** `func.situation_short` (top line), `func.situation_details` with `SITUATION_MEANINGS` and `situation_link`, `analysis_details(situations=)`, `DETAILS_MAX`; `phases.newest` has `longer`. The line "Pattern:" and "No chart pattern was found." are gone. `situation_text` (long form) only for the Guide request. Tests: end of `tests/test_situation_stages.py`. Looked at with six real assets on the PC, not in Telegram.
 - **Numbers, early stages, phases V4, `situations.csv` (23/12/2026, the user's go "einbauen und testen, noch ohne etwas hochzuladen", then "Ja"; beta 0.1.42b9, tag `beta-0.1.42b9`):**
   `func.SITUATION_NUMBERS`, `find_situations` (all, in order), `main_situation`, `early_stages`, `shown_stages`, `situation_name`, `situation_text(found, phase)`;

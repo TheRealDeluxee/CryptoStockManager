@@ -148,11 +148,14 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
     counts, not the figures). The rule: 100 orders with the fixed seed 1; **the depot hurdle (shared rules
     point 7) uses the middle run** (the median of % per year, with the largest fall of that run); the 5 % and
     95 % points and the result of the list order are printed next to it. No earlier "not released" becomes a
-    release by this rule: every such test also failed rule 9 or rule 10.
+    release by this rule: every such test also failed rule 9 or rule 10. Since 24/12/2026 the older scripts with
+    a depot (`dip_vs_trend.py`, `all_alerts.py`, `base_breakout.py`, `earnings_drift.py`) use it too, so a new run
+    of them follows this rule; their written results were not computed again. A test keeps `common.portfolio` (the
+    order of the list) out of the scripts.
 18d. **Two extra lines per trade test** (`common.extra_lines`, `break_even_costs`, `later_entry`; since
     22/12/2026, description only, no rule decides on them and they are no variants): the costs per trade at
     which the average return is zero, and the average return when the purchase comes one day later (the
-    open of the second day after the signal, same stop and exit). Not shown: the highest value a trade
+    open of the second day after the signal, same stop and exit; kept per trade as `later_ret`). Not shown: the highest value a trade
     reached on its way (`best`, in the trade files) - it invites trying new exits.
 20. **Expectations:** cases per month and average holding days, so it is clear in advance how often the alarm
     would come and how long the money is tied up.
@@ -316,6 +319,15 @@ user's own plan.
 | 20/12/2026 | Warnings as information about risk (the user's go; rule written down before the script): is the lowest point of the 60 trading days after Cross-EMA Sell, Negative-5 and the 100-day high deeper than usual for the same asset? 3 trials, 174 in the ledger | the saved events of `data_correction.py` (`new`), `assets` and `neutral` decide, `crypto` described | **no risk information for any of the three.** Deeper than usual over the whole period, in points (`assets` / `neutral`): Cross-EMA Sell 1.4 / 1.0, Negative-5 2.0 / 1.2, 100-day high 1.0 / 0.7; `t overlap` 0.9-1.9, DSR 0.12-0.62, needed for DSR 0.95: 1.4-3.3 points. All of it comes from the first half (1.1-2.6 points); in the second half −0.4 to +0.3 (Negative-5 in `assets` 1.6). After Negative-5 in `neutral` the highest point was 3.0 points higher than usual too (`t overlap` 3.3): a wider range, not a one-sided danger - not in `assets` (−1.5). The buy signals look the same (Cross-EMA Buy 1.6 / 1.5 deeper), so the lowest point does not tell warnings from buy signals. No sentence about risk is added to the messages; not tried again with another horizon or threshold | `risk_warnings.py` |
 | 21/12/2026 | Company figures as a filter of the alarms (a study of the user outside this repository; its scripts and data are not here, so the figures were not recomputed; 48 variants, not in `trials.csv`): do the sector ranks of profit, safety, growth and price tell good alarms from bad ones? | the user's alarms, 2023–2026 | **no figure and no combination did.** Consequence: the line "Company" of the messages is information only (`func.company_summary`), never a filter, a score or a condition of an alarm. Do not offer it as a signal again; if a release is ever tried, the 48 variants count as trials | – (external) |
 | 23/12/2026 | Chart Activity from 0 to 15 and the six situations, with the two alarms built on them; 8 trials, judged with 218 (rule below) | assets 45, neutral 102, crypto 6 (described only); 10 years; every day computed with the functions of the program, 500 days identical to `func.alarm` | **no edge** (rule 10; DSR <= 0.06 in `assets`, 0.00 in `neutral`; random test p >= 0.28). 60-day excess in the direction of the name, `assets` / `neutral`: Activity>6 +1.8 / -1.5, Oversold -1.0 / -0.2, turn at support -1.5 / -1.5, breakout -0.3 / -0.5, strong rise +1.6 / -0.5, turn at resistance +0.4 / -0.1, fall below support -3.2 / -0.7, sharp fall -0.6 / -1.3. More points did not help (first days with 8 / 9 / 10 points, upward, `neutral`: -0.9 / -0.9 / +0.3). **First look:** a situation stands on 11.7 % of the real days and on 10.9 % of the coin-flip days: the pictures describe a day, chance makes nearly as many. Only "fall below support" (2.2 against 1.6 %) and "turn at resistance" (2.6 against 2.2 %) come more often on real prices. Chart Activity: normal 47.7, slightly unusual 28.6, noticeable 17.4, unusual 4.9, very unusual 1.5 % of the days (coin 46.0, 29.7, 18.4, 4.6, 1.2). **Old against new alarms** (60 days, independent cases, difference with its 95 % range): Activity>6 `assets` +0.5 (-1.8 to 2.7), `neutral` +0.3 (-0.8 to 1.4); Oversold `assets` -1.0 (-3.0 to 1.1), **`neutral` -1.3 (-2.4 to -0.2): worse in B**; crypto too few cases to tell. The old Oversold had no edge either (`neutral` +1.4, `t overlap` 1.7, DSR 0.14; market excess +0.4). One of six such comparisons falls outside its range by luck in about one of four tests. Alarms a year per asset, old -> new: Activity>6 3.2 -> 2.6 (23 % on the same day), Oversold 3.3 -> 3.2 (48 % on the same day). Correction after the first count, before any result was read: the alarm columns read the days before from the full window, the program from the shortened one (1 of 500 days differed); only these columns were computed again | `situation.py` |
+
+**Cross-check with TradingView** (reported by the user on 24/12/2026, run on 23/12/2026; no trial, no new rule): "trend turn, stop at
+the daily close" on SAP, March 2018 to November 2026. All 31 trades have the same day of purchase and of sale as
+in CaSa; the result per trade differs by at most 0.07 points (the costs are deducted a little differently), the
+average is 3.65 % in both. It confirms signals, purchase and sale of this one rule on this one stock. Not checked by
+it: price targets, stop orders at the exchange, the depot; only one of the 31 trades ended at the stop. Taken over
+from the user's report, not computed again here. For own tests in TradingView: with 100 % of the capital per purchase
+it leaves out purchases when the stock opens above the close of the signal day (the money is not enough); a fixed number of
+shares avoids that.
 
 ## Research options: more situations
 

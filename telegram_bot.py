@@ -718,6 +718,12 @@ async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await update.message.reply_text(_queued_reply('check', name, asset_type, symbol))
 
 
+def _by_name(entries):
+    """Assets in the order of their names (small and capital letters alike) for the lists of buttons: assets.ini
+    keeps its own order."""
+    return dict(sorted(entries.items(), key=lambda item: item[1].casefold()))
+
+
 async def _reply_asset_buttons(update, cmd, question):
     # Assets from assets.ini as buttons; callback_data = "<cmd>|<type>|<symbol>" (for /analyse and /ai)
     try:
@@ -727,7 +733,7 @@ async def _reply_asset_buttons(update, cmd, question):
         return
     buttons = [InlineKeyboardButton(('🪙 ' if asset_type == 'crypto' else '📈 ') + name,
                                     callback_data=f'{cmd}|{asset_type}|{symbol}')
-               for (asset_type, symbol), name in entries.items()]
+               for (asset_type, symbol), name in _by_name(entries).items()]
     keyboard = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]  # 2 buttons per row
     await update.message.reply_text(question, reply_markup=InlineKeyboardMarkup(keyboard + [_CLOSE_ROW]))
 
@@ -1006,7 +1012,7 @@ def _alarm_keyboard():
     active = cl.read_assets(alarm_only=True)
     buttons = [InlineKeyboardButton(_half_button(name, ': on' if key in active else ': off'),
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
-               for key, name in entries.items()]
+               for key, name in _by_name(entries).items()]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new'), _BACK_ALERTS])
     return InlineKeyboardMarkup(rows), len(active)
@@ -1250,8 +1256,8 @@ def _strategy_view(unused=False):
             "Tap an asset to change its target (0 removes it).\n"
             f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
             f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}.")
-    # highest target first; the assets without a target in the order of assets.ini
-    ordered = sorted(stocks.items(), key=lambda item: -targets.get(item[0], 0))
+    # highest target first; the assets with the same or no target by name
+    ordered = sorted(_by_name(stocks).items(), key=lambda item: -targets.get(item[0], 0))
     with_target = [item for item in ordered if item[0] in targets]
     without = [item for item in ordered if item[0] not in targets]
 
@@ -2610,7 +2616,7 @@ def _asset_keyboard(entries, prefix, cancel=True, close=False):
     # Cancel of a choice that starts nothing by itself (_cb_nav)
     buttons = [InlineKeyboardButton(('🪙 ' if asset_type == 'crypto' else '📈 ') + name,
                                     callback_data=f'{prefix}|{asset_type}|{symbol}')
-               for (asset_type, symbol), name in entries.items()]
+               for (asset_type, symbol), name in _by_name(entries).items()]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     return InlineKeyboardMarkup(rows + ([_CANCEL_ROW] if cancel else []) + ([_CLOSE_ROW] if close else []))
 

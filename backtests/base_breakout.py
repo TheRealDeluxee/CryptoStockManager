@@ -13,9 +13,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (RESULTS, atr, baseline, data_report, entry_price, forward, judge, load_prices,   # noqa: E402
-                    print_data_report, print_portfolio, print_robustness, setup, simulate_trade, trade_report,
-                    universe)
+from common import (RESULTS, atr, baseline, data_report, entry_price, forward, judge, later_return,   # noqa: E402
+                    load_prices, print_data_report, print_portfolio, print_robustness, setup, simulate_trade,
+                    trade_report, universe)
 
 import numpy as np   # noqa: E402
 import pandas as pd   # noqa: E402
@@ -69,7 +69,8 @@ def signals_of(ticker, df):
                                                                             'breakeven': True})):
                 trade = simulate_trade(df, t, max_days=60, **kwargs)
                 if trade:
-                    trades.append(dict(trade, asset=ticker, date=date, kind=kind, variant=variant))
+                    trades.append(dict(trade, asset=ticker, date=date, kind=kind, variant=variant,
+                                       later_ret=later_return(df, t, max_days=60, **kwargs)))
     return events, trades
 
 

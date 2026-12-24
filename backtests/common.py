@@ -822,66 +822,92 @@ def portfolio(trades, data, slots=10, start_capital=10000.0, risk=None, max_shar
     A trade without a stop below its entry cannot be sized: it is not bought and counted (it should not come
     here at all - simulate_trade(skip_invalid=True) drops it).
     Returns (dict of figures, daily equity Series)."""
-    trades = [tr for tr in trades if tr.get('entry_t') is not None and 'skipped' not in tr and tr['asset'] in data]
-    if not trades:
+    plan = _depot_plan(trades, data)
+    if plan is None:
         return {}, pd.Series(dtype=float)
-    dates_of = {a: pd.to_datetime(data[a][1]['Date']).dt.normalize().to_numpy() for a in {tr['asset'] for tr in trades}}
-    closes = {a: data[a][1]['Price'].to_numpy(float) for a in dates_of}
-    entries = sorted(trades, key=lambda tr: dates_of[tr['asset']][tr['entry_t']])
-    first = dates_of[entries[0]['asset']][entries[0]['entry_t']]
-    last = max(dates_of[tr['asset']][tr['exit_t']] for tr in trades)
+    equity, counts = _play_depot(plan, range(len(trades)), slots, start_capital, risk, max_share)
+    curve = pd.Series(equity, index=plan['calendar'])
+    return dict(_curve_figures(curve), **counts), curve
+
+
+def _depot_plan(trades, data):
+    """What every order of the same trades shares (prepared once, portfolio_orders plays it 100 times): the
+    calendar and per trade the day numbers of entry and exit, the opening price paid and the closes of its asset
+    on the calendar. None without a usable trade."""
+    usable = [i for i, tr in enumerate(trades)
+              if tr.get('entry_t') is not None and 'skipped' not in tr and tr['asset'] in data]
+    if not usable:
+        return None
+    assets = {trades[i]['asset'] for i in usable}
+    dates_of = {a: pd.to_datetime(data[a][1]['Date']).dt.normalize().to_numpy() for a in assets}
+    first = min(dates_of[trades[i]['asset']][trades[i]['entry_t']] for i in usable)
+    last = max(dates_of[trades[i]['asset']][trades[i]['exit_t']] for i in usable)
     calendar = pd.bdate_range(first, last)
+    days = calendar.to_numpy()
+    closes = {a: data[a][1]['Price'].to_numpy(float).tolist() for a in assets}
+    opens = {a: data[a][1]['PriceOpen'].to_numpy(float).tolist() if 'PriceOpen' in data[a][1] else closes[a]
+             for a in assets}
+    row_of = {a: (np.searchsorted(dates_of[a], days, side='right') - 1).tolist() for a in assets}
+    number = {day: n for n, day in enumerate(days)}
+    rows = {}
+    for i in usable:
+        tr, a = trades[i], trades[i]['asset']
+        entry_day = number.get(dates_of[a][tr['entry_t']])
+        if entry_day is None:   # an entry on a day outside the calendar (a weekend, crypto) is not played
+            continue
+        rows[i] = {'entry_day': entry_day, 'exit_day': int(np.searchsorted(days, dates_of[a][tr['exit_t']])),
+                   'entry_t': int(tr['entry_t']), 'exit_t': int(tr['exit_t']), 'paid': opens[a][int(tr['entry_t'])],
+                   'closes': closes[a], 'rows': row_of[a], 'factor': 1 + (tr['ret'] + tr['div']) / 100,
+                   'distance': (tr['entry'] - tr['stop_level']) / tr['entry'] if tr.get('stop_level') else None}
+    return {'calendar': calendar, 'rows': rows}
+
+
+def _play_depot(plan, order, slots, start_capital, risk, max_share):
+    """One depot day by day, the signals of a day in the given order (numbers of the trades). Returns the values
+    of the calendar days and the counts of portfolio()."""
     by_entry = {}
-    for tr in entries:
-        by_entry.setdefault(pd.Timestamp(dates_of[tr['asset']][tr['entry_t']]), []).append(tr)
+    for i in order:
+        if i in plan['rows']:
+            by_entry.setdefault(plan['rows'][i]['entry_day'], []).append(plan['rows'][i])
     daily_rf = (1 + RISK_FREE / 100) ** (1 / 252) - 1
     cash, open_positions, equity, skipped, taken, invalid = start_capital, [], [], 0, 0, 0
     invested_days = 0.0
-    for day in calendar:
+
+    def value(pos, day):
+        tr, stake = pos
+        return stake * tr['closes'][max(min(tr['rows'][day], tr['exit_t']), tr['entry_t'])] / tr['paid']
+
+    for day in range(len(plan['calendar'])):
         cash *= 1 + daily_rf
         still_open = []
         for pos in open_positions:   # exits of the day
-            if pos['exit_date'] <= day:
-                cash += pos['stake'] * (1 + (pos['ret'] + pos['div']) / 100)
+            if pos[0]['exit_day'] <= day:
+                cash += pos[1] * pos[0]['factor']
             else:
                 still_open.append(pos)
         open_positions = still_open
-
-        def value(pos):
-            d, c = dates_of[pos['asset']], closes[pos['asset']]
-            i = min(np.searchsorted(d, np.datetime64(day), side='right') - 1, pos['exit_t'])
-            return pos['stake'] * c[max(i, pos['entry_t'])] / pos['entry']
-
         for tr in by_entry.get(day, []):   # entries of the day (at the open)
             if len(open_positions) >= slots:
                 skipped += 1
                 continue
-            total = cash + sum(value(pos) for pos in open_positions)
+            total = cash + sum(value(pos, day) for pos in open_positions)
             stake = min(total / slots, cash)
             if risk is not None:
-                distance = (tr['entry'] - tr['stop_level']) / tr['entry'] if tr.get('stop_level') else None
-                if distance is None or distance <= 0:
+                if tr['distance'] is None or tr['distance'] <= 0:
                     invalid += 1
                     continue
-                stake = min(total * risk / 100 / distance, total * max_share, cash)
+                stake = min(total * risk / 100 / tr['distance'], total * max_share, cash)
             if stake <= 0:
                 skipped += 1
                 continue
-            d = dates_of[tr['asset']]
-            entry = float(data[tr['asset']][1]['PriceOpen'].iloc[tr['entry_t']]) if 'PriceOpen' in data[tr['asset']][1] \
-                else closes[tr['asset']][tr['entry_t']]
             cash -= stake
-            open_positions.append(dict(tr, stake=stake, entry=entry, exit_date=pd.Timestamp(d[tr['exit_t']])))
+            open_positions.append((tr, stake))
             taken += 1
-        total = cash + sum(value(pos) for pos in open_positions)
+        equity.append(cash + sum(value(pos, day) for pos in open_positions))
         invested_days += len(open_positions) / slots
-        equity.append(total)
-    curve = pd.Series(equity, index=calendar)
-    figures = _curve_figures(curve)
-    figures.update({'trades taken': taken, 'trades skipped (no free part)': skipped,
+    return equity, {'trades taken': taken, 'trades skipped (no free part)': skipped,
                     'not bought (no stop below the entry)': invalid,
-                    'avg share invested %': round(invested_days / len(calendar) * 100, 1)})
-    return figures, curve
+                    'avg share invested %': round(invested_days / len(equity) * 100, 1)}
 
 
 ORDER_DRAWS = 100   # rule 18c: random orders of the signals of one day
@@ -898,19 +924,24 @@ def portfolio_orders(trades, data, slots=10, start_capital=10000.0, risk=None, m
     'curve' and 'figures' of that run, 'low' / 'high' = the 5 % and 95 % points of % per year over the draws,
     'list order' = curve_exact() of the order of the list (as before the rule, for the comparison), 'values' =
     % per year of every draw."""
-    figures, curve = portfolio(trades, data, slots, start_capital, risk, max_share)
-    if not figures or len(curve) < 2:
+    plan = _depot_plan(trades, data)
+    if plan is None or len(plan['calendar']) < 2:
         return None
-    listed, rng, runs = curve_exact(curve), random.Random(seed), []
+
+    def play(order):
+        equity, counts = _play_depot(plan, order, slots, start_capital, risk, max_share)
+        return pd.Series(equity, index=plan['calendar']), counts
+
+    listed, rng, runs = curve_exact(play(range(len(trades)))[0]), random.Random(seed), []
     for _ in range(draws):
-        order = list(trades)
+        order = list(range(len(trades)))
         rng.shuffle(order)
-        figures, curve = portfolio(order, data, slots, start_capital, risk, max_share)
-        runs.append((curve_exact(curve)['% per year'], figures, curve))
+        curve, counts = play(order)
+        runs.append((_per_year(curve), counts, curve))
     runs.sort(key=lambda run: run[0])
     values = np.array([run[0] for run in runs], dtype=float)
-    _, figures, curve = runs[(len(runs) - 1) // 2]
-    return {'middle': curve_exact(curve), 'curve': curve, 'figures': figures,
+    _, counts, curve = runs[(len(runs) - 1) // 2]
+    return {'middle': curve_exact(curve), 'curve': curve, 'figures': dict(_curve_figures(curve), **counts),
             'low': float(np.percentile(values, 5)), 'high': float(np.percentile(values, 95)),
             'list order': listed, 'values': values}
 
@@ -930,6 +961,26 @@ def later_entry(df, t, **kwargs):
     return simulate_trade(df, t + 1, **kwargs)
 
 
+def later_return(df, t, **kwargs):
+    """The return in % of later_entry(), kept by the test scripts as `later_ret` of the trade; None when that
+    purchase was not possible (at or below the stop, or the data end)."""
+    trade = later_entry(df, t, **kwargs)
+    return trade['ret'] if trade and 'skipped' not in trade else None
+
+
+def later_trades(trades):
+    """The `later_ret` of the trades as the list for extra_lines(); None when no trade has one."""
+    found = [{'ret': tr['later_ret']} for tr in trades if tr.get('later_ret') is not None and np.isfinite(tr['later_ret'])]
+    return found or None
+
+
+def order_line(result):
+    """The span of portfolio_orders() as text: what the order of the signals of one day changes (rule 18c)."""
+    return (f"middle of {len(result['values'])} random orders of the signals of one day; 9 of 10 orders between "
+            f"{result['low']:.2f} and {result['high']:.2f} % a year, order of the list "
+            f"{result['list order']['% per year']:.2f} %")
+
+
 def extra_lines(trades, later=None):
     """The two extra lines as text: the costs at which nothing is left, and (later = the same signals with
     later_entry) the average return bought one day later. They describe; no rule decides on them."""
@@ -946,10 +997,15 @@ def extra_lines(trades, later=None):
     return lines
 
 
+def _per_year(curve):
+    """% per year of a daily value curve (None without a day between its ends)."""
+    years = (curve.index[-1] - curve.index[0]).days / 365.25
+    return ((curve.iloc[-1] / curve.iloc[0]) ** (1 / years) - 1) * 100 if years > 0 else None
+
+
 def curve_exact(curve):
     """% per year, largest fall from a peak (%, negative), Sharpe ratio per year (above RISK_FREE) and the
     longest time below the previous peak (days) of a daily value curve - not rounded (decisions use these)."""
-    years = (curve.index[-1] - curve.index[0]).days / 365.25
     daily = curve.pct_change().dropna()
     excess = daily - ((1 + RISK_FREE / 100) ** (1 / 252) - 1)
     under, longest, peak_day = curve / curve.cummax() < 1, 0, curve.index[0]
@@ -958,7 +1014,7 @@ def curve_exact(curve):
             peak_day = day
         else:
             longest = max(longest, (day - peak_day).days)
-    return {'% per year': ((curve.iloc[-1] / curve.iloc[0]) ** (1 / years) - 1) * 100 if years > 0 else None,
+    return {'% per year': _per_year(curve),
             'largest fall %': (curve / curve.cummax() - 1).min() * 100,
             'Sharpe per year': excess.mean() / excess.std() * np.sqrt(252) if excess.std() else None,
             'longest days below peak': longest}
@@ -981,17 +1037,22 @@ def benchmark_curve(start, end):
 
 
 def print_portfolio(trades, data, title, slots=10):
-    """Rule 18b: the depot of the trades against the MSCI World ETF over the same days."""
-    figures, curve = portfolio(trades, data, slots)
-    if not figures:
+    """Rules 18b-18d: the depot of the trades (the middle run of the random orders) against the MSCI World ETF
+    over the same days, the span of the orders and the two extra lines."""
+    result = portfolio_orders(trades, data, slots)
+    if result is None:
         return
+    figures, curve = result['figures'], result['curve']
     print(f"   {title} – as a depot ({slots} equal parts, cash at {RISK_FREE} %, dividends included):")
     try:
         bench = _curve_figures(benchmark_curve(curve.index[0], curve.index[-1]))
     except Exception as error:
         bench = {'error': str(error)[:60]}
     print(f"      depot:       {figures}")
+    print(f"      order:       {order_line(result)}")
     print(f"      MSCI World:  {bench}")
+    for line in extra_lines(trades, later_trades(trades)):
+        print(f"      {line}")
 
 
 # Rule 21: the final test on data nobody has looked at. Large European stocks outside Germany (CAC 40, SMI,

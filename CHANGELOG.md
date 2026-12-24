@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b11] – 2026-12-24 (beta)
+
+### Changed
+- Telegram: every list of assets to tap (`/analyse`, Guide, `/smart_alert`, plan, date, purchase, targets without a weight) is in alphabetical order; the order of `assets.ini` stays as it is
+- Guide: when your entry pattern has everything your strategy requires, the answer says "Your entry pattern is complete"; a retest your strategy only welcomes no longer counts as missing. The note of a suggested plan says when your rules already allowed a small first part, instead of always "Only watch for now". The rating itself is unchanged
+- Backtests: the older depot tests also play the signals of one day in 100 random orders and show the costs at which nothing is left and the result when bought one day later; the depot is computed about 25 times faster
+
 ## [0.1.42b10] – 2026-12-23 (beta)
 
 ### Changed

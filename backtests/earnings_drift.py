@@ -12,8 +12,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (RESULTS, atr, baseline, entry_price, forward, judge, load_prices, print_portfolio,   # noqa: E402
-                    print_robustness, setup, simulate_trade, trade_report, universe)
+from common import (RESULTS, atr, baseline, entry_price, forward, judge, later_return, load_prices,   # noqa: E402
+                    print_portfolio, print_robustness, setup, simulate_trade, trade_report, universe)
 
 import numpy as np   # noqa: E402
 import pandas as pd   # noqa: E402
@@ -72,7 +72,8 @@ def run(universe_name):
                                          {'stop': entry - 2 * daily_range[t], 'breakeven': True})):
                     trade = simulate_trade(df, t, max_days=60, **kwargs)
                     if trade:
-                        trades.append(dict(trade, asset=ticker, date=date, variant=variant))
+                        trades.append(dict(trade, asset=ticker, date=date, variant=variant,
+                                           later_ret=later_return(df, t, max_days=60, **kwargs)))
         print(f"{ticker}: {count} reports with a surprise of 5 % or more ({time.time() - start:.0f} s)", flush=True)
     ev, tr = pd.DataFrame(events), pd.DataFrame(trades)
     ev.to_csv(os.path.join(RESULTS, f'earnings_drift_events_{universe_name}.csv'), sep=';', index=False)

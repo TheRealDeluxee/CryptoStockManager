@@ -122,8 +122,8 @@ The daily analysis of one asset, now and without an alarm.
 /analyse
 ```
 
-CaSa asks "Which daily analysis (without alarm)?" and shows your assets as buttons. With the asset in the same
-line it starts at once:
+CaSa asks "Which daily analysis (without alarm)?" and shows your assets as buttons, in alphabetical order. With
+the asset in the same line it starts at once:
 
 ```
 /analyse Rheinmetall
@@ -240,7 +240,7 @@ Switches an asset on or off for the automatic analysis that sends alarms.
 /smart_alert
 ```
 
-**What you get back:** "Alarm analysis: … assets on. Tap to toggle." and one button per asset with **on** or
+**What you get back:** "Alarm analysis: … assets on. Tap to toggle." and one button per asset, in alphabetical order, with **on** or
 **off**, and below them **➕ New asset** ([`/new_asset`](#new_asset)). A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
 are set in [`/strategy`](#strategy).
 

@@ -5,7 +5,7 @@ screen each at most; history belongs in `CHANGELOG.md`, not here). The details s
 [status.md](status.md) (state, not seen yet, open points), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 23/12/2026.
+the repo is public. Last update: 24/12/2026.
 
 ## 1. Goal
 
@@ -16,7 +16,10 @@ the repo is public. Last update: 23/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b10** (tag `beta-0.1.42b10`, 23/12/2026): the top line Situation is number and name only, the details with phase, other
+- **Newest beta: 0.1.42b11** (tag `beta-0.1.42b11`, 24/12/2026): the Guide calls a complete entry pattern complete and its plan note says when a first
+  part was already allowed ([caution-test.md](caution-test.md)); all asset buttons by name; the older depot tests use the random order. Not seen
+  in Telegram.
+- Beta 0.1.42b10 before it (tag `beta-0.1.42b10`, 23/12/2026): the top line Situation is number and name only, the details with phase, other
   situations and chart pattern are the block "Situation" of the folded part. Not seen in Telegram.
 - Beta 0.1.42b9 before it (tag `beta-0.1.42b9`, 23/12/2026): every situation has a number (1 to 31), early stages with a percentage, the phase always
   in the line, a short breakout no longer changes the phase, all situations kept in `data/situations.csv`. Details: status.md. Not seen in Telegram.
@@ -142,6 +145,10 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.
 
+0. **Guide: wording of the entry pattern and the plan note (24/12/2026, in beta 0.1.42b11).** Two sentences in `AI_API_TASKS`: an optional retest
+   is never a missing part, a complete pattern is called complete, and the note of a purchase plan says when a first part was already allowed. Tested
+   with 24 + 36 answers to invented cases (4.53 USD, [caution-test.md](caution-test.md)): all rules hold, bad cases stay refused. What
+   holds for a stock without a target weight is cleared up in the user's own rules. Next: read the first real Guide answers with the user.
 0. User docs rewritten for phones (22/12/2026, not committed yet when this was written): 95 of 137 tables
    became blocks (`**Title**<br>` and text), numbered steps or lists; the readme has "Learn more" in four groups
    and "Latest Version" as its own section; the roadmap is a checklist; the two test tables of

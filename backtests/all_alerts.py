@@ -15,8 +15,8 @@ import time
 import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (RESULTS, atr, baseline, entry_price, forward, judge, load_prices, print_portfolio,   # noqa: E402
-                    print_robustness, setup, simulate_trade, trade_report, universe)
+from common import (RESULTS, atr, baseline, entry_price, forward, judge, later_return, load_prices,   # noqa: E402
+                    print_portfolio, print_robustness, setup, simulate_trade, trade_report, universe)
 
 import numpy as np   # noqa: E402
 import pandas as pd   # noqa: E402
@@ -66,7 +66,8 @@ def signals_of(ticker, df, asset_type):
                                         ('D stop 2 ranges, stop to entry at +1R', {'stop': stop, 'breakeven': True})):
                     trade = simulate_trade(df, t, max_days=60, **kwargs)
                     if trade:
-                        trades.append(dict(trade, asset=ticker, date=date, kind=kind, variant=variant))
+                        trades.append(dict(trade, asset=ticker, date=date, kind=kind, variant=variant,
+                                           later_ret=later_return(df, t, max_days=60, **kwargs)))
     return events, trades
 
 
