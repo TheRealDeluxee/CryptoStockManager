@@ -25,6 +25,7 @@ eight commercial apps, graded like a consumer product test.**
 - [What only CaSa combines](#what-only-casa-combines)
 - [Where others are better](#where-others-are-better)
 - [Finding rising, sideways and falling phases](#finding-rising-sideways-and-falling-phases)
+- [Follow-up questions to an AI](#follow-up-questions-to-an-ai)
 - [Test table: open-source projects](#test-table-open-source-projects)
 - [Test table: commercial apps](#test-table-commercial-apps)
 - [Grading key](#grading-key)
@@ -58,7 +59,7 @@ Simply Wall St
 Parqet, getquin, Finanzfluss Copilot; open source: Portfolio Performance (PDF import from many brokers) and Ghostfolio
 
 **Your holdings readable by any AI assistant (MCP server)**<br>
-Scalable Capital (only its own broker), TradingView, Parqet, Portfolio Performance
+Scalable Capital (only its own broker), TradingView, Parqet, getquin, Portfolio Performance, Ghostfolio (experimental)
 
 **A program that trades crypto by itself, or to test your own crypto strategy**<br>
 Freqtrade
@@ -159,8 +160,8 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 - **Portfolio:** automatic sync with your broker or bank (Parqet, getquin, Finanzfluss Copilot), PDF import from many
   brokers (Portfolio Performance), many accounts, an X-ray of the whole portfolio. In CaSa you record buys yourself
   with `/record`.
-- **AI with your holdings in any assistant:** Scalable Capital, TradingView, Parqet and Portfolio Performance offer an
-  MCP server, so ChatGPT, Claude and others can read your data. CaSa's AI answers come in its own Telegram chat.
+- **AI with your holdings in any assistant:** Scalable Capital, TradingView, Parqet, getquin and Portfolio Performance offer an
+  MCP server, so ChatGPT, Claude and others can read your data directly. With CaSa you upload a file for each analysis, or one answer comes to Telegram.
 - **Handling:** polished apps that need no setup (all commercial apps). CaSa needs a computer or a Raspberry Pi and
   your own Telegram bot; its settings are text files and Telegram menus, in English only.
 
@@ -226,6 +227,37 @@ MarkitTick. Its stages 1 and 3 count as sideways.
 
 TrendSpider and several TradingView scripts colour the stages of a trend by a moving average. None of the pages we read
 names a test against the judgement of a person. The grades in the tables below do not include the phases.
+
+## Follow-up questions to an AI
+
+**Can I ask a follow-up question about the same analysis?** This part is not graded and changes no rating below. It rests on the
+providers' pages and the projects' documentation (24/12/2026). We did not hold the same conversation in every tool.
+
+**Yes, in the tool itself**<br>
+TradingAgents: a session in the terminal is kept and can be continued; needs a model provider<br>
+TrendSpider: the chat of its assistant Sidekick; 25 free messages a month with every plan
+
+**Yes, in an AI app of your choice**<br>
+CaSa, Guide (File): you upload a file and [ask on in the same chat](commands.md#ask-follow-up-questions)<br>
+getquin: ChatGPT or Claude reads your holdings; its page names follow-up questions. Transactions and allocation need a paid plan
+
+**An AI app can read the data, follow-up questions: not verified**<br>
+TradingView, Parqet, Scalable Capital, Ghostfolio (experimental), Portfolio Performance (experimental). The chat belongs to the
+AI app, so they probably work there; the pages we read do not say so
+
+**AI in the product, follow-up questions: not verified**<br>
+TradingView (AI Copilot), Simply Wall St (Charlie), getquin (its own AI agents), Seeking Alpha (AI report)
+
+**No**<br>
+CaSa, Guide (API): one answer per request in Telegram
+
+**No chat with an AI found**<br>
+freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finanzfluss Copilot
+
+**What this does not say**
+
+- A connected AI app can fetch new figures by itself. CaSa's file is a picture of one moment: for new prices you make a new one.
+- Being able to ask does not make an answer right, and no signal better.
 
 ## Test table: open-source projects
 
@@ -518,7 +550,7 @@ free with an account; the page names no price for Agentic Investing, and the AI 
   30 to 365 days; backtests of your own rules built in. We found no tracking of your own buys on its plan page.
   An AI assistant with 25 messages a month.
 - **getquin** – a portfolio app with broker sync for many providers. AI agents explain return, risk, dividends and
-  costs of your holdings (Premium and Wealth). No price alerts you set yourself, only automatic push messages on
+  costs of your holdings (Premium and Wealth), and ChatGPT or Claude can read them. No price alerts you set yourself, only automatic push messages on
   large moves (its help page).
 - **Parqet** – a portfolio tracker in German. Split by sector, region and currency, an X-ray, a dividend
   calendar, automatic sync with your broker; your portfolio can be connected to Claude or ChatGPT. No price alerts

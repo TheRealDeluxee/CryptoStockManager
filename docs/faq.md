@@ -117,6 +117,10 @@ The button **Guide (File)** creates a text file that you upload to an AI app of 
 and needs no key. The button **Guide (API)** answers inside Telegram and needs your own Claude API key; Anthropic
 bills each request. The table is in [Features](features.md#two-ways-to-ask-an-ai).
 
+**Can I ask the AI another question in Telegram?**
+Guide (API) gives you one reply per request. To ask follow-up questions, choose Guide (File) and continue in the same chat in
+your AI app. See the [example](commands.md#ask-follow-up-questions).
+
 **Does a "risk-taking" profile make the Guide more optimistic?**
 No. The line `Opportunity` is the same for every profile. Only the second line changes: it says whether a purchase fits the limits
 of your profile. See [Risk profile](configuration.md#risk-profile).

@@ -16,6 +16,7 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
+- **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).
 - **Newest stable release: 0.1.42** (tag `v0.1.42`, 24/12/2026) = the betas b1-b15 as one version (one entry in the changelog). Not seen in Telegram by

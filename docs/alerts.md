@@ -933,7 +933,8 @@ Both first ask for the language of the answer (English, Deutsch, Français).
 
 **How to use them.** The message gives you the figures; the Guide puts them into words, with the news of the
 day and your own situation. What the answer contains and what is sent to the AI:
-[AI Guide](features.md#ai-guide).
+[AI Guide](features.md#ai-guide). Not sure what an alert means? Use [Guide (File)](commands.md#ask-follow-up-questions) to ask
+about it in your AI app.
 
 **In the example.** A demo alarm has the same buttons, but a tap only explains what the button does below a real
 alarm: no file is sent and no paid request is made.

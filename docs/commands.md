@@ -641,6 +641,46 @@ answer and send it to the bot:
 | `/plan_alert <symbol>` | the suggested plan (instead of the button **Save as plan** of the API answer) |
 | `/event_alert <symbol>` | the confirmed dates of the next 4 weeks (instead of the button **Save dates**) |
 
+#### Ask follow-up questions
+
+With **Guide (File)**, upload the file to your AI app. After the first answer, stay in the same chat and ask about
+anything you don't understand. You can also speak your question if your app or phone supports voice input.
+
+**Guide (API)** sends one answer to Telegram per request. You can't continue that conversation in CaSa.
+
+**Example with made-up prices**
+
+**AI**<br>
+The stock is up 4% to €78 today.
+
+**You**<br>
+Is now a good time to sell?
+
+**AI**<br>
+One day isn't enough to tell. There's resistance near €80.
+
+**You**<br>
+What's resistance?
+
+**AI**<br>
+It's where a rise often stalls. This stock has fallen back near €80 several times.
+
+**Other questions to try**
+
+- "What would suggest the stock is recovering after weeks of losses?"
+- "I think the worst is over. What might I be missing?"
+- "What would it mean if the stock closed above €80?"
+
+If you've changed a plan, ask for the complete updated CaSa block. Check the prices and details before sending it to
+the bot.
+
+**Good to know**
+
+- The file shows what CaSa knew when it was created. Make a new one if prices or circumstances change.
+- AI can make mistakes and may agree too readily. Check the figures and ask for evidence.
+- When you use an online AI app, you share the file and your messages with its provider.
+- This is not personal investment advice. You decide what to do.
+
 <details>
 <summary>Details: what the file asks for, typed command</summary>
 

@@ -347,6 +347,10 @@ Guide (API): Claude
 Guide (File): None from CaSa<br>
 Guide (API): Anthropic bills each request
 
+**Follow-up questions**<br>
+Guide (File): Yes, in your AI app. [See an example conversation.](commands.md#ask-follow-up-questions)<br>
+Guide (API): No, one reply per request
+
 **Setup**<br>
 Guide (File): None<br>
 Guide (API): Your own Claude API key in `config.ini`

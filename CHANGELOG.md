@@ -16,6 +16,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Documentation
 
 - New page [Name and logo](TRADEMARK.md): which versions are official, and when a changed version needs a name of its own
+- Guide (File): the pages now show that you can ask follow-up questions in your AI app, with an [example](docs/commands.md#ask-follow-up-questions)
+- New animation "A typical day with CaSa"; the comparison names which tools allow follow-up questions to an AI (not graded)
 
 ## [0.1.42] – 2026-12-24
 

@@ -47,10 +47,15 @@ Everything in detail: [Features](docs/features.md).
 ## A typical day with CaSa
 
 <p align="center">
-  <img src="docs/casa_typical_day.gif" width="720" alt="An example day with CaSa in seven steps: a timeline shows when the markets are open (Japan, Europe, USA, crypto), a watch shows the time, and each step is marked as a message, on request or a background check. 08:00, message: a company reports its quarterly results tomorrow. 09:30, background check after the Tokyo close: CaSa checks your Asian stocks, a message only if a signal you chose happened. 14:20, message: an alarm, a stock you watch turned up after a long fall. 14:35, on request: you tap Guide and get a second opinion on the alarm. 17:45, background check after Europe closes. 19:00, message: how your positions did today. 22:30, background check after the US close: no signal today, so no message.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/casa_typical_day.png">
+    <img src="docs/casa_typical_day.gif" width="720" alt="A day with CaSa. You see a €78 price alert on your watch, open Telegram, check the chart and upload the Guide (File) report to your AI app. You ask out loud whether it’s a good time to sell and what resistance near €80 means.">
+  </picture>
 </p>
 
-This is an example with the times CaSa starts with. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).
+The stock is up 4% today. Is now a good time to sell? [See how to ask a follow-up question.](docs/commands.md#ask-follow-up-questions)
+
+This is a simplified example with made-up prices and the times CaSa starts with. The price alert at €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold; the real message has a chart of 100 days and more figures. The checks after the close in Asia (09:30), Europe (17:45) and the USA (22:30) send a message only when a signal you chose appears. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).
 
 ## Is CaSa right for you?
 
@@ -107,7 +112,7 @@ Messages and charts go to you through Telegram, your positions included. Price s
 Free. Market data from Yahoo Finance and CoinGecko, free.
 
 **AI, without a key**<br>
-CaSa prepares a file that you upload to ChatGPT, Claude or another AI app. Free in CaSa.
+Upload the CaSa file to ChatGPT, Claude or another AI app that accepts files. You can ask follow-up questions in the same chat. CaSa charges nothing for the file. Your AI app may have fees or usage limits.
 
 **AI, with your own Claude API key**<br>
 The answer arrives in Telegram. Anthropic bills each request.
