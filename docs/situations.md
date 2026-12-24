@@ -213,7 +213,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 ### No. 11: Breakout held
 
 <p align="center">
-  <img src="figures/situations/11.png" width="420" alt="Breakout held, a simulated price line: After a breakout the price came back to the old resistance and turned up there again.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/situations/11.png"><img src="figures/situations/11.gif" width="420" alt="Breakout held, a simulated price line: After a breakout the price came back to the old resistance and turned up there again."></picture>
 </p>
 
 **What has happened:** After a breakout the price came back to the old resistance and turned up there again.
@@ -227,7 +227,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 ### No. 12: Fall confirmed
 
 <p align="center">
-  <img src="figures/situations/12.png" width="420" alt="Fall confirmed, a simulated price line: After a fall below a support the price came back up to it and turned down there again.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/situations/12.png"><img src="figures/situations/12.gif" width="420" alt="Fall confirmed, a simulated price line: After a fall below a support the price came back up to it and turned down there again."></picture>
 </p>
 
 **What has happened:** After a fall below a support the price came back up to it and turned down there again.
@@ -471,7 +471,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 ### No. 29: Breakout lost
 
 <p align="center">
-  <img src="figures/situations/29.png" width="420" alt="Breakout lost, a simulated price line: The price stayed above a resistance for more than ten days and then fell below it after all.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/situations/29.png"><img src="figures/situations/29.gif" width="420" alt="Breakout lost, a simulated price line: The price stayed above a resistance for more than ten days and then fell below it after all."></picture>
 </p>
 
 **What has happened:** The price stayed above a resistance for more than ten days and then fell below it after all.

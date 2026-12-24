@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Changed
+
+- The button "1 year chart" below `/analyse` is called **Yearly chart**, to fit **Hourly chart**
+- The text below the hourly chart is shorter
+- Glossary: the pictures of RSI14, SMA7, ROC5, EMA and Bollinger Bands are animated; with reduced motion the still picture stays
+- The sample picture of the daily screening shows the numbers of the situations
+- Situations page: No. 11, 12 and 29 show their course in three steps as an animation. The picture of No. 14 was wrong: its price fell back after 12 days, not within ten
+
 ## [0.1.42b14] – 2026-12-24 (beta)
 
 ### Added

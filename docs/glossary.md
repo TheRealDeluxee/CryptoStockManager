@@ -863,7 +863,7 @@ Line 3. RSI is the Relative Strength Index, here over 14 days: a number from 0 t
 A divergence is a reason to check the price again. Has it recovered above the high between the two lows? A weaker decline can still continue. Smaller losses alone do not make RSI rise on a falling day. CaSa does not search for divergences and has not tested them.
 
 <p align="center">
-  <img src="figures/rsi.png" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/rsi.png"><img src="figures/rsi.gif" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound."></picture>
 </p>
 
 **Why is 45.4 green?** In `03 RSI14 45.4 🟩🟩🟩🟩⬜ <83%`, the RSI is above 30. Yet it was higher on 83 of the last 100 days. So the RSI is among the lowest 30 % of this asset's last 100 days, and CaSa rates that as positive. The message explains the colour: "The bar is green because the RSI is lower than on most of the last 100 days."
@@ -912,7 +912,7 @@ trading volume (how much was traded).
 Tomorrow the share closes at €100. That replaces €110 in the window, so the new average is €97.57. The price has risen twice, but the average has fallen. Compare the incoming close with the one leaving the window.
 
 <p align="center">
-  <img src="figures/level.png" width="480" alt="The close rises from €93 to €100 while SMA7 falls from €99 to €97.57.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/level.png"><img src="figures/level.gif" width="480" alt="The close rises from €93 to €100 while SMA7 falls from €99 to €97.57."></picture>
 </p>
 
 **What does volume add?** VMA7 measures the average quantity traded. A high reading means many units changed hands. Every trade has a buyer and a seller. The quantity alone cannot tell you who initiated the trades or how many people took part.
@@ -952,7 +952,7 @@ Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price 
 **Why can the line disagree with the price?** Take five closes of €100, €110, €106, €99 and €102. The first and last closes show a 2% gain. The fitted line slopes down from €104.80 to €102, about −2.67%. The high second close and weak fourth close influence the slope. A message therefore names both: "The 5-day trend line of the price rises much more than usual (+10.3%); the price itself is 9.1% higher than five days ago." That change is measured from the close five days before, one day more than the line covers.
 
 <p align="center">
-  <img src="figures/roc.png" width="480" alt="Five closes rise from €100 to €102 but the fitted line drops 2.67%.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/roc.png"><img src="figures/roc.gif" width="480" alt="Five closes rise from €100 to €102 but the fitted line drops 2.67%."></picture>
 </p>
 
 **Read the sign before the rank.** A positive ROC5 means the fitted price line rises. A negative one means it falls. A single reading does not tell you whether the move is accelerating. Compare it with earlier readings.
@@ -1257,7 +1257,7 @@ Cross-EMA Buy the price did slightly worse than on an average day. A general "go
 **A turn is different from a crossover.** If the fast average rises from €96 to €97 while the slow average stays near €100, the fast line has turned up but remains below the slow one. In a sideways market the lines can cross repeatedly as the price moves back and forth. This is called a *whipsaw*.
 
 <p align="center">
-  <img src="figures/ema.png" width="480" alt="EMA12 turns upward before crossing EMA26.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/ema.png"><img src="figures/ema.gif" width="480" alt="EMA12 turns upward before crossing EMA26."></picture>
 </p>
 
 <details>
@@ -1307,7 +1307,7 @@ range or at its edge, and whether the asset is calm (narrow bands) or restless (
 **When it can mislead.** A price at the upper band is not "too high" and one at the lower band is not "cheap": the bands only describe the last 20 days.
 
 <p align="center">
-  <img src="figures/bands.png" width="480" alt="Bands contract as prices cluster and widen as prices spread out again.">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="figures/bands.png"><img src="figures/bands.gif" width="480" alt="Bands contract as prices cluster and widen as prices spread out again."></picture>
 </p>
 
 <details>
@@ -1423,7 +1423,7 @@ A flat band above the daily chart. Beta: it only appears with `phases = yes` in 
 **What it means.** *In general:* a price history can be cut into stretches in which the price rose, fell or
 moved sideways. *In CaSa:* the band marks these stretches of the shown days as **↗ Rising**, **→ Sideways** or
 **↘ Falling**, side by side and each as wide as its days. A rise or fall of 22 days or more also shows its
-change. The 1-year chart shows the phases of its last 100 days.
+change. The yearly chart shows the phases of its last 100 days.
 
 **The price still stands far below its high. Why does the band no longer say "Falling"?** Because the fall has stopped. An example: a stock falls from €100 to €70 and then moves between €69 and €74 for four weeks. The fall is over, and the four weeks are a sideways phase of their own, at a lower level.
 

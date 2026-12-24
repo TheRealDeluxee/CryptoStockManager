@@ -497,9 +497,9 @@ not look for patterns). Only who wants to take part switches it on. The charts a
 way. What a tap saves: [pattern_labels](#pattern_labels-folder-created-automatically).
 
 **Phases (`phases = yes`, beta):** a flat band above every daily chart (alarms, infos, `/analyse`, plan and date
-alerts, the 1-year chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways**
+alerts, the yearly chart) marks the stretches of the shown days as **↗ Rising** (light green), **→ Sideways**
 (light blue) or **↘ Falling** (light red), side by side and each as wide as its days, with the change of a rise or
-fall of 22 days or more. The newest stretch can still change with the next days. The 1-year chart shows the phases of
+fall of 22 days or more. The newest stretch can still change with the next days. The yearly chart shows the phases of
 its last 100 days only. The band needs at least 100 days of prices with a daily high and low, so cryptocurrencies have
 none. It is a display only, not a signal. The newest phase
 always stands in the block [Situation](glossary.md#situation) of the folded part of a message, also with `phases = no`.

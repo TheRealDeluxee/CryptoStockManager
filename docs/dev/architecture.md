@@ -19,7 +19,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   then `load_config_items`.
 - Analyses: `hundred_day_analysis`, `hundred_hour_analysis` → `_analyse_items` (first `process_data` of all
   assets, then `plot_send`, journal and summary: target weights need all `cl.position_values`); one asset:
-  `single_daily_analysis` / `_daily_analysis`; its buttons "1 year chart" and "Hourly chart" (`func.chart_buttons`, callbacks `year|` and `hour|`,
+  `single_daily_analysis` / `_daily_analysis`; its buttons "Yearly chart" and "Hourly chart" (`func.chart_buttons`, callbacks `year|` and `hour|`,
   `telegram_bot._cb_chart` -> commands `year_chart`, `hour_chart`) -> `year_chart`: the 250 days of the zones as one chart;
   `hour_chart`: the `100h` data as candles (`func.crypto_candles`: Binance, else CoinGecko's prices as a line; `plot_and_save(candles=True)`).
 - AI: `_ai_question` fills `ai_prompt.txt` (placeholders `{...}`; the plan line has the 5-year view from

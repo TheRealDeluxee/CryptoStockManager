@@ -134,12 +134,12 @@ chart of the last 100 days, the line "In short", Chart Activity, the Situation, 
 Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
 Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
-**🤖 Guide (API)** (see [AI Guide](#ai-guide)). Only here there are also **1 year chart** and **Hourly chart**.
+**🤖 Guide (API)** (see [AI Guide](#ai-guide)). Only here there are also **Yearly chart** and **Hourly chart**.
 
 <details>
-<summary>Details: the 1 year chart, the hourly chart, your position, a new asset</summary>
+<summary>Details: the yearly chart, the hourly chart, your position, a new asset</summary>
 
-- **1 year chart** sends the chart of the last 250 trading days (crypto: 250 days). That is the time the zones
+- **Yearly chart** sends the chart of the last 250 trading days (crypto: 250 days). That is the time the zones
   R1/S1 come from. It shows the volume profile (how much was traded at each price) of the whole time, so you can
   see where the volume formed and how the price passed the zones. It is only the chart, without figures. After the
   tap a short note on the button says that the chart follows in a few seconds.

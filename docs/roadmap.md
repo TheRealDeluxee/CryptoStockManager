@@ -183,7 +183,7 @@ Ideas that are only built when a test or a precondition allows it.
   prompt.
 - [x] **Second resistance and support (R2/S2):** the next zones beyond R1 and S1, drawn in the chart as thin dashed lines with
   their value in %. For a message when the price breaks such a level, use `break-above` or the stop of a plan.
-- [x] **Volume profile and 1-year chart:** the chart shows at which prices most was traded; a button below `/analyse` sends
+- [x] **Volume profile and yearly chart:** the chart shows at which prices most was traded; a button below `/analyse` sends
   the chart of about one year.
 - [x] **Hourly chart:** a second button below `/analyse` sends the last 100 hours of a stock or a coin as candles. Display
   only, not a signal.

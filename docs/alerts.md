@@ -861,7 +861,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
 <summary>Details of the chart: tags, zones, pattern, currencies, phases (beta)</summary>
 
 - **Text below the chart:** the time it shows and, when longer, the time of the zones and the volume profile,
-  e.g. "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the 1-year chart: "250 day
+  e.g. "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the yearly chart: "250 day
   chart, zones and volume profile"). A stock quoted outside the euro also names the currency of its prices, e.g.
   "100 day chart in USD, …".
 - **R1 / S1:** a light band across the chart and the volume profile. The band is the core of the zone: its
@@ -887,7 +887,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
   chart, 450 hours in an hourly chart), shown for the prices of the chart.
 - **Phases (beta, with `phases = yes` in `[beta]` of `config.ini`, daily charts):** above the chart a flat band
   with the rising, sideways and falling stretches of the shown days, each as wide as its days and in a light
-  colour. The newest one can still change with the next days. The 1-year chart shows them for its last 100 days. Display only
+  colour. The newest one can still change with the next days. The yearly chart shows them for its last 100 days. Display only
   ([configuration.md](configuration.md)).
 
 </details>
@@ -941,7 +941,7 @@ alarm: no file is sent and no paid request is made.
 **When it can mislead.** The Guide's rating is a judgement, never an instruction to buy or sell. Its answer
 starts nothing: a plan or a date it proposes is saved only when you tap the button below the answer.
 
-Other buttons can stand next to them: **1 year chart** and **Hourly chart** below `/analyse`, buttons to record the trade below a
+Other buttons can stand next to them: **Yearly chart** and **Hourly chart** below `/analyse`, buttons to record the trade below a
 plan alert, and the pattern buttons if you help to train.
 
 ### Your own position and plan

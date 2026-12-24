@@ -2440,7 +2440,7 @@ class CryptoStockManager:
         func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row])
 
     def year_chart(self, symbol, asset_type):
-        """Button "1 year chart" below /analyse: the chart of the long history the zones R1/S1 come from (250 days,
+        """Button "Yearly chart" below /analyse: the chart of the long history the zones R1/S1 come from (250 days,
         stocks trading days) with the volume profile of the whole time, to see where its volume formed and how the
         price passed the zones. Only the chart, no figures and no alarm."""
         entries = cl.read_assets()
@@ -2465,7 +2465,7 @@ class CryptoStockManager:
                            func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart,
                            phase_df=item.phase_days(full))
         days = 'trading days' if asset_type == 'stock' else 'days'
-        message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · 1 year\n"
+        message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart\n"
                    f"The last {len(chart)} {days}, the time the zones R1/S1 come from, with the volume profile of the "
                    f"whole time")
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
@@ -2496,16 +2496,14 @@ class CryptoStockManager:
         image_name = 'hours_' + uuid.uuid4().hex
         func.plot_and_save(chart, image_name, '100h', item.state.zero_line, sr_zones, None, None, profile_df=full,
                            candles=candles)
-        lines = [f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · hourly chart",
-                 f"The last {len(chart)} {'trading hours' if asset_type == 'stock' else 'hours'}, built like the daily chart; "
-                 f"R1/S1 come from the last {len(full)} hours, not from the daily chart"]
-        if candles:
-            lines.append("One candle is one hour: the thick part goes from the opening to the closing price, the thin line from the "
-                         "lowest to the highest. Green: the hour closed at or above its opening, red: below. The newest "
-                         "candle can still change")
-        else:
-            lines.append("A line instead of candles: only one price per hour is available at the moment")
-        func.pushover_image(image_name, '\n'.join(lines), delete_after_send=True, html_format=True)
+        hours = 'trading hours' if asset_type == 'stock' else 'hours'
+        # the user's wording (24/12/2026)
+        parts = [f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Hourly chart",
+                 f"Last {len(chart)} {hours}. R1/S1 are based on the last {len(full)} {hours}.",
+                 "Each candle shows one hour. The body shows open to close, the wick shows low to high. Green means close ≥ open, "
+                 "red means close &lt; open. The latest candle may still change." if candles else
+                 "A line instead of candles: only one price per hour is available at the moment."]
+        func.pushover_image(image_name, '\n\n'.join(parts), delete_after_send=True, html_format=True)
 
     def _ai_question(self, symbol, asset_type, extras=None, origin=None):
         """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""

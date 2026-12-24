@@ -6356,7 +6356,7 @@ def chart_buttons(asset_type, symbol):
     """Buttons below /analyse: the chart of the 250 days the zones come from (main.year_chart) and the last 100 hours
     as candles (main.hour_chart)."""
     asset = f"{asset_type}|{symbol.lower()}"
-    return [[('1 year chart', f"year|{asset}"), ('Hourly chart', f"hour|{asset}")]]
+    return [[('Yearly chart', f"year|{asset}"), ('Hourly chart', f"hour|{asset}")]]
 
 
 def claude_available():

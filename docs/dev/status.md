@@ -4,6 +4,12 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Buttons, hourly text, five animated pictures (24/12/2026, the user's words; on `main`, no version yet):** buttons "Yearly chart" and "Hourly chart"; the
+  user's text below the hourly chart (crypto: "hours" instead of "trading hours"); `rsi`, `level`, `roc`, `ema`, `bands` as GIF in the glossary, the PNG
+  stays for `prefers-reduced-motion`; `docs/daily_summary.jpg` drawn anew with numbers. 41 other GIFs were left out (motion without a use). Three-step
+  GIFs for No. 11, 12 and 29 are in `situations.md` (`ANIMATED` in `draw_situations.py`); No. 13 and 27 stay pictures. `situations/14.png` was wrong
+  (back below €100 after 12 days, by `FAILED_WITHIN` = 10 that is No. 29) and is drawn anew: 8 days. Its GIF draft fits the old picture: a new one is needed.
+  Outdated, only the user can record them: `telegram_message.jpg`, `telegram_message_diag.jpg`, `casa_demo.gif`.
 - **Hourly chart (24/12/2026, the user's word "einbauen", "erst mal nur eine neue Beta"; beta 0.1.42b14, tag `beta-0.1.42b14`):** button below `/analyse`,
   `main.hour_chart`, `func.crypto_candles`, `draw_candles`, `plot_and_save(candles=True)`, `tests/test_hour_chart.py`; the hourly messages (crypto) too (`func.alarm_candles`, picture only). Built like the daily chart (the user's wish), zones
   and volume profile of 450 hours, no phases, no chart pattern, no signal. Seen as

@@ -839,7 +839,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cb_chart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "1 year chart" and "Hourly chart" below /analyse (main.year_chart, main.hour_chart); no message, only a short
+    # "Yearly chart" and "Hourly chart" below /analyse (main.year_chart, main.hour_chart); no message, only a short
     # note on the button
     query = update.callback_query
     app = context.application
@@ -848,7 +848,7 @@ async def _cb_chart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     kind, asset_type, symbol = query.data.split('|', 2)
     _cmdq(app).put({'cmd': f'{kind}_chart', 'symbol': symbol, 'type': asset_type})
-    await query.answer(f"The {'1-year' if kind == 'year' else 'hourly'} chart follows in a few seconds")
+    await query.answer(f"The {'yearly' if kind == 'year' else 'hourly'} chart follows in a few seconds")
 
 
 async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
