@@ -144,7 +144,7 @@ The [200-day trend](#vssma200), [support and resistance](#r1s1), the [index](#vs
 
 Together **10/15 (very unusual)**. If low counted as minus and high as plus, the parts would cancel each other out, and one of the rarest days would look like a quiet one.
 
-**Why does a green or red bar give no points?** The [colour of a bar](#the-bars) starts earlier than the points: among the highest or lowest 30 % of the 100 days, the points only among the outer 10 %. So `>85%` is coloured and gives 0 points. The folded part of the message says it for every line: "2 of 3 points for Chart Activity (among the highest 5%)."
+**Why does a green or red bar give no points?** The [colour of a bar](#the-bars) starts earlier than the points: among the highest or lowest 30 % of the 100 days, the points only among the outer 10 %. So `>85%` is coloured and gives 0 points. The folded part of the message names the figures that count, for example: "One of the five values (3–7) counts as unusual (highest or lowest 10% of the last 100 days). High: average volume (5)."
 
 **Does "Activity" mean trading volume?** Only partly. In stock trading "unusual activity" often means heavy trading. Here at most 6 of the 15 points come from the volume. Nor does the number measure how strongly the price swings: that is the Investment Risk.
 
@@ -775,7 +775,7 @@ the distance is unusual for the asset, the folded part says so: "It is unusually
 
 The average counts as rising when it is higher than 20 days before.
 
-"Closer to it than on 95%": CaSa counts on how many of the 100 days before today the price divided by its SMA200 was lower
+"It is unusually close to it for the last 100 days": CaSa counts on how many of the 100 days before today the price divided by its SMA200 was lower
 than today. It says so only among the outer 10 %.
 
 </details>
@@ -799,10 +799,10 @@ helps when you think about a stop or a target of your own.
 
 | Ratio | Sentence in the message and colour |
 |---|---|
-| 2.0:1 or more | at least twice as much room to resistance as to support<br>**Colour:** green |
-| above 1.1:1 | more room to resistance than to support<br>**Colour:** yellow |
-| 0.9:1 to 1.1:1 | about as much room<br>**Colour:** yellow |
-| below 0.9:1 | less room to resistance than to support<br>**Colour:** red |
+| 2.0:1 or more | The next resistance is at least twice as far away as the next support.<br>**Colour:** green |
+| above 1.1:1 | The next resistance is further away than the next support.<br>**Colour:** yellow |
+| 0.9:1 to 1.1:1 | The next resistance and the next support are about equally far away.<br>**Colour:** yellow |
+| below 0.9:1 | The next resistance is closer than the next support.<br>**Colour:** red |
 
 The number behind the bar is no comparison with the past. It is the room up as a share of the whole range from S1 (0 %) to
 R1 (100 %) and ends with `↑`.
@@ -866,7 +866,7 @@ A divergence is a reason to check the price again. Has it recovered above the hi
   <img src="figures/rsi.png" width="480" alt="A simulated lower price low coincides with a higher RSI after a rebound.">
 </p>
 
-**Why is 45.4 green?** In `03 RSI14 45.4 🟩🟩🟩🟩⬜ <83%`, the RSI is above 30. Yet it was higher on 83 of the last 100 days. So the RSI is among the lowest 30 % of this asset's last 100 days, and CaSa rates that as positive. The sentence of the message names both readings: "Apple's RSI is 45, above the usual oversold limit of 30, but lower than on 83% of the last 100 days."
+**Why is 45.4 green?** In `03 RSI14 45.4 🟩🟩🟩🟩⬜ <83%`, the RSI is above 30. Yet it was higher on 83 of the last 100 days. So the RSI is among the lowest 30 % of this asset's last 100 days, and CaSa rates that as positive. The message explains the colour: "The bar is green because the RSI is lower than on most of the last 100 days."
 
 - Lower than on 70% of the days or more → green.
 - Between 30% and 70% → yellow.
@@ -949,7 +949,7 @@ Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price 
 
 **Is the price gaining ground? Is trading picking up?** A conventional rate of change compares two endpoints. CaSa fits a straight line through the last five observations. ROC5 measures the percentage change along the price line. VROC5 measures the volume line's change relative to average volume.
 
-**Why can the line disagree with the price?** Take five closes of €100, €110, €106, €99 and €102. The first and last closes show a 2% gain. The fitted line slopes down from €104.80 to €102, about −2.67%. The high second close and weak fourth close influence the slope. A message gives the plain price change in brackets next to it: "the trend line of the last five days points 10.3% up (price +9.1%)". That change is measured from the close five days before, one day more than the line covers.
+**Why can the line disagree with the price?** Take five closes of €100, €110, €106, €99 and €102. The first and last closes show a 2% gain. The fitted line slopes down from €104.80 to €102, about −2.67%. The high second close and weak fourth close influence the slope. A message therefore names both: "The 5-day trend line of the price rises much more than usual (+10.3%); the price itself is 9.1% higher than five days ago." That change is measured from the close five days before, one day more than the line covers.
 
 <p align="center">
   <img src="figures/roc.png" width="480" alt="Five closes rise from €100 to €102 but the fitted line drops 2.67%.">
@@ -957,7 +957,7 @@ Lines 6 and 7. ROC stands for "rate of change": ROC5 is the change of the price 
 
 **Read the sign before the rank.** A positive ROC5 means the fitted price line rises. A negative one means it falls. A single reading does not tell you whether the move is accelerating. Compare it with earlier readings.
 
-Imagine a long decline. ROC5 is −1%, yet its rank is 85 because most readings were worse. The line still slopes down, although the bar is green. The message then says "a small fall compared with the last 100 days", and the [situation](#situation) is never called a rise. Similarly, a volume trend of +5% can rank low after a series of much larger increases.
+Imagine a long decline. ROC5 is −1%, yet its rank is 85 because most readings were worse. The line still slopes down, although the bar is green. The message then says "falls (−1.0%), which is little compared with the last 100 days", and the [situation](#situation) is never called a rise. Similarly, a volume trend of +5% can rank low after a series of much larger increases.
 
 **Read a message.** Suppose ROC5 is +10.3% at rank 97, and VROC5 is −35% at rank 15. The price rose more than on almost every one of the last 100 days, while trading dried up.
 
@@ -1022,7 +1022,7 @@ DAX, MDAX or SDAX they belong to; ETFs and commodities: the MSCI World), or the 
 
 The word behind the bar says the same: `above`, `equal` or `below`.
 
-**Example.** "Over five days Microsoft (+2.1%) did 0.9 points better than the S&P 500": vsIndex is `+0.9pp`, the
+**Example.** "Over five days Microsoft did about as well as the S&P 500 (+2.1% against +1.2%)": vsIndex is `+0.9pp`, the
 bar is yellow.
 
 **When it can mislead.**
@@ -1140,9 +1140,9 @@ shows the score and its zone:
 
 | Z''-score | Zone | Sentence in the message |
 |---|---|---|
-| above 2.6 | safe | a low estimated insolvency risk |
-| above 1.1 up to 2.6 | grey | a moderate estimated insolvency risk |
-| 1.1 or lower | risk | a high estimated insolvency risk |
+| above 2.6 | safe | The figures suggest a low risk of bankruptcy. |
+| above 1.1 up to 2.6 | grey | The figures suggest a moderate risk of bankruptcy. |
+| 1.1 or lower | risk | The figures suggest a high risk of bankruptcy. |
 
 Example: `10 Safety 13.2` with `safe`. The folded part says: "The figures suggest a low risk of bankruptcy." A good sign, no
 guarantee.

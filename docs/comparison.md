@@ -134,7 +134,7 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
    ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
 2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
-   ([method, results and references](backtest.md)), and each message says whether it had an edge. The loss limit
+   ([method, results and references](backtest.md)), and every alarm that points up or down says that none had a proven edge. The loss limit
    and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
 3. **Your plan, not a generic one.** Buy zone and sell zone are checked every hour, the stop at each daily close.
@@ -142,8 +142,8 @@ Each of these exists somewhere else. No other tool in this comparison has all si
    weights are part of every AI answer.
 4. **Stocks and crypto with your own buys.** Stocks at their home exchange, ETFs and crypto together, in euro, with
    your buys, dividends and profit (the oldest buy is sold first, FIFO).
-5. **At home and open.** CaSa runs on your PC or a Raspberry Pi. Your holdings and keys stay with you, and anyone can
-   read the code.
+5. **At home and open.** CaSa runs on your PC or a Raspberry Pi. Your files and keys are stored with you, messages
+   travel through Telegram, and anyone can read the code.
 6. **No subscription.** The data sources are free. The AI is optional and paid per answer.
 
 ## Where others are better

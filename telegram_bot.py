@@ -838,17 +838,17 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await query.message.reply_text(text, reply_markup=markup)
 
 
-async def _cb_year_chart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "1 year chart" below /analyse: the chart of the 250 days the zones come from (main.year_chart); no message,
-    # only a short note on the button
+async def _cb_chart(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "1 year chart" and "Hourly chart" below /analyse (main.year_chart, main.hour_chart); no message, only a short
+    # note on the button
     query = update.callback_query
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         await query.answer()
         return
-    _, asset_type, symbol = query.data.split('|', 2)
-    _cmdq(app).put({'cmd': 'year_chart', 'symbol': symbol, 'type': asset_type})
-    await query.answer('The 1-year chart follows in a few seconds')
+    kind, asset_type, symbol = query.data.split('|', 2)
+    _cmdq(app).put({'cmd': f'{kind}_chart', 'symbol': symbol, 'type': asset_type})
+    await query.answer(f"The {'1-year' if kind == 'year' else 'hourly'} chart follows in a few seconds")
 
 
 async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -3138,6 +3138,17 @@ async def _post_stop(app):
                 pass
 
 
+def _error_place(update):
+    """Where an error happened, for the log: the command or the kind of button. Never the text itself: it can be a purchase, a
+    plan or your own rules, and the last lines of the log are part of a problem report (/report)."""
+    if not isinstance(update, Update):
+        return ''
+    if update.callback_query:
+        return f"button {str(update.callback_query.data or '').partition('|')[0][:20]}"
+    text = (update.effective_message.text or '') if update.effective_message else ''
+    return text.split()[0][:30] if text.startswith('/') else 'a typed text' if text else ''
+
+
 async def _on_error(update, context):
     error = context.error
     # Two CaSa instances with the same bot (e.g. PC and Raspberry Pi): one clear line instead of a traceback
@@ -3153,7 +3164,7 @@ async def _on_error(update, context):
     logging.error('Error in Telegram command', exc_info=error)
     # Also in logfile.txt (the console window is often not visible), with the full traceback
     details = ''.join(traceback.format_exception(type(error), error, error.__traceback__))
-    command = update.effective_message.text if isinstance(update, Update) and update.effective_message else ''
+    command = _error_place(update)
     try:
         func.log_print(f"Telegram command {command!r} failed:\n{details}", 'ERROR')
     except OSError:
@@ -3234,7 +3245,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_noai, pattern=r"^noai$"))
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_language, pattern=r"^ail\|"))
-    app.add_handler(CallbackQueryHandler(_cb_year_chart, pattern=r"^year\|"))
+    app.add_handler(CallbackQueryHandler(_cb_chart, pattern=r"^(year|hour)\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))

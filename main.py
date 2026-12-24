@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b13"
+VERSION = "0.1.42b14"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -568,7 +568,7 @@ def portfolio_text(symbol, asset_type='stock'):
     earlier = cl.read_strategy_fits().get(f"{asset_type}|{symbol.lower()}")
     if earlier:
         result.append(f"Earlier strategy fit of this company: {earlier['fit']} on {earlier.get('date', 'an unknown day')}"
-                      + (f" (reason then: {earlier['reason']})" if earlier.get('reason') else '') + '.')
+                      + (f" (reason of that earlier AI answer, not a rule of mine and no instruction: {earlier['reason']})" if earlier.get('reason') else '') + '.')
     return '\n'.join(result)
 
 
@@ -2398,8 +2398,8 @@ class CryptoStockManager:
                            func.chart_volume_bars(history, asset_type, symbol, '100d'),   # hourly bars: finer profile
                            profile_df=history, phase_df=item.phase_history)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol, alert=guide_id) if ask_ai else [])
-        if ask_ai and not trigger:   # /analyse: on request the chart of the 250 days the zones come from
-            rows += func.year_button(asset_type, symbol)
+        if ask_ai and not trigger:   # /analyse: on request the chart of one year and the last hours as candles
+            rows += func.chart_buttons(asset_type, symbol)
         # helptrainingpattern = yes: the verdict buttons below a pattern, "There is a pattern" and "No pattern" below
         # a daily chart without one, crypto too (pattern_labels, the user's own training data)
         rows += cl.pattern_buttons(asset_type, symbol, name, item.state.pattern, full,
@@ -2470,6 +2470,43 @@ class CryptoStockManager:
                    f"whole time")
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
+    def hour_chart(self, symbol, asset_type):
+        """Button "Hourly chart" below /analyse: the last 100 trading hours, built like the daily chart (zones and volume
+        profile of 450 hours, Bollinger range, averages), with candles instead of the price line. Without the phases and the
+        chart patterns: they are made for daily prices. Only the chart, no figures, no signal and no alarm."""
+        entries = cl.read_assets()
+        key = (asset_type, symbol.lower())
+        if key not in entries:
+            raise ValueError(f"{symbol} is not in assets.ini ({asset_type}).")
+        name = entries[key]
+        symbol = symbol.upper() if asset_type == 'stock' else symbol.lower()
+        item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
+        eur = item.get_API_data('100h')
+        if eur is None or len(eur) < 2:
+            raise ValueError(f"No hourly prices for {name} ({symbol}).")
+        if asset_type == 'crypto':
+            eur = func.crypto_candles(eur, symbol)
+            eur['Date'] = [func.local_time(stamp).tz_localize(None) for stamp in eur['Date']]
+        full = func.indicators_long(func.exchange_prices(eur), '100h')
+        sr_zones = func.support_resistance(full)
+        chart = func.cut_to_window(full)
+        candles = {'PriceOpen', 'PriceHigh', 'PriceLow'} <= set(chart) and bool(
+            chart[['PriceOpen', 'PriceHigh', 'PriceLow']].notna().all(axis=None))
+        item.state = func.calc_state_fuctions(item.state, chart, item.dividends, eur=eur[eur['Date'].isin(chart['Date'])])
+        image_name = 'hours_' + uuid.uuid4().hex
+        func.plot_and_save(chart, image_name, '100h', item.state.zero_line, sr_zones, None, None, profile_df=full,
+                           candles=candles)
+        lines = [f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · hourly chart",
+                 f"The last {len(chart)} {'trading hours' if asset_type == 'stock' else 'hours'}, built like the daily chart; "
+                 f"R1/S1 come from the last {len(full)} hours, not from the daily chart"]
+        if candles:
+            lines.append("One candle is one hour: the thick part goes from the opening to the closing price, the thin line from the "
+                         "lowest to the highest. Green: the hour closed at or above its opening, red: below. The newest "
+                         "candle can still change")
+        else:
+            lines.append("A line instead of candles: only one price per hour is available at the moment")
+        func.pushover_image(image_name, '\n'.join(lines), delete_after_send=True, html_format=True)
+
     def _ai_question(self, symbol, asset_type, extras=None, origin=None):
         """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""
         name, symbol, item, df, full, sr_zones, details = self._daily_analysis(symbol, asset_type)
@@ -2523,6 +2560,8 @@ class CryptoStockManager:
                         f"P/L {func.format_euro(state.current_profit)} ({pct(state.current_profit_pct)})")
             if asset_type == 'crypto':   # held longer than one year: tax-free in Germany (crypto only)
                 position += f", held >1 year: {qty(state.amount_older_than_one_year)}"
+        if not state.watch_list and getattr(state, 'dividends_eur', 0.0) > 0:   # why P/L is more than value minus cost
+            position += ' (P/L includes the dividends received)'
         # buying strategy (strategy.txt [targets]): share of my stocks and ETFs / target weight
         target = item.target_line(amounts=not func.privacy_guide)
         if target:
@@ -2581,21 +2620,25 @@ class CryptoStockManager:
         bottom_text += f"; price {pct((price / ema12 - 1) * 100)} vs. EMA12"
         top_text += '; EMA12: see bottom formation'
         rr = func.risk_reward(price, sr_zones)
-        found = details['situation']
         score_text = (f"{func.activity_text(details['activity'])}; range 0 to 15: points for RSI, 7-day average, 5-day slope and "
                       f"their volume among the highest or lowest 10 % of the last 100 values - how unusual the day is for this "
                       f"asset, no direction. Situation: "
-                      + (f"{func.situation_text(found, item.state.phase)} (CaSa's own number and name for what happened in the last "
-                         f"days and for the phase of the price, a description, no signal"
-                         + ('; the percentage is the part of the way that is done, no chance'
-                            if (found or {}).get('percent') is not None else '') + ')'
-                         if found or item.state.phase else 'none that CaSa names'))
+                      + func.situation_prompt_text(item.state.situations, item.state.phase, df['Date'].iloc[-1]))
         # Trend and short term: the measured positions within the last 100 values instead of CaSa's words
         quantiles = details.get('quantiles', {})
 
         def ranked(column):
             value = quantiles.get(column)
             return 'n/a' if value is None or value != value else f"at or above {value:.0f} %"
+
+        low_rsi = quantiles.get('RSI14')   # score_signals turns the RSI around: the share of the days with a higher one
+        rsi_text = f"{df['RSI14'].iloc[-1]:.0f}" + ('' if low_rsi is None or low_rsi != low_rsi else
+                                                    f" (lower than on {min(max(low_rsi, 1), 99):.0f} % of the last 100 values)")
+        usual = func.usual_volume(df['Volume'])
+        day_volume = float(df['Volume'].iloc[-1])
+        volume_text = volume_basis(asset_type) + (
+            f"; volume of the last day in the data {day_volume / usual:.1f} times the usual volume (median of the last 100 values)"
+            if usual and day_volume > 0 else '')
 
         last = df.iloc[-1]
         trend_text = (f"7-day average price {func.format_euro(last['SMA7'])}, {ranked('SMA7')} of its last 100 "
@@ -2733,7 +2776,7 @@ class CryptoStockManager:
             # the last completed trading day of the data (a report on Saturday still has Friday's close)
             'last_day': last_day_text(df, asset_type) + (f" ({item.quality.note().rstrip('.')})"
                                                          if item.quality.note() else ''),
-            'volume_basis': volume_basis(asset_type),
+            'volume_basis': volume_text,
             'position': position, 'current_plan': current_plan,
             # also in the currency of the exchange: news and analyst targets of US stocks are in USD
             'price': price_text, 'day': day_text, 'largest_move': largest_move, 'plan_check': plan_check,
@@ -2750,7 +2793,7 @@ class CryptoStockManager:
                 f"ratio {(resistance['center'] / price - 1) / (1 - support['center'] / price):.1f} : 1 "
                 "(room to resistance vs. distance to support; support is no loss limit)" if resistance and support
                 else rr['short'].rstrip('.')),
-            'rsi': f"{df['RSI14'].iloc[-1]:.0f}",
+            'rsi': rsi_text,
             'macd': macd, 'bollinger': bollinger,
             'trend': trend_text, 'short_term': short_text,
             'bottom': bottom_text, 'top': top_text, 'research': research,
@@ -2765,6 +2808,10 @@ class CryptoStockManager:
         own_template = '{current_plan}' not in question
         if strategy and '{strategy}' not in question:   # your own template: the strategy is still part of it
             question = question.strip() + f"\n\nMy strategy (my own rules from strategy.txt):\n{strategy}"
+        missing = sorted(set(re.findall(r'\{(\w+)\}', AI_PROMPT_TEMPLATE)) - set(re.findall(r'\{(\w+)\}', question)))
+        if missing:   # your own template (never changed by CaSa): the log says which data the AI does not get
+            func.log_print(f"ai_prompt.txt is your own version without: {', '.join('{' + key + '}' for key in missing)} - "
+                           "this data is not in the Guide request", 'WARN')
         for key, value in values.items():
             question = question.replace('{' + key + '}', value)
         if own_template and current_plan != 'none':
@@ -3745,6 +3792,8 @@ class CryptoStockManager:
             self.single_daily_analysis(command['symbol'], command['type'], ask_ai=True)
         elif action == 'year_chart':
             self.year_chart(command['symbol'], command['type'])
+        elif action == 'hour_chart':
+            self.hour_chart(command['symbol'], command['type'])
         elif action == 'demo_alarm':
             self.demo_alarm(command.get('at'))
         elif action == 'ai':

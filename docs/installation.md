@@ -35,7 +35,7 @@ You need: Python 3.11 or newer and Git, a few commands in a terminal. macOS work
 
 **Raspberry Pi** ([Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes))<br>
 Good for: A small computer of its own that runs CaSa day and night<br>
-You need: A Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply, network (LAN or Wi-Fi) and a PC with an SD card reader. **About 20 minutes**
+You need: A Raspberry Pi 4 or 5, a microSD card (32 GB or more), a power supply, network (LAN or Wi-Fi) and a PC with an SD card reader. **About 20 minutes**
 
 Not sure? Start with Windows. You can move to a Raspberry Pi later and take your files with you
 ([Step 4 of the Pi part](#step-4-your-assets) says how).
@@ -252,7 +252,7 @@ after a power cut.
 
 CaSa itself is not in the image: it always comes from GitHub, so the same image works for every CaSa version.
 
-You need: a Raspberry Pi 4 or 5, a microSD card (16 GB or more), a power supply, network (LAN or Wi-Fi) and a PC
+You need: a Raspberry Pi 4 or 5, a microSD card (32 GB or more), a power supply, network (LAN or Wi-Fi) and a PC
 with an SD card reader. And, as for every way, [your Telegram bot and its token](#what-you-need-in-every-case).
 
 The four steps: [1 Write the image](#step-1-write-the-image) · [2 Log in once](#step-2-log-in-once--the-wizard-starts-by-itself)
@@ -277,7 +277,7 @@ Pi 5 without an AI accelerator.
 ### Step 1: Write the image
 
 1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/TheRealDeluxee/CryptoStockManager/releases/download/pi-image-2/casa-raspberry-pi.img.xz)
-   (about 700 MB, also on the [release page of the image](https://github.com/TheRealDeluxee/CryptoStockManager/releases/tag/pi-image)
+   (about 700 MB, also on the [release page of the image](https://github.com/TheRealDeluxee/CryptoStockManager/releases/tag/pi-image-2)
    under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly.
 2. Install and start the **Raspberry Pi Imager 1.8.5** on your PC, the program that writes an image to a memory
    card: on its [release page](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) under *Assets*

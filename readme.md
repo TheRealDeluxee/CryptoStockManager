@@ -86,7 +86,7 @@ Try it out: installed in 2–5 minutes, once Telegram is installed and your bot 
 
 ## Can I trust the signals?
 
-Use them as a reason to look, not as advice. CaSa's signals were tested on ten years of past prices (a backtest). **No signal had a proven advantage over an ordinary day**, and every alarm says so.
+Use them as a reason to look, not as advice. CaSa's signals were tested on ten years of past prices (a backtest). **No signal had a proven advantage over an ordinary day**, and every alarm that points up or down says so.
 
 What a signal does give you: you learn that something happened, with the context to judge it. An alarm journal records every alarm and reports each month how the price moved afterwards compared with the market.
 
@@ -202,6 +202,8 @@ CaSa is updated often. The stable version is **0.1.41**; the points marked "beta
 - The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual. *(beta)*
 - Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
+- A new button below an analysis shows the **last 100 hours as candles**, for stocks and coins. The hourly alerts for coins have candles too. *(beta)*
+- A deleted asset or a faulty line in one of your files no longer stops your other plans and dates. CaSa tells you in the chat what is wrong and what to do, also when it cannot start. *(beta)*
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
 - You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it. *(beta)*
 - For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money. *(beta)*

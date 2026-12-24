@@ -200,7 +200,7 @@ Each file has its own chapter: what a setting does, its default, the possible va
 
 The settings of the program. The setup wizard writes the file; a section that is missing is added by CaSa at the
 start. A comment after a value (`#` or `;`) is not part of the value. Changes apply after `/restart`, except
-`[alerts]`, which applies from the next analysis on.
+`[alerts]` and `[privacy]`, which apply from the next analysis on.
 
 ```ini
 [telegram]
@@ -290,7 +290,7 @@ A number of 0 or more, in %. Positive-5 comes when the 5-day trend line rises ab
 Default: `10` (written by the wizard)
 
 **`previous_alarm_change`**<br>
-A number of 0 or more. The same alarm of an asset is sent again only when its value has changed by more than this number since it was last sent. A higher number means fewer repeats<br>
+A number of 0 or more. The line must be there, but the usual values make no difference today: every alarm carries the day it belongs to, and the same alarm of an asset is not repeated on the same day<br>
 Default: `3` (written by the wizard)
 
 **`total_loss_limit`**<br>
@@ -459,8 +459,7 @@ CaSa adds the empty section at the start if it is missing.
 <details>
 <summary>Claude API: package, costs in the log, refusals</summary>
 
-- The Claude API needs the Python package `anthropic` (`python -m pip install anthropic`, also on the Raspberry
-  Pi).
+- The Claude API needs the Python package `anthropic`. It is installed together with CaSa (`requirements.txt`).
 - The function `func.claude(prompt)` sends a prompt to Claude and returns the answer as text (`web_search=True`:
   Claude may search the web, at most 5 searches by default; the Guide allows 20). Without a key the Claude API is
   not used (`func.claude_available()` is False).
@@ -1014,7 +1013,7 @@ amounts and is noted in the log. What the switches do not cover: [Privacy](../PR
 
 ### What CaSa checks at the start
 
-CaSa reads `config.ini` and `assets.ini` at the start and does not start with a value it cannot use. The reason is
+CaSa reads `config.ini`, `assets.ini` and `transactions.csv` at the start and does not start with a value it cannot use. The reason is
 written to `logfile.txt` and the console as a `CRITICAL` line "Program error: …".
 
 <details>
@@ -1031,6 +1030,7 @@ written to `logfile.txt` and the console as a `CRITICAL` line "Program error: �
 - `patterntraining` or `phases` in `[beta]` is not yes or no.
 - `assets.ini` is missing, has no asset, has a switch other than `on` or `off`, or a symbol with one of the
   characters `/ \ : * ? " < > |`.
+- `transactions.csv` has a wrong header or a line CaSa cannot read.
 
 **Completed by CaSa at the start** (your token, your keys and your comments stay; only the missing lines are
 written):
@@ -1077,7 +1077,7 @@ Held: Plan: Exit – "Your planned exit level has been breached: review your pos
 
 Each message comes once and again only after the price has left the zone, at most once per day and plan (a price
 moving around the mark does not send a message every hour). Like an alarm it is one message with chart, Chart Activity and
-figures; at the top what happened and "Your plan: …", your note at the end. Buttons: buy zone **🟢 Record buy**,
+figures; at the top what happened and "Your plan: …", your note at the end. Buttons: turn up and breakout **🟢 Record buy**,
 target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended
 **🗑 Delete plan** (when you hold the asset also Record sell and Sell all).
 
@@ -1123,7 +1123,11 @@ meant to be changed, if you want to.
 | `daily_results.pkl` | The last daily analysis, so that `/portfolio` works right after a restart |
 | `sent_alarms.json` | The alarms and today's date reminders already sent, so that a restart sends nothing twice |
 | `risk_cache.json` | The investment risk of your assets, computed at night |
+| `plots` | The pictures of the charts |
+| `logfile.old.txt` | The log before the current one |
 | `*.bak` | The copy of a file before CaSa changed it ([Backup and recovery](#backup-and-recovery)) |
+
+Company figures already loaded are in `fundamentals_cache.json`.
 
 ### ai_prompt.txt (created automatically)
 
@@ -1141,8 +1145,7 @@ A. My program's data (daily values, {date})
 
 Placeholders in curly brackets such as `{name}`, `{price}`, `{support}`, `{bottom}` or `{market}` are filled in by
 the program, also `{signals}` (alarms and infos the analysis would send today for this asset) and `{evidence}`
-(the backtest findings for stocks or crypto, e.g. that stocks recovered slightly after strong sell-offs while
-crypto tended to keep falling).
+(the result of the backtest: no signal had a proven edge).
 
 An unchanged default template is replaced by the current one after an update; your own changes are never
 overwritten.
@@ -1162,6 +1165,10 @@ overwritten.
 - `{investment_risk}`: CaSa's risk class 1–7 with the comparison with the world stock market.
 - `{stress}`: the market stress (stocks) or the Crypto Fear & Greed index (Bitcoin).
 - `{horizon}` and `{lookback}`: the time spans (stocks: 60 and 100 trading days, crypto: 90 and 100 days).
+- `{score}`: Chart Activity, every situation of the day with its number and first day, and the phase of the price.
+- `{volume_basis}`: where the volume comes from, and how many times the usual volume was traded on the last day.
+- Your own template does not get new data by itself: after an update the log names the placeholders it does not have
+  (`ai_prompt.txt is your own version without: ...`). Delete the file and restart CaSa for the current template.
 - Your own template without `{current_plan}` still gets the plan and the rule for changes (old value → new value,
   concrete trigger) at the end.
 - The leading market is chosen by the company's home country (Nvidia on Xetra: S&P 500), not by the exchange.
@@ -1204,8 +1211,8 @@ stock in between too; the change in % (`return_20`, `return_60`) is the price al
 ### situations.csv (created automatically)
 
 Everything the search for [situations](situations.md) finds in the daily analysis, also what a message does not show. One
-line per situation, updated once per finished trading day. The file stays on your device and is not part of any message or
-request. It lets you look up later what followed what. Delete it whenever you like; CaSa starts a new one.
+line per situation, updated once per finished trading day. The file itself stays on your device; the situations of the
+day also stand in the messages and in the Guide request. It lets you look up later what followed what. Delete it whenever you like; CaSa starts a new one.
 
 **`number`, `situation`**<br>
 The number and the name. Two marks have no number, because no message shows them: `higher high` and `lower low`. They say
@@ -1410,7 +1417,9 @@ before next to it with `.bak` at the end:
 
 | Copy | Written when |
 |---|---|
-| `assets.ini.bak` | CaSa fills in the Binance pair of a crypto line |
+| `assets.ini.bak` | You add an asset with `/new_asset`, or CaSa fills in the Binance pair of a crypto line |
+| `strategy.txt.bak` | You change the strategy text in Telegram |
+| `config.ini.bak` | The Windows wizard changes your settings |
 | `planalert.ini.bak` | CaSa converts the prices of a plan after a stock split |
 | `<file>.bak` of another file | An update brought a new format for this file and CaSa converted it |
 
@@ -1447,7 +1456,7 @@ This one plan or date cannot be used: its asset was deleted from `assets.ini`, o
 What to do: Add the asset again with `/new_asset`, correct the entry in the file, or delete it with `/plan_alert` or `/event_alert`
 
 **"CaSa cannot start"**<br>
-A file CaSa needs for the start is damaged or missing, e.g. a line in `assets.ini` without `=`. No prices are checked. The message comes once per error<br>
+A file CaSa needs for the start is damaged or missing, e.g. a line in `assets.ini` without `=`. No prices are checked. The message comes once per error. When `config.ini` itself is missing or cannot be read, CaSa cannot write to Telegram: then the reason is only in `logfile.txt`<br>
 What to do: Correct the file and line named in the message. On the Raspberry Pi CaSa then starts by itself, on Windows start it again
 
 **"… not saved as UTF-8"**<br>

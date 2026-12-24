@@ -182,7 +182,7 @@ Every alarm, info and `/analyse` comes with a chart of the last 100 days, made f
 | Chart pattern | Double or triple top and bottom, head and shoulders, with the line the price must break |
 | Triangles and dots | Crossovers of the two averages, and the 100-day high and low |
 
-The button **1 year chart** below `/analyse` shows 250 days. How to read a chart, with a picture and an animation
+The button **1 year chart** below `/analyse` shows 250 days, **Hourly chart** the last 100 hours as candles. How to read a chart, with a picture and an animation
 that builds it step by step: [The chart](alerts.md#the-chart).
 
 <details>
@@ -382,14 +382,14 @@ A plan or a date the AI proposes is saved only when you tap the button below the
 <summary>What CaSa sends to the AI</summary>
 
 `/ai_prompt` creates the same request as a file, with an extra section Details and no limit on web searches;
-`/ai_api_guide` asks the Guide (API), which gets the data in a shorter form. The request holds: technical data, support and resistance with risk and reward, chart pattern, Chart Activity, the market
+`/ai_api_guide` asks the Guide (API) with the same data. The request holds: technical data, support and resistance with risk and reward, chart pattern, Chart Activity, every situation of the day, the phase of the price, the market
 phase of the asset and its market, the long-term trend (50- and 200-week averages, distance to the all-time
 high), the measured facts behind a bottom or top formation, the last 10 daily closes with the largest one-day
 move and the typical daily range (ATR14), rates and dollar (US yields, dollar index,
 EUR/USD), the investment risk, for stocks the market stress and the company figures with the analysts' profit
 estimates, free cash flow against net income and the next results date, for cryptos the Bitcoin dominance and
 for altcoins the change against Bitcoin over 30 and 100 days, for Bitcoin Fear & Greed, your position,
-your plan with a plan check, your risk in euro, your rules from `strategy.txt` and common investment rules.
+your plan with a plan check, your risk in euro, your saved dates, the last Guide rating, your rules from `strategy.txt` and common investment rules.
 CaSa gives the figures; the AI judges them.
 
 Every AI analysis gets your current plan. The AI keeps it unless something changed, and gives every change as old
@@ -472,7 +472,7 @@ travels through Telegram. What goes where: [Privacy](../PRIVACY.md). How your ke
 [Security and your data](security.md).
 
 **What the alerts can and cannot do.** The signals were tested on ten years of prices, and none showed a proven
-edge. CaSa says so in every alarm. Use an alert as a reason to look, and decide yourself
+edge. CaSa says so in every alarm that points up or down. Use an alert as a reason to look, and decide yourself
 ([the backtest](backtest.md)).
 
 ### Known limitations

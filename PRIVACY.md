@@ -59,11 +59,19 @@ Kept until: you delete them
 
 **The situations of the price per asset: number, days, percentage, closing price**<br>
 File: `situations.csv`<br>
-Kept until: you delete it. It is not part of any message or request
+Kept until: you delete it. The file itself is not sent; the situations of the day also stand in CaSa's messages and in the Guide request
 
 **The log: what CaSa did, with the total value of your positions in the evening line**<br>
 File: `logfile.txt`<br>
 Kept until: about 1 MB, then one older file; or the button below `/status`
+
+**What CaSa remembers between two runs: the plan before the current one and its alerts, alarms already sent, the last daily results, the risk classes, the last start error, your verdicts on chart patterns**<br>
+File: `plan_meta.json`, `sent_alarms.json`, `daily_results.pkl`, `risk_cache.json`, `start_error.txt`, `pattern_labels`<br>
+Kept until: replaced by newer ones, or you delete them
+
+**The template of the request to the AI, with your changes**<br>
+File: `ai_prompt.txt`<br>
+Kept until: you change or delete it
 
 **Prices and company figures loaded from the services**<br>
 File: cache files<br>
@@ -82,8 +90,8 @@ When: Always<br>
 Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
 **Yahoo Finance** (Yahoo International Limited, Ireland)<br>
-The symbols of your stocks, ETFs, commodities and indices<br>
-When: Every analysis<br>
+The symbols of your stocks, ETFs, commodities and indices; for some cryptocurrencies (e.g. Bitcoin and Ethereum) their symbols too<br>
+When: Every analysis, at night for the risk class, and for a Guide request<br>
 Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
 
 **CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
@@ -93,7 +101,7 @@ Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
 
 **Binance** (public market data, no account)<br>
 The trading pairs of your cryptocurrencies<br>
-When: For the volume profile of a chart<br>
+When: For the volume profile of a chart, for the candles of an hourly chart, to find the trading pair of a coin, and at `/status`<br>
 Privacy policy: [binance.com/en/privacy](https://www.binance.com/en/privacy)
 
 **Alternative.me** (tobieskrambs GmbH, Germany)<br>
@@ -118,7 +126,7 @@ Privacy policy: [PyPI privacy notice](https://policies.python.org/pypi.org/Priva
 
 **Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe)<br>
 The Guide request (see below) and your Claude key<br>
-When: Only when you tap **Guide (API)**, and only with your own key<br>
+When: When you tap **Guide (API)**. `/status` also tests your key and the name of the model, without any of your data. Both only with your own key<br>
 Privacy policy: [Commercial terms](https://www.anthropic.com/legal/commercial-terms), [how long data is kept](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 **No amounts to the price services.** Yahoo, CoinGecko and Binance learn which assets you ask about, not whether
@@ -159,6 +167,8 @@ to you:
 
 - your position in this asset: quantity, average cost, value, profit or loss, and its share of your holdings;
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
+- the plan before the current one, the last alerts of the plan, the last Guide rating and your saved dates for this asset;
+- for crypto also how much of it you have held for more than a year;
 - your own rules and your risk profile from `strategy.txt`;
 - for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
@@ -172,7 +182,7 @@ Guide (API): To Anthropic, with your own key
 
 **Can you read it first?**<br>
 Guide (File): Yes, all of it<br>
-Guide (API): No. It is the same text as the file
+Guide (API): No. It holds the same data as the file; only a few instructions for the answer differ
 
 **Who may use it for training**<br>
 Guide (File): Depends on the app. ChatGPT and claude.ai may use chats to improve their models unless you switch that off in the app's settings<br>

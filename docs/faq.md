@@ -104,7 +104,7 @@ calculates it from past prices; it is not the official risk class of a product, 
 
 **Are prices updated in real time?**
 No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
-finished trading days: stocks three times a day, crypto also every hour. The buy zone and sell zone of your plan are
+finished trading days: stocks three times a day, crypto also every hour. Only the loss limit uses the current price. The buy zone and sell zone of your plan are
 checked every hour, the stop of your plan at each daily close.
 
 ## AI

@@ -102,7 +102,7 @@ model = claude-sonnet-5-5
 """
 
 ASSETS_EXAMPLE = """# CaSa assets. Format: symbol = Name; on|off; comparison index (stocks, optional)
-# on = watch with alarms, also when you don't hold it; off = only for /check and the AI prompt
+# on = watch with alarms, also when you don't hold it; off = only for /analyse and the AI prompt
 # Crypto: CoinGecko IDs (e.g. bitcoin), stocks: Yahoo Finance symbols at the home exchange (e.g. RHM.DE, NVDA)
 # Target weights and your own strategy for the AI: strategy.txt (or /strategy in Telegram)
 
@@ -421,7 +421,7 @@ def ask_keys(config, keep_telegram):
             return None
     print('CoinGecko demo key (coingecko.com/en/developers/dashboard): CaSa can watch more cryptos with it.')
     coingecko = ask_secret('CoinGecko key, Enter = none')
-    print('\nClaude API key (console.anthropic.com): for the buttons AI decision (API) and AI plan (API);')
+    print('\nClaude API key (console.anthropic.com): for the button Guide (API);')
     print('each request costs a few cents.')
     claude = ask_secret('Claude key, Enter = none')
     model = MODELS[0][0]

@@ -2523,6 +2523,7 @@ HOURLY_FRESH = 3600          # seconds: a younger cache file is used as it is
 HOURLY_KEEP_DAYS = 760       # older hourly bars are dropped from the cache
 HOURLY_DAYS = 260            # calendar days of hourly bars the profile needs: crypto 250 days, stocks a year
                              # of trading days (Yahoo: '1y'), as the long history of the zones
+HOUR_COLUMNS = ['Open', 'High', 'Low', 'Close', 'Volume']
 
 
 def spread_volume(low, high, volume, edges):
@@ -2661,6 +2662,75 @@ def hourly_bars(asset_type, symbol):
     except OSError as error:
         log_print(f"{symbol}: hourly bars not saved ({str(error).strip()[:120]})", 'WARN')
     return bars
+
+
+def _klines(pair, limit):
+    """The newest hourly candles of a Binance pair: Open, High, Low, Close, Volume by their start (UTC)."""
+    response = requests.get('https://api.binance.com/api/v3/klines', timeout=20,
+                            params={'symbol': pair, 'interval': '1h', 'limit': limit})
+    response.raise_for_status()
+    rows = [[float(value) for value in row[:6]] for row in response.json()]
+    table = pd.DataFrame(rows, columns=['Time', *HOUR_COLUMNS])
+    return table.set_index(pd.to_datetime(table.pop('Time').astype('int64'), unit='ms'))
+
+
+def crypto_candles(prices, symbol):
+    """The hourly prices of a coin (CoinGecko, get_API_data('100h')) as Binance's candles in euro, with PriceOpen, PriceHigh
+    and PriceLow, for the hourly chart; a pair in dollars at the EUR/USD rate of the same hour. Without a pair, without an
+    answer or with a price more than 10 % off CoinGecko's (another coin) the prices stay as they are: the chart is a line."""
+    try:
+        pair = _binance_pair(symbol)
+        if pair is None or not pair.endswith(('EUR', 'USDT', 'USDC', 'USD')):
+            return prices
+        candles = _klines(pair, len(prices))
+        if not pair.endswith('EUR'):
+            rate = _klines('EURUSDT', len(prices) + 1)['Close'].reindex(candles.index, method='nearest')
+            candles[HOUR_COLUMNS[:4]] = candles[HOUR_COLUMNS[:4]].div(rate, axis=0)
+        if candles.empty or not abs(candles['Close'].iloc[-1] / float(prices['Price'].iloc[-1]) - 1) <= 0.1:
+            log_print(f"Binance {pair}: the price does not fit CoinGecko's {symbol}, the hourly chart is a line", 'WARN')
+            return prices
+    except Exception as error:   # the chart is still possible, with one price per hour
+        log_print(f"Binance {symbol}: no hourly candles ({str(error).strip()[:120]})", level_of(error))
+        return prices
+    return pd.DataFrame({'Date': candles.index, 'Price': candles['Close'].to_numpy(), 'PriceOpen': candles['Open'].to_numpy(),
+                         'PriceHigh': candles['High'].to_numpy(), 'PriceLow': candles['Low'].to_numpy(),
+                         'Volume': candles['Volume'].to_numpy()})
+
+
+def alarm_candles(df, symbol):
+    """The chart of an hourly message (crypto) with candles: the same prices, plus PriceOpen, PriceHigh and PriceLow of
+    Binance's candle of each hour at the level of CoinGecko's prices. Only for the picture: the figures, the zones and the
+    alarms stay on CoinGecko's prices. df itself (a line) when fewer than 80 % of the hours have a candle."""
+    candles = crypto_candles(df, symbol)
+    if 'PriceOpen' not in candles:
+        return df
+    candles = candles.drop_duplicates('Date').set_index('Date')
+    # CoinGecko's price of 12:00 is the close of the candle from 11:00 to 12:00
+    hours = (pd.to_datetime(df['Date']) - pd.Timedelta(minutes=5)).dt.floor('h')
+    matched = candles.reindex(hours.to_numpy())
+    price = df['Price'].to_numpy(float)
+    known = matched['Price'].notna().to_numpy()
+    if known.mean() < 0.8:
+        return df
+    level = float(np.median(price[known] / matched['Price'].to_numpy()[known]))
+    out = df.copy()
+    out['PriceOpen'] = np.where(known, matched['PriceOpen'].to_numpy() * level, price)
+    out['PriceHigh'] = np.fmax(np.fmax(matched['PriceHigh'].to_numpy() * level, price), out['PriceOpen'])
+    out['PriceLow'] = np.fmin(np.fmin(matched['PriceLow'].to_numpy() * level, price), out['PriceOpen'])
+    return out
+
+
+def draw_candles(ax, x, df):
+    """One candle per value instead of the price line: green = closed at or above its opening, red = below; the thin line from
+    the lowest to the highest price."""
+    opening, close = df['PriceOpen'].to_numpy(float), df['Price'].to_numpy(float)
+    colors = [PIC_GREEN if up else PIC_RED for up in close >= opening]
+    bottom, top = ax.get_ylim()
+    ax.vlines(x, df['PriceLow'], df['PriceHigh'], color=colors, linewidth=0.8, zorder=3)
+    # an hour that closed where it opened stays visible as a short dash
+    ax.bar(x, np.maximum(np.abs(close - opening), (top - bottom) * 0.002), bottom=np.minimum(opening, close), width=0.7,
+           color=colors, linewidth=0, zorder=3)
+    ax.set_ylim(bottom, top)
 
 
 def chart_volume_bars(df, asset_type, symbol, data_type):
@@ -2864,8 +2934,8 @@ def volume_ticks(highest):
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
-                  profile_df=None, phase_df=None):
-    """The chart of the shown values. profile_df: the long history the volume profile counts (250 days / 450
+                  profile_df=None, phase_df=None, candles=False):
+    """The chart of the shown values. candles: with candles instead of the price line (needs PriceOpen, PriceHigh, PriceLow). profile_df: the long history the volume profile counts (250 days / 450
     hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
     if privacy_telegram:   # [privacy] telegram: no average cost in the chart, drawn as for a watched asset
         zero_line = None
@@ -2942,6 +3012,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # Include the price, otherwise a breakout from the band is cut off.
         lower = min(df['BB_Lower'].min(), df['Price'].min())
         upper = max(df['BB_Upper'].max(), df['Price'].max())
+        if candles:
+            lower, upper = min(lower, df['PriceLow'].min()), max(upper, df['PriceHigh'].max())
         if lower == upper:
             padding = max(abs(lower) * 0.01, 0.01)
             lower, upper = lower - padding, upper + padding
@@ -3173,7 +3245,9 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # own position (the user's design of 21/12/2026): the price line is red below the buy price and black
         # above it, no coloured area; the same for the line of the percentage axis, where 0 % is the buy price
         own = zero_line is not None and zero_line != 0
-        if own:
+        if candles:
+            draw_candles(ax1, x, df)
+        elif own:
             xs, above, below = split_at_level(x, df['Price'], zero_line)
             ax1.plot(xs, above, label='Price', color='k', linewidth=1.5)
             ax1.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.5)
@@ -3181,13 +3255,16 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             ax1.plot(x, df['Price'], label='Price', color='k', linewidth=1.5)
         ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color=PIC_GREEN, alpha=0.55)
         ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color=PIC_RED, alpha=0.55)
+        large, small = (6, 5) if candles else (10, 7)   # smaller marks: they would hide the candles
         if pattern is None:   # with a chart pattern: no turning points and max/min, the pattern is easier to see
-            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=10, color=PIC_GREEN, label='Buy')
-            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=10, color=PIC_RED, label='Sell')
-            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=7, color=PIC_RED, label='Max')   # 100-value maximum
-            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=7, color=PIC_GREEN, label='Min')   # 100-value minimum
+            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=large, color=PIC_GREEN, label='Buy')
+            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=large, color=PIC_RED, label='Sell')
+            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=small, color=PIC_RED, label='Max')   # 100-value maximum
+            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=small, color=PIC_GREEN, label='Min')   # 100-value minimum
 
-        if own:
+        if candles:
+            pass   # the percentage axis has no line of its own
+        elif own:
             xs, above, below = split_at_level(x, df['Percentage Deviation'], 0.0)
             ax2.plot(xs, above, color='k', linewidth=1.0, label='Deviation (%)')
             ax2.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.0)
@@ -3213,6 +3290,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             colors = [PIC_GREEN if close > open_val else PIC_RED
                     for open_val, close in zip(df['Price'].shift(1), df['Price'])]
             colors[0] = PIC_GREY
+            if candles:   # the colours of the candles
+                colors = [PIC_GREEN if up else PIC_RED for up in df['Price'] >= df['PriceOpen']]
             # distance between two values is always 1 -> bar 80% of it
             ax3.bar(x, df['Volume'],
                     width=0.8, align='center',
@@ -3878,6 +3957,30 @@ def situation_text(found, phase=None):
     if found and phase:
         parts.append(f"in a {phase['label']} phase")
     return ', '.join(part for part in parts if part)
+
+
+def situation_prompt_text(situations, phase=None, last=None):
+    """Every situation of the day and the phase for the Guide request, with the days they began (the same facts as the block
+    "Situation" of the message, situation_details). situations: find_situations(); last: the last day of the data."""
+    found = [one for one in situations or () if one['number']]
+
+    def since(one):
+        if one.get('longer'):
+            return ', for 100 days or longer'
+        day = one.get('since')
+        return '' if day is None or one['percent'] is not None else (
+            f", since {day:%d/%m/%Y}" if last is None or day < pd.Timestamp(last) else ', new on the last day')
+    if not found and not phase:
+        return 'none that CaSa names'
+    text = '; '.join(', '.join(part for part in (situation_name(one), one['distance']) if part) + since(one)
+                     for one in found) or 'no event'
+    if phase:
+        text += (f". Phase of the price: {situation_name(phase)}{since(phase)} (at most the last 100 days; not the same as "
+                 f"'Market phase', which compares the price with its 50- and 200-day averages: the two can differ without a conflict)")
+    text += " (CaSa's own numbers and names for what happened, the most important first: descriptions, no signals"
+    if any(one['percent'] is not None for one in found):
+        text += '; a percentage is the part of the way that is done, no chance'
+    return text + ')'
 
 
 def situation_short(found, phase=None):
@@ -6249,9 +6352,11 @@ def ai_buttons(asset_type, symbol, alert=None):
     return [row]
 
 
-def year_button(asset_type, symbol):
-    """Button below /analyse: the chart of the 250 days the zones come from (main.year_chart)."""
-    return [[('1 year chart', f"year|{asset_type}|{symbol.lower()}")]]
+def chart_buttons(asset_type, symbol):
+    """Buttons below /analyse: the chart of the 250 days the zones come from (main.year_chart) and the last 100 hours
+    as candles (main.hour_chart)."""
+    asset = f"{asset_type}|{symbol.lower()}"
+    return [[('1 year chart', f"year|{asset}"), ('Hourly chart', f"hour|{asset}")]]
 
 
 def claude_available():

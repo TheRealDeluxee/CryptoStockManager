@@ -282,12 +282,14 @@ class CryptoStock:
         if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
             history = func.crypto_day_range(history, self.symbol)
         volume_bars = func.chart_volume_bars(history, self.type, self.symbol, data_type)   # hourly bars: finer profile
+        chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
         for info in alarms_filter.values():
             image_name = "alarm_" + uuid.uuid4().hex
-            func.plot_and_save(df, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
-                               volume_bars, profile_df=history, phase_df=getattr(self, 'phase_history', None))
+            func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
+                               volume_bars, profile_df=history, phase_df=getattr(self, 'phase_history', None),
+                               candles=chart is not df)
             # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
             button = func.ai_buttons(self.type, self.symbol)
             if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run

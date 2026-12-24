@@ -41,9 +41,6 @@ is published. So far no signal showed a proven advantage over an ordinary day
 **Indicators and charts**
 
 - [ ] **European sector ETFs** for European stocks (the sector comparison uses US sector ETFs today).
-- [ ] **Hourly chart (optional):** a button below `/analyse`, like the one for the 1-year chart, sends a chart of the last
-  days in hourly steps. It can show candles instead of a line: each candle shows the opening, highest, lowest and closing
-  price of one hour. Display only, not a signal.
 
 **Alerts and events**
 
@@ -108,7 +105,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (45 entries)</summary>
+<summary>What is already part of CaSa (46 entries)</summary>
 
 **Usability**
 
@@ -188,6 +185,8 @@ Ideas that are only built when a test or a precondition allows it.
   their value in %. For a message when the price breaks such a level, use `break-above` or the stop of a plan.
 - [x] **Volume profile and 1-year chart:** the chart shows at which prices most was traded; a button below `/analyse` sends
   the chart of about one year.
+- [x] **Hourly chart:** a second button below `/analyse` sends the last 100 hours of a stock or a coin as candles. Display
+  only, not a signal.
 
 **Alerts and events**
 

@@ -4,7 +4,17 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
-- **Deleted or damaged entries in the user's files (24/12/2026, the user's question and word; on `main`, in no version yet):** `read_plans` / `read_events` take `problems=[]`: a faulty
+- **Hourly chart (24/12/2026, the user's word "einbauen", "erst mal nur eine neue Beta"; beta 0.1.42b14, tag `beta-0.1.42b14`):** button below `/analyse`,
+  `main.hour_chart`, `func.crypto_candles`, `draw_candles`, `plot_and_save(candles=True)`, `tests/test_hour_chart.py`; the hourly messages (crypto) too (`func.alarm_candles`, picture only). Built like the daily chart (the user's wish), zones
+  and volume profile of 450 hours, no phases, no chart pattern, no signal. Seen as
+  pictures of real prices at 375 pixels, not in Telegram.
+- **Check before the stable version (24/12/2026; beta 0.1.42b14):** the stable 0.1.42 waits for the user's "Yes, 0.1.42"; then b1-b14 become one changelog entry. Every page was checked against the program by separate readers, about 40 wrong sentences corrected (mostly message texts from
+  before the shorter folded part); security review of the difference to v0.1.41: two low findings, both fixed (`telegram_bot._error_place`: no text of the user in
+  the log; the reason of an earlier strategy fit marked as an AI answer). `pip-audit`: pillow 13.0.0, CVE-2026-137940 (ImageMath, moderate, no fixed version yet);
+  CaSa does not use ImageMath and opens no pictures from outside: raise pillow when a fix is out. Open, unchanged: in a group chat every member can control CaSa.
+- **Guide request complete (24/12/2026, the user's word):** `func.situation_prompt_text` (all situations and the phase with their days), rank of the RSI,
+  volume of the last day, dividends in the profit; own `ai_prompt.txt`: missing data named in the log. `tests/test_guide_data.py` compares message and request.
+- **Deleted or damaged entries in the user's files (24/12/2026, the user's question and word; beta 0.1.42b14):** `read_plans` / `read_events` take `problems=[]`: a faulty
   entry is left out and described there; without the list they raise as before. `classes.entry_problem_text`, `file_error_text` (never quotes a line),
   `NotInAssets`, `unreadable_files`; `main._notify_once`, `_file_problem`, `_entry_problems`, `report_failed_start` (`start_error.txt`; one direct
   request to Telegram because the bot does not run yet). The conversions of the journals, plans and the AI prompt at the start are guarded one by one. Tests:

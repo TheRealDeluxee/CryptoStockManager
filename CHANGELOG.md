@@ -7,11 +7,23 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.42b14] – 2026-12-24 (beta)
 
 ### Added
 
+- **Hourly chart**: a button below `/analyse` sends the last 100 hours of a stock or a coin as candles, built like the daily chart, with support, resistance and volume profile of the last 450 hours. For a coin without a price at Binance it is a line. Only a picture, no signal
 - **"CaSa cannot start"**: when a damaged file stops the start, one Telegram message names the file, the line and what to do. Before, only the log had it and Telegram stayed silent
+
+### Changed
+
+- The chart of an hourly message (crypto) shows candles instead of a line when Binance has the coin. Figures, zones and alarms are unchanged
+- **The Guide request holds everything a message shows**: every situation of the day (before: only the first) with its first day, since when the phase lasts and why it can differ from the market phase, the place of the RSI among the last 100 days, and how many times the usual volume was traded on the last day. It says when the profit includes dividends
+- With your own `ai_prompt.txt` the log names the data your version leaves out
+
+### Security
+
+- A failed command is written to the log without its text: it could hold your own rules or a purchase, and the last lines of the log are part of a problem report (`/report`)
+- The reason of an earlier strategy fit is marked in the Guide request as an earlier AI answer, not as one of your rules
 
 ### Fixed
 
@@ -19,6 +31,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - The message about a file that cannot be read comes once instead of every hour, in plain words with the line and the solution
 - A damaged journal, `ai_prompt.txt` or `plan_meta.json` no longer stops the start or the plans
 - `plan_meta.json` is written as a whole: a power cut cannot leave half a file
+
+### Documentation
+
+- Every page was checked against the program; about 40 outdated examples, settings and statements were corrected
 
 ## [0.1.42b13] – 2026-12-24 (beta)
 

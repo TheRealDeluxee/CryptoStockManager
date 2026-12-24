@@ -134,15 +134,22 @@ chart of the last 100 days, the line "In short", Chart Activity, the Situation, 
 Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
 Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
-**🤖 Guide (API)** (see [AI Guide](#ai-guide)), and **1 year chart**.
+**🤖 Guide (API)** (see [AI Guide](#ai-guide)). Only here there are also **1 year chart** and **Hourly chart**.
 
 <details>
-<summary>Details: the 1 year chart, your position, a new asset</summary>
+<summary>Details: the 1 year chart, the hourly chart, your position, a new asset</summary>
 
 - **1 year chart** sends the chart of the last 250 trading days (crypto: 250 days). That is the time the zones
   R1/S1 come from. It shows the volume profile (how much was traded at each price) of the whole time, so you can
   see where the volume formed and how the price passed the zones. It is only the chart, without figures. After the
   tap a short note on the button says that the chart follows in a few seconds.
+- **Hourly chart** sends the last 100 hours as candles: for a stock the last 100 trading hours (about two to three
+  weeks), for a coin about four days. One candle is one hour. The thick part goes from the opening to the closing
+  price, the thin line from the lowest to the highest. Green: the hour closed at or above its opening, red: below.
+  The rest is built like the [daily chart](alerts.md#the-chart). R1/S1 and the volume profile come from the last 450
+  hours, so they differ from those of the daily chart. The band with the phases and the chart patterns are left out:
+  they are made for daily prices. For a coin without a price at Binance the chart is a line, because only one price per
+  hour is available. It is only a picture: no signal, no alarm.
 - The folded part **What do these indicators mean?** of the message also holds the **Investment Risk** and,
   for stocks, the **Market stress**.
 - At the end of the text comes **Your position** (its value and the loss down to your stop in euro) and, when the
@@ -399,8 +406,8 @@ After saving, CaSa confirms the transaction and offers **↩ Undo**, which remov
 **Sell all** records your full position of one asset as a sale at the current price. CaSa shows the quantity and
 the amount and asks for confirmation (**Save sale** or **Cancel**).
 
-Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Record buy**, **🔴 Record sell** and
-**Sell all** start the same input for that asset, without the choice of the asset.
+Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Record buy** and **🔴 Record sell**
+start the same input for that asset, without the choice of the asset. Some plan alerts also have **Sell all**.
 
 <details>
 <summary>In one line</summary>

@@ -31,8 +31,8 @@ experienced readers. The formulas behind each figure are in the [glossary](gloss
   happening), for stocks the line **Company**, the **Investment Risk** from 1 to 7, a table of figures with coloured
   bars, and a chart.
 - A message describes what happened. It is not a forecast and not advice to buy or sell.
-- In the tests on past prices (the backtest) no signal had a proven advantage. Every alarm says so in its last
-  line. A message is a reason to look, and the decision is yours.
+- In the tests on past prices (the backtest) no signal had a proven advantage. Every alarm that points up or down
+  says so in its last line. A message is a reason to look, and the decision is yours.
 - No single figure decides anything. Chart Activity, the company line and the risk measure three different things and
   are never added up.
 
@@ -334,10 +334,10 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 > **Situation (beta)**<br>
 > Phase: [No. 24 Falling phase](situations.md#no-24-falling-phase), since 05/11. The price falls, with small rebounds in between.<br>
-> Event: [No. 9 Breakout](situations.md#no-9-breakout), 1.8% above resistance, since 21/12. The price closed clearly above a resistance
-> that had held for at least 20 days.<br>
 > Event: [No. 17 Strong rise](situations.md#no-17-strong-rise), 11.4% up in 5 days. Within five days the price rose as far as it
-> usually moves in four whole days.
+> usually moves in four whole days.<br>
+> Event: [No. 9 Breakout](situations.md#no-9-breakout), 1.8% above resistance, since 21/12. The price closed clearly above a resistance
+> that had held for at least 20 days.
 
 - **Phase** says whether the last weeks went up, down or sideways. A breakout in a falling phase goes against them.
 - **Trend and phase can differ.** The trend (line 1) is measured against the 200-day average. The phase is the newest stretch within
@@ -481,7 +481,7 @@ to 12 are information about the market and the company.
 **When it can mislead.**
 
 - ROC5 is the change of a trend line (a straight line fitted through the last five closes), not the price
-  change. The description gives the real price change in brackets.
+  change. The description names the real price change next to it.
 - R1/S1 is information only: in the backtest a "good" ratio did not lead to better results.
 - A low figure in line 12 alone does not prove a stock cheap: EV/EBITDA compares different businesses, and one
   with many factories and machines has a lower figure at the same value.
@@ -770,6 +770,10 @@ Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are 
 **What it means.** The picture above the text shows the last 100 days (hourly analysis: 100 hours), made for the
 phone. Weekends and nights without trading leave no gaps.
 
+Hourly charts show **candles** instead of a line. One candle is one hour: the thick part goes from the opening to the
+closing price, the thin line from the lowest to the highest. Green: the hour closed at or above its opening, red:
+below. Without prices from Binance it stays a line.
+
 ![A chart from CaSa: the black price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the volume bars below and the legend with the prices of A, R1 and S1](telegram_message_diag.jpg)
 
 A real chart of a watched US stock (grey background, prices in US dollars). The coloured band at the very top
@@ -844,8 +848,8 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
 
 - The left axis is not today's change. It is the distance from your average buy price, or from the average
   price of the period for an asset you do not hold.
-- The percentages next to the tags R1 and S1 are on the same axis scale. The distance from today's price is in
-  the description of line 2 and in the table.
+- The percentages next to the tags R1 and S1 are on the same axis scale. The table shows only the ratio of the two
+  distances (R1/S1).
 - R1 and S1 are price areas of the past. In the backtest a good ratio of the two did not lead to better
   results.
 - The volume profile is only to look at: alarms, Chart Activity and the Guide do not use it.
@@ -877,7 +881,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
 - **Chart pattern (pink):** the pattern line with labels and its name ("Possible double bottom" while it is
   only forming), the pattern points at the closing prices, the neckline as a dashed line as thick as the pattern
   with the label "Neckline" (for a triple top or bottom from its lowest trough or highest peak; the line
-  "Pattern" explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond
+  "Chart pattern" explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond
   it), a star at the breakout. There is no target line or tag: the patterns had no edge in the backtests.
 - **Volume profile:** as on TradingView, over the same history as R1/S1 (the last 250 trading days in a daily
   chart, 450 hours in an hourly chart), shown for the prices of the chart.
@@ -937,7 +941,7 @@ alarm: no file is sent and no paid request is made.
 **When it can mislead.** The Guide's rating is a judgement, never an instruction to buy or sell. Its answer
 starts nothing: a plan or a date it proposes is saved only when you tap the button below the answer.
 
-Other buttons can stand next to them: **1 year chart** below `/analyse`, buttons to record the trade below a
+Other buttons can stand next to them: **1 year chart** and **Hourly chart** below `/analyse`, buttons to record the trade below a
 plan alert, and the pattern buttons if you help to train.
 
 ### Your own position and plan
@@ -1007,7 +1011,7 @@ your plans or your targets.
   of five years.
 - A stop in CaSa is a message after the daily close, not an order at your broker.
 - "Share / Target" counts only what is recorded in CaSa.
-- The last line of an alarm is the same for every signal. It does not rate this signal against others.
+- The last line is the same for every alarm that points up or down; Activity>6 and the Loss limit have their own. It does not rate this signal against others.
 
 <details>
 <summary>Share / Target and Crypto Fear & Greed in detail</summary>
@@ -1096,7 +1100,7 @@ they do not cancel each other.
 - The green bar is not a turn. At an RSI of 30 or lower the message says so itself: "A rebound is
   possible, but this is no forecast." In a downtrend a fall is interesting only after a bottom and a confirmed recovery.
 - A high Chart Activity in a falling market is normal: a sharp fall is an unusual day too. The line Situation then
-  names it, for example `sharp fall`.
+  names it, for example `No. 18 Sharp fall`.
 - For a turn CaSa has its own signals, Oversold and 100-day low. They wait until the 12-day average turns up
   instead of reporting the day of the low. Even these had no proven edge in the backtest.
 - The limits of 30 and 70 are customs of chart reading, not laws. An RSI can stay low while the price keeps
@@ -1111,8 +1115,8 @@ convincing", and the sentence "In short" adds "Falling trading volume makes the 
 - Chart Activity does not fall because of it: the move is unusual either way. The Situation does not change
   either: a breakout is named with little volume too. Look at lines 6 and 7 together, never at line 6 alone.
 - "Less convincing" is a rating by CaSa's rule, not a forecast that the rise ends.
-- Volume says how much was traded, not who traded: more trading "does not say whether buyers or sellers drive
-  it".
+- Volume says how much was traded, not who traded: more trading does not say whether buyers or sellers drive
+  it.
 - "Low" means low for this asset's last 100 values, not low in absolute terms.
 - When too many volumes are missing in the loaded prices, the volume signals are off and rated neutral; a "Data
   note" then says so.
@@ -1161,7 +1165,7 @@ decide."
 ## When CaSa sends what
 
 **Every hour**<br>
-Crypto: 100-hour analysis (alarms and infos) and plan alerts (buy zone, target)
+Crypto: 100-hour analysis (alarms and infos) and the plans of your cryptos; plans of stocks during trading hours
 
 **08:00**<br>
 Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart
