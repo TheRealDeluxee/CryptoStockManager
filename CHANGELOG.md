@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Changed
+
+- License: GNU Affero General Public License version 3 (AGPLv3) instead of GPLv3. New: whoever lets others use a changed version over a network must offer them its source code. Nothing changes for using CaSa yourself. Versions up to 0.1.42 are now offered under the AGPLv3 as well; the rights given with their earlier license (GPLv3, the oldest MIT) remain
+
+### Documentation
+
+- New page [Name and logo](TRADEMARK.md): which versions are official, and when a changed version needs a name of its own
+
 ## [0.1.42] – 2026-12-24
 
 The test versions 0.1.42b1 to 0.1.42b15 as one stable version.

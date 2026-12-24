@@ -887,6 +887,14 @@ explain earlier versions, old command names or the conversion of old files; the 
 accepts the old command names. `CHANGELOG.md` and `docs/dev/` keep the history (the alarm history is in
 `backtesting.md`).
 
+**License AGPLv3 instead of GPLv3, and rules for name and logo** (24/12/2026, the user's wish; not legal advice): the text from GitHub's
+license list in `LICENSE`. One author, so the license of new versions can change. The gain is small: only a changed version offered over a network must now
+show its source. The user asked to change older versions too: not possible. GPLv3 section 2 grants its rights
+irrevocably and copies are in circulation. Moved tags would change nothing about that and only cause trouble (`casa-setup` fetches
+tags without `--force` and would stop); so history and tags stay.
+Instead the readme offers the older versions under the AGPLv3 as well (a second offer, it takes nothing back).
+`TRADEMARK.md` adds no condition to the license; no registration.
+
 **License GPLv3 instead of MIT** (13/12/2026, the user's choice): the text of gnu.org in `LICENSE` (checked word for
 word against the GNU copy in Git for Windows), the copyright line in the readme. The dependencies allow it
 (python-telegram-bot LGPLv3, yfinance Apache 2.0, the others BSD, MIT or PSF). Copies of earlier versions keep MIT.

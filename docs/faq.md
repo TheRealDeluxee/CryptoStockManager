@@ -7,7 +7,7 @@ Short answers for a first look. Each one links to the page with the details.
 ## Getting started
 
 **Is CaSa really free?**
-Yes. CaSa is free software (GPLv3 license, see [LICENSE](../LICENSE)) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
+Yes. CaSa is free software (AGPLv3 license, see [LICENSE](../LICENSE)) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
 account and no subscription. Only the optional AI answer inside Telegram costs money: it needs your own Claude API
 key, and Anthropic bills each request.
 

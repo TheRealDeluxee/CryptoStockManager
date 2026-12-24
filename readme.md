@@ -5,7 +5,7 @@
 **C**rypto **a**nd **S**tock **A**lert
 
 [![Version](https://img.shields.io/github/v/tag/TheRealDeluxee/CryptoStockManager?filter=v*&sort=semver&label=version)](CHANGELOG.md)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey)](docs/installation.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](docs/installation.md)
 
@@ -246,7 +246,9 @@ Copyright (C) 2025-2026 TheRealDeluxee
 
 The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
 
-CaSa is free software under the GNU General Public License version 3 (GPLv3), see [LICENSE](LICENSE): you may use, share and change it; whoever passes on CaSa or a changed version must pass on its source code under the same license. CaSa comes without any warranty.
+CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE): you may use, share and change it. Whoever passes on CaSa or a changed version must pass on its source code under the same license. Whoever lets others use a changed version over a network, for example as a Telegram bot, must offer them its source code too. CaSa comes without any warranty. Versions up to 0.1.42 were published under the GPLv3, the oldest ones under the MIT license. Their author now offers them under the AGPLv3 as well; the rights already given with the earlier license remain.
+
+The name and the logo have their own short rules: [Name and logo](TRADEMARK.md).
 
 **Disclaimer.** This application generates alerts based on technical indicators and market data analysis. All alerts are purely informational and require independent user evaluation. Users are solely responsible for their own investment decisions. CaSa does not recommend buying or selling any assets, nor does it provide personalized investment advice. Answers of AI tools to the 🤖 Guide (File) (`/ai_prompt`), 🤖 Guide (API) (`/ai_api_guide`, with its plan suggestion) are not investment advice either.
 
