@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.42b12"
+VERSION = "0.1.42b13"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -682,33 +682,23 @@ GENERAL_RISK = ('Investment Risk:', 'Market stress:', 'Mood:')   # the same for 
 
 
 def glance_html(glance, ladder):
-    """The risk lines and the price levels for /analyse and plan alerts (Telegram HTML) -> (folded, open).
-    folded: "Risk" with the lines that are the same for everyone (risk class, market stress) - they go into the
-    folded "What do these indicators mean?" (the user 21/12/2026: the class is in the head of the message, the
-    rest is background). open: your position or plan and the price levels, at the end of the message. The Guide
-    answer keeps all of it in "At a glance" (glance_text)."""
-    general = [line for line in glance if line.startswith(GENERAL_RISK)]
+    """Your position or plan and the price levels for /analyse and plan alerts, at the end of the message (Telegram
+    HTML). The lines that are the same for everyone (risk class, market stress) are left out: they stand in the folded
+    "What do these indicators mean?" (func.risk_folded; the user 21/12/2026). The Guide answer keeps all of it in "At a
+    glance" (glance_text)."""
     own = [line for line in glance if not line.startswith(GENERAL_RISK)]
-    folded = '<b>Risk</b>\n' + html.escape('\n'.join(general), quote=False) if general else ''
     parts = []
     if own:
         headline = 'Your position' if own[0].startswith('Your position') else 'Your plan'
         parts.append(f'<b>{headline}</b>\n' + html.escape('\n'.join(own), quote=False))
     if ladder:
         parts.append('<b>Price levels</b>\n' + html.escape('\n'.join(ladder), quote=False))
-    return folded, '\n\n'.join(parts)
+    return '\n\n'.join(parts)
 
 
 def with_risk(message, folded, shown):
-    """Put the folded risk lines at the end of the folded explanation of the message (without one: below the
-    message) and the open lines below the message."""
-    close = '</blockquote>'
-    if folded and close in message:
-        start = message.index(close)
-        message = message[:start] + '\n\n' + folded + message[start:]
-    elif folded:
-        message += '\n\n' + folded
-    return message + ('\n\n' + shown if shown else '')
+    """The risk blocks at the end of the folded explanation of the message, your own lines below the message."""
+    return func.with_folded(message, folded) + ('\n\n' + shown if shown else '')
 
 
 def with_glance(text, glance):
@@ -2366,7 +2356,7 @@ class CryptoStockManager:
                                                             item.state.amount_older_than_one_year_pct))
         view = self._risk_view(symbol, asset_type, item, df, sr_zones, details)
         if view:   # the Fear & Greed index of Bitcoin stays the last line (below), not in "At a glance"
-            message = with_risk(message, *glance_html(
+            message = with_risk(message, func.risk_folded(details.get('risk'), stress=asset_type == 'stock'), glance_html(
                 glance_lines(asset_type, symbol, details.get('risk'), view, mood=False), ladder_lines(view)))
         if asset_type == 'crypto' and symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
             message = cl.with_last_line(message, func.fear_greed_line())

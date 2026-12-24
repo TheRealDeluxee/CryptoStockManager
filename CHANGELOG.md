@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.42b13] – 2026-12-24 (beta)
+
+### Changed
+
+- **What do these indicators mean?** (folded part of a message) is about a third shorter: lines that belong together share one text (`Momentum (6–7)`), Chart Activity names the unusual values and whether they are high or low, and a colour is explained where it surprises. The table, all calculations, alarms and the Guide request are unchanged
+- The block **Situation** lists the phase, each event and the chart pattern separately, always in this order, and says when the 200-day trend and the phase point in different directions; what there is not is left out
+- The investment risk and the market stress in the folded part are written as sentences; results of the backtest stand in the glossary
+
 ## [0.1.42b12] – 2026-12-24 (beta)
 
 ### Changed

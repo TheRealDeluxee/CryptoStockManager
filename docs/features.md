@@ -102,8 +102,8 @@ The mood of the crypto market today. Background only
 Investment Risk: 5/7 (medium-high)"* reads as: today is a noticeable day for this share, the business is good, the share is
 not cheap, and it swings more than the world stock market.
 
-Each message has a folded part **What do these indicators mean?** that explains every line of its table in one
-sentence. More: [Understanding alerts and charts](alerts.md) and the [glossary](glossary.md).
+Each message has a folded part **What do these indicators mean?** that explains its table in short,
+plain texts: what has happened, and what it means for the price. More: [Understanding alerts and charts](alerts.md) and the [glossary](glossary.md).
 
 <details>
 <summary>What is different for stocks, ETFs, commodities and crypto?</summary>
@@ -145,7 +145,7 @@ analysed like stocks, without company figures.
   it changes neither an alarm nor Chart Activity ([glossary](glossary.md#company)).
 - **Investment Risk:** CaSa's own class 1–7. It applies the limits of the EU risk classes for investment products
   to five years of daily closes in euro; it is not the official class of a fund, and a class changes only after
-  four months in another class. The folded block **Risk** adds
+  four months in another class. The folded part adds
   the comparison with the world stock market (FTSE All-World) and the largest fall of five years. The classes are
   computed once a night. Without two years of prices the line says "not available" and why
   ([glossary](glossary.md#investment-risk)).

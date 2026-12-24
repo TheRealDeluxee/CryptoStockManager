@@ -143,8 +143,8 @@ Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, w
   R1/S1 come from. It shows the volume profile (how much was traded at each price) of the whole time, so you can
   see where the volume formed and how the price passed the zones. It is only the chart, without figures. After the
   tap a short note on the button says that the chart follows in a few seconds.
-- The folded part **What do these indicators mean?** of the message also holds **Risk**: CaSa's risk class and,
-  for stocks, the market stress.
+- The folded part **What do these indicators mean?** of the message also holds the **Investment Risk** and,
+  for stocks, the **Market stress**.
 - At the end of the text comes **Your position** (its value and the loss down to your stop in euro) and, when the
   asset has a plan, **Price levels**: the prices of your plan with their distance. Support, resistance and your
   average cost are in the chart. See [Features](features.md#investment-planning).

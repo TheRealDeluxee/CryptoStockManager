@@ -4,6 +4,13 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Folded part by groups (24/12/2026, the user's text and word; beta 0.1.42b13, tag `beta-0.1.42b13`):** `func.analysis_details` builds `paragraphs` (headline, glossary anchor, names of the
+  table lines, text); the numbers are looked up by the name of the line and every line must be told once, or it raises. `quality()['short']` holds the
+  two company texts (`sentences` and `descriptions` are gone), `situation_details(situations, phase, pattern, last, brief, trend)` phase / event / chart
+  pattern, `pattern_details` the pattern without `PATTERN_CAVEAT`, `risk_folded(risk, stress)` risk and market stress for alarms, demo and `/analyse`
+  (`main.glance_html` returns only the open part). Compared on real data of 42 assets: head, table, score and the Guide's texts identical before and
+  after, median 480 -> about 335 words. Not seen in Telegram.
+
 - **Phases, version 6 (24/12/2026, the user's "Ja, einbauen", then "Ja, veröffentlichen"; beta 0.1.42b12, tag `beta-0.1.42b12`):** `phases.py` new (numpy only), `chart_phases` and `newest` with the same callers; `classes.phase_days` gives the prices of the exchange; `func.PHASE_STYLES`, `situation_text`, `situation_details` without "forming", "unclear" and the early stage of a phase; No. 31 reserved. Old method: `backtests/phase_old.py`. Equal to the frozen test version on 504 of 506 views (the two others by the rounding to seven digits). Looked at with real prices of four assets on the PC. About 0.15 to 0.3 seconds per asset and new day on the PC, then kept; **not measured on the Pi**, not seen in Telegram. The recordings `telegram_message*.jpg` and the animation may show other phases.
 
 - **Lists of assets by name (24/12/2026, the user's word; beta 0.1.42b11, tag `beta-0.1.42b11`):** `_by_name` in `telegram_bot.py` sorts the buttons of `/analyse`, Guide,

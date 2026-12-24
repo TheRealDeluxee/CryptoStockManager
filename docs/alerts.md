@@ -77,57 +77,45 @@ underlined words in a message open their part of the [glossary](glossary.md).
 After a tap on **What do these indicators mean?** the message opens this part, between the table and the last
 lines:
 
-> **Trend and price levels**<br>
-> (1) [vsSMA200](glossary.md#vssma200) – positive: Apple's trend is up, with the price 8.7% above its rising
-> 200-day average, closer to it than on 95% of the last 100 days. For an anti-cyclical entry a price far above
-> its average is less attractive.<br>
-> (2) [R1/S1](glossary.md#r1s1) – neutral: There is about as much room to resistance as to support (1.0:1).
-> Information only: a good ratio did not lead to better results in CaSa's backtest.
+> **[Long-term trend](glossary.md#vssma200) (1–2)**<br>
+> Apple is in an uptrend: the price is above its rising 200-day average. It is unusually close to it for the last 100
+> days. The next [resistance](glossary.md#r1s1) and the next support are about equally far away.
 >
-> **Price and trading volume (Chart Activity)**<br>
-> (3) [RSI14](glossary.md#rsi14) – positive: Apple's RSI is 45, above the usual oversold limit of 30, but lower
-> than on 83% of the last 100 days. No points for Chart Activity.<br>
-> (4) [SMA7](glossary.md#sma7-and-vma7) – positive: The 7-day average price (232.40 €) is higher than on 88% of
-> the last 100 days. No points for Chart Activity.<br>
-> (5) [VMA7](glossary.md#sma7-and-vma7) – positive: The average trading volume of seven days (52.4M) is very high
-> for the last 100 days. It strengthens line 4; it does not say whether buyers or sellers drive it. 1 of 3 points
-> for Chart Activity (among the highest 10%).<br>
-> (6) [ROC5](glossary.md#roc5-and-vroc5) – neutral: Momentum is flat: the trend line of the last five days
-> changed −0.4% (price −0.3%). No points for Chart Activity.<br>
-> (7) [VROC5](glossary.md#roc5-and-vroc5) – neutral: Trading volume changed within its usual range (trend line
-> −4.1%). No points for Chart Activity.
+> **[RSI](glossary.md#rsi14) (3)**<br>
+> Losses slightly outweigh gains, but Apple is not oversold. The bar is green because the RSI is lower than on most of
+> the last 100 days.
 >
-> **Market comparison**<br>
-> On the last trading day Apple moved in line with the S&P 500 (+0.4%) and the Technology sector (+0.7%).<br>
-> (8) [vsIndex](glossary.md#vsindex) – negative: Over five days Apple (−0.3%) did 3.6 points worse than the
-> S&P 500 (+3.3%). Information only.
+> **[Average price and volume](glossary.md#sma7-and-vma7) (4–5)**<br>
+> Compared with the last 100 days, the 7-day average price is high and the 7-day average trading volume very high; a
+> single day can differ. More trading than usual makes the high price more convincing.
 >
-> **Company quality – strong (71 of 100 within large Technology companies)**<br>
-> (9) [Profit](glossary.md#profit-safety-price-growth) – positive: Gross profit is 54% of total assets, more than
-> at most large Technology companies. The business earns well on what it owns.<br>
-> (10) [Safety](glossary.md#profit-safety-price-growth) – positive: The Altman Z''-score is 7.2: a low estimated
-> insolvency risk. A good sign, no guarantee.<br>
-> (11) [Growth](glossary.md#profit-safety-price-growth) – neutral: Its revenue grew 6% last year. Neither good
-> nor bad.
+> **[Momentum](glossary.md#roc5-and-vroc5) (6–7)**<br>
+> The 5-day trend line of the price is almost flat (−0.4%); the price itself is 0.3% lower than five days ago. In
+> between, closing prices were up to 1.9% apart. The trend line of trading volume falls by a usual amount.
 >
-> **Company valuation – high**<br>
-> (12) [Price](glossary.md#profit-safety-price-growth) – negative: Measured by EV/EBITDA, it is more expensive
-> than most large Technology companies (28x on the last 12 months) and more expensive than at its past year-ends
-> (on its last yearly accounts 27x now against a median of 22x). A high valuation needs growth to justify it.
+> **[Chart Activity](glossary.md#chart-activity)**<br>
+> One of the five values (3–7) counts as unusual (highest or lowest 10% of the last 100 days). High: average volume (5).
 >
-> The company figures describe the business. In CaSa's test (2023–2026) they did not tell good alarms from bad
-> ones.
+> **[Market comparison](glossary.md#vsindex) (8)**<br>
+> Over five days Apple did worse than the S&P 500 (−0.3% against +3.3%).
 >
-> **Situation**<br>
+> **[Company quality: strong](glossary.md#profit-safety-price-growth) (9–11)**<br>
+> Apple earns more on what it owns than most large Technology companies. The figures suggest a low risk of bankruptcy.
+> Its revenue grew last year, about as much as at these companies.
+>
+> **[Valuation: high](glossary.md#price-evebitda) (12)**<br>
+> Compared with its earnings (EBITDA), the stock is more expensive than most large Technology companies and than in its
+> own past. A high valuation needs growth to justify it.
+>
+> **[Situation](glossary.md#situation) (beta)**<br>
 > Phase: [No. 25 Sideways phase](situations.md#no-25-sideways-phase), for 100 days or longer. The price moves up and down
-> without getting anywhere.
+> without getting anywhere. The trend (1) uses the 200-day average, the phase at most the last 100 days.
 >
-> **Risk**<br>
-> Investment Risk: 5/7 (medium-high) · 1.7 times as volatile as the world stock market · largest fall in 5
-> years -33 %
+> **[Investment Risk: medium-high](glossary.md#investment-risk)**<br>
+> The price fluctuates 1.7 times as much as the world stock market. Its largest fall in 5 years was 33%.
 
 Where the numbers come from: the company, the risk, the sentence "In short" and the lines 1 to 3 and 12 are the demo
-alarm of 20/12/2026. The lines 4 to 11, the sentence on the last trading day and the two figures of the block "Risk" are
+alarm of 20/12/2026. The lines 4 to 11, the words "in between ... apart" and the two figures below "Investment Risk" are
 sample values that fit them; they show the wording, not Apple's real figures. The trigger of a demo did not
 happen: `/demo` picks one that fits the trend of the day.
 
@@ -313,8 +301,8 @@ When they are unusually high or unusually low: 0 to 3 points each
 **Trading volume (lines 5, 7)**<br>
 Only when it is unusually high: 0 to 3 points each
 
-The points are added, nothing is subtracted. The descriptions of the lines 3 to 7 in the folded part say how many
-points each line gives today.
+The points are added, nothing is subtracted. The folded part says which of the lines 3 to 7 are unusual today and whether
+they are high or low.
 
 **In the example.** 1/15 (normal): only the average trading volume of seven days is among the highest 10 % of the last
 100 days. The other four figures are nowhere near an edge.
@@ -344,16 +332,19 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 
 **The details** stand in the folded part of the message, in the block **Situation**:
 
-> **Situation**<br>
-> [No. 9 Breakout](situations.md#no-9-breakout), 1.8% above resistance, since 21/12. The price closed clearly above a resistance
-> that had held for at least 20 days.<br>
+> **Situation (beta)**<br>
 > Phase: [No. 24 Falling phase](situations.md#no-24-falling-phase), since 05/11. The price falls, with small rebounds in between.<br>
-> Also: [No. 17 Strong rise](situations.md#no-17-strong-rise), 11.4% up in 5 days.
+> Event: [No. 9 Breakout](situations.md#no-9-breakout), 1.8% above resistance, since 21/12. The price closed clearly above a resistance
+> that had held for at least 20 days.<br>
+> Event: [No. 17 Strong rise](situations.md#no-17-strong-rise), 11.4% up in 5 days. Within five days the price rose as far as it
+> usually moves in four whole days.
 
-- The first line is the situation from the top, with its figures, its first day and what it means.
 - **Phase** says whether the last weeks went up, down or sideways. A breakout in a falling phase goes against them.
-- **Also** names everything else that fits today.
-- **Chart pattern** is added only when CaSa has found one ([more](#the-explanations-below-the-table)).
+- **Trend and phase can differ.** The trend (line 1) is measured against the 200-day average. The phase is the newest stretch within
+  the last 100 days, often only a few weeks. The message says so when the two point in different directions.
+- **Event** names what has happened in the last days, one line for each, with its figures, its first day and what it means.
+- **Chart pattern** is added only when CaSa has found one, finished or on its way ([more](#the-explanations-below-the-table)).
+- What there is not is left out.
 - In an early stage the line says what is missing: `complete above 101.00 €`.
 - Tap a name for its picture and an example.
 
@@ -429,11 +420,11 @@ five years. The line stands below Chart Activity in every message: alarms and in
 alerts.
 
 **How to read it.** A high class means large swings in both directions. It is CaSa's own estimate from past
-prices, not the official risk class of a product. In the folded part the block **Risk** adds two figures: how
-many times as volatile the asset was as the world stock market, and the largest fall of the five years.
+prices, not the official risk class of a product. The folded part adds two figures: how
+many times as much the price fluctuated as the world stock market, and the largest fall of the five years.
 
-**In the example.** 5/7 (medium-high). In the block "Risk": 1.7 times as volatile as the world stock
-market, largest fall in 5 years −33 %.
+**In the example.** 5/7 (medium-high). In the folded part: 1.7 times as much as the world stock
+market, largest fall in 5 years 33%.
 
 **When it can mislead.**
 
@@ -501,8 +492,8 @@ to 12 are information about the market and the company.
 <details>
 <summary>More on single lines of the table</summary>
 
-- **vsSMA200** (200-day trend): the word is the trend: `up`, `mixed` or `down`. How unusual the distance is stands in the
-  sentence of the line.
+- **vsSMA200** (200-day trend): the word is the trend: `up`, `mixed` or `down`. The folded part says so when the distance is
+  unusual.
 - **R1/S1** (risk and reward): R1 is the nearest resistance (a price area where rises stopped before), S1 the
   nearest support (where falls stopped before), e.g. `1.3:1`. The number behind the bar is the room up as a share of the
   whole range from S1 (0 %) to R1 (100 %): R1 +6.9 % and S1 −5.4 % give `56%↑`. The prices of R1 and S1 are drawn in
@@ -537,8 +528,8 @@ The text behind the bar says why, for example `>88%`: higher than on 88 % of the
 
 **How to read it.** Look for the full and the empty bars first, then read their lines. The value itself can be low and the bar
 full: a low RSI is rated positive. The volume lines (VMA7, VROC5) are green or red only together with a clear direction of
-the price, and yellow without one. In the folded part the colour stands as a word behind each name: positive, neutral,
-negative, or "no rating" without data.
+the price, and yellow without one. The folded part explains a colour when it is
+easy to get wrong, for example a green bar at a low RSI.
 
 **In the example.** Line 3 has four green squares and `<83%`: the RSI was higher on 83 % of the last 100 days, so it is low,
 and a low RSI is rated positive. Line 5 is full: very heavy trading together with a high 7-day average. Line 7 is yellow:
@@ -551,7 +542,7 @@ worse than its index.
 - Not every percentage is a position within 100 days. Line 2 shows the room up within the range from S1 to R1 (`50%↑`), the
   company lines show the position within the sector.
 - A short red bar at a volume line does not mean little trading. When the price line above it is red, heavy trading counts
-  against the asset. The value and the sentence in the folded part say how much was traded.
+  against the asset. The value and the text in the folded part say how much was traded.
 - A dash instead of a bar means that the line has no rating, e.g. `no data –` or `no R1 –`.
 
 <details>
@@ -598,68 +589,71 @@ How the percentage and the squares are calculated: [glossary](glossary.md#the-ba
 
 ### The explanations below the table
 
-**What it means.** The line **What do these indicators mean?** is folded; tap it to open it. It holds one
-description per line of the table, under the same number: the value, where it stands, a rating in a word and
-what it means.
+**What it means.** The line **What do these indicators mean?** is folded; tap it to open it. It holds short texts.
+Lines of the table that belong together share one, and the headline names their numbers: `Momentum (6–7)`.
 
-**How to read it.** The descriptions stand under headlines that say what the lines are for:
+**How to read it.** Each text says what has happened and what that means for the price. The figures themselves stand in
+the table; they are repeated only where they help. Tap a headline for the explanation in the glossary.
 
-**Trend and price levels**<br>
-The 200-day average, room to resistance and support<br>
+**Long-term trend**<br>
+The 200-day average, the next resistance and support<br>
 Lines: 1, 2
 
-**Price and trading volume (Chart Activity)**<br>
-The only lines that count for Chart Activity; each says how many points it gives today<br>
-Lines: 3–7
+**RSI**<br>
+Whether gains or losses outweigh, and why the bar has its colour<br>
+Lines: 3
+
+**Average price and volume**<br>
+Two averages of seven days: they say nothing about today alone<br>
+Lines: 4, 5
+
+**Momentum**<br>
+The trend line of the last five days, and next to it the change of the price itself<br>
+Lines: 6, 7
+
+**Chart Activity**<br>
+Which of the lines 3 to 7 are unusual, and whether they are high or low
 
 **Market comparison**<br>
-One sentence on the last trading day, then five days against the index<br>
+Five days against the index; the last trading day only when the two were more than one point apart<br>
 Lines: 8
 
-**Company quality – … and Company valuation – …**<br>
+**Company quality and Valuation**<br>
 The two words of the line Company, each over its lines<br>
 Lines: 9–11 and 12
 
-Below them stand the sentence on what the company figures are worth, one sentence on a chart pattern, and the
-block **Risk**. Trend and entry are told apart: a price far above its 200-day average is good for the trend and
-less attractive for an anti-cyclical entry (buying after a fall instead of after a rise); a fall is interesting
-only after a bottom and a confirmed recovery.
+Below them stand the block **Situation** and the **Investment Risk**, in `/analyse`, plan and date alerts for stocks also the
+**Market stress**.
 
-**In the example.** Line 1 is "positive" for the trend and adds that the entry is less attractive. Line 3 is
-"positive" because the RSI is low for Apple, and gives no points for Chart Activity. Line 8 is "negative" and
-"Information only".
+**Good for the trend is not the same as a good entry.** A price far above its 200-day average is good for the trend and
+less attractive for an anti-cyclical entry (buying after a fall instead of after a rise). A fall is interesting only after
+a bottom and a confirmed recovery.
 
-**When it can mislead.** "Positive" and "negative" are the colours of the bars in words, by fixed rules. They
-are no verdict on the asset, and no advice follows from a single line.
+**In the example.** Bar 3 is green because the RSI is low for Apple. Line 8 is red: Apple did worse than its index.
+
+**When it can mislead.** The colours follow fixed rules. They are no verdict on the asset, and no advice follows from a
+single line.
 
 <details>
 <summary>How the sentences are built</summary>
 
-- **Trend (line 1):** the sentence says whether the 200-day average is rising or falling; "up" only above a
-  rising average and "down" only below a falling one. Above a falling average: "…, but the average is still
-  falling, so the trend is not clearly up". Within 1 % of the average: "is trading right at its 200-day average
-  …, so the trend is unclear". Only when the distance is unusual (top or bottom 10 % of the last 100 days)
-  it adds e.g. "closer to it than on 97% of the last 100 days".
-- **Room (line 2):** "at least twice as much room" from a ratio of 2, "about as much" from 0.9 to 1.1. It is
+- **Trend (line 1):** "uptrend" only above a rising 200-day average, "downtrend" only below a falling one. Otherwise there is "no
+  clear trend". Within 1 % of the average the trend is "unclear". "Unusually far" or "unusually close" appears only when the
+  distance is in the top or bottom 10 % of the last 100 days.
+- **Room (line 2):** "at least twice as far away" from a ratio of 2, "about equally far away" from 0.9 to 1.1. It is
   information only: in the backtest a "good" ratio did not lead to better results.
-- **RSI (line 3):** 30 or lower is "oversold", 70 or higher "overbought"; in between the sentence names the
-  distance to the usual limit of 30 or 70 and, only when unusual (top or bottom 20 % of the last 100 days), e.g.
-  "but lower than on 88% of the last 100 days".
-- **7-day average (lines 4, 5):** the sentence says where the 7-day average stands within the last 100 days (a
-  level, not a move).
-- **Momentum (lines 6, 7):** momentum is the change of a trend line (a straight line fitted through the last
-  five closes); the real price change follows in brackets. The volume sentence gives the change of the volume's
-  trend line. Examples: "(6) ROC5 – positive: Momentum is now strong: the trend line of the last five days
-  points 10.3% up (price +9.1%). 2 of 3 points for Chart Activity (among the highest 5%)." and "(7) VROC5 –
-  negative: However, trading volume fell sharply (trend line −35.0%), making the rally less convincing. It makes
-  line 6 less convincing. No points for Chart Activity." When the trend line falls, but less than on most of the last 100 days (or
-  rises, but less), the sentence says so instead of "strong" or "negative": "... points 1.0% down (price −0.8%),
-  a small fall compared with the last 100 days."
-- **Volume:** lower volume against a move makes it "less convincing". This is called a *fake-out*: the price
-  moves, but volume does not support the move.
-- **Market (line 8):** the sentence checks "in line" first (at most 1 percentage point apart, as the verdict in
-  the Guide request), then opposite moves ("fell while the S&P 500 rose"); a sector that moved differently gets
-  its own clause; then the figure vsIndex in words.
+- **RSI (line 3):** 30 or lower counts as "oversold", 70 or higher as "overbought". Up to 5 points from 50 gains or losses
+  outweigh "slightly", from 20 points "clearly". The colour of the bar is explained when the value alone does not suggest it.
+- **7-day averages (lines 4, 5):** where the average price and the average volume stand within the last 100 days: a level, not a
+  move. With an unusual volume the text adds that a single day can differ.
+- **Momentum (lines 6, 7):** the trend line is a straight line fitted through the last five closes. It can be flat although the
+  price moved a lot in between; then the text says how far the closing prices were apart. "More than usual" compares with
+  the last 100 days. When the line falls, but less than on most of these days (or rises, but less), the text says "which
+  is little compared with the last 100 days".
+- **Volume:** less trading makes a move "less convincing". This is called a *fake-out*: the price moves, but volume does not
+  support the move.
+- **Chart Activity:** "unusual" means the highest or lowest 10 % of the last 100 days. Trading volume counts only when it is high.
+- **Market (line 8):** "about as well as" means at most 1 percentage point apart over five days.
 - **Hourly analysis:** "200-hour average", "7-hour average", "five hours".
 - The signals Activity>6 and Oversold and the Guide use the same number as the line Chart Activity.
 
@@ -673,19 +667,18 @@ German companies the index they belong to: DAX, MDAX or SDAX, e.g. Lufthansa MDA
 comparison index you set in `assets.ini`). The sector is the US sector ETF of the company (e.g. Industrials XLI,
 Semiconductors SOXX).
 
-The first sentence is about the last trading day ("On the last trading day …"), the second about five days,
-with both changes and their difference. For one day: "moved in line with" (at most 1 percentage point apart,
-checked first), "rose while" / "fell while" (opposite moves), otherwise "rose more than", "fell less than" and
-so on.
+The text compares five days: "better than", "worse than" or "about as well as" (at most 1 percentage point apart), with
+both changes in brackets. The last trading day follows only when the two were more than 1 point apart on it, with the
+change of the stock, the index and the sector.
 
 When Yahoo has no value of the index for the last day yet (the Nikkei often only the next day), the comparison
-is for the last day with both values and the message names it ("On 08/12 …"). Against an index that includes
+is for the last day with both values and the message names it ("Compared up to 08/12"). Against an index that includes
 the dividends (DAX, MDAX, SDAX, TecDAX, OBX) or a fund (MSCI World, sector ETF), the stock counts its dividends
 too, so it does not look weaker on its ex-date; against a price index (S&P 500, FTSE 100, CAC 40 …) only its
 price.
 
-The figure **vsIndex**: the 5-day change of the stock minus that of the index, in the sentence e.g. "Over five
-days Microsoft (+2.1%) did 0.9 points better than the S&P 500". The same values go to the Guide request
+The figure **vsIndex**: the 5-day change of the stock minus that of the index, in the text e.g. "Over five
+days Microsoft did about as well as the S&P 500 (+2.1% against +1.2%)". The same values go to the Guide request
 ("Market move"), so the Guide does not need to search for them.
 
 </details>
@@ -695,9 +688,8 @@ days Microsoft (+2.1%) did 0.9 points better than the S&P 500". The same values 
 
 Stocks, in the daily analysis and `/analyse`; not for ETFs, commodities and crypto. Information only.
 
-**The headlines.** The two words of the line Company stand as headlines over their lines: "Company quality –
-strong (71 of 100 within large Technology companies)" over Profit, Safety and Growth, "Company valuation – high"
-over Price. Below them stands the sentence that the figures did not tell good alarms from bad ones in CaSa's
+**The headlines.** The two words of the line Company stand as headlines over their lines: "Company quality: strong" over
+Profit, Safety and Growth, "Valuation: high" over Price. The figures did not tell good alarms from bad ones in CaSa's
 test. The limits of the words (60 and 40 for the quality, 67 % and 33 % for the valuation) are in the
 [glossary](glossary.md#company).
 
@@ -705,27 +697,27 @@ test. The limits of the words (60 and 40 for the quality, 67 % and 33 % for the 
 
 **Profit**<br>
 Gross profit / total assets<br>
-Example: "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology companies. The business earns well on what it owns."
+In the text: "Nvidia earns more on what it owns than most large Technology companies."
 
 **Safety**<br>
 Altman Z'': safe above 2.6, grey 1.1–2.6, risk below<br>
-Example: "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no guarantee."
+In the text: "The figures suggest a low risk of bankruptcy."
 
 **Growth**<br>
 Revenue growth of the last year<br>
-Example: "(11) Growth – positive: Its revenue grew 65% last year, better than most large Technology companies."
+In the text: "Its revenue grew last year, more than at most of these companies."
 
 **Price**<br>
 EV/EBITDA, the fuller the bar, the cheaper; "loss" with an operating loss<br>
-Example: "(12) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a median of 24x)."
+In the text: "Compared with its earnings (EBITDA), the stock is cheaper than most large Technology companies and than in its own past."
 
-- Profit, Price and Growth are positions in the comparison list, not absolute verdicts, and the insolvency risk
-  is the estimate of a model. The sector has the same name as in the market comparison.
+- Profit, Price and Growth are positions in the comparison list, not absolute verdicts, and the risk of
+  bankruptcy is the estimate of a model. The sector has the same name as in the market comparison.
 - The words say what the colour says: cheaper or better for a green bar, more expensive or worse for a red one;
   without a position "not compared".
-- With an operating loss line 12 has no rating and says that EV/EBITDA cannot tell whether the stock is cheap or
-  expensive. A high insolvency risk next to such a loss gets the note that losses weigh heavily in this model.
-- The past year-ends: "cheaper" or "more expensive" when more than 10 % away from their median, otherwise "about
+- With an operating loss line 12 has no rating, and the text says that the figure cannot tell whether the stock is cheap or
+  expensive. A high risk of bankruptcy next to such a loss gets the note that losses weigh heavily in this estimate.
+- "In its own past" means the past year-ends: "cheaper" or "more expensive" when more than 10 % away from their median, otherwise "about
   as expensive as". Both values come from the yearly accounts, so the value now can differ from the Price line,
   which uses Yahoo's last 12 months. It is an addition: against its own past a valuation mostly shows how the
   mood of the market changed.
@@ -764,9 +756,9 @@ studies behind them measure about 12 months, so they are no timing signal.
 
 Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are not searched, and the Guide is told so.
 
-- When CaSa has found a pattern, the block **Situation** of the folded part ends with a line **Chart pattern:** the pattern, what it
-  means in plain words, the price that would complete it (forming) or the closing price that ends it (after a breakout), and the
-  sentence "In CaSa's backtests chart patterns gave no reliable advantage."
+- When CaSa has found a pattern, the block **Situation** of the folded part ends with a line **Chart pattern:** the number and name, what
+  it means in plain words, and the price that would complete it (forming) or the closing price that ends it (after a breakout).
+- In CaSa's backtests chart patterns gave no reliable advantage.
 - Without a pattern there is no such line.
 - There is no price target: the patterns had no edge in the backtests, also the stricter ones.
 - The pattern is drawn in pink in the chart.
@@ -1032,8 +1024,8 @@ did not do better after a fall of the index below 20 than on an average day. Bit
 and date alerts show the same line (before the plan conditions). Other cryptos and stocks do not get it. If
 Alternative.me does not answer, the line is left out.
 
-**The block "Risk" of `/analyse`, plan and date alerts:** in the folded part, with the investment risk and, for
-stocks, the market stress ([features](features.md#stock-and-crypto-analysis)).
+**Investment Risk and Market stress:** at the end of the folded part. The market stress stands only in `/analyse`,
+plan and date alerts of stocks ([features](features.md#stock-and-crypto-analysis)).
 
 </details>
 
@@ -1088,7 +1080,7 @@ The line Company keeps the two apart on purpose. Quality is the position of Prof
 large companies of the sector; valuation is the position of Price (EV/EBITDA) in the same list. A business can
 rank high on quality and be expensive at the same time, as Apple in the example.
 
-- CaSa does not weigh one against the other. The description of line 12 says only: "A high valuation needs
+- CaSa does not weigh one against the other. The text of line 12 says only: "A high valuation needs
   growth to justify it."
 - The Guide request also holds the growth the price assumes, so the Guide can judge whether that growth is
   plausible. The message itself does not.
@@ -1101,8 +1093,8 @@ rank high on quality and be expensive at the same time, as Apple in the example.
 A low RSI gets a green bar, because the price fell a lot lately and a rebound is possible. Line 1 can be red at the same time: the price is below a falling 200-day average. Both are true, and
 they do not cancel each other.
 
-- The green bar is not a turn. When the RSI is unusually low, the message says so itself: "That is no confirmed
-  turn." For line 1 it adds: "A fall interests an anti-cyclical buyer only after a bottom and a confirmed recovery."
+- The green bar is not a turn. At an RSI of 30 or lower the message says so itself: "A rebound is
+  possible, but this is no forecast." In a downtrend a fall is interesting only after a bottom and a confirmed recovery.
 - A high Chart Activity in a falling market is normal: a sharp fall is an unusual day too. The line Situation then
   names it, for example `sharp fall`.
 - For a turn CaSa has its own signals, Oversold and 100-day low. They wait until the 12-day average turns up
@@ -1113,7 +1105,7 @@ they do not cancel each other.
 ### Rising price with falling volume
 
 CaSa reads volume as the support behind a move. When the 5-day rise is strong for the last 100 days but its
-volume is at the low end of its last 100 values, line 7 is red, its description says "making the rally less
+volume is at the low end of its last 100 values, line 7 is red, its text says "which makes the rally less
 convincing", and the sentence "In short" adds "Falling trading volume makes the rally less convincing." The same holds for the 7-day average with its volume (lines 4 and 5).
 
 - Chart Activity does not fall because of it: the move is unusual either way. The Situation does not change

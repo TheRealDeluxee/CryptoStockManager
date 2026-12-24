@@ -16,7 +16,9 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
-- **Newest beta: 0.1.42b12** (tag `beta-0.1.42b12`, 24/12/2026): the phases by a new method (`phases.py`, version 6), no "Unknown", no percentage of a phase,
+- **Newest beta: 0.1.42b13** (tag `beta-0.1.42b13`, 24/12/2026): the folded part "What do these indicators mean?" by groups, about a third shorter; the
+  block Situation with phase, events and chart pattern apart. Details: first entry of status.md. Not seen in Telegram.
+- Beta 0.1.42b12 before it (tag `beta-0.1.42b12`, 24/12/2026): the phases by a new method (`phases.py`, version 6), no "Unknown", no percentage of a phase,
   No. 31 reserved. Not seen in Telegram, time on the Pi not measured.
 - Beta 0.1.42b11 before it (tag `beta-0.1.42b11`, 24/12/2026): the Guide calls a complete entry pattern complete and its plan note says when a first
   part was already allowed ([caution-test.md](caution-test.md)); all asset buttons by name; the older depot tests use the random order. Not seen

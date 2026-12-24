@@ -283,7 +283,7 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 **The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one stands at the top and the others behind "Also" in the folded part. CaSa keeps them all: [situations.csv](configuration.md#situationscsv-created-automatically).
+**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one stands at the top, and the folded part explains each of them in a line of its own. CaSa keeps them all: [situations.csv](configuration.md#situationscsv-created-automatically).
 
 **Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): No. 7 Turn at support`: a rare day for this asset. The price fell to its support and has left it upwards. The folded part adds how far: `4.2% above support`, and `Phase: No. 24 Falling phase`. The last weeks went down, so this is a move against them. Whether the turn holds is open.
 
@@ -446,7 +446,7 @@ of the turn, not on the day of the lowest price.
 **When it can mislead.** A turn of the 12-day average is no proof that the fall is over. In the
 [backtest](#backtest) the signal had no proven [edge](#edge). By default it is switched off for cryptocurrencies.
 
-The word "oversold" also appears in the sentence of line 3 (RSI14): there it means the usual limit, an RSI of 30
+The word "oversold" also appears in the text of line 3 (RSI14): there it means the usual limit, an RSI of 30
 or lower.
 
 ### Company
@@ -510,8 +510,8 @@ EU indicator. It is CaSa's own estimate from past prices, not the official risk 
 it you want to hold. Two assets with the same Chart Activity can swing very differently.
 
 **How to read it.** 1 is the lowest class, 7 the highest. The words are: 1 lowest, 2 low, 3 medium-low, 4 medium,
-5 medium-high, 6 high, 7 highest. The folded block **Risk** of a message adds how many times as volatile the
-asset is as the world stock market and the largest fall of the five years.
+5 medium-high, 6 high, 7 highest. The folded part of a message adds how many times as much the
+price fluctuates as the world stock market and the largest fall of the five years.
 
 **Example.** `Investment Risk: 5/7 (medium-high)`: measured over five years, the yearly volatility of
 the price (how far it swings) is between 20 % and 30 %.
@@ -558,7 +558,7 @@ volatility, with the limits of the EU's risk indicator for funds:
 | 7 | from 80 | highest |
 
 The class shown changes only after four month ends in a row gave another class, so it does not flicker at a
-limit. The two figures of the block "Risk":
+limit. The two figures in the folded part:
 
 ```math
 \text{Times as volatile as the world market} = \frac{\text{Volatility of the asset}}{\text{Volatility of the world market}}
@@ -615,8 +615,8 @@ For the lines 3 to 7 (RSI14, SMA7, VMA7, ROC5, VROC5) the calculation is the one
 share of the last 100 values at or below today's value, shown as at most 99. [Chart Activity](#chart-activity) looks
 at the same 100 values, but only the outer 10 % give points.
 
-The sentence of vsSMA200 ("closer to it than on 95% of the last 100 days") counts the share of the 100 values before
-today that are lower than today's value.
+The text of vsSMA200 ("unusually close to it for the last 100 days") counts the share of the 100 values before
+today that are lower than today's value: it appears for the highest and the lowest 10 %.
 For the company lines see the rank in [Profit, Safety, Price, Growth](#profit-safety-price-growth).
 
 CaSa loads 300 daily and 450 hourly values; the last 100 are evaluated.
@@ -717,8 +717,8 @@ The colour comes first, from the limits above. Then the percentage behind the ba
 
 ## The table of figures
 
-Each line of the table has a number. The folded part **What do these indicators mean?** of a message has one
-description per line under the same number. The usual order for a stock: 1 vsSMA200, 2 R1/S1, 3 RSI14, 4 SMA7,
+Each line of the table has a number. In the folded part **What do these indicators mean?** lines that belong together share
+one short text, and its headline names their numbers: `Momentum (6–7)`. The usual order for a stock: 1 vsSMA200, 2 R1/S1, 3 RSI14, 4 SMA7,
 5 VMA7, 6 ROC5, 7 VROC5, 8 vsIndex, 9 Profit, 10 Safety, 11 Growth, 12 Price. When a line is missing, the numbers
 move up. Only the lines 3 to 7 count for Chart Activity.
 
@@ -751,7 +751,7 @@ Positive-5 only comes while the price is above its 200-day average.
 The word behind the bar says the same: `up`, `mixed` or `down`.
 
 **Example.** `01 vsSMA200 +8.7% 🟩🟩🟩🟩🟩 up`: the price is 8.7 % above its rising 200-day average, the trend is up. When
-the distance is unusual for the asset, the sentence of the line says so: "closer to it than on 95% of the last 100 days".
+the distance is unusual for the asset, the folded part says so: "It is unusually close to it for the last 100 days."
 
 **When it can mislead.**
 
@@ -1033,7 +1033,7 @@ bar is yellow.
   worldwide.
 - Yahoo sends some indices a day late (the Nikkei in the European evening). The comparison then covers the last
   day that has both values, and the message names it.
-- The sentence above it in the message ("On the last trading day …") is about one day; vsIndex is about five.
+- A second sentence in the message ("On the last trading day …") is about one day; vsIndex is about five.
 
 **Can I outperform and still lose money?** If the share loses 2% and its index loses 5%, the difference is +3 percentage points. Your €1,000 holding is still worth only €980 before costs. The bar is full and green all the same: it rates the difference to the index, not your result.
 
@@ -1115,8 +1115,8 @@ fit them); `exchange` for exchanges with a clearing house in Profit and Safety (
 on their balance sheet); `loss` in Price with an operating loss; `no data` when Yahoo has no figure. Card,
 payment and data companies get all four lines.
 
-**Example.** "(9) Profit – positive: Gross profit is 74% of total assets, more than at most large Technology
-companies. The business earns well on what it owns." and `12 Price 28x 🟥🟥⬜⬜⬜ >12%`: at 28 times its
+**Example.** `09 Profit 74%` with a full green bar: gross profit is 74 % of total assets, more than at most large Technology
+companies. The folded part says: "earns more on what it owns than most". And `12 Price 28x 🟥🟥⬜⬜⬜ >12%`: at 28 times its
 EBITDA the stock is cheaper than only 12 % of the large companies of its sector, so more expensive than most.
 
 **When it can mislead.**
@@ -1144,8 +1144,8 @@ shows the score and its zone:
 | above 1.1 up to 2.6 | grey | a moderate estimated insolvency risk |
 | 1.1 or lower | risk | a high estimated insolvency risk |
 
-Example: "(10) Safety – positive: The Altman Z''-score is 13.2: a low estimated insolvency risk. A good sign, no
-guarantee."
+Example: `10 Safety 13.2` with `safe`. The folded part says: "The figures suggest a low risk of bankruptcy." A good sign, no
+guarantee.
 
 Where it misleads: it is the estimate of a model, no forecast. Losses weigh heavily in this model, also for a
 company with much cash: a high insolvency risk next to an operating loss gets this note in the message. The zone
@@ -1159,9 +1159,9 @@ amortisation. `28x` means: the company costs 28 times its EBITDA of one year. A 
 valuation. *In CaSa:* the line Price shows this figure on the last 12 months and today's price, and ranks it
 within the sector.
 
-Example: "(12) Price – positive: Measured by EV/EBITDA, it is cheaper than most large Technology companies (15x
-on the last 12 months) and cheaper than at its past year-ends (on its last yearly accounts 18x now against a
-median of 24x)."
+Example: `12 Price 15x` with a green bar. The folded part says: "Compared with its earnings (EBITDA), the stock is cheaper than
+most large Technology companies and than in its own past." Its own past are the last year-ends: for example 18x now against
+a median of 24x, both from the yearly accounts.
 
 Where it misleads:
 
@@ -1384,8 +1384,8 @@ pattern.
 
 | In the message | Meaning |
 |---|---|
-| "Possible double bottom …, not confirmed yet." | all rules of the shape are met and the price is near the neckline, but has not broken it |
-| "Double Bottom … the price broke up." | a clear close beyond the neckline |
+| "Potential double bottom, not confirmed yet." | all rules of the shape are met and the price is near the neckline, but has not broken it |
+| "Double bottom … the price broke up." | a clear close beyond the neckline |
 | no such line | nothing clear was found, or the chart is not searched |
 
 When nothing newer has happened, the line [Situation](#more-situations) at the top names the pattern too: `No. 1 Potential double bottom (80%)`. It needs three days in a row for that, so the line in the folded part can come first.

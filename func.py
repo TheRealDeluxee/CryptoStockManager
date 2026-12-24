@@ -1068,6 +1068,9 @@ def pattern_charts(asset_type, daily):
     return daily and asset_type != 'crypto'
 
 
+PATTERN_CAVEAT = "In CaSa's backtests chart patterns gave no reliable advantage."   # for the Guide; a message leaves it out
+
+
 def chart_pattern(df, recent=60, statuses=('forming', 'breakout')):
     """Classic chart patterns like TradingView "Auto Chart Patterns": Double/Triple Top/Bottom and (Inverse) Head
     and Shoulders, from closing prices (no one-day wicks). df is the long history (250 values live). Returns the
@@ -1187,16 +1190,15 @@ def chart_pattern(df, recent=60, statuses=('forming', 'breakout')):
     # No price target in the text or the chart: in the backtests of 12/2026 chart patterns had no edge (also the
     # stricter ones), so the message describes the pattern and says so instead of promising a move
     # (outside review of an alarm message, docs/dev/decisions.md). 'target' stays in the result for the backtests.
-    caveat = "In CaSa's backtests chart patterns gave no reliable advantage."
     if f['status'] == 'breakout':
         sentence = (f"{f['name']} ({meaning}). On {dates.iloc[f['at']]:%d/%m} the price broke "
                     f"{'down' if f['top'] else 'up'}. It no longer counts if the price closes "
-                    f"{'above' if f['top'] else 'below'} {format_euro(f['stop'])}. {caveat}")
+                    f"{'above' if f['top'] else 'below'} {format_euro(f['stop'])}. {PATTERN_CAVEAT}")
     else:
         # confirmed only with a close at least half an average daily range beyond the neckline (status)
         sentence = (f"Possible {f['name'].lower()} ({meaning}), not confirmed yet. It counts once a closing price is "
                     f"clearly {'below' if f['top'] else 'above'} the dashed neckline at {format_euro(neck_now)} "
-                    f"(by at least half a normal day's move). {caveat}")
+                    f"(by at least half a normal day's move). {PATTERN_CAVEAT}")
 
     ago = lambda i: n - 1 - i
     return {'name': f['name'], 'top': f['top'], 'status': f['status'], 'sentence': sentence,
@@ -2154,9 +2156,25 @@ def update_risks(assets, pause=RISK_PAUSE):
     return counts[''], counts.get('none', 0), counts[RISK_FAILED], time.time() - started
 
 
-def risk_folded(risk):
-    """The block "Risk" of an alarm for the folded part: the class with the world market and the largest fall."""
-    return '<b>Risk</b>\n' + html.escape(f"Investment Risk: {risk_short(risk)}", quote=False) if risk else ''
+def risk_folded(risk, stress=False):
+    """The last blocks of the folded part (Telegram HTML): the investment risk with the world market and the largest fall
+    and, with stress=True (stocks in /analyse, plan and date alerts), the stress of the financial markets."""
+    blocks = []
+    if risk:
+        text = '' if risk['factor'] is None else (
+            f"The price fluctuates {risk['factor']:.1f} times as much as the world stock market. " if abs(risk['factor'] - 1) > 0.05
+            else 'The price fluctuates about as much as the world stock market. ')
+        blocks.append(f"<b>{glossary_link('Investment Risk: ' + risk['word'], 'investment-risk')}</b>\n"
+                      + html.escape(f"{text}Its largest fall in {risk['years']:.0f} years was {abs(risk['fall']):.0f}%.", quote=False))
+    facts = stress_facts() if stress else None
+    if facts:
+        word = stress_word(facts['lower']).replace(' stress', '')
+        since = f"on most days since {facts['start']:%Y}"
+        text = {'low': f'The financial markets are calmer than {since}', 'normal': 'The financial markets show no unusual stress',
+                'raised': f'The financial markets show more stress than {since}',
+                'high': f"The financial markets show more stress than on nine out of ten days since {facts['start']:%Y}"}[word]
+        blocks.append(f"<b>Market stress: {word}</b>\n{text} (as of {facts['day']:%d/%m}).")
+    return '\n\n'.join(blocks)
 
 
 def with_folded(message, folded):
@@ -3910,47 +3928,63 @@ def situation_link(found):
     return f'<a href="{GLOSSARY_URL.replace("glossary.md", "situations.md")}#{anchor}">{html.escape(situation_name(found))}</a>'
 
 
+CHART_SHAPES = 6      # SITUATION_NUMBERS 1 to 6 are chart patterns, the others events
 DETAILS_MAX = 3500   # visible characters of analysis_details(): Telegram takes 4096, the caller adds the trigger and the risk
 
 
-def situation_details(situations, phase=None, pattern_text=None, last=None, brief=False):
-    """The block "Situation" of the folded part (Telegram HTML; the user, 23/12/2026): the situation of the top line with its
-    figures, its first day and one sentence on what it means, the phase, all others of the day and the chart pattern.
-    situations: find_situations(); pattern_text: the description of a found chart pattern; last: the last day.
-    brief: without the sentences on the meaning and with the names only of the others (a very long message)."""
+def situation_details(situations, phase=None, pattern=None, last=None, brief=False, trend=None):
+    """The block "Situation" of the folded part (Telegram HTML; the user, 23 and 24/12/2026): the phase, each event of the
+    day and the chart pattern, below each other and each with its number; what there is not is left out, '' without any.
+    situations: find_situations(); pattern: chart_pattern(); last: the last day; trend: 1 up, 0 unclear, -1 down (line 1).
+    brief: without the sentences on the meaning (a very long message)."""
     found = [one for one in situations or () if one['number']]
+    shapes = [one for one in found if one['number'] <= CHART_SHAPES]
 
-    def described(one):
-        parts = [situation_link(one), one['distance']]
+    def explained(one):
+        parts = [situation_link(one)] + ([html.escape(one['distance'], quote=False)] if one['distance'] else [])
         since = one.get('since')
         if one.get('longer'):
             parts.append('for 100 days or longer')
         elif since is not None and one['percent'] is None and (last is None or since < pd.Timestamp(last)):
             parts.append(f'since {since:%d/%m}')
-        return ', '.join([parts[0]] + [html.escape(part, quote=False) for part in parts[1:] if part])
-
-    def explained(one):
         meaning = SITUATION_MEANINGS[one['number']]
-        if brief:
-            return f'{described(one)}.'
-        if one['percent'] is None:
-            return f'{described(one)}. {meaning}'
-        return f"{described(one)}. Complete would mean: {meaning[:1].lower() + meaning[1:]}"
+        return ', '.join(parts) + '.' + ('' if brief else f' {meaning}' if one['percent'] is None else
+                                         f' Complete would mean: {meaning[:1].lower() + meaning[1:]}')
 
-    lines = ['<b>Situation</b>']
-    if found:
-        lines.append(explained(found[0]))
+    lines = []
     if phase:
-        lines.append(f'Phase: {explained(phase)}')
-    if not found and not phase:
-        lines.append('Nothing that CaSa has a name for.')
-    if len(found) > 1:
-        lines.append('Also: ' + '; '.join(situation_link(one) if brief else described(one) for one in found[1:]) + '.')
+        line = f'Phase: {explained(phase)}'
+        if trend is not None and trend != phase['direction'] and not brief:   # "downtrend" above "sideways" is no contradiction
+            # 200 days are the basis of the trend, 100 the window of the phases, the phase itself is often much shorter
+            line += ' The trend (1) uses the 200-day average, ' + (
+                'the phase at most the last 100 days.' if phase.get('longer') or phase.get('since') is None
+                else f"this phase only began on {phase['since']:%d/%m}.")
+        lines.append(line)
+    lines += [f'Event: {explained(one)}' for one in found if one not in shapes]
+    if pattern:   # its own sentence says more than the stage: the day, the price that completes or ends it
+        same = next((one for one in shapes if one['name'] == pattern['name'].lower()), None)
+        shapes = [one for one in shapes if one is not same]
+        lines.append('Chart pattern: ' + pattern_details(pattern, same))
+    lines += [f'Chart pattern: {explained(one)}' for one in shapes]
     if any(one['percent'] is not None for one in found):
         lines.append('The percentage is the part of the way that is done, no probability.')
-    if pattern_text:
-        lines.append(f'Chart pattern: {html.escape(pattern_text, quote=False)}')
-    return '\n'.join(lines)
+    return '\n'.join([f"<b>{glossary_link('Situation', 'situation')} (beta)</b>"] + lines) if lines else ''
+
+
+def pattern_details(pattern, stage=None):
+    """The sentence of chart_pattern() for the folded part (Telegram HTML): the name as a link with its number (stage: the
+    early stage or the event of the same name, with its percentage) and without the result of the backtest (glossary)."""
+    text = pattern['sentence'].replace(PATTERN_CAVEAT, '').strip().replace('dashed neckline', 'dashed line in the chart')
+    match = re.fullmatch(r'(Possible )?([A-Za-z ]+) \((.+?)\)(, not confirmed yet)?\. (.+)', text)
+    if not match:
+        return html.escape(text, quote=False)
+    early, _, meaning, _, rest = match.groups()
+    name = pattern['name'].lower()
+    link = situation_link(stage or {'number': SITUATION_NUMBERS[name], 'name': name, 'percent': None})
+    if early and not stage:
+        link = link.replace(f' {name[:1].upper()}{name[1:]}</a>', f' Potential {name}</a>')
+    return (f"{link}{', not confirmed yet' if early else ''}. {html.escape(meaning[:1].upper() + meaning[1:], quote=False)}. "
+            f"{html.escape(rest, quote=False)}")
 
 
 def score_signals(df):
@@ -4680,6 +4714,7 @@ def quality(symbol, name, peers, prices=None):
     # the market changed. Both sides from the yearly accounts (statement_valuation), not Yahoo's 'price'
     past = [value for _, value in own.get('past') or [] if isinstance(value, (int, float)) and value > 0]
     now = past_now
+    past_tone = None   # no comparison with its own past
     if isinstance(price, (int, float)) and isinstance(now, (int, float)) and now > 0 and past:
         median = float(np.median(past))
         ratio = now / median
@@ -4701,27 +4736,52 @@ def quality(symbol, name, peers, prices=None):
         value = own.get(key)
         return f", a year before {text.format(value)}" if isinstance(value, (int, float)) else ''
 
-    # one description per line of the table (the folded part of the message): the value, where it stands, what
-    # it means. The same words as the two sentences above
-    if financial:
-        why = (f"{name} runs a clearing house that holds the money of its members on its balance sheet"
-               if financial == 'exchange' else f"{name} is a bank, insurer or asset manager")
-        about_profit = about_safety = f"{why}, so this figure is not compared"
+    # the two short texts of the folded part of a message: quality (Profit, Safety, Growth) and valuation (Price)
+    if financial == 'exchange':
+        parts = [f"{name} runs a clearing house that holds the money of its members, so profit and safety are not compared."]
+    elif financial:
+        parts = [f"{name} is a bank, insurer or asset manager, so profit and safety are not compared."]
     else:
-        about_profit = (f"Gross profit is {profit:.0f}% of total assets, "
-                        + {'high': 'more than at most', 'low': 'less than at most',
-                           'average': 'about as much as at'}[profit_level] + f" {groups['profit']}"
-                        if profit_level in ('high', 'low', 'average') else f"{name} {earns}")
-        about_safety = ('No insolvency risk figure is reported' if zone is None else
-                        f"The Altman Z''-score is {safety:.1f}: a "
-                        f"{ {'safe': 'low', 'grey': 'moderate', 'risk': 'high'}[zone]} estimated insolvency risk")
-        if zone == 'risk' and price == 'loss':   # Z'' counts retained earnings and EBIT per total assets
-            about_safety += ' (losses weigh heavily in this model, also with much cash)'
-    about_price = ('EBITDA is negative, so EV/EBITDA says nothing: CaSa cannot tell from it whether the stock is '
-                   'cheap or expensive' if price == 'loss' else
-                   f"Measured by EV/EBITDA, {cost}" if isinstance(price, (int, float)) else cost[0].upper() + cost[1:])
-    descriptions = [about_profit, about_safety, grew[0].upper() + grew[1:], about_price]
-    sentences = [(first, [0, 1, 2]), (second, [3])]
+        parts = [{'high': f"{name} earns more on what it owns than most {groups['profit']}.",
+                  'low': f"{name} earns less on what it owns than most {groups['profit']}.",
+                  'average': f"{name} earns about as much on what it owns as other {groups['profit']}.",
+                  'unranked': f"The profit of {name} is not compared: too few {group} with figures."}.get(
+                      profit_level, 'No profit figure is available.'),
+                 'No figure on the risk of bankruptcy is available.' if zone is None else
+                 f"The figures suggest a {({'safe': 'low', 'grey': 'moderate', 'risk': 'high'}[zone])} risk of bankruptcy"
+                 # Z'' counts retained earnings and EBIT per total assets
+                 + ('; losses weigh heavily in this estimate, also with much cash.' if zone == 'risk' and price == 'loss' else '.')]
+    if growth is None:
+        parts.append('No figure on its revenue growth is available.')
+    else:
+        verb = 'declined' if growth < 0 else 'hardly changed' if growth < 3 else 'grew'
+        peers_named = ('these companies' if not financial and profit_level not in (None, 'unranked')
+                       and groups['growth'] == groups['profit'] else groups['growth'])
+        parts.append(f"Its revenue {verb} last year" + level(
+            shares['growth'], f", {'more' if verb == 'grew' else 'but did better'} than at most of {peers_named}",
+            f", {'but less' if verb == 'grew' else 'worse'} than at most of {peers_named}",
+            f", about as much as at {peers_named}" if verb == 'grew' else '', '') + '.')
+        if peers_named != 'these companies':
+            parts[-1] = parts[-1].replace('at most of large', 'at most large')
+    if profit is None and zone is None and growth is None and not financial:
+        parts = ['No company figures are available.']
+    if price == 'loss':
+        value_text = 'The company makes an operating loss, so this figure cannot say whether the stock is cheap or expensive.'
+    elif financial == 'bank':
+        value_text = 'This figure does not fit banks, insurers and asset managers, so it is not compared.'
+    elif price is None:
+        value_text = 'No figure is available.'
+    else:
+        place = level(shares['price'], 'cheaper than', 'more expensive than', 'about as expensive as', None)
+        value_text = ('Compared with its earnings (EBITDA), the stock is '
+                      + (f"not compared with others: too few {group} with figures" if place is None else
+                         f"{place} {'most' if place.endswith('than') else 'other'} {groups['price']}"))
+        if past_tone is not None:
+            past_word = {1: 'cheaper than', 0: 'about as expensive as', -1: 'more expensive than'}[past_tone]
+            joined = 'but' if past_tone * tone('price') == -1 else 'and'
+            value_text += (f" and {'than' if past_tone else 'as'} in its own past" if past_word == place else
+                           f" {joined} {past_word} in its own past")
+        value_text += '.' + {1: ' That alone does not prove it cheap.', -1: ' A high valuation needs growth to justify it.', 0: ''}[tone('price')]
     sentence = re.sub(r' \[\[\d\]\]', '', f"{first}. {second}")
     ai = '; '.join(part for part in (
         None if financial else f"gross profit/assets {profit:.0f} %" + (f" (higher than {shares['profit']:.0f} % of the {groups['profit']} in the comparison list)" if shares['profit'] is not None else '') + before('profit_before', '{:.0f} %') if profit is not None else None,
@@ -4735,7 +4795,7 @@ def quality(symbol, name, peers, prices=None):
          'exchange': "exchange with a clearing house (its members' margins are on its balance sheet): profit and "
                      "safety figures not applicable"}.get(financial),
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
-    result = {'rows': rows, 'sentence': sentence, 'sentences': sentences, 'descriptions': descriptions,
+    result = {'rows': rows, 'sentence': sentence, 'short': (' '.join(parts), value_text),
               'ai': ai or 'not available',
               'count': len(others), 'lynch': kind, 'group': groups['profit'],
               # for company_summary: the ranks (0-100, None without one), the Altman zone, the kind of company
@@ -4746,10 +4806,6 @@ def quality(symbol, name, peers, prices=None):
                          "and growth; information about the business only: in CaSa's backtest 2023-2026 these "
                          "figures did not tell good alarms from bad ones)")
     return result
-
-
-COMPANY_NOTE = ("The company figures describe the business. In CaSa's test (2023–2026) they did not tell good "
-                "alarms from bad ones.")
 
 
 def company_summary(quality_info):
@@ -4909,10 +4965,9 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     searched = pattern_charts(asset_type, unit == 'days')
     pattern_text = (pattern['sentence'] if pattern else 'No chart pattern detected.' if searched else
                     'Not searched: CaSa looks for chart patterns in daily stock charts only.')
-    # The summary: short paragraphs (trend and position, the figures of Chart Activity, market and pattern, the
-    # company) with the asset name and real numbers; each sentence ends with the numbers of its figures in the list
-    # below. Each entry: (paragraph 0-3, sentence without the numbers, its lines in the numbered figure list)
+    # The words of the folded part
     who = name or 'The asset'
+    inside = name or 'the asset'   # inside a sentence
     hourly = unit != 'days'
     span = 'hours' if hourly else 'days'
     average = '200-hour average' if hourly else '200-day average'
@@ -4925,14 +4980,15 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
         return f"{'+' if value >= 0 else '−'}{abs(value):.1f}%"
 
     trend_tone = 0   # colour of figure 1: green = trend up, red = trend down, yellow = unclear or mixed
-    if not math.isfinite(sma200):
-        long_sentence = f"There is too little history for a {average.replace(' average', '')} trend"
-        long_line = row('vsSMA200', 'no data')
+    trend_known = math.isfinite(sma200)
+    if not trend_known:
+        trend_text = f"There is too little history for a {average.replace(' average', '')} trend."
+        table_rows = [row('vsSMA200', 'no data')]
     else:
         gap = (price / sma200 - 1) * 100
+        side = 'above' if gap > 0 else 'below'
         if abs(gap) <= 1.0:
-            long_sentence = (f"{who} is trading right at its {average} ({signed(gap)}), so the trend "
-                             f"is unclear")
+            trend_text = f"{who} is trading right at its {average}, so the trend is unclear."
         else:
             # rising or falling average (over 20 values) and, only when unusual, how the distance compares
             # with the last 100 values (higher = share of values with a smaller ratio).
@@ -4941,312 +4997,206 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
             before = df['SMA200'].iloc[-21] if len(df) > 21 else float('nan')
             rising = None if not math.isfinite(before) else bool(sma200 > before)
             slope = '' if rising is None else 'rising ' if rising else 'falling '
-            mixed = rising is not None and rising != (gap > 0)
-            if mixed:
-                long_sentence = f"{who} is {pct_text(gap)} {'above' if gap > 0 else 'below'} its {average}"
+            if rising is not None and rising != (gap > 0):
+                trend_text = (f"{who} has no clear trend: the price is {side} its {average}, but this average is still "
+                              f"{'falling' if gap > 0 else 'rising'}.")
             else:
-                long_sentence = (f"{who}'s trend is {'up' if gap > 0 else 'down'}, with the price "
-                                 f"{pct_text(gap)} {'above' if gap > 0 else 'below'} its {slope}{average}")
+                trend_text = (f"{who} is in {'an uptrend' if gap > 0 else 'a downtrend'}: the price is {side} its "
+                              f"{slope}{average}.")
                 trend_tone = 1 if gap > 0 else -1
             if higher is not None and (higher >= 90 or higher <= 10):
                 far = higher >= 90 if gap > 0 else higher <= 10
-                share = higher if higher >= 90 else 100 - higher
-                where = 'above' if gap > 0 else 'below'
-                if share >= 99.5:   # "than on 100 %" reads oddly: the extreme of the period
-                    long_sentence += (f", the furthest {where} it in the last 100 {span}" if far
-                                      else f", the closest to it in the last 100 {span}")
-                else:
-                    long_sentence += (f", {'further ' + where + ' it' if far else 'closer to it'}"
-                                      f" than on {share:.0f}% of the last 100 {span}")
-            if mixed:
-                long_sentence += (f", but the average is still {'falling' if gap > 0 else 'rising'}, so the trend "
-                                  f"is not clearly {'up' if gap > 0 else 'down'}")
-        long_line = row('vsSMA200', f"{gap:+.1f}%", label={1: 'up', 0: 'mixed', -1: 'down'}[trend_tone], tone=trend_tone)
-    groups = [(0, long_sentence, [long_line])]
+                trend_text += f" It is unusually {'far from' if far else 'close to'} it for the last 100 {span}."
+        table_rows = [row('vsSMA200', f"{gap:+.1f}%", label={1: 'up', 0: 'mixed', -1: 'down'}[trend_tone], tone=trend_tone)]
+    # the folded part: (headline, glossary anchor, names of its lines in the table, text as Telegram HTML)
+    paragraphs = []
+    trend_text, trend_lines = html.escape(trend_text, quote=False), ['vsSMA200']
     if rr:
         # R1/S1: ratio room up : room down, the bar = share of the room up to R1 within the range S1 (0 %) .. R1 (100 %)
+        levels = {key: glossary_link(key, 'r1s1') for key in ('resistance', 'support')}
         if rr['resistance'] is None and rr['support'] is None:
-            rr_sentence = 'No resistance or support was found'
+            room_text = f"No {levels['resistance']} or support was found."
         elif rr['resistance'] is None:
-            rr_sentence = 'No resistance was found above the current price'
+            room_text = f"No {levels['resistance']} was found above the current price."
         elif rr['support'] is None:
-            rr_sentence = 'No support was found below the current price'
+            room_text = f"No {levels['support']} was found below the current price."
         else:
             ratio = rr['up'] / rr['down'] if rr['down'] else float('inf')
-            rr_sentence = ('There is at least twice as much room to resistance as to support' if ratio >= 2 else
-                           'There is more room to resistance than to support' if ratio > 1.1 else
-                           'There is about as much room to resistance as to support' if ratio >= 0.9 else
-                           'There is less room to resistance than to support')
+            room_text = (f"The next {levels['resistance']} is at least twice as far away as the next support." if ratio >= 2 else
+                         f"The next {levels['resistance']} is further away than the next support." if ratio > 1.1 else
+                         f"The next {levels['resistance']} and the next support are about equally far away." if ratio >= 0.9 else
+                         f"The next {levels['resistance']} is closer than the next support.")
         # the colour fits the ratio as shown (1.96 is shown as 2.0:1); no ratio without both zones
         shown_ratio = round(rr['ratio'], 1) if rr['room'] is not None and rr['ratio'] is not None else None
         rr_tone = 0 if shown_ratio is None else 1 if shown_ratio >= 2 else -1 if shown_ratio < 0.9 else 0
-        rr_line = (row('R1/S1', f"{rr['ratio']:.1f}:1", rr['room'], '{:.0f}%↑', rr_tone) if shown_ratio is not None
-                   else row('R1/S1', 'no R1' if rr['resistance'] is None else 'no S1'))
-        groups.append((0, rr_sentence, [rr_line]))
-    # RSI: ranges on the exact value (≤30, >30 to <50, ≥50 to <70, ≥70), the shown value rounded afterwards;
-    # the comparison with the last 100 values as an addition
-    # quantiles['RSI14'] is inverted: the share of the last 100 values above today's value
-    rsi_rank = quantiles['RSI14']
-    low, high = signals['RSI14'] >= 2, signals['RSI14'] <= -2
-    shown = f"{rsi_now:.0f}"
+        table_rows.append(row('R1/S1', f"{rr['ratio']:.1f}:1", rr['room'], '{:.0f}%↑', rr_tone) if shown_ratio is not None
+                          else row('R1/S1', 'no R1' if rr['resistance'] is None else 'no S1'))
+        trend_text += f' {room_text}'
+        trend_lines.append('R1/S1')
+    paragraphs.append(('Trend' if hourly else 'Long-term trend', 'vssma200', trend_lines, trend_text))
+
+    colours = {1: 'green', 0: 'yellow', -1: 'red'}
+    trend, volume, push, flow = (signals[column] for column in ('SMA7', 'VMA7', 'ROC5', 'VROC5'))
+    # colours: high green, low red among the last 100 values (RSI inverted: low = green)
+    table_rows += [line('RSI14', sign(signals['RSI14']), turned=True),
+                   line('SMA7', sign(trend)), line('VMA7', volume_tone(trend, volume), turned=trend < 0 and volume != 0),
+                   line('ROC5', sign(push)), line('VROC5', volume_tone(push, flow), turned=push < 0 and flow != 0)]
+
+    # RSI: ranges on the exact value (≤30, >30 to <50, ≥50 to <70, ≥70). The colour of its bar is its place among the
+    # last 100 values: explained only when it is not the one the value itself suggests ("Why is 45.4 green?")
+    lead = abs(rsi_now - 50)
+    balance = ('Gains and losses are about equal' if lead < 1 else
+               f"{'Gains' if rsi_now > 50 else 'Losses'} {'slightly ' if lead <= 5 else 'clearly ' if lead >= 20 else ''}"
+               f"outweigh {'losses' if rsi_now > 50 else 'gains'}")
     if rsi_now >= 70:
-        level = f", higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else ''
-        rsi_sentence = f"{who} is overbought (RSI {shown}, above the usual limit of 70{level}), so a pullback is possible"
-    elif rsi_now >= 50:
-        level = (f", but higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else
-                 f", lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else '')
-        rsi_sentence = f"{who}'s RSI is {shown}, below the usual overbought limit of 70{level}"
-    elif rsi_now > 30:
-        level = (f", but lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else
-                 f", higher than on {100 - rsi_rank:.0f}% of the last 100 {span}" if high else '')
-        rsi_sentence = f"{who}'s RSI is {shown}, above the usual oversold limit of 30{level}"
+        rsi_text = f"{balance}: {inside} counts as overbought. A pullback is possible, but this is no forecast."
+    elif rsi_now <= 30:
+        rsi_text = f"{balance}: {inside} counts as oversold. A rebound is possible, but this is no forecast."
+    elif lead < 1:
+        rsi_text = f"{balance}: {inside} is neither overbought nor oversold."
     else:
-        level = f", lower than on {rsi_rank:.0f}% of the last 100 {span}" if low else ''
-        rsi_sentence = f"{who} is oversold (RSI {shown}, below the usual limit of 30{level}), so a rebound is possible"
-    # Seven periods: where the 7-day average stands within the last 100 values (figure 4 is a level, not a move:
-    # an AI review found "fell over seven days" for a low level) and the volume (-3..+3 from the last 100 values);
-    # lower volume against the level: less convincing
-    heavy = {-3: 'very light', -2: 'light', -1: 'lighter', 0: 'normal', 1: 'heavier', 2: 'heavy', 3: 'very heavy'}
-    trend, volume = signals['SMA7'], signals['VMA7']
-    place = quantiles['SMA7']   # share of the last 100 values at or below today's 7-day average
-    seven = (f"The 7-{span[:-1]} average price is lower than on {100 - place:.0f}% of the last 100 {span}"
-             if trend < 0 else
-             f"The 7-{span[:-1]} average price is higher than on {place:.0f}% of the last 100 {span}"
-             if trend > 0 else f"The 7-{span[:-1]} average price is in the middle of the last 100 {span}")
-    if volume == 0:
-        trend_sentence = f"{seven}, on normal trading volume"
-    elif volume > 0:
-        trend_sentence = f"{seven}, {'despite' if trend == 0 else 'on'} {heavy[volume]} trading"
-    elif trend == 0:
-        trend_sentence = f"{seven}, on {heavy.get(volume, 'light')} trading"
+        rsi_text = f"{balance}, but {inside} is not {'overbought' if rsi_now >= 50 else 'oversold'}."
+    rsi_tone = sign(signals['RSI14'])
+    if rsi_tone != (1 if rsi_now <= 30 else -1 if rsi_now >= 70 else 0):
+        rsi_text += (f" The bar is {colours[rsi_tone]} because " + (
+            f"such a {'low' if rsi_now <= 30 else 'high'} RSI was common in the last 100 {span}." if rsi_tone == 0 else
+            f"the RSI is {'lower' if rsi_tone > 0 else 'higher'} than on most of the last 100 {span}."))
+    paragraphs.append(('RSI', 'rsi14', ['RSI14'], html.escape(rsi_text, quote=False)))
+
+    # Seven periods: both are averages, where they stand within the last 100 values (a level, not a move: an AI review
+    # found "fell over seven days" for a low level; a high average volume says nothing about today alone)
+    level = {-3: 'very low', -2: 'low', -1: 'rather low', 0: 'in the middle', 1: 'rather high', 2: 'high', 3: 'very high'}
+    seven = f"7-{span[:-1]}"
+    average_text = f"Compared with the last 100 {span}, the {seven} average price is {level[trend]}"
+    if not math.isfinite(quantiles['VMA7']):
+        average_text += '. No trading volume is available.'
     else:
-        trend_sentence = f"{seven}, but on {heavy.get(volume, 'light')} trading, which makes it less convincing"
-    # Five periods: momentum (-3..+3) with the real change of the price, then the change of the volume;
-    # falling volume against the momentum: less convincing
-    # the same five values as figure 6 (ROC5: trend of the last five values), so sentence and figure agree
-    # ROC5 is the change of a regression line, not of the price (MSFT 11/12: line -5.3 %, price -2.0 %): name it
-    # so and give the real change of the price over five values next to it
+        average_text += (f" and the {seven} average trading volume {'normal' if volume == 0 else level[volume]}"
+                         + (f"; a single {span[:-1]} can differ." if abs(volume) >= 2 else '.'))
+        if trend and volume:   # the colour only where it differs from the one of the price
+            average_text += (f" {'More' if volume > 0 else 'Less'} trading than usual makes the {'high' if trend > 0 else 'low'} "
+                             f"price {'more' if volume > 0 else 'less'} convincing"
+                             + ('.' if volume > 0 else f": bar {{VMA7}} is {colours[volume_tone(trend, volume)]}."))
+    paragraphs.append(('Average price and volume', 'sma7-and-vma7', ['SMA7', 'VMA7'], html.escape(average_text, quote=False)))
+
+    # Five periods: ROC5 is the change of a regression line, not of the price (MSFT 11/12: line -5.3 %, price -2.0 %):
+    # both are said, and in a flat line how far the closing prices were apart. The signal is the rank among the last 100
+    # values, the direction is the value itself: a fall of 1 % can rank high after weeks of larger falls
     change5 = float(df['ROC5'].iloc[-1]) if 'ROC5' in df and math.isfinite(df['ROC5'].iloc[-1]) else 0.0
     prices = df['Price'].to_numpy(float)
     price5 = (prices[-1] / prices[-6] - 1) * 100 if len(prices) > 5 and prices[-6] > 0 else float('nan')
-    real = f" (price {signed(price5)})" if math.isfinite(price5) else ''
-    strength = {3: 'strong', 2: 'positive', 1: 'slightly positive', 0: 'flat', -1: 'slightly negative',
-                -2: 'negative', -3: 'strongly negative'}
-    push, flow = signals['ROC5'], signals['VROC5']
-    if push == 0:
-        momentum_sentence = f"Momentum is flat: the trend line of the last five {span} changed {signed(change5)}{real}."
-    elif (push > 0) != (change5 >= 0):
-        # the points follow the rank among the last 100 values, the direction the value itself: a fall of 1 % can
-        # rank high after weeks of larger falls. "Momentum is now strong ... points 1% down" read as an error.
-        momentum_sentence = (f"The trend line of the last five {span} points {pct_text(change5)} "
-                             f"{'up' if change5 >= 0 else 'down'}{real}, "
-                             f"{'a small fall' if push > 0 else 'a small rise'} compared with the last 100 {span}.")
-    else:
-        momentum_sentence = (f"Momentum is {'now ' if push > 0 else ''}{strength.get(push, 'flat')}: the trend line "
-                             f"of the last five {span} points {pct_text(change5)} {'up' if change5 >= 0 else 'down'}"
-                             f"{real}.")
+    vchange = float(df['VROC5'].iloc[-1]) if 'VROC5' in df and math.isfinite(df['VROC5'].iloc[-1]) else float('nan')
+
+    def slope_text(change, signal, flat, shown=''):
+        """The direction of a trend line and, when it stands out, its rank among the last 100 values; shown: its change."""
+        if abs(change) < flat:
+            return f"is almost flat{shown}" + (
+                '' if not signal else f", which is still {'higher' if signal > 0 else 'lower'} than on most of the last 100 {span}")
+        way = 'rises' if change > 0 else 'falls'
+        if not signal:
+            return f"{way} by a usual amount{shown}"
+        if (signal > 0) == (change > 0):
+            return f"{way} {({1: 'a little more', 2: 'more', 3: 'much more'}[abs(signal)])} than usual{shown}"
+        return f"{way}{shown}, which is little compared with the last 100 {span}"
+
+    momentum = f"The 5-{span[:-1]} trend line of the price {slope_text(change5, push, 0.5, f' ({signed(change5)})')}"
+    if math.isfinite(price5):
+        momentum += (f"; the price itself is about where it was five {span} ago" if abs(price5) < 0.05 else
+                     f"; the price itself is {pct_text(price5)} {'higher' if price5 > 0 else 'lower'} than five {span} ago")
+        apart = (prices[-6:].max() / prices[-6:].min() - 1) * 100
+        if abs(change5) < 0.5:
+            momentum += f". In between, closing prices were up to {pct_text(apart)} apart"
+    momentum += '.'
+    against = trend_tone and math.isfinite(price5) and abs(price5) >= 0.5 and (price5 > 0) != (trend_tone > 0)
+    if against:   # a rebound in a downtrend, a dip in an uptrend: which of the two lines says what
+        momentum += f" The {'trend' if hourly else 'long-term trend'} ({{vsSMA200}}) still points {'up' if trend_tone > 0 else 'down'}."
     # the word for the move follows the direction of the line; "move" when rank and direction disagree
     move = 'move' if push and (push > 0) != (change5 >= 0) else 'rally' if push > 0 else 'drop'
-    how = {1: 'slightly', 2: '', 3: 'sharply', -1: 'slightly', -2: '', -3: 'sharply'}.get(flow, '')
-    how = f" {how}" if how else ''
-    # the change of the volume line (figure 7) in words: "normal" alone hid a rise of 13.8 % (AI review 12/12)
-    vchange = float(df['VROC5'].iloc[-1]) if 'VROC5' in df and math.isfinite(df['VROC5'].iloc[-1]) else float('nan')
-    vline = f" (trend line {signed(vchange)})" if math.isfinite(vchange) else ''
-    if flow and math.isfinite(vchange) and (flow > 0) != (vchange >= 0):
-        # as for the price: the rank says high (low), the volume line itself falls (rises)
-        volume_sentence = (f"Trading volume {'rose' if vchange >= 0 else 'fell'}{vline}, "
-                           f"{'a small fall' if flow > 0 else 'a small rise'} compared with the last 100 {span}")
-        if push:
-            volume_sentence += f", {'supporting' if flow > 0 else 'making'} the {move}{'' if flow > 0 else ' less convincing'}"
-    elif flow > 0:
-        volume_sentence = (f"Trading volume rose{how}{vline}, supporting the {move}" if push != 0
-                           else f"Trading volume rose{how}{vline}")
-    elif flow == 0:
-        volume_sentence = f"Trading volume changed within its usual range{vline}"
-    elif push != 0:
-        volume_sentence = f"However, trading volume fell{how}{vline}, making the {move} less convincing"
+    if not math.isfinite(quantiles['VROC5']):
+        momentum += ' No trading volume is available.'
     else:
-        volume_sentence = f"Trading volume fell{how}{vline}"
-    groups += [
-        # colours: high green, low red among the last 100 values (RSI inverted: low = green)
-        (1, rsi_sentence, [line('RSI14', sign(signals['RSI14']), turned=True)]),
-        (1, trend_sentence, [line('SMA7', sign(trend)),
-                             line('VMA7', volume_tone(trend, volume), turned=trend < 0 and volume != 0)]),
-        (1, f"{momentum_sentence} {volume_sentence}",
-         [line('ROC5', sign(push)), line('VROC5', volume_tone(push, flow), turned=push < 0 and flow != 0)]),
-    ]
+        momentum += f" The trend line of trading volume {slope_text(vchange, flow, 2.0)}"
+        if push and flow:
+            momentum += (f", which makes the {move} {'more convincing' if flow > 0 else 'less convincing'}"
+                         + ('' if flow > 0 else f": bar {{VROC5}} is {colours[volume_tone(push, flow)]}"))
+        momentum += '.'
+    paragraphs.append(('Momentum', 'roc5-and-vroc5', ['ROC5', 'VROC5'], html.escape(momentum, quote=False)))
+
+    # Chart Activity: which of the five values stand out and to which side; the points are explained in the glossary
+    called = {'RSI14': 'RSI', 'SMA7': 'average price', 'VMA7': 'average volume', 'ROC5': 'price trend line',
+              'VROC5': 'volume trend line'}
+    if len(df) < ACTIVITY_MIN_VALUES:
+        activity_line = 'Not available yet: there is too little history.'
+    else:
+        outside = {side: [f"{called[column]} ({{{column}}})" for column in called if points[column] * side > 0]
+                   for side in (1, -1)}
+        count = len(outside[1]) + len(outside[-1])
+        parts = [f"{word}: {', '.join(outside[side])}" for side, word in ((1, 'high'), (-1, 'low')) if outside[side]]
+        limit = f"highest or lowest 10% of the last 100 {span}"
+        activity_line = (f"{['None', 'One', 'Two', 'Three', 'Four', 'All'][count]}{' of the' if count < 5 else ''} five values "
+                         f"({{RSI14}}–{{VROC5}}) count{'s' if count < 2 else ''} as unusual ({limit}).")
+        if count:
+            activity_line += f" {'; '.join(parts)}.".replace(' high:', ' High:', 1) if outside[1] else f" Low: {', '.join(outside[-1])}."
+        if any(quantiles[column] <= 10 for column in ACTIVITY_VOLUME):   # activity_points: only high volume counts
+            activity_line += ' Low volume does not count here.'
+    paragraphs.append(('Chart Activity', 'chart-activity', [], html.escape(activity_line, quote=False)))
+
     if market and not hourly:
-        # Market (information only): today's move of the stock vs. the index and the sector; the figure:
-        # 5 days vs. the index. "In line" first (at most 1 percentage point apart, as the verdict for the Guide),
-        # then opposite moves (an AI review found "fell while the S&P 500 rose" next to "in line" in the prompt).
-        def compare(other):
-            mine, theirs = market['asset_1d'], other
-            if abs(mine - theirs) <= 1.0:
-                return 'moved in line with'
-            if (mine >= 0) != (theirs >= 0):
-                return 'rose while' if mine >= 0 else 'fell while'
-            stronger = mine > theirs
-            return (('rose more than' if stronger else 'rose less than') if mine >= 0 else
-                    ('fell less than' if stronger else 'fell more than'))
-
-        def other_text(label, value, verdict):
-            if verdict.endswith('while'):
-                return f"the {label} {'rose' if value >= 0 else 'fell'} ({signed(value)})"
-            return f"the {label} ({signed(value)})"
-
-        verdict = compare(market['index_1d'])
-        # each number with its time span: "in line with the S&P 500 (+1.5%)" (one day) next to "4.2 points
-        # worse" (five days) read like a wrong sum (review 20/12/2026)
-        when = (f"On {market['day']:%d/%m} " if market.get('stale')   # the index is a day behind
-                else 'On the last trading day ')
-        subject = 'the asset' if who == 'The asset' else who
-        market_sentence = f"{when}{subject} {verdict} {other_text(market['index'], market['index_1d'], verdict)}"
-        if market['sector']:
-            sector = f"{market['sector'].split(' (')[0]} sector"
-            sector_verdict = compare(market['sector_1d'])
-            if sector_verdict == verdict:
-                market_sentence += ' and ' + other_text(sector, market['sector_1d'], verdict)
-            else:   # the sector moved differently: its own clause, so the sentence stays true
-                market_sentence += (f"; the {sector} {'rose' if market['sector_1d'] >= 0 else 'fell'} "
-                                    f"{pct_text(market['sector_1d'])}")
-        relative = market['relative_5d']   # the figure vsIndex in words: five days, stock minus index
-        actor = 'the asset' if subject.lower() == 'the asset' else subject   # inside the sentence
+        # Market (information only): five days vs. the index, the figure of the table; the last day only when the asset
+        # and the index were more than 1 percentage point apart (the verdict for the Guide uses the same limit)
+        relative = market['relative_5d']
         both5 = all(isinstance(market.get(key), (int, float)) and math.isfinite(market[key])
                     for key in ('asset_5d', 'index_5d'))
-        mine5 = f" ({signed(market['asset_5d'])})" if both5 else ''
-        theirs5 = f" ({signed(market['index_5d'])})" if both5 else ''
-        market_sentence += (f". Over five days {actor}{mine5} moved the same as the {market['index']}{theirs5}"
-                            if abs(relative) < 0.05
-                            else f". Over five days {actor}{mine5} did {abs(relative):.1f} points "
-                                 f"{'better' if relative > 0 else 'worse'} than the {market['index']}{theirs5}")
         market_tone = 1 if relative > 1 else -1 if relative < -1 else 0
-        groups.append((2, market_sentence, [row('vsIndex', f"{relative:+.1f}pp", tone=market_tone,
-                                                label={1: 'above', 0: 'equal', -1: 'below'}[market_tone])]))
+        market_line = (f"Over five days {inside} did {({1: 'better than', 0: 'about as well as', -1: 'worse than'}[market_tone])} "
+                       f"the {market['index']}"
+                       + (f" ({signed(market['asset_5d'])} against {signed(market['index_5d'])})" if both5 else '') + '.')
+        if market.get('stale'):   # the index is a day behind: compared up to the last day both have
+            market_line += f" Compared up to {market['day']:%d/%m}: the index has no newer price yet."
+        mine, theirs = market['asset_1d'], market['index_1d']
+        if abs(mine - theirs) > 1.0:
+            sector = (f", the {market['sector'].split(' (')[0]} sector {signed(market['sector_1d'])}" if market['sector'] else '')
+            market_line += (f" On {'that' if market.get('stale') else 'the last trading'} day it changed {signed(mine)}, "
+                            f"the index {signed(theirs)}{sector}.")
+        table_rows.append(row('vsIndex', f"{relative:+.1f}pp", tone=market_tone,
+                              label={1: 'above', 0: 'equal', -1: 'below'}[market_tone]))
+        paragraphs.append(('Market comparison', 'vsindex', ['vsIndex'], html.escape(market_line, quote=False)))
     if quality_info and not hourly:
-        # Quality (yearly accounts): its own paragraph, the bars rate the position in the comparison list
-        for sentence, lines in quality_info['sentences']:   # two sentences, each with its own figure numbers
-            groups.append((3, sentence, [row(*quality_info['rows'][index]) for index in lines]))
+        # Quality (yearly accounts): the bars rate the position in the comparison list; the headlines repeat the words
+        # of the line "Company" in the head
+        table_rows += [row(*one) for one in quality_info['rows']]
+        words = company_summary(quality_info)
+        about_quality, about_price = quality_info['short']
+        rated = words and words['quality_word']
+        valued = words and words['valuation_word']
+        paragraphs += [(f"Company quality{f': {rated}' if rated else ''}", 'profit-safety-price-growth',
+                        ['Profit', 'Safety', 'Growth'], html.escape(about_quality, quote=False)),
+                       (f"Valuation{f': {valued}' if valued else ''}", 'price-evebitda', ['Price'],
+                        html.escape(about_price, quote=False))]
     # ---- the message (the user's layout of 21/12/2026): "In short", both scores below each other with a word, the
-    # whole table visible, then - folded - one description per line with the same number (what gives points for Chart
-    # Activity today stands in its lines; a paragraph "Why is the score high" below it was removed on the user's
-    # word: the glossary explains the number). Each description: the value, where it stands, a rating (the colour of its bar in a word) and what
-    # it means; trend, entry and a confirmed turn are told apart (a price far above its average is good for the
-    # trend and less attractive for an anti-cyclical entry). No advice from a single figure.
-    numbered = []
+    # whole table visible, then - folded - what the lines mean. Since 24/12/2026 lines that belong together share one
+    # short text (before: one description per line, about 450 words). The numbers are looked up by the name of the line,
+    # so a text can never carry the number of another line.
     # with 10 or more lines the numbers get two digits (01, 02 ...): the columns stay aligned
-    digits = len(str(sum(len(rows) for _, _, rows in groups)))
-    for _, _, rows in groups:
-        numbered += [f"{number:0{digits}d} {line_text}"
-                     for number, line_text in enumerate(rows, len(numbered) + 1)]
-
-    rating = {1: 'positive', 0: 'neutral', -1: 'negative', None: 'no rating'}
-    notes = []   # (group, label, glossary anchor, tone, sentence, meaning) - one per line of the table, same order
-
-    def activity_meaning(column):
-        """What a figure gives for Chart Activity today: "2 of 3 points for Chart Activity (among the highest 5%)."."""
-        mine = points[column]
-        if not mine:
-            return 'No points for Chart Activity.'
-        share = {given: 100 - limit for limit, given in ACTIVITY_EDGES}[abs(mine)]
-        return (f"{abs(mine)} of 3 points for Chart Activity (among the {'highest' if mine > 0 else 'lowest'} "
-                f"{share}%).")
-
-    def volume_meaning(price, amount, column, line_number):
-        """High volume strengthens the line of the price above it, low volume makes it less convincing."""
-        effect = ''
-        if price:
-            effect = (f"It strengthens line {line_number}; it does not say whether buyers or sellers drive it. "
-                      if amount > 0 else f"It makes line {line_number} less convincing. " if amount < 0 else '')
-        return effect + activity_meaning(column)
-
-    trend_known = math.isfinite(sma200)
-    notes.append(('Trend and price levels', 'vsSMA200', 'vssma200', trend_tone if trend_known else None,
-                  long_sentence,
-                  'For an anti-cyclical entry a price far above its average is less attractive.'
-                  if trend_tone > 0 else
-                  'A fall interests an anti-cyclical buyer only after a bottom and a confirmed '
-                  'recovery.' if trend_tone < 0 else
-                  'The direction is open.' if trend_known else 'The trend cannot be rated yet.'))
-    if rr:
-        with_ratio = rr['resistance'] is not None and rr['support'] is not None and shown_ratio is not None
-        notes.append(('Trend and price levels', 'R1/S1', 'r1s1', rr_tone if with_ratio else None,
-                      f"{rr_sentence} ({rr['ratio']:.1f}:1)" if with_ratio else rr_sentence,
-                      'Information only: a good ratio did not lead to better results in CaSa\'s backtest.'
-                      if with_ratio else 'Without both levels there is no ratio.'))
-    part = 'Price and trading volume (Chart Activity)'
-    notes.append((part, 'RSI14', 'rsi14', sign(signals['RSI14']), rsi_sentence,
-                  activity_meaning('RSI14') + ('' if not points['RSI14'] else ' That is no forecast of a pullback.'
-                                               if points['RSI14'] > 0 else ' That is no confirmed turn.')))
-    sma7_now = df['SMA7'].iloc[-1] if 'SMA7' in df else float('nan')
-    vma7_now = df['VMA7'].iloc[-1] if 'VMA7' in df else float('nan')
-    level = {-3: 'very low', -2: 'low', -1: 'a little low', 0: 'normal', 1: 'a little high', 2: 'high', 3: 'very high'}
-    notes.append((part, 'SMA7', 'sma7-and-vma7', sign(trend),
-                  seven.replace('average price', f"average price ({format_euro_short(sma7_now)})", 1)
-                  if math.isfinite(sma7_now) else seven,
-                  activity_meaning('SMA7')))
-    notes.append((part, 'VMA7', 'sma7-and-vma7',
-                  volume_tone(trend, volume) if math.isfinite(quantiles['VMA7']) else None,
-                  (f"The average trading volume of seven {span} ({human_format(vma7_now, None)}) is "
-                   f"{level.get(volume, 'normal')} for the last 100 {span}") if math.isfinite(quantiles['VMA7'])
-                  else 'No trading volume is available',
-                  volume_meaning(trend, volume, 'VMA7', len(notes)) if math.isfinite(quantiles['VMA7'])
-                  else 'The volume cannot be rated.'))
-    notes.append((part, 'ROC5', 'roc5-and-vroc5', sign(push), momentum_sentence,
-                  activity_meaning('ROC5')))
-    notes.append((part, 'VROC5', 'roc5-and-vroc5',
-                  volume_tone(push, flow) if math.isfinite(quantiles['VROC5']) else None,
-                  volume_sentence if math.isfinite(quantiles['VROC5']) else 'No trading volume is available',
-                  volume_meaning(push, flow, 'VROC5', len(notes)) if math.isfinite(quantiles['VROC5'])
-                  else 'The volume cannot be rated.'))
-    day_sentence = None
-    if market and not hourly:
-        day_sentence, five = market_sentence.split('. Over five days', 1)
-        notes.append(('Market comparison', 'vsIndex', 'vsindex', market_tone,
-                      f"Over five days{five}",
-                      'Information only.'))
-    if quality_info and not hourly:
-        company = (('Profit', {1: 'The business earns well on what it owns.', -1: 'The business earns little on what it owns.'}),
-                   ('Safety', {1: 'A good sign, no guarantee.', -1: 'A warning sign of a model, no forecast.'}),
-                   ('Growth', {1: 'The business grows faster than its peers.',
-                               -1: 'The business grows more slowly than its peers.'}),
-                   ('Price', {1: 'A low valuation leaves room, but does not prove a stock cheap.',
-                                          -1: 'A high valuation needs growth to justify it.'}))
-        # two headlines that repeat the words of the line "Company" in the head, so one sees what they are made of
-        summary = company_summary(quality_info)
-        if summary is None or summary['valuation_text'] is None:   # figures without ranks (old data); a bank
-            headlines = ['Company' + (f" – {summary['line']}" if summary else '')] * 4
-        else:   # the word of the head first, then what it is made of
-            within = (f" ({summary['quality_rank']:.0f} of 100 within {quality_info['group']})"
-                      if summary['quality_rank'] is not None else '')
-            headlines = [f"Company quality – {summary['quality_word'] or 'n/a'}"
-                         f"{' (weak balance sheet)' if summary['warning'] else ''}{within}"] * 3 + [
-                "Company valuation – " + summary['valuation_text'].replace(' valuation', '').replace('valuation ', '')]
-        for index, (label, meanings) in enumerate(company):
-            shown_value, tone_now = quality_info['rows'][index][1], quality_info['rows'][index][4]
-            unrated = shown_value in ('no data', 'loss', 'bank', 'exchange')
-            notes.append((headlines[index], label, 'profit-safety-price-growth', None if unrated else tone_now,
-                          quality_info['descriptions'][index],
-                          'This figure cannot be rated.' if unrated else meanings.get(tone_now, 'Neither good nor bad.')))
-    lines_text, group_now = [], None
-    for number, (group, label, anchor, tone_now, sentence, meaning) in enumerate(notes, 1):
-        if group != group_now:
-            lines_text.append(('' if group_now is None else '\n') + f"<b>{html.escape(group)}</b>")
-            group_now = group
-            if group == 'Market comparison' and day_sentence:   # one day, not a line of the table
-                lines_text.append(html.escape(f"{day_sentence}.", quote=False))
-        lines_text.append(f"({number}) {glossary_link(label, anchor)} – {rating[tone_now]}: "
-                          + html.escape(f"{sentence.rstrip('.')}. {meaning}", quote=False))
-    if quality_info and not hourly:   # what the company lines are worth (the test of 21/12/2026)
-        lines_text.append('\n' + html.escape(COMPANY_NOTE, quote=False))   # its own paragraph: about both headlines
+    digits = len(str(len(table_rows)))
+    numbered = [f"{number:0{digits}d} {line_text}" for number, line_text in enumerate(table_rows, 1)]
+    place_of = {line_text.split()[0]: str(number) for number, line_text in enumerate(table_rows, 1)}
+    told = [column for _, _, columns, _ in paragraphs for column in columns]
+    if told != list(place_of):   # every line of the table once, in its order
+        raise ValueError(f"Descriptions {told} for the lines {list(place_of)} of the table")
+    lines_text = []
+    for title, anchor, columns, text in paragraphs:
+        for column, number in place_of.items():
+            text = text.replace(f'{{{column}}}', number)
+        span_text = (f" ({place_of[columns[0]]}{f'–{place_of[columns[-1]]}' if len(columns) > 1 else ''})" if columns else '')
+        lines_text.append(f"<b>{glossary_link(title, anchor)}{span_text}</b>\n{text}")
     if not hourly and len(df) >= ACTIVITY_MIN_VALUES:   # daily: the details of the line Situation, with the chart pattern
         everything = situations if situations is not None else [found] if found else []
         last_day = df['Date'].iloc[-1] if 'Date' in df else None
-        blocks = ['\n' + situation_details(everything, phase, pattern_text if pattern else None, last_day, brief)
+        blocks = [situation_details(everything, phase, pattern, last_day, brief, trend_tone if trend_known else None)
                   for brief in (False, True)]
     else:
         blocks = ['']
-    if len(notes) != len(numbered):   # never a description with the number of another line
-        raise ValueError(f"{len(notes)} descriptions for {len(numbered)} lines of the table")
 
     # the lines below each other: Chart Activity, the situation, the company, the investment risk
     activity = score if len(df) >= ACTIVITY_MIN_VALUES else None
@@ -5256,7 +5206,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
              situation_short(found, phase))
     head.append(f"{glossary_link('Situation', 'situation')} (beta): {html.escape(shown)}")
     company_line = company_summary(quality_info) if quality_info and not hourly else None
-    if company_line:   # no score and no rating of an alarm: the folded part says so (COMPANY_NOTE); "(info only)"
+    if company_line:   # no score and no rating of an alarm: the glossary says so; "(info only)"
         # stood in the line itself in 0.1.38b7 and b8 and left on the user's word
         head.append(f"{glossary_link('Company', 'company')}: {html.escape(company_line['line'])}")
     if risk:
@@ -5289,7 +5239,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
     summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
     table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
     for block in blocks:   # the short form of the block Situation only when the message would get too long
-        described = "<b>What do these indicators mean?</b>\n" + "\n".join(lines_text + ([block] if block else []))
+        described = "<b>What do these indicators mean?</b>\n\n" + "\n\n".join(lines_text + ([block] if block else []))
         message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
         if telegram_length(message) <= DETAILS_MAX:
             break
