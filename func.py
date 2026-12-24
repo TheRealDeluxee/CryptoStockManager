@@ -4255,6 +4255,7 @@ def statement_valuation(income, balance, cap_now):
 # or a P/E of the next 12 months (Rappaport & Mauboussin, "The Trouble with Earnings and Price/Earnings Multiples",
 # 2001; Mauboussin & Callahan, "Market-Expected Return on Investment", 2021). Yahoo has no year after the next.
 ESTIMATE_PERIODS = ('0y', '+1y')
+ESTIMATE_DIFFERS = 0.03   # more than 3 % between Yahoo's two tables: not the same estimate
 
 
 def estimate_trend(symbol):
@@ -4277,8 +4278,14 @@ def estimate_trend(symbol):
         end = str(item.get('endDate') or '')
         label = (f"fiscal year to {end[5:7]}/{end[:4]}" if len(end) >= 7 else
                  'this fiscal year' if period == '0y' else 'next fiscal year')
-        text = f"{label}: {now:.2f} {values.get('epsTrendCurrency') or ''}".rstrip() + " per share"
-        before = (values.get('90daysAgo') or {}).get('raw')
+        # Yahoo keeps the estimate in two tables. After the yearly results the one with the change can still hold the finished
+        # year (seen on 25/12/2026, 13 % too low under the new year): then the other one counts, without a change
+        mean = ((item.get('earningsEstimate') or {}).get('avg') or {}).get('raw')
+        differs = mean is not None and abs(mean - now) > ESTIMATE_DIFFERS * abs(mean)
+        text = f"{label}: {mean if differs else now:.2f} {values.get('epsTrendCurrency') or ''}".rstrip() + " per share"
+        before = None if differs else (values.get('90daysAgo') or {}).get('raw')
+        if differs:
+            text += " (change in 90 days unknown: Yahoo's two tables disagree)"
         if before is not None:   # a change in % only between two profits (not from or to a loss)
             change = f", {(now / before - 1) * 100:+.0f} %" if before > 0 and now > 0 else ''
             text += f" (90 days ago {before:.2f}{change})"

@@ -659,6 +659,12 @@ An article about the asset. Its headlines already tell the main results. It expl
 against it, how the plan is calculated and how the next three months could go. Then come the five years, whether the
 company fits your strategy, open questions and the sources.
 
+**A short look at your portfolio**<br>
+For a single company, and with rules or targets of yours in `/strategy`, the part on your strategy also asks: does the company
+add something new, or does it double what you have? Could it replace a target or take over a part of it? Your shares today and
+your targets are judged separately. The result is either "Keep the targets" or a possible change that adds up to 100% again.
+Keeping them is as good a result. It is a proposal: CaSa changes nothing in your strategy.
+
 New terms are explained first and named in brackets: "the price fell unusually fast lately (RSI 28)".
 
 #### Ask follow-up questions

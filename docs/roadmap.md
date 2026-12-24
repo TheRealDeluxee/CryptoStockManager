@@ -152,7 +152,7 @@ Ideas that are only built when a test or a precondition allows it.
   comes as a file for any AI chat, which then answers like a magazine article.
 - [x] **Risk profile:** cautious, balanced or risk-taking. The Guide's answer says in a line of its own whether a purchase fits it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
-  stocks and ETFs and your world ETF.
+  stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.

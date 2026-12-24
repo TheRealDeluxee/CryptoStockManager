@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
 
 ## Not released yet
 
+- **Guide (File): portfolio review, no plan below 1:1; profit estimates fixed (25/12/2026; beta 0.1.43b2, tag `beta-0.1.43b2`):** decisions.md, `FILE_STRATEGY`, `FILE_CHANGES`, `func.estimate_trend`. Not seen in a real answer.
+
 - **Situations page rewritten (24/12/2026, the user's form; on GitHub, no new version):** `TEXT` in `draw_situations.py`, two folded blocks per entry (rules, tests), decisions.md. Pictures unchanged. Tests: `test_every_entry_has_the_form_the_user_chose`, `test_the_rules_on_the_page_are_those_of_the_program`.
 
 - **Guide (File) as an article (24/12/2026, the user's concept and word; beta 0.1.43b1, tag `beta-0.1.43b1`):** decisions.md, last entry. Every sentence of the API task outside FORM is in the file task (test). The API request is identical to before. A trial answer (24/12/2026, a subagent with web search, a sample stock, made-up strategy) had the wanted form; corrected after it: the order of the profile check, fixed words in the language of the answer, two sentences that are wrong in the API request too and still stand there (open, ask the user): the size of a first buy (loss budget / distance gives shares, not euro) and "the full date with the year first" next to DD/MM/YYYY.

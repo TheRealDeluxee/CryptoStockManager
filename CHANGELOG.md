@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b2] – 2026-12-25 (beta)
+
+### Changed
+
+- **Guide (File)**: the part "Does it fit your strategy?" is now a short review of your portfolio. It keeps your shares today and your targets apart, says whether the company adds something or doubles what you have, and ends with "Keep the targets" or a possible change that adds up to 100% again
+- Guide (File): no plan block "only to watch" any more when the possible loss is larger than the room up; then the answer says "No plan" with the reason
+
+### Fixed
+
+- Guide: after the yearly results of a company the profit estimate of the finished year could stand under the new year. CaSa now compares Yahoo's two tables and takes the right figure
+
 ### Documentation
 
 - [Situations from 1 to 31](docs/situations.md): every entry is written anew for beginners. It says in plain words what has happened, which opportunity or risk could follow, what would strengthen this view and what speaks against it. Two folded blocks hold the exact rules and what the tests on past prices showed, also when there was no test

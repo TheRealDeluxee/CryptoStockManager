@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b1"
+VERSION = "0.1.43b2"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -893,6 +893,11 @@ FILE_CHANGES = [
     ('the headline must say what the plan really does (e.g. "Plan: limit the downside, no new buying", not "protect the gain")',
      'say what the plan really does (e.g. "it limits the downside, no new buying", not "it protects the gain")'),
     ('never move a level just to match a headline', 'never move a level just to match a sentence'),
+    # an answer of 25/12/2026 gave a block with a ratio of 0.1:1 "only to watch"
+    ('the risks outweigh the setup - these are the only reasons', 'the risks outweigh the setup (for a plan you suggest always when '
+     'the ratio from its entry is below 1:1: write "No plan:" with the ratio and what would have to change, never a block only to '
+     'watch) - these are the only reasons'),
+    ('do not invent a minimum ratio', 'do not invent a further minimum ratio'),
 ]
 # after the commands for the bot are in (guide_request)
 FILE_DATES = [('block inside section 3 (what speaks against it), before "Still open"', 'block in the section "# Dates"')]
@@ -906,14 +911,36 @@ FILE_PROFILE = [
 ]
 FILE_STRATEGY = [
     ('Name at most one alternative in the short answer, as "worth checking"', 'Compare as described there, but put forward at most one alternative, as "worth checking"'),
+    ('and the main reason in at most 15 words (CaSa reads this line)', 'and in at most 15 words the core of the portfolio review: '
+     'what the company would do to my target portfolio'),
     ('The section for it stands directly before "# 5-year plan", with the fixed headline "# Does it fit your strategy?" and at '
-     'most 80 words: what', 'The section for it stands directly behind the one on the five years (see FORM), with the headline '
-     '"# Does it fit your strategy?": what'),
+     'most 80 words: what the company adds, its main drawbacks, the alternative if there is one, whether following it is '
+     'worthwhile and what would change this judgement. The comparison with the ETF stands only here; the 5-year plan agrees with '
+     'this section and does not repeat it.',
+     'The section for it stands directly behind the one on the five years (see FORM), with the headline "# Does it fit your '
+     'strategy?": a short portfolio review, at most 200 words before the alternatives, each point once:\n'
+     '- What it adds and what it doubles: does it make the spread over industries, countries, currencies and sources of growth '
+     'better, worse or leave it as it is? Name the positions concerned with their share. Judge my portfolio now (actual shares) and '
+     'my target portfolio (targets) in separate sentences, never mix their figures; with unknown actual shares judge only the '
+     'targets and say so. A gap between a share now and its target is closed by my own plan: it is no reason for a new stock.\n'
+     '- Could it replace or partly take over a target? Compare it only with the position that has the most similar task in my '
+     'list, by business, risk and benefit, never by the latest price move. For a company with a target ask whether that target '
+     'still fits.\n'
+     '- The result, exactly one of two. "Keep the targets:" and the reason - as good a result as a change, and always the result '
+     'with "Limited", "Poor" or "Insufficient data" or when you cannot name a concrete benefit. Or "Possible change of the '
+     'targets:" with the benefit and its price in one sentence, then one line for each target that changes ("name: old % -> new '
+     '%"), "all others unchanged" and the new sum: exactly 100 % when my targets add up to 100 % today (otherwise my sum of today '
+     'or less than 100 %, with the open rest named). The new company gets at most the weight of my largest single-stock target, '
+     'and the share of the comparison ETF falls only with a reason of its own. It is a proposal to think about: the first buy '
+     'still waits for my entry rules.\n'
+     '- Whether following it is worthwhile and what would change this judgement, in one or two sentences.\n'
+     'The comparison with the ETF stands only here. The 5-year plan agrees with this section and does not repeat it: with '
+     '"Limited" or "Poor" it is "No 5-year plan:", and thesis-5y and breaks-if stay empty.'),
 ]
 FILE_ALTERNATIVES = [
     ('One subsection of the details, "Alternatives", holds the strategy check in full. For', 'The section ends with the alternatives. For'),
-    ('in one table with the same criteria for all:', 'with the same criteria for all, as one short block per company (a table '
-     'would be too wide for the phone):'),
+    ('in one table with the same criteria for all:', 'with the same criteria for all, as one block of at most 50 words per company (a '
+     'table would be too wide for the phone):'),
 ]
 # the sections 2 to 6 of the short answer hold what has to be checked and said: in the file as parts of the article
 FILE_POINTS = {
@@ -960,7 +987,7 @@ FILE_STYLE = [
 ]
 FILE_FORM = """
 FORM
-English. Explain as simply as possible, analyse as thoroughly as necessary: an article like in a good business paper or an independent consumer magazine, critical, calm and clear for someone who knows nothing about the stock market. Whoever stops after 10 seconds knows what my strategy foresees, after one minute the reasons, the plan and the dates; the detailed part has no word limit, but each section has to help me understand the judgement. I read it on the phone: short paragraphs of connected text, few lists, no table with more than three columns, no disclaimer. "Short verdict" in this request means parts 1 to 3.
+English. Explain as simply as possible, analyse as thoroughly as necessary: an article like in a good business paper or an independent consumer magazine, critical, calm and clear for someone who knows nothing about the stock market. Whoever stops after 10 seconds knows what my strategy foresees, after one minute the reasons, the plan and the dates; the detailed part has no word limit, but each section has to help me understand the judgement. I read it on the phone: short paragraphs of connected text, few lists, at most three small tables in the whole answer, none with more than three columns, no disclaimer. "Short verdict" in this request means parts 1 to 3.
 
 THE UPPER PART, in this order, each fact only once:
 1. "# " and a headline of at most twelve words: the name of the asset and today's central question, e.g. "# Nvidia: is the fall a chance or a warning?" It leaves the answer open; a rumour stays a rumour.
@@ -968,7 +995,7 @@ THE UPPER PART, in this order, each fact only once:
 3. The summary, 60 to 100 words without a headline: how attractive the situation is and why, the strongest point against it and, as the last sentence, what would change this judgement - the condition for reassessing (see DECISION) and a date by which I check again at the latest (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "Check again at a daily close above 46,304 € or on 15/01/2027 at the latest." A data conflict that changes the rating or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
 4. "# Your 3-month plan": at most three sentences on what is still open in my entry pattern (or that it is complete), what CaSa watches and what I check myself. Then exactly one of: the plan block below for a justified new plan or a justified change; "Plan unchanged:" and one sentence when my active plan stays as it is (a block that repeats it would start the plan again); "No plan:" and one sentence with its reason (e.g. "No plan: no defensible stop below the support at ... €") and the price level I can watch myself, as CaSa sends no message for it. Never build a plan only to have a block.
 5. "# Dates": the dates block below with one sentence on why these dates matter here. The next quarterly results in a sentence of their own, also when they are later than 4 weeks, as confirmed or as an estimate. Without a confirmed date say so, or that it was not checked.
-6. "# At a glance": at most ten list items, each a figure or word with its meaning in a few words; figures of CaSa's data unchanged, no item without data: the price with the day of the close; "Opportunity: Attractive", "Opportunity: Balanced", "Opportunity: Unattractive" or "Opportunity: Insufficient data" (exactly these words, an explanation behind them in round brackets); then "Profile fit: ..." and "Strategy fit: ..." when asked for above; for a company what the quality line says about profit, safety and growth, and its price against its own past and against the companies of that line (say what it is compared with, e.g. "cheaper than at its own past year-ends", never a bare "strong" or "cheap"); the investment risk (class, compared with the world stock market, largest fall); the price condition and, when Plan check gives them, potential, downside to stop, risk distance in daily ranges and the potential/risk ratio; my position (value and share of my holdings) and its loss to stop-plan and in a fall like the largest of the last five years; the market stress or the mood.
+6. "# At a glance": at most ten list items, each a figure or word with its meaning in a few words; figures of CaSa's data unchanged, no item without data: the price with the day of the close; "Opportunity: Attractive", "Opportunity: Balanced", "Opportunity: Unattractive" or "Opportunity: Insufficient data" (exactly these words, an explanation behind them in round brackets); then "Profile fit: ..." and "Strategy fit: ..." when asked for above; for a company what the quality line says about profit, safety and growth, and its price against its own past and against the companies of that line (say what it is compared with, e.g. "cheaper than at its own past year-ends", never a bare "strong" or "cheap"); the investment risk (class, compared with the world stock market, largest fall of the last five years); the price condition and, when Plan check gives them, potential, downside to stop, risk distance in daily ranges and the potential/risk ratio; my position (value and share of my holdings) and its loss to stop-plan and in a fall like the largest of the last five years; the market stress or the mood.
 
 THE DETAILED PART
 "# " and the name of the asset with "in detail". Below it sections with "## " headlines written for this asset, each stating its finding, so that the headlines alone tell the main results ("## Sales grow, but more slowly", "## The price recovers, the long downtrend remains"; never a bare "Valuation", "Risks" or "Technical analysis"). Start with what happened and why it matters, tell cause and effect, then the points below in the order that explains this asset best, joined where they belong together. Tell an ETF from its index, largest holdings and industries, a cryptocurrency from its network, its use and the flows of money. Do every check of this request. The points are candidates, not a list to fill: what supports, contradicts or changes the rating, the risk or the plan gets its place with its result; a check that changed nothing is only named in the last section. Each section rests on figures from CaSa's data or on dated sources.
@@ -1029,7 +1056,7 @@ FILE_LANGUAGE_NOTE = {
     'de': (' Translate all other fixed words and headlines: "Deine Strategie sieht vor: noch warten" (or "eine kleine erste '
            'Position", "die ganze geplante Position", "kein Kauf", "Position behalten", "behalten und einen weiteren Teil '
            'kaufen", "einen Teil verkaufen", "alles verkaufen"), "Dein 3-Monats-Plan", "Kein Plan:", "Plan unverändert:", '
-           '"Termine", "Auf einen Blick", "Noch offen:", "Geprüft, nichts Wichtiges:". Write numbers and dates the German '
+           '"Termine", "Auf einen Blick", "Zielgewichte beibehalten:", "Mögliche Anpassung der Zielgewichte:", "Noch offen:", "Geprüft, nichts Wichtiges:". Write numbers and dates the German '
            'way outside the code blocks and address me as "du".'),
     'fr': (' Translate all other fixed words and headlines too, e.g. "Votre stratégie prévoit : attendre", "Pas de plan :", '
            '"Encore ouvert :".')}
