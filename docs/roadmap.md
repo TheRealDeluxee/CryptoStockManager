@@ -63,6 +63,11 @@ is published. So far no signal showed a proven advantage over an ordinary day
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 
+**Telegram**
+
+- [ ] **More languages in Telegram:** messages, buttons and menus in other languages, chosen in the settings. Today they
+  are in English. Only the Guide already answers in English, German or French.
+
 ## Considered
 
 Ideas that are only built when a test or a precondition allows it.

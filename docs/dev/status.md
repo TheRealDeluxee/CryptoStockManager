@@ -476,7 +476,8 @@ Update this file when a task ends or the plan changes. Last update: 24/12/2026.
   chart 42) still passes. A pattern model only after stage 2: about 300-500 answers from the buttons, then a
   registered blind test against CaSa's rules.
 - `docs/telegram_message.png` still shows the old traffic-light lines (new screenshot needed).
-- CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish.
+- CaSa stays English only: a German/English setting was started on 10/12/2026 and taken back at the user's wish. On 24/12/2026 the
+  user put more languages for the Telegram output on the roadmap (Planned): only the entry, nothing is built, languages not chosen.
 - Growth bar "–" for nearly all stocks until the next daily stock analysis (Monday 14/12): the cached figures
   from before 11/12 have no revenue growth (Yahoo row 'Operating Revenue', fixed on 11/12) and no 'safety_before',
   so `refresh_quality` loads them again; the bar needs 10 stocks with the figure (`QUALITY_MIN_PEERS`).
