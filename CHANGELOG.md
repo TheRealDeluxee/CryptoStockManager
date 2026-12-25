@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b29] – 2026-12-25 (beta)
+
 ### Changed
 
 - `/status` is a system check: issues first, each with its cause and what to do; then Configuration, Services, Operation and Optional features; the figures are folded. It shows the time of the check

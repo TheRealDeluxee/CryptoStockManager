@@ -4,7 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
-- **`/status` as system check** (25/12/2026, the user's order; in no version yet): issues first with cause and fix, then four groups, figures folded, time of the check. Start and `/status` share the readers (`cl.check_config`,
+- **`/status` as system check** (25/12/2026, the user's order; beta 0.1.43b29): issues first with cause and fix, then four groups, figures folded, time of the check. Start and `/status` share the readers (`cl.check_config`,
   `read_alert_limits`, `read_telegram`, `problems=`); a test compares both for 15 wrong values (`test_system_check.py`). Refused key / no answer / unknown symbol are three texts (`func.claude_check`, `main.no_answer`).
   Checked: tests, the files of PC and Pi read-only without a false alarm. Not seen: real Telegram, a real refused key. Limit: a misspelled name of a setting is not noticed, the default counts.
 - **Daily P&L: name first, Status instead of Action** (25/12/2026, the user's order and words; beta 0.1.43b28): `func.target_status` (BELOW / ABOVE / ON TARGET, `TARGET_BAND` = 0.5 as before, `–` without a target), no green or red; share and target are orange only with BELOW (before: from 0.05 points below).
