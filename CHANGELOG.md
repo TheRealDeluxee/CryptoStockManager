@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b17] – 2026-12-25 (beta)
+
 ### Added
 
 - Strategy check (File) without a strategy: the file asks your AI app to work out a strategy with you, one to three questions at a time. The result comes back as one `/strategy` message with risk profile, targets and rules; CaSa shows it and saves it only after a tap
