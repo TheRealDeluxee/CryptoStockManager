@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b16] – 2026-12-25 (beta)
+
 ### Fixed
 
 - Strategy check (File): right after a restart the file did not know the share of any asset. It now works the shares out from its own run
