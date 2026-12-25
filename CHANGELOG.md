@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- `/screening` and `/overview`: the first answer says how long the pictures take
+
 ## [0.1.43b21] – 2026-12-25 (beta)
 
 ### Changed

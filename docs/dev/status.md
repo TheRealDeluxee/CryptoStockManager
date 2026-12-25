@@ -8,6 +8,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
+- **`/screening` and `/overview` name their time** (25/12/2026, the user's wish; on GitHub, in no version yet): a few seconds, longer while an analysis is running (`_cmd_screening`, `_cmd_overview`).
 - **Strategy pages and names of the AI buttons** (25/12/2026, a review by ChatGPT, five points on the user's "Ja"; beta 0.1.43b21): button **Screening Guide (File)**; "Develop" instead of "Define"; `_no_strategy_view` without targets
   and rules; page **Edit strategy** (`strat|+text`) with the text and `strat|+define`; no button Done (`strat|done` of older messages still answers). Tasks for the AI unchanged. Not taken over, decisions.md. Not seen on a phone.
 - **Logo of the readme on night blue and brilliant white** (25/12/2026, found by the user; beta 0.1.43b21): `docs/logo.png`, `docs/light/logo.png` and `logo.png` of the start message in Telegram (night blue in both modes), only the background changed.

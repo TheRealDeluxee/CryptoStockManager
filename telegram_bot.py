@@ -841,7 +841,7 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     _cmdq(context.application).put({'cmd': 'portfolio'})
-    await update.message.reply_text('Creating P&L table and chart …')
+    await update.message.reply_text('Creating P&L table and chart … (a few seconds, longer while an analysis is running)')
 
 
 async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -849,7 +849,8 @@ async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     _cmdq(context.application).put({'cmd': 'screening'})
-    await update.message.reply_text('Creating the table of the last screening …')
+    # the time: about 2 seconds in the log of a Raspberry Pi 5 (25/12/2026); a command waits for a running analysis
+    await update.message.reply_text('Creating the table of the last screening … (a few seconds, longer while an analysis is running)')
 
 
 async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
