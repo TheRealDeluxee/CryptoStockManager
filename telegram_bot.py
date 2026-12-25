@@ -1547,7 +1547,7 @@ async def _set_target(update, app, args):
         cl.set_target(symbol, asset_type, weight)
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f"Error: {_safe(error)}\nNot changed. Format: /smart_alert <symbol or name> target <%>, "
-                                  f"e.g. /smart_alert visa target 3 (0 removes the target).")
+                                  f"e.g. /smart_alert nike target 3 (0 removes the target).")
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
     if weight:
