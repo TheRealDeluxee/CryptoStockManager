@@ -668,7 +668,7 @@ A number above the free rest is rejected. The shares are shown in the messages f
 - Target weights exist for stocks and ETFs only, not for crypto.
 - `/strategie` does the same as `/strategy`.
 - A target can also be set in one line: `/smart_alert <symbol or name> target <%>`, for example
-  `/smart_alert visa target 3`. `0` removes the target.
+  `/smart_alert nike target 3`. `0` removes the target.
 
 </details>
 

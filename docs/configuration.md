@@ -780,7 +780,7 @@ signal: whether it is a good moment is up to you.
 
 **In Telegram:** the target weights are easiest to set with `/strategy` (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
-`/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert visa target 3`; `target 0` removes it. Both write
+`/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert nike target 3`; `target 0` removes it. Both write
 `strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are
 read and changed with `/strategy` → **Strategy text**; the file before the change is kept as `strategy.txt.bak`.
 
