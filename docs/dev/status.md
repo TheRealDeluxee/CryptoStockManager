@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Risk profile of a pasted `/strategy` block** (25/12/2026, found by the review before the stable version, the user's "Ja"; in no version yet): a profile line inside the rules won on saving, the page above Save named the one at the top. `classes.parse_strategy_block` now takes it out of the rules and refuses two different ones.
 - **Link "How to read this chart"** (25/12/2026, the user's idea; beta 0.1.43b25): `func.CHART_HELP`, `chart_help=True` for alarms, plan and date alerts, `/analyse` and `/demo`; `telegram_bot._deliver` puts it directly below the chart (the text of an alarm is longer than a caption and follows as a message of its own) or at the end of a text that fits. It leads to `alerts.md#the-chart-step-by-step` with the animation. Not seen in the real Telegram yet, also not what the lock screen shows.
 - **No message twice, none lost at a stop** (25/12/2026, the user's "Ja"; beta 0.1.43b25): `func.outbox_step`, `_hand_over`, `outbox_marks`, `outbox_sending`, `main.mark_then_send`, `_mark_and_tell`, `_remind`, `cl.plan_step_done`, `_read_sent_file`; reasons in decisions.md, order in architecture.md. Tests (private): `test_outbox_twice.py` stops CaSa before every single write of the five plan alerts. Not seen on the Pi or with a real power cut.
 - **One look for all pictures, light and dark** (25/12/2026, the user's go; beta 0.1.43b17): `style.py`, `docs/design/style-guide.md`, the seven drawing functions of `func.py` converted;

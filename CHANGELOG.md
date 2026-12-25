@@ -9,6 +9,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- A pasted `/strategy` message with two different risk profiles is refused. Before, CaSa showed one of them above the Save button and saved the other.
+
+### Documentation
+
+- [Privacy](PRIVACY.md): the program files of a new version may be loaded already with the note about it; they are installed only after your tap
+- [Telegram commands](docs/commands.md#strategy): the limit of a target stands where targets are explained
+
 ## [0.1.43b25] – 2026-12-25 (beta)
 
 ### Added

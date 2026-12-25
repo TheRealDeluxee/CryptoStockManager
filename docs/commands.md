@@ -633,10 +633,11 @@ or a text without targets, are a strategy already: the page says what is missing
 **Targets** (under **Edit manually** or **Set manually**): one button per stock and ETF that has one, with its %, the highest first.
 
 1. Tap an asset to change its target, or **➕ Add target** (**Set targets** while there is none) and then one of the assets without a target.
-   CaSa asks "How many % for …?" and names what is free.
+   CaSa asks "How many % for …?" and names what is free. A number above that is rejected.
 2. Send the number as a message, for example `3`. `0` removes the target; the asset is then behind
    **➕ Add target** again.
 3. The page comes back for the next asset. Every change is saved at once. **⬅ Back** shows the picture with the new targets.
+   Messages show them from the next analysis on.
 
 **Your own rules** for the Guide stand at the top of the same page. **Change text** lets you write them anew:
 
@@ -693,8 +694,6 @@ END
 ones stay. A single target must be below 100 %. From then on **Strategy check (File)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
-
-A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
 
 <details>
 <summary>Details: where it is saved, your own rules, typed form</summary>

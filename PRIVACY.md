@@ -125,7 +125,7 @@ When: Daily<br>
 Privacy policy: [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/)
 
 **GitHub**<br>
-Nothing beyond the request: CaSa asks for the newest version; an update loads the program<br>
+Nothing beyond the request: CaSa asks for the newest version. When there is one, it may load the program files already then, to tell you how long the update takes; they are installed only after your tap<br>
 When: Daily, and at an update<br>
 Privacy policy: [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 

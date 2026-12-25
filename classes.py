@@ -1027,7 +1027,10 @@ def parse_strategy_block(text):
         found[key] = value
         if key == 'rules':
             rules = [value] if value else []
-    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules or []).strip()}
+    # a profile line among the rules counts as well (set_strategy_text): what is shown before the tap is what is saved
+    inside = {profile for profile in map(_risk_profile_of, rules or []) if profile}
+    rules = [line for line in rules or [] if _risk_profile_of(line) is None]
+    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules).strip()}
     error = strategy_text_error(result['text'])
     if error:
         raise ValueError(f"Rules: {error}")
@@ -1035,6 +1038,10 @@ def parse_strategy_block(text):
         result['profile'] = _risk_profile_of(f"Risk profile: {found['risk profile']}")
         if result['profile'] is None:
             raise ValueError(f"Unknown risk profile '{found['risk profile'][:30]}' (one of {', '.join(RISK_PROFILES)}).")
+    named = inside | ({result['profile']} if result['profile'] else set())
+    if len(named) > 1:
+        raise ValueError(f"The block names two different risk profiles ({', '.join(sorted(named))}). Keep only one line 'Risk profile:'.")
+    result['profile'] = next(iter(named), None)
     if found.get('targets'):
         targets, value = {}, found['targets']
         if value.lower().rstrip('.') != 'none':
