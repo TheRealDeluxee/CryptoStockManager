@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b31] – 2026-12-25 (beta)
+
+### Added
+
+- `/report`: the file `casa_report.txt` names the parts of the system check with an issue and the optional features that work, without the texts of the issues
+
 ## [0.1.43b30] – 2026-12-25 (beta)
 
 ### Changed

@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b30"
+VERSION = "0.1.43b31"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -1724,6 +1724,20 @@ def report_hardware():
     return ', '.join(parts)
 
 
+# what a user can set up: (text of its good line in /status, name in the report)
+REPORT_FEATURES = (('CoinGecko API key', 'CoinGecko API key'), ('Claude API key', 'Claude API key'),
+                   ('Investment strategy', 'investment strategy'), ('trading plan', 'trading plans'), ('upcoming event', 'events'),
+                   ('Guide template: your own', 'own Guide template'))
+
+
+def report_checks(checks):
+    """The system check for the report file: the parts with an issue and what is set up, by name only. The texts of the issues stay
+    out: they can name an asset or quote a line of a file."""
+    issues = list(dict.fromkeys(check.title for check in checks if check.state == 'warn'))
+    ready = [name for words, name in REPORT_FEATURES if any(check.state == 'ok' and words in check.text for check in checks)]
+    return f"System check\nIssues: {', '.join(issues) or 'none'}\nSet up and working: {', '.join(ready) or 'no optional feature'}"
+
+
 def report_url(details):
     """The address of the bug report form on GitHub with the three fields filled in."""
     return f"{GITHUB_URL}/issues/new?" + urllib.parse.urlencode({'template': ISSUE_FORM, **details})
@@ -2999,8 +3013,8 @@ class CryptoStockManager:
 
     def send_report(self):
         """/report: a message with the link to the bug report form on GitHub (version,
-        system and packages filled in) and the file casa_report.txt with the same details and the last lines of
-        the log, keys and amounts replaced. CaSa sends nothing to GitHub: the user opens the form and uploads."""
+        system and packages filled in) and the file casa_report.txt with the same details, the names of the failed checks and the last
+        lines of the log, keys and amounts replaced. CaSa sends nothing to GitHub: the user opens the form and uploads."""
         details = report_details()
         link = html.escape(report_url(details))
         facts = f"CaSa {details['version']}\n{details['system']}\n{details['packages']}"
@@ -3012,10 +3026,15 @@ class CryptoStockManager:
             "3. Tap \"Create\". Done.\n\n"
             "Good to know: a report on GitHub is public and needs a free GitHub account. CaSa itself sends "
             "nothing. Before a picture with your positions, switch on /settings → Privacy.\n\n"
-            "The file below holds the last lines of CaSa's log. Add it to the report if you like.",
+            "The file below holds the last lines of CaSa's log and which checks failed. Add it to the report if you like.",
             html_format=True)
+        try:   # before the log is read: what the check writes there belongs to the report
+            system_check = report_checks(self._status_checks()[0])
+        except Exception as error:   # a report about a broken CaSa must come in any case
+            func.log_print(f'/report: the system check failed: {type(error).__name__}: {error}', 'WARN')
+            system_check = f'System check\nNot possible ({type(error).__name__})'
         log = func.report_log()
-        content = (f"CaSa report for a bug report\n{facts}\n{report_hardware()}\n\nThe last {func.REPORT_LOG_LINES} lines of the log. "
+        content = (f"CaSa report for a bug report\n{facts}\n{report_hardware()}\n\n{system_check}\n\nThe last {func.REPORT_LOG_LINES} lines of the log. "
                    "Keys and tokens are replaced by <key> / <token>, amounts, prices and percentages by ***. "
                    "The names of your assets are not replaced.\n\n" + (log or 'No log file yet.') + '\n')
         func.pushover_file('casa_report.txt', content,

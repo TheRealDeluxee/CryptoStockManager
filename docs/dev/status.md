@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **`/report` with the system check** (25/12/2026, the user's "Ja"; beta 0.1.43b31): `main.report_checks` writes only names (titles of issues, `REPORT_FEATURES`), never the text of an issue; it asks the services as `/status` does (PRIVACY.md). A check that
+  fails itself does not stop the report. A new optional feature of `/status` gets a line in `REPORT_FEATURES`.
 - **`/status`: last runs as checks, only computer and log folded** (25/12/2026, the user's order after a review by ChatGPT; beta 0.1.43b30): `operation_checks`, `next_run`, `cl.next_analysis` (stocks Monday to Friday from 08:00), `cl.moment_text`;
   an empty watchlist is an issue; the messages before the first analysis name the time (`cl.no_daily_results`, `cl.no_screening`). The user's rule for `/status`: what needs an action stands on top, what confirms in the checklist, what is for the search for a fault is folded.
 - **`/status` as system check** (25/12/2026, the user's order; beta 0.1.43b29): issues first with cause and fix, then four groups, figures folded, time of the check. Start and `/status` share the readers (`cl.check_config`,

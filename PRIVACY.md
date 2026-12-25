@@ -101,17 +101,17 @@ Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
 **Yahoo Finance** (Yahoo International Limited, Ireland)<br>
 The symbols of your stocks, ETFs, commodities and indices; for some cryptocurrencies (e.g. Bitcoin and Ethereum) their symbols too<br>
-When: Every analysis, at night for the risk class, and for a Guide request<br>
+When: Every analysis, at night for the risk class, for a Guide request, and at `/status` and `/report`<br>
 Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
 
 **CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
 The names of your cryptocurrencies; your CoinGecko key if you entered one<br>
-When: Every analysis<br>
+When: Every analysis, and at `/status` and `/report`<br>
 Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
 
 **Binance** (public market data, no account)<br>
 The trading pairs of your cryptocurrencies<br>
-When: For the volume profile of a chart, for the candles of an hourly chart, to find the trading pair of a coin, and at `/status`<br>
+When: For the volume profile of a chart, for the candles of an hourly chart, to find the trading pair of a coin, and at `/status` and `/report`<br>
 Privacy policy: [binance.com/en/privacy](https://www.binance.com/en/privacy)
 
 **Alternative.me** (tobieskrambs GmbH, Germany)<br>
@@ -131,12 +131,12 @@ Privacy policy: [GitHub privacy statement](https://docs.github.com/en/site-polic
 
 **PyPI** (Python Software Foundation)<br>
 Nothing beyond the request: package versions for `/status`; an update loads packages<br>
-When: At `/status` and an update<br>
+When: At `/status`, `/report` and an update<br>
 Privacy policy: [PyPI privacy notice](https://policies.python.org/pypi.org/Privacy-Notice/)
 
 **Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe)<br>
 The Guide request (see below) and your Claude key<br>
-When: When you tap **Guide (API)** or send `/ai_api_guide` or `/ai_api_plan`. `/status` also tests your key and the name of the model, without any of your data. Both only with your own key<br>
+When: When you tap **Guide (API)** or send `/ai_api_guide` or `/ai_api_plan`. `/status` and `/report` also test your key and the name of the model, without any of your data. Both only with your own key<br>
 Privacy policy: [Commercial terms](https://www.anthropic.com/legal/commercial-terms), [how long data is kept](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 **No amounts to the price services.** Yahoo, CoinGecko and Binance learn which assets you ask about, not whether
@@ -271,7 +271,7 @@ What is in it: CaSa version, operating system, type of processor, Python version
 Where it goes: Into the address of the form when you tap the link: GitHub and your browser see it before you send the report
 
 **The file `casa_report.txt`**<br>
-What is in it: The same, plus memory, free disk space and temperature of the computer and the last 150 lines of the log<br>
+What is in it: The same, plus memory, free disk space and temperature of the computer, the result of the system check (which parts have an issue and which optional features work, by name only) and the last 150 lines of the log<br>
 Where it goes: Into your Telegram chat, like every message. To GitHub only if you upload it
 
 In the file, CaSa replaces keys and tokens, and amounts, prices, percentages and quantities by `***`. The names

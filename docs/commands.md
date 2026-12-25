@@ -1287,7 +1287,9 @@ Helps you to report a problem. It is in the command menu.
 
 **What you get back:** two things. First a link that opens the bug report form on GitHub with your CaSa
 version, your computer and the Python packages already filled in: you write what happened and add a picture.
-Second the file `casa_report.txt` with the last 150 lines of CaSa's log, for the report if you like. In the
+Second the file `casa_report.txt`, for the report if you like: the same details, the result of the system check and the last 150 lines of
+CaSa's log. For the check CaSa asks the services as with [`/status`](#status); the file names only the parts with an issue and the optional
+features that work, for example `Issues: Schedule, Claude API key`. In the
 file, keys and tokens are replaced, and so are amounts, prices and percentages; the names of your assets are
 not.
 
