@@ -711,7 +711,8 @@ below every alarm, info and `/analyse`. It judges the situation; it never gives 
 What it is for and what it costs: [Features](features.md#ai-guide).
 
 Both buttons first ask for the language of the answer: **English**, **Deutsch** or **Français**. The request
-itself stays English; for German or French one line at its end asks for the answer in that language.
+itself stays English. For German or French it asks for the answer in that language; the file says so at its beginning
+and at its end.
 
 ### 🤖 Guide (File)
 
@@ -724,7 +725,8 @@ How to use it:
    file.
 2. Share the file with the AI app, or save it and attach it there.
 3. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search.
-4. Send it with the short text from the message: "Follow the instructions in the attached file."
+4. Send it with the short text from the message (tap to copy). It is written in the language you chose, in English:
+   "Follow the instructions in the attached file."
 
 The answer stays in the AI app. To take a suggested plan or the dates over into CaSa, copy the block from the
 answer and send it to the bot:

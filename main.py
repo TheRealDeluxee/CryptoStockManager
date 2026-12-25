@@ -660,7 +660,7 @@ def review_row(name, symbol, asset_type, alarms, share, item, full, details):
 
 def review_request(header, rows, missing, language='en'):
     """The whole text of the file: the task, my strategy, the assets."""
-    parts = [REVIEW_TASK.format(evidence=AI_EVIDENCE['stock']), header,
+    parts = [language_head(language) + REVIEW_TASK.format(evidence=AI_EVIDENCE['stock']), header,
              f"MY ASSETS ({len(rows)}, figures of {time.strftime('%d/%m/%Y')}; profit or loss with dividends, price changes in the currency of the exchange, "
              f"largest targets and holdings first)", *rows]
     if missing:
@@ -1178,6 +1178,12 @@ def file_task(task, profile=False, fit=False):
 # stays English (one template, ai_prompt.txt unchanged), one line at its very end asks for another language. The
 # line "Opportunity: ..." stays English (CaSa reads it), the code blocks as specified (the bot reads them).
 GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
+# The user reported an answer in English although German was chosen (25/12/2026). The file has 42,000 characters, said "FORM English." in the
+# middle and German only at the end: now the language also stands at the beginning, in FORM and in the text to copy.
+FILE_LANGUAGE_HEAD = ("Language of the answer: {language}. The instructions and data below are in English, your whole answer is in {language}; "
+                      "what stays in English is said at the end.\n\n")
+COPY_LINES = {'de': 'Folge den Anweisungen in der angehängten Datei und antworte komplett auf Deutsch.',
+              'fr': 'Suis les instructions du fichier joint et réponds entièrement en français.'}
 GUIDE_LANGUAGE_FILE = (" below the first headline;", ' in "At a glance";')   # where the lines stand in the file
 # the fixed words of the article in the language of the answer: nothing reads them (CaSa does not see the answer)
 FILE_LANGUAGE_NOTE = {
@@ -1193,6 +1199,16 @@ GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {
                        "'Limited', 'Poor' or 'Insufficient data') below the first headline; inside the "
                        "code blocks keep every key word and the format of dates and numbers "
                        "exactly as specified.")
+
+
+def language_head(language):
+    """The first line of a file for an AI app; '' for English."""
+    return FILE_LANGUAGE_HEAD.format(language=GUIDE_LANGUAGES[language]) if language in GUIDE_LANGUAGES else ''
+
+
+def copy_line(language):
+    """The text the user sends with the file, in the language of the answer."""
+    return COPY_LINES.get(language, 'Follow the instructions in the attached file.')
 
 
 def _task_part(start, end):
@@ -1230,7 +1246,8 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
     for an AI app (Claude, ChatGPT ...) get this same text, so both answers rest on the same data, rules and layout.
     plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
     '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates".
-    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end.
+    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end (in the file
+    also FILE_LANGUAGE_HEAD at the beginning and the language in FORM).
     details (file only): no limit on web searches, the answer as an article (file_task)."""
     task = AI_API_TASKS['decision']
     for condition, passage in GUIDE_OPTIONAL if context else ():   # context: {condition: True/False}, None = all
@@ -1254,6 +1271,8 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
         task = _changed(task, FILE_DATES, 'dates')
     note = GUIDE_LANGUAGE_NOTE.format(language=GUIDE_LANGUAGES[language]) if language in GUIDE_LANGUAGES else ''
     if details and note:
+        question = language_head(language) + question
+        task = _changed(task, [('\nFORM\nEnglish. ', f'\nFORM\n{GUIDE_LANGUAGES[language]}. ')], 'form')
         note = _changed(note, [GUIDE_LANGUAGE_FILE], 'language') + FILE_LANGUAGE_NOTE.get(language, '')
     return question + task + note
 
@@ -3288,7 +3307,7 @@ class CryptoStockManager:
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT (or save it and attach it there)\n"
                            "2. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search\n"
                            "3. Send it with this text (tap to copy):\n"
-                           "<code>Follow the instructions in the attached file.</code>\n"
+                           f"<code>{html.escape(copy_line(language))}</code>\n"
                            "4. With a plan or dates in the answer: copy the whole /plan_alert or /event_alert block "
                            "and send it here to save it",
                            html_format=True)
@@ -3346,7 +3365,7 @@ class CryptoStockManager:
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
                            "2. Choose a strong model and switch on the web search\n"
                            "3. Send it with this text (tap to copy):\n"
-                           "<code>Follow the instructions in the attached file.</code>\n"
+                           f"<code>{html.escape(copy_line(review['language']))}</code>\n"
                            "4. New assets in the answer: copy the line /new_asset … and send it here. CaSa checks each one and asks "
                            "before it saves",
                            html_format=True, silent=review['silent'])

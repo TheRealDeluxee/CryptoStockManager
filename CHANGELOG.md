@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Guide (File)** and **Strategy check (File)** in German or French: the file now names the language at its beginning too, no longer says "English" in the middle, and the text to copy is written in the chosen language. Before, the AI could answer in English
+
 ## [0.1.43b10] – 2026-12-25 (beta)
 
 ### Changed

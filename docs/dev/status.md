@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **The chosen language stands out in the files for an AI app** (25/12/2026, reported by the user, "Ja"; in no version yet). `main.language_head` (first line), FORM and `main.copy_line` (text to copy) for Guide
+  (File) and Strategy check (File). The paid Guide (API) is unchanged: it also has "FORM English" before the note at its end. Not tried with ChatGPT; the answer of the user was not seen.
+  Tests: `tests/test_answer_language.py`.
+
 - **Softer pictures at the top of the readme** (25/12/2026, the user's order with a package of eight pictures; docs only). Logo in light grey and anthracite
   (`docs/light/logo.png`, `docs/logo.png`; `logo.png` in the root stays for the program), demo and typical day in softer colours, same frames and timing. The light demo of the package had three faults (a
   square behind the island and a block beside the watch in the chart view, a frayed bot picture): the screen of the phone comes from the version before, case and watch from the package.
