@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b19 (`beta-0.1.43b19`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b20 (`beta-0.1.43b20`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -29,11 +29,11 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,684 tests pass (25/12/2026, about half a minute as eight processes).
+- 1,832 tests pass (25/12/2026, about half a minute as eight processes).
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
-- Built, on GitHub, in no version yet (25/12/2026): **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
+- New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
@@ -94,7 +94,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
    - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step, the pictures of
-     the docs (blue price line, status.md): on GitHub, in no version yet. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
+     the docs (blue price line, status.md): done, on GitHub. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
    - Large falls: one descriptive count (what stood before them, how many of 100 warnings were followed by one). The chain of events was a different

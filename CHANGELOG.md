@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b20] – 2026-12-25 (beta)
+
 ### Changed
 
 - `/screening`: the button below the table is called **Guide (File)** and makes a file of its own. The AI app says what stands out in the table and why, whether it touches your strategy, and what deserves a closer look with `/analyse`. The strategy check stays under `/strategy`
