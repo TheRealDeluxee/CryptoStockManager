@@ -1509,7 +1509,7 @@ damaged file in it is named once in Telegram and kept with the ending `.unreadab
 
 ## Troubleshooting
 
-Two tools show what is wrong. `/status` tests the bot, each analysis, your files, the price services and the keys
+Two tools show what is wrong. `/status` tests the bot, each analysis, the night data, the daily jobs, your files, the price services and the keys
 right now. Below it, **📄 Show log file** sends `logfile.txt`; lines with `CRITICAL` or `ERROR` name the reason.
 
 **CaSa does not start after you changed a file**<br>

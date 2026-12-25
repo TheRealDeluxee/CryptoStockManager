@@ -14,9 +14,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 ## 2. Current state
 
 - Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b8 (`beta-0.1.43b8`, 25/12/2026).
+- In no version yet: `/status` with night data, daily jobs, overdue stocks and new errors; deleting a plan or date ends in the list (status.md, first entry).
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,489 tests pass (25/12/2026, about a minute as four processes).
+- 1,516 tests pass (25/12/2026, about a minute as four processes).
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
@@ -42,10 +43,15 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
   called "documented elsewhere".
 - Ideas not to offer again, and data that stay closed: the private rules `backtests.md` and `messages.md`. Usage statistics: not wanted (decisions.md).
 
+## Spring cleaning (rule in CLAUDE.md)
+
+Sizes of 25/12/2026, the first count: program 19,932 lines (six main files), tests 19,404 lines, `readme.md` and `docs/*.md` 95,791 words, `docs/dev/*.md`
+100,027 words, rules 8,400 words. Done: the rules. In work: the tests. Not looked at yet: dead code of the program, the pages, `docs/dev`.
+
 ## 6. Next step
 
-In work, the user's order of 25/12/2026: tidy up the tests, then compare the old and the new suite with faults built into a copy of the program;
-where the new one finds fewer, the old test stays. No commit before the user has seen the result.
+The tidied tests are ready in `backup/CaSa_Testvergleich_2026-12-25.zip` (only on the PC), not taken over (25/12/2026): of 426 built-in faults the new suite finds every fault the old one
+finds and 13 more, 288 lines less, the tap on a button in one place instead of 31. The user has it checked by ChatGPT first; then their "Ja". Nothing in the real `tests/` before that.
 
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 

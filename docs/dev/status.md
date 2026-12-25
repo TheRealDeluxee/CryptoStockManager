@@ -4,6 +4,12 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **`/status` checks the night data, the scheduled jobs, overdue stocks and new errors; deleting ends in the list** (25/12/2026, the user's wish, in no
+  version yet). `main.night_checks` reads `risk_cache.json` and `fundamentals_cache.json` (a restart hides no night), `main.job_checks` the last run of
+  each job (`job_runs`, filled by `guarded`, only since the start; a new job needs a name in `JOB_NAMES`, a test checks it), `main.stocks_overdue` the
+  times of `config.ini` on Monday to Friday, `main.recent_errors` the log of the last 24 hours. Buttons `pld|`, `pldy|`, `pldn|` (dates: `evd|` ...) end
+  in the short list; `pldel|` ... below an alert and in older messages answer as before. Not seen in the real Telegram or on the Pi.
+
 Beta 0.1.43b8 (25/12/2026) holds the next two points.
 
 - **`/notifications` with states and short lists (25/12/2026, the user's "Ja"):** `telegram_bot.py` (`_ALERT_MENU`, `_alerts_view`, `_alert_state`, `_plans_view`, `_dates_view`, `_entry_view`, `_list_view`, `_show_page`, `_upcoming_events`). Tests: `tests/test_notifications_menu.py` (25; 24 fail on the program before). Not seen in the real Telegram.

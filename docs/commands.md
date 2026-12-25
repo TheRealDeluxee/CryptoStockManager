@@ -338,7 +338,7 @@ of the asset. Quarterly results of your stocks are reminded automatically and ne
 description. Below the list:
 
 - **➕ Add event** asks step by step: asset, date, description.
-- **🗑 Delete event** lets you choose the date and asks for confirmation.
+- **🗑 Delete event** lets you choose the date and asks for confirmation. Then the list is shown again, for the next one.
 
 <details>
 <summary>Typed form, several dates at once, special cases</summary>
@@ -621,7 +621,7 @@ sends a message: [Features](features.md#investment-planning).
 
 - **➕ Add plan** guides you step by step: the asset (CaSa shows its current price), buy zone, sell zone, stop,
   note. Each of them can be skipped with **Skip**. Then a summary with **✔ Save**.
-- **🗑 Delete plan** asks which plan and then for confirmation.
+- **🗑 Delete plan** asks which plan and then for confirmation. Then the list is shown again, for the next one.
 
 After saving, CaSa checks the new plan right away. The buy zone and the sell zone are checked every hour (stocks
 Monday to Friday from 08:00), the stop with the daily close.
@@ -1023,10 +1023,16 @@ Two buttons below the status:
 Whether the bot process runs
 
 **Each analysis**<br>
-The last run, how many assets were ok, and "overdue" when it is late
+The last run, how many assets were ok, and "overdue" when it is late. Stocks are analysed Monday to Friday, so a weekend is no delay
 
 **Price data**<br>
 The check of the loaded prices in the last runs: `Price data without notes`, or ⚠ one line per asset with its data note ([Understanding alerts and charts](alerts.md))
+
+**Night data**<br>
+Every night CaSa loads the risk classes of your assets, for example `Night data 03:01, 24/24 ok`. ⚠ when some could not be loaded, ➖ when CaSa was off at that time. `Quality list` appears only when more than a tenth of the comparison list has no current figures
+
+**Daily jobs**<br>
+`Daily jobs ok`: the last run of every job worked since CaSa started, for example the evening summary, the date reminders, the hourly check of your plans and the update check. ⚠ names a job that failed, with its time
 
 **Files**<br>
 Whether your files can be read. ⚠ "Not used" names an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data`
@@ -1063,7 +1069,7 @@ The CoinGecko API key and the Claude API key with its model. These are free requ
 | Level | Meaning | Mark |
 |---|---|---|
 | Critical errors | CaSa or a part of it does not work until you act | ⚠ from one |
-| Errors | One task failed, the rest runs | always ✅ |
+| Errors | One task failed, the rest runs | ⚠ from one in the last 24 hours |
 | Warnings | CaSa gets over them by itself | always ✅ |
 | Network problems | No internet, a timeout, a server or Telegram not reachable; CaSa tries again by itself | always ✅ |
 

@@ -7,6 +7,21 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Added
+
+- `/status` checks more: the **night data** (the risk classes CaSa loads every night, and the figures of the comparison list when many are missing) and the **daily jobs**, such as the evening summary, the date reminders and the update check. A job whose last run failed is named with its time
+
+### Changed
+
+- After deleting a plan or a date in its list, or after Cancel, the list is shown again, so you can delete the next one at once. Below an alert nothing changes
+
+### Fixed
+
+- `/status` never said that the daily analysis of the stocks was overdue. It does now, and a weekend does not count as a delay
+- `/status` showed ✅ for errors in the log, however many there were. New errors of the last 24 hours are now marked with ⚠
+
 ## [0.1.43b8] – 2026-12-25 (beta)
 
 ### Changed

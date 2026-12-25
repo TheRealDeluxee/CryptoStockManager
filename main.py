@@ -1625,6 +1625,79 @@ def log_errors(days=21, files=(func.LOG_OLD_FILE, func.LOG_FILE)):
             max(start, first) if first else None)
 
 
+def recent_errors(hours=24, files=(func.LOG_OLD_FILE, func.LOG_FILE)):
+    """Entries of the level ERROR in the log of the last `hours` hours (/status: only new ones are a point to check)."""
+    start, count = datetime.datetime.now() - datetime.timedelta(hours=hours), 0
+    for name in files:
+        try:
+            with open(name, encoding='utf-8', errors='replace') as file:
+                for line in file:
+                    try:
+                        count += line[19:].split(None, 1)[:1] == ['ERROR'] and datetime.datetime.fromisoformat(line[:19]) >= start
+                    except ValueError:   # a further line of an entry
+                        continue
+        except OSError:
+            continue
+    return count
+
+
+def last_due(clocks, spare, weekdays=range(7)):
+    """The last time one of the daily times `clocks` ('HH:MM') was due, at least `spare` hours ago, as a timestamp; None
+    without one in the last week."""
+    limit = datetime.datetime.now() - datetime.timedelta(hours=spare)
+    for back in range(8):
+        day = limit.date() - datetime.timedelta(days=back)
+        for clock in sorted(clocks, reverse=True) if day.weekday() in weekdays else ():
+            when = datetime.datetime.combine(day, datetime.time.fromisoformat(clock))
+            if when <= limit:
+                return when.timestamp()
+    return None
+
+
+def short_time(when):
+    """'03:01' for today, otherwise '24/12 03:01' (the lines of /status are short)."""
+    stamp = time.localtime(when)
+    return time.strftime('%H:%M' if time.strftime('%d/%m', stamp) == time.strftime('%d/%m') else '%d/%m %H:%M', stamp)
+
+
+def job_times(manager):
+    """The times of config.ini [schedule] CaSa started with (without a start, e.g. in a test: the defaults)."""
+    return getattr(manager, 'times', None) or cl.read_schedule([])
+
+
+def stocks_overdue(manager):
+    """True when a daily analysis of the stocks was due while CaSa ran and did not take place. Stocks are analysed Monday to
+    Friday from 08:00 (_is_stock_trading_hours): a weekend is no delay."""
+    due = last_due([at for at in job_times(manager)['daily_analysis'] if at >= '08:00'], 2, range(5))
+    last = manager.last_runs.get('stocks 100d', (0,))[0]
+    return bool(manager.stock_items_hd and due and manager.started < due and last < due)
+
+
+def night_checks(manager):
+    """The lines of /status about the night job (update_risks, update_quality_list): its own errors only reach the log. Read
+    from its files, so a restart in the morning does not hide a night."""
+    try:
+        assets = cl.read_assets()
+    except (OSError, UnicodeError, ValueError, configparser.Error):   # said by the line of the file
+        return []
+    due = last_due([job_times(manager)['quality_list']], 1)
+    ran = manager.started < due   # CaSa ran when the night job was due
+    loaded, old, failed = func.night_state(assets, due)
+    checks, missing = [], old if ran else failed
+    if missing:
+        when = f" {short_time(min(loaded))}" if loaded else ''
+        checks.append(('warn', f"Night data{when}, {len(loaded)}/{len(loaded) + old} ok"))
+    elif old or not loaded:   # CaSa was off at night, or no asset has data yet
+        checks.append(('off', 'Night data: next run tonight'))
+    else:
+        checks.append(('ok', f"Night data {short_time(min(loaded))}, {len(loaded)}/{len(loaded)} ok"))
+    peers = func.quality_peers   # read by the night job and every stock analysis
+    fresh = func.quality_list_state(peers)
+    if ran and fresh < 0.9 * len(peers):   # single stocks without figures are normal, the job then goes on
+        checks.append(('warn', f"Quality list: {fresh}/{len(peers)} current"))
+    return checks
+
+
 def board_power():
     """Power of a Raspberry Pi 5 board in watts from its power chip (vcgencmd pmic_read_adc: voltage and current
     of each supply rail on the board, summed up); None elsewhere (Windows, older Pi, no access). An estimate:
@@ -2066,6 +2139,8 @@ class CryptoStockManager:
         per new version; /update always answers (also "up to date"). With the button "Update now" when CaSa
         can update itself (CaSa image), otherwise how to update."""
         found = release_tags()
+        if found or not manual:   # /status names a daily check without an answer
+            self.update_reached = (time.time(), bool(found))
         if manual and not found:
             func.pushover(f"GitHub not reachable – no update check possible. Running: CaSa {version_text()}")
             return
@@ -2241,7 +2316,7 @@ class CryptoStockManager:
 
     def _status_checks(self):
         """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
-        now: the bot, each analysis, the asset limits, the files, the disk, memory, CPU load and temperature, errors
+        now: the bot, each analysis, the night data, the scheduled jobs, the asset limits, the files, the disk, memory, CPU load and temperature, errors
         in the log, one live price from Yahoo, CoinGecko and Binance (and the Binance pairs of assets.ini), the
         CoinGecko and Claude keys (free requests),
         Python and the packages (version_checks); state 'ok', 'warn' or 'off' (not run yet, no problem).
@@ -2253,20 +2328,20 @@ class CryptoStockManager:
                     'stocks 100d': self.stock_items_hd}
         for key, name in self.RUN_NAMES.items():
             if key not in self.last_runs:
-                if expected[key]:
-                    checks.append(('off', f"{name}: not run yet"))
+                if expected[key]:   # a time that has passed since the start without a run: no longer "not yet"
+                    late = now - self.started > limits[key] * 3600 if key in limits else stocks_overdue(self)
+                    checks.append(('warn' if late else 'off', f"{name}: not run yet"))
                 continue
             when, ok, total = self.last_runs[key]
-            stamp = time.localtime(when)   # the time alone for today, otherwise with the day
-            today = time.strftime('%d/%m', stamp) == time.strftime('%d/%m')
-            text = f"{name} {time.strftime('%H:%M' if today else '%d/%m %H:%M', stamp)}, {ok}/{total} ok"
-            overdue = key in limits and now - when > limits[key] * 3600
+            text = f"{name} {short_time(when)}, {ok}/{total} ok"
+            overdue = now - when > limits[key] * 3600 if key in limits else stocks_overdue(self)
             checks.append(('warn', text + (', overdue' if overdue else '')) if ok < total or overdue else ('ok', text))
         # the check of the loaded prices in the last runs (data_quality): one line per asset with a note
         notes = sorted(set(getattr(self, 'data_notes', {}).values()))
         checks += [('warn', f"Prices {name}: {text.removeprefix('Data note: ')}") for name, text in notes]
         if self.last_runs and not notes:
             checks.append(('ok', 'Price data without notes'))
+        checks += night_checks(self) + job_checks(self)
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
         crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
         if crypto > max_crypto or stock > MAX_STOCKS:   # the counts are in the head, as in the start message
@@ -2309,9 +2384,10 @@ class CryptoStockManager:
             checks.append(('warn', f"CPU temperature: {temperature:.0f} °C (80 °C or more)") if temperature >= 80
                           else ('ok', f"CPU temperature: {temperature:.0f} °C"))
         critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
-        if since:   # only critical errors need you; the rest runs on, warnings and network problems CaSa gets over
+        if since:   # critical errors need you, new errors a look; warnings and network problems CaSa gets over
             checks.append(('warn' if critical else 'ok', f"Critical errors from {since:%d/%m}: {critical}"))
-            checks.append(('ok', f"Errors from {since:%d/%m}: {errors}"))
+            new = recent_errors()
+            checks.append(('warn' if new else 'ok', f"Errors from {since:%d/%m}: {errors}" + (f" ({new} in 24 h)" if new else '')))
             checks.append(('ok', f"Warnings from {since:%d/%m}: {warnings}"))
             checks.append(('ok', f"Network problems from {since:%d/%m}: {network}"))
         # small live tests: one current price from each data source, the keys (free requests, no tokens)
@@ -2479,6 +2555,8 @@ class CryptoStockManager:
                 problems.append(f"{name}: {total - ok} failed")
             if name in limits and now - when > limits[name] * 3600:
                 problems.append(f"{name} overdue")
+        if stocks_overdue(self):
+            problems.append('stocks 100d overdue')
         if self.crypto_items_hh and 'crypto 100h' not in self.last_runs and hours > 2:
             problems.append('hourly analysis has not run yet')
         parts.append(f"alarms since start {self.alarms_sent}")
@@ -4325,6 +4403,20 @@ DEMO_TRIGGERS = ('12 > 26-day average', '100-day low, the 12-day average turns u
 DEMO_MAX_WAIT = 120   # seconds the main loop may wait for the chosen moment
 
 job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)
+job_runs = {}   # scheduled job -> (time, True or False) of its last run since the start (guarded), for /status
+JOB_NAMES = {'hundred hour analysis': 'Hourly analysis', 'hundred day analysis': 'Daily analysis', 'send summary': 'Evening summary',
+             'send trading result': 'Trading result', 'event reminders': 'Date reminders', 'plan alert check': 'Plan check',
+             'check for update': 'Update check', 'update risks': 'Night data', 'update quality list': 'Quality list'}
+
+
+def job_checks(manager):
+    """The lines of /status about the scheduled jobs: one per job whose last run failed, else one for all of them."""
+    runs = {JOB_NAMES[name]: run for name, run in job_runs.items() if name in JOB_NAMES}
+    checks = [('warn', f"{name} failed {short_time(when)}") for name, (when, ok) in sorted(runs.items()) if not ok]
+    when, reached = getattr(manager, 'update_reached', None) or (0, True)
+    if not reached:   # no failure of the job: GitHub gave no answer, the next try is tomorrow
+        checks.append(('warn', f"Update check {short_time(when)}: no answer"))
+    return checks or [('ok', 'Daily jobs ok') if runs else ('off', 'Daily jobs: not run yet')]
 
 
 def guarded(job, name=None):
@@ -4335,8 +4427,11 @@ def guarded(job, name=None):
 
     def run(*args, **kwargs):
         try:
-            return job(*args, **kwargs)
+            result = job(*args, **kwargs)
+            job_runs[name] = (time.time(), True)
+            return result
         except Exception as error:
+            job_runs[name] = (time.time(), False)
             func.log_print(f"Scheduled job {name} failed:\n{traceback.format_exc()}", 'ERROR')
             today = datetime.date.today()
             if job_failures.get(name) != today:
@@ -4447,7 +4542,7 @@ def run_program():
             manager.moved_files, moved = moved, []   # named once in the start message
             manager.startup_message(manager.update_report())   # after an update: "Update complete" at its top
             schedule.clear()
-            times = cl.read_schedule(manager.config_file_path)   # config.ini [schedule]
+            times = manager.times = cl.read_schedule(manager.config_file_path)   # config.ini [schedule]
             # every job guarded: an error in one of them is logged and reported, CaSa goes on (guarded)
             daily_analysis, reminders = guarded(manager.hundred_day_analysis), guarded(manager.event_reminders)
             plan_check, power = guarded(manager.plan_alert_check), guarded(manager.power_sample)

@@ -2185,6 +2185,30 @@ def update_risks(assets, pause=RISK_PAUSE):
     return counts[''], counts.get('none', 0), counts[RISK_FAILED], time.time() - started
 
 
+def night_state(assets, since):
+    """For /status: the night data (update_risks) of `assets` [(type, symbol)] -> (loaded, old, failed): the times of the
+    entries written since `since`, the number of older ones and how many of these the last try could not load. An asset
+    without an entry that was never tried is new: it is not counted, its data comes with the next night."""
+    times = {key: entry['time'] for key, entry in _risk_entries().items()   # a damaged entry counts as missing
+             if isinstance(entry, dict) and isinstance(entry.get('time'), (int, float))}
+    loaded, old, failed = [], 0, 0
+    for asset_type, symbol in assets:
+        key = f"{asset_type}|{symbol.lower()}"
+        when, tried = times.get(key, 0), key in _risk_file['failed']
+        if when >= since:
+            loaded.append(when)
+        elif when or tried:
+            old, failed = old + 1, failed + tried
+    return loaded, old, failed
+
+
+def quality_list_state(symbols):
+    """For /status: how many stocks of the comparison list have figures that the night job keeps up to date (each about
+    once a week, two days to spare)."""
+    oldest = time.time() - (QUALITY_DAYS + 2) * 86400
+    return sum((_quality_store().get(symbol.upper()) or {}).get('time', 0) >= oldest for symbol in symbols)
+
+
 def risk_folded(risk, stress=False):
     """The last blocks of the folded part (Telegram HTML): the investment risk with the world market and the largest fall
     and, with stress=True (stocks in /analyse, plan and date alerts), the stress of the financial markets."""

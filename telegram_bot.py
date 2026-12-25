@@ -2009,10 +2009,10 @@ async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -
             upcoming += problems   # also one whose asset was deleted
             # one button per event (Telegram allows at most 64 bytes of button data)
             buttons = [[InlineKeyboardButton(f"🗑 {_event_label(event, '%d/%m')}",
-                                             callback_data=f"evdel|{event['key']}")]
-                       for event in upcoming if len(f"evdelok|{event['key']}".encode()) <= 64]
+                                             callback_data=f"evd|{event['key']}")]
+                       for event in upcoming if len(f"evdy|{event['key']}".encode()) <= 64]
             if buttons:
-                buttons.append([InlineKeyboardButton('✖ Cancel', callback_data='evdelno|')])
+                buttons.append([InlineKeyboardButton('✖ Cancel', callback_data='evdn|')])
             await query.edit_message_text('Delete which event?' if buttons else 'No events to delete.',
                                           reply_markup=InlineKeyboardMarkup(buttons) if buttons else None)
         elif action == 'cancel':
@@ -2056,34 +2056,39 @@ async def _on_event_text(update, context, event):
 
 
 async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # 🗑 in the /event_alert list: first ask, then delete (protects against an accidental tap)
+    # 🗑 in a list of dates: first ask, then delete (protects against an accidental tap). evd, evdy, evdn end in the short
+    # list of /notifications, so that the next one can follow (the user, 25/12/2026); evdel...: buttons of older messages
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     action, _, key = query.data.partition('|')
-    if action == 'evdelno':
-        await query.edit_message_text('Not deleted.')
+    in_list = not action.startswith('evdel')
+
+    async def done(text):
+        await (_show_page(query, _dates_view, note=text) if in_list else query.edit_message_text(text))
+    if action in ('evdn', 'evdelno'):
+        await done('Not deleted.')
         return
     try:
         problems = []
         event = next((e for e in cl.read_events(problems=problems) + problems if e['key'] == key), None)
-        if action == 'evdel':
+        if action in ('evd', 'evdel'):
             if event is None:
-                await query.edit_message_text('This event no longer exists.')
+                await done('This event no longer exists.')
                 return
             text = f" – {event['text']}" if event['text'] and event not in problems else ''
-            keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'evdelok|{key}'),
-                                              InlineKeyboardButton('Cancel', callback_data='evdelno|')]])
+            yes, no = ('evdy', 'evdn') if in_list else ('evdelok', 'evdelno')
+            keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'{yes}|{key}'),
+                                              InlineKeyboardButton('Cancel', callback_data=f'{no}|')]])
             await query.edit_message_text(f"Delete this event?\n{_event_label(event)}{text}",
                                           reply_markup=keyboard)
             return
-        cl.delete_event(key)   # action == 'evdelok'
+        cl.delete_event(key)   # "Yes, delete"
     except (OSError, ValueError, configparser.Error) as error:
-        await query.edit_message_text(f'Error: {_safe(error)}\nNot deleted.')
+        await done(f'Error: {_safe(error)}\nNot deleted.')
         return
-    name = _event_label(event) if event else key
-    await query.edit_message_text(f'Event deleted: {name}')
+    await done(f'Event deleted: {_event_label(event) if event else key}')
 
 
 def _event_label(event, form='%d/%m/%Y'):
@@ -2379,10 +2384,10 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         elif action == 'del':
             problems = []
             plans = cl.read_plans(problems=problems) + problems   # also one whose asset was deleted
-            buttons = [[InlineKeyboardButton(f"🗑 {p['name']}", callback_data=f"pldel|{p['key']}")] for p in plans
-                       if len(f"pldelok|{p['key']}".encode()) <= 64]
+            buttons = [[InlineKeyboardButton(f"🗑 {p['name']}", callback_data=f"pld|{p['key']}")] for p in plans
+                       if len(f"pldy|{p['key']}".encode()) <= 64]
             if buttons:
-                buttons.append([InlineKeyboardButton('✖ Cancel', callback_data='pldelno|')])
+                buttons.append([InlineKeyboardButton('✖ Cancel', callback_data='pldn|')])
             await query.edit_message_text('Delete which plan?' if buttons else 'No plans to delete.',
                                           reply_markup=InlineKeyboardMarkup(buttons) if buttons else None)
         elif action == 'cancel':
@@ -2469,31 +2474,40 @@ async def _show(query, text, reply_markup=None):
 
 
 async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # 🗑 in the /plan_alert list or below a plan alert: first ask, then delete
+    # 🗑 in a list of plans or below a plan alert: first ask, then delete. pld, pldy, pldn end in the short list of
+    # /notifications, so that the next one can follow (the user, 25/12/2026); pldel... (below an alert) keep the alert's place
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     action, _, key = query.data.partition('|')
+    in_list = not action.startswith('pldel')
+
+    async def done(text):
+        await (_show_page(query, _plans_view, note=text) if in_list else _show(query, text))
     if action == 'pldelno':
         await query.edit_message_text('Not deleted.')
+        return
+    if action == 'pldn':
+        await done('Not deleted.')
         return
     try:
         problems = []
         plan = next((p for p in cl.read_plans(problems=problems) + problems if p['key'].lower() == key.lower()), None)
-        if action == 'pldel':
+        if action in ('pld', 'pldel'):
             if plan is None:
-                await _show(query, 'This plan no longer exists (already deleted).')
+                await done('This plan no longer exists (already deleted).')
                 return
-            keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'pldelok|{key}'),
-                                              InlineKeyboardButton('Cancel', callback_data='pldelno|')]])
+            yes, no = ('pldy', 'pldn') if in_list else ('pldelok', 'pldelno')
+            keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'{yes}|{key}'),
+                                              InlineKeyboardButton('Cancel', callback_data=f'{no}|')]])
             await _show(query, f"Delete this plan?\n{plan['name'] if plan in problems else _plan_line(plan)}", reply_markup=keyboard)
             return
-        cl.delete_plan(key)   # action == 'pldelok'
+        cl.delete_plan(key)   # "Yes, delete"
     except (OSError, ValueError, configparser.Error) as error:
-        await _show(query, f'Error: {_safe(error)}\nNot deleted.')
+        await done(f'Error: {_safe(error)}\nNot deleted.')
         return
-    await _show(query, f"Plan deleted: {plan['name'] if plan else key}")
+    await done(f"Plan deleted: {plan['name'] if plan else key}")
 
 
 
@@ -2734,7 +2748,7 @@ def _entry_view(kind, key):
         text = ''.join(_problem_boxes([p for p in problems if p['key'] == key], 'plan' if kind == 'plg' else 'event'))
     if not text:
         return f"This {'plan' if kind == 'plg' else 'date'} no longer exists.", InlineKeyboardMarkup([back])
-    delete = InlineKeyboardButton('🗑 Delete', callback_data=f"{'pldel' if kind == 'plg' else 'evdel'}|{key}")
+    delete = InlineKeyboardButton('🗑 Delete', callback_data=f"{'pld' if kind == 'plg' else 'evd'}|{key}")
     return text, InlineKeyboardMarkup([[delete], back])
 
 
@@ -2754,12 +2768,14 @@ def _reports_page():
     return html.escape(text), keyboard
 
 
-async def _show_page(query, view, *args):
-    """A page of /notifications in the message of the menu (HTML). A file that cannot be read: the reason and the way back."""
+async def _show_page(query, view, *args, note=''):
+    """A page of /notifications in the message of the menu (HTML). A file that cannot be read: the reason and the way back.
+    note: what just happened, above the page ("Plan deleted: ...")."""
     try:
         text, keyboard = view(*args)
     except (OSError, ValueError, KeyError, configparser.Error) as error:
         text, keyboard = f'Error: {html.escape(_safe(error))}', InlineKeyboardMarkup([[_BACK_ALERTS]])
+    text = f'{html.escape(note)}\n\n{text}' if note else text
     await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
@@ -3804,9 +3820,9 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_ai_button, pattern=r"^ai[dp]?btn\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_language, pattern=r"^ail\|"))
     app.add_handler(CallbackQueryHandler(_cb_chart, pattern=r"^(year|hour)\|"))
-    app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evdel(ok|no)?\|"))
+    app.add_handler(CallbackQueryHandler(_cb_event_delete, pattern=r"^evd(y|n|el|elok|elno)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_event_guided, pattern=r"^evg\|"))
-    app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pldel(ok|no)?\|"))
+    app.add_handler(CallbackQueryHandler(_cb_plan_delete, pattern=r"^pld(y|n|el|elok|elno)?\|"))
     app.add_handler(CallbackQueryHandler(_cb_plan_guided, pattern=r"^plg\|"))
     app.add_handler(CallbackQueryHandler(_cb_update, pattern=r"^upd(no|back|backok)?\|"))
     app.add_handler(CommandHandler("record", _cmd_record))

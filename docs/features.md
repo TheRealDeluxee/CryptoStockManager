@@ -495,8 +495,8 @@ one.
 <details>
 <summary>Details: status, journals, log</summary>
 
-- **`/status`** tests the bot, each analysis, files, disk, memory, CPU load and temperature, the log of the last
-  three weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions.
+- **`/status`** tests the bot, each analysis, the night data, the daily jobs, files, disk, memory, CPU load and temperature, the log of
+  the last three weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions.
 - **Alarm journal:** every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro,
   after costs). **Guide journal:** every rating of the Guide is checked 4 and 13 weeks later. The monthly report
   shows both.
