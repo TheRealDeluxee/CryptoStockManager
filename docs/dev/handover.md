@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b21 (`beta-0.1.43b21`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b22 (`beta-0.1.43b22`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -30,7 +30,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,838 tests pass (25/12/2026, about half a minute as eight processes).
-- On GitHub, in no version yet: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
+- New in beta 0.1.43b22: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
   with a real AI app: the talk at the end of the strategy check and its `/strategy` message.
 - New in beta 0.1.43b21: the logos on the new page colours, names and pages of `/strategy` and the Screening Guide (status.md, first entries). To see on the phone: the page without a strategy, Edit strategy.
 - New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.

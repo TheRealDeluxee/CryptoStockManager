@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b22] – 2026-12-25 (beta)
+
 ### Changed
 
 - `/strategy` opens with a picture: target, share now and difference for each stock and ETF. Below it Strategy check, Edit strategy and **Develop new strategy (File)**, which is no longer hidden behind Edit strategy
