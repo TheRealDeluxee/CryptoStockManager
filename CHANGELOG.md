@@ -11,7 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Documentation
 
-- [Readme](readme.md): a new opening. You can talk about your investments with an AI app of your choice, by voice or text
+- [Readme](readme.md): a new opening. You can talk about your investments with an AI app of your choice, by voice or text. It also says that CaSa sends no usage statistics
 - [Glossary](docs/glossary.md): three new entries for beginners, each with an example to recalculate: Share and target, Potential/risk ratio, Risk profile
 - [Telegram commands](docs/commands.md#strategy): a picture of **Portfolio balance** with sample figures, light and dark
 

@@ -15,23 +15,22 @@
 ## What is CaSa?
 
 **Talk to AI about your investments.**<br>
-Your portfolio. Your strategy. Your questions.
+Understanding them can be as simple as having a conversation.
 
-CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies and alerts you via **Telegram** when something deserves your attention.
+CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies and alerts you through **Telegram** when something deserves your attention.
 
-**Want to understand what's happening?** Upload a CaSa file to an AI app such as ChatGPT or Claude. It brings together the key figures, chart data and your personal strategy, so the AI has the context to discuss your investments with you. Just ask in your own words, by voice or text:\*
+**Want to know more?** Upload a CaSa file to an AI app such as ChatGPT or Claude and simply talk about your investments. The file brings the figures, chart data and your personal strategy:\*
 
-- "Why did my stock drop today?"
+- "Why did my stock fall today?"
 - "Is this an opportunity or a warning sign?"
-- "Does this company still fit my strategy?"
-- "What would change in my portfolio if I increased my position?"
+- "Does this company fit my strategy?"
 - "Can you explain that in simpler terms?"
 
-**Learn while you invest.** No need to work through complex tables, browse countless websites, watch hours of videos or take a course. Explore the questions that matter to you, with your own investments as examples, at your own pace.
+**You don't need to speak the language of finance. Just speak your own.** No course to complete, no complicated dashboards, no endless videos. Ask questions, follow your curiosity and learn at your own pace. Once CaSa is set up, all you need is Telegram and a question.
 
 **CaSa keeps watch. You ask questions. You make the decisions.**
 
-Free and open source · Runs on your own computer or a Raspberry Pi · No automatic trading
+Free and open source · Runs on your own computer or a Raspberry Pi · No account, no usage statistics · No automatic trading
 
 \*Voice input depends on your AI app. You decide what you upload; the file can contain your strategy and the shares of your portfolio.
 
@@ -145,7 +144,7 @@ The method and the result per alert: [Do the alerts predict anything?](docs/back
 ## Privacy and costs
 
 **Your data**<br>
-Your files stay in a folder on your own computer, as plain text. There is no CaSa server and no CaSa account.
+Your files stay in a folder on your own computer, as plain text. There is no CaSa server and no CaSa account. CaSa sends no usage statistics and no error reports to the project.
 
 **What leaves your computer**<br>
 Messages and charts go to you through Telegram, your positions included. Price services see your IP address and the symbols of your assets, not amounts.
