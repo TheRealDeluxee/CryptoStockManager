@@ -38,6 +38,8 @@ import telegram_bot
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
 VERSION = "0.1.43b8"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
+# a change made in Telegram that the main program could not take over (a success needs no message)
+RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets that are on, for the free APIs
@@ -813,7 +815,7 @@ def with_glance(text, glance):
 AI_API_SEARCHES = 20   # web searches per Guide answer (each about 1 cent; 5 were too few for news, trend, market, sectors;
 #                        12 were used up in a quarter of the Guides, and a search batch over the limit fails as a whole)
 # /ai_api_guide (also /ai_api_plan): the filled prompt template plus this task (instead of the full answer D).
-# Part 1: the decision in three sentences; part 2: a plan only when it has a real chance, otherwise "No plan".
+# Part 1: the decision in three sentences; part 2: a plan whenever there is a sensible level to watch, otherwise "No plan".
 AI_API_TASKS = {
     'decision': """
 
@@ -2385,11 +2387,11 @@ class CryptoStockManager:
                           else ('ok', f"CPU temperature: {temperature:.0f} °C"))
         critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
         if since:   # critical errors need you, new errors a look; warnings and network problems CaSa gets over
-            checks.append(('warn' if critical else 'ok', f"Critical errors from {since:%d/%m}: {critical}"))
+            checks.append(('warn' if critical else 'ok', f"Critical errors since {since:%d/%m}: {critical}"))
             new = recent_errors()
-            checks.append(('warn' if new else 'ok', f"Errors from {since:%d/%m}: {errors}" + (f" ({new} in 24 h)" if new else '')))
-            checks.append(('ok', f"Warnings from {since:%d/%m}: {warnings}"))
-            checks.append(('ok', f"Network problems from {since:%d/%m}: {network}"))
+            checks.append(('warn' if new else 'ok', f"Errors since {since:%d/%m}: {errors}" + (f" ({new} in 24 h)" if new else '')))
+            checks.append(('ok', f"Warnings since {since:%d/%m}: {warnings}"))
+            checks.append(('ok', f"Network problems since {since:%d/%m}: {network}"))
         # small live tests: one current price from each data source, the keys (free requests, no tokens)
         for source, items, asset_type in (('Yahoo', self.stock_items_hd, 'stock'),
                                           ('CoinGecko', self.crypto_items_hd, 'crypto')):
@@ -2470,8 +2472,8 @@ class CryptoStockManager:
         func.log_print('Report for a bug report sent to the chat')
 
     def send_status(self):
-        """/status like the start message (logo, version, device), below it a checklist of CaSa's functions,
-        some figures and the next scheduled runs."""
+        """/status: first the result and what needs a look, then the next runs and what CaSa watches, below it the whole
+        checklist and the details of the computer (the user, 25/12/2026: the result stood at the very end)."""
         parts, problems = self._health()
         next_runs = {}
         # the hourly analysis runs for cryptocurrencies only: the line says so (the user, 22/12/2026)
@@ -2484,13 +2486,13 @@ class CryptoStockManager:
                 next_runs[name] = job.next_run
         host, system = system_name()   # the head as in the start message
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
-        lines = [f"<b>CaSa status</b> · version {html.escape(version_text(str(self.version)))}",
-                 *channel_lines(str(self.version)),
-                 f"{len(self.crypto_items_hd)}/{max_crypto} crypto, {len(self.stock_items_hd)}/{MAX_STOCKS} stocks",
-                 f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}", '', '<b>Checklist</b>']
         marks = {'ok': '✅', 'warn': '⚠', 'off': '➖'}
         checks, facts = self._status_checks()
-        lines += [f"{marks[state]} {html.escape(text)}" for state, text in checks]
+        warnings = [f"⚠ {html.escape(text)}" for state, text in checks if state == 'warn']
+        lines = [f"<b>CaSa status</b> · version {html.escape(version_text(str(self.version)))}",
+                 *channel_lines(str(self.version)), '']
+        lines += [f"<b>{len(warnings)} point{'s' if len(warnings) > 1 else ''} to check</b>", *warnings] if warnings \
+            else ['✅ No problems found.']
         # one fact per line (short on the phone); the parts of the log line get a readable label
         # (memory, CPU load and the log are checks above)
         labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
@@ -2498,7 +2500,6 @@ class CryptoStockManager:
                   ('energy ', 'Energy about '))
         figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
                    for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
-        lines += ['', '<b>Info</b>'] + [html.escape(line) for line in facts + figures]
         off = [name for key, name in (('evening_summary', 'summary'), ('trading_result', 'trading result'))
                if name in next_runs and self.report_state(key) == 'off']
         for name in off:
@@ -2508,9 +2509,12 @@ class CryptoStockManager:
                                             sorted(next_runs.items(), key=lambda item: item[1])]
         if off:   # two short lines for the phone
             lines += [f"Off: {', '.join(off)}", '(change: /notifications → Reports)']
-        warnings = sum(state == 'warn' for state, _ in checks)
-        lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
-                  else '✅ No problems found.']
+        watched = [fact for fact in facts if fact.partition(' ')[2].startswith(('active plan', 'upcoming date'))]
+        lines += ['', '<b>Watched</b>',
+                  f"{len(self.crypto_items_hd)}/{max_crypto} crypto, {len(self.stock_items_hd)}/{MAX_STOCKS} stocks", *watched]
+        lines += ['', '<b>Checklist</b>'] + [f"{marks[state]} {html.escape(text)}" for state, text in checks if state != 'warn']
+        lines += ['', '<b>Info</b>', f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}"]
+        lines += [html.escape(line) for line in facts + figures if line not in watched]
         # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
         buttons = [[('📄 Show log file', 'logfile|send'), ('🗑 Clear log file', 'logfile|clear')]]
         # a package that is older or newer than the tested version (the line "Libs: update ..." / "Libs: newer than
@@ -3348,7 +3352,7 @@ class CryptoStockManager:
     def ai_api(self, symbol, asset_type, mode='decision', language='en', origin=None):
         """/ai_api_guide (also /ai_api_plan and old Plan buttons): the same data as /ai_prompt, answered
         directly by the Claude API (with web search for the news): the decision in three sentences and a plan
-        only when it has a real chance ("No plan: ..." otherwise). Below: record buttons and, with a plan,
+        whenever there is a sensible level to watch ("No plan: ..." otherwise). Below: record buttons and, with a plan,
         "Save as plan". Without a key: error message. mode: kept for old commands, the answer is the same.
         language: the language of the answer (see guide_request).
         The verdict is recorded in guide_journal.csv (results after 4 and 13 weeks)."""
@@ -4361,8 +4365,8 @@ class CryptoStockManager:
         elif action == 'ai_events_save':
             self.save_ai_events(command['key'], command['save'])
         elif action == 'reload_transactions':
-            self.load_config_items()
-            func.pushover('Transactions were reloaded in the main program.')
+            self.load_config_items()   # no message: the chat has confirmed the transaction (the user, 25/12/2026)
+            func.log_print('Transactions reloaded')
         elif action == 'events':
             # after /event_alert with tomorrow's date: reminder and analysis immediately
             self.event_reminders()
@@ -4372,8 +4376,7 @@ class CryptoStockManager:
         elif action == 'reload_assets':
             # after /smart_alert: apply the changed alarm flags from assets.ini
             self.load_config_items()
-            names = [item.search for item in self.crypto_items_hd + self.stock_items_hd]
-            func.pushover(f"Alarm analysis reloaded ({len(names)} assets): {', '.join(names)}")
+            func.log_print(f'Alarm analysis reloaded: {len(self.crypto_items_hd + self.stock_items_hd)} assets')
         elif action == 'reload_privacy':   # after /settings -> Privacy: applies to the next message
             self.load_privacy()
         elif action == 'portfolio':
@@ -4593,7 +4596,8 @@ def run_program():
                         func.pushover(str(error))
                     except Exception as error:
                         func.log_print(f"Command {command.get('cmd')} failed:\n{traceback.format_exc()}", 'ERROR')
-                        func.pushover(f'Command failed: {cl.chat_error_text(error)}')
+                        waits = RELOAD_WAITS if str(command.get('cmd')).startswith('reload_') else ''
+                        func.pushover(f'Command failed: {cl.chat_error_text(error, waits)}')
                     if restart:
                         break
                 if not restart:

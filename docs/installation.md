@@ -230,7 +230,7 @@ This way uses a **terminal**: a window in which you type commands and confirm ea
 
 After the start, the bot sends the CaSa logo with a short message: the version, the number of monitored assets and
 the computer CaSa runs on (network name and operating system in two lines, e.g. `casa-pi` and
-`Debian GNU/Linux 13 (trixie)`). Send `/help` for all commands.
+`Debian GNU/Linux 13 (trixie)`). Send `/help` for a short overview.
 
 For permanent use on a Raspberry Pi,
 [Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is easier: no Python installation,
@@ -417,7 +417,7 @@ How many assets CaSa watches, and the recommended maximum: 8 cryptocurrencies (1
 The computer CaSa runs on: its network name and its operating system
 
 **`All commands: /help`**<br>
-`/help` lists every command
+`/help` shows the most important menus and links to the list of every command
 
 **Three links in the last line**<br>
 **CaSa on GitHub** (the project page), **Support CaSa** (the sponsor page) and **Suggest an idea** (a short form on GitHub for a function you miss; it needs a free GitHub account, and what you write there is public)

@@ -938,7 +938,7 @@ an AI:
 CaSa sends the Guide request for this asset as a text file (the same as `/ai_prompt`). You give it to an AI app such as Claude or ChatGPT. No API costs
 
 **🤖 Guide (API)**<br>
-Only with a Claude API key (the same as `/ai_api_guide`): the answer arrives in the chat, with the decision and, only when it has a real chance, a plan to save
+Only with a Claude API key (the same as `/ai_api_guide`): the answer arrives in the chat, with the decision and, when there is a sensible level to watch, a plan to save, also while the advice is to wait
 
 Both first ask for the language of the answer (English, Deutsch, Français).
 

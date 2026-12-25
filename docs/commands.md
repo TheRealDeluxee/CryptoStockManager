@@ -79,7 +79,7 @@ One menu with three buttons: the profit and loss of your positions today, your t
 One menu with five buttons: which assets CaSa watches, which signals reach you, your plans, your dates and the regular messages
 
 **`/help`**<br>
-A short overview of all commands, with typed examples
+The most important menus at a glance, with links to all commands, the alerts and the glossary
 
 Three things to know:
 
@@ -109,7 +109,7 @@ Three things to know:
 | Get a second opinion from an AI | the button 🤖 Guide (File) or 🤖 Guide (API) below a message |
 | Check that CaSa is running correctly | `/status` |
 | Update, restart or pause CaSa | `/settings` |
-| See all commands | `/help` |
+| Find your way around | `/help` |
 
 ---
 
@@ -298,7 +298,7 @@ are set in [`/strategy`](#strategy).
 ```
 
 Format: `/smart_alert <symbol or name> <on|off>` (`1` and `0` work as well). CaSa answers "…: alarm on. The main
-program reloads." and then lists the assets of the alarm analysis. With a wrong input it shows the buttons.
+program reloads." Another message comes only when that fails. With a wrong input it shows the buttons.
 
 </details>
 
@@ -326,8 +326,8 @@ each signal means: [Understanding alerts and charts](alerts.md).
 
 ### `/event_alert`
 
-Your own dates, such as a central bank meeting. CaSa reminds you one day before at 08:00, with the daily analysis
-of the asset. Quarterly results of your stocks are reminded automatically and need no entry
+Your own dates, such as a central bank meeting. CaSa reminds you one day before, at 08:00 unless you [set another time](configuration.md#schedule-times), with the
+daily analysis of the asset. Quarterly results of your stocks are reminded automatically and need no entry
 ([Features](features.md#events-and-reminders)).
 
 ```
@@ -608,8 +608,8 @@ A number above the free rest is rejected. The shares are shown in the messages f
 
 ### `/plan_alert`
 
-A trading plan for one asset: a buy zone, a sell zone and a stop. CaSa watches the prices and tells you when they
-are reached. A stop in CaSa is a message after the daily close, not an order at your broker. When exactly a plan
+A trading plan for one asset: a buy zone, a sell zone and a stop. CaSa watches the prices and tells you when the
+price turns up again after your buy zone, reaches your sell zone or closes below your stop. A stop in CaSa is a message after the daily close, not an order at your broker. When exactly a plan
 sends a message: [Features](features.md#investment-planning).
 
 ```
@@ -980,7 +980,8 @@ real chart and figures of the day.
 
 ### `/help`
 
-A short overview of the commands by topic, with typed examples. It is not in the command menu; typing it works.
+A short start: the most important menus, and links to this page, to the alerts and to the glossary. It is not in the command menu; typing
+it works.
 
 ```
 /help
@@ -999,10 +1000,13 @@ A small health check of CaSa.
 ```
 
 **What you get back:** at once "Bot running (…). Status of the main program follows (after a running analysis)."
-Then one message: on top the same as the start message (logo, version, number of crypto and stocks, device),
-below it a **Checklist** of what CaSa tests right now, then **Info**, then **Next** with the next scheduled runs
-(`crypto hourly analysis`: the hourly analysis runs for cryptocurrencies only, stocks are analysed once a day).
-The lines are short so that they fit on a phone without a line break.
+Then one message, the most important first:
+
+1. **The result:** "No problems found." or the points to check, each with ⚠.
+2. **Next:** the next scheduled runs (`crypto hourly analysis`: the hourly analysis runs for cryptocurrencies only).
+3. **Watched:** the number of crypto and stocks, your active plans and upcoming dates.
+4. **Checklist:** everything else CaSa tested right now.
+5. **Info:** the computer and some figures.
 
 | Mark | Meaning |
 |---|---|
@@ -1012,7 +1016,8 @@ The lines are short so that they fit on a phone without a line break.
 
 Two buttons below the status:
 
-- **📄 Show log file** sends `logfile.txt`, for example to pass it on for an error analysis.
+- **📄 Show log file** sends `logfile.txt` for your own look. It can hold your assets, holdings and amounts: to report a problem, take the file of
+  [`/report`](#report).
 - **🗑 Clear log file** asks first and then empties the log (also its older part `logfile.old.txt`), so the error
   counts start again.
 
@@ -1050,7 +1055,7 @@ Memory used by CaSa (⚠ from 1 GB)
 Raspberry Pi only, ⚠ from 80 °C
 
 **Log file**<br>
-The entries of the last 3 weeks (or since the log starts) per level, see below
+All entries of the last 3 weeks (or since the log starts) per level, for example `Errors since 04/12: 2`. This is a count of the past, not of what is wrong now, see below
 
 **Yahoo Finance, CoinGecko, Binance**<br>
 One current price from each. Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair
@@ -1084,8 +1089,7 @@ Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` 
 not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.
 
-**Info**, one item per line: transactions, active plans and upcoming dates, the running time, the alarms since
-the start, and a missing CoinGecko or Claude API key.
+**Info**, one item per line: the computer, transactions, the running time, the alarms since the start, and a missing CoinGecko or Claude API key.
 
 **Power (Raspberry Pi 5).** Three more lines show the power of the board now, its average since the start and
 the energy since the start, for example `Power about 3.1 W`, `Avg power since start about 2.6 W` and

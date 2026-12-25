@@ -15,9 +15,11 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 - Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b8 (`beta-0.1.43b8`, 25/12/2026).
 - In no version yet: `/status` with night data, daily jobs, overdue stocks and new errors; deleting a plan or date ends in the list (status.md, first entry).
+- In no version yet: shorter `/help`, `/status` with the result first, no message after a reload that worked, corrected texts (status.md).
+- In no version yet: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,516 tests pass (25/12/2026, about a minute as four processes).
+- 1,546 tests pass (25/12/2026, about a minute as four processes).
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.

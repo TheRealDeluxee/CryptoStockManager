@@ -1446,7 +1446,8 @@ writes `<key>` or `<token>` instead, also inside error messages of libraries, so
 - Errors that a library (e.g. yfinance) only shows in the console are written as well, with the library's name.
 - Lines of an older log can say `WARN` instead of `WARNING` and have no `CRITICAL`.
 - Errors include the full details below the line.
-- Short Telegram connection problems are only one `NETWORK` line (the bot retries on its own).
+- Short Telegram connection problems are only one `NETWORK` line per try (the bot retries on its own; a tap or a command after 1 and
+  3 seconds).
 - A message that cannot be sent after three more tries (5, 15 and 45 seconds) is kept with its chart and tried
   again every 2 minutes for up to 24 hours ("not sent, no connection: kept"); newer messages wait behind it, a late
   message says when it was written, and one older than 24 hours is dropped with an `ERROR` line. Kept messages

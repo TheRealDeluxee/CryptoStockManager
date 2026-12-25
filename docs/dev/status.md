@@ -10,6 +10,16 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   times of `config.ini` on Monday to Friday, `main.recent_errors` the log of the last 24 hours. Buttons `pld|`, `pldy|`, `pldn|` (dates: `evd|` ...) end
   in the short list; `pldel|` ... below an alert and in older messages answer as before. Not seen in the real Telegram or on the Pi.
 
+- **Texts after an outside review** (25/12/2026, the user's "Ja" to nine points, in no version yet). `/status`: result and points to check, Next, Watched,
+  Checklist (without the ⚠ lines, which stand on top), Info. `/help` 480 -> about 100 words; `docs/commands.md` holds every command and
+  `tests/test_user_texts.py` checks that. `reload_transactions` / `reload_assets` write to the log only; a failure answers `RELOAD_WAITS`. The reminder time comes
+  from `cl.reminder_time`. `readme.md`: five new points of the stable version, the test version and the rest folded. The user wants the texts left alone after
+  this: change them only for a real user problem, a new function or a factual error. Alert texts, Guide requests, situations and the glossary were not touched.
+- **A tap or command is tried again after a short network problem** (25/12/2026, in no version yet). Two taps failed on the Pi with `httpx.ReadError` and
+  `httpx.ConnectError`. `telegram_bot._Request` repeats after 1 and 3 seconds: every call when no connection was made, otherwise only answers to taps and edits
+  of a message (`_REPEATABLE`), never a new message. `_with_retry` (alarms) keeps its own tries. `_on_error` answers `TELEGRAM_BROKE_OFF` and writes one
+  `NETWORK` line instead of a traceback. Not seen on the Pi; why the connection drops there is not known.
+
 Beta 0.1.43b8 (25/12/2026) holds the next two points.
 
 - **`/notifications` with states and short lists (25/12/2026, the user's "Ja"):** `telegram_bot.py` (`_ALERT_MENU`, `_alerts_view`, `_alert_state`, `_plans_view`, `_dates_view`, `_entry_view`, `_list_view`, `_show_page`, `_upcoming_events`). Tests: `tests/test_notifications_menu.py` (25; 24 fail on the program before). Not seen in the real Telegram.

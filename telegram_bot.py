@@ -27,6 +27,7 @@ import types
 from queue import Empty
 import classes as cl
 import func
+import httpx
 from datetime import datetime, timedelta
 from multiprocessing import Queue
 from typing import Dict
@@ -36,6 +37,7 @@ from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardBut
 from telegram.ext import (Application, ApplicationHandlerStop, CommandHandler, CallbackQueryHandler, ContextTypes,
                           MessageHandler, TypeHandler, filters)
 from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter, TelegramError
+from telegram.request import HTTPXRequest
 
 # console lines like those of logfile.txt (time, INFO/WARN/ERROR, a library's name); main program and bot
 _console = logging.StreamHandler()
@@ -242,6 +244,37 @@ def _retry_seconds(error):
     return wait.total_seconds() if isinstance(wait, timedelta) else float(wait)
 
 
+TELEGRAM_TAP_PAUSES = (1, 3)   # seconds before each further try of a tap or a command (the user is waiting)
+# doing these twice changes nothing: safe to repeat even when Telegram may have carried out the first try
+_REPEATABLE = ('answerCallbackQuery', 'editMessageText', 'editMessageMedia', 'editMessageCaption', 'editMessageReplyMarkup')
+_own_retry = contextvars.ContextVar('own_retry', default=False)   # inside _with_retry, which repeats by itself
+
+
+class _Request(HTTPXRequest):
+    """The connection to Telegram for everything but asking for new commands: a short network problem is tried again after
+    TELEGRAM_TAP_PAUSES (25/12/2026: a tap ended with "httpx.ConnectError"). Without a connection nothing was sent, so every
+    call may be repeated; when the answer was lost only those of _REPEATABLE, or a message would come twice."""
+
+    async def do_request(self, url, method, *args, **options):
+        name = url.rsplit('/', 1)[-1]
+        pauses = () if _own_retry.get() else TELEGRAM_TAP_PAUSES
+        for number in range(len(pauses) + 1):
+            try:
+                code, content = await super().do_request(url, method, *args, **options)
+            except NetworkError as error:
+                not_sent = isinstance(error.__cause__, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout))
+                if number == len(pauses) or not (not_sent or name in _REPEATABLE):
+                    raise
+                func.log_print(f"Telegram: network error ({error}) at {name}, try {number + 2} of {len(pauses) + 1} "
+                               f"in {pauses[number]} s", 'NETWORK')
+                await asyncio.sleep(pauses[number])
+                continue
+            if number and code == 400 and name in _REPEATABLE and (
+                    name == 'answerCallbackQuery' or b'message is not modified' in content):
+                return 200, b'{"ok":true,"result":true}'   # the first try had arrived, only its answer was lost
+            return code, content
+
+
 async def _with_retry(send):
     """One Telegram call with retries as in freqtrade's Telegram module: "too many requests" (RetryAfter) waits as
     long as Telegram asks, at most TELEGRAM_FLOOD_TRIES times; a network error or timeout is tried again after the
@@ -251,6 +284,7 @@ async def _with_retry(send):
     flood = network = 0
     pauses = _network_pauses.get()
     while True:
+        own = _own_retry.set(True)
         try:
             return await send()
         except RetryAfter as error:
@@ -270,6 +304,8 @@ async def _with_retry(send):
             func.log_print(f"Telegram: network error ({error}), try {network + 1} of {len(pauses) + 1} in {wait} s",
                            'NETWORK')
             await asyncio.sleep(wait)
+        finally:
+            _own_retry.reset(own)
 
 
 async def _send_photo(app, path, **options):
@@ -680,57 +716,31 @@ def _cmdq(app: Application) -> Queue:
 
 
 # Telegram HTML: commands as plain text are tappable, examples in monospace.
-HELP_TEXT = (
-        "<b>Analysis</b>\n"
-        "/analyse – daily analysis of one asset (choose via buttons)\n"
-        "🤖 Guide (File), Guide (API) – AI buttons below every alarm, info and /analyse: the same request once as a file "
-        "for an AI app such as Claude or ChatGPT (no API costs), once answered here (Claude API key); a plan is suggested only when it "
-        "has a real chance, the dates of the next weeks can be saved as reminders. First you choose the language of the answer "
-        "(English, German or French)\n"
-        "\n"
-        "<b>Alarms and dates</b>\n"
-        "/notifications – one menu with five buttons, each shows its state:\n"
-        "  Watchlist (/smart_alert) – which assets the alarm analysis watches; below the list ➕ New asset "
-        "(/new_asset) adds stocks, ETFs, commodities or coins to assets.ini, also several in one line, and 🗑 Remove asset "
-        "takes one out\n"
-        "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
-        "  Buy and sell plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
-        "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
-        "  Reports – evening summary, weekly result, monthly report, update note and strategy check: on, silent or off\n"
-        "\n"
-        "<b>Portfolio</b>\n"
-        "/portfolio – one menu with three buttons:\n"
-        "  Overview (/overview) – daily P&amp;L table and the 13-week trading result now\n"
-        "  Transactions (/transactions) – all transactions; below them Buy, Sell and Sell all (/record, also in "
-        "one line) and the transactions of one asset\n"
-        "  Strategy (/strategy) – target weights of your stocks and ETFs: tap an asset, type the %, see what is "
-        "still free; Strategy text (your own rules, read and change) and Risk profile for the Guide; Strategy check (File): your whole "
-        "list in one file for an AI app\n"
-        "\n"
-        "<b>System</b>\n"
-        "/settings – one menu with six buttons:\n"
-        "  Status (/status) – checklist of CaSa's functions, next runs\n"
-        "  Update (/update) – look for a new CaSa version now (otherwise daily at 19:30) and install it\n"
-        "  Restart (/restart) – restart the program\n"
-        f"  Pause (/pause) – Telegram stops on this CaSa for 1 to {TELEGRAM_PAUSE_MAX} minutes: no commands, its "
-        "messages follow afterwards; to test CaSa on a PC with the same bot\n"
-        "  Demo (/demo) – a sample alarm after 10, 30 or 60 seconds, marked as a demo, to show or record CaSa\n"
-        "  Privacy – hide quantities, average cost and euro amounts of your positions: in CaSa's messages, in "
-        "the Guide request, or both (percentages instead)\n"
-        "/report – report a problem: the link to the bug report form on GitHub with version and packages filled "
-        "in, and a file with the last log lines (keys and amounts replaced); CaSa itself sends nothing to GitHub\n"
-        "\n"
-        "<b>Examples</b> (symbol or name from assets.ini)\n"
-        "<code>/record buy Qualcomm 300 2 14/11/2026</code>\n"
-        "<code>/record sell bitcoin 650 0.01</code>\n"
-        "<code>/record sellall Qualcomm 312</code>\n"
-        "<code>/analyse Rheinmetall</code>\n"
-
-        "<code>/smart_alert goog on</code>\n"
-        "<code>/event_alert Nvidia 17/11/2026 Q3 earnings</code>\n"
-        "<code>/plan_alert TSMC 312.15 358.93 305.00 1/4 after a rebound</code>\n"
-        "<code>/transactions Rheinmetall</code>\n"
-        "<code>/pause 45</code>"
+_DOCS_URL = func.GLOSSARY_URL.rpartition('/')[0]
+HELP_TEXT = (   # short on purpose (the user, 25/12/2026): every command with its examples is in docs/commands.md
+    "<b>CaSa – quick help</b>\n"
+    "New here? /demo shows a sample alert.\n"
+    "\n"
+    "<b>Analysis</b>\n"
+    "/analyse – check one of your assets now. Below the answer, 🤖 Guide gives you an AI assessment.\n"
+    "\n"
+    "<b>Notifications</b>\n"
+    "/notifications – what CaSa watches for you: your watchlist, signals, buy and sell plans, dates and reports.\n"
+    "/new_asset – add a stock, ETF, commodity or coin.\n"
+    "\n"
+    "<b>Portfolio</b>\n"
+    "/portfolio – your profit and loss, your transactions and your strategy.\n"
+    "\n"
+    "<b>Settings</b>\n"
+    "/settings – status, update, restart, pause and privacy.\n"
+    "\n"
+    "<b>Something does not work?</b>\n"
+    "/status checks CaSa, /report helps you to report a problem.\n"
+    "\n"
+    "<b>Read more</b>\n"
+    f'<a href="{_DOCS_URL}/commands.md">All commands with examples</a>\n'
+    f'<a href="{_DOCS_URL}/alerts.md">Understanding alerts and charts</a>\n'
+    f'<a href="{func.GLOSSARY_URL}">Glossary: every figure explained</a>'
 )
 
 
@@ -767,12 +777,14 @@ async def _cb_logfile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     size = os.path.getsize(func.LOG_FILE) / 1024
     with open(func.LOG_FILE, 'rb') as file:
         await query.message.reply_document(file, filename=os.path.basename(func.LOG_FILE),
-                                           caption=f'Log file ({size:,.0f} KB): for an error analysis, pass it on '
-                                                   'or attach it to a question.')
+                                           caption=f'Log file ({size:,.0f} KB), for your own look.\nIt can hold '
+                                                   'personal data: your assets, holdings and amounts.\nTo report a problem, '
+                                                   'use the file of /report: keys and amounts are replaced there, the names '
+                                                   'of your assets are not.')
 
 
 async def _cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.message.reply_text(HELP_TEXT, parse_mode="HTML")
+    await update.message.reply_text(HELP_TEXT, parse_mode="HTML", link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 
 async def _cmd_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -867,7 +879,7 @@ async def _reply_asset_buttons(update, cmd, question):
 _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
                    'ai': 'Creating the Guide file for {name} …',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
-                                  'if it has a real chance … (about 1 minute)',
+                                  'when there is a sensible level to watch … (about 1 minute)',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
 
 
@@ -1044,7 +1056,7 @@ async def _cmd_ai_decision(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 
 async def _cmd_ai_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /ai_api_plan: the Guide now includes the plan (only when it has a real chance)
+    # /ai_api_plan: the Guide now includes the plan (when there is a sensible level to watch)
     await _run_ai(update, context, 'ai_decision')
 
 
@@ -1976,7 +1988,7 @@ def _event_saved(app, name, date):
     elif days_left == 0:
         when = 'The event is today: no reminder (reminders come one day before).'
     else:
-        when = 'Reminder with daily analysis one day before the event at 08:00.'
+        when = f'Reminder with daily analysis one day before the event at {cl.reminder_time()}.'
     return f"Event saved: {date:%d/%m/%Y} {name}\n{when}"
 
 
@@ -2715,7 +2727,7 @@ def _plans_view():
             state = 'breakout'
         entries.append((plan['name'], f': {state}', f"plg|o|{plan['key']}"))
     entries = [(p['name'], ': problem', f"plg|o|{p['key']}") for p in problems if not p['done']] + entries
-    return _list_view('Buy and sell plans', 'CaSa writes to you when a price reaches your buy-zone, your sell-zone or your stop.'
+    return _list_view('Buy and sell plans', 'CaSa writes to you when a price turns up after your buy-zone, reaches your sell-zone or closes below your stop.'
                       + ('\nTap a plan to see it.' if entries else '\nNo plan yet.'), entries,
                       InlineKeyboardButton('➕ Add plan', callback_data='plg|add'), '/plan_alert')
 
@@ -3712,6 +3724,11 @@ async def _post_stop(app):
                 pass
 
 
+TELEGRAM_BROKE_OFF = ('The connection to Telegram broke off for a moment, so the answer is missing.\n'
+                      'What you tapped or typed may already be done.\n'
+                      'What to do: open the page again and look. If it is not done, do it once more.')
+
+
 def _error_place(update):
     """Where an error happened, for the log: the command or the kind of button. Never the text itself: it can be a purchase, a
     plan or your own rules, and the last lines of the log are part of a problem report (/report)."""
@@ -3734,6 +3751,15 @@ async def _on_error(update, context):
     if isinstance(error, NetworkError) and not (isinstance(update, Update) and update.effective_message):
         func.log_print(f"Telegram connection problem, retrying automatically: {type(error).__name__}: "
                        f"{str(error).strip()[:120]}", 'NETWORK')
+        return
+    if isinstance(error, NetworkError) and not isinstance(error, BadRequest):   # all tries of _Request failed
+        func.log_print(f"Telegram command {_error_place(update)!r} without an answer: {type(error).__name__}: "
+                       f"{str(error).strip()[:120]}", 'NETWORK')
+        if _authorized(update, context.application.bot_data['chat_id']):
+            try:
+                await update.effective_message.reply_text(TELEGRAM_BROKE_OFF)
+            except NetworkError:   # still no connection: the line in the log says it
+                pass
         return
     logging.error('Error in Telegram command', exc_info=error)
     # Also in logfile.txt (the console window is often not visible), with the full traceback
@@ -3781,7 +3807,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
 
     _ensure_csv_exists()
 
-    builder = Application.builder().token(token).post_init(_post_init).post_stop(_post_stop)
+    builder = Application.builder().token(token).request(_Request()).post_init(_post_init).post_stop(_post_stop)
     app = builder.build()
 
     app.bot_data["notify_q"] = notify_q

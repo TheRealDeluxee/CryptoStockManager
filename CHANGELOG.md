@@ -15,10 +15,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- `/status` starts with the result and the points to check, then the next runs and what CaSa watches; the technical part comes last. The counts of the log say "since", because they are a look back and not what is wrong now
+- `/help` is a short start with links to all commands, the alerts and the glossary, instead of a list of everything
+- After a recorded transaction or a changed watchlist no second, technical message follows. When CaSa cannot take over a change, it says so and names what to do
+- The file from **Show log file** comes with a word on the personal data in it, and names the file of `/report` for a problem report
 - After deleting a plan or a date in its list, or after Cancel, the list is shown again, so you can delete the next one at once. Below an alert nothing changes
 
 ### Fixed
 
+- A tap or a command ended with "The command failed: httpx.ConnectError" when Telegram could not be reached for a moment. CaSa now tries again after 1 and 3 seconds, but never when a message could come twice. If it still fails, a plain sentence says what to do
+- Texts that did not match what CaSa does: the page of the plans promised a message at the buy zone (it comes when the price turns up after it), the Guide said it suggests a plan only with a real chance, and saved dates always named 08:00, also with another time in `config.ini`
 - `/status` never said that the daily analysis of the stocks was overdue. It does now, and a weekend does not count as a delay
 - `/status` showed ✅ for errors in the log, however many there were. New errors of the last 24 hours are now marked with ⚠
 

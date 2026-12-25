@@ -223,33 +223,47 @@ Which file does what.
 
 CaSa is updated often. The stable version is **0.1.42**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
-**Updates in December 2026**
+**New in the stable version, December 2026**
 
-- The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. (beta)
-- You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**). (beta)
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). If you want, it comes by itself once a month. (beta)
-- An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late. (beta)
-- The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait". (beta)
-- A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example. (beta)
+- **Chart Activity** in every message: one number from 0 to 15 that says how unusual today's chart is for this asset.
+- **Situation** says in plain words what is happening, for example "No. 9 Breakout". The page [Situations](docs/situations.md) explains each one.
+- `/new_asset` adds a stock, ETF, commodity or coin in the chat, without opening a file.
+- `/portfolio` shows your profit and loss, your transactions and your strategy in one menu.
+- `/report` helps you to report a problem.
+
+<details>
+<summary><b>In the test version only (beta)</b></summary>
+
+You get these with the next stable version, or now with the test version.
+
+- The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.
+- You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). If you want, it comes by itself once a month.
+- An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late.
+- The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
+- A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.
+- `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. For a newly listed stock CaSa says how many trading days are still missing for an analysis.
+
+</details>
+
+<details>
+<summary><b>More updates in December 2026</b></summary>
+
 - Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day.
 - A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". The folded part of the message explains it in plain words and says whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast.
 - **Rising, falling and sideways phases** of the price are named in the message. The newest phase can still change with the next days.
 - The folded part **What do these indicators mean?** is shorter and easier to read: figures that belong together are explained together, in plain words.
 - The bars in the table are easier to read: a full green bar is always good, an almost empty red one always bad.
 - The daily chart says whether much was traded: `2×` next to the volume bars means twice as much as usual.
-- Something does not work? The command `/report` opens a form for your report, with your version already filled in.
 - On Windows the installer asks whether you want the stable version or a test version, when one is out.
 - A new button below an analysis shows the **last 100 hours as candles**, for stocks and coins. The hourly alerts for coins have candles too.
 - A deleted asset or a faulty line in one of your files no longer stops your other plans and dates. CaSa tells you in the chat what is wrong and what to do, also when it cannot start.
-- You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
-- `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. For a newly listed stock CaSa says how many trading days are still missing for an analysis. (beta)
 - You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it.
 - For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money.
 - You can read and change your own rules for the AI in the chat, without opening a file.
 - When everything your own buying rules ask for is there, the AI assessment says so plainly, also in the note of the plan it suggests.
 - Your assets are in alphabetical order wherever you choose one in the chat.
 - The strategy page shows only the stocks you have set a target for; the others are behind one button.
-- Everything about your own positions is in one menu: `/portfolio` shows the overview, your transactions with the buttons to record a buy or a sale, and your target weights.
 - Every menu of the bot has a way back: "Back" shows the menu again, "Cancel" ends a choice.
 - A trading plan can tell you when the price closes above a level you set, for example a resistance.
 - The monthly report of the AI assessment says how often it came with a plan.
@@ -265,6 +279,8 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 - You can set how much of each stock or ETF you want to own, and write down your own rules for the AI.
 - Prices are checked before anything is calculated. A price that is too old sends no alarm.
 - A sample alarm shows what CaSa sends before you add your own assets. An [article](docs/backtest.md) says openly what the tests of the alerts found.
+
+</details>
 
 <details>
 <summary><b>Updates in November 2026</b></summary>

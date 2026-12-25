@@ -1291,11 +1291,19 @@ def add_events(symbol, items, path="events.ini", assets_path="assets.ini"):
     return results
 
 
+def reminder_time(path='config.ini'):
+    """The time of the reminders (config.ini [schedule] event_reminder); the default when it cannot be read."""
+    try:
+        return read_schedule(path)['event_reminder']
+    except (OSError, ValueError, configparser.Error):
+        return SCHEDULE_DEFAULTS['event_reminder']
+
+
 def events_saved_text(name, results):
     """Answer after saving several dates: one line per date with its result, then when the reminder comes."""
     lines = [f"Dates for {name}:"] + [f"{date} {text}: {result}".replace(' :', ':') for date, text, result in results]
     if any(result == 'saved' for _, _, result in results):
-        lines.append('Reminder with daily analysis one day before each date at 08:00.')
+        lines.append(f'Reminder with daily analysis one day before each date at {reminder_time()}.')
     return '\n'.join(lines)
 
 

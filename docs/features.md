@@ -277,7 +277,7 @@ Say how much of each stock or ETF you want to own. Alerts then show how many eur
 How: `/strategy`
 
 **Trading plan**<br>
-A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price gets there. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set<br>
+A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price turns up after your buy zone, reaches your sell zone or closes below your stop. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set<br>
 How: `/plan_alert`
 
 **Loss limit**<br>
@@ -463,7 +463,7 @@ and no tests, and knowing the terms is no promise of better returns.
 | **Quarterly results** of your stocks | Automatic: a reminder one day before, with the analysis of the day. Nothing to set up |
 | **Your own dates**, such as a central bank meeting | `/event_alert`, or the button 📅 Save dates below a Guide answer |
 
-Reminders arrive at 08:00 on the day before. More: [events.ini](configuration.md#eventsini-optional).
+Reminders arrive on the day before, at 08:00 unless you set another time. More: [events.ini](configuration.md#eventsini-optional).
 
 <details>
 <summary>Limits of the dates</summary>
