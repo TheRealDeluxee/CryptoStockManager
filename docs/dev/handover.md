@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b26 (`beta-0.1.43b26`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b27 (`beta-0.1.43b27`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -85,7 +85,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
    (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.
-3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. commands, configuration, installation, faq and project-structure against the program (eleven places corrected), the other pages as well (twelve). the review of the code (five faults, corrected in beta 0.1.43b26, status.md, first entry). Next: about a day of 0.1.43b26 on the Pi without a fault, then propose the release; with the release "Latest Version" and the beta block of the readme. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
+3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. commands, configuration, installation, faq and project-structure against the program (eleven places corrected), the other pages as well (twelve). the review of the code (five faults, corrected in beta 0.1.43b26, status.md, first entry). Next: about a day of 0.1.43b26 / b27 (b27 only renames a button) on the Pi without a fault, then propose the release; with the release "Latest Version" and the beta block of the readme. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
    matplotlib and not that part. Look again and raise it when a fix is out.
 4. **Real Guide answers, read with the user** (API about 0.30 USD each, nine answers about 2.70 USD, ask first). API: plan block, "No purchase yet:", the day to
    check again, the line about the risk profile. File: one for a held stock, with a complete entry pattern (an optional retest is never a missing part). Then
