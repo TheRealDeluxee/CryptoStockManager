@@ -4,13 +4,13 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
-- **`/screening`: the last Daily Screening with one tap** (25/12/2026, the user's order; in no version yet). `main.screening_table` (stored rows, times, gaps), `screening_text`, `send_screening`;
-  `daily_runs` and `daily_stale` are new in `daily_results.pkl` (an older CaSa ignores them, an older file is read). The evening summary is unchanged. Tests: `tests/test_screening.py`. Not seen in the
+- **`/screening`: the last Daily Screening with one tap** (25/12/2026, the user's order; beta 0.1.43b13). `main.screening_table` (stored rows, times, gaps), `screening_text`, `send_screening`;
+  `daily_runs` and `daily_stale` are new in `daily_results.pkl` (an older CaSa ignores them, an older file is read). Tests: `tests/test_screening.py`. Not seen in the
   real Telegram. Risk and Company (`item.ratings` of the analysis, `func.company_short`, `daily_ratings`) stand there instead of the bar; a button below opens the page of the strategy check, another the strategy overview
   (`send_screening('strategy')`, `_strategy_rows`, `func.strategy_groups`, `func.create_strategy_image`, `strategy_observations`; shares through `main.positions_now`, the same code as the daily P&L).
   Rank and green first row are gone from `create_table_image`, so from the evening table too; its picture in the docs is drawn by `draw_screening.py` (private tools). Extensions: `architecture.md`, "/screening".
 
-- **One time for an update in all texts** (25/12/2026, the user's "Ja"; in no version yet): `func.UPDATE_TIME`. The 2–5 minutes are an estimate; measure at the update to 0.1.43b12 in the log of the Pi.
+- **One time for an update in all texts** (25/12/2026, the user's "Ja"; beta 0.1.43b13): `func.UPDATE_TIME`. The 2–5 minutes are an estimate; measure at the update to 0.1.43b12 in the log of the Pi.
 
 - **Eleven packages raised** (25/12/2026, the user's order; beta 0.1.43b12): `requirements.txt`. The whole suite passes with them on Windows with Python 3.13.7, 3.14.11 and 3.15.3. For the Pi (aarch64) wheels exist for
   all of them, not installed there yet. `pip-audit`: only pillow 13.0.0, CVE-2026-137940 (a division in ImageMath with a crafted TIFF), no fixed version; CaSa uses no ImageMath and opens no pictures from outside.
