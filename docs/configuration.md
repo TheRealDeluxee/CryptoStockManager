@@ -401,8 +401,8 @@ and `loss_limit` need your position and only come for assets you hold anyway.
 No signal showed a proven edge in the backtest; an alarm is a reason to look, not a decision. What each signal
 means and how it did: [Understanding alerts and charts](alerts.md) and [the backtest](backtest.md).
 
-**In Telegram:** `/smart_alert_config` explains each signal in one line and has one button per signal; a tap
-opens it with all choices at once (📈 / 🪙 alarm, info, off; 👁 all assets or 💼 only yours), a choice rewrites
+**In Telegram:** `/smart_alert_config` has one button per signal. A tap opens its page with a short explanation and
+all choices at once: Alarm, Info or Off for stocks and for crypto, and All assets or Only mine. A choice rewrites
 only that line. The change applies from the next analysis on, without `/restart`.
 
 **Fewer messages:** set the infos you do not want for watched assets to `portfolio_only`, in the file or on the
@@ -572,7 +572,8 @@ version that follows it.
 ### assets.ini
 
 All assets known to the program. You add an asset with [`/new_asset`](commands.md#new_asset) in Telegram or by
-writing a line into this file; removing one and the comparison index are done in the file. Crypto symbols are CoinGecko ids, stock
+writing a line into this file, and remove one with `/notifications` → **Watchlist** → **🗑 Remove asset** or in the
+file. The comparison index is set only in the file. Crypto symbols are CoinGecko ids, stock
 symbols are Yahoo Finance symbols. Names should have at most about 15 characters; longer names are shortened with
 "…" in the daily screening.
 
@@ -1041,7 +1042,7 @@ amounts and is noted in the log. What the switches do not cover: [Privacy](../PR
 
 #### `[reports]`: the regular messages
 
-Four messages come by themselves. Each has one line with `on` (with sound), `silent` (without sound) or `off`
+Five messages can come by themselves; the strategy check is off until you switch it on. Each has one line with `on` (with sound), `silent` (without sound) or `off`
 (not sent); the easy way is `/notifications` → **Reports**.
 
 **`evening_summary`**<br>
@@ -1129,7 +1130,7 @@ written):
 - The section `[schedule]`, or its lines `trading_result` and `quality_list`.
 - The section `[beta]` with all three switches on `no`.
 - The section `[privacy]` with both switches on `no`.
-- The section `[reports]` with all four messages `on`.
+- The section `[reports]` with four messages `on`, `strategy_check = off` and `strategy_check_language = en`.
 - The section `[pictures]` with `mode = light`.
 - `strategy.txt` and `ai_prompt.txt` when they are missing.
 - The Binance pair of a crypto line in `assets.ini` that has none.
@@ -1210,7 +1211,7 @@ meant to be changed, if you want to.
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
 | `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
-| `daily_results.pkl` | The last daily analysis, so that `/portfolio` and `/screening` work right after a restart |
+| `daily_results.pkl` | The last daily analysis, so that `/overview` and `/screening` work right after a restart |
 | `sent_alarms.json` | The alarms, today's date reminders and the notes about newly listed assets already sent, so that a restart sends nothing twice |
 | `outbox` | Alarms and plan alerts that Telegram has not confirmed yet; they are sent after a restart |
 | `version_history.csv` | One line each time CaSa starts with another version; never cut |
@@ -1256,7 +1257,8 @@ overwritten.
 - `{personal_risk}`: your position in euro (loss to stop-plan, a fall like the largest of five years).
 - `{investment_risk}`: CaSa's risk class 1–7 with the comparison with the world stock market.
 - `{stress}`: the market stress (stocks) or the Crypto Fear & Greed index (Bitcoin).
-- `{horizon}` and `{lookback}`: the time spans (stocks: 60 and 100 trading days, crypto: 90 and 100 days).
+- `{horizon}`: the time span (stocks: 60 trading days, crypto: 90 days).
+- `{lookback}`: only the unit, "trading days" or "days"; the number 100 stands in the template before it.
 - `{score}`: Chart Activity, every situation of the day with its number and first day, and the phase of the price.
 - `{volume_basis}`: where the volume comes from, and how many times the usual volume was traded on the last day.
 - Your own template does not get new data by itself: after an update the log names the placeholders it does not have
@@ -1488,12 +1490,12 @@ writes `<key>` or `<token>` instead, also inside error messages of libraries, so
 </details>
 
 Every 6 hours a **health check** is written to the log (not sent to Telegram): uptime, Telegram bot, last run of
-each analysis, alarms since the start, price alerts, memory, free disk space and log size. If something looks
+each analysis, alarms since the start, plan alerts, memory, free disk space and log size. If something looks
 wrong (bot stopped, hourly analysis older than 2 h, analyses failing, less than 1 GB disk space), the line is a
 `WARNING` with the problems at the end:
 
 ```text
-2026-11-19 12:00:00  INFO      Health check: up 3 d 5 h, bot ok, crypto 100h 19/11 11:43 6/6 ok, stocks 100d 19/11 09:30 14/14 ok, alarms since start 2, price alerts 1, memory 172 MB, disk free 21.4 GB, log 42 KB
+2026-11-19 12:00:00  INFO      Health check: up 3 d 5 h, bot ok, crypto 100h 19/11 11:43 6/6 ok, stocks 100d 19/11 09:30 14/14 ok, alarms since start 2, plan alerts 1, memory 172 MB, disk free 21.4 GB, log 42 KB
 ```
 
 Useful searches, e.g. on a Raspberry Pi: `grep -a "CaSa 0" logfile.txt | tail` (starts and versions),
@@ -1514,7 +1516,7 @@ before next to it with `.bak` at the end:
 
 | Copy | Written when |
 |---|---|
-| `assets.ini.bak` | You add an asset with `/new_asset`, or CaSa fills in the Binance pair of a crypto line |
+| `assets.ini.bak` | You add an asset with `/new_asset` or remove one with **🗑 Remove asset**, or CaSa fills in the Binance pair of a crypto line |
 | `strategy.txt.bak` | You change the strategy text in Telegram |
 | `config.ini.bak` | The Windows wizard changes your settings |
 | `planalert.ini.bak` | CaSa converts the prices of a plan after a stock split |

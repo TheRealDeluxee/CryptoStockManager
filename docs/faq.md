@@ -33,7 +33,7 @@ well-known stock, marked as a demo, without any holdings entered.
 
 **Can I use CaSa without entering my portfolio?**
 Yes. Alerts, charts and analyses work with the list of assets you want to watch. Your buys and sells are only needed
-for profit and loss, the evening summary and the loss limit.
+for profit and loss, also in the evening summary, and for the loss limit.
 
 ## Money and safety
 

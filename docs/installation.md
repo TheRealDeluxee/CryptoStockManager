@@ -468,7 +468,7 @@ do: in the test on ten years of past prices no signal had a proven advantage ([t
 ### 5. Your portfolio: `/record` and `/portfolio`
 
 This step is optional. Alerts, charts and analyses work without it; your buys and sells are only needed for profit
-and loss (P&L), the evening summary and the loss limit. CaSa has no connection to a bank or broker: you record
+and loss (P&L), also in the evening summary, and for the loss limit. CaSa has no connection to a bank or broker: you record
 your transactions yourself.
 
 1. Send `/record` (or `/portfolio` → **Transactions**). CaSa asks `What do you want to record?` with the buttons **🟢 Buy**, **🔴 Sell** and

@@ -85,7 +85,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
    (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.
-3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. Open: the pages against the program, the review of the code. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
+3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. commands, configuration, installation, faq and project-structure against the program (eleven places corrected). Open: the other pages, the review of the code. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
    matplotlib and not that part. Look again and raise it when a fix is out.
 4. **Real Guide answers, read with the user** (API about 0.30 USD each, nine answers about 2.70 USD, ask first). API: plan block, "No purchase yet:", the day to
    check again, the line about the risk profile. File: one for a held stock, with a complete entry pattern (an optional retest is never a missing part). Then

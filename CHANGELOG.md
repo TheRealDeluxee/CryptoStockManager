@@ -17,6 +17,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 - [Privacy](PRIVACY.md): the program files of a new version may be loaded already with the note about it; they are installed only after your tap
 - [Telegram commands](docs/commands.md#strategy): the limit of a target stands where targets are explained
+- Telegram commands, Configuration, FAQ and Installation: eleven outdated places corrected after a comparison with the program, for example names of buttons and how to remove an asset
 
 ## [0.1.43b25] – 2026-12-25 (beta)
 

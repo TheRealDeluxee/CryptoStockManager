@@ -287,7 +287,8 @@ reloads. In the menu you find it as the button **➕ New asset** below the list 
 
 CaSa checks each one and shows a list: what it found, with the price, and what it leaves out, with the reason. One
 wrong symbol does not stop the others. It also says how many assets would then be on and how many are recommended.
-Then you save all of them with one tap, on or off. The names come from Yahoo Finance.
+Then you save all of them with one tap, on or off. The names of stocks and ETFs come from Yahoo Finance; a coin is named after its
+CoinGecko id.
 
 <details>
 <summary>In one line, the right symbol, what stays in the file</summary>
@@ -1299,11 +1300,11 @@ also type the minutes as a message.
 
 **Typed, or reached through a button**
 
-- [`/smart_alert`](#smart_alert) – Assets on or off for the alarm analysis. Also: button Assets
-- [`/new_asset`](#new_asset) – Add an asset to `assets.ini`. Also: button New asset below Assets
+- [`/smart_alert`](#smart_alert) – Assets on or off for the alarm analysis. Also: button Watchlist
+- [`/new_asset`](#new_asset) – Add an asset to `assets.ini`. Also: button New asset below Watchlist
 - [`/smart_alert_config`](#smart_alert_config) – Alarm, info or off per signal. Also: button Signals
 - [`/event_alert`](#event_alert) – Show, add and delete dates. Also: button Dates
-- [`/plan_alert`](#plan_alert) – Show, add and delete trading plans. Also: button Plans
+- [`/plan_alert`](#plan_alert) – Show, add and delete trading plans. Also: button Buy and sell plans
 - [`/overview`](#overview) – Daily profit and loss, 13-week trading result. Also: button Overview
 - [`/transactions`](#transactions) – All transactions or those of one asset, with the buttons to record one. Also: button Transactions
 - [`/record`](#record) – Record a buy, a sale or the sale of a full position. Also: buttons below Transactions
