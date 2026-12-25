@@ -22,7 +22,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,590 tests pass (25/12/2026, about half a minute as eight processes).
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
-- Open idea of the user (25/12/2026, first discussed outside, nothing decided): does the Guide say "wait" too often? A test on past days with hidden outcomes; read `caution-test.md` first.
+- Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is built, not in a version yet: look at a real Guide answer with it.
+- Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.

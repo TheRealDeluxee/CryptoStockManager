@@ -305,6 +305,15 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   confirmation had no edge either (chart pattern breakouts, 28/11/2026), so no entry rule is presented as a
   forecast; the stop rests only on a confirmed swing low, and the size follows the user's loss budget. CaSa's Guide
   examples were made neutral; personal rules stay in `strategy.txt`, not in the template.
+- **Entry rules: no new rule, but a conflict to name** (25/12/2026, `docs/dev/backtesting.md`): breakout, near stop and a ratio of 2:1 almost exclude
+  each other (all rules in 1 % of the random days in a fall). No single rule showed a protection beyond the stop and the size of the position, and buying in steps
+  was only a smaller position; 81 new stocks and the comparison with the world ETF gave no other picture. So no entry is presented as better; the limits of the profiles stay; a breakout or retest that the own text only prefers
+  is no condition, CaSa works the conflict out (`main.entry_check_text`, one line below the profile in the request) and the Guide names it when it matters. A purchase today is judged at
+  today's price (`_profile_line`), "not yet" at the level the plan waits for. The rating never sees the profile's limits as a reason. Not tried with a paid answer.
+  The exact ratio decides (`classes.ratio_reaches`), 1.96:1 is not 2:1. With the same stop and target a later entry only has a smaller ratio; "enough after a breakout" exists only with a new
+  target, the level above the broken resistance, and the line says so.
+- **Losses above the plan** (25/12/2026, `docs/dev/backtesting.md`): mostly the wait for the daily close, in the worst cases also gaps. stop-plan stays a daily close; an emergency order at the
+  exchange below it was tested and not taken over (25/12/2026). Open research: `backtesting.md`, "Open research".
 - **Hold needs its own reason** (10/12/2026, after an external review of a Bitcoin answer): the Guide justified
   "Hold" only with the missing entry pattern, which says nothing about keeping a position. Holding and adding are
   now judged apart; a long-term reason is checked by the AI itself, because the user's strategy does not name one

@@ -29,3 +29,6 @@ date;test;trials;counted;script
 23/12/2026;Chart Activity 0-15 and the situation;10;planned 8: two alarms and six situations, no edge (DSR <= 0.06), plus the old form of the two alarms for the comparison;situation.py
 25/12/2026;Phases, phase changes and phase age with the alarms, chart patterns and situations;18;planned: 12 frozen candidates opened once on two test parts (6 returns, 3 filters, 3 risk), 11 fail, one holds the written rule but not rule 10, plus the 6 return candidates once more against the same day (rule 23), none holds;phase_signals.py
 25/12/2026;A chain before a fall: high, unusual activity, lost momentum, fall alarm, end of the rising phase;2;planned: one fixed chain at 20 and 60 days, once on the three parts of the phase test (a second look at the two test parts), fails;phase_chain.py
+25/12/2026;Entry rules of the profile balanced;16;planned: 6 single rules, 10 ways to buy, no rule proven to protect, buying in steps fails;entry_rules.py
+25/12/2026;Entry rules, extension;14;planned: breakout and ratio limits, steps, half size, against the world ETF, check on 81 new stocks, data not sufficient for every rule;entry_rules_more.py
+25/12/2026;Why the loss can be larger than planned;5;planned: stop order, two emergency orders, two smaller sizes, one emergency order holds the written limit for one of two ways to buy;stop_excess.py

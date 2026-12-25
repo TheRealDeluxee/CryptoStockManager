@@ -4,6 +4,11 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Entry check for the risk profile** (25/12/2026, the user's order, in no version yet): `func.confirmed_low`, `func.recent_breakout`, `main.entry_check_text`, `PROFILE_TASK`, `profile_text`,
+  `_profile_line`, `classes.checked_fit`, `classes.ratio_reaches`. Fixed with it: an allowed purchase of today was judged at the price of a later breakout. Tests: `tests/test_entry_check.py`. No paid answer seen.
+- **Losses above the plan**: `backtests/stop_excess.py`, result in `backtesting.md`.
+- **Test of the entry rules** (25/12/2026, the user's order): `backtests/entry_rules.py` and `entry_rules_more.py`, result in `backtesting.md` and `decisions.md`.
+
 - **The chosen language stands out in the files for an AI app** (25/12/2026, reported by the user, "Ja"; in no version yet). `main.language_head` (first line), FORM and `main.copy_line` (text to copy) for Guide
   (File) and Strategy check (File). The paid Guide (API) is unchanged: it also has "FORM English" before the note at its end. Not tried with ChatGPT; the answer of the user was not seen.
   Tests: `tests/test_answer_language.py`.
