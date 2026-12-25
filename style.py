@@ -19,7 +19,7 @@ BRAND = SimpleNamespace(blue='#0081FD', purple='#C801FD', pink='#F00794', red='#
 # One role = one meaning in both modes. Text roles reach a contrast of 4.5:1 on canvas and surface, lines 3:1 (tests).
 LIGHT = SimpleNamespace(
     name='light',
-    canvas='#FFFFFF', surface='#F5F6F8',             # the page; the plot area of a watched asset
+    canvas='#FFFFFF', surface='#F5F6F8',             # the page; the plot area of a watched asset (the same in dark)
     ink='#343A42', muted='#5B6572', on_colour='#FFFFFF',   # figures and names; labels; text on a coloured tag
     rule='#DCE2E9', track='#E5EAF1',                 # thin separating lines; the empty part of a scale
     accent='#0081FD', focus='#0062BF',               # CaSa blue: lines and bars; text (Chart Activity)
@@ -33,17 +33,17 @@ LIGHT = SimpleNamespace(
     pattern='#C4067A')                               # chart pattern: the pink of the logo, darker
 DARK = SimpleNamespace(
     name='dark',
-    canvas='#242931', surface='#1D2127',
+    canvas='#0B1424', surface='#0B1424',             # night blue everywhere: two dark tones in one chart looked uneven
     ink='#F0F3F7', muted='#BCC5D0', on_colour='#121C28',
-    rule='#424B58', track='#414D5F',
+    rule='#2C3A52', track='#2A3850',
     accent='#53ADFF', focus='#70BBFF',
     up='#67E3BF', down='#FF8A80', caution='#FFB46B',
     middle='#F2C14E',
     risk='#BCC6CE',
     price='#F1F1F1', tag='#E3E4E5',
-    band='#939393', band_edge='#989898',
-    profile='#707070', value_area='#A5A5A5',
-    rising='#23483F', falling='#4E302E', sideways='#3B3D40',
+    band='#8794A8', band_edge='#8E9BAF',
+    profile='#5F6E86', value_area='#94A3BA',
+    rising='#23483F', falling='#4E302E', sideways='#2F3B4F',
     pattern='#B66DFF')                               # purple: a light pink was hard to tell from the white price line
 MODES = {'light': LIGHT, 'dark': DARK}
 

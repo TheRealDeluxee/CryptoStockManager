@@ -46,7 +46,8 @@ words on the left. A minus is `−`, not a hyphen. A missing figure is `–`.
 
 - **Tables** are 5.9 inches wide (1,180 pixels); each row has the same height in every table. Thin grey lines separate the rows.
 - **Logo:** small at the bottom right (`style.logo`). Not in the alarm chart, and not where it takes room from the content.
-- **Page:** white or graphite, never transparent: Telegram would show another colour behind it.
+- **Page:** white or night blue, never transparent. In dark mode one tone for the whole picture; in light mode the price area of a watched
+  asset is slightly grey. Without a page Telegram would show another colour behind it.
 
 ## Kinds of pictures
 
@@ -107,6 +108,12 @@ no text may touch another one. At most seven columns; what does not fit goes int
 
 The user chooses in Telegram: `/settings` → **Dark mode** or **Light mode** (`config.ini`, `[pictures] mode`). Telegram does not tell a bot whether the phone is in dark
 mode. `classes.use_picture_mode` sets it in both processes; a drawing function asks `style.colours()` and nothing else.
+
+**The dark page is night blue, `#0B1424`,** because it goes with the blue of the logo:
+
+- One tone for the whole picture. No second dark tone behind a chart, a row or a table; what has to be separated gets a thin line.
+- No black and no neutral grey: lines, scales, the Bollinger band, the volume profile and the sideways phase are blue-grey.
+- The light page is white.
 
 ## Make a new picture
 

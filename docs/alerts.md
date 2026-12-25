@@ -135,7 +135,7 @@ the text of a real message on a phone, the answer to `/analyse` for another stoc
 The chart above the text and the buttons below it are not in the picture. The line Situation and the bars are drawn in
 their current form.
 The pictures on this page follow the light or dark mode of GitHub. In Telegram the colours of the text follow your app;
-the charts and tables CaSa sends always have a light background.
+the charts and tables CaSa sends are light or dark as chosen in [`/settings`](commands.md#settings-1).
 
 ### The message at a glance
 
@@ -799,7 +799,7 @@ A real chart of a watched US stock, with prices in US dollars. The coloured band
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
-The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price; a watched asset has a slightly grey background
+The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price; in a light chart, a watched asset has a slightly grey background
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period

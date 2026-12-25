@@ -13,6 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 - Strategy check (File) without a strategy: the AI app first asks whether you want to write or to speak. When you speak, it asks one short question at a time
 - `/settings`: the button **Dark mode** or **Light mode** switches charts and tables with one tap; it replaces the page **Pictures**
+- Dark charts and tables have one night blue background; the chart of a watched asset had two dark tones
 
 ### Fixed
 

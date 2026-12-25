@@ -90,7 +90,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      trading result, `/report` with its file, "Install tested versions", "Back to stable", the version question of `install_casa.bat`.
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
-   - **The look of the pictures** (status.md, first entry): in 0.1.43b17, waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step: the pictures of the docs
+   - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page is committed since, in no version yet), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step: the pictures of the docs
      (`_archiv/docs_tools/themes.py` has palettes of its own). Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" (committed, in no version yet) is tried by the user in ChatGPT; the next beta waits for it.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
