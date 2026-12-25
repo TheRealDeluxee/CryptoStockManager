@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b18] – 2026-12-25 (beta)
+
 ### Changed
 
 - Strategy check (File) without a strategy: the AI app first asks whether you want to write or to speak. When you speak, it asks one short question at a time

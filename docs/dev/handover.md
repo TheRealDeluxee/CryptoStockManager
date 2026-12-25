@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b17 (`beta-0.1.43b17`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b18 (`beta-0.1.43b18`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -90,9 +90,9 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      trading result, `/report` with its file, "Install tested versions", "Back to stable", the version question of `install_casa.bat`.
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
-   - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page is committed since, in no version yet), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step: the pictures of the docs
+   - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step: the pictures of the docs
      (`_archiv/docs_tools/themes.py` has palettes of its own). Scripts and comparison pictures: `_archiv/design/` (only local).
-   - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" (committed, in no version yet) is tried by the user in ChatGPT; the next beta waits for it.
+   - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
    - Large falls: one descriptive count (what stood before them, how many of 100 warnings were followed by one). The chain of events was a different
      question and is dropped.
