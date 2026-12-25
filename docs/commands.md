@@ -24,7 +24,7 @@ typed forms, special cases and details; you can skip them at first.
 ## How you operate CaSa
 
 - **The command menu.** The menu button next to the text field of the chat lists five commands: `/analyse`,
-  `/alert`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
+  `/notifications`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
 - **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
   example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
 - **Typing works too.** Every command can be typed, also the ones that are not in the menu. Most of them accept the
@@ -75,8 +75,8 @@ Buttons with your assets. Tap one and you get its chart and figures of today, wi
 **`/portfolio`**<br>
 One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights
 
-**`/alert`**<br>
-One menu with five buttons, headed "Notifications": which assets CaSa watches, which signals reach you, your dates, your plans and the regular messages
+**`/notifications`**<br>
+One menu with five buttons: which assets CaSa watches, which signals reach you, your dates, your plans and the regular messages
 
 **`/help`**<br>
 A short overview of all commands, with typed examples
@@ -97,8 +97,8 @@ Three things to know:
 |---|---|
 | See a sample alert | `/demo` |
 | Look at one stock or cryptocurrency now | `/analyse` |
-| Choose which alerts I receive | `/alert` |
-| Make the evening summary silent or switch it off | `/alert` → **Reports** |
+| Choose which alerts I receive | `/notifications` |
+| Make the evening summary silent or switch it off | `/notifications` → **Reports** |
 | See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
 | Record a buy or a sale | `/portfolio` → **Transactions** (or `/record`) |
 | Look through my transactions | `/portfolio` → **Transactions** |
@@ -167,13 +167,13 @@ Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, w
 
 ## Alerts
 
-### `/alert`
+### `/notifications`
 
 One menu, headed **Notifications**, for everything that makes CaSa write to you: the four alert settings and the
 regular messages. Each button is explained in one short line.
 
 ```
-/alert
+/notifications
 ```
 
 **Assets**<br>
@@ -221,7 +221,7 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 **⬅ Back** in steps 2 to 4 lets you choose the kind again, **✖ Cancel** ends without saving.
 
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
-reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/alert` → **Assets**.
+reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/notifications` → **Assets**.
 
 **Several at once.** Send the symbols in one line, at most 10:
 
@@ -264,7 +264,7 @@ suggests the one of Yahoo Finance; you can still change it before saving.
 
 ### Remove an asset
 
-`/alert` → **Assets** → **🗑 Remove asset**. There is no command for it.
+`/notifications` → **Assets** → **🗑 Remove asset**. There is no command for it.
 
 1. Tap the asset. CaSa shows what will happen and asks once more.
 2. Tap **🗑 Yes, remove**. CaSa takes the line out of `assets.ini`, keeps the file from before as `assets.ini.bak`
@@ -371,7 +371,7 @@ Several dates at once: the asset, then one date per line.
 ### Reports
 
 The regular messages CaSa sends by itself. Each one can come with sound, without sound or not at all. There is no
-command for it: `/alert` → **Reports**.
+command for it: `/notifications` → **Reports**.
 
 **Evening summary**<br>
 Your daily profit and loss and the table Daily Screening, every day<br>
@@ -388,9 +388,14 @@ How the alarms and the ratings of the Guide did afterwards, on the first day of 
 Tells you that a new version of CaSa is out<br>
 Off: `/update` still shows whether there is a newer version
 
+**Strategy check (File)**<br>
+The file about your whole list for an AI app, the same as in [`/strategy`](#strategy), on the first day of a month. It
+comes into your chat only; you give it to an AI app yourself. A second row of buttons sets the language of the answer<br>
+Off (the setting at first): the file comes only when you ask for it in `/strategy`
+
 A tap on a message opens it with three choices:
 
-- **On**: with sound. This is the setting of all four until you change it.
+- **On**: with sound. This is the setting until you change it, only the strategy check starts with **Off**.
 - **Silent**: the message comes without a sound.
 - **Off**: the message is not sent.
 
@@ -583,6 +588,8 @@ it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
 The file holds your strategy text, your risk profile and your targets, and for each asset CaSa's figures, whether you
 hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
 your dates are not in it. After a restart of CaSa in these minutes no file comes: tap the button again.
+
+To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 
 A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
 
@@ -938,7 +945,7 @@ Where the other settings are changed:
 |---|---|
 | Which assets are watched | [`/smart_alert`](#smart_alert) |
 | Alarm, info or off per signal | [`/smart_alert_config`](#smart_alert_config) |
-| On, silent or off per regular message | `/alert` → **Reports**: [Reports](#reports) |
+| On, silent or off per regular message | `/notifications` → **Reports**: [Reports](#reports) |
 | Target weights | [`/strategy`](#strategy) |
 | Everything else (times, loss limit, keys, beta versions) | the files in the folder `data`: [Configuration](configuration.md) |
 
@@ -1165,7 +1172,7 @@ also type the minutes as a message.
 **In the command menu** (the button next to the text field)
 
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
-- [`/alert`](#alert) – Menu: Assets, Signals, Dates, Plans, Reports
+- [`/notifications`](#notifications) – Menu: Assets, Signals, Dates, Plans, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in
@@ -1195,7 +1202,7 @@ also type the minutes as a message.
 
 | Typed | Does the same as |
 |---|---|
-| `/alerts` | `/alert` |
+| `/alert`, `/alerts` | `/notifications` |
 | `/alarm` | `/smart_alert` |
 | `/price_alert` | `/plan_alert` |
 | `/strategie` | `/strategy` |

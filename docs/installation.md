@@ -448,9 +448,9 @@ years of prices. If chart and text arrive, your setup works.
 The analysis shows Chart Activity (0 to 15: how unusual today is for the asset itself), the Investment Risk
 (1–7) and a table of figures. A high number is no promise of rising prices; the [glossary](glossary.md#chart-activity) explains each figure.
 
-### 4. Choose your alerts: `/alert`
+### 4. Choose your alerts: `/notifications`
 
-Send `/alert`. Five buttons appear:
+Send `/notifications`. Five buttons appear. If your version does not know this command yet, type `/alert`: this older name always works.
 
 | Button | The question it answers |
 |---|---|

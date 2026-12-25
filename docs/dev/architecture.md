@@ -173,7 +173,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   gets `language`, `main.guide_request` adds `GUIDE_LANGUAGE_NOTE` at the end (the template is unchanged).
 - Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `ail|`, `alarm|` (`/smart_alert`,
   only on/off), `acfg|` (`/smart_alert_config`: `_alert_config_keyboard`, `_alert_detail`; `acfg|label` names a
-  row and does nothing), `alrt|` (`/alert`, headed "Notifications": one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
+  row and does nothing), `alrt|` (`/notifications`, headed "Notifications": one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
   `/event_alert`, `/plan_alert` and the page Reports through `_run_command`), `rep|` (Reports: `rep|<key>|open`,
   `rep|<key>|<on, silent or off>`, `rep|back`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
   `/pause`; both menus through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
@@ -190,6 +190,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `start_strategy_review` (reads the files, builds the header with `review_header`, keeps the job in `self.review`, in memory only). The main
   loop calls `strategy_review_step` once per turn: one `_daily_analysis` (about 5 seconds) and `review_row` per asset, at the end
   `review_request` and `func.pushover_file`. The task is `REVIEW_TASK`; it is not part of `ai_prompt.txt`.
+  Monthly (`[reports] strategy_check`, default off, `cl.REPORT_DEFAULTS`): the evening run of `send_summary` on the 1st calls
+  `monthly_strategy_check`, also when the summary is off; the language is `strategy_check_language` (`rep|strategy_check|<language>`).
 - Assets in the bot (25/12/2026): several symbols go through `_assets_check` (each with `_asset_look`, one that fails is
   left out), are kept in `user_data['asset']` (`step` `several`) and saved by `ast|all|<on or off>` with
   `cl.add_assets`, which writes the file once. Remove: `ast|rm`, `ast|rm|<type>|<symbol>` (question),

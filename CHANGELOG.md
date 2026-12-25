@@ -9,6 +9,21 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b6] – 2026-12-25 (beta)
+
+### Added
+
+- The **Strategy check (File)** can come by itself on the first day of a month: `/notifications` → **Reports** → **Strategy check (File)**, on, silent or off, with the language of the answer. It is off at first, and the file comes into your own chat only
+
+### Changed
+
+- The menu command `/alert` is now called `/notifications`, like the page it opens. `/alert` and `/alerts` still work when typed
+
+### Fixed
+
+- `/help` still said that this menu has four buttons, and did not name Reports, Remove asset, several assets in one line and the Strategy check
+- A newly listed asset with fewer than 26 trading days was reported as a failed analysis after every run, and `/analyse` answered "Command failed". CaSa now says once how many days are missing and that it works by itself afterwards
+
 ## [0.1.43b5] – 2026-12-25 (beta)
 
 ### Added

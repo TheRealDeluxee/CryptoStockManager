@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b5"
+VERSION = "0.1.43b6"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
@@ -1966,13 +1966,14 @@ class CryptoStockManager:
 
     def report_state(self, key):
         """config.ini [reports]: 'on', 'silent' or 'off' for a regular message, read when the message is due, so a
-        change in /alert -> Reports applies to the next one. A file that cannot be read never silences a message:
-        it counts as on."""
+        change in /notifications -> Reports applies to the next one. A file that cannot be read never silences a message:
+        it counts as on (the strategy check: as off, cl.REPORT_DEFAULTS)."""
+        default = cl.REPORT_DEFAULTS.get(key, 'on')
         try:
             return cl.read_reports(getattr(self, 'config_file_path', 'config.ini'))[key]
         except (OSError, ValueError, configparser.Error) as error:
-            func.log_print(f"config.ini [reports] could not be read, {key} is sent: {error}", 'WARN')
-            return 'on'
+            func.log_print(f"config.ini [reports] could not be read, {key} counts as {default}: {error}", 'WARN')
+            return default
 
     def load_alert_settings(self):
         """Alarm/info switches from config.ini [alerts]; read before every analysis so that changes
@@ -1993,6 +1994,7 @@ class CryptoStockManager:
     def _analyse_items(self, items, data_type, label=''):
         self.load_alert_settings()
         results, failed, alarm_count, start = [], [], 0, time.time()
+        too_new = []   # a new listing without enough days yet: no failure, said once (told_new)
         offline = 0   # failed only for lack of a connection (NETWORK in the log)
         # First analyse every asset, then send: the alarms of an asset with a target weight need the values of
         # all your positions of this run (cl.position_values), also right after a start.
@@ -2017,6 +2019,10 @@ class CryptoStockManager:
                     self.daily_prices_day[key] = datetime.date.today()
                     self.daily_dividends[key] = item.dividends
                 analysed.append((item, df, alarms))
+                self.__dict__.setdefault('told_new', set()).discard((item.type, item.symbol.lower()))
+            except func.TooNew as error:
+                func.log_print(f"Analysis {item.symbol} ({data_type}) not possible yet: {str(error).splitlines()[0]}")
+                too_new.append((item, error))
             except Exception as error:
                 # One failed asset must not block the others.
                 level = func.level_of(error, 'ERROR')
@@ -2039,15 +2045,21 @@ class CryptoStockManager:
             self.save_sent()
         # Status line for monitoring: one per run
         if items:
-            self.last_runs[f"{label} {data_type}".strip()] = (time.time(), len(results), len(items))
+            self.last_runs[f"{label} {data_type}".strip()] = (time.time(), len(results), len(items) - len(too_new))
             self.alarms_sent += alarm_count
-            func.log_print(f"Analysis {label} {data_type} done: {len(results)}/{len(items)} ok, "
-                           f"{alarm_count} alarms, {len(failed)} failed, {time.time() - start:.0f} s",
+            func.log_print(f"Analysis {label} {data_type} done: {len(results)}/{len(items) - len(too_new)} ok, "
+                           f"{alarm_count} alarms, {len(failed)} failed, "
+                           + (f"{len(too_new)} too new, " if too_new else '') + f"{time.time() - start:.0f} s",
                            'INFO' if not failed else 'NETWORK' if offline == len(failed) else 'WARN')
         if failed:
             # One message per run instead of one per asset (e.g. when Yahoo blocks requests)
             func.pushover(f"Analysis ({data_type}) failed for {len(failed)} of {len(items)} assets:\n"
                           + "\n".join(failed))
+        for item, error in too_new:
+            key, told = (item.type, item.symbol.lower()), self.__dict__.setdefault('told_new', set())
+            if key not in told:   # once since the start of CaSa, not after every run
+                told.add(key)
+                func.pushover(f"{error}\nUntil then it sends no signals of the daily analysis.")
         return results
 
     def check_for_update(self, manual=False):
@@ -2089,7 +2101,7 @@ class CryptoStockManager:
             if self.__dict__.get('update_off_logged') != newest:
                 self.update_off_logged = newest
                 func.log_print(f"New CaSa version on GitHub: {newest} (running {VERSION}); its note is switched off "
-                               f"(/alert -> Reports)")
+                               f"(/notifications -> Reports)")
             return
         self.update_notified = newest
         quiet = state == 'silent'
@@ -2420,7 +2432,7 @@ class CryptoStockManager:
             lines += ['', '<b>Next</b>'] + [f"{when:%d/%m %H:%M} {name}" for name, when in
                                             sorted(next_runs.items(), key=lambda item: item[1])]
         if off:   # two short lines for the phone
-            lines += [f"Off: {', '.join(off)}", '(change: /alert → Reports)']
+            lines += [f"Off: {', '.join(off)}", '(change: /notifications → Reports)']
         warnings = sum(state == 'warn' for state, _ in checks)
         lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
                   else '✅ No problems found.']
@@ -2647,6 +2659,7 @@ class CryptoStockManager:
         # close-based figures on finished trading days only; the running day is the current price (item.live)
         loaded = item.get_API_data('100d')
         item.quality = dq.report_of(loaded)   # data_quality: the note line; old prices: no AI request
+        func.check_new(name, asset_type, loaded)
         full, item.live = func.finished_days(loaded)
         eur = full   # euro at each day's rate: the position, profit, day change
         full = func.exchange_prices(full)   # stocks: the analysis on the exchange's prices at one rate
@@ -3195,9 +3208,10 @@ class CryptoStockManager:
                            "and send it here to save it",
                            html_format=True)
 
-    def start_strategy_review(self, language='en'):
+    def start_strategy_review(self, language='en', silent=False):
         """/strategy -> Strategy check (File): collects the figures of all assets, one per turn of the main loop
-        (strategy_review_step) - 50 assets take minutes, and alarms and commands must not wait for them."""
+        (strategy_review_step) - 50 assets take minutes, and alarms and commands must not wait for them.
+        silent: the file comes without a sound (the monthly one, monthly_strategy_check)."""
         if self.review is not None:
             func.pushover(f"Strategy check (File): already in work, {len(self.review['open'])} assets to go.")
             return
@@ -3213,7 +3227,7 @@ class CryptoStockManager:
         by_key = {key: (target, now) for key, target, now in shares}
         first = [key for key in by_key if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
-        self.review = {'language': language, 'header': header, 'open': first + rest, 'names': names, 'on': set(on),
+        self.review = {'language': language, 'silent': silent, 'header': header, 'open': first + rest, 'names': names, 'on': set(on),
                        'shares': by_key, 'rows': [], 'missing': []}
 
     def strategy_review_step(self):
@@ -3250,7 +3264,7 @@ class CryptoStockManager:
                            "<code>Follow the instructions in the attached file.</code>\n"
                            "4. New assets in the answer: copy the line /new_asset … and send it here. CaSa checks each one and asks "
                            "before it saves",
-                           html_format=True)
+                           html_format=True, silent=review['silent'])
 
     def ai_api(self, symbol, asset_type, mode='decision', language='en', origin=None):
         """/ai_api_guide (also /ai_api_plan and old Plan buttons): the same data as /ai_prompt, answered
@@ -3472,9 +3486,11 @@ class CryptoStockManager:
         """Evening summary: the daily tables (crypto, stocks), your daily P&L and the trading result chart
         as ONE Telegram message (album) – one notification instead of several. scheduled: the run of the evening
         follows config.ini [reports] (on, silent, off); a summary you ask for always comes, with its sound."""
+        if scheduled and datetime.date.today().day == 1:   # its own switch: also without a summary
+            self.monthly_strategy_check()
         state = self.report_state('evening_summary') if scheduled else 'on'
         if state == 'off':
-            func.log_print('Evening summary not sent: switched off (/alert -> Reports)')
+            func.log_print('Evening summary not sent: switched off (/notifications -> Reports)')
             if datetime.date.today().day == 1:   # the monthly report has its own switch
                 self.send_journal_report(scheduled)
             return
@@ -3499,6 +3515,17 @@ class CryptoStockManager:
             self.send_journal_report(scheduled)
 
 
+    def monthly_strategy_check(self):
+        """The strategy check (File) of the month, only when config.ini [reports] strategy_check is on or silent."""
+        state = self.report_state('strategy_check')
+        if state == 'off':
+            return
+        try:
+            language = cl.read_review_language(getattr(self, 'config_file_path', 'config.ini'))
+        except (OSError, ValueError, configparser.Error):
+            language = 'en'
+        self.start_strategy_review(language, silent=state == 'silent')
+
     def _send_album(self, album, silent=False):
         """album: [(image name, note or '')] -> one Telegram message with all images; the text: the data
         time and the notes of the single images. silent: without a sound on the phone."""
@@ -3513,7 +3540,7 @@ class CryptoStockManager:
         follows config.ini [reports] monthly_report (on, silent, off)."""
         state = self.report_state('monthly_report') if scheduled else 'on'
         if state == 'off':
-            func.log_print('Monthly report not sent: switched off (/alert -> Reports)')
+            func.log_print('Monthly report not sent: switched off (/notifications -> Reports)')
             return
         for label, report in (('Alarm journal', cl.journal_report), ('Guide journal', cl.guide_journal_report)):
             try:
@@ -3610,7 +3637,7 @@ class CryptoStockManager:
         silent or off: config.ini [reports] trading_result."""
         state = self.report_state('trading_result')
         if state == 'off':
-            func.log_print('Weekly trading result not sent: switched off (/alert -> Reports)')
+            func.log_print('Weekly trading result not sent: switched off (/notifications -> Reports)')
             return
         self.send_pnl_chart(silent=state == 'silent')
 
@@ -4462,6 +4489,9 @@ def run_program():
                         break
                     try:
                         restart = manager.handle_command(command)
+                    except func.TooNew as error:   # no failure: the text says what is missing
+                        func.log_print(f"Command {command.get('cmd')}: {str(error).splitlines()[0]}")
+                        func.pushover(str(error))
                     except Exception as error:
                         func.log_print(f"Command {command.get('cmd')} failed:\n{traceback.format_exc()}", 'ERROR')
                         func.pushover(f'Command failed: {error}')

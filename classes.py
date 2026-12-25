@@ -222,6 +222,8 @@ class CryptoStock:
 
     def process_data(self, df, data_type):
 
+        if data_type == '100d':
+            func.check_new(self.search, self.type, df)
         if df is None or df.empty or len(df) < 26:
             raise ValueError(f"Not enough price data for {self.symbol} (at least 26 values required).")
         self.quality = dq.report_of(df)   # data_quality: the note line; old prices block today's alarms
@@ -550,7 +552,7 @@ def _with_asset(lines, section, symbol, name, alarms, path):
 
 
 def remove_asset(symbol, asset_type, path="assets.ini"):
-    """Take an asset out of assets.ini (/alert -> Assets -> Remove asset): only its line goes, the file before it is
+    """Take an asset out of assets.ini (/notifications -> Assets -> Remove asset): only its line goes, the file before it is
     kept as assets.ini.bak. The entries of the asset in other files stay. ValueError when it is not listed or the
     last one: CaSa does not start without an asset. Returns its name."""
     symbol, assets = symbol.strip().lower(), read_assets(path)
@@ -2830,46 +2832,67 @@ REPORTS = {
     'update_note': ('Update note', 'tells you that a new version of CaSa is out',
                     'update_check', 'CaSa looks for one every day at {time}', 'CaSa looks for one every day',
                     'Off: /update still shows whether there is a newer version.'),
+    'strategy_check': ('Strategy check (File)', 'one file about your whole list for an AI app, the same as in /strategy',
+                       'evening_summary', 'on the first day of a month after {time}', 'on the first day of a month',
+                       'Off: the file comes only when you ask for it in /strategy.'),
 }
 REPORT_STATES = ('on', 'silent', 'off')
+REPORT_DEFAULTS = {'strategy_check': 'off'}   # all others on; this file holds shares and profit in percent: only when wanted
+REVIEW_LANGUAGES = ('en', 'de', 'fr')   # [reports] strategy_check_language: the answer of the AI to the monthly file
 _REPORT_WORDS = {'yes': 'on', 'true': 'on', '1': 'on', 'no': 'off', 'false': 'off', '0': 'off'}
 REPORTS_COMMENTS = [
     '[reports]',
-    '# The regular messages CaSa sends by itself (also: /alert -> Reports):',
+    '# The regular messages CaSa sends by itself (also: /notifications -> Reports):',
     '# on = with sound, silent = without sound, off = not sent. A change applies to the next message.',
     '# Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes',
 ]
 
 
 def reports_section():
-    return REPORTS_COMMENTS + [f'{key} = on' for key in REPORTS]
+    return REPORTS_COMMENTS + [f"{key} = {REPORT_DEFAULTS.get(key, 'on')}" for key in REPORTS] + ['strategy_check_language = en']
 
 
 def read_reports(path='config.ini', problems=None):
     """config.ini [reports]: {key: 'on', 'silent' or 'off'} for every regular message. A missing section or line
-    is on, as before this setting existed. A value that is none of the three counts as on too (a message too many
-    is the smaller mistake) and is named in problems (a list, without the value: no line of config.ini is
+    is on, as before this setting existed (the strategy check: off, REPORT_DEFAULTS). A value that is none of the three
+    counts as the default too (a message too many is the smaller mistake) and is named in problems (a list, without the value: no line of config.ini is
     quoted): one wrong line never changes the others."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     found = {}
     for key in REPORTS:
-        value = config.get('reports', key, fallback='on').strip().lower()
+        default = REPORT_DEFAULTS.get(key, 'on')
+        value = config.get('reports', key, fallback=default).strip().lower()
         value = _REPORT_WORDS.get(value, value)
         if value not in REPORT_STATES:
             if problems is not None:
-                problems.append(f"config.ini [reports] {key} is not on, silent or off: it counts as on")
-            value = 'on'
+                problems.append(f"config.ini [reports] {key} is not on, silent or off: it counts as {default}")
+            value = default
         found[key] = value
     return found
 
 
 def set_report(key, state, path='config.ini'):
-    """Change one line of config.ini [reports] (for /alert -> Reports); the section or the line is added when it
+    """Change one line of config.ini [reports] (for /notifications -> Reports); the section or the line is added when it
     is missing. All other lines stay exactly as they are."""
     if key not in REPORTS or state not in REPORT_STATES:
         raise ValueError(f"Unknown report setting '{key} = {state}'.")
     _set_line('reports', reports_section(), key, state, path)
+
+
+def read_review_language(path='config.ini'):
+    """config.ini [reports] strategy_check_language: 'en', 'de' or 'fr'; anything else or a missing line is 'en'."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    value = config.get('reports', 'strategy_check_language', fallback='en').strip().lower()
+    return value if value in REVIEW_LANGUAGES else 'en'
+
+
+def set_review_language(language, path='config.ini'):
+    """The language of the AI's answer for the monthly strategy check (config.ini [reports])."""
+    if language not in REVIEW_LANGUAGES:
+        raise ValueError(f"Unknown language '{language}'.")
+    _set_line('reports', reports_section(), 'strategy_check_language', language, path)
 
 
 def report_when(key, path='config.ini'):
@@ -3065,7 +3088,7 @@ def update_config(path='config.ini'):
             lines.pop()
         lines += [''] + reports_section()
         changes.append('section [reports] added: the regular messages (evening summary, weekly trading result, '
-                       'monthly report, update note), all on as before (/alert -> Reports)')
+                       'monthly report, update note), all on as before (/notifications -> Reports)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:

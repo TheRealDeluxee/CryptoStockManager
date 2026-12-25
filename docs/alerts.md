@@ -1198,7 +1198,8 @@ The times can be changed in `config.ini` `[schedule]` (see [Configuration](confi
 after the second analysis time (17:45), the daily analysis runs at once.
 
 The evening summary, the weekly trading result, the monthly report and the note about a new version can each come
-with sound, without sound or not at all: `/alert` → **Reports** ([Telegram commands](commands.md#reports)).
+with sound, without sound or not at all: `/notifications` → **Reports** ([Telegram commands](commands.md#reports)).
+There you can also switch on a [strategy check](commands.md#strategy) that comes once a month as a file.
 
 ## Alarms and infos
 

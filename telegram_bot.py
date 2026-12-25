@@ -326,10 +326,12 @@ async def _send_album(app, chat_id, item, text, silent=False):
 async def _send_document(app, chat_id, item, text, parse_mode):
     """A text as a file (e.g. the AI prompt) with the message as its caption. UTF-8 with a byte order mark:
     without it some phone previews show € and umlauts wrongly."""
-    options = dict(chat_id=chat_id, document=item['content'].encode('utf-8-sig'), filename=item['file_name'])
+    silent = bool(item.get('silent'))
+    options = dict(chat_id=chat_id, document=item['content'].encode('utf-8-sig'), filename=item['file_name'],
+                   disable_notification=silent)
     if func.telegram_length(text, parse_mode == 'HTML') > 1024:   # too long for a caption: its own message
         await _with_retry(lambda: app.bot.send_document(**options))
-        await _send_text(app, chat_id, text, parse_mode)
+        await _send_text(app, chat_id, text, parse_mode, silent=silent)
         return
     try:
         await _with_retry(lambda: app.bot.send_document(caption=text, parse_mode=parse_mode, **options))
@@ -687,12 +689,14 @@ HELP_TEXT = (
         "(English, German or French)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/alert – one menu with four buttons:\n"
+        "/notifications – one menu with five buttons:\n"
         "  Assets (/smart_alert) – which assets the alarm analysis watches; below the list ➕ New asset "
-        "(/new_asset) adds a stock, ETF, commodity or coin to assets.ini\n"
+        "(/new_asset) adds stocks, ETFs, commodities or coins to assets.ini, also several in one line, and 🗑 Remove asset "
+        "takes one out\n"
         "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
         "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
+        "  Reports – evening summary, weekly result, monthly report, update note and strategy check: on, silent or off\n"
         "\n"
         "<b>Portfolio</b>\n"
         "/portfolio – one menu with three buttons:\n"
@@ -700,7 +704,8 @@ HELP_TEXT = (
         "  Transactions (/transactions) – all transactions; below them Buy, Sell and Sell all (/record, also in "
         "one line) and the transactions of one asset\n"
         "  Strategy (/strategy) – target weights of your stocks and ETFs: tap an asset, type the %, see what is "
-        "still free; Strategy text (your own rules, read and change) and Risk profile for the Guide\n"
+        "still free; Strategy text (your own rules, read and change) and Risk profile for the Guide; Strategy check (File): your whole "
+        "list in one file for an AI app\n"
         "\n"
         "<b>System</b>\n"
         "/settings – one menu with six buttons:\n"
@@ -1257,7 +1262,7 @@ async def _assets_check(message, context, section, words):
                                            _ASSET_CANCEL]))
 
 
-# ── Remove an asset (/alert -> Assets -> Remove asset): choose, read what stays, confirm ──
+# ── Remove an asset (/notifications -> Assets -> Remove asset): choose, read what stays, confirm ──
 def _remove_keyboard():
     """All assets as buttons; a symbol too long for a button (Telegram: 64 bytes) can only be removed in the file."""
     buttons = [InlineKeyboardButton(_half_button(name), callback_data=f'ast|rm|{key[0]}|{key[1]}')
@@ -2586,7 +2591,7 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await _run_command(_RECORD[action], update, context)
 
 
-# /alert: everything that makes CaSa write to you, behind one menu item: the four alert settings (each button
+# /notifications: everything that makes CaSa write to you, behind one menu item: the four alert settings (each button
 # runs its command, which still works typed) and the regular messages (Reports). Headed "Notifications", the word
 # of the phones for this place (the user, 25/12/2026)
 # (button, the line that explains it: the user's wording; it may wrap on a phone)
@@ -2610,7 +2615,7 @@ _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_
                'reports': ('Reports', 'Which regular messages do you want, with or without a sound?', '_cmd_reports')}
 
 
-# /settings: status, update, restart and the Telegram pause behind one menu item, as /alert
+# /settings: status, update, restart and the Telegram pause behind one menu item, as /notifications
 _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the next runs", '_cmd_status'),
                   'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
                   'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
@@ -2621,7 +2626,7 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
 
 
 def _menu_view(title, menu, prefix):
-    """Text and buttons of a menu (/alert, /settings): the commands as buttons, each with the line that explains it."""
+    """Text and buttons of a menu (/notifications, /settings): the commands as buttons, each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
     if len(buttons) <= 3:
@@ -2639,7 +2644,7 @@ async def _reply_menu(update, title, menu, prefix):
 
 
 async def _cb_nav(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "⬅ Back" below a page of /alert or /settings: the menu again, in the same message; "✖ Cancel" below a
+    # "⬅ Back" below a page of /notifications or /settings: the menu again, in the same message; "✖ Cancel" below a
     # choice that starts nothing by itself (an asset, the language of a Guide): the question goes
     query = update.callback_query
     await query.answer()
@@ -2716,7 +2721,7 @@ async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await update.message.reply_text('The details for a bug report follow (after a running analysis).')
 
 
-# ── Reports (/alert -> Reports): config.ini [reports], each regular message on, silent or off ──
+# ── Reports (/notifications -> Reports): config.ini [reports], each regular message on, silent or off ──
 REPORT_STATE_NAMES = {'on': 'On', 'silent': 'Silent', 'off': 'Off'}
 REPORT_STATES_LINE = 'On = with sound · Silent = without sound · Off = not sent'
 REPORTS_TEXT = ('Reports – the regular messages of CaSa\n' + REPORT_STATES_LINE + '\n\n'
@@ -2745,11 +2750,19 @@ def _report_detail(key):
             + (f"\n{html.escape(while_off)}" if while_off else ''))
     row = [InlineKeyboardButton(f"{REPORT_STATE_NAMES[choice]}{' ✓' if choice == state else ''}",
                                 callback_data=f'rep|{key}|{choice}') for choice in cl.REPORT_STATES]
-    return text, InlineKeyboardMarkup([row, [InlineKeyboardButton('⬅ Back', callback_data='rep|back')]])
+    rows = [row]
+    if key == 'strategy_check':   # nobody is asked for the language when the file comes by itself
+        now = cl.read_review_language()
+        text += ("\n\nIn it: your strategy text, and for what you hold your share and your profit or loss in percent. It comes "
+                 "into this chat only: you give it to an AI app yourself. CaSa needs a few minutes for it.\n\n"
+                 "Second row: the language in which the AI answers.")
+        rows.append([InlineKeyboardButton(f"{label}{' ✓' if language == now else ''}", callback_data=f'rep|{key}|{language}')
+                     for language, label in _GUIDE_LANGUAGES.items()])
+    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('⬅ Back', callback_data='rep|back')]])
 
 
 async def _cmd_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /alert -> Reports: the regular messages (evening summary, weekly trading result, monthly report, update note)
+    # /notifications -> Reports: the regular messages (evening summary, weekly trading result, monthly report, update note)
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     try:
@@ -2761,7 +2774,7 @@ async def _cmd_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def _cb_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Tap in /alert -> Reports: a message opens its page; there a choice is saved at once (the main program reads
+    # Tap in /notifications -> Reports: a message opens its page; there a choice is saved at once (the main program reads
     # the setting when the message is due); Back = the overview
     query = update.callback_query
     await query.answer()
@@ -2774,6 +2787,11 @@ async def _cb_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await query.edit_message_text(text, reply_markup=keyboard)
             return
         key, what = parts[1], parts[2]
+        if key == 'strategy_check' and what in cl.REVIEW_LANGUAGES:
+            if cl.read_review_language() == what:
+                return   # the page shows this choice already
+            cl.set_review_language(what)
+            what = 'open'
         if key not in cl.REPORTS or what not in cl.REPORT_STATES + ('open',):
             raise ValueError('Unknown choice.')
         if what != 'open':
@@ -3519,7 +3537,7 @@ async def _post_init(app: Application) -> None:
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
-        BotCommand("alert", "Assets, signals, dates, plans, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
+        BotCommand("notifications", "Assets, signals, dates, plans, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
         BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in
@@ -3637,7 +3655,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
     app.add_handler(CommandHandler("new_asset", _cmd_new_asset))
     app.add_handler(CallbackQueryHandler(_cb_new_asset, pattern=r"^ast\|"))
-    app.add_handler(CommandHandler(["alert", "alerts"], _cmd_alerts))   # menu: the four alert commands as buttons
+    app.add_handler(CommandHandler(["notifications", "alert", "alerts"], _cmd_alerts))   # /alert: the name until 0.1.43b5
     app.add_handler(CallbackQueryHandler(_cb_alerts, pattern=r"^alrt\|"))
     app.add_handler(CallbackQueryHandler(_cb_nav, pattern=r"^nav\|"))
     app.add_handler(CommandHandler("smart_alert_config", _cmd_alert_config))
@@ -3673,7 +3691,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
     app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
     app.add_handler(CallbackQueryHandler(_cb_privacy, pattern=r"^priv\|"))   # /settings -> Privacy
-    app.add_handler(CallbackQueryHandler(_cb_reports, pattern=r"^rep\|"))   # /alert -> Reports
+    app.add_handler(CallbackQueryHandler(_cb_reports, pattern=r"^rep\|"))   # /notifications -> Reports
     app.add_handler(CommandHandler("pause", _cmd_pause))
     app.add_handler(CommandHandler("demo", _cmd_demo))
     app.add_handler(CommandHandler("report", _cmd_report))

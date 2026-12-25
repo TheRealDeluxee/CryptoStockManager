@@ -16,6 +16,9 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
+- **Beta 0.1.43b6 is out (25/12/2026):** strategy check once a month under Reports (default off), `/notifications` instead of `/alert`, a clear
+  text for a new listing with fewer than 26 trading days (status.md, first entries). Not seen in the real Telegram yet: the page of the strategy
+  check with its language row, the monthly file (first possible run: 01/01/2027, when it is switched on).
 - **Beta 0.1.43b5 is out (25/12/2026):** Reports, several assets in one line, Remove asset, Strategy check (File), the corrected comparison text of the Guide.
   Before a stable version still to do: `pip-audit`, the count in the files of the Pi, a look at the new pages in the real Telegram.
 - **Strategy check (File) and the corrected comparison text of the Guide (25/12/2026): built, tested, on `main`** (status.md, first entries). With it all

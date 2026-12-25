@@ -239,7 +239,7 @@ week, dividends included.
   </picture>
 </p>
 
-Each of these regular messages can come with sound, without sound or not at all: `/alert` → **Reports**
+Each of these regular messages can come with sound, without sound or not at all: `/notifications` → **Reports**
 ([Telegram commands](commands.md#reports)).
 
 More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](configuration.md#transactionscsv).
@@ -294,7 +294,7 @@ How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
 One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File)
+How: `/strategy` → 🤖 Strategy check (File), or once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>

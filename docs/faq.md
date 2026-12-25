@@ -107,13 +107,18 @@ The [glossary](glossary.md) explains every short name of the messages in plain w
 How much the price of the asset moved over the last five years: 1 is the lowest class, 7 the highest. CaSa
 calculates it from past prices; it is not the official risk class of a product, and a future loss can be larger.
 
+**Why is there no analysis for a newly listed stock?**
+CaSa needs the closing prices of at least 26 trading days (a coin: 26 days). Until then it says so once and sends no signals of
+the daily analysis for this asset. You do not have to do anything: the analysis starts by itself. Some lines need more
+days and stay empty for longer, for example the 200-day average.
+
 **Are prices updated in real time?**
 No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
 finished trading days: stocks three times a day, crypto also every hour. Only the loss limit uses the current price. The buy zone and sell zone of your plan are
 checked every hour, the stop of your plan at each daily close.
 
 **Can I switch off the evening summary or make it silent?**
-Yes: `/alert` → **Reports**. The evening summary, the weekly trading result, the monthly report and the note
+Yes: `/notifications` → **Reports**. The evening summary, the weekly trading result, the monthly report and the note
 about a new version can each come with sound, without sound or not at all. Alarms and infos are set under
 **Signals**.
 

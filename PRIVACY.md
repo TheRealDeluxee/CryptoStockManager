@@ -196,6 +196,8 @@ holds:
 No quantity, no average cost and no euro amount of a position stand in it, and no plans and dates. An amount you wrote
 into your own rules is in it, because the text goes in word for word. From a profit in percent and the price, the
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
+It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first
+this is off.
 
 **Where the request goes**<br>
 Guide (File): To you, as a file in Telegram. You upload it to an AI app of your choice<br>

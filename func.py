@@ -144,6 +144,27 @@ def reachable(host, port=443, timeout=5):
         return False
 
 
+MIN_PRICES = 26   # finished days an analysis needs (the slow average of the crossovers)
+
+
+class TooNew(ValueError):
+    """An asset that has not been traded long enough for an analysis: no error, it solves itself."""
+
+
+def check_new(name, asset_type, df):
+    """TooNew with a text for the chat when df (daily prices) is the whole short history of a new listing. Few prices of an
+    asset whose first one is older than 60 days are a gap of the source and stay an ordinary error."""
+    finished = finished_days(df)[0]
+    if finished is None or not 0 < len(finished) < MIN_PRICES:
+        return
+    first = pd.Timestamp(finished['Date'].iloc[0])
+    if pd.Timestamp.now() - (first.tz_localize(None) if first.tz is not None else first) > pd.Timedelta(days=60):
+        return
+    unit, missing = 'trading day' if asset_type == 'stock' else 'day', MIN_PRICES - len(finished)
+    raise TooNew(f"{name} is too new for an analysis: {len(finished)} {unit}{'s' if len(finished) > 1 else ''} so far, CaSa needs "
+                 f"{MIN_PRICES}.\nWhat to do: nothing, it works by itself after {missing} more {unit}{'s' if missing > 1 else ''}.")
+
+
 def no_data(symbol):
     """The error of an analysis whose download brought no data: NoConnection when every try failed for lack of
     a connection (logged as NETWORK), ValueError otherwise."""
@@ -774,8 +795,8 @@ def binance_check(first=None):
 
 
 def calc_indicator_fuctions(df):
-    if df is None or df.empty or len(df) < 26:
-        raise ValueError("At least 26 price values are required.")
+    if df is None or df.empty or len(df) < MIN_PRICES:
+        raise ValueError(f"At least {MIN_PRICES} price values are required.")
     if 'Price' not in df or not np.isfinite(df['Price'].astype(float)).all():
         raise ValueError("Missing or invalid values in Price.")
     # a missing volume is unknown (NaN): its indicators are NaN for those days, the score rates them neutral
@@ -3512,7 +3533,7 @@ def outbox_read():
 def pushover(message: str, priority: int = 0, html_format=False, buttons=None, durable=False, silent=False):
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it
-    # silent=True: without a sound on the phone (a regular message set to silent, /alert -> Reports)
+    # silent=True: without a sound on the phone (a regular message set to silent, /notifications -> Reports)
     message = mask_secrets(message)
     if _message_queue:
         item = {'type': 'text', 'message': message, 'priority': priority, 'html': html_format, 'buttons': buttons}
@@ -3532,12 +3553,16 @@ def pushover_photo(path: str, message: str, html_format=False, buttons=None):
     else:
         log_message('photo', message)
 
-def pushover_file(file_name: str, content: str, message: str, html_format=False):
-    """Send a text as a file (e.g. the AI prompt, too long for a message) with the message as caption."""
+def pushover_file(file_name: str, content: str, message: str, html_format=False, silent=False):
+    """Send a text as a file (e.g. the AI prompt, too long for a message) with the message as caption.
+    silent: without a sound on the phone."""
     message = mask_secrets(message)
     if _message_queue:
-        _message_queue.put({'type': 'document', 'file_name': file_name, 'content': content, 'message': message,
-                            'priority': 0, 'html': html_format})
+        item = {'type': 'document', 'file_name': file_name, 'content': content, 'message': message,
+                'priority': 0, 'html': html_format}
+        if silent:
+            item['silent'] = True
+        _message_queue.put(item)
     else:
         log_message('file', message)
 

@@ -101,7 +101,8 @@ Ideas that are only built when a test or a precondition allows it.
   "Everything still fits" is a valid outcome, too.<br>
   Nothing changes without your confirmation.<br>
   Off by default. You decide.<br>
-  Today **Strategy check (File)** in `/strategy` makes the file for such a review when you ask for it. Nothing runs regularly.
+  Today **Strategy check (File)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
+  You give it to an AI yourself; an automatic answer is not built.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
   `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text and the
@@ -135,12 +136,13 @@ Ideas that are only built when a test or a precondition allows it.
   version is out, whether you want the stable version or the test version.
 - [x] **Portfolio menu:** `/portfolio` bundles Overview, Transactions (with the buttons to record a buy or a sale)
   and Strategy.
-- [x] **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
+- [x] **A way back in every menu:** "Back" below the pages of `/notifications` and `/settings` shows the menu again, "Cancel"
   ends a choice.
 - [x] **Add and remove assets in Telegram:** `/new_asset` checks that prices come for a symbol and writes the line into
   `assets.ini`, also for several symbols in one line. **Remove asset** takes one out again, but not one you still hold.
 - [x] **Reports:** the evening summary, the weekly trading result, the monthly report and the note about a new
-  version can each come with sound, without sound or not at all: `/alert` → **Reports**.
+  version can each come with sound, without sound or not at all: `/notifications` → **Reports**. There the strategy check can also be
+  switched on as a monthly file.
 - [x] **Updates in Telegram:** a daily check for a new version and `/update`. On the CaSa image one tap installs it, and while a test version
   runs, one button goes back to the stable version.
 - [x] **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a

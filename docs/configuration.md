@@ -21,19 +21,19 @@ the files behind them are plain text and are described here in full. Beginners n
 ## What do you want to change?
 
 **Change which signals I get, as alarm (rings) or info (silent)**<br>
-`/alert` → **Signals** (the same as `/smart_alert_config`)<br>
+`/notifications` → **Signals** (the same as `/smart_alert_config`)<br>
 File: `[alerts]` in [config.ini](#configini)
 
 **Switch a listed asset on or off**<br>
-`/alert` → **Assets** (the same as `/smart_alert`)<br>
+`/notifications` → **Assets** (the same as `/smart_alert`)<br>
 File: [assets.ini](#assetsini)
 
 **Add a new asset**<br>
-`/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`)<br>
+`/notifications` → **Assets** → **➕ New asset** (the same as `/new_asset`)<br>
 File: [assets.ini](#assetsini)
 
 **Remove an asset**<br>
-`/alert` → **Assets** → **🗑 Remove asset**<br>
+`/notifications` → **Assets** → **🗑 Remove asset**<br>
 File: [assets.ini](#assetsini)
 
 **Set the comparison index of an asset**<br>
@@ -70,7 +70,7 @@ Only in the file: `[alertsconfig]` and `[schedule]` in [config.ini](#configini)
 Only in the file: `[anthropic]` in [config.ini](#configini)
 
 **Make the evening summary or another regular message silent, or switch it off**<br>
-`/alert` → **Reports**<br>
+`/notifications` → **Reports**<br>
 File: `[reports]` in [config.ini](#configini)
 
 **Hide the amounts of my positions**<br>
@@ -278,13 +278,15 @@ telegram = no
 guide = no
 
 [reports]
-# The regular messages CaSa sends by itself (also: /alert -> Reports):
+# The regular messages CaSa sends by itself (also: /notifications -> Reports):
 # on = with sound, silent = without sound, off = not sent. A change applies to the next message.
 # Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes
 evening_summary = on
 trading_result = on
 monthly_report = on
 update_note = on
+strategy_check = off
+strategy_check_language = en
 ```
 
 P&L means profit and loss.
@@ -1023,7 +1025,7 @@ amounts and is noted in the log. What the switches do not cover: [Privacy](../PR
 #### `[reports]`: the regular messages
 
 Four messages come by themselves. Each has one line with `on` (with sound), `silent` (without sound) or `off`
-(not sent); the easy way is `/alert` → **Reports**.
+(not sent); the easy way is `/notifications` → **Reports**.
 
 **`evening_summary`**<br>
 The evening summary: your daily profit and loss and the daily screening. With `off`, `/overview` still shows your daily profit and loss<br>
@@ -1041,8 +1043,17 @@ Default: `on`
 The note that a new version of CaSa is out. With `off`, `/update` still shows whether there is a newer version<br>
 Default: `on`
 
+**`strategy_check`**<br>
+The [strategy check](commands.md#strategy) as a file, on the first day of a month after the time of the evening summary. It holds your
+strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only<br>
+Default: `off`
+
+**`strategy_check_language`**<br>
+The language in which the AI answers to that file: `en`, `de` or `fr`<br>
+Default: `en`
+
 A change applies to the next message, with the buttons and by hand, without `/restart`. A missing line counts as
-`on`. So does a value that is none of the three: CaSa does not switch a message off because of a typing mistake,
+its default. So does a value that is none of the three: CaSa does not switch a message off because of a typing mistake,
 and the page **Reports** names the line. The times of the messages are in `[schedule]`.
 
 Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes. An older
@@ -1233,7 +1244,7 @@ overwritten.
 
 Every sent alarm is recorded with date, asset, alarm, price and Chart Activity, the same alarm of the same asset, period
 and day once. This shows over time whether the alarms also work on new data and not only in the backtest. On the
-1st of each month the report comes at the time of the evening summary (silent or off: `/alert` → **Reports**):
+1st of each month the report comes at the time of the evening summary (silent or off: `/notifications` → **Reports**):
 
 ```text
 Alarm            n weeks   20d   60d
