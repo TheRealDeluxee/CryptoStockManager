@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Documentation
 
+- [Comparison](docs/comparison.md): CaSa is no longer ranked and has no overall grade, because its own author gave the grades. Its grades per criterion are still there, last in each table
 - [Readme](readme.md): shorter, and it begins with what you get from CaSa. The typical day stands before the functions. Clearer: how long the setup takes, that the computer has to be on, and that you can start with a single stock
 
 ## [0.1.43b24] – 2026-12-25 (beta)

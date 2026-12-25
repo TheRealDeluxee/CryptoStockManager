@@ -6,8 +6,8 @@ This page shows what CaSa does differently from other tools, and where other too
 [Which tool fits you?](#which-tool-fits-you). The two large tables and the method behind the grades follow for
 readers who want to check each grade.
 
-**Alert, explain, plan, check: which tool does the whole job? CaSa next to seven open-source projects from GitHub and
-eight commercial apps, graded like a consumer product test.**
+**CaSa next to seven open-source projects from GitHub and eight commercial apps, graded by seven criteria. CaSa itself is
+not ranked, because its own author gave the grades.**
 
 > **About this comparison.** This is CaSa's own comparison, written by CaSa's author in the style of a consumer
 > product test. It is not a test by an independent testing organisation. The criteria and their weights follow what
@@ -83,7 +83,9 @@ These tools do not exclude each other. The reasons for each line are in
 - **Seven criteria, each with a weight.** The quality rating is the weighted mean of the seven sub-grades. A
   function a tool does not offer counts as 5.0. The price is listed but not graded.
 - **Who graded.** CaSa's author, from the providers' pages, the projects' READMEs and source code, not from weeks
-  of use. CaSa is graded by its own author too.
+  of use.
+- **CaSa is not ranked.** Its author gave the grades, so CaSa gets a grade per criterion, but no quality rating and no
+  place in the order.
 - **The weights follow CaSa's job** (be alerted, understand why, keep to a plan, check the results). Alerts weigh
   25 %, your portfolio and plan 20 %. A tool made for another job scores lower here without being a bad tool, so
   look at the sub-grade of the criterion you care about, not only at the quality rating.
@@ -94,13 +96,6 @@ All of it in detail: [How we tested](#how-we-tested).
 
 ## Our advice
 
-> **Best overall solution for this task, by the criteria of this page: CaSa – GOOD (2.0).** The only tool in the
-> comparison that does the whole job in one place: it alerts you in Telegram with chart and reason, keeps your plan,
-> says openly how good its signals are and checks its own calls. It runs at home, without a subscription. Its weak
-> points: its own tests on past prices (backtests) found no signal with a proven advantage over an ordinary day
-> (edge), so "proven effect" is only satisfactory. Data and handling are only satisfactory too: free data that can
-> be a day late, and a setup with your own computer and Telegram bot.
->
 > **Best charts and data: TradingView – GOOD (2.5).** Its free plan is a good companion to CaSa when you want to
 > draw on a chart yourself; the paid plans add AI Copilot and an MCP server for AI assistants.
 >
@@ -113,13 +108,13 @@ All of it in detail: [How we tested](#how-we-tested).
 > **Trading by itself: freqtrade – SATISFACTORY (3.1).** A different job: it buys and sells crypto on its own. The
 > strongest tool here for testing and running your own crypto strategy.
 
-### Open source: CaSa ahead for this job
+### Open source: each strong in its own job
 
-Among the free projects, CaSa is the only one that alerts, explains, keeps your plan and checks its own signals.
 freqtrade tests and runs your own crypto strategy very well, but it trades by itself and does not know your stocks.
 AI Hedge Fund and TradingAgents research well with AI, but they send no alerts. TradingAgents now checks its own past
 decisions against the market, as CaSa's journals do. Ghostfolio and Portfolio Performance are the best portfolio
-trackers of this group, but without alerts or signals.
+trackers of this group, but without alerts or signals. Among the free projects, CaSa is the only one that alerts, explains,
+keeps your plan and checks its own signals.
 
 ### Commercial apps: better data, only part of the job
 
@@ -128,6 +123,19 @@ within the sector or a public analysis model. None of them combines alerts with 
 how they did. Each needs a subscription for its full features. Scalable Capital lets an AI assistant read your
 holdings and set price alerts, but only for its own broker. Parqet, getquin and Finanzfluss Copilot give the best
 overview of a portfolio, but have no price alerts you set yourself, and no signals.
+
+### CaSa: alerts with your own plan, not ranked
+
+CaSa alerts you in Telegram with chart and reason, keeps your plan, says openly how good its signals are and checks its own
+calls. It runs at home, without a subscription. Its weak points:
+
+- **No proven effect:** its own tests on past prices (backtests) found no signal with a proven advantage over an ordinary day
+  (edge).
+- **Data:** free prices that can be a day late.
+- **Handling:** a setup with your own computer and Telegram bot.
+
+It has no quality rating and no rank here. Its grades per criterion stand last in the folded tables, so that you can
+compare them.
 
 ## What only CaSa combines
 
@@ -263,7 +271,6 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 
 | Product and price | Quality rating |
 |---|---|
-| **CaSa**<br>free ¹ | **GOOD**<br>(2.0) |
 | **freqtrade**<br>free | **SATISFACTORY**<br>(3.1) |
 | **TradingAgents**<br>free ² | **SATISFACTORY**<br>(3.5) |
 | **Ghostfolio**<br>free ³ | **ADEQUATE**<br>(3.6) |
@@ -271,6 +278,7 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | **AI Hedge Fund**<br>free ² | **ADEQUATE**<br>(3.7) |
 | **Portfolio Performance**<br>free ⁴ | **ADEQUATE**<br>(3.7) |
 | **Telegram Crypto Alerts**<br>free ⁵ | **ADEQUATE**<br>(3.8) |
+| **CaSa**<br>free ¹ | not ranked: graded by its own author |
 
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>
@@ -279,7 +287,6 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.3) |
 | freqtrade | + (2.3) |
 | TradingAgents | − not offered |
 | Ghostfolio | − not offered |
@@ -287,12 +294,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | − not offered |
 | Portfolio Performance | − not offered |
 | Telegram Crypto Alerts | + (2.5) |
+| CaSa | ++ (1.3) |
 
 **Openness about signals (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.0) |
 | freqtrade | ++ (1.5) |
 | TradingAgents | + (2.5) |
 | Ghostfolio | − not offered |
@@ -300,12 +307,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | + (2.5) |
 | Portfolio Performance | − not offered |
 | Telegram Crypto Alerts | ⊖ (4.5) |
+| CaSa | ++ (1.0) |
 
 **Proven effect (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (3.5) |
 | freqtrade | ⊖ (4.0) |
 | TradingAgents | ⊖ (4.0) |
 | Ghostfolio | − not offered |
@@ -313,12 +320,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | ⊖ (4.5) |
 | Portfolio Performance | − not offered |
 | Telegram Crypto Alerts | ⊖ (4.5) |
+| CaSa | ○ (3.5) |
 
 **Your portfolio and plan (20 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | + (1.8) |
 | freqtrade | ⊖ (4.0) |
 | TradingAgents | ⊖ (4.0) |
 | Ghostfolio | + (1.8) |
@@ -326,12 +333,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | ⊖ (4.0) |
 | Portfolio Performance | ++ (1.5) |
 | Telegram Crypto Alerts | − not offered |
+| CaSa | + (1.8) |
 
 **Data and analysis (15 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (3.0) |
 | freqtrade | + (2.5) |
 | TradingAgents | + (2.0) |
 | Ghostfolio | + (2.3) |
@@ -339,12 +346,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | + (2.5) |
 | Portfolio Performance | ○ (3.0) |
 | Telegram Crypto Alerts | ○ (3.3) |
+| CaSa | ○ (3.0) |
 
 **AI second opinion (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.5) |
 | freqtrade | ⊖ (4.0) |
 | TradingAgents | + (2.0) |
 | Ghostfolio | ○ (3.5) |
@@ -352,12 +359,12 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | + (2.0) |
 | Portfolio Performance | ⊖ (4.0) |
 | Telegram Crypto Alerts | − not offered |
+| CaSa | ++ (1.5) |
 
 **Handling (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (2.7) |
 | freqtrade | ○ (3.5) |
 | TradingAgents | ○ (3.0) |
 | Ghostfolio | + (2.5) |
@@ -365,6 +372,7 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 | AI Hedge Fund | ○ (3.5) |
 | Portfolio Performance | ○ (3.0) |
 | Telegram Crypto Alerts | ○ (3.0) |
+| CaSa | ○ (2.7) |
 
 </details>
 
@@ -378,11 +386,6 @@ provider.
 
 **In short:**
 
-- **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
-  ring, infos arrive silently. Every price signal backtested and each message says whether it had an edge (none had a
-  proven one); journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
-  dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
-  installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 - **freqtrade** – a crypto trading bot that buys and sells by itself. Controlled through Telegram or a web UI, with
   messages about its own trades. Backtesting, dry-run and tools that find lookahead bias; whether a strategy works
   is up to you. Live data from many exchanges, crypto only. FreqAI is machine learning for strategies, not an AI that
@@ -405,12 +408,16 @@ provider.
   prices. An experimental MCP endpoint (off by default) lets an AI assistant read and change parts of the data.
 - **Telegram Crypto Alerts** – crypto price and indicator alerts in Telegram (RSI, MACD, Bollinger Bands, averages;
   prices from Binance). Its README says nothing about what the indicator alerts are worth. No portfolio, no AI.
+- **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
+  ring, infos arrive silently. Every price signal backtested and each message says whether it had an edge (none had a
+  proven one); journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
+  dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
+  installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 
 ## Test table: commercial apps
 
 | Product and price | Quality rating |
 |---|---|
-| **CaSa**<br>free ¹ | **GOOD**<br>(2.0) |
 | **Seeking Alpha**<br>about 300 USD a year ⁶ | **GOOD**<br>(2.5) |
 | **Simply Wall St**<br>0 to about 21.50 USD a month ⁶ | **GOOD**<br>(2.5) |
 | **TradingView**<br>0 to 199.95 € a month ⁷ | **GOOD**<br>(2.5) |
@@ -419,6 +426,7 @@ provider.
 | **getquin**<br>0 to 149.99 € a year ⁷ | **SATISFACTORY**<br>(3.1) |
 | **Parqet**<br>0 to 29.99 € a month ⁷ | **SATISFACTORY**<br>(3.2) |
 | **Finanzfluss Copilot**<br>0 to 69.99 € a year ⁷ | **ADEQUATE**<br>(3.6) |
+| **CaSa**<br>free ¹ | not ranked: graded by its own author |
 
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>
@@ -427,7 +435,6 @@ provider.
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.3) |
 | Seeking Alpha | ○ (3.0) |
 | Simply Wall St | + (2.5) |
 | TradingView | + (2.0) |
@@ -436,12 +443,12 @@ provider.
 | getquin | ⊖ (4.5) |
 | Parqet | − not offered |
 | Finanzfluss Copilot | − not offered |
+| CaSa | ++ (1.3) |
 
 **Openness about signals (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.0) |
 | Seeking Alpha | + (2.0) |
 | Simply Wall St | + (2.5) |
 | TradingView | ○ (3.0) |
@@ -450,12 +457,12 @@ provider.
 | getquin | − not offered |
 | Parqet | − not offered |
 | Finanzfluss Copilot | − not offered |
+| CaSa | ++ (1.0) |
 
 **Proven effect (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (3.5) |
 | Seeking Alpha | + (2.0) |
 | Simply Wall St | ⊖ (4.5) |
 | TradingView | ⊖ (4.5) |
@@ -464,12 +471,12 @@ provider.
 | getquin | − not offered |
 | Parqet | − not offered |
 | Finanzfluss Copilot | − not offered |
+| CaSa | ○ (3.5) |
 
 **Your portfolio and plan (20 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | + (1.8) |
 | Seeking Alpha | ○ (3.0) |
 | Simply Wall St | + (1.8) |
 | TradingView | ○ (3.3) |
@@ -478,12 +485,12 @@ provider.
 | getquin | ++ (1.3) |
 | Parqet | ++ (1.2) |
 | Finanzfluss Copilot | ++ (1.5) |
+| CaSa | + (1.8) |
 
 **Data and analysis (15 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (3.0) |
 | Seeking Alpha | + (1.8) |
 | Simply Wall St | + (2.0) |
 | TradingView | ++ (1.2) |
@@ -492,12 +499,12 @@ provider.
 | getquin | + (2.3) |
 | Parqet | + (2.3) |
 | Finanzfluss Copilot | + (2.5) |
+| CaSa | ○ (3.0) |
 
 **AI second opinion (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ++ (1.5) |
 | Seeking Alpha | ○ (3.0) |
 | Simply Wall St | ○ (3.0) |
 | TradingView | + (2.5) |
@@ -506,12 +513,12 @@ provider.
 | getquin | + (2.0) |
 | Parqet | + (2.5) |
 | Finanzfluss Copilot | − not offered |
+| CaSa | ++ (1.5) |
 
 **Handling (10 %)**
 
 | Product | Grade |
 |---|---|
-| CaSa | ○ (2.7) |
 | Seeking Alpha | + (2.0) |
 | Simply Wall St | + (1.8) |
 | TradingView | + (1.8) |
@@ -520,6 +527,7 @@ provider.
 | getquin | ++ (1.5) |
 | Parqet | ++ (1.5) |
 | Finanzfluss Copilot | ++ (1.5) |
+| CaSa | ○ (2.7) |
 
 </details>
 
@@ -608,7 +616,7 @@ offer, or that we found nowhere on its pages, counts as poor (5.0), because the 
 devaluations were used. The price is listed but not part of the quality rating.
 
 **Limits.** Graded from documentation, plan and help pages, press releases and source code, not from weeks of use.
-Prices as shown on 20/12/2026, rounded. CaSa is graded by its own author. Every release of any tool can change the
-facts.
+Prices as shown on 20/12/2026, rounded. CaSa is graded by its own author, so it has no quality rating and no rank. Every release of any
+tool can change the facts.
 
 **Next:** [Do the alerts predict anything? What the backtest says](backtest.md)
