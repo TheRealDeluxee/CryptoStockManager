@@ -193,7 +193,7 @@ crypto were analysed at different times, for example at the weekend, both times 
 `–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or
 when the last price was already several days old.
 
-**The next step:** the button **🤖 Guide (File)** makes one file about the assets of the table for your AI app. You choose
+**The next step:** the button **🤖 Screening Guide (File)** makes one file about the assets of the table for your AI app. You choose
 the language of the answer. The AI then says:
 
 1. what moves your list today;
@@ -611,15 +611,18 @@ you want it to be.
 
 **What you get back:** "Your strategy" with how much is assigned and how much is still free (of 100 %). Below it one
 button per stock and ETF that has a target, with its %, the highest first, and the button
-**➕ Add target** for the others. While you have no target yet, all stocks and ETFs are listed at once.
+**➕ Add target** for the others.
+
+**No strategy yet?** Then the page offers **🤖 Develop my strategy (File)** first: your AI app works one out with you
+([how it works](#develop-a-strategy-with-an-ai-app)). Or enter it yourself with **Write text**, **Set targets** and **Risk profile**.
 
 1. Tap an asset to change its target, or **➕ Add target** and then one of the assets without a target
    (**⬅ Back** returns to your targets). CaSa asks "How many % for …?" and names what is free.
 2. Send the number as a message, for example `3`. `0` removes the target; the asset is then behind
    **➕ Add target** again.
-3. The overview comes back for the next asset. **✅ Done** closes it, **⬅ Back** shows the menu `/portfolio`.
+3. The overview comes back for the next asset. Every change is saved at once. **⬅ Back** shows the menu `/portfolio`.
 
-**Strategy text** shows your own rules for the Guide. **Change** lets you write them anew:
+**Edit strategy** shows your own rules for the Guide. **Change text** lets you write them anew:
 
 1. Tap the text to copy it, when you want to change only a part.
 2. Send the whole new text as one message, at most 3,500 characters.
@@ -647,9 +650,11 @@ your dates are not in it. After a restart of CaSa in these minutes no file comes
 
 The button is there as soon as you have a target or a strategy text.
 
-**🤖 Define new strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. You can use it
-when you have no strategy yet, and when you want a new one: then the file holds your present one, and the AI asks what no longer fits. It
-stays until you save the new one.
+#### Develop a strategy with an AI app
+
+**🤖 Develop my strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
+a strategy already, the button is behind **Edit strategy** and is called **🤖 Develop new strategy (File)**: then the file holds your present
+one, and the AI asks what no longer fits. Your present strategy stays until you save the new one.
 
 1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks one to three questions at
    a time (one when you speak), for example what the money is for, when you need it and how large a fall you can bear. It does not ask

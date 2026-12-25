@@ -150,7 +150,7 @@ cost, profit or loss), your target weight, your plan, your own rules and your ri
 company it also contains the list of your stocks and ETFs with target and share in percent, without amounts. With Guide (File) you
 see the whole text before you upload it, and it goes to the AI app you choose. With Guide (API) it goes to Anthropic.
 
-The files of the strategy check (`/strategy`) and of Guide (File) below `/screening` are about your list: your rules and targets, the assets, and for what
+The files of the strategy check (`/strategy`) and of the Screening Guide (File) below `/screening` are about your list: your rules and targets, the assets, and for what
 you hold the share and the profit or loss in percent. They hold no quantities and no euro amounts of your positions.
 
 ## Your data

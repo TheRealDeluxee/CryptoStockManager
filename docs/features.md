@@ -220,7 +220,7 @@ yours.
 | look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change, and the
-profit and loss of your positions with a total row. `/screening` shows the first table again at any time; its button **🤖 Guide (File)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
+profit and loss of your positions with a total row. `/screening` shows the first table again at any time; its button **🤖 Screening Guide (File)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>
@@ -286,15 +286,15 @@ How: `config.ini`
 
 **Your own rules**<br>
 How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
-How: `/strategy` → Strategy text
+How: `/strategy` → Edit strategy
 
 **Strategy fit**<br>
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
 How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
-One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Define new strategy (File)** the AI works one out with you, question by question. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File) or 🤖 Define new strategy (File); the check also once a month by itself: `/notifications` → Reports
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Develop my strategy (File)** the AI works one out with you, question by question. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → Edit strategy → 🤖 Develop new strategy (File). The check also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>

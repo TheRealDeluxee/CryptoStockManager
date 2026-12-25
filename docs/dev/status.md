@@ -8,6 +8,9 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
+- **Strategy pages and names of the AI buttons** (25/12/2026, a review by ChatGPT, five points on the user's "Ja"; on GitHub, in no version yet): button **Screening Guide (File)**; "Develop" instead of "Define"; `_no_strategy_view` without targets
+  and rules; page **Edit strategy** (`strat|+text`) with the text and `strat|+define`; no button Done (`strat|done` of older messages still answers). Tasks for the AI unchanged. Not taken over, decisions.md. Not seen on a phone.
+- **Logo of the readme on night blue and brilliant white** (25/12/2026, found by the user; on GitHub, in no version yet): `docs/logo.png`, `docs/light/logo.png` and `logo.png` of the start message in Telegram (night blue in both modes), only the background changed.
 - **Pictures and animations of the docs in the new look** (25/12/2026, the user's order; beta 0.1.43b20): all explanations take their colours from `style.py`, the price line is blue. New scripts for the glossary
   figures, the situation GIFs, the explained chart and its twelve steps; the chart now shows invented prices. The two films of the readme only got the new page colours. Open: `telegram_message.jpg` and the recording in
   `casa_demo.gif` still show old charts; only a new recording of a phone can change that.

@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- `/screening`: the button below the table is now called **Screening Guide (File)**, so that it is not mixed up with the Guide of a single asset
+- `/strategy` without a strategy: a page of its own with **Develop my strategy (File)** first, and the ways to enter one yourself
+- `/strategy` with a strategy: **Edit strategy** holds your text and **Develop new strategy (File)** (before: Define new strategy); the strategy check stays on the first page
+- The logo in the start message has the night blue of the pictures
+- `/strategy`: the button Done is gone. Every change was saved at once already
+
 ## [0.1.43b20] – 2026-12-25 (beta)
 
 ### Changed
