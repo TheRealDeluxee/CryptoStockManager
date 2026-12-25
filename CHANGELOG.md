@@ -9,6 +9,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- Strategy check (File) without a strategy: the AI app first asks whether you want to write or to speak. When you speak, it asks one short question at a time
+- `/settings`: the button **Dark mode** or **Light mode** switches charts and tables with one tap; it replaces the page **Pictures**
+
+### Fixed
+
+- The message that a newly listed asset is too new for an analysis came again after every start of CaSa. It now comes once for each asset
+
 ## [0.1.43b17] – 2026-12-25 (beta)
 
 ### Added

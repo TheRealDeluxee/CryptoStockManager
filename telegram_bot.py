@@ -2745,8 +2745,7 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
                   'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
                   'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo'),
                   'privacy': ('Privacy', 'Hide the amounts of your positions in messages or the Guide request',
-                              '_cmd_privacy'),
-                  'pictures': ('Pictures', 'Charts and tables light or dark', '_cmd_pictures')}
+                              '_cmd_privacy')}   # and the button for light or dark pictures (_settings_view)
 
 
 def _menu_view(title, menu, prefix):
@@ -2908,7 +2907,7 @@ async def _cb_nav(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         text, keyboard = _alerts_view()
     elif target == 'set':
         context.user_data.pop('pause', None)   # the question "how many minutes" is no longer open
-        text, keyboard = _menu_view(SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
+        text, keyboard = _settings_view()
     elif target == 'pf':
         context.user_data.pop('strategy', None)   # the question for a target weight is no longer open
         text, keyboard = _menu_view(PORTFOLIO_MENU_TITLE, _PORTFOLIO_MENU, 'pf')
@@ -2953,7 +2952,8 @@ async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
-    await _reply_menu(update, SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
+    text, keyboard = _settings_view()
+    await update.message.reply_text(text, reply_markup=keyboard)
 
 
 async def _cb_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -3119,31 +3119,26 @@ async def _cb_privacy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await query.edit_message_text(text, reply_markup=keyboard)
 
 
-# ── Pictures (/settings -> Pictures): config.ini [pictures], light or dark charts and tables ──
-def _pictures_view():
-    """Text and buttons: the mode of now, and the other one to tap."""
+# ── Dark mode / Light mode in /settings: config.ini [pictures], light or dark charts and tables ──
+def _settings_view():
+    """Text and buttons of /settings. The last button switches the charts and tables at once and names the other mode (the user,
+    25/12/2026: no page of its own)."""
     problems = []
-    mode = cl.read_picture_mode(problems=problems)
-    other = 'light' if mode == 'dark' else 'dark'
-    text = (f'Pictures – light or dark\nNow: {mode}\n\nThis changes the charts and tables CaSa sends from now on. CaSa cannot see '
-            'whether your phone is in dark mode.')
-    text += ''.join(f'\n\n⚠ {problem}' for problem in problems)
-    return text, InlineKeyboardMarkup([[InlineKeyboardButton(f'Switch to {other}', callback_data=f'pics|{other}')], [_BACK_SETTINGS]])
-
-
-async def _cmd_pictures(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not _authorized(update, context.application.bot_data['chat_id']):
-        return
     try:
-        text, keyboard = _pictures_view()
-    except (OSError, ValueError, configparser.Error) as error:
-        await update.message.reply_text(f'Error: {_safe(error)}')
-        return
-    await update.message.reply_text(text, reply_markup=keyboard)
+        mode = cl.read_picture_mode(problems=problems)
+    except (OSError, ValueError, configparser.Error) as error:   # the menu has to open all the same
+        mode = 'light'
+        problems.append(f'config.ini could not be read: {_safe(error)}')
+    other = 'light' if mode == 'dark' else 'dark'
+    label = f'{other.capitalize()} mode'
+    text, keyboard = _menu_view(SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
+    text += f'\n{label}: Charts and tables {other} from the next one on (now {mode})' + ''.join(f'\n\n⚠ {problem}' for problem in problems)
+    rows = [list(row) for row in keyboard.inline_keyboard] + [[InlineKeyboardButton(label, callback_data=f'pics|{other}')]]
+    return text, InlineKeyboardMarkup(rows)
 
 
 async def _cb_pictures(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # The button names the mode it sets: a second tap on an older message changes nothing
+    # "Dark mode" / "Light mode" in /settings. The button names the mode it sets: a second tap on an older message changes nothing
     query = update.callback_query
     app = context.application
     await query.answer()
@@ -3151,11 +3146,11 @@ async def _cb_pictures(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         return
     try:
         cl.set_picture_mode(query.data.split('|', 1)[1])
-        text, keyboard = _pictures_view()
     except (OSError, ValueError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
         return
     _cmdq(app).put({'cmd': 'reload_pictures'})
+    text, keyboard = _settings_view()
     await _show(query, text, reply_markup=keyboard)
 
 
@@ -4009,7 +4004,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
     app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
     app.add_handler(CallbackQueryHandler(_cb_privacy, pattern=r"^priv\|"))   # /settings -> Privacy
-    app.add_handler(CallbackQueryHandler(_cb_pictures, pattern=r"^pics\|"))   # /settings -> Pictures
+    app.add_handler(CallbackQueryHandler(_cb_pictures, pattern=r"^pics\|"))   # /settings -> Dark mode / Light mode
     app.add_handler(CallbackQueryHandler(_cb_reports, pattern=r"^rep\|"))   # /notifications -> Reports
     app.add_handler(CommandHandler("pause", _cmd_pause))
     app.add_handler(CommandHandler("demo", _cmd_demo))

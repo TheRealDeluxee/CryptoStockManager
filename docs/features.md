@@ -503,7 +503,7 @@ one.
 - **Errors:** "Scheduled job failed: …" comes once a day per job, the details are in `logfile.txt`. Without a
   network at the start the bot keeps trying to connect.
 - **`/settings`** holds Status, Update, Restart, Pause, Demo, Privacy (hide the amounts of your positions in
-  messages or in the Guide request, see [Privacy](../PRIVACY.md#how-to-send-less)) and Pictures (light or dark charts and tables). Pause stops Telegram on this CaSa for 1 to 720
+  messages or in the Guide request, see [Privacy](../PRIVACY.md#how-to-send-less)) and Dark mode / Light mode (one tap switches all charts and tables). Pause stops Telegram on this CaSa for 1 to 720
   minutes; its messages follow afterwards. Demo sends a sample alarm marked "Demo – not a real signal", with
   nothing from your portfolio.
 - **`/restart`** reloads your files, not the program code. A new version: on the CaSa image `/update` installs it

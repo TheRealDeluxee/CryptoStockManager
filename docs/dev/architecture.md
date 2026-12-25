@@ -230,7 +230,7 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 `logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
 `func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
 (`save_daily_results` / `load_daily_results`), `strategy_fit.json` (last strategy fit per company, `cl.read_strategy_fits`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
-reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day),
+reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day; `cl.read_told_new`: the new listings already named),
 `version_history.csv` (`cl.note_version` in `run_program`: `date;time;version;previous`, a line only when the last line
 names another version; an older CaSa ignores the file and writes no line). Formats: [configuration.md](../configuration.md).
 `pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when

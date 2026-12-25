@@ -2967,7 +2967,7 @@ def set_privacy_setting(key, on, path='config.ini'):
 # config.ini [pictures] (25/12/2026): light or dark charts and tables. Telegram does not tell a bot whether the phone is in dark
 # mode, so it is a setting of the installation.
 def pictures_section(mode='light'):
-    return ['[pictures]', '# Charts and tables with a light or a dark background (also: /settings -> Pictures): light or dark', f'mode = {mode}']
+    return ['[pictures]', '# Charts and tables with a light or a dark background (also: /settings -> Dark mode / Light mode): light or dark', f'mode = {mode}']
 
 
 def read_picture_mode(path='config.ini', problems=None):
@@ -2984,7 +2984,7 @@ def read_picture_mode(path='config.ini', problems=None):
 
 
 def set_picture_mode(mode, path='config.ini'):
-    """Change the line of config.ini [pictures] (for /settings -> Pictures); all other lines stay exactly as they are."""
+    """Change the line of config.ini [pictures] (for /settings -> Dark mode / Light mode); all other lines stay exactly as they are."""
     if mode not in func.style.MODES:
         raise ValueError(f"Unknown picture mode '{mode}'.")
     _set_line('pictures', pictures_section(), 'mode', mode, path)
@@ -3279,7 +3279,7 @@ def update_config(path='config.ini'):
         while lines and not lines[-1].strip():
             lines.pop()
         lines += [''] + pictures_section()
-        changes.append('section [pictures] added: charts and tables stay light (dark: /settings -> Pictures)')
+        changes.append('section [pictures] added: charts and tables stay light (dark: /settings -> Dark mode)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:
@@ -3359,11 +3359,11 @@ def set_alert_setting(key, asset_type, kind, path='config.ini'):
 SENT_PATH = 'sent_alarms.json'   # what was sent, so that a restart (update, power cut) sends nothing twice
 
 
-def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None):
+def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told_new=()):
     """items: [(period 'hh'/'hd', CryptoStock)] - the value of each alarm last sent per asset and period
     (state.alarm_prev, the day of the alarm) and the reminders of today (events_done). pending: {id(item): codes}
     decided in the running analysis and not handed over yet - left out, so that a stop in the middle of sending
-    lets the next start decide them again."""
+    lets the next start decide them again. told_new: {(type, symbol lower)} of the assets named as too new (read_told_new)."""
     alarms, pending = {}, pending or {}
     for period, item in items:
         waiting = {str(code) for code in pending.get(id(item), ())}
@@ -3373,7 +3373,8 @@ def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None):
         if values:
             alarms[f"{period}|{item.type}|{item.symbol.lower()}"] = values
     day = (today or datetime.now().date()).isoformat()
-    _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms}, indent=1)])
+    _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms,
+                                   'new': sorted('|'.join(key) for key in told_new)}, indent=1)])
 
 
 def read_sent(path=SENT_PATH, today=None):
@@ -3391,6 +3392,17 @@ def read_sent(path=SENT_PATH, today=None):
     except (OSError, ValueError, TypeError, AttributeError) as error:
         func.log_print(f"{path} not read, alarms of today can come again: {error}", 'WARN')
         return {}, set()
+
+
+def read_told_new(path=SENT_PATH):
+    """{(type, symbol lower)} of the assets whose "too new for an analysis" was said already (sent_alarms.json), so that a restart
+    does not repeat it. A missing or damaged file: nothing, the message can come once more (read_sent logs the fault)."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            keys = json.load(file).get('new', [])
+        return {tuple(key.split('|', 1)) for key in keys if isinstance(key, str) and '|' in key}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return set()
 
 
 # ── Version changes (version_history.csv) ──────────────────────────────────

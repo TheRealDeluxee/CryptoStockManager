@@ -105,7 +105,7 @@ no text may touch another one. At most seven columns; what does not fit goes int
 
 ## Light or dark
 
-The user chooses in Telegram: `/settings` → **Pictures** (`config.ini`, `[pictures] mode`). Telegram does not tell a bot whether the phone is in dark
+The user chooses in Telegram: `/settings` → **Dark mode** or **Light mode** (`config.ini`, `[pictures] mode`). Telegram does not tell a bot whether the phone is in dark
 mode. `classes.use_picture_mode` sets it in both processes; a drawing function asks `style.colours()` and nothing else.
 
 ## Make a new picture

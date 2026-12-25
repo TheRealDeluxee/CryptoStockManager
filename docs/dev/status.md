@@ -5,11 +5,15 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 ## Not released yet
 
 - **One look for all pictures, light and dark** (25/12/2026, the user's go; beta 0.1.43b17): `style.py`, `docs/design/style-guide.md`, the seven drawing functions of `func.py` converted;
-  setting `[pictures] mode` with the page `/settings` -> Pictures; small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
+  setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
+- **"Too new for an analysis" once per asset, also over a restart** (25/12/2026, reported by the user; committed, in no version yet): `told_new` is kept in `sent_alarms.json` (`cl.read_told_new`, key `new`; an older CaSa ignores it and drops it at its next save, then the message comes once more).
+- **Dark mode / Light mode directly in `/settings`** (25/12/2026, the user's wish; committed, in no version yet): one button (`_settings_view`, `pics|light` / `pics|dark`) instead of the page Pictures.
+- **Write or speak** (25/12/2026, the user's wish; committed, in no version yet): the first question of `main.DEVELOP_TASK` is whether the user wants to write or to speak; spoken: one short question at a time without codes, the result always as written text. Not tried in ChatGPT yet.
 - **Strategy conversation** (25/12/2026, the user's wish; beta 0.1.43b17): no targets and no text (`cl.strategy_written`) → the file holds `main.DEVELOP_TASK` instead of `REVIEW_TASK` (unchanged). Way back: `/strategy` block,
   `cl.parse_strategy_block` (needs the last line END, because Telegram cuts long messages), `cl.save_strategy` (one step, `.bak`). A target of 100 stays refused: older versions could not read the file.
+
 - **Company: "bank" was wrong for an insurer** (25/12/2026; beta 0.1.43b16): `not rated (financial)` in the message, the pictures and the file; `n/a` in Profit, Safety and Price. The
   inner word of `financial_kind` stays `bank`.
 - **Dot before own positions** (25/12/2026, the user's wish; beta 0.1.43b15): `main.own_dots`, `func.own_colour`, `func.OWN_BAND` 2 %, in the evening table and `/screening`; the transactions count as they are now

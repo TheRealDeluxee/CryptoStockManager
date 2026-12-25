@@ -641,8 +641,9 @@ your dates are not in it. After a restart of CaSa in these minutes no file comes
 **You have no strategy yet?** While you have neither targets nor a strategy text, the same button makes a file with which the AI works out a
 strategy with you, also when you are new to investing:
 
-1. Send the file to your AI app as above. The AI asks one to three questions at a time, for example what the money is for, when you
-   need it and how large a fall you can bear. It does not ask for amounts.
+1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks one to three questions at
+   a time (one when you speak), for example what the money is for, when you need it and how large a fall you can bear. It does not ask
+   for amounts.
 2. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
 3. Then send the block `/strategy …`. CaSa shows risk profile, targets and text; **✅ Save** saves them, **✖ Cancel** changes nothing.
 
@@ -1003,8 +1004,8 @@ Same as typing: `/demo`
 Hides the amounts of your positions in messages or in the Guide request<br>
 Same as typing: –
 
-**Pictures**<br>
-Light or dark charts and tables, from the next picture on. CaSa cannot see whether your phone is in dark mode<br>
+**Dark mode** / **Light mode**<br>
+One tap switches all charts and tables, from the next picture on; the button then names the other mode. CaSa cannot see whether your phone is in dark mode<br>
 Same as typing: –
 
 **Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
@@ -1261,7 +1262,7 @@ also type the minutes as a message.
 - [`/screening`](#screening) – Latest screening of all tracked assets in one table
 - [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
-- [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy, Pictures
+- [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy, Dark mode / Light mode
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in
 
 **Typed, or reached through a button**
