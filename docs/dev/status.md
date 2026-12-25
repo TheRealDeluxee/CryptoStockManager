@@ -4,7 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
-- **Several signals of one asset in one message** (25/12/2026, the user's wish and "Ja", discussed with an outside review; on `main`, in no version yet). `func.alarm_messages` joins the
+Beta 0.1.43b10 (25/12/2026) holds the next point.
+
+- **Several signals of one asset in one message** (25/12/2026, the user's wish and "Ja", discussed with an outside review). `func.alarm_messages` joins the
   signals of one `plot_send` call (same asset, period and run), alarms before infos; the loss limit (`211`) stays alone and goes first. No time window, no reference to an earlier message, no
   common rating. Different directions together: the neutral last line. The signals stay separate in `alarm_prev`, `sent_alarms.json` and the journal; the log says "4 alarms in 2 messages".
   `telegram_bot._head` names all signals in the note about a refused message. Tests: `tests/test_alarm_messages.py` (18; 13 fail on the program before). Counted on stored prices (102 large

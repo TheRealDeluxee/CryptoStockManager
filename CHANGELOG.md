@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b10] – 2026-12-25 (beta)
+
 ### Changed
 
 - Several signals of one asset from the same analysis come as **one message** instead of one each: "Triggers (100d):" with one line per signal, then the chart, the figures and the buttons once. It rings when an alarm is among them. The Loss limit stays a message of its own and comes first. Which signals come, your settings and the alarm journal do not change

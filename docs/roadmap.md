@@ -114,7 +114,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (50 entries)</summary>
+<summary>What is already part of CaSa (51 entries)</summary>
 
 **Usability**
 
@@ -215,6 +215,8 @@ Ideas that are only built when a test or a precondition allows it.
   e.g. a resistance or the last rebound high. A reminder of your own level, not a tested signal.
 - [x] **Plans that sleep until a day** (`active-from`): a plan made before the results is checked only from the day
   after them.
+- [x] **One message for several signals:** what one analysis finds for the same asset comes in one message, alarms first. The Loss limit
+  stays a message of its own.
 - [x] **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.
 
 **Data and risk**

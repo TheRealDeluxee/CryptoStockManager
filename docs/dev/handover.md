@@ -13,14 +13,14 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b9 (`beta-0.1.43b9`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b10 (`beta-0.1.43b10`, 25/12/2026).
+- New in 0.1.43b10: several signals of one asset in one message (status.md, "Several signals"). To see in the real Telegram: a message with two signals.
 - New in 0.1.43b9: `/status` with night data, daily jobs, overdue stocks and new errors; deleting a plan or date ends in the list (status.md, first entry).
 - New in 0.1.43b9: shorter `/help`, `/status` with the result first, no message after a reload that worked, corrected texts (status.md).
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,574 tests pass (25/12/2026, about half a minute as eight processes).
-- Built, not in a version yet: several signals of one asset in one message (status.md, "Several signals"). To see in the real Telegram: a message with two signals.
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
