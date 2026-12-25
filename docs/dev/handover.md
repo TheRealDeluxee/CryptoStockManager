@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b24 (`beta-0.1.43b24`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b25 (`beta-0.1.43b25`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -33,8 +33,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,872 tests pass (25/12/2026, about half a minute as eight processes).
-- On GitHub, in no version yet: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
-- On GitHub, in no version yet: the rebuilt readme (status.md, "Readme rebuilt").
+- New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
+- New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
 - New in beta 0.1.43b23: the picture "Portfolio balance" with its legend, Edit manually / Set manually, and `DEVELOP_AGAIN` shows the new strategy whole before the comparison (not tried with a real AI).
 - New in beta 0.1.43b22: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
@@ -80,8 +80,8 @@ Not looked at yet: dead code of the program, the pages, `docs/dev`. Before the n
 
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 
-0. **Link "How to read this chart" below the chart:** on GitHub, in no version yet (status.md, first entry). To see on the phone: the link, the text of the lock screen.
-1. **Messages twice or lost at a stop: fixed, on GitHub, in no version yet** (status.md, "No message twice, none lost at a stop"). Known limits: decisions.md, "A stop at any moment".
+0. **Link "How to read this chart" below the chart:** in beta 0.1.43b25 (status.md, first entry). To see on the phone: the link, the text of the lock screen.
+1. **Messages twice or lost at a stop: fixed in beta 0.1.43b25** (status.md, "No message twice, none lost at a stop"). Known limits: decisions.md, "A stop at any moment".
    To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
    (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.

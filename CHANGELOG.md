@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b25] – 2026-12-25 (beta)
+
 ### Added
 
 - Below the chart of an alarm, a plan alert and `/analyse`: the link "How to read this chart" to the animation that explains it step by step.
