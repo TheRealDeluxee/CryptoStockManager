@@ -288,7 +288,7 @@ class CryptoStock:
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
         failed = None   # an alarm that could not be handed over at all: raised when the others of the asset are through
-        for key, info in alarms_filter.items():
+        for keys, info in func.alarm_messages(alarms_filter):   # several signals of this analysis: one message
             image_name = "alarm_" + uuid.uuid4().hex
             try:
                 func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones,
@@ -317,7 +317,8 @@ class CryptoStock:
                                   info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
                                   durable=True)
                 except Exception as text_error:
-                    self.state.alarm_prev.pop(key, None)
+                    for key in keys:
+                        self.state.alarm_prev.pop(key, None)
                     failed = failed or text_error
         if failed is not None:
             raise failed

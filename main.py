@@ -2048,7 +2048,7 @@ class CryptoStockManager:
 
     def _analyse_items(self, items, data_type, label=''):
         self.load_alert_settings()
-        results, failed, alarm_count, start = [], [], 0, time.time()
+        results, failed, alarm_count, message_count, start = [], [], 0, 0, time.time()
         too_new = []   # a new listing without enough days yet: no failure, said once (told_new)
         offline = 0   # failed only for lack of a connection (NETWORK in the log)
         # First analyse every asset, then send: the alarms of an asset with a target weight need the values of
@@ -2092,6 +2092,7 @@ class CryptoStockManager:
             try:
                 item.plot_send(df, data_type, alarms)
                 alarm_count += len(alarms)
+                message_count += len(func.alarm_messages(alarms))
                 self._journal_alarms(item, df, data_type, alarms)
                 results.append(item.get_summary(df))
             except Exception as error:
@@ -2109,7 +2110,8 @@ class CryptoStockManager:
             self.last_runs[f"{label} {data_type}".strip()] = (time.time(), len(results), len(items) - len(too_new))
             self.alarms_sent += alarm_count
             func.log_print(f"Analysis {label} {data_type} done: {len(results)}/{len(items) - len(too_new)} ok, "
-                           f"{alarm_count} alarms, {len(failed)} failed, "
+                           f"{alarm_count} alarms{f' in {message_count} messages' if message_count < alarm_count else ''}, "
+                           f"{len(failed)} failed, "
                            + (f"{len(too_new)} too new, " if too_new else '') + f"{time.time() - start:.0f} s",
                            'INFO' if not failed else 'NETWORK' if offline == len(failed) else 'WARN')
         # One message per run instead of one per asset (e.g. when Yahoo blocks requests), and each asset once a day: a coin

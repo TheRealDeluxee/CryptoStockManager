@@ -200,6 +200,17 @@ days, the trigger of the signal Cross-EMA Buy. "Worth a look" is all it asks.
 says nothing about the days after it: in the backtest no trigger had a proven advantage over an ordinary day
 ([what the backtest found](#what-the-backtest-found)).
 
+**Several signals at once.** When one analysis finds several signals for the same asset, they come in one message, alarms
+first:
+
+> Triggers (100d):<br>
+> • Strong sell-off, the 12-day average turns up – worth a look<br>
+> • 100-day low, the 12-day average turns up (info)
+
+The message rings when at least one of them is an alarm. Several signals can describe the same price move: more signals
+do not mean a better opportunity. The Loss limit always comes first, in a message of its own. A signal from a later
+analysis, the hourly analysis of crypto, a plan alert and a date reminder are messages of their own too.
+
 <details>
 <summary>The trigger line of every kind of message</summary>
 

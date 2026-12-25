@@ -5661,6 +5661,29 @@ def decision_note(kind, buy_sell):
     return f'{start} proven edge in the backtest. More information: {ai}. You decide.'
 
 
+LOSS_LIMIT_CODE = '211'   # the user's own limit: always a message of its own
+
+
+def alarm_messages(alarms):
+    """The messages for the alarms and infos of one asset from one analysis: [(codes, info)]. The loss limit comes first
+    and alone; all other signals share one message (chart, figures and buttons are the same), alarms before infos. It
+    rings when an alarm is among them. One signal: its message as it is. The signals stay separate everywhere else
+    (settings, sent_alarms.json, journal)."""
+    alone = [([code], info) for code, info in alarms.items() if code == LOSS_LIMIT_CODE or not info.get('trigger')]
+    rest = [(code, info) for code, info in alarms.items() if code != LOSS_LIMIT_CODE and info.get('trigger')]
+    rest.sort(key=lambda entry: entry[1]['kind'] == 'info')   # stable: the order of the signals stays
+    if len(rest) < 2:
+        return alone + [([code], info) for code, info in rest]
+    base = rest[0][1]
+    lines = '\n'.join(f"• {info['trigger']}{' (info)' if info['kind'] == 'info' else ''}" for _code, info in rest)
+    message = base['msg'].replace(base['trigger_line'], f"Triggers ({base['period']}):\n{lines}", 1)
+    if len({info['side'] for _code, info in rest}) > 1:   # up, down or no direction together: the last line for all of them
+        head, _, tail = message.rpartition(html.escape(base['note']))
+        message = head + html.escape(decision_note('info', 'Buy')) + tail
+    return alone + [([code for code, _info in rest],
+                     dict(base, msg=message, priority=max(info['priority'] for _code, info in rest)))]
+
+
 def alert_active(settings, key, asset_type=None):
     """'alarm', 'info' or None (off). settings: {key: (kind for stocks, kind for crypto)};
     a missing entry uses the default. Without a known asset type the stock setting is used, else crypto."""
@@ -5705,19 +5728,22 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         same_way = details['direction'] == (1 if buy_sell == "Buy" else -1)
         priority = 1 if important and score > SCORE_LIMIT and same_way else 0
         # Telegram HTML (bold/italic/monospace), therefore escape texts with html.escape
+        trigger = f"{html.escape(indicator)} – {signal_word(buy_sell, watch_list)}"
+        trigger_line = f"Trigger: {html.escape(indicator)} ({data_type}) – {signal_word(buy_sell, watch_list)}"
         message = (
             # signal_word: a signal to look at the asset, not a recommendation (see decision_note);
             # no separate kind line: the direction is part of the trigger line
             # header: the asset, then the kind of alarm, then what triggered it
             heading + lynch_line(quality_info) +
-            f"Trigger: {html.escape(indicator)} ({data_type}) – {signal_word(buy_sell, watch_list)}\n{now_line}\n"
+            f"{trigger_line}\n{now_line}\n"
             + details['message']
         )
         if watch_list:
             message += "\n\n<i>Watched asset – not in your portfolio.</i>"
         elif asset_type == 'crypto':   # held longer than one year: tax-free in Germany (only for crypto)
             message += "\n\n" + html.escape(older_text(amount_older_than_one_year, amount_older_than_one_year_pct))
-        alarms[code] = {"value": value, "priority": priority, "msg": message, "kind": "alarm"}
+        alarms[code] = {"value": value, "priority": priority, "msg": message, "kind": "alarm",
+                        "trigger": trigger, "trigger_line": trigger_line}
 
     # Date only: CoinGecko returns the current time as the last value.
     value_ts = int(pd.Timestamp(df['Date'].iloc[-1]).normalize().timestamp())
@@ -5725,12 +5751,13 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     def create_info(code, title, value, note):
         # Info: a notable event (no buy/sell wording, never important, not counted in the alarm journal)
         # header: the asset, then "Info", then what triggered it (as the alarms)
-        message = (heading + lynch_line(quality_info) +
-                   f"Trigger: {html.escape(title)} ({data_type})\n{now_line}\n" + details['message']
+        trigger_line = f"Trigger: {html.escape(title)} ({data_type})"
+        message = (heading + lynch_line(quality_info) + f"{trigger_line}\n{now_line}\n" + details['message']
                    + f"\n\n<i>{html.escape(note)}</i>")
         if watch_list:
             message += "\n<i>Watched asset – not in your portfolio.</i>"
-        alarms[code] = {"value": value, "priority": 0, "msg": message, "kind": "info"}
+        alarms[code] = {"value": value, "priority": 0, "msg": message, "kind": "info",
+                        "trigger": html.escape(title), "trigger_line": trigger_line}
 
     def emit(key, code, buy_sell, title, value, note, important=True):
         # Alarm or info, as chosen in config.ini [alerts] (or nothing when switched off for this asset type).
@@ -5744,6 +5771,8 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
             alarms[code]["msg"] += f"\n\n<i>{html.escape(note)}</i>"
         elif kind == 'info':
             create_info(code, title, value, note)
+        if code in alarms:   # for the message of several signals (alarm_messages)
+            alarms[code].update(side=buy_sell, note=note, period=data_type)
 
     # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
     # see emit).

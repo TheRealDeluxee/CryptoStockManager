@@ -4,6 +4,12 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Several signals of one asset in one message** (25/12/2026, the user's wish and "Ja", discussed with an outside review; on `main`, in no version yet). `func.alarm_messages` joins the
+  signals of one `plot_send` call (same asset, period and run), alarms before infos; the loss limit (`211`) stays alone and goes first. No time window, no reference to an earlier message, no
+  common rating. Different directions together: the neutral last line. The signals stay separate in `alarm_prev`, `sent_alarms.json` and the journal; the log says "4 alarms in 2 messages".
+  `telegram_bot._head` names all signals in the note about a refused message. Tests: `tests/test_alarm_messages.py` (18; 13 fail on the program before). Counted on stored prices (102 large
+  stocks, 750 days each, one close a day): 5,607 signals on 4,895 days, 13 % fewer messages. Longest real text with four signals: 3,031 of 4,096 characters. Not seen in the real Telegram.
+
 - **Tests tidied, compared with the old ones** (25/12/2026, the user's "Ja"; only the private tests, the program is unchanged). `tests/conftest.py` holds the
   tap on a button once (`tap_button`, `fake_app`, the fixture `bot`) instead of 31 copies: the fake bot stays the same during a test, and every
   call is checked against the signature of the Telegram library (`tests/test_tap_helper.py`). One test holds all 24 fingerprints of old request texts, the command list is the one really

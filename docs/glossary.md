@@ -91,8 +91,9 @@ Example: `Trigger: 12 > 26-day average (100d) – worth a look`
 The trigger says what happened in the chart and caused the message. The words at the end say what the signal asks
 of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset you hold, "a
 warning" for one you only watch. [Activity > 6](#activity--6) has no direction: it says "look at the Situation". It is
-never advice to buy or sell. All triggers:
-[Understanding alerts and charts](alerts.md).
+never advice to buy or sell. Several signals of one analysis stand below each other in one message, a silent one with
+"(info)" at its end. All triggers:
+[Understanding alerts and charts](alerts.md#trigger).
 
 ### 100d and 100h
 

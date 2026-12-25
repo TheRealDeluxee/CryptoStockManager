@@ -429,6 +429,12 @@ def _late_note(written, held=None):
 def _head(item, lines=2):
     """The first visible lines of a message in one line, for a note about it (an alarm: its asset and its trigger)."""
     parts = [line.strip() for line in func._strip_telegram_html(item.get('message', '')).split('\n') if line.strip()]
+    signals = [number for number, line in enumerate(parts) if line.startswith('• ')]
+    if parts[1:] and signals and any(line.startswith('Triggers (') for line in parts[:3]):   # several signals: name all
+        end = signals[0]
+        while end < len(parts) and parts[end].startswith('• '):
+            end += 1
+        return f"{parts[0]} – {', '.join(line[2:] for line in parts[signals[0]:end])}"[:500]
     return ' – '.join(parts[:lines])[:200]
 
 
