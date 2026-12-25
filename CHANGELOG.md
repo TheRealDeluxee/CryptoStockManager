@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Documentation
+
+- [Readme](readme.md): shorter, and it begins with what you get from CaSa. The typical day stands before the functions. Clearer: how long the setup takes, that the computer has to be on, and that you can start with a single stock
+
 ## [0.1.43b24] – 2026-12-25 (beta)
 
 Only pages and notes, the program is the same as in 0.1.43b23.

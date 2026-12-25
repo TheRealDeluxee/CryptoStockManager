@@ -14,57 +14,24 @@
 
 ## What is CaSa?
 
-**Understanding your investments can be as simple as using Telegram.**<br>
-Once CaSa is set up, all you need to do is read and send messages.
+**Follow your investments without following the markets all day.**
 
-CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies, keeps track of your portfolio and alerts you when something deserves your attention. All in a familiar **Telegram** chat.
+CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram** message when something deserves your attention. You see what happened and why the alert came, and you keep track of your portfolio and your plan.
 
-No complicated dashboards. No financial background required. No AI subscription needed.
+**Learn as you invest.** You don't need to understand every figure before you start. CaSa explains what you see, with investments you already follow.
 
-**Want to talk about it?** If you like, take the conversation further with an AI app such as ChatGPT or Claude. Upload a CaSa file with your figures, chart data and investment strategy, then simply speak or type:\*
+**Want to talk about it?** Share a CaSa file with an AI app such as ChatGPT or Claude and ask, by voice or text: "Does this still fit my strategy?" You don't need to speak the language of finance. Just speak your own.
 
-- "Why did my stock fall today?"
-- "Is this an opportunity or a warning sign?"
-- "Does this company fit my strategy?"
-- "Can you explain that in simpler terms?"
+Free and open source · AI optional · No CaSa account · No usage statistics · No automatic trading
 
-**You don't need to speak the language of finance. Just speak your own.** Learn at your own pace, with your own investments, without spending hours on websites, tables or tutorials.
+Runs on your own computer or a Raspberry Pi, which has to be on to watch the markets. Voice depends on your AI app.
 
-**CaSa keeps watch. You ask questions. You make the decisions.**
-
-Free and open source · AI optional · Runs on your own computer or a Raspberry Pi · No account, no usage statistics · No automatic trading
-
-\*Voice input depends on your AI app. You decide what you upload; the file can contain your strategy and the shares of your portfolio.
+[See a sample alert](docs/alerts.md) · [Get started](#getting-started) · [All features](docs/features.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/casa_demo.gif">
   <img src="docs/light/casa_demo.gif" alt="A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)">
 </picture>
-
-## What can CaSa do for you?
-
-**Hear when something changes**<br>
-CaSa sends an alert for the signals you chose, as an alarm or a silent info.
-
-**Understand an investment**<br>
-Every message shows in one number how unusual the chart is for this asset, the company's quality and valuation, and a risk class from 1 to 7.
-
-**Keep track of your money**<br>
-CaSa records your buys and sells and sends your profit or loss every evening.
-
-**Stick to your plan**<br>
-CaSa watches your buy zone, sell zone, stop and loss limit. It never places a trade.
-
-**Miss no date**<br>
-CaSa reminds you of quarterly results and your own dates.
-
-**Get a second opinion**<br>
-CaSa prepares a request for an AI of your choice, in plain words.
-
-**Stay up to date**<br>
-CaSa tells you when a new version is out. On the Raspberry Pi one tap installs it, your files stay.
-
-Everything in detail: [Features](docs/features.md).
 
 ## A typical day with CaSa
 
@@ -79,35 +46,51 @@ Everything in detail: [Features](docs/features.md).
 
 The stock is up 4% today. Is now a good time to sell? [See how to ask a follow-up question.](docs/commands.md#ask-follow-up-questions)
 
-This is a simplified example with made-up prices and the times CaSa starts with. The price alert at €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold; the real message has a chart of 100 days and more figures. The checks after the close in Asia (09:30), Europe (17:45) and the USA (22:30) send a message only when a signal you chose appears. You read the messages when you have time, and the times are yours to change ([configuration](docs/configuration.md)).
+A simplified example with made-up prices: €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold. CaSa checks after the close in Asia (09:30), Europe (17:45) and the USA (22:30) and writes only when a signal you chose appears. You can [change the times](docs/configuration.md) and read the messages when it suits you.
+
+## What CaSa does for you
+
+**You hear when something changes**<br>
+Choose the signals that matter to you, each as an alarm or a silent info.
+
+**You see what is behind it**<br>
+Three separate ratings: how unusual the chart is today, how risky the investment was so far and, for companies, quality and valuation.
+
+**You stick to your plan**<br>
+Set your buy zone, sell zone, stop and loss limit when you are calm. CaSa reminds you when the price gets there. It never places a trade.
+
+**You know where you stand**<br>
+Record your buys and sells, and your profit or loss comes every evening.
+
+**You get reminders for important dates**<br>
+Quarterly results and the dates you add yourself.
+
+Everything in detail: [Features](docs/features.md).
 
 ## Learn about stocks along the way
 
-You do not have to know the terms before you start. CaSa explains them when they come up, using an investment you follow yourself.
-
 **1. Read what happened**<br>
-A plain sentence stands near the top of each analysis: where does the trend point, and how did the price move over the last five days?
+A plain sentence near the top says where the trend points and how the price moved over the last five days. For a first look that is enough.
 
 **2. See what it means**<br>
-Open "What do these indicators mean?" in the message. Short texts explain today's figures, for example why a low RSI has a green bar.
+Open "What do these indicators mean?" in the message. Short texts explain today's figures.
 
 **3. Look up what you do not know**<br>
-Tap an underlined heading in the message to open its entry in the [glossary](docs/glossary.md). Terms such as RSI or resistance are explained there for beginners. Names such as "No. 9 Breakout" lead to a [picture and the typical mistake](docs/situations.md).
+Tap an underlined heading to open the [glossary](docs/glossary.md), written for beginners. Names such as "No. 9 Breakout" lead to a [picture and the typical mistake](docs/situations.md).
 
 **4. Ask your own questions**<br>
 Upload the Guide (File) to your AI app and [keep asking](docs/commands.md#ask-follow-up-questions) until it is clear.
 
-The same terms come back day after day, on different investments. So you gradually learn how to deal with stocks, what the main terms mean and how to interpret market moves. This helps you understand what has happened. It does not tell you where the price goes next.
+The same terms come back on different investments, so you learn them bit by bit. This helps you understand what has happened. It does not tell you where the price goes next.
 
 ## Is CaSa right for you?
 
 **CaSa fits if you …**
 
 - invest for years and want to look less often
-- want to understand why an alert came
-- want to learn about stocks step by step, without a course
-- are willing to run a small program yourself
-- prefer your data on your own computer
+- want to decide yourself and understand why an alert came
+- want to learn step by step, without a course
+- are willing to run a small program on your own computer
 
 **CaSa does not fit if you …**
 
@@ -120,6 +103,8 @@ How CaSa compares with other tools, and where others are better: [Comparison](do
 
 ## Getting started
 
+**Start with a single stock.** You need no broker connection, no holdings and no AI. Once CaSa runs, `/demo` sends you a sample alert.
+
 **You need:**
 
 - A **Windows or Linux computer**, or for day and night a **Raspberry Pi** 4 or 5 (a small, cheap computer), and internet
@@ -130,7 +115,7 @@ How CaSa compares with other tools, and where others are better: [Comparison](do
   <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Linux" height="40"></a>
 </p>
 
-Try it out: installed in 2–5 minutes, once Telegram is installed and your bot is created (with @BotFather). The [installation guide](docs/installation.md) leads you through it step by step.
+First you create your own Telegram bot (with @BotFather). On Windows the program packages then take 2–5 minutes, the image for the Raspberry Pi about 20 minutes. The [installation guide](docs/installation.md) leads you through it step by step.
 
 ## Can I trust the signals?
 
@@ -155,7 +140,7 @@ Messages and charts go to you through Telegram, your positions included. Price s
 Free. Market data from Yahoo Finance and CoinGecko, free.
 
 **AI, without a key**<br>
-Upload the CaSa file to ChatGPT, Claude or another AI app that accepts files. You can ask follow-up questions in the same chat. CaSa charges nothing for the file. Your AI app may have fees or usage limits.
+You upload the CaSa file yourself to an AI app that accepts files. It can contain your strategy and the shares of your portfolio. CaSa charges nothing for it, your AI app may have fees or usage limits.
 
 **AI, with your own Claude API key**<br>
 The answer arrives in Telegram. Anthropic bills each request.
@@ -323,11 +308,18 @@ Every change of every version is in the [changelog](CHANGELOG.md).
 
 Copyright (C) 2025-2026 TheRealDeluxee
 
-The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
+CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE). It comes without any warranty.
+
+<details>
+<summary>License, font and name in detail</summary>
 
 CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE): you may use, share and change it. Whoever passes on CaSa or a changed version must pass on its source code under the same license. Whoever lets others use a changed version over a network, for example as a Telegram bot, must offer them its source code too. CaSa comes without any warranty. Versions up to 0.1.42 were published under the GPLv3, the oldest ones under the MIT license. Their author now offers them under the AGPLv3 as well; the rights already given with the earlier license remain.
 
+The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
+
 The name and the logo have their own short rules: [Name and logo](TRADEMARK.md).
+
+</details>
 
 **Disclaimer.** This application generates alerts based on technical indicators and market data analysis. All alerts are purely informational and require independent user evaluation. Users are solely responsible for their own investment decisions. CaSa does not recommend buying or selling any assets, nor does it provide personalized investment advice. Answers of AI tools to the 🤖 Guide (File) (`/ai_prompt`), 🤖 Guide (API) (`/ai_api_guide`, with its plan suggestion) are not investment advice either.
 
