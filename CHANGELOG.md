@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b23] – 2026-12-25 (beta)
+
 ### Changed
 
 - `/strategy`: the picture is called **Portfolio balance** (before: Strategy overview). A legend explains the bar and the line, a short line below what plus and minus mean
