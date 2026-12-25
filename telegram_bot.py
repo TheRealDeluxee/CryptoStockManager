@@ -149,7 +149,7 @@ def _get_history(text):
     if found:
         return found
     try:
-        _, symbol, _, _ = _find_asset(text.split())   # e.g. only the beginning of the name: "Trane"
+        _, symbol, _, _ = _find_asset(text.split())   # e.g. only the beginning of the name: "Example"
     except (OSError, ValueError, configparser.Error):
         return []
     return [row for row in rows if row['symbol'].lower() == symbol]
@@ -2635,7 +2635,7 @@ async def _save_trade(update, context, action):
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
-    # The name may have several words ("Trane Technologies"): the fixed values are counted from the end
+    # The name may have several words ("Example Software"): the fixed values are counted from the end
     # crypto|stock is optional (taken from assets.ini, still accepted for the old format)
     tail = 3 if action == 'buy' else 2   # amount, quantity [, date]
     args = list(context.args or [])

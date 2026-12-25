@@ -1166,8 +1166,8 @@ def read_assets(path="assets.ini", alarm_only=False):
 
 
 def take_asset(words, assets, types=('crypto', 'stock')):
-    """Find an asset at the start of a bot command by symbol or name (e.g. RHM.DE, Rheinmetall, "Trane Technologies").
-    Order: symbol or full name; then the beginning of a name ("Trane" -> Trane Technologies).
+    """Find an asset at the start of a bot command by symbol or name (e.g. RHM.DE, Rheinmetall, "Example Software").
+    Order: symbol or full name; then the beginning of a name ("Example" -> Example Software).
     The longest fitting word group wins, so names with spaces work too.
     Returns (asset type, symbol, name, remaining words); ValueError if nothing or several assets fit."""
     candidates = [key for key in assets if key[0] in types]

@@ -41,8 +41,8 @@ Where a command takes `<symbol or name>`, the asset must be in your `assets.ini`
 ([Configuration](configuration.md)). You can write:
 
 - its symbol, for example `RHM.DE` or `bitcoin` (upper or lower case does not matter),
-- its full name as in `assets.ini`, also with several words, for example `Trane Technologies`,
-- the beginning of its name with at least three letters, for example `Trane`.
+- its full name as in `assets.ini`, also with several words, for example `Example Software`,
+- the beginning of its name with at least three letters, for example `Example`.
 
 If the text fits several assets, CaSa names them and asks for the symbol. If a stock and a cryptocurrency have the
 same symbol or name, add the word `stock` or `crypto` after the asset in `/analyse`, `/smart_alert`,

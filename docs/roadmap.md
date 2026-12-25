@@ -105,8 +105,8 @@ Ideas that are only built when a test or a precondition allows it.
   You give it to an AI yourself; an automatic answer is not built.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
-  `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text and the
-  privacy switches already work there.
+  `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text, the
+  privacy switches and light or dark pictures already work there.
 - [ ] **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
   than one year, but sends no reminder.
@@ -114,7 +114,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (52 entries)</summary>
+<summary>What is already part of CaSa (53 entries)</summary>
 
 **Usability**
 
