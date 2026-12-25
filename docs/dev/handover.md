@@ -16,10 +16,12 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
+- **Beta 0.1.43b5 is out (25/12/2026):** Reports, several assets in one line, Remove asset, Strategy check (File), the corrected comparison text of the Guide.
+  Before a stable version still to do: `pip-audit`, the count in the files of the Pi, a look at the new pages in the real Telegram.
 - **Strategy check (File) and the corrected comparison text of the Guide (25/12/2026): built, tested, on `main`** (status.md, first entries). With it all
   four builds of the "Ok" of 25/12/2026 are done. Usage statistics: the user wants none for now (decisions.md).
-- **Several assets in one line and Remove asset (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** status.md, first entry.
-- **Reports (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** `/alert` is headed "Notifications", its fifth button **Reports** sets the
+- **Several assets in one line and Remove asset (25/12/2026, the user's "Ok"; built, tested, in beta 0.1.43b5):** status.md, first entry.
+- **Reports (25/12/2026, the user's "Ok"; built, tested, in beta 0.1.43b5):** `/alert` is headed "Notifications", its fifth button **Reports** sets the
   evening summary, the weekly trading result, the monthly report and the update note to On, Silent or Off (`config.ini [reports]`, all on; read when
   a message is due). Alarms, plan alerts, date reminders and messages about a problem are not part of it. Details: status.md (first entry),
   decisions.md, architecture.md.
@@ -52,7 +54,8 @@ the repo is public. Last update: 25/12/2026.
 - **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).
-- **Newest beta: 0.1.43b4** (tag `beta-0.1.43b4`, 25/12/2026): the outbox (an alarm counts as sent when Telegram has confirmed it), `version_history.csv`, the two phase backtests in the pages. Not seen with the real Telegram, on a real phone or on the Pi.
+- **Newest beta: 0.1.43b5** (tag `beta-0.1.43b5`, 25/12/2026): see the first entry. Not seen in Telegram.
+- Beta 0.1.43b4 before it (tag `beta-0.1.43b4`, 25/12/2026): the outbox (an alarm counts as sent when Telegram has confirmed it), `version_history.csv`, the two phase backtests in the pages. Not seen with the real Telegram, on a real phone or on the Pi.
 - Beta 0.1.43b3 before it (tag `beta-0.1.43b3`, 25/12/2026): the entry on the second real answer above. Not seen in Telegram.
 - Beta 0.1.43b2 before it (tag `beta-0.1.43b2`, 25/12/2026): the entry on the first real answer above. Not seen in Telegram.
 - Beta 0.1.43b1 before it (tag `beta-0.1.43b1`, 24/12/2026): Guide (File) as an article, a risk class above the limit is only a hint, link in the top line Situation, AGPLv3. Not seen in Telegram; no answer with the corrected profile check read yet. Open, ask the user: two wrong sentences in the API request (size of a first buy, date with the year first).
@@ -227,7 +230,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
-- **Reports, several assets in one line and Remove asset are on `main`; the next beta waits for the user's word.** An asset must be switched on to be
+- **The user tries beta 0.1.43b5 on the Pi and the phone** (Reports, several assets, Remove asset, Strategy check). An asset must be switched on to be
   computed at night, then it also sends alarms; more than 30 stocks that are on are not recommended (a warning, no block).
 - **A new listing has no analysis for its first 26 trading days** (status.md, "Known gap"): the user knows it, nothing changed.
 - **The work of 25/12/2026 is in beta 0.1.43b4 (the user's "Ja"):** phase backtest, glossary, chain test, outbox, version file, the author's own

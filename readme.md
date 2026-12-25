@@ -225,6 +225,8 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 **Updates in December 2026**
 
+- You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/alert` → **Reports**). (beta)
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). (beta)
 - An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late. (beta)
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait". (beta)
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example. (beta)
@@ -239,6 +241,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 - A new button below an analysis shows the **last 100 hours as candles**, for stocks and coins. The hourly alerts for coins have candles too.
 - A deleted asset or a faulty line in one of your files no longer stops your other plans and dates. CaSa tells you in the chat what is wrong and what to do, also when it cannot start.
 - You can add a new stock, ETF, commodity or coin in Telegram with `/new_asset`, without opening a file. CaSa saves it only when it gets a price for it.
+- `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. (beta)
 - You can choose a **risk profile**: cautious, balanced or risk-taking. The AI assessment then also says whether a purchase fits it.
 - For a single company the AI assessment also says whether it **suits your strategy** at all, and whether your world ETF would be the better place for the money.
 - You can read and change your own rules for the AI in the chat, without opening a file.
