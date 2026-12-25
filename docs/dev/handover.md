@@ -33,6 +33,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in beta 0.1.43b22: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
   with a real AI app: the talk at the end of the strategy check and its `/strategy` message.
 - New in beta 0.1.43b21: the logos on the new page colours, names and pages of `/strategy` and the Screening Guide (status.md, first entries). To see on the phone: the page without a strategy, Edit strategy.
+- On GitHub, in no version yet: the picture "Portfolio balance" with its legend, Edit manually / Set manually, and `DEVELOP_AGAIN` shows the new strategy whole before the comparison (not tried with a real AI).
 - New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.

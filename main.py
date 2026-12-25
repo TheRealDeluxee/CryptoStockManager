@@ -786,8 +786,9 @@ Below the blocks one sentence: CaSa shows me the strategy and saves it only afte
 # the same conversation when a strategy is saved already (the button "Develop new strategy", the user, 25/12/2026)
 DEVELOP_FIRST = 'I have not written one down yet, and I may know little about investing.'
 DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to start afresh; I may still know little about investing. Leave the old one and my '
-                 'targets aside while we talk: do not mention them and do not ask what I want to keep, so that they do not lead my answers. Only when '
-                 'the new strategy is settled, and before you ask whether I agree to it, compare it with the old one and with what I hold: the main '
+                 'targets aside while we talk: do not mention them and do not ask what I want to keep, so that they do not lead my answers. When '
+                 'the new strategy is settled, first show it to me complete, with its reasons and without a word about the old one. Only below it, and '
+                 'before you ask whether I agree to it, compare it with the old one and with what I hold: the main '
                  'differences, what each one means for me in simple words, what I would have to change, and what speaks for keeping the old one. '
                  'The old one stays in force until I save the new one.')
 DEVELOP_LENGTH = 2800   # characters of the rules in the block: with targets and profile below one Telegram message (4,096)

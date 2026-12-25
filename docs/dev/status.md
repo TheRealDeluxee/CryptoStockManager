@@ -8,6 +8,8 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
+- **Develop new strategy shows the new one whole before the comparison** (25/12/2026, the user's "Ja"; on GitHub, in no version yet; not tried with a real AI): `DEVELOP_AGAIN`. A verdict Keep / Adjust / Rebuild at the end of the strategy check was compared
+  (`evals/keep_verdict/`, only local) and not taken over: 10 of 10 right verdicts against 8 of 10, the limit written down before was 3 more. The present task said "keep" in all six sound cases.
 - **The picture of `/strategy` is called "Portfolio balance"** (25/12/2026, the user's choice; on GitHub, in no version yet), before "Strategy overview": it shows shares and targets, not the whole strategy.
   After a review by ChatGPT (the user's "Ja"): legend `style.share_key` and the line for plus and minus in the picture, the buttons Edit manually / Set manually. Not taken over: Review / Create as button names, Current / Gap as column heads.
 - **Strategy: one page with a picture** (25/12/2026, the user's order; beta 0.1.43b22): `_strategy_page`, `_strategy_view`, `_no_strategy_view`, `_strategy_edit_view`, `func.create_strategy_image`, `style.share_bar`,
