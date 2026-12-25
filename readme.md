@@ -240,7 +240,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 You get these with the next stable version, or now with the test version.
 
 - Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**). Each chart names its asset. The evening table shows a small price line of the last 30 days for each asset.
-- `/screening` shows all your assets in one table whenever you want, not only in the evening. The assets are grouped by sector, and a coloured dot marks what you hold.
+- `/screening` shows all your assets in one table whenever you want, not only in the evening. The assets are grouped by sector, and a coloured dot marks what you hold. The button **Guide (File)** makes a file with which your own AI app says what stands out and why.
 - With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
 - When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.
 - `/status` starts with the result: "No problems found." or what needs a look. It now also checks the data CaSa loads at night and the daily jobs.
@@ -248,7 +248,7 @@ You get these with the next stable version, or now with the test version.
 - After deleting a plan or a date you are back in the list and can delete the next one.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.
 - You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). When you have no strategy yet, the AI works one out with you, question by question. If you want, it comes by itself once a month.
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). With **Define new strategy** the AI works one out with you, question by question. If you want, it comes by itself once a month.
 - An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late.
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.

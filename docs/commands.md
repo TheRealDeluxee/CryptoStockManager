@@ -193,10 +193,17 @@ crypto were analysed at different times, for example at the weekend, both times 
 `–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or
 when the last price was already several days old.
 
-**The next step:** the button **🤖 Strategy check (File)** opens the page of the
-[strategy check](#strategy). After you chose the language, CaSa makes one file with your strategy and the figures of
-your whole list. You share it with your AI app, which checks the list and looks for new assets. This file loads fresh
-prices, which takes about 4 seconds per asset; the table itself loads nothing.
+**The next step:** the button **🤖 Guide (File)** makes one file about the assets of the table for your AI app. You choose
+the language of the answer. The AI then says:
+
+1. what moves your list today;
+2. what stands out, at most five assets, with the likely reason from the news;
+3. whether this touches your strategy: your rules, your risk profile or a target;
+4. which assets deserve a closer look, at most three. For each you get a line `/analyse …` to copy and send to CaSa.
+
+The file loads fresh prices, which takes about 4 seconds per asset; the table itself loads nothing. It holds your strategy text,
+your risk profile and your targets, and for what you hold the share and the profit or loss in percent, but no quantities and no euro
+amounts of your positions. For a check of the strategy itself and for new assets use the [strategy check](#strategy).
 
 <details>
 <summary>Details: which assets are in the table</summary>
@@ -638,8 +645,11 @@ The file holds your strategy text, your risk profile and your targets, and for e
 hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
 your dates are not in it. After a restart of CaSa in these minutes no file comes: tap the button again.
 
-**You have no strategy yet?** While you have neither targets nor a strategy text, the same button makes a file with which the AI works out a
-strategy with you, also when you are new to investing:
+The button is there as soon as you have a target or a strategy text.
+
+**🤖 Define new strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. You can use it
+when you have no strategy yet, and when you want a new one: then the file holds your present one, and the AI asks what no longer fits. It
+stays until you save the new one.
 
 1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks one to three questions at
    a time (one when you speak), for example what the money is for, when you need it and how large a fall you can bear. It does not ask
@@ -657,7 +667,7 @@ END
 ```
 
 `END` shows CaSa that nothing was cut off. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
-ones stay. A single target must be below 100 %. From then on the button checks this strategy.
+ones stay. A single target must be below 100 %. From then on **Strategy check (File)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 

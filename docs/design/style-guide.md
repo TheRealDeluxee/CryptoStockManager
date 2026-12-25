@@ -100,8 +100,19 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
 
 ### Explanations in the docs
 
-The price line has the colour of the alarm chart, one more line is blue, all others are grey. The sentence that the picture proves is its title.
-Invented data are called "Simulated data".
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../dark/figures/ema.png">
+  <img src="../figures/ema.png" width="420" alt="Explanation of the averages: a blue price line, a dark and a grey average">
+</picture>
+
+- **The price line is blue** (`accent`), as in the Daily Screening. Only the alarm chart keeps its own colours, also where the docs explain it.
+- The line it is compared with is dark (`ink`), a further one grey. A band is grey.
+- In a situation the part that matters is thicker: a darker blue upwards, orange downwards, dark without a direction.
+- The sentence that the picture proves is its title. The names of the lines stand in one row below it.
+- At the bottom left "Simulated daily data", at the bottom right the logo. Small pictures in a row have no logo.
+- Cards and boxes have a thin line around them, no second tone.
+- **Animations** only where an order of events is the point. They begin and end with the complete picture, one dot moves, and they stop where the
+  text explains something. The PNG stays for readers who want less motion.
 
 ## On a phone
 

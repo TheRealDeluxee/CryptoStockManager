@@ -33,6 +33,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
+- Built, on GitHub, in no version yet (25/12/2026): **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
@@ -92,8 +93,8 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      trading result, `/report` with its file, "Install tested versions", "Back to stable", the version question of `install_casa.bat`.
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
-   - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step: the pictures of the docs
-     (`_archiv/docs_tools/themes.py` has palettes of its own). Scripts and comparison pictures: `_archiv/design/` (only local).
+   - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step, the pictures of
+     the docs (blue price line, status.md): on GitHub, in no version yet. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
    - Large falls: one descriptive count (what stood before them, how many of 100 warnings were followed by one). The chain of events was a different

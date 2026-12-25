@@ -792,10 +792,10 @@ below. Without prices from Binance it stays a line.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/telegram_message_diag.jpg">
-  <img src="telegram_message_diag.jpg" alt="A chart from CaSa: the solid price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the volume bars below and the legend with the prices of A, R1 and S1">
+  <img src="telegram_message_diag.jpg" alt="A chart from CaSa: the solid price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the phases on top, the volume bars below and the legend with the prices of A, R1 and S1">
 </picture>
 
-A real chart of a watched US stock, with prices in US dollars. The coloured band at the very top
+A chart with invented prices of a stock that is watched, not held. The strip at the very top
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
@@ -856,15 +856,13 @@ it starts again):
   <img src="light/telegram_message_diag_animation.gif" alt="Animation How to read a CaSa chart, twelve steps: the price line, the latest price, support, resistance, Bollinger Bands, moving averages, crossings, highs and lows, daily volume, volume by price, market phases, putting it together">
 </picture>
 
-The animation is an explanation with its own colours. CaSa's own chart looks like the picture at the top of
-this section.
-
 **How to read it.** Start with the solid line and the tag A: where is the price, and how did it get there? Then
 look at the bands: S1 below and R1 above are the price areas where falls and rises stopped before. If you hold
 the asset, the colour of the line shows at once whether the price is above or below your buy price.
 
-**In the example.** Apple is a watched asset. The chart is in US dollars (the
-text below it says "100 day chart in USD, …"); the euro values are in the legend.
+**In the example.** The price of 117 € lies 2.0 % above the average of the shown period, because the stock is not held. R1 at 128.7 € is the area
+where two rises ended. For a US stock the chart is in US dollars; the text below it then says "100 day chart in USD, …", and the euro values
+are in the legend.
 
 **When it can mislead.**
 

@@ -1589,7 +1589,7 @@ def _strategy_view(unused=False):
             "Tap an asset to change its target (0 removes it).\n"
             f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
             f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}."
-            + ("" if cl.strategy_written(*cl.read_strategy()) else "\nNew to this? <b>Strategy check (File)</b> works out a strategy with you."))
+            + ("" if cl.strategy_written(*cl.read_strategy()) else "\nNew to this? <b>Define new strategy</b> works one out with you."))
     # highest target first; the assets with the same or no target by name
     ordered = sorted(_by_name(stocks).items(), key=lambda item: -targets.get(item[0], 0))
     with_target = [item for item in ordered if item[0] in targets]
@@ -1609,7 +1609,9 @@ def _strategy_view(unused=False):
         rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
     rows.append([InlineKeyboardButton('Strategy text', callback_data='strat|+text'),
                  InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
-    rows.append([InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')])
+    if cl.strategy_written(*cl.read_strategy()):   # without one there is nothing to check
+        rows.append([InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')])
+    rows.append([InlineKeyboardButton('🤖 Define new strategy (File)', callback_data='strat|+define')])
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
 
@@ -1636,16 +1638,20 @@ def _risk_profile_view():
     return text, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
 
 
-def _strategy_file_view():
-    """The page "Strategy check (File)" of /strategy: what the file holds, and the language of the answer."""
+def _strategy_file_view(define=False):
+    """The page "Strategy check (File)" of /strategy, or "Define new strategy (File)": what the file holds, and the language of the
+    answer. Without a strategy both are the second one (an old button)."""
     count = len(cl.read_assets())
-    languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|{language}')
+    written = cl.strategy_written(*cl.read_strategy())
+    define = define or not written
+    languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|{language}")
                                        for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
-    if not cl.strategy_written(*cl.read_strategy()):
-        return ("<b>Strategy check (File)</b> – you have no strategy yet\n"
+    if define:
+        return ("<b>Define new strategy (File)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
                 "The AI works one out with you: it asks one to three questions at a time, also when you are new to investing. At the end it "
-                "gives you a message for CaSa. You read the strategy here and save it with a tap.\n"
-                f"In the file: CaSa's figures for your {count} assets. For what you hold also its share and your profit or loss in percent.\n"
+                "gives you a message for CaSa. You read the strategy here and save it with a tap."
+                + (' Your present strategy stays until then.' if written else '') + "\n"
+                f"In the file: {'your present strategy and ' if written else ''}CaSa's figures for your {count} assets. For what you hold also its share and your profit or loss in percent.\n"
                 "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
                 "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
                 "Talk in which language?"), languages
@@ -1658,6 +1664,22 @@ def _strategy_file_view():
             "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
             "Answer in which language?")
     return text, languages
+
+
+def _screening_file_view():
+    """The page "Guide (File)" below /screening: what the file holds, and the language of the answer."""
+    on, held = cl.read_assets(alarm_only=True), cl.held_assets(cl.read_transactions())
+    count = len([key for key in cl.read_assets() if key in on or key in held])
+    return ("<b>Guide (File)</b> – the assets of the table for an AI app\n"
+            "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look. One point says "
+            "whether this touches your strategy.\n"
+            f"In the file: fresh figures for the {count} assets of the table, your strategy text, your risk profile and your targets. For what you "
+            "hold also its share and your profit or loss in percent.\n"
+            "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
+            "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
+            "Answer in which language?",
+            InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+screen|{language}')
+                                   for language, label in _GUIDE_LANGUAGES.items()]])), count
 
 
 def _strategy_text_view():
@@ -1816,25 +1838,41 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await query.edit_message_text(('✅ Saved.\n\n' if draft and choice != '+text' else '') + text, parse_mode='HTML',
                                       reply_markup=keyboard)
         return
-    if choice.startswith('+file'):   # the page "Strategy check (File)", or the language was tapped
+    if choice.startswith('+screen'):   # Guide (File) below the picture of /screening: a message of its own, the table stays
+        language = choice.partition('|')[2]
+        try:
+            (text, keyboard), count = _screening_file_view()
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.message.reply_text(f'Error: {_safe(error)}')
+            return
+        if language in _GUIDE_LANGUAGES:
+            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language, 'screening': True})
+            await query.edit_message_text(f'Guide (File), answer in {_GUIDE_LANGUAGES[language]}: the figures of {count} assets are being '
+                                          f'collected. The file comes here in {func.review_time(count)}, later when an analysis is running.')
+        elif language == 'new':
+            await query.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
+        return
+    if choice.startswith(('+file', '+define')):   # the page "Strategy check (File)" or "Define new strategy (File)", or its language
         context.user_data.pop('strategy', None)
         language = choice.partition('|')[2]
         if language in _GUIDE_LANGUAGES:
-            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language})
+            define = choice.startswith('+define')
+            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language, **({'define': True} if define else {})})
             try:
                 count = len(cl.read_assets())
             except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
                 count = 0
-            await query.edit_message_text(f'Strategy check (File), answer in {_GUIDE_LANGUAGES[language]}: the figures of your '
+            await query.edit_message_text(f"{'Define new strategy' if define else 'Strategy check'} (File), answer in "
+                                          f'{_GUIDE_LANGUAGES[language]}: the figures of your '
                                           + (f'{count} assets are being collected. The file comes here in {func.review_time(count)}, '
                                              'later when an analysis is running.' if count else 'assets are being collected.'))
             return
         try:
-            text, keyboard = _strategy_file_view()
+            text, keyboard = _strategy_file_view(choice.startswith('+define'))
         except (OSError, ValueError, configparser.Error) as error:
             await _show(query, f'Error: {_safe(error)}')
             return
-        if language == 'new':   # below the picture of /screening: a message of its own, the table stays
+        if language == 'new':   # the button below a table of beta 0.1.43b13 to b19: a message of its own, the table stays
             await query.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
             return
         await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)

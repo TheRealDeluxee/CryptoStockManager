@@ -220,7 +220,7 @@ yours.
 | look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change, and the
-profit and loss of your positions with a total row. `/screening` shows the first table again at any time. A coloured dot marks what you hold.
+profit and loss of your positions with a total row. `/screening` shows the first table again at any time; its button **🤖 Guide (File)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>
@@ -293,8 +293,8 @@ For a single company the Guide also says whether it belongs into your portfolio 
 How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
-One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. Without a strategy the AI works one out with you, question by question. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File), or once a month by itself: `/notifications` → Reports
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Define new strategy (File)** the AI works one out with you, question by question. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy check (File) or 🤖 Define new strategy (File); the check also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
