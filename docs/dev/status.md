@@ -4,6 +4,14 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Tests tidied, compared with the old ones** (25/12/2026, the user's "Ja"; only the private tests, the program is unchanged). `tests/conftest.py` holds the
+  tap on a button once (`tap_button`, `fake_app`, the fixture `bot`) instead of 31 copies: the fake bot stays the same during a test, and every
+  call is checked against the signature of the Telegram library (`tests/test_tap_helper.py`). One test holds all 24 fingerprints of old request texts, the command list is the one really
+  handed to Telegram, two double tests are gone. A review from outside found seven gaps in the first version; all were closed.
+  Measured with faults built into the program: 24 chosen ones, old 20, new 24 found; 491 others, old 331, new 347; none that only the old tests find, no covered line lost;
+  199 lines less, not faster. 144 of the 491 are found by neither. It is a sample, and the real Telegram is not tested. Keep both loss-alarm tests in `test_outbox.py`; no further
+  test is removed without such a comparison.
+
 Beta 0.1.43b9 (25/12/2026) holds the next three points.
 
 - **`/status` checks the night data, the scheduled jobs, overdue stocks and new errors; deleting ends in the list** (25/12/2026, the user's wish). `main.night_checks` reads `risk_cache.json` and `fundamentals_cache.json` (a restart hides no night), `main.job_checks` the last run of

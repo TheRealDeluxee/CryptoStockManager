@@ -19,7 +19,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,546 tests pass (25/12/2026, about a minute as four processes).
+- 1,556 tests pass (25/12/2026, about half a minute as eight processes).
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
@@ -48,12 +48,11 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 ## Spring cleaning (rule in CLAUDE.md)
 
 Sizes of 25/12/2026, the first count: program 19,932 lines (six main files), tests 19,404 lines, `readme.md` and `docs/*.md` 95,791 words, `docs/dev/*.md`
-100,027 words, rules 8,400 words. Done: the rules. In work: the tests. Not looked at yet: dead code of the program, the pages, `docs/dev`.
+100,027 words, rules 8,400 words. Done: the rules and the tests (19,631 -> 19,432 lines).
+Not looked at yet: dead code of the program, the pages, `docs/dev`. Before the next round on the tests: status.md, "Tests tidied"; its tools are in
+`backup/Testvergleich_Werkzeuge/` (only on the PC).
 
 ## 6. Next step
-
-The tidied tests are ready in `backup/CaSa_Testvergleich_2026-12-25.zip` (only on the PC), not taken over (25/12/2026): of 426 built-in faults the new suite finds every fault the old one
-finds and 13 more, 288 lines less, the tap on a button in one place instead of 31. The user has it checked by ChatGPT first; then their "Ja". Nothing in the real `tests/` before that.
 
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 
@@ -62,8 +61,8 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    (`main._analyse_items`). Nothing is lost. b7 fixed the larger case only: a stop while the alarms of a run go out. **The regression tests for (a) and (b)
    are missing:** write them first, they must show the double message on the code of today. (a) cannot be closed completely, because Telegram has no
    way to ask whether a message arrived: design first, then the user's "Ja".
-2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; open are (3) remove dead
-   code and three double tests, (4) one shared "tap a button" helper for the tests, (5) an age limit for the conversions of old files, only when the user sets it.
+2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
+   (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.
 3. **Before a stable version:** level 3 of the private `release.md`. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
    matplotlib and not that part. Look again and raise it when a fix is out.
 4. **Real Guide answers, read with the user** (API about 0.30 USD each, nine answers about 2.70 USD, ask first). API: plan block, "No purchase yet:", the day to
