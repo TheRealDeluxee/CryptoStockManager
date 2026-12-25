@@ -60,6 +60,8 @@ is published. So far no signal showed a proven advantage over an ordinary day
   only, never with trading rights.
 - [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on the stop and the
   usual daily range (ATR), e.g. at most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
+  Today the Guide works out the size of a first buy when your own rules name a loss budget
+  ([Configuration](configuration.md)).
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 

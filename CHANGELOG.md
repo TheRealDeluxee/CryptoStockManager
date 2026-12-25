@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b4] – 2026-12-25 (beta)
+
 ### Added
 
 - A small file `version_history.csv` in the folder `data`: one line each time CaSa starts with another version (date, time, the version and the one before). It is never cut, so a later look at the alarm journal can tell which version was running on a day

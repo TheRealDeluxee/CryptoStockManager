@@ -306,9 +306,10 @@ class CryptoStock:
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
                 # never come again. It goes out as text; if even that fails it is forgotten and decided again next time.
+                # The reason stands in the log, not in the chat (no Python error in a message).
                 func.log_print(f"Alarm of {self.symbol} ({data_type}) without its chart: {error}", 'ERROR')
                 try:
-                    func.pushover(with_last_line(info['msg'], last_line) + f"\n\n<i>No chart: {html.escape(str(error))}</i>",
+                    func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE,
                                   info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
                                   durable=True)
                 except Exception:
@@ -380,6 +381,11 @@ def with_note(message, note):
     if not note:
         return message
     return message.rstrip('\n') + f"\n<i>{html.escape(note)}</i>"
+
+
+# below an alarm that goes out as text because its chart could not be drawn (plot_send); the reason is in the log
+NO_CHART_NOTE = ("\n\n<i>No chart: CaSa could not draw it. What to do: /status shows the disk and the errors of the "
+                 "log.</i>")
 
 
 def with_last_line(message, line):

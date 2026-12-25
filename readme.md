@@ -225,6 +225,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 **Updates in December 2026**
 
+- An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late. (beta)
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait". (beta)
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example. (beta)
 - Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day.

@@ -16,7 +16,7 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
-- **An alarm counts as sent when Telegram has confirmed it (25/12/2026, the user's "Ja"; on `main`, no version tag: not on the Pi).** The gap: an alarm is marked
+- **An alarm counts as sent when Telegram has confirmed it (25/12/2026, the user's "Ja"; in beta 0.1.43b4, the Pi gets it with "Update now").** The gap: an alarm is marked
   as known when it is decided, its message waited in the memory of the bot while Telegram could not be reached, and a stop of CaSa dropped it; the loss
   limit fires only on the day of the crossing, so it never came again. Now alarms, infos, plan alerts, date reminders and the 5-year view are sent with
   `durable=True`: a file per message in `data/outbox`, removed by the bot after Telegram's answer, loaded at the next start, tried for 7 days, then one
@@ -45,7 +45,8 @@ the repo is public. Last update: 25/12/2026.
 - **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).
-- **Newest beta: 0.1.43b3** (tag `beta-0.1.43b3`, 25/12/2026): the entry on the second real answer above. Not seen in Telegram.
+- **Newest beta: 0.1.43b4** (tag `beta-0.1.43b4`, 25/12/2026): the outbox (an alarm counts as sent when Telegram has confirmed it), `version_history.csv`, the two phase backtests in the pages. Not seen with the real Telegram, on a real phone or on the Pi.
+- Beta 0.1.43b3 before it (tag `beta-0.1.43b3`, 25/12/2026): the entry on the second real answer above. Not seen in Telegram.
 - Beta 0.1.43b2 before it (tag `beta-0.1.43b2`, 25/12/2026): the entry on the first real answer above. Not seen in Telegram.
 - Beta 0.1.43b1 before it (tag `beta-0.1.43b1`, 24/12/2026): Guide (File) as an article, a risk class above the limit is only a hint, link in the top line Situation, AGPLv3. Not seen in Telegram; no answer with the corrected profile check read yet. Open, ask the user: two wrong sentences in the API request (size of a first buy, date with the year first).
 - **Newest stable release: 0.1.42** (tag `v0.1.42`, 24/12/2026) = the betas b1-b15 as one version (one entry in the changelog). Not seen in Telegram by
@@ -207,11 +208,13 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
-- **The work of 25/12/2026 is on `main` of both repositories (the user's "Ja" to commit and push), without a version:** phase backtest, glossary,
-  chain test, outbox, version file, the author's own words in the box of `docs/backtest.md`. **The Pi has none of it** (it takes version tags only):
-  the protection of the loss alarm works there only after a beta. Before a beta the release checks of `CLAUDE.md` (Guide check, roadmap check,
-  security review of the difference, the cases of `test_robust_files.py` once more). Not seen on a real phone: the new notes ("Sent late ... CaSa
-  was restarted", the short form of a stop, the note about given-up messages). Offered as well: count the one borderline finding again in half a year with the new prices.
+- **The work of 25/12/2026 is in beta 0.1.43b4 (the user's "Ja"):** phase backtest, glossary, chain test, outbox, version file, the author's own
+  words in the box of `docs/backtest.md`. The Pi gets it when the user taps "Update now". Not seen with the real Telegram or on a real phone: the
+  new notes ("Sent late ... CaSa was restarted", the short form of a stop, the notes about refused, given-up and unreadable messages, "No chart").
+  After the update on the Pi: `data/version_history.csv` gets its first line and the folder `data/outbox` appears with the first alarm.
+- **Found by the Guide check of b4, waiting for the user's word:** the default template tells the AI that the quality line is ranked against
+  "about 100 large US and European companies"; CaSa ranks within the sector, about 30 companies of a list of 330, since 13/12/2026 (status.md,
+  first entry). A change of the template needs the hash of the old one and a look at the paragraph on EV/EBITDA "against these companies". Offered as well: count the one borderline finding again in half a year with the new prices.
 - **A proposal from outside for the next backtests (25/12/2026, pasted by the user):** look at what stands before large falls and rises ("reverse"),
   the order of signals, price against volume, several alarms in a few days, a loss brake for the portfolio. Checked against backtesting.md: the look
   before a rise was done on 23/12/2026 (nothing held; high volatility announces a large move, not its direction), price and volume, Chart Activity as an
