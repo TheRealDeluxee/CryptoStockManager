@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b24] – 2026-12-25 (beta)
+
+Only pages and notes, the program is the same as in 0.1.43b23.
+
 ### Documentation
 
 - [Readme](readme.md): a new opening. CaSa needs only a Telegram chat; if you like, you talk about your investments with an AI app of your choice, by voice or text. It also says that CaSa sends no usage statistics
