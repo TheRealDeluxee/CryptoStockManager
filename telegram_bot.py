@@ -869,12 +869,12 @@ async def _cb_portfolio(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /overview (Portfolio -> Overview): daily P&L table and 13-week chart now instead of only with the evening
+    # /overview (Portfolio -> Profit and loss): daily P&L table and 13-week chart now instead of only with the evening
     # summary
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     _cmdq(context.application).put({'cmd': 'portfolio'})
-    await update.message.reply_text('Creating P&L table and chart … (a few seconds, longer while an analysis is running)')
+    await update.message.reply_text('Creating your profit and loss table and chart … (a few seconds, longer while an analysis is running)')
 
 
 async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2853,7 +2853,7 @@ _BACK_ALERTS = InlineKeyboardButton('⬅ Back', callback_data='nav|alrt')
 _BACK_SETTINGS = InlineKeyboardButton('⬅ Back', callback_data='nav|set')
 _BACK_PORTFOLIO = InlineKeyboardButton('⬅ Back', callback_data='nav|pf')
 PORTFOLIO_MENU_TITLE = 'Portfolio – what do you want to do?'
-_PORTFOLIO_MENU = {'overview': ('Overview', "Today's profit and loss per position and your trading result",
+_PORTFOLIO_MENU = {'overview': ('Profit and loss', "See today's profit and loss for each position and your trading results over the past 13 weeks",
                                 '_cmd_overview'),
                    'transactions': ('Transactions', 'Your buys and sales: see them or record a new one',
                                     '_cmd_transactions'),
@@ -2877,8 +2877,8 @@ def _menu_view(title, menu, prefix):
     """Text and buttons of a menu (/portfolio, /settings): the commands as buttons, each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
-    if len(buttons) <= 3:
-        rows = [buttons]
+    if len(buttons) <= 3:   # /portfolio: "Profit and loss" is too long for three in a row on a phone
+        rows = [buttons[:1], buttons[1:]]
     else:   # at most three buttons in a row
         rows = [buttons[start:start + 3] for start in range(0, len(buttons), 3)]
     return text, InlineKeyboardMarkup(rows)
@@ -3961,7 +3961,7 @@ async def _post_init(app: Application) -> None:
         BotCommand("analyse", "Analyse one asset now"),
         BotCommand("screening", "Latest screening of all tracked assets"),
         BotCommand("notifications", "Watchlist, signals, plans, dates, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
-        BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
+        BotCommand("portfolio", "Profit and loss, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy, dark pictures"),   # /status, /update, /restart, /pause, /demo, Privacy, Pictures
         BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in
     ]

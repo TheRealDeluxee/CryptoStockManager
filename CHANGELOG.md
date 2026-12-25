@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- `/portfolio`: the button **Overview** is now called **Profit and loss** and has a row of its own; its description names the 13 weeks of the trading results. The command `/overview` stays
+
 ## [0.1.43b26] – 2026-12-25 (beta)
 
 ### Fixed

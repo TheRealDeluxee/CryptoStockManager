@@ -475,10 +475,10 @@ your transactions yourself.
    **Sell all**.
 2. Tap **🟢 Buy** and follow the questions: the asset, the amount, the quantity, the price per unit, the wallet
    and the date. Confirm at the end. A wrong entry can be taken back with **↩ Undo**.
-3. Send `/portfolio` and tap **Overview**. CaSa answers `Creating P&L table and chart …` and then sends the table of profit and loss
+3. Send `/portfolio` and tap **Profit and loss**. CaSa answers `Creating your profit and loss table and chart …` and then sends the table of profit and loss
    and the trading result of the last 13 weeks.
 
-Right after the first start **Overview** may answer `No daily results yet. They come with the next daily analysis
+Right after the first start **Profit and loss** may answer `No daily results yet. They come with the next daily analysis
 (times in /status).` Then try again after the next analysis.
 
 Every question of `/record` in detail, and all other commands: [Telegram commands](commands.md).
@@ -616,7 +616,7 @@ CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it ins
 **`Update to … not started: CaSa now needs Python 3.11 or newer`**<br>
 The same: the device has an older Python. CaSa keeps running with its version until then
 
-**`/portfolio` → Overview answers `No daily results yet.`**<br>
+**`/portfolio` → Profit and loss answers `No daily results yet.`**<br>
 Wait for the next daily analysis; `/status` shows the times
 
 **`/analyse` takes longer for a new asset**<br>

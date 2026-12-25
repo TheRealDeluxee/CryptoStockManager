@@ -100,7 +100,7 @@ Three things to know:
 | Compare all my assets in one table | `/screening` |
 | Choose which alerts I receive | `/notifications` |
 | Make the evening summary silent or switch it off | `/notifications` → **Reports** |
-| See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
+| See my portfolio and today's profit or loss | `/portfolio` → **Profit and loss** |
 | Record a buy or a sale | `/portfolio` → **Transactions** (or `/record`) |
 | Look through my transactions | `/portfolio` → **Transactions** |
 | Add a new stock, ETF, commodity or coin | `/new_asset` |
@@ -475,8 +475,8 @@ One menu for everything about your own positions, each button explained in one s
 /portfolio
 ```
 
-**Overview**<br>
-Today's profit and loss per position and your trading result<br>
+**Profit and loss**<br>
+See today's profit and loss for each position and your trading results over the past 13 weeks<br>
 Same as typing: `/overview`
 
 **Transactions**<br>
@@ -487,19 +487,19 @@ Same as typing: `/transactions`
 How much of each stock or ETF do you want to own?<br>
 Same as typing: `/strategy`
 
-A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Overview
+A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Profit and loss
 is an answer with pictures and has no button. The three commands, and `/record`, are not in the command menu, but
 they work when typed. `/strategy` is described under [Investment planning](#investment-planning).
 
 ### `/overview`
 
-Your positions now, instead of waiting for the evening.
+Your positions now, instead of waiting for the evening. The button **Profit and loss** of `/portfolio` does the same.
 
 ```
 /overview
 ```
 
-**What you get back:** the reply "Creating P&L table and chart …" (P&L means profit and loss), then the daily
+**What you get back:** the reply "Creating your profit and loss table and chart …", then the daily
 table of profit and loss per position and the trading result of the last 13 weeks as a chart with a short
 statement. Without the command the daily table comes with the evening summary and the trading result on Sundays
 ([Features](features.md#portfolio)).
@@ -1294,7 +1294,7 @@ also type the minutes as a message.
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
 - [`/screening`](#screening) – Latest screening of all tracked assets in one table
 - [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
-- [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
+- [`/portfolio`](#portfolio-1) – Menu: Profit and loss, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy, Dark mode / Light mode
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in
 
@@ -1305,7 +1305,7 @@ also type the minutes as a message.
 - [`/smart_alert_config`](#smart_alert_config) – Alarm, info or off per signal. Also: button Signals
 - [`/event_alert`](#event_alert) – Show, add and delete dates. Also: button Dates
 - [`/plan_alert`](#plan_alert) – Show, add and delete trading plans. Also: button Buy and sell plans
-- [`/overview`](#overview) – Daily profit and loss, 13-week trading result. Also: button Overview
+- [`/overview`](#overview) – Daily profit and loss, 13-week trading result. Also: button Profit and loss
 - [`/transactions`](#transactions) – All transactions or those of one asset, with the buttons to record one. Also: button Transactions
 - [`/record`](#record) – Record a buy, a sale or the sale of a full position. Also: buttons below Transactions
 - [`/strategy`](#strategy) – Target weights of your stocks and ETFs. Also: button Strategy
