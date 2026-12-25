@@ -293,7 +293,7 @@ For a single company the Guide also says whether it belongs into your portfolio 
 How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
-One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. You decide what changes<br>
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. Without a strategy the AI works one out with you, question by question. You decide what changes<br>
 How: `/strategy` → 🤖 Strategy check (File), or once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>

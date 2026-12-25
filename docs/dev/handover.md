@@ -90,6 +90,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      trading result, `/report` with its file, "Install tested versions", "Back to stable", the version question of `install_casa.bat`.
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
+   - **The strategy conversation** (status.md): committed, waits for a version.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
    - Large falls: one descriptive count (what stood before them, how many of 100 warnings were followed by one). The chain of events was a different
      question and is dropped.

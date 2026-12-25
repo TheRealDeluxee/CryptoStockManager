@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Strategy conversation** (25/12/2026, the user's wish; committed, in no version yet): no targets and no text (`cl.strategy_written`) → the file holds `main.DEVELOP_TASK` instead of `REVIEW_TASK` (unchanged). Way back: `/strategy` block,
+  `cl.parse_strategy_block` (needs the last line END, because Telegram cuts long messages), `cl.save_strategy` (one step, `.bak`). A target of 100 stays refused: older versions could not read the file.
 - **Company: "bank" was wrong for an insurer** (25/12/2026; beta 0.1.43b16): `not rated (financial)` in the message, the pictures and the file; `n/a` in Profit, Safety and Price. The
   inner word of `financial_kind` stays `bank`.
 - **Dot before own positions** (25/12/2026, the user's wish; beta 0.1.43b15): `main.own_dots`, `func.own_colour`, `func.OWN_BAND` 2 %, in the evening table and `/screening`; the transactions count as they are now

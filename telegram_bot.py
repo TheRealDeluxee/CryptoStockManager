@@ -1588,7 +1588,8 @@ def _strategy_view(unused=False):
             + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n{others}"
             "Tap an asset to change its target (0 removes it).\n"
             f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
-            f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}.")
+            f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Strategy text'}."
+            + ("" if cl.strategy_written(*cl.read_strategy()) else "\nNew to this? <b>Strategy check (File)</b> works out a strategy with you."))
     # highest target first; the assets with the same or no target by name
     ordered = sorted(_by_name(stocks).items(), key=lambda item: -targets.get(item[0], 0))
     with_target = [item for item in ordered if item[0] in targets]
@@ -1638,6 +1639,16 @@ def _risk_profile_view():
 def _strategy_file_view():
     """The page "Strategy check (File)" of /strategy: what the file holds, and the language of the answer."""
     count = len(cl.read_assets())
+    languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|{language}')
+                                       for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
+    if not cl.strategy_written(*cl.read_strategy()):
+        return ("<b>Strategy check (File)</b> – you have no strategy yet\n"
+                "The AI works one out with you: it asks one to three questions at a time, also when you are new to investing. At the end it "
+                "gives you a message for CaSa. You read the strategy here and save it with a tap.\n"
+                f"In the file: CaSa's figures for your {count} assets. For what you hold also its share and your profit or loss in percent.\n"
+                "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
+                "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
+                "Talk in which language?"), languages
     text = ("<b>Strategy check (File)</b> – one file about your whole list for an AI app\n"
             f"In it: your strategy text word for word, your risk profile, your targets and CaSa's figures for your {count} assets. "
             "For what you hold also its share and your profit or loss in percent.\n"
@@ -1646,8 +1657,7 @@ def _strategy_file_view():
             "nothing by itself.\n"
             "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
             "Answer in which language?")
-    return text, InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|{language}')
-                                        for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
+    return text, languages
 
 
 def _strategy_text_view():
@@ -1686,12 +1696,58 @@ def _strategy_free(symbol):
     return round(100 - sum(weight for key, weight in targets.items() if key != ('stock', symbol)), 2)
 
 
+def _strategy_block_view(block):
+    """(text HTML, buttons) of a pasted /strategy block before it is saved. ValueError for a target that is not in the list."""
+    assets = cl.read_assets()
+    targets, old_text = cl.read_strategy()
+    new = block['targets']
+    unknown = [key[1].upper() for key in new or {} if key not in assets]
+    if unknown:   # without a line in assets.ini CaSa would never analyse it
+        raise ValueError(f"Not in your list yet: {', '.join(unknown)}. Send this line first, then the strategy once more:\n"
+                         f"/new_asset {' '.join(unknown)}")
+    lines = [f"Risk profile: {block['profile'] or cl.read_risk_profile() or 'none'}" + ('' if block['profile'] else ' (stays)')]
+    if new is None:
+        lines.append('Targets: stay as they are')
+    elif not new:
+        lines.append('Targets: none')
+    else:
+        lines += [f"Targets, together {round(sum(new.values()), 2):g} %:"] + [
+            f"• {html.escape(assets[key])}: {weight:g} %" for key, weight in sorted(new.items(), key=lambda item: -item[1])]
+    gone = [key for key in targets if new is not None and key not in new]
+    if gone:
+        lines.append('No target any more: ' + html.escape(', '.join(assets.get(key, key[1].upper()) for key in gone)))
+    if old_text:
+        lines.append(f"It replaces your old text ({len(old_text)} characters).")
+    return '\n'.join(lines), InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data='strat|+block|save')], _STRATEGY_CANCEL])
+
+
+async def _strategy_block(update, context, pasted):
+    """A strategy worked out with an AI app, pasted as /strategy block: shown, and saved only after a tap."""
+    try:
+        block = cl.parse_strategy_block(pasted)
+        text, keyboard = _strategy_block_view(block)
+    except (OSError, ValueError, configparser.Error) as error:
+        await _reply_long(update, f'{_safe(error)}\nNothing changed.')
+        return
+    context.user_data['strategy'] = {'block': block}
+    head = '<b>Your new strategy</b>\n'
+    rules = f"<pre>{html.escape(block['text'], quote=False)}</pre>\n"
+    if func.telegram_length(head + rules + text) > 4000:   # the text first, the buttons below the rest
+        await update.message.reply_text(rules, parse_mode='HTML')
+        rules = ''
+    await update.message.reply_text(head + rules + text, parse_mode='HTML', reply_markup=keyboard)
+
+
 async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /strategy: overview of the targets with buttons
+    # /strategy: overview of the targets with buttons; with the lines of an AI app below it: that strategy, to save
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     for other in ('trade', 'event', 'plan', 'strategy'):   # only one guided input at a time
         context.user_data.pop(other, None)
+    pasted = (update.message.text or '').strip('` \n').partition('\n')[2]
+    if cl.is_strategy_block(pasted):
+        await _strategy_block(update, context, pasted)
+        return
     try:
         text, keyboard = _strategy_view()
     except (OSError, ValueError, configparser.Error) as error:
@@ -1720,6 +1776,21 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
         await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
+        return
+    if choice == '+block|save':   # the strategy of an AI app
+        block = (context.user_data.pop('strategy', None) or {}).get('block')
+        try:
+            if not block:   # an old button, or another input started since
+                await query.edit_message_text('This strategy is no longer waiting. Nothing changed. Please send the block again.')
+                return
+            _strategy_block_view(block)   # an asset removed meanwhile
+            cl.save_strategy(block)
+            text, keyboard = _strategy_view()
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}\nNothing changed.')
+            return
+        _cmdq(context.application).put({'cmd': 'reload_assets'})
+        await query.edit_message_text('✅ Saved.\n\n' + text, parse_mode='HTML', reply_markup=keyboard)
         return
     if choice == '+text|change':
         for other in ('trade', 'event', 'plan'):   # only one guided input at a time
@@ -1803,6 +1874,9 @@ async def _on_strategy_text(update, context, strategy):
     """Typed % in /strategy: checked against the free %, saved, then the overview again. Or the new strategy text."""
     if strategy.get('rules'):
         await _on_strategy_rules(update, context, strategy)
+        return
+    if strategy.get('block'):   # nothing to type here
+        await update.message.reply_text('Your new strategy is not saved yet: tap Save or Cancel above.')
         return
     text = update.message.text.strip().lower().replace(',', '.').rstrip('%').strip()
     keyboard = InlineKeyboardMarkup([_STRATEGY_CANCEL])
@@ -3394,8 +3468,8 @@ async def _on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Typed answers during the guided /buy or /sell (amount, quantity, other date) or the guided plan;
     # other texts are ignored
     pasted = (update.message.text or '').strip('` \n') if update.message is not None else ''
-    for command, handler in (('/plan_alert', _cmd_plan), ('/event_alert', _cmd_event)):
-        # a plan or dates block pasted with its formatting (code): Telegram does not see a command in it
+    for command, handler in (('/plan_alert', _cmd_plan), ('/event_alert', _cmd_event), ('/strategy', _cmd_strategy)):
+        # a plan, dates or strategy block pasted with its formatting (code): Telegram does not see a command in it
         if pasted.split()[:1] == [command]:
             context.args = pasted.split()[1:]
             await handler(update, context)

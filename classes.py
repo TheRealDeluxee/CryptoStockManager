@@ -955,6 +955,101 @@ def stock_shares(targets, values, held):
     return sorted(rows, key=lambda row: (-(row[1] or 0), -(row[2] or 0), row[0]))
 
 
+def strategy_written(targets, text):
+    """Is there a strategy, also an unfinished one? Own rules or targets; a risk profile alone is one tap and no strategy."""
+    return bool(targets or (text or '').strip())
+
+
+# The strategy an AI app worked out with the user comes back as one message (the user, 25/12/2026): /strategy, below it the
+# lines "Risk profile:", "Targets:", "Rules:" with the text, and END. Telegram cuts a long message in two: without END nothing is saved.
+STRATEGY_BLOCK_END = 'END'
+_STRATEGY_KEY = re.compile(r'\s*(risk profile|targets|rules)\s*:(.*)', re.IGNORECASE)
+_STRATEGY_TARGET = re.compile(r'([^\s,;:=%]+(?:=[A-Za-z]+)?)\s*[ =:]\s*(\d+(?:[.,]\d{1,2})?)\s*%?(?=[\s,;]|$)')
+
+
+def is_strategy_block(text):
+    """Does the text below /strategy hold a strategy? Anything else opens the overview as before."""
+    return any(_STRATEGY_KEY.fullmatch(line) for line in (text or '').splitlines())
+
+
+def parse_strategy_block(text):
+    """{'profile': key or None, 'targets': {('stock', symbol lower case): %} or None, 'text': own rules}. None: the line is
+    missing, so the old value stays. ValueError with a text for the user."""
+    lines = [line.rstrip() for line in (text or '').replace('\u00a0', ' ').splitlines() if line.strip().strip('`') or not line.strip()]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if not lines or lines[-1].strip().strip('`').strip() != STRATEGY_BLOCK_END:
+        raise ValueError(f"The last line {STRATEGY_BLOCK_END} is missing, so a part of the strategy may be cut off. Copy the whole block and "
+                         f"send it as one message (at most 4,096 characters).")
+    found, rules, key = {}, None, None
+    for line in lines[:-1]:
+        if rules is not None:
+            rules.append(line)
+            continue
+        match = _STRATEGY_KEY.fullmatch(line)
+        if match is None:
+            if key == 'targets':   # one target per line below "Targets:"
+                found[key] += f' , {line.strip()}'
+            elif line.strip():
+                raise ValueError(f"The line '{line.strip()[:60]}' is not understood. Above the rules only 'Risk profile:' and 'Targets:' "
+                                 f"are possible.")
+            continue
+        key, value = match.group(1).lower(), match.group(2).strip()
+        if key in found:
+            raise ValueError(f"The line '{match.group(1)}:' stands there twice.")
+        found[key] = value
+        if key == 'rules':
+            rules = [value] if value else []
+    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules or []).strip()}
+    error = strategy_text_error(result['text'])
+    if error:
+        raise ValueError(f"Rules: {error}")
+    if found.get('risk profile'):
+        result['profile'] = _risk_profile_of(f"Risk profile: {found['risk profile']}")
+        if result['profile'] is None:
+            raise ValueError(f"Unknown risk profile '{found['risk profile'][:30]}' (one of {', '.join(RISK_PROFILES)}).")
+    if found.get('targets'):
+        targets, value = {}, found['targets']
+        if value.lower().rstrip('.') != 'none':
+            rest = _STRATEGY_TARGET.sub(' ', value)
+            if re.sub(r'[\s,;]', '', rest):
+                raise ValueError(f"Targets: '{rest.strip(' ,;')[:60]}' is not understood. Write for example: Targets: VWCE.DE 75, ALV.DE 4")
+            for symbol, weight in _STRATEGY_TARGET.findall(value):
+                key = ('stock', symbol.lower())
+                if key in targets:
+                    raise ValueError(f"Targets: {symbol.upper()} stands there twice.")
+                targets[key] = _target_weight(symbol.upper(), weight)
+        total = round(sum(targets.values()), 2)
+        if total > 100:
+            raise ValueError(f"The targets add up to {total:g} %, at most 100 % are possible.")
+        result['targets'] = targets
+    return result
+
+
+def save_strategy(block, path=STRATEGY_FILE):
+    """Writes a strategy of parse_strategy_block in one step: worked out in a copy, which then takes the place of the file. The
+    targets replace all old ones; comments stay, the file before it is kept as .bak."""
+    ensure_strategy_file(path)
+    work = path + '.new'
+    shutil.copy(path, work)
+    try:
+        if block['targets'] is not None:
+            for _kind, symbol in set(read_targets(work)) - set(block['targets']):
+                set_target(symbol, 'stock', 0, work)
+            for (_kind, symbol), weight in block['targets'].items():
+                set_target(symbol, 'stock', weight, work)
+        if block['profile']:
+            set_risk_profile(block['profile'], work)
+        set_strategy_text(block['text'], work)
+        read_strategy(work)   # what CaSa cannot read must not become the file
+        shutil.copy(path, path + '.bak')
+        os.replace(work, path)
+    finally:
+        for left in (work, work + '.bak'):
+            if os.path.exists(left):
+                os.remove(left)
+
+
 def read_targets(path=STRATEGY_FILE):
     """Target weights of the stocks and ETFs (strategy.txt [targets]): {('stock', symbol lower case): %}."""
     return read_strategy(path)[0]

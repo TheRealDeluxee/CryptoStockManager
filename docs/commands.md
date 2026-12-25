@@ -638,6 +638,26 @@ The file holds your strategy text, your risk profile and your targets, and for e
 hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
 your dates are not in it. After a restart of CaSa in these minutes no file comes: tap the button again.
 
+**You have no strategy yet?** While you have neither targets nor a strategy text, the same button makes a file with which the AI works out a
+strategy with you, also when you are new to investing:
+
+1. Send the file to your AI app as above. The AI asks one to three questions at a time, for example what the money is for, when you
+   need it and how large a fall you can bear. It does not ask for amounts.
+2. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
+3. Then send the block `/strategy …`. CaSa shows risk profile, targets and text; **✅ Save** saves them, **✖ Cancel** changes nothing.
+
+```
+/strategy
+Risk profile: balanced
+Targets: VWCE.DE 90, IBM 5
+Rules:
+I save every month for at least fifteen years.
+END
+```
+
+`END` shows CaSa that nothing was cut off. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+ones stay. A single target must be below 100 %. From then on the button checks this strategy.
+
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 
 A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
