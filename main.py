@@ -326,7 +326,7 @@ def potential_lines(found):
     lines = [f"Potential: {found['potential']:+.1f}% · Downside to stop: {found['downside']:+.1f}%".replace('-', '−')]
     if found['ranges'] is not None:
         lines.append(f"Risk distance: {found['ranges']:.1f} daily ranges")
-    lines.append(f"Potential/risk ratio: {found['ratio']:.1f}:1")
+    lines.append(f"Potential/risk ratio: {cl.ratio_text(found['ratio'])}")
     return lines
 
 
@@ -338,7 +338,7 @@ def potential_prompt_text(found):
     ranges = f" = {found['ranges']:.1f} typical daily ranges" if found['ranges'] is not None else ''
     return (f"Potential {found['potential']:+.1f}% from {found['base_name']} ({euro(found['base'])}) to "
             f"{found['upper_name']} ({euro(found['upper'])}), downside {found['downside']:+.1f}% to stop-plan "
-            f"({euro(found['stop'])}){ranges}, potential/risk ratio {found['ratio']:.1f}:1 (computed by CaSa; "
+            f"({euro(found['stop'])}){ranges}, potential/risk ratio {cl.ratio_text(found['ratio'])} (computed by CaSa; "
             f"no probability)")
 
 
@@ -514,8 +514,91 @@ def profile_text(profile):
     return (f"My risk profile: {profile} (one of {', '.join(cl.RISK_PROFILES)}). For a new purchase it asks for: investment risk "
             f"class at most {rules['risk_class']} of 7{small}; potential/risk ratio at least {rules['ratio']:g}:1; entry "
             f"{rules['entry']}; quarterly results within {cl.RISK_RESULTS_DAYS} days: {rules['results']}. My own rules and my "
-            f"loss budget above win over the profile, which never raises the amount I put at risk. Regular savings plan "
+            f"loss budget above win over the profile, which never raises the amount I put at risk; a confirmation of the profile that my own "
+            f"rules only prefer is only a preference. Regular savings plan "
             f"purchases are not affected.")
+
+
+ENTRY_CHECK = 'Entry check by CaSa'
+
+
+def _level_text(value, down=False):
+    """A price of the entry check: two decimals, below 1 € four significant digits (coins); down=True never rounds up."""
+    digits = 2 if value >= 1 else 3 - math.floor(math.log10(value))
+    if down:
+        value = math.floor(value * 10 ** digits) / 10 ** digits
+    return f"{value:,.{digits}f} €"
+
+
+def entry_check_text(profile, price, resistance, low, atr, plan=None, broken=None, high=None):
+    """Do the ratio of the risk profile and a breakout go together (the user, 25/12/2026)? One line below the profile in the request:
+    the ratio of a purchase today and after a daily close above the next resistance, both to the same stop, with the result in
+    words. Whether my rules demand the breakout or only prefer it stands in my own text: the line says both. low: func.confirmed_low,
+    broken: func.recent_breakout, high: the 250-day high. Stop and target of an active plan come first. With the same stop
+    and target a higher entry only lowers the ratio; it can rise after a breakout only because the broken resistance is no target any
+    more and the next level is. No signal, no advice."""
+    euro, limit = _level_text, cl.RISK_PROFILES[profile]['ratio']
+    active = plan if plan and plan.get('status') != 'ended' and plan.get('stop') is not None and plan['stop'] < price else None
+    parts = [f"confirmed low: {euro(low[0])} of {low[1]:%d/%m/%Y}" if low else 'confirmed low: no (no confirmed low in the last 30 days)']
+    if broken:
+        parts.append(f"breakout: yes, a daily close above {euro(broken[0])} on {broken[1]:%d/%m/%Y}")
+
+    def line(result):
+        return f"{ENTRY_CHECK} (a new purchase, computed, no signal): {'; '.join(parts)}. Result: {result}"
+    if active:
+        stop = active['stop']
+        parts.append(f"stop-plan {euro(stop)} (my active plan)")
+    elif not low:
+        return line('a condition is missing, there is no low a stop could rest on yet.')
+    elif not atr:
+        return line('not computed, no typical daily range.')
+    else:
+        stop = low[0] - atr
+        if stop <= 0:
+            return line('not computed, no usable stop.')
+        parts.append(f"stop {euro(stop)} (one typical daily range below that low; for this check only)")
+    if stop >= price:
+        return line('not computed, the price of today is at or below the stop.')
+    target = active['target'] if active and active.get('target') and active['target'] > price else None
+    if not target and not (resistance and resistance['center'] > price):
+        return line('not computed, no resistance above the price.')
+    upper = target or resistance['center']
+
+    def ratio(entry, level):
+        return (level - entry) / (entry - stop)
+    today = ratio(price, upper)
+    parts.append(f"today from {euro(price)} to {'my sell-zone' if target else 'the next resistance'} {euro(upper)}: {cl.ratio_text(today)}")
+    parts.append(f"my profile asks for at least {limit:g}:1")
+    enough = cl.ratio_reaches(today, limit)
+    fits_at = (upper + limit * stop) / (1 + limit)   # from here down the room is `limit` times the fall
+    dip = f"with these levels it fits at or below {euro(fits_at, down=True)}, or with a later, higher confirmed low"
+    if broken or not resistance or resistance['high'] <= price:   # nothing to wait for, or no zone to break
+        return line('the ratio is enough today.' if enough else f"the ratio is too small today; {dip}.")
+    entry = resistance['high']
+    second = resistance.get('next')
+    if target and target > entry:
+        above, name = target, 'my sell-zone (same stop and target, higher entry)'
+    elif second and second['center'] > entry:
+        above, name = second['center'], 'the next level (new target, the resistance is then broken)'
+    elif high and high > entry:
+        above, name = high, 'the 250-day high (new target, the resistance is then broken)'
+    else:
+        parts.append(f"after a daily close above {euro(entry)}: no level above it in the data")
+        return line(('the ratio is enough today' if enough else f"the ratio is too small today ({dip})")
+                    + '; after a breakout it cannot be computed.')
+    later = ratio(entry, above)
+    parts.append(f"after a daily close above {euro(entry)} to {name} {euro(above)}: {cl.ratio_text(later)}")
+    after = cl.ratio_reaches(later, limit)
+    prefer = 'if my rules only prefer a breakout: no reason to wait for it'
+    if enough and after:
+        return line(f"the ratio is enough today and after a breakout; {prefer}.")
+    if enough:
+        return line(f"the ratio is enough today, a breakout would make it too small; {prefer}; if they demand it: the two conditions "
+                    f"exclude each other.")
+    if after:
+        return line('the ratio is too small today, enough after a breakout - only because the target moves up, the stop stays.')
+    return line(f"the ratio is too small today and also after a breakout; {dip}; if my rules demand a breakout: the two conditions "
+                f"exclude each other with this stop and these levels.")
 
 
 def comparison_etf(targets, shares, text):
@@ -692,7 +775,7 @@ STRATEGY_DETAILS = """One subsection of the details, "Alternatives", holds the s
 # The part of the Guide task for a chosen risk profile: without one the request stays as it was. The rating is the same for
 # every profile (the user, 23/12/2026); CaSa checks the line afterwards (classes.checked_fit).
 PROFILE_TASK = """RISK PROFILE
-My strategy names my risk profile with its limits. Judge the opportunity first and without it: the rating is the same for every profile. Then write directly below the line "Opportunity: ..." one more line with exactly "Profile fit: Fits", "Profile fit: First part", "Profile fit: Not yet" or "Profile fit: Does not fit" (CaSa reads this line). It says whether a new purchase today agrees with my profile and my own rules; keeping a position is not meant. "Fits": every point of the profile and my rules is met. "First part": they allow a small first part today. "Not yet": a point is missing that can still come - name it in the 3-month plan. "Does not fit": the risk class is above my profile even for a small first part, the opportunity is Unattractive or one of my own rules stands against it (e.g. the target weight is reached). With "Unattractive", "Insufficient data" or without a defensible stop it is never "Fits" or "First part". The limits of the profile, also its minimum ratio, are my own choice and not proven: use them as given and never as a reason for the rating. CaSa checks the risk class and the ratio of the plan itself. Where the short verdict says what my strategy foresees now, it agrees with this line and is worded as what my profile and my rules allow, never as advice.
+My strategy names my risk profile with its limits. Judge the opportunity first and without it: the rating is the same for every profile. Then write directly below the line "Opportunity: ..." one more line with exactly "Profile fit: Fits", "Profile fit: First part", "Profile fit: Not yet" or "Profile fit: Does not fit" (CaSa reads this line). It says whether a new purchase today agrees with my profile and my own rules; keeping a position is not meant. "Fits": every point of the profile and my rules is met; a confirmation that my own rules only prefer (e.g. a breakout or a retest) is no such point, what they demand (e.g. a confirmed low and a clear move up) stays one. "First part": they allow a small first part today. "Not yet": a point is missing that can still come - name it in the 3-month plan. "Does not fit": the risk class is above my profile even for a small first part, the opportunity is Unattractive or one of my own rules stands against it (e.g. the target weight is reached). With "Unattractive", "Insufficient data" or without a defensible stop it is never "Fits" or "First part". The limits of the profile, also its minimum ratio, are my own choice and not proven: use them as given and never as a reason for the rating. The line "Entry check by CaSa" below my profile shows the ratio of a purchase today and after a breakout. When the ratio is enough today, my rules only prefer the breakout and every demanded point is met, a purchase fits today: do not wait for a confirmation that would make the ratio too small. When a demanded breakout and the ratio exclude each other, or the ratio is too small in both cases, say so in one plain sentence in the short verdict and name what would solve it (the price from which it fits, a higher confirmed low); otherwise leave the check out. It is computed from my rules, says nothing about the company, is never a reason for the rating and none to leave out a plan. CaSa checks the risk class and the ratio of the plan itself. Where the short verdict says what my strategy foresees now, it agrees with this line and is worded as what my profile and my rules allow, never as advice.
 
 """
 
@@ -1119,7 +1202,7 @@ English. Explain as simply as possible, analyse as thoroughly as necessary: an a
 
 THE UPPER PART, in this order, each fact only once:
 1. "# " and a headline of at most twelve words: the name of the asset and today's central question, e.g. "# Nvidia: is the fall a chance or a warning?" It leaves the answer open; a rumour stays a rumour.
-2. "**Your strategy foresees: ...**" with exactly one of these answers. Without holdings: "wait", "a small first part", "the whole planned position" or "no purchase"; with holdings: "keep the position", "keep it and buy a further part", "sell a part" or "sell everything". It follows from my rules, targets and active plan, never from the rating alone, and is no advice of yours: no "recommendation", no "you should". When two answers fit, take the more cautious one. A purchase needs every rule of mine that this size asks for; a sale needs a rule that is met (a daily close below stop-plan, the sell-zone, the break of my 5-year reason; a share above its target only speaks against buying more unless my strategy says to sell). It agrees with the line "Profile fit", if there is one: "Fits" - the whole position is possible, "First part" - a small or further part, "Not yet" or insufficient data - wait, "Does not fit" - no purchase; with holdings the last two mean keep the position unless a rule for selling is met. Without a strategy, a target and an active plan leave this line out and say in the summary that CaSa holds no rules of mine.
+2. "**Your strategy foresees: ...**" with exactly one of these answers. Without holdings: "wait", "a small first part", "the whole planned position" or "no purchase"; with holdings: "keep the position", "keep it and buy a further part", "sell a part" or "sell everything". It follows from my rules, targets and active plan, never from the rating alone, and is no advice of yours: no "recommendation", no "you should". When two answers fit, take the more cautious one; a confirmation my rules only prefer is no reason for the more cautious answer. A purchase needs every rule of mine that this size asks for; a sale needs a rule that is met (a daily close below stop-plan, the sell-zone, the break of my 5-year reason; a share above its target only speaks against buying more unless my strategy says to sell). It agrees with the line "Profile fit", if there is one: "Fits" - the whole position is possible, "First part" - a small or further part, "Not yet" or insufficient data - wait, "Does not fit" - no purchase; with holdings the last two mean keep the position unless a rule for selling is met. Without a strategy, a target and an active plan leave this line out and say in the summary that CaSa holds no rules of mine.
 3. The summary, 60 to 100 words without a headline: how attractive the situation is and why, the strongest point against it and, as the last sentence, when CaSa reports again: the level of the plan block (or of my active plan) and the day to check again, a weekday (the day after the next quarterly results when they come within three months, otherwise about four weeks after the data), e.g. "With the two blocks below CaSa reports a daily close above 46,304 € and reminds you to check again on 15/01/2027." Keep the chance apart from what can be done now: with "wait" or "no purchase" the first sentence says both, what is attractive and which rule of mine does not allow a purchase yet. A data conflict that changes the rating or the plan, or a current plan that needs attention or has ended (a stop that was hit), goes in here as one sentence.
 4. "# Your 3-month plan": at most three sentences on what is still open in my entry pattern (or that it is complete) and what CaSa watches. Then exactly one of: the plan block below for a new plan or a justified change, without holdings with "No purchase yet: ..." before it while my rules do not allow a purchase (see PLAN); "Plan unchanged:" and one sentence when my active plan stays as it is (a block would start it again: only for new prices or a wrong note); "No plan:" and one sentence with its reason, only when nothing sensible can be watched (e.g. "No plan: the low of 15/12 is not confirmed yet; the day to check again is in the dates block below").
 5. "# Dates": the dates block below, its last line the day to check again, with one sentence on why these dates matter here. The next quarterly results in a sentence of their own, also when they are later than 4 weeks, as confirmed or as an estimate. Without a confirmed date say so, or that it was not checked.
@@ -3132,6 +3215,16 @@ class CryptoStockManager:
         condition = price_condition(current, readable=not current_plan.startswith('not verifiable'))
         atr_now = func.atr14(full)[0]
         found = potential_risk(current, price, resistance, atr_now, held=not state.watch_list)
+        today = potential_risk(current, price, resistance, atr_now, held=True)   # from today's price, for the profile line
+        if profile:
+            try:
+                highest = float(full['PriceHigh' if 'PriceHigh' in full else 'Price'].max())
+                entry_check = entry_check_text(profile, price, resistance, func.confirmed_low(full), atr_now, plan=current,
+                                               broken=func.recent_breakout(full), high=highest)
+            except (KeyError, TypeError, ValueError, ZeroDivisionError) as error:   # extra information: must not stop the Guide
+                func.log_print(f"{name}: entry check not computed: {type(error).__name__}: {error}", 'WARN')
+                entry_check = f'{ENTRY_CHECK}: not available'
+            strategy = f"{strategy}\n{entry_check}"
         plan_check = (f"Price condition: {condition[0]} ({condition[1]}); {potential_prompt_text(found)}; "
                       f"checks: {plan_check}")
         # CaSa's own risk figures (AI evaluation, 20/12/2026): five years of the asset, the position in euro, the market
@@ -3283,6 +3376,7 @@ class CryptoStockManager:
                                  'strategy': bool(target), 'profile': bool(profile), 'fit': bool(shares)}
             extras.update(profile=profile, risk_class=investment['class'] if investment else None)
             extras.update(condition=condition[0], ratio=found['ratio'] if found else None,
+                          ratio_today=today['ratio'] if today else None,
                           stop=current['stop'] if current and current['status'] != 'ended' else None,
                           follow_up=current is not None or bool(earlier),
                           levels={'price': price, 'resistance': resistance, 'atr': atr_now,
@@ -3515,15 +3609,17 @@ class CryptoStockManager:
     @staticmethod
     def _profile_line(text, block, rating, extras):
         """'\\nFor your profile (balanced): a small first part fits' for "At a glance"; '' without a profile or without the
-        Guide's line. The ratio is that of the suggested plan, without one that of the saved plan."""
+        Guide's line. The ratio is that of the suggested plan, without one that of the saved plan: for a purchase today from
+        today's price, for "not yet" from the level the plan waits for (a breakout there must not judge a purchase of today)."""
         profile, fit = extras.get('profile'), cl.profile_fit(text)
         if not profile or not fit:
             return ''
-        ratio, levels = extras.get('ratio'), extras.get('levels') or {}
+        now = fit in ('fits', 'first part')
+        ratio, levels = extras.get('ratio_today' if now else 'ratio'), extras.get('levels') or {}
         if block.strip():
             try:
                 found = potential_risk(dict(parse_plan_block(block), status='waiting'), levels.get('price'),
-                                       levels.get('resistance'), levels.get('atr'), held=levels.get('held', False))
+                                       levels.get('resistance'), levels.get('atr'), held=now or levels.get('held', False))
             except ValueError:   # a block CaSa cannot save has no stop either
                 found = None
             ratio = found['ratio'] if found else None

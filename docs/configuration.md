@@ -747,7 +747,14 @@ Quarterly results within 14 days: a small first part before them is possible
 
 **What stays the same.** Your own rules and your loss budget come first: a profile never raises the amount you risk. When the
 opportunity is unattractive, the data are not sufficient or there is no stop, a new purchase never fits. CaSa checks the risk
-class and the ratio itself and can only make the Guide's answer stricter; the reason stands in brackets.
+class and the ratio of a purchase at today's price itself and can only make the Guide's answer stricter; the reason stands in brackets. The exact ratio counts: 1.96:1 does not reach 2:1.
+
+**Breakout and ratio can exclude each other.** After a breakout the stop is further away and the next resistance is often near. CaSa
+therefore works out the potential/risk ratio of a purchase today and after a breakout, up to the next resistance and down to a stop
+one typical daily range below the last confirmed low (or with the levels of your active plan). The Guide mentions it when it
+matters, for example that the ratio is enough only at or below a certain price. With the same stop and target a later, higher entry
+always has the smaller ratio. After a breakout it can be better only because the target moves up to the next level. When your own text says that you only *prefer* a
+breakout, a missing breakout is no reason to wait. When your text says nothing about it, the entry of the profile counts.
 
 **A risk class above your profile does not stop a plan.** The Guide still suggests a plan alert when there are clear levels and a
 stop. It adds a hint that the risk is above your limit, also in the note of the plan. So CaSa can watch the prices for you, and

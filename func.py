@@ -1017,6 +1017,28 @@ def formation_facts(df, order=5, recent=30):
         volume = 'no volume data'
     return text(True) + '; ' + volume, text(False) + '; volume peak: see bottom formation'
 
+def confirmed_low(df, order=5, recent=30):
+    """The latest confirmed swing low of the closes: (price, date) - the lowest close within `order` days on each side, at most
+    `recent` days old, no lower close since. None without one. The same rule as "swing lows" of formation_facts."""
+    p = df['Price'].to_numpy(float)
+    n = len(p)
+    for i in range(n - 1 - order, max(order, n - recent) - 1, -1):
+        if p[i] == p[i - order:i + order + 1].min() and p[i:].min() == p[i]:
+            return float(p[i]), pd.Timestamp(df['Date'].iloc[i])
+    return None
+
+
+def recent_breakout(df, days=5):
+    """A daily close above the resistance zone of the evening before within the last `days` days, today still above it:
+    (top of the zone, date of the first such close); None without one."""
+    p = df['Price'].to_numpy(float)
+    for i in range(max(len(p) - days, 13), len(p)):
+        zone = support_resistance(df.iloc[:i])[0]
+        if zone and p[i - 1] <= zone['high'] < p[i] and p[-1] > zone['high']:
+            return float(zone['high']), pd.Timestamp(df['Date'].iloc[i])
+    return None
+
+
 def atr14(df):
     """Average true range of the last 14 days -> (value in EUR or None, True if from daily high/low).
     Stocks from daily high and low, crypto from closing prices only (then it is the average daily move)."""

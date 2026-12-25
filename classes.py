@@ -861,10 +861,24 @@ def profile_fit(text):
     return word if word in PROFILE_FITS else None
 
 
+def ratio_reaches(ratio, limit):
+    """The exact ratio decides, never the rounded one (the user, 25/12/2026); the tiny margin is only for binary numbers."""
+    return ratio >= limit * (1 - 1e-9)
+
+
+def ratio_text(ratio):
+    """'2.4:1'. A ratio just below the limit of a profile is not rounded up to it: 1.96 is '1.96:1', 1.999 is '1.99:1'."""
+    if any(round(ratio, 1) >= rules['ratio'] and not ratio_reaches(ratio, rules['ratio']) for rules in RISK_PROFILES.values()):
+        return f"{math.floor(ratio * 100 + 1e-6) / 100:.2f}:1"
+    return f"{ratio:.1f}:1"
+
+
 def checked_fit(fit, profile, rating, risk_class, ratio):
     """What the Guide says about the profile, checked by CaSa: (fit, reason). CaSa only makes it stricter: it knows the
     rating, the risk class (None = not known) and the potential/risk ratio (None = no stop-plan or no upper level)."""
     rules = RISK_PROFILES[profile]
+    if fit == 'not yet' and ratio is not None and not ratio_reaches(ratio, rules['ratio']):   # why waiting for the plan's level is not enough
+        return fit, f"the plan reaches a potential/risk ratio of {ratio_text(ratio)}, your profile asks for {rules['ratio']:g}:1"
     if fit not in ('fits', 'first part'):
         return fit, ''
     if rating == 'Unattractive':
@@ -877,8 +891,8 @@ def checked_fit(fit, profile, rating, risk_class, ratio):
         return 'does not fit', f"investment risk {risk_class}/7, your profile goes up to {rules['small_class']}"
     if ratio is None:
         return 'not yet', 'no plan with a stop and room up to compare'
-    if round(ratio, 1) < rules['ratio']:
-        return 'not yet', f"potential/risk ratio {ratio:.1f}:1, your profile asks for {rules['ratio']:g}:1"
+    if not ratio_reaches(ratio, rules['ratio']):
+        return 'not yet', f"potential/risk ratio {ratio_text(ratio)}, your profile asks for {rules['ratio']:g}:1"
     if fit == 'fits' and (risk_class is None or risk_class > rules['risk_class']):
         return 'first part', f"investment risk {risk_class}/7" if risk_class else 'the investment risk is not known'
     return fit, ''

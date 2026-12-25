@@ -9,8 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- With a risk profile the Guide request holds an **entry check** by CaSa: the potential/risk ratio of a purchase today and after a breakout, both against the limit of your profile. The Guide says in one sentence when a breakout and the ratio exclude each other, and from which price a purchase would fit
+
+### Changed
+
+- A breakout that your own strategy text only prefers no longer counts as a condition of the risk profile, and its absence is no reason to wait. The rating of the opportunity stays independent of the profile
+- The exact potential/risk ratio decides whether your profile's limit is reached. Before, 1.96:1 was rounded and counted as 2:1; now it is shown as 1.96:1 and is too small
+- "For your profile: no purchase yet" names the potential/risk ratio of the suggested plan when it is below your limit
+
 ### Fixed
 
+- "For your profile" judged a purchase of today by the price the plan waits for. An allowed purchase could become "no purchase yet" because of a later breakout, and a price above the buy-zone looked better than it was. Now today's price counts
 - **Guide (File)** and **Strategy check (File)** in German or French: the file now names the language at its beginning too, no longer says "English" in the middle, and the text to copy is written in the chosen language. Before, the AI could answer in English
 
 ## [0.1.43b10] – 2026-12-25 (beta)
