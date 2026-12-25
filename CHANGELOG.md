@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b9] – 2026-12-25 (beta)
+
 ### Added
 
 - `/status` checks more: the **night data** (the risk classes CaSa loads every night, and the figures of the comparison list when many are missing) and the **daily jobs**, such as the evening summary, the date reminders and the update check. A job whose last run failed is named with its time

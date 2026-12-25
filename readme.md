@@ -236,6 +236,9 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 You get these with the next stable version, or now with the test version.
 
+- `/status` starts with the result: "No problems found." or what needs a look. It now also checks the data CaSa loads at night and the daily jobs.
+- When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
+- After deleting a plan or a date you are back in the list and can delete the next one.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.
 - You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
 - One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). If you want, it comes by itself once a month.
