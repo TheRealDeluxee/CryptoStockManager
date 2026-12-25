@@ -281,20 +281,27 @@ class CryptoStock:
         in the outbox and before Telegram can have it (func.outbox_step)."""
         if not alarms_filter:
             return
-        last_line = self.target_line()   # stocks and ETFs: share / target weight
-        if self.type == 'crypto' and self.symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
-            last_line = func.fear_greed_line()
-        # the volume profile counts the long history of the zones (250 days / 450 hours), cut to the chart
-        kept = getattr(self, 'profile_history', None)
-        history = kept[1] if kept is not None and kept[0] == data_type else df
-        if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
-            history = func.crypto_day_range(history, self.symbol)
-        volume_bars = func.chart_volume_bars(history, self.type, self.symbol, data_type)   # hourly bars: finer profile
-        chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
+        # The alarms are marked as known already (func.filter): an error in these extras must not cost them (25/12/2026)
+        messages = [([key], info) for key, info in alarms_filter.items()]
+        last_line, history, volume_bars, chart = '', df, None, df
+        try:
+            messages = func.alarm_messages(alarms_filter)   # several signals of this analysis: one message
+            last_line = self.target_line()   # stocks and ETFs: share / target weight
+            if self.type == 'crypto' and self.symbol.lower() == 'bitcoin':   # only Bitcoin: Fear & Greed of Alternative.me
+                last_line = func.fear_greed_line()
+            # the volume profile counts the long history of the zones (250 days / 450 hours), cut to the chart
+            kept = getattr(self, 'profile_history', None)
+            history = kept[1] if kept is not None and kept[0] == data_type else df
+            if self.type == 'crypto' and data_type == '100d':   # daily high/low from Binance for the volume profile
+                history = func.crypto_day_range(history, self.symbol)
+            volume_bars = func.chart_volume_bars(history, self.type, self.symbol, data_type)   # hourly bars: finer profile
+            chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
+        except Exception as error:
+            func.log_print(f"Alarm of {self.symbol} ({data_type}) with a simpler chart or text: {type(error).__name__}: {error}", 'ERROR')
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
         failed = None   # an alarm that could not be handed over at all: raised when the others of the asset are through
-        for keys, info in func.alarm_messages(alarms_filter):   # several signals of this analysis: one message
+        for keys, info in messages:
             image_name = "alarm_" + uuid.uuid4().hex
             try:
                 func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones,

@@ -3519,6 +3519,14 @@ def _hand_over(item, durable):
     _message_queue.put(item)
 
 
+def outbox_ids():
+    """The ids of the messages that wait in the outbox; main names them to the bot at its start: only these are from the last run."""
+    try:
+        return {stem for stem, suffix in map(os.path.splitext, os.listdir(OUTBOX_DIR)) if suffix == '.json'}
+    except OSError:
+        return set()
+
+
 def outbox_marks():
     """[(what it is about, time written)] of the messages that wait: alarms and reminders that are on their way already, although
     CaSa stopped before it could note them. A file that cannot be read is named by outbox_read."""

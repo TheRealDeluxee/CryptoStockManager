@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b25"
+VERSION = "0.1.43b26"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -4533,8 +4533,12 @@ class CryptoStockManager:
         action = 'You already hold it.' if is_held else ''
         if func.claude_available():   # the AI buttons are below the message: a current second opinion
             action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
-        self._mark_and_tell(plan, 'status', 'turn_up', lambda: cl.set_plan_value(plan['key'], 'status', 'turn_up'),
-                            title, trigger, self._trade_buttons(plan, 'buy'), action)
+        try:
+            self._mark_and_tell(plan, 'status', 'turn_up', lambda: cl.set_plan_value(plan['key'], 'status', 'turn_up'),
+                                title, trigger, self._trade_buttons(plan, 'buy'), action)
+        except Exception:   # planalert.ini cannot be written just then: the day is checked again in an hour, as in _plan_stop
+            checked.pop(plan['key'].lower(), None)
+            raise
         return True
 
     def _plan_break(self, plan, symbol, is_held):
@@ -4569,8 +4573,12 @@ class CryptoStockManager:
         action = 'You already hold it.' if is_held else ''
         if func.claude_available():
             action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
-        self._mark_and_tell(plan, 'break_done', True, mark, 'Breakout (add-on)' if is_held else 'Breakout', trigger,
-                            self._trade_buttons(plan, 'buy'), action)
+        try:
+            self._mark_and_tell(plan, 'break_done', True, mark, 'Breakout (add-on)' if is_held else 'Breakout', trigger,
+                                self._trade_buttons(plan, 'buy'), action)
+        except Exception:   # as in _plan_turn
+            checked.pop(plan['key'].lower(), None)
+            raise
         return True
 
     def _plan_stop(self, plan, symbol, is_held):
@@ -5028,7 +5036,7 @@ def run_program():
             telegram_bot._load_config()  # detect a missing bot configuration before the start
             func.outbox_recover(cl.plan_step_done)   # before the bot reads the outbox: a message prepared when CaSa stopped goes out
             bot_process = mp.Process(target=telegram_bot.run_standalone,
-                                     args=(notify_q, command_q), daemon=True)
+                                     args=(notify_q, command_q, func.outbox_ids()), daemon=True)
             bot_process.start()
             if os.path.exists(START_ERROR_FILE):   # the start works again
                 os.remove(START_ERROR_FILE)

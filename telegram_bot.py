@@ -641,14 +641,16 @@ def _keep_seconds(item):
     return func.OUTBOX_DAYS * 86400 if item.get('outbox') else TELEGRAM_KEEP_HOURS * 3600
 
 
-def _outbox_waiting(kept):
+def _outbox_waiting(kept, before=None):
     """At the start of the worker: the messages an earlier run of CaSa could not send (folder outbox) go out first,
-    the oldest first. Returns their ids. A folder that cannot be read never stops the sending of new messages."""
+    the oldest first. Returns their ids. A folder that cannot be read never stops the sending of new messages.
+    before: the ids that were there when CaSa started; a newer one is no message of the last run and comes through the queue."""
     try:
         waiting, problems = func.outbox_read()
     except Exception as error:
         func.log_print(f"Folder {func.OUTBOX_DIR} not read: {type(error).__name__}: {error}", 'ERROR')
         return set()
+    waiting = [item for item in waiting if before is None or item['outbox'] in before]
     for item in waiting:
         state = func.outbox_was_sending(item['outbox'])
         item['held'] = 'restart' if state is None else 'unsure'
@@ -674,7 +676,7 @@ async def _notify_worker(app: Application) -> None:
     notify_q = app.bot_data['notify_q']
     chat_id = app.bot_data['chat_id']
     kept, next_try, paused = [], 0.0, False   # kept: (time written, item), the oldest first
-    known = _outbox_waiting(kept)   # their ids: the queue can hold a message written just before this process looked
+    known = _outbox_waiting(kept, app.bot_data.get('outbox_before'))   # their ids: never a second time from the queue
     while True:
         was_paused, paused = paused, _paused(app)
         if was_paused and not paused:
@@ -2303,10 +2305,10 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     try:
         problems = []
         event = next((e for e in cl.read_events(problems=problems) + problems if e['key'] == key), None)
+        if event is None:   # also a quick second tap on "Yes, delete"
+            await done('This event no longer exists (already deleted).')
+            return
         if action in ('evd', 'evdel'):
-            if event is None:
-                await done('This event no longer exists.')
-                return
             text = f" – {event['text']}" if event['text'] and event not in problems else ''
             yes, no = ('evdy', 'evdn') if in_list else ('evdelok', 'evdelno')
             keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'{yes}|{key}'),
@@ -2318,7 +2320,7 @@ async def _cb_event_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     except (OSError, ValueError, configparser.Error) as error:
         await done(f'Error: {_safe(error)}\nNot deleted.')
         return
-    await done(f'Event deleted: {_event_label(event) if event else key}')
+    await done(f'Event deleted: {_event_label(event)}')
 
 
 def _event_label(event, form='%d/%m/%Y'):
@@ -2728,10 +2730,10 @@ async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     try:
         problems = []
         plan = next((p for p in cl.read_plans(problems=problems) + problems if p['key'].lower() == key.lower()), None)
+        if plan is None:   # also a quick second tap on "Yes, delete"
+            await done('This plan no longer exists (already deleted).')
+            return
         if action in ('pld', 'pldel'):
-            if plan is None:
-                await done('This plan no longer exists (already deleted).')
-                return
             yes, no = ('pldy', 'pldn') if in_list else ('pldelok', 'pldelno')
             keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'{yes}|{key}'),
                                               InlineKeyboardButton('Cancel', callback_data=f'{no}|')]])
@@ -2741,7 +2743,7 @@ async def _cb_plan_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     except (OSError, ValueError, configparser.Error) as error:
         await done(f'Error: {_safe(error)}\nNot deleted.')
         return
-    await done(f"Plan deleted: {plan['name'] if plan else key}")
+    await done(f"Plan deleted: {plan['name']}")
 
 
 
@@ -4007,6 +4009,9 @@ async def _on_error(update, context):
         func.log_print("Telegram: another CaSa instance is running with the same bot (Conflict). "
                        "Stop one of them (e.g. PC or Raspberry Pi).", 'CRITICAL')
         return
+    # A quick second tap: the page shows this already
+    if isinstance(error, BadRequest) and 'message is not modified' in str(error).lower():
+        return
     # Short connection problems while asking Telegram for new commands: the bot retries on its own
     if isinstance(error, NetworkError) and not (isinstance(update, Update) and update.effective_message):
         func.log_print(f"Telegram connection problem, retrying automatically: {type(error).__name__}: "
@@ -4035,7 +4040,7 @@ async def _on_error(update, context):
             f'The command failed: {_safe(cl.chat_error_text(error))[:400]}')
 
 
-def run_standalone(notify_q: Queue, command_q: Queue) -> None:
+def run_standalone(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     """Bot process. An error that stops the bot is written to logfile.txt (otherwise it is only in the console)."""
     # Ctrl+C or the stop of the service reaches all processes: the bot ignores it and stops when the main
     # program says so (None in notify_q), otherwise polling is cut off in the middle
@@ -4045,7 +4050,7 @@ def run_standalone(notify_q: Queue, command_q: Queue) -> None:
         pass
     func.log_library_errors()   # errors of python-telegram-bot, httpx ... also in logfile.txt
     try:
-        _run_bot(notify_q, command_q)
+        _run_bot(notify_q, command_q, outbox_before)
     except KeyboardInterrupt:
         return   # stopped together with the main program: "Program stopped." is already in the log
     except RuntimeError as error:
@@ -4058,7 +4063,7 @@ def run_standalone(notify_q: Queue, command_q: Queue) -> None:
         raise
 
 
-def _run_bot(notify_q: Queue, command_q: Queue) -> None:
+def _run_bot(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     os.chdir(os.path.join(func.PROGRAM_DIR, cl.DATA_DIR))   # the user's files, as in main.run_program
     cfg = _load_config()
     token = cfg["token"]
@@ -4073,6 +4078,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.bot_data["notify_q"] = notify_q
     app.bot_data["command_q"] = command_q
     app.bot_data["chat_id"] = chat_id
+    app.bot_data["outbox_before"] = outbox_before
 
     app.add_handler(TypeHandler(Update, _only_own_chat), group=-1)   # before all others: only the own chat
     app.add_handler(CommandHandler("help", _cmd_help))

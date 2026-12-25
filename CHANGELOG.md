@@ -9,8 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b26] – 2026-12-25 (beta)
+
 ### Fixed
 
+- An alarm still comes when an extra of its chart or text cannot be worked out. Before, it could be lost.
+- The plan messages "Turn up" and "Breakout" are tried again an hour later when the file of the plans could not be written. Before, "Turn up" could be lost.
+- A quick second tap on a menu button no longer brings "The command failed", and one on "Yes, delete" no longer says "Not deleted".
+- A message written right at the start of CaSa is no longer called late.
 - A pasted `/strategy` message with two different risk profiles is refused. Before, CaSa showed one of them above the Save button and saved the other.
 
 ### Documentation
