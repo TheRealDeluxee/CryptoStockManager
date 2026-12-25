@@ -7,6 +7,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
+## [Unreleased]
+
+### Changed
+
+- **Guide (API)** now gives a plan to save whenever there is a price worth watching, as Guide (File) already does. While your rules do not allow a purchase, a line "No purchase yet:" says why; a weak ratio or a high risk class no longer removes the plan, and the answer no longer asks you to watch a price yourself. A day to check again comes as a date to save
+
+### Fixed
+
+- After `/restart` a note that is meant to come once could come again: a new listing, a failed asset, the breakout of a plan and the yearly check of the 5-year plans
+
 ## [0.1.43b7] – 2026-12-25 (beta)
 
 ### Fixed

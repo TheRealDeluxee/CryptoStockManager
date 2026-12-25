@@ -391,8 +391,9 @@ A plan or a date the AI proposes is saved only when you tap the button below the
   last four weeks, weighed by how much they say.
 - **What speaks against it:** the risks, the confirmed dates of the next four weeks, and "Still open: …" for up to
   three gaps.
-- **3-month plan** and **5-year plan**, or "No plan:" with the reason. A trading plan only when it has a real
-  chance; it is saved as a plan alert with one tap.
+- **3-month plan** and **5-year plan**. A trading plan whenever there is a price worth watching, with
+  "No purchase yet:" and the reason while your rules do not allow a purchase; it is saved as a plan alert with
+  one tap. "No plan:" only when nothing sensible can be watched.
 - **Checked, nothing relevant:** checks that brought nothing, named without details.
 - Guide (API) searches the web (up to 20 searches). Every answer shows its tokens and searches, the sites it
   cited, and a note when it was cut off.

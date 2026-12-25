@@ -247,6 +247,12 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
+- **Clean-up review (25/12/2026, the user asked whether code, tests and CLAUDE.md grew too much):** dead or double code below 2 %, tests about
+  3 %; the weight is in CLAUDE.md (384 lines), this file and the Guide task. Order agreed with the user: (1) two faults, done on `main`, in no
+  version yet (status.md, first entry: plan rule also in the API request, `/restart` keeps four notes; no real paid answer seen); (2) shorten
+  CLAUDE.md and this file, with a before-and-after for the user first: topic rules into private files read when needed, three levels of
+  checks (fix-only beta, beta with something new, stable); (3) remove dead code and three double tests; (4) one shared "tap a button" helper
+  for the tests; (5) an age limit for old conversions only on the user's word. Each step waits for its own "Ja".
 - **After the check of the alarm study (25/12/2026):** the fix of the two leftovers is on `main` (`classes.py`,
   `main.py`, changelog, status, architecture; three tests in the private store); in beta 0.1.43b7, the Pi gets it with "Update now". Asked, not answered: a reminder
   before the known results date of a held stock ("Was denkst du?" first); several triggers of one stock and evening in one message. Do not

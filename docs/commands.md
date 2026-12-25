@@ -833,8 +833,9 @@ trend (about 1 minute). The question loses its buttons after the tap, so a secon
 - **At a glance** and **Price levels**: CaSa's own figures, not the AI's.
 - Open sections: why, what speaks against it, the 3-month plan and the 5-year plan. For a single company also whether it fits
   your strategy.
-- A trading plan with the values for `planalert.ini`, only when it has a real chance of success. Otherwise
-  "No plan:" and why.
+- A trading plan with the values for `planalert.ini` whenever there is a price worth watching. While your rules
+  do not allow a purchase yet, a line "No purchase yet:" above it says why. "No plan:" only when nothing
+  sensible can be watched.
 
 Buttons below the answer:
 
