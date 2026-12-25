@@ -13,11 +13,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 - **Reports** (`/alert` → **Reports**): the regular messages of CaSa can each come with sound (**On**), without sound (**Silent**) or not at all (**Off**): the evening summary, the weekly trading result, the monthly report and the note about a new version. All four are on, as before. A choice is saved in the new section `[reports]` of `config.ini` and applies to the next message, without `/restart`. `/overview` and `/update` still answer when you ask. Alarms, plan alerts, date reminders and messages about a problem are not part of it. An older version of CaSa ignores the section
 - `/new_asset` takes several symbols in one line, for example `/new_asset SAP.DE TSM EUNL.DE` (at most 10): CaSa checks each one, shows what it found and what it leaves out, says how many assets would be on, and saves all of them with one tap. Without the kind in front, Yahoo Finance says whether a symbol is a stock or an ETF; with the kind, a comma separates the symbols (`/new_asset crypto cardano, polkadot`)
+- **Strategy check (File)** (`/strategy`): one file about your whole list for an AI app, with your strategy text, your risk profile, your targets and CaSa's figures for every asset. The AI checks the strategy and the list and looks for at most five new assets, which you can add with `/new_asset`. Shares, profit and loss are in percent only; no quantities and no euro amounts of your positions are in it. CaSa collects the figures one asset at a time, so alarms and commands go on meanwhile
 - **Remove asset** (`/alert` → **Assets**): takes an asset out of `assets.ini` after a question, with the file from before kept as `assets.ini.bak`. An asset you still hold is not removed, because its loss limit would no longer be checked; a plan, a date or a target weight of the asset is named and stays
 
 ### Fixed
 
 - `/new_asset` accepted symbols with `=` (futures such as `GC=F`), but `assets.ini` read them as another symbol. They are now refused with a hint at an exchange-traded commodity
+- The Guide request said that the company figures are compared with "about 100 large US and European companies". It now names the real group: the companies of the same sector in CaSa's list of about 330, about 30 per sector. An unchanged `ai_prompt.txt` is updated by itself
 
 ### Changed
 

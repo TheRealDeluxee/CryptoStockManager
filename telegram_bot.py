@@ -1575,6 +1575,7 @@ def _strategy_view(unused=False):
         rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
     rows.append([InlineKeyboardButton('Strategy text', callback_data='strat|+text'),
                  InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
+    rows.append([InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')])
     rows.append([InlineKeyboardButton('✅ Done', callback_data='strat|done'), _BACK_PORTFOLIO])
     return text, InlineKeyboardMarkup(rows)
 
@@ -1599,6 +1600,21 @@ def _risk_profile_view():
     if now:
         rows.append([InlineKeyboardButton('No profile', callback_data='strat|+risk|none')])
     return text, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
+
+
+def _strategy_file_view():
+    """The page "Strategy check (File)" of /strategy: what the file holds, and the language of the answer."""
+    count = len(cl.read_assets())
+    text = ("<b>Strategy check (File)</b> – one file about your whole list for an AI app\n"
+            f"In it: your strategy text word for word, your risk profile, your targets and CaSa's figures for your {count} assets. "
+            "For what you hold also its share and your profit or loss in percent.\n"
+            "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
+            "The AI checks your strategy and your list and looks for at most five new assets. You decide: CaSa changes "
+            "nothing by itself.\n"
+            "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
+            "Answer in which language?")
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|{language}')
+                                        for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
 
 
 def _strategy_text_view():
@@ -1695,6 +1711,21 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             return
         await query.edit_message_text(('✅ Saved.\n\n' if draft and choice != '+text' else '') + text, parse_mode='HTML',
                                       reply_markup=keyboard)
+        return
+    if choice.startswith('+file'):   # the page "Strategy check (File)", or the language was tapped
+        context.user_data.pop('strategy', None)
+        language = choice.partition('|')[2]
+        if language in _GUIDE_LANGUAGES:
+            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language})
+            await query.edit_message_text(f'Strategy check (File), answer in {_GUIDE_LANGUAGES[language]}: the figures of your '
+                                          'assets are being collected. The file comes here in a few minutes.')
+            return
+        try:
+            text, keyboard = _strategy_file_view()
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}')
+            return
+        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
         return
     if choice.startswith('+risk'):   # the page "Risk profile", or one of its buttons
         context.user_data.pop('strategy', None)

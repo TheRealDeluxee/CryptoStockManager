@@ -100,7 +100,8 @@ Ideas that are only built when a test or a precondition allows it.
   suggestion and highlight the main risk.<br>
   "Everything still fits" is a valid outcome, too.<br>
   Nothing changes without your confirmation.<br>
-  Off by default. You decide.
+  Off by default. You decide.<br>
+  Today **Strategy check (File)** in `/strategy` makes the file for such a review when you ask for it. Nothing runs regularly.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
   `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text and the
@@ -112,7 +113,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (48 entries)</summary>
+<summary>What is already part of CaSa (49 entries)</summary>
 
 **Usability**
 
@@ -158,6 +159,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
+- [x] **Strategy check (File):** one file about your whole list for an AI app, which checks your strategy and your assets and
+  looks for at most five new ones.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 

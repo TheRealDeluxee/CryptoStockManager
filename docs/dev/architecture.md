@@ -186,6 +186,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `send_journal_report(scheduled)`, `send_trading_result`, `check_for_update(manual=False)`. "Silent" is
   `silent=True` in `func.pushover`, `pushover_album` and `pushover_image`, which becomes `disable_notification` in
   the bot (`_send_text`, `_send_album`). The page in the bot: `_reports_view`, `_report_detail`, `_cb_reports`.
+- Strategy check (File) (25/12/2026): `strat|+file` (page), `strat|+file|<language>` -> command `strategy_file` ->
+  `start_strategy_review` (reads the files, builds the header with `review_header`, keeps the job in `self.review`, in memory only). The main
+  loop calls `strategy_review_step` once per turn: one `_daily_analysis` (about 5 seconds) and `review_row` per asset, at the end
+  `review_request` and `func.pushover_file`. The task is `REVIEW_TASK`; it is not part of `ai_prompt.txt`.
 - Assets in the bot (25/12/2026): several symbols go through `_assets_check` (each with `_asset_look`, one that fails is
   left out), are kept in `user_data['asset']` (`step` `several`) and saved by `ast|all|<on or off>` with
   `cl.add_assets`, which writes the file once. Remove: `ast|rm`, `ast|rm|<type>|<symbol>` (question),

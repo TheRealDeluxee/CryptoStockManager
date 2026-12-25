@@ -16,6 +16,8 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
+- **Strategy check (File) and the corrected comparison text of the Guide (25/12/2026): built, tested, on `main`** (status.md, first entries). With it all
+  four builds of the "Ok" of 25/12/2026 are done. Usage statistics: the user wants none for now (decisions.md).
 - **Several assets in one line and Remove asset (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** status.md, first entry.
 - **Reports (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** `/alert` is headed "Notifications", its fifth button **Reports** sets the
   evening summary, the weekly trading result, the monthly report and the update note to On, Silent or Off (`config.ini [reports]`, all on; read when
@@ -225,8 +227,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
-- **Reports, several assets in one line and Remove asset are on `main`; the next beta waits for the user's word.** Still to build from the same "Ok" of
-  25/12/2026: a file for an AI over the whole list (strategy, all assets, the task of the screening proposal). An asset must be switched on to be
+- **Reports, several assets in one line and Remove asset are on `main`; the next beta waits for the user's word.** An asset must be switched on to be
   computed at night, then it also sends alarms; more than 30 stocks that are on are not recommended (a warning, no block).
 - **A new listing has no analysis for its first 26 trading days** (status.md, "Known gap"): the user knows it, nothing changed.
 - **The work of 25/12/2026 is in beta 0.1.43b4 (the user's "Ja"):** phase backtest, glossary, chain test, outbox, version file, the author's own

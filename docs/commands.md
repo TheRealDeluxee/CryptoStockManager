@@ -569,6 +569,21 @@ Targets and risk profile stay as they are.
 **Risk profile** opens a page with three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
 
+**🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
+
+1. Choose the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
+   are off. That takes a few minutes; alarms and commands go on meanwhile.
+2. The file comes into the chat. Share it with your AI app, switch on its web search and send it with the text from
+   the message.
+3. The AI looks at your strategy, at the assets you have and for at most five new ones. "Everything still fits" is a
+   valid answer too.
+4. New assets come as a line [`/new_asset`](#new_asset). Copy it and send it to CaSa, which checks each one and asks
+   before it saves.
+
+The file holds your strategy text, your risk profile and your targets, and for each asset CaSa's figures, whether you
+hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
+your dates are not in it. After a restart of CaSa in these minutes no file comes: tap the button again.
+
 A number above the free rest is rejected. The shares are shown in the messages from the next analysis on.
 
 <details>

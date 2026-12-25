@@ -292,6 +292,10 @@ How: `/strategy` → Strategy text
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
 How: your rules or targets in `/strategy`
 
+**Strategy check**<br>
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy check (File)
+
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
 How: `/strategy` → Risk profile

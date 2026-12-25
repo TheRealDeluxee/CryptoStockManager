@@ -186,6 +186,17 @@ to you:
 
 It holds no name, no address and no account number.
 
+**The file of the strategy check** (`/strategy` → 🤖 Strategy check) is a file of its own about your whole list. It
+holds:
+
+- your own rules, your risk profile and all your targets from `strategy.txt`;
+- the names of all your assets, stocks, ETFs, commodities and crypto, with CaSa's figures and whether their alarms are on;
+- for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent.
+
+No quantity, no average cost and no euro amount of a position stand in it, and no plans and dates. An amount you wrote
+into your own rules is in it, because the text goes in word for word. From a profit in percent and the price, the
+average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
+
 **Where the request goes**<br>
 Guide (File): To you, as a file in Telegram. You upload it to an AI app of your choice<br>
 Guide (API): To Anthropic, with your own key
@@ -215,7 +226,7 @@ only when you tap the button below it.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
-- **Keep `strategy.txt` free of personal details.** Its rules go into every Guide request.
+- **Keep `strategy.txt` free of personal details.** Its rules go into every Guide request and into the strategy check.
 - **Use a private chat with your bot**, not a group.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
   alarms can show amounts.
