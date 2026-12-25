@@ -172,6 +172,16 @@ def share_bar(ax, left, right, y, share, target, most, height=0.3):
         ax.plot([left + target * wide] * 2, [y - height * 0.95, y + height * 0.95], color=c.ink, linewidth=LINE.price, solid_capstyle='butt', zorder=3)
 
 
+def share_key(ax, x, y, height=0.3):
+    """The legend of share_bar in place of a column head: the bar is the share now, the upright line the target. y: baseline of the heads."""
+    c, middle = colours(), y - 0.12
+    words = dict(fontsize=SIZE.small, fontweight='bold', color=c.muted, va='baseline')
+    ax.add_patch(Rectangle((x, middle - height / 2), 0.025, height, linewidth=0, facecolor=c.accent))
+    ax.text(x + 0.035, y, 'Now', **words)
+    ax.plot([x + 0.108] * 2, [middle - height * 0.95, middle + height * 0.95], color=c.ink, linewidth=LINE.price, solid_capstyle='butt')
+    ax.text(x + 0.12, y, 'Target', **words)
+
+
 def logo(fig, right, bottom, height=0.17):
     """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches.
     Returns its left edge, also as a share."""

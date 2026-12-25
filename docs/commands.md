@@ -609,21 +609,21 @@ you want it to be.
 /strategy
 ```
 
-**What you get back:** a picture with one row per stock and ETF that has a target or that you hold: your target, the share now and the
-difference in percentage points. The bar is the share now, the upright line your target. Below it how much of the 100 % is assigned and still
+**What you get back:** the picture **Portfolio balance** with one row per stock and ETF that has a target or that you hold: your target, the share now and the
+difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it how much of the 100 % is assigned and still
 free, and the buttons:
 
 - **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
-- **Edit strategy**: change text, risk profile and targets yourself
+- **Edit manually**: change text, risk profile and targets yourself
 - **🤖 Develop new strategy (File)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
 - **⬅ Back**: the menu `/portfolio`
 
 The shares come from the last daily analysis. A target or share that is not known is `–`.
 
-**No strategy yet?** Then the page has **🤖 Develop strategy (File)** and **Set strategy**, where you enter it yourself. Targets without a text,
+**No strategy yet?** Then the page has **🤖 Develop strategy (File)** and **Set manually**, where you enter it yourself. Targets without a text,
 or a text without targets, are a strategy already: the page says what is missing.
 
-**Targets** (under **Edit strategy** or **Set strategy**): one button per stock and ETF that has one, with its %, the highest first.
+**Targets** (under **Edit manually** or **Set manually**): one button per stock and ETF that has one, with its %, the highest first.
 
 1. Tap an asset to change its target, or **➕ Add target** (**Set targets** while there is none) and then one of the assets without a target.
    CaSa asks "How many % for …?" and names what is free.

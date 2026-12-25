@@ -81,7 +81,7 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
 - Group names are small grey headings, not coloured bars.
 - **Small price lines** (`style.spark`) show the closes of the last 30 days without an axis. Each has its own scale, so the heights of two lines cannot
   be compared. A line shows at least 4 % of height: a calm ETF looks calm.
-- **Share and target** (`style.share_bar`, the picture of `/strategy`): the blue bar is the share now, the upright line the target, one scale for all rows.
+- **Share and target** (`style.share_bar`, the picture of `/strategy`): the blue bar is the share now, the upright line the target, one scale for all rows. `style.share_key` is the legend in place of the column head.
   No green or red: a share above or below the target is no order to trade.
 - A long name is shortened with `…` (`style.fit`) and never runs into a figure.
 

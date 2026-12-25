@@ -826,7 +826,7 @@ def strategy_text_error(text):
 
 
 def set_strategy_text(text, path=STRATEGY_FILE):
-    """Writes the user's own rules to strategy.txt [strategy] in place of the old ones (/strategy -> Edit strategy). Targets,
+    """Writes the user's own rules to strategy.txt [strategy] in place of the old ones (/strategy -> Edit manually). Targets,
     comments and the risk profile stay (a profile line in the new text counts); the file before it is kept as .bak."""
     error = strategy_text_error(text)
     if error:

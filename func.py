@@ -6326,8 +6326,10 @@ def create_strategy_image(rows, output_path, title='', subtitle=''):
     show. No green or red: a share above or below the target is no order to trade."""
     c, S = style.colours(), style.SIZE
     LEFT, RIGHT, TARGET, NOW, DIFF = 0.36, 0.66, 0.77, 0.88, 1.0
-    fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (LEFT, 'left', 'Now, line: target'), (TARGET, 'right', 'Target'),
+    fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (TARGET, 'right', 'Target'),
                                                   (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle)
+    style.share_key(ax, LEFT, 1.26)
+    ax.text(0, top + len(rows) + 0.55, 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center')
     limit = ax.transData.transform((LEFT - 0.02, 0))[0]
     most = max([value for row in rows for value in row[1:] if value] + [1])
     for i, (name, target, now) in enumerate(rows):
