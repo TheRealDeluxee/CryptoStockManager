@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b21] – 2026-12-25 (beta)
+
 ### Changed
 
 - `/screening`: the button below the table is now called **Screening Guide (File)**, so that it is not mixed up with the Guide of a single asset
