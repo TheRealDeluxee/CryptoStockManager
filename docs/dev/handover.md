@@ -13,11 +13,11 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b18 (`beta-0.1.43b18`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b19 (`beta-0.1.43b19`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
-- On main since beta 0.1.43b18, in no version yet: brilliant white as the light page, name and logo below the charts, the time of an update that fits it
+- New in beta 0.1.43b19: brilliant white as the light page, name and logo below the charts, the time of an update that fits it
   (status.md). Not seen yet on the iPhone and the Pi. The new time shows from the second update on: the text comes from the running version.
 - New in 0.1.43b16: two faults of the strategy check and the word for insurers (status.md, first entries). To see on the Pi: the shares in the file, also right after an update.
 - New in 0.1.43b12: eleven packages raised (status.md). To see on the Pi: **Update now** installs them, `/status` then says "Libs version ok".

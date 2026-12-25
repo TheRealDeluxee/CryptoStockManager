@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b19] – 2026-12-25 (beta)
+
 ### Changed
 
 - Light charts and tables have one brilliant white background, almost white with a touch of blue. The price area of a watched asset is no longer grey
