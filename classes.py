@@ -78,6 +78,7 @@ class CryptoStock:
         self.dividends = pd.Series(dtype=float)   # stocks: dividend per share in EUR by ex-date (get_API_data)
         self.live = None   # daily analysis: the running trading day, the current price (func.finished_days)
         self.quality = dq.Report()   # the check of the loaded prices (data_quality), set by process_data
+        self.ratings = {}   # daily analysis: Investment Risk and Company as in the messages, for /screening
 
         # Grouped state container for many related attributes
         self.state = GroupedState()
@@ -258,6 +259,9 @@ class CryptoStock:
         self.state = func.live_state(self.state, eur, self.live, self.dividends)   # the current price of a running day
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
         risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
+        if data_type == '100d':
+            self.ratings = {'risk': risk['class'] if risk else None, 'company': func.company_short(quality_info),
+                            'sector': (quality_info or {}).get('sector'), 'lynch': (quality_info or {}).get('lynch')}
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,

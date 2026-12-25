@@ -5152,7 +5152,7 @@ def quality(symbol, name, peers, prices=None):
         f"rough Lynch type from the figures: {kind}" if kind else None) if part)
     result = {'rows': rows, 'sentence': sentence, 'short': (' '.join(parts), value_text),
               'ai': ai or 'not available',
-              'count': len(others), 'lynch': kind, 'group': groups['profit'],
+              'count': len(others), 'lynch': kind, 'group': groups['profit'], 'sector': sector_name,
               # for company_summary: the ranks (0-100, None without one), the Altman zone, the kind of company
               'shares': shares, 'zone': zone, 'financial': financial, 'loss': price == 'loss'}
     summary = company_summary(result)
@@ -5193,6 +5193,19 @@ def company_summary(quality_info):
     return {'line': f"{quality_text}, {valuation_text}", 'quality_word': word, 'quality_rank': rank,
             'quality_text': quality_text, 'valuation_word': valuation, 'valuation_text': valuation_text,
             'warning': warning}
+
+
+def company_short(quality_info):
+    """company_summary for the narrow column of /screening: (quality, valuation, warning), e.g. ('Strong quality',
+    'High valuation', False); warning: a weak balance sheet, which the word alone would hide. None without figures."""
+    summary = company_summary(quality_info)
+    if summary is None:
+        return None
+    if summary['quality_word'] is None and summary['valuation_word'] is None and quality_info.get('financial') == 'bank':
+        return 'Not rated', '(bank)', False
+    word, price = summary['quality_word'], summary['valuation_word']
+    return (f"{word.capitalize()} quality" if word else 'Quality n/a',
+            f"{price.capitalize()} valuation" if price else 'Valuation n/a', bool(summary['warning']))
 
 
 def past_text(past, now=None):
@@ -5964,9 +5977,10 @@ PIC_SMALL = 7.5
 
 
 def create_table_image(df, output_path, title='', subtitle='', dpi=200):
-    """Daily screening as a modern ranking: sorted by 1d P&L, best row highlighted,
-    1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
-    (Stock, ETF, Crypto; column Type) and its situation (column Situation), if there is one."""
+    """Daily screening: sorted by 1d P&L, without a number or a colour for the first row (the user, 25/12/2026: it looked
+    like a list of the best); 1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
+    (Stock, ETF, Crypto; column Type) and its situation (column Situation), if there is one.
+    With the columns Risk and Company (/screening) these two stand there instead of the bar."""
     GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
 
     def pct_color(value):
@@ -5980,8 +5994,11 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     ax.axis('off')
 
     # columns (x position, alignment)
-    col = {'rank': (0.025, 'center'), 'name': (0.06, 'left'), 'price': (0.45, 'right'),
+    col = {'name': (0.02, 'left'), 'price': (0.45, 'right'),
            'bar': (0.48, 0.69), 'd1': (0.80, 'right'), 'd7': (0.89, 'right'), 'activity': (0.95, 'center')}
+    ratings = 'Company' in df
+    if ratings:
+        col.update(price=(0.42, 'right'), d1=(0.54, 'right'), d7=(0.63, 'right'), risk=(0.69, 'center'), company=(0.74, 'left'))
 
     # title
     ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
@@ -5989,8 +6006,9 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
     # header
     header_y = 1.0
-    for key, label in (('rank', '#'), ('name', 'NAME'), ('price', 'PRICE'), ('d1', '1D P&L'),
-                       ('d7', '7D'), ('activity', 'CHART\nACTIVITY')):
+    for key, label in (('name', 'NAME'), ('price', 'PRICE'), ('d1', '1D P&L'),
+                       ('d7', '7D'), ('activity', 'CHART\nACTIVITY')) + (
+                       (('risk', 'RISK'), ('company', 'COMPANY')) if ratings else ()):
         x, align = col[key]
         ax.text(x, header_y, label, fontsize=PIC_SMALL, color=GREY, fontweight='bold', ha=align, va='center')
     ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
@@ -6004,15 +6022,10 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
         y = header_y + 1 + i
         d1, d7, activity = row['1d P&L [%]'], row['7d P&L [%]'], row['Chart Activity']
 
-        # background: best row (with gain) tinted green, otherwise alternating light
-        if i == 0 and d1 > 0:
-            background = '#e9f6ec'
-        else:
-            background = '#f7f7f7' if i % 2 else 'white'
+        background = 'white' if i % 2 else '#f7f7f7'
         ax.add_patch(mpatches.FancyBboxPatch((0, y - 0.42), 1, 0.84, boxstyle='round,pad=0,rounding_size=0.01',
                                              facecolor=background, edgecolor='none', zorder=0))
 
-        ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
         name_text = ax.text(col['name'][0], y - 0.13, row['Name'], fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
         kind_text = ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row.get('Type'), 'Stock'),
@@ -6038,10 +6051,19 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
             name_text.set_text(name.rstrip() + '…')
 
         # 1d P&L as a bar from the middle
-        length = d1 / max_abs * (bar_right - bar_left) / 2
-        ax.add_patch(mpatches.Rectangle((min(bar_mid, bar_mid + length), y - 0.15), abs(length), 0.3,
-                                        facecolor=pct_color(d1), edgecolor='none', alpha=0.85, zorder=1))
-        ax.plot([bar_mid, bar_mid], [y - 0.3, y + 0.3], color='#cccccc', linewidth=0.8, zorder=2)
+        if ratings:   # no green or red: a high risk class or valuation is a description, no signal
+            risk, company = row['Risk'], row['Company']
+            ax.text(col['risk'][0], y, '–' if pd.isna(risk) else f'{int(risk)}/7', fontsize=8.5, color=DARK, ha='center', va='center')
+            if isinstance(company, (tuple, list)):
+                ax.text(col['company'][0], y - 0.17, company[0] + ('*' if company[2] else ''), fontsize=PIC_SMALL, color=DARK, va='center')
+                ax.text(col['company'][0], y + 0.17, company[1], fontsize=PIC_SMALL, color=DARK, va='center')
+            else:
+                ax.text(col['company'][0], y, '–', fontsize=PIC_SMALL, color=GREY, va='center')
+        else:
+            length = d1 / max_abs * (bar_right - bar_left) / 2
+            ax.add_patch(mpatches.Rectangle((min(bar_mid, bar_mid + length), y - 0.15), abs(length), 0.3,
+                                            facecolor=pct_color(d1), edgecolor='none', alpha=0.85, zorder=1))
+            ax.plot([bar_mid, bar_mid], [y - 0.3, y + 0.3], color='#cccccc', linewidth=0.8, zorder=2)
 
         ax.text(col['d1'][0], y, minus(f"{d1:+.2f} %"), fontsize=9, color=pct_color(d1), fontweight='bold', ha='right', va='center')
         ax.text(col['d7'][0], y, minus(f"{d7:+.1f} %"), fontsize=7.5, color=pct_color(d7), ha='right', va='center')
@@ -6055,6 +6077,114 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
                 ha='center', va='center',
                 bbox=dict(boxstyle='round,pad=0.3', facecolor=badge, edgecolor='none'))
 
+    fig.patch.set_facecolor('white')
+    plt.savefig(output_path, dpi=dpi, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+
+
+SECTOR_UNKNOWN = 'Sector unknown'
+_GROUPS_LAST = ('ETFs', 'Commodities', SECTOR_UNKNOWN)   # below the sectors, in this order
+
+
+def stored_company(symbol):
+    """(kind for the tables, sector, Lynch type) of a stock or ETF from the stored figures; nothing is loaded."""
+    entry = quality_figures(symbol, refresh=False) or {}
+    kind = 'commodity' if is_commodity(symbol) else 'etf' if entry.get('etf') else 'stock'
+    sector = entry.get('sector') or None
+    return kind, SECTOR_ETFS.get(sector, (None, sector))[1], lynch_type(entry)
+
+
+def risk_class_on_file(asset_type, symbol):
+    """The class of the investment risk from RISK_FILE, however old, or None; nothing is loaded."""
+    entry = _risk_entries().get(f"{asset_type}|{symbol.lower()}") or {}
+    return (entry.get('risk') or {}).get('class')
+
+
+def strategy_groups(df):
+    """The rows of the strategy overview by sector: [(group, rows, sums)]. Sectors by their share, then by the number of
+    assets; ETFs and commodities are groups of their own. Within a group: share, target, name.
+    sums: (share, combined target, difference). A missing target is not 0 %: the difference of a group is known only when every
+    asset held in it has a target."""
+    kinds = df['Type'].map(SPLIT_GROUPS)
+    names = kinds.where(kinds.notna(), df['Sector'].where(df['Sector'].notna(), SECTOR_UNKNOWN))
+    groups = []
+    for name, rows in df.groupby(names, sort=False):
+        rows = rows.assign(_share=rows['Weight [%]'].fillna(0), _target=rows['Target [%]'].fillna(0), _name=rows['Name'].str.lower())
+        rows = rows.sort_values(['_share', '_target', '_name'], ascending=[False, False, True]).drop(columns=['_share', '_target', '_name'])
+        share, target = rows['Weight [%]'].sum(min_count=1), rows['Target [%]'].sum(min_count=1)
+        complete = not (rows['Held'] & rows['Target [%]'].isna()).any()
+        groups.append((name, rows, (share, target, share - target if complete else float('nan'))))
+    return sorted(groups, key=lambda group: (_GROUPS_LAST.index(group[0]) + 1 if group[0] in _GROUPS_LAST else 0,
+                                             -(0 if pd.isna(group[2][0]) else group[2][0]), -len(group[1]), group[0]))
+
+
+def points(value):
+    """'+3.1', '−0.4', '0.0' or '–': a difference in percentage points."""
+    if pd.isna(value):
+        return '–'
+    text = f'{value:+.1f}'
+    return '0.0' if text in ('+0.0', '-0.0') else minus(text)
+
+
+def create_strategy_image(groups, output_path, title='', subtitle='', dpi=200):
+    """The strategy overview of /screening: how is the portfolio built, and how far is it from the own targets? groups:
+    strategy_groups(). No prices of the day and no green or red: a share above or below the target is no order to trade."""
+    GREY, DARK = PIC_GREY, PIC_DARK
+    ROW = 0.95
+    height = 1.6 + ROW * sum(1 + len(rows) for _, rows, _ in groups)
+    fig, ax = plt.subplots(figsize=(6.0, 0.1 + height * 0.36))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(height, -0.2)
+    ax.axis('off')
+    SHARE, TARGET, DIFFERENCE = 0.755, 0.875, 0.985
+
+    def percent(value):
+        return '–' if pd.isna(value) else f'{value:.1f} %'
+
+    ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
+    ax.text(1.0, 0.25, subtitle, fontsize=PIC_SMALL, color=GREY, va='center', ha='right')
+    for x, label, align in ((0.02, 'NAME', 'left'), (0.405, 'RISK', 'center'), (0.45, 'COMPANY', 'left'), (SHARE, 'SHARE', 'right'),
+                            (TARGET, 'TARGET', 'right'), (DIFFERENCE, 'DIFF.\n(POINTS)', 'right')):
+        ax.text(x, 1.05, label, fontsize=PIC_SMALL, color=GREY, fontweight='bold', ha=align, va='center')
+    y = 1.5
+    renderer = fig.canvas.get_renderer()
+    limit = ax.transData.transform((0.375, 0))[0]
+    for group, rows, (share, target, difference) in groups:
+        ax.add_patch(mpatches.FancyBboxPatch((0, y + 0.06), 1, ROW - 0.12, boxstyle='round,pad=0,rounding_size=0.01',
+                                             facecolor='#e6ebf2', edgecolor='none', zorder=0))
+        middle = y + ROW / 2
+        ax.text(0.02, middle, f'{group} · {len(rows)}', fontsize=8.5, color=DARK, fontweight='bold', va='center')
+        for x, text in ((SHARE, percent(share)), (DIFFERENCE, points(difference))):
+            ax.text(x, middle, text, fontsize=8.5, color=DARK, fontweight='bold', ha='right', va='center')
+        known = not pd.isna(target)
+        ax.text(TARGET, middle - (0.2 if known else 0), percent(target), fontsize=8.5, color=DARK, fontweight='bold', ha='right',
+                va='center')
+        if known:
+            ax.text(TARGET, middle + 0.18, 'combined', fontsize=PIC_SMALL, color=GREY, ha='right', va='center')
+        y += ROW
+        for _, row in rows.iterrows():
+            middle = y + ROW / 2
+            stock = row['Type'] == 'stock'
+            name = str(row['Name'])
+            shown = ax.text(0.02, middle - (0.17 if stock else 0), name, fontsize=8.5, color=DARK, va='center')
+            while len(name) > 4 and shown.get_window_extent(renderer).x1 > limit:
+                name = name[:-1]
+                shown.set_text(name.rstrip() + '…')
+            if stock:
+                ax.text(0.02, middle + 0.24, f"Lynch: {row['Lynch']}" if isinstance(row['Lynch'], str) else 'Lynch: unclear',
+                        fontsize=PIC_SMALL, color=GREY, va='center')
+            ax.text(0.405, middle, '–' if pd.isna(row['Risk']) else f"{int(row['Risk'])}/7", fontsize=8.5, color=DARK,
+                    ha='center', va='center')
+            company = row['Company']
+            if isinstance(company, (tuple, list)):
+                ax.text(0.45, middle - 0.2, company[0] + ('*' if company[2] else ''), fontsize=PIC_SMALL, color=DARK, va='center')
+                ax.text(0.45, middle + 0.22, company[1], fontsize=PIC_SMALL, color=DARK, va='center')
+            else:
+                ax.text(0.45, middle, '–', fontsize=PIC_SMALL, color=GREY, va='center')
+            for x, text in ((SHARE, percent(row['Weight [%]'])), (TARGET, percent(row['Target [%]'])),
+                            (DIFFERENCE, points(row['Weight [%]'] - row['Target [%]']))):
+                ax.text(x, middle, text, fontsize=8.5, color=GREY if text == '–' else DARK, ha='right', va='center')
+            y += ROW
     fig.patch.set_facecolor('white')
     plt.savefig(output_path, dpi=dpi, bbox_inches='tight', facecolor='white')
     plt.close(fig)

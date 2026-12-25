@@ -1035,7 +1035,7 @@ Four messages come by themselves. Each has one line with `on` (with sound), `sil
 (not sent); the easy way is `/notifications` → **Reports**.
 
 **`evening_summary`**<br>
-The evening summary: your daily profit and loss and the daily screening. With `off`, `/overview` still shows your daily profit and loss<br>
+The evening summary: your daily profit and loss and the daily screening. With `off`, `/overview` still shows your daily profit and loss and `/screening` the daily screening<br>
 Default: `on`
 
 **`trading_result`**<br>
@@ -1190,7 +1190,7 @@ meant to be changed, if you want to.
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
 | `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
-| `daily_results.pkl` | The last daily analysis, so that `/portfolio` works right after a restart |
+| `daily_results.pkl` | The last daily analysis, so that `/portfolio` and `/screening` work right after a restart |
 | `sent_alarms.json` | The alarms and today's date reminders already sent, so that a restart sends nothing twice |
 | `outbox` | Alarms and plan alerts that Telegram has not confirmed yet; they are sent after a restart |
 | `version_history.csv` | One line each time CaSa starts with another version; never cut |

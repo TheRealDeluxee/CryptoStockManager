@@ -23,8 +23,8 @@ typed forms, special cases and details; you can skip them at first.
 
 ## How you operate CaSa
 
-- **The command menu.** The menu button next to the text field of the chat lists five commands: `/analyse`,
-  `/notifications`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
+- **The command menu.** The menu button next to the text field of the chat lists six commands: `/analyse`,
+  `/screening`, `/notifications`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
 - **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
   example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
 - **Typing works too.** Every command can be typed, also the ones that are not in the menu. Most of them accept the
@@ -97,6 +97,8 @@ Three things to know:
 |---|---|
 | See a sample alert | `/demo` |
 | Look at one stock or cryptocurrency now | `/analyse` |
+| Compare all my assets in one table | `/screening` |
+| Compare my portfolio with my targets | `/screening` → **Strategy overview** |
 | Choose which alerts I receive | `/notifications` |
 | Make the evening summary silent or switch it off | `/notifications` → **Reports** |
 | See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
@@ -160,6 +162,70 @@ Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, w
   years of prices for the Investment risk first, which can take about a minute longer.
 - With `patterntraining = yes` in `[beta]` of `config.ini`, more buttons below a daily chart ask whether the chart pattern
   is right ([Features](features.md#charts)).
+
+</details>
+
+### `/screening`
+
+The latest screening of all tracked assets: the table [Daily screening](alerts.md#daily-screening) of the evening
+summary, whenever you want it, with Investment Risk and Company instead of the bar.
+
+```
+/screening
+```
+
+**What you get back:** one picture with all assets, sorted by the change of the day. It comes from the last daily
+analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
+
+Two columns are not in the evening table:
+
+- **Risk:** the class of the [Investment Risk](glossary.md#investment-risk), 1 to 7: how much the price moved in the
+  last five years, no forecast.
+- **Company:** quality and valuation in the words of the line [Company](glossary.md#company). A star means a weak
+  balance sheet. `–` for ETFs, commodities, crypto and stocks without figures.
+
+Both describe the asset, they are no signal. There is no total score.
+
+Below the picture stands how old the figures are:
+
+- **Data as of:** date and time of the last daily analysis. When stocks and crypto were analysed at different times,
+  for example at the weekend, each has its own line, and the picture shows both times too.
+- **Outdated:** a newer daily analysis was due but did not take place, for example because CaSa was off.
+- **Old prices:** assets whose last price was already several days old at the analysis, with its date.
+- **Without a result, not in the table:** tracked assets the last analysis had no figures for: a new one, one with
+  too few days of prices, or one whose prices could not be loaded.
+
+**Strategy overview:** the first button below the table answers another question: not what happened today, but how your
+portfolio is built and how far it is from your own targets. It has no prices of the day.
+
+- **Groups:** the sectors of your stocks, then ETFs and commodities. A group shows the number of its assets.
+- **Below the name:** the [Lynch type](glossary.md#lynch-type), a rough estimate from the figures, sometimes unclear.
+- **Share:** your part of the value of all your stocks, ETFs and commodities. `0.0 %` means a target without a
+  position yet, `–` an asset you only watch.
+- **Target:** your target weight from [strategy.txt](configuration.md#strategytxt), measured on the same value. `–` means
+  that you set none, not 0 %. In the heading of a group stands the **combined** target, the sum of the single ones.
+- **Diff. (points):** share minus target in percentage points. A group in which you hold an asset without a target has
+  none. It is a fact, not a request to buy or sell.
+
+Crypto is not in it, because target weights do not count it. CaSa does not know your cash either.
+
+Below the picture stand how your portfolio is made up, at most three observations (for example how many of your holdings
+have no target) and the sectors you hold no stock of. Your ETFs may already cover those: CaSa does not look into an ETF.
+
+**The next step:** the button **🤖 Strategy check (File)** opens the page of the
+[strategy check](#strategy). After you chose the language, CaSa makes one file with your strategy and the figures of
+your whole list. You share it with your AI app, which checks the list and looks for new assets. This file loads fresh
+prices and takes a few minutes; the table itself loads nothing.
+
+<details>
+<summary>Details: which assets are in the table</summary>
+
+- Tracked are the assets that are on in the [Watchlist](#smart_alert), and those you hold. An asset that is off and
+  not held is not in the table; `/analyse` works for it.
+- The evening summary leaves the stocks out on days without stock analysis. `/screening` shows them with their date.
+- An asset you took off the list since the last analysis is left out.
+- After a restart the table is still there. Before the first daily analysis CaSa says that there is none yet.
+- During a running analysis the table comes after it.
 
 </details>
 
@@ -1186,6 +1252,7 @@ also type the minutes as a message.
 **In the command menu** (the button next to the text field)
 
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
+- [`/screening`](#screening) – Latest screening of all tracked assets in one table
 - [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy

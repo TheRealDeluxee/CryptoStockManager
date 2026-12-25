@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- `/screening` in the command menu, below `/analyse`: the table Daily Screening of the last daily analysis with one tap, without new prices, with Investment Risk and Company instead of the bar. It says from when stocks and crypto are, what is outdated and which assets have no result. A button below it opens the Strategy check (File)
+- **Strategy overview**, a button below that table: your stocks, ETFs and commodities by sector with your share, your target and the difference in percentage points, the combined target of a sector and at most three plain observations. No prices of the day, no request to buy or sell
+- Daily Screening, also in the evening: no rank and no green first row any more, they looked like a list of the best
+- The file of the strategy check also holds Chart Activity and the line through the last 7 prices of each asset
+
 ### Changed
 
 - The messages about an update say how long it takes: usually about 1 minute, with new Python packages 2–5 minutes. Before, one said 1 minute, the next 1–3, and none named the packages

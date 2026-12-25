@@ -1462,26 +1462,28 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
   currency (from Yahoo; ETFs are one group and are left out of the currencies).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
 - On days without stock analysis (weekend, holiday) the stocks stay in the daily P&L with the values of the last
-  stock analysis and `–` as 1d P&L (note below the image); the daily screening then shows only crypto.
+  stock analysis and `–` as 1d P&L (note below the image); the daily screening of the evening then shows only crypto
+  (`/screening` shows the stocks too, with their date).
 
 </details>
 
 ### Daily screening
 
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
-name; on days without stock analysis only crypto:
+name; on days without stock analysis only crypto. `/screening` shows the last table again at any time with Risk and
+Company instead of the bar ([Telegram commands](commands.md#screening)):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: ranking by today's change with bar, 7-day change and Chart Activity (sample figures)">
+  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: sorted by today's change with bar, 7-day change and Chart Activity (sample figures)">
 </picture>
 
-- **#**: rank, sorted by today's change (best first); the best row is tinted green when it gained
+- **Order**: today's change, the largest gain first. It says nothing about which asset is the better one
 - **Price**: current price in €
 - **Bar and 1D P&L**: today's change in % – the bar goes right (green) for a gain and left (red) for a loss; the
   largest move of the day fills half of the bar column
 - **7D**: change over the last 7 days in %
-- **CHART ACTIVITY**: the number of the line [Chart Activity](#chart-activity), the darker the more unusual the day; `–`
+- **CHART ACTIVITY**: the number of the line [Chart Activity](#chart-activity), the darker the more unusual the day, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:
   blue for up, orange for down, grey for still open or sideways. Without one the phase stands there. A percentage

@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /analyse /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /new_asset /strategy /event_alert /plan_alert /portfolio /overview /record /transactions /restart)
+- Accepts commands (/help /status /analyse /screening /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /new_asset /strategy /event_alert /plan_alert /portfolio /overview /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -729,6 +729,7 @@ HELP_TEXT = (   # short on purpose (the user, 25/12/2026): every command with it
     "\n"
     "<b>Analysis</b>\n"
     "/analyse – check one of your assets now. Below the answer, 🤖 Guide gives you an AI assessment.\n"
+    "/screening – the latest screening of all tracked assets in one table.\n"
     "\n"
     "<b>Notifications</b>\n"
     "/notifications – what CaSa watches for you: your watchlist, signals, buy and sell plans, dates and reports.\n"
@@ -841,6 +842,27 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     _cmdq(context.application).put({'cmd': 'portfolio'})
     await update.message.reply_text('Creating P&L table and chart …')
+
+
+async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /screening: the table Daily Screening of the last daily analysis again; it starts no analysis
+    if not _authorized(update, context.application.bot_data["chat_id"]):
+        return
+    _cmdq(context.application).put({'cmd': 'screening'})
+    await update.message.reply_text('Creating the table of the last screening …')
+
+
+async def _cb_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "Strategy overview" below the table of /screening: a second picture, the table stays
+    query = update.callback_query
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        await query.answer()
+        return
+    if query.data != 'scr|strategy':
+        await query.answer('Unknown choice.')
+        return
+    await query.answer('The strategy overview follows …')
+    _cmdq(context.application).put({'cmd': 'screening', 'view': 'strategy'})
 
 
 async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1747,7 +1769,10 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         try:
             text, keyboard = _strategy_file_view()
         except (OSError, ValueError, configparser.Error) as error:
-            await query.edit_message_text(f'Error: {_safe(error)}')
+            await _show(query, f'Error: {_safe(error)}')
+            return
+        if language == 'new':   # below the picture of /screening: a message of its own, the table stays
+            await query.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
             return
         await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
         return
@@ -3706,6 +3731,7 @@ async def _post_init(app: Application) -> None:
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
+        BotCommand("screening", "Latest screening of all tracked assets"),
         BotCommand("notifications", "Watchlist, signals, plans, dates, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
@@ -3829,6 +3855,8 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CallbackQueryHandler(_cb_portfolio, pattern=r"^pf\|"))
     app.add_handler(CommandHandler("status", _cmd_status))
     app.add_handler(CommandHandler("analyse", _cmd_check))
+    app.add_handler(CommandHandler("screening", _cmd_screening))
+    app.add_handler(CallbackQueryHandler(_cb_screening, pattern=r"^scr\|"))
     app.add_handler(CommandHandler(["ai_prompt", "ai"], _cmd_ai))   # /ai: old name
     app.add_handler(CommandHandler(["ai_api_guide", "ai_api_decision3s"], _cmd_ai_decision))   # /ai_api_decision3s: old name
     app.add_handler(CommandHandler("ai_api_plan", _cmd_ai_plan))
