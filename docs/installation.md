@@ -450,7 +450,7 @@ The analysis shows Chart Activity (0 to 15: how unusual today is for the asset i
 
 ### 4. Choose your alerts: `/alert`
 
-Send `/alert`. Four buttons appear:
+Send `/alert`. Five buttons appear:
 
 | Button | The question it answers |
 |---|---|
@@ -458,6 +458,7 @@ Send `/alert`. Four buttons appear:
 | **Signals** | Which signals should trigger an alarm or info? |
 | **Dates** | Which events do you want a reminder for? |
 | **Plans** | Which buy, sell and stop prices should alert you? |
+| **Reports** | Which regular messages do you want, with or without a sound? |
 
 An **alarm** rings on your phone, an **info** arrives silently. You do not have to change anything now: CaSa
 already watches every asset that has `on` in `assets.ini`. An alert tells you that something happened, not what to

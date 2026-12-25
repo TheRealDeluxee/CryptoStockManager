@@ -16,6 +16,11 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
+- **Several assets in one line and Remove asset (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** status.md, first entry.
+- **Reports (25/12/2026, the user's "Ok"; built, tested, on `main`, in no version yet):** `/alert` is headed "Notifications", its fifth button **Reports** sets the
+  evening summary, the weekly trading result, the monthly report and the update note to On, Silent or Off (`config.ini [reports]`, all on; read when
+  a message is due). Alarms, plan alerts, date reminders and messages about a problem are not part of it. Details: status.md (first entry),
+  decisions.md, architecture.md.
 - **An alarm counts as sent when Telegram has confirmed it (25/12/2026, the user's "Ja"; in beta 0.1.43b4, the Pi gets it with "Update now").** The gap: an alarm is marked
   as known when it is decided, its message waited in the memory of the bot while Telegram could not be reached, and a stop of CaSa dropped it; the loss
   limit fires only on the day of the crossing, so it never came again. Now alarms, infos, plan alerts, date reminders and the 5-year view are sent with
@@ -121,6 +126,11 @@ the repo is public. Last update: 25/12/2026.
 
 ## 3. Files involved (last session)
 
+- Reports (25/12/2026): `classes.py` (`REPORTS`, `read_reports`, `set_report`, `report_when`, `_set_line`, `update_config`), `func.py` (`pushover`,
+  `pushover_album` with `silent`), `main.py` (`report_state`, `send_summary`, `send_journal_report`, `send_trading_result`, `check_for_update`,
+  `send_status`, `run_program`), `telegram_bot.py` (`_reports_view`, `_report_detail`, `_cmd_reports`, `_cb_reports`, `_send_album`, `_ALERT_MENU`).
+  Pages: commands, configuration, installation, alerts, features, FAQ, roadmap, changelog. Tests (private): `tests/test_reports.py` (new),
+  `test_bot.py`, `test_back_buttons.py`, `test_output.py`, `test_album.py`, `test_robust_files.py`.
 - Outbox and version file (25/12/2026): `func.py` (`outbox_add`, `outbox_remove`, `outbox_reserve`, `outbox_release`, `outbox_recover`, `outbox_read`,
   `pushover` / `pushover_image` with `durable`), `classes.py` (`plot_send`, `note_version`), `main.py` (`_end_plan`, `_plan_stop`, `_plan_wake`,
   `single_daily_analysis`, `_alert_with_analysis`, `_long_term_check`, `run_program`), `telegram_bot.py` (`_notify_worker`, `_outbox_waiting`, `_send_item`,
@@ -150,6 +160,8 @@ the repo is public. Last update: 25/12/2026.
 
 ## 4. What changed (last session)
 
+- 25/12/2026: the regular messages can be set to On, Silent or Off under `/alert` → Reports; the menu is headed "Notifications"; the monthly report
+  no longer depends on the evening summary.
 - 25/12/2026: an alarm, plan alert or date reminder is kept in `data/outbox` until Telegram has confirmed it and follows after a restart; an alarm
   without a chart comes as text; `data/version_history.csv`. The chain before a fall was counted once: no early warning.
 - 23/12/2026: the Guide says whether a company fits the user's strategy; the request holds the stocks and ETFs in percent (PRIVACY.md).
@@ -171,6 +183,11 @@ the repo is public. Last update: 25/12/2026.
 
 ## 5. What failed and why (do not repeat)
 
+- **A text for GitHub that describes a function CaSa does not have (25/12/2026):** the user asked to mention "privacy-first usage statistics" with
+  a count of installations that take part voluntarily. CaSa counts nothing and sends nothing to the project (PRIVACY.md, the FAQ, the privacy rule
+  "No telemetry"). Not written; told to the user with the question whether such a count is wanted at all.
+- **`/analyse` has no button "Summary" (25/12/2026):** `mode == 'summary'` in `main.py` is a path no command of the bot uses any more. Do not name
+  it in the pages; `/overview` is what shows the daily profit and loss on request.
 - **A test that waits for something the old code never does hangs instead of failing (25/12/2026):** `run(bot, [], until=...)` of the sending tests
   loops for ever when the awaited message was dropped. Give `until` a second way out (the folder is empty) and run a test on old code with `timeout`.
 - **`monkeypatch.undo()` in a test takes the sandbox away (25/12/2026):** it also undoes the `chdir` of the fixture, and the next line wrote
@@ -208,6 +225,10 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
+- **Reports, several assets in one line and Remove asset are on `main`; the next beta waits for the user's word.** Still to build from the same "Ok" of
+  25/12/2026: a file for an AI over the whole list (strategy, all assets, the task of the screening proposal). An asset must be switched on to be
+  computed at night, then it also sends alarms; more than 30 stocks that are on are not recommended (a warning, no block).
+- **A new listing has no analysis for its first 26 trading days** (status.md, "Known gap"): the user knows it, nothing changed.
 - **The work of 25/12/2026 is in beta 0.1.43b4 (the user's "Ja"):** phase backtest, glossary, chain test, outbox, version file, the author's own
   words in the box of `docs/backtest.md`. The Pi gets it when the user taps "Update now". Not seen with the real Telegram or on a real phone: the
   new notes ("Sent late ... CaSa was restarted", the short form of a stop, the notes about refused, given-up and unreadable messages, "No chart").

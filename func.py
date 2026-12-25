@@ -1232,19 +1232,26 @@ def current_price(symbol, asset_type):
     return price
 
 
+# Yahoo's quoteType -> section of assets.ini
+YAHOO_SECTIONS = {'EQUITY': 'stocks', 'ETF': 'etf', 'MUTUALFUND': 'etf'}
+
+
 def asset_lookup(asset_type, symbol):
     """Is this a symbol CaSa gets prices for? For a new asset in assets.ini (/new_asset): the latest price in EUR
-    and, for a stock, Yahoo's name and trading currency. Returns {'name', 'price', 'currency'}; the name of a
-    coin is made from its CoinGecko id. Raises when no price comes."""
+    and, for a stock, Yahoo's name and trading currency. Returns {'name', 'price', 'currency', 'section'}; the name
+    of a coin is made from its CoinGecko id. section: where it belongs in assets.ini by what Yahoo says it is
+    (stocks when Yahoo says nothing), '' for something CaSa does not analyse as a stock (an index, a currency, a
+    coin at Yahoo). Raises when no price comes."""
     price = current_price(symbol, asset_type)
     if not math.isfinite(price) or price <= 0:
         raise ValueError(f'No valid price for {symbol}.')
     if asset_type == 'crypto':
-        return {'name': symbol.replace('-', ' ').title(), 'price': price, 'currency': 'EUR'}
+        return {'name': symbol.replace('-', ' ').title(), 'price': price, 'currency': 'EUR', 'section': 'crypto'}
     currency = str(yf.Ticker(symbol).fast_info['currency'] or '')
     info = yahoo_info(symbol)
     return {'name': str(info.get('shortName') or info.get('longName') or symbol), 'price': price,
-            'currency': 'GBP' if currency in ('GBp', 'GBX') else currency.upper()}
+            'currency': 'GBP' if currency in ('GBp', 'GBX') else currency.upper(),
+            'section': YAHOO_SECTIONS.get(str(info.get('quoteType') or 'EQUITY').upper(), '')}
 
 
 def coingecko_check():
@@ -3502,12 +3509,15 @@ def outbox_read():
     return items, problems
 
 
-def pushover(message: str, priority: int = 0, html_format=False, buttons=None, durable=False):
+def pushover(message: str, priority: int = 0, html_format=False, buttons=None, durable=False, silent=False):
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it
+    # silent=True: without a sound on the phone (a regular message set to silent, /alert -> Reports)
     message = mask_secrets(message)
     if _message_queue:
         item = {'type': 'text', 'message': message, 'priority': priority, 'html': html_format, 'buttons': buttons}
+        if silent:
+            item['silent'] = True
         _message_queue.put(outbox_add(item) if durable else item)
     else:
         log_message('message', message)
@@ -3548,18 +3558,21 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
 
 
 
-def pushover_album(images, message: str):
+def pushover_album(images, message: str, silent=False):
     """Several images (names of PNG files in the plots folder) as ONE Telegram message (album): one
     notification, each image can still be opened on its own. The text below the first image; the files are
-    deleted after sending. One image: a normal image message."""
+    deleted after sending. One image: a normal image message. silent: without a sound on the phone."""
     images = [name for name in images if name]
     message = mask_secrets(message)
     if len(images) == 1:
-        pushover_image(images[0], message, delete_after_send=True)
+        pushover_image(images[0], message, delete_after_send=True, silent=silent)
         return
     if _message_queue:
-        _message_queue.put({'type': 'album', 'symbols': images[:10], 'message': message, 'priority': 0,
-                            'output_dir': output_dir, 'delete_after_send': True, 'html': False})
+        item = {'type': 'album', 'symbols': images[:10], 'message': message, 'priority': 0,
+                'output_dir': output_dir, 'delete_after_send': True, 'html': False}
+        if silent:
+            item['silent'] = True
+        _message_queue.put(item)
     else:
         log_message('album', message)
 

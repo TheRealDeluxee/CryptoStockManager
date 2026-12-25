@@ -448,11 +448,14 @@ def asset_value(name, alarms, index=''):
 
 ASSET_KINDS = {'stocks': 'Stock', 'etf': 'ETF', 'commodities': 'Commodity', 'crypto': 'Crypto'}   # section: word
 ASSET_NAME_LENGTH = 15   # names up to this length fit the tables
+# Recommended number of assets that are on, for the free APIs (CoinGecko without and with an own key, Yahoo)
+MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = 8, 12, 30
 
 
 def asset_symbol(section, text):
     """The symbol of a new asset as it is written into assets.ini: a Yahoo symbol in capitals (letters, digits,
-    '.', '-' and '=', e.g. RHM.DE, BA.L, GC=F) or a CoinGecko id in small letters (letters, digits, '-').
+    '.' and '-', e.g. RHM.DE, BA.L) or a CoinGecko id in small letters (letters, digits, '-'). A future such as GC=F
+    is refused: assets.ini would read it as the symbol GC with the name F.
     ValueError for anything else: the symbol comes from a chat message and goes into a file and into requests."""
     symbol = str(text or '').strip()
     if section == 'crypto':
@@ -461,8 +464,11 @@ def asset_symbol(section, text):
             raise ValueError('A crypto symbol is the CoinGecko id in small letters, e.g. bitcoin or avalanche-2.')
         return symbol
     symbol = symbol.upper()
-    if not re.fullmatch(r'[A-Z0-9][A-Z0-9.=-]{0,14}', symbol):
-        raise ValueError('A symbol is the Yahoo Finance symbol, e.g. NVDA, RHM.DE or BA.L (letters, digits, . - =).')
+    if re.fullmatch(r'[A-Z0-9.-]+=[A-Z0-9]+', symbol):
+        raise ValueError(f'{symbol} is a future or a currency: CaSa cannot store a symbol with "=". For gold or oil '
+                         f'take an exchange-traded commodity, e.g. 4GLD.DE.')
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9.-]{0,14}', symbol):
+        raise ValueError('A symbol is the Yahoo Finance symbol, e.g. NVDA, RHM.DE or BA.L (letters, digits, . -).')
     return symbol
 
 
@@ -479,12 +485,39 @@ def add_asset(section, symbol, name, alarms, path="assets.ini"):
     """Add an asset to assets.ini (/new_asset): one new line at the end of its section ([stocks], [etf],
     [commodities] or [crypto]; a missing section is added at the end). The other lines stay; the file before it
     is kept as assets.ini.bak. ValueError when the symbol is already listed. Returns (asset type, symbol)."""
+    saved, problems = add_assets([(section, symbol, name)], alarms, path)
+    if problems:
+        raise ValueError(problems[0])
+    return saved[0]
+
+
+def add_assets(entries, alarms, path="assets.ini"):
+    """Several new assets in one go (/new_asset with several symbols): entries = [(section, symbol, name)]. The file
+    is written once, so assets.ini.bak is the file before all of them. An entry that cannot be added (listed
+    already, wrong symbol) is left out and named; it never stops the others.
+    Returns ([(asset type, symbol lower case) that were added], [the reasons for the others])."""
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    saved, problems = [], []
+    for section, symbol, name in entries:
+        try:
+            lines = _with_asset(lines, section, symbol, name, alarms, path)
+        except ValueError as error:
+            problems.append(str(error))
+            continue
+        saved.append(('crypto' if section == 'crypto' else 'stock', asset_symbol(section, symbol).lower()))
+    if saved:
+        shutil.copy(path, path + '.bak')
+        _write_lines(path, lines)
+    return saved, problems
+
+
+def _with_asset(lines, section, symbol, name, alarms, path):
+    """The lines of assets.ini with one more asset at the end of its section. ValueError when it is listed."""
+    lines = list(lines)
     if section not in ASSET_KINDS:
         raise ValueError(f"Unknown kind '{section}'.")
     symbol, name = asset_symbol(section, symbol), asset_name(name)
-    asset_type = 'crypto' if section == 'crypto' else 'stock'
-    with open(path, encoding='utf-8-sig') as file:
-        lines = file.read().splitlines()
     current, last, listed = None, None, set()
     for index, line in enumerate(lines):
         stripped = line.strip()
@@ -507,15 +540,40 @@ def add_asset(section, symbol, name, alarms, path="assets.ini"):
     if symbol.lower() in listed:
         raise ValueError(f"{symbol} is already in {path}.")
     new = f"{symbol:<15}= {asset_value(name, alarms)}"
-    shutil.copy(path, path + '.bak')
     if last is None:
         while lines and not lines[-1].strip():
             lines.pop()
         lines += ['', f'[{section}]', new]
     else:
         lines.insert(last + 1, new)
+    return lines
+
+
+def remove_asset(symbol, asset_type, path="assets.ini"):
+    """Take an asset out of assets.ini (/alert -> Assets -> Remove asset): only its line goes, the file before it is
+    kept as assets.ini.bak. The entries of the asset in other files stay. ValueError when it is not listed or the
+    last one: CaSa does not start without an asset. Returns its name."""
+    symbol, assets = symbol.strip().lower(), read_assets(path)
+    if (asset_type, symbol) not in assets:
+        raise ValueError(f"{symbol.upper() if asset_type == 'stock' else symbol} is not in {path}.")
+    if len(assets) == 1:
+        raise ValueError("It is the only asset, and CaSa does not start without one. Add another one first.")
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    sections, current = ('crypto',) if asset_type == 'crypto' else STOCK_SECTIONS, None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith('[') and stripped.endswith(']'):
+            current = stripped[1:-1].strip().lower()
+        elif (current in sections and '=' in stripped and not stripped.startswith(('#', ';'))
+                and stripped.split('=', 1)[0].strip().lower() == symbol):
+            del lines[index]
+            break
+    else:   # e.g. written with ":" instead of "=": read by CaSa, but not a line it writes
+        raise ValueError(f"Its line in {path} is not written as CaSa writes it: remove it in the file.")
+    shutil.copy(path, path + '.bak')
     _write_lines(path, lines)
-    return asset_type, symbol.lower()
+    return assets[(asset_type, symbol)]
 
 
 def read_binance_pairs(path="assets.ini"):
@@ -2756,6 +2814,76 @@ def set_privacy_setting(key, on, path='config.ini'):
     _set_switch('privacy', privacy_section(), key, on, path)
 
 
+# config.ini [reports] (25/12/2026): the regular messages CaSa sends by itself, each on (with sound), silent or
+# off. Alarms, plan alerts and date reminders have their own pages; a message about a problem is never switched off.
+# key: (name on the button, what the message holds, the key of its time in [schedule], when it comes with the
+# time, the same without it, what stays possible while it is off)
+REPORTS = {
+    'evening_summary': ('Evening summary', 'your daily profit and loss and the table Daily Screening',
+                        'evening_summary', 'every day at {time}', 'every day',
+                        'Off: /overview still shows your daily profit and loss.'),
+    'trading_result': ('Weekly trading result', 'the chart of your trading result of the last 13 weeks',
+                       'trading_result', 'every {day} at {time}', 'once a week',
+                       'Off: /overview still shows your trading result.'),
+    'monthly_report': ('Monthly report', 'how the alarms and the ratings of the Guide did afterwards',
+                       'evening_summary', 'on the first day of a month at {time}', 'on the first day of a month', ''),
+    'update_note': ('Update note', 'tells you that a new version of CaSa is out',
+                    'update_check', 'CaSa looks for one every day at {time}', 'CaSa looks for one every day',
+                    'Off: /update still shows whether there is a newer version.'),
+}
+REPORT_STATES = ('on', 'silent', 'off')
+_REPORT_WORDS = {'yes': 'on', 'true': 'on', '1': 'on', 'no': 'off', 'false': 'off', '0': 'off'}
+REPORTS_COMMENTS = [
+    '[reports]',
+    '# The regular messages CaSa sends by itself (also: /alert -> Reports):',
+    '# on = with sound, silent = without sound, off = not sent. A change applies to the next message.',
+    '# Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes',
+]
+
+
+def reports_section():
+    return REPORTS_COMMENTS + [f'{key} = on' for key in REPORTS]
+
+
+def read_reports(path='config.ini', problems=None):
+    """config.ini [reports]: {key: 'on', 'silent' or 'off'} for every regular message. A missing section or line
+    is on, as before this setting existed. A value that is none of the three counts as on too (a message too many
+    is the smaller mistake) and is named in problems (a list, without the value: no line of config.ini is
+    quoted): one wrong line never changes the others."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    found = {}
+    for key in REPORTS:
+        value = config.get('reports', key, fallback='on').strip().lower()
+        value = _REPORT_WORDS.get(value, value)
+        if value not in REPORT_STATES:
+            if problems is not None:
+                problems.append(f"config.ini [reports] {key} is not on, silent or off: it counts as on")
+            value = 'on'
+        found[key] = value
+    return found
+
+
+def set_report(key, state, path='config.ini'):
+    """Change one line of config.ini [reports] (for /alert -> Reports); the section or the line is added when it
+    is missing. All other lines stay exactly as they are."""
+    if key not in REPORTS or state not in REPORT_STATES:
+        raise ValueError(f"Unknown report setting '{key} = {state}'.")
+    _set_line('reports', reports_section(), key, state, path)
+
+
+def report_when(key, path='config.ini'):
+    """When a regular message comes, in words, with its time from config.ini [schedule]; without the time when
+    the schedule cannot be read."""
+    _label, _what, clock, timed, plain, _off = REPORTS[key]
+    try:
+        value = read_schedule(path)[clock]
+    except (OSError, ValueError, configparser.Error):
+        return plain
+    day, at = value if isinstance(value, tuple) else ('', value)
+    return timed.format(day=day.capitalize(), time=at)
+
+
 def set_beta_setting(key, on, path='config.ini'):
     """Change one line of config.ini [beta] (the button "Back to stable" switches betaupdates off); the section or
     the line is added when it is missing. All other lines stay exactly as they are."""
@@ -2767,6 +2895,12 @@ def set_beta_setting(key, on, path='config.ini'):
 def _set_switch(section, new_section, key, on, path):
     """One yes/no line of a section of config.ini rewritten; new_section: the lines of the section with its
     comments, used when the file has none."""
+    _set_line(section, new_section, key, 'yes' if on else 'no', path)
+
+
+def _set_line(section, new_section, key, value, path):
+    """One line "key = value" of a section of config.ini rewritten, or added when it is missing; new_section: the
+    lines of the section with its comments, used when the file has none. All other lines stay as they are."""
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == f'[{section}]'), None)
@@ -2776,7 +2910,7 @@ def _set_switch(section, new_section, key, on, path):
         start = len(lines) + 1
         lines += [''] + new_section
     end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith('[')), len(lines))
-    new = f"{key} = {'yes' if on else 'no'}"
+    new = f"{key} = {value}"
     for i in range(start + 1, end):
         name, sign, _ = lines[i].partition('=')
         if sign and name.strip().lower() == key and not lines[i].lstrip().startswith(('#', ';')):
@@ -2926,6 +3060,12 @@ def update_config(path='config.ini'):
         lines += [''] + privacy_section()
         changes.append('section [privacy] added: hide the amounts of your positions in messages or in the Guide '
                        'request (both off; /settings -> Privacy)')
+    if 'reports' not in headers:   # 25/12/2026: [reports], every regular message on as before
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += [''] + reports_section()
+        changes.append('section [reports] added: the regular messages (evening summary, weekly trading result, '
+                       'monthly report, update note), all on as before (/alert -> Reports)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:

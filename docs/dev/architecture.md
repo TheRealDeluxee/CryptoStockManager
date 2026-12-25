@@ -173,10 +173,23 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   gets `language`, `main.guide_request` adds `GUIDE_LANGUAGE_NOTE` at the end (the template is unchanged).
 - Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `ail|`, `alarm|` (`/smart_alert`,
   only on/off), `acfg|` (`/smart_alert_config`: `_alert_config_keyboard`, `_alert_detail`; `acfg|label` names a
-  row and does nothing), `alrt|` (`/alert`: one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
-  `/event_alert`, `/plan_alert` through `_run_command`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
+  row and does nothing), `alrt|` (`/alert`, headed "Notifications": one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
+  `/event_alert`, `/plan_alert` and the page Reports through `_run_command`), `rep|` (Reports: `rep|<key>|open`,
+  `rep|<key>|<on, silent or off>`, `rep|back`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
   `/pause`; both menus through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
   only in `/strategy`.
+- Reports (`config.ini [reports]`, 25/12/2026): the four messages that come by the schedule alone, each on, silent
+  or off. `cl.REPORTS` (key, name, what it holds, the key of its time), `read_reports` (a missing line or a wrong
+  value is on; wrong values go to `problems` without the value), `set_report` (through `_set_line`, which also
+  serves `_set_switch`), `report_when`. `CryptoStockManager.report_state(key)` reads the file when a message is
+  due, so there is no reload command: `send_summary(scheduled=True)` (only the schedule passes it),
+  `send_journal_report(scheduled)`, `send_trading_result`, `check_for_update(manual=False)`. "Silent" is
+  `silent=True` in `func.pushover`, `pushover_album` and `pushover_image`, which becomes `disable_notification` in
+  the bot (`_send_text`, `_send_album`). The page in the bot: `_reports_view`, `_report_detail`, `_cb_reports`.
+- Assets in the bot (25/12/2026): several symbols go through `_assets_check` (each with `_asset_look`, one that fails is
+  left out), are kept in `user_data['asset']` (`step` `several`) and saved by `ast|all|<on or off>` with
+  `cl.add_assets`, which writes the file once. Remove: `ast|rm`, `ast|rm|<type>|<symbol>` (question),
+  `ast|rmok|<type>|<symbol>` -> `cl.remove_asset`; `_remove_question` refuses a held asset and runs again at the last tap.
 - Telegram pause (`/pause`): `_start_pause` starts `_pause_telegram` as a task (`bot_data['_pause_task']`, cancelled
   in `_post_stop`): `app.updater.stop()` (its last getUpdates marks the tap read, so the PC does not get it), sleep,
   `bot_data['paused_until']` removed, `updater.start_polling(drop_pending_updates=True, error_callback=...)` as

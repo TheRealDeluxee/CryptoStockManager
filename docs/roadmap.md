@@ -102,8 +102,8 @@ Ideas that are only built when a test or a precondition allows it.
   Nothing changes without your confirmation.<br>
   Off by default. You decide.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
-- [ ] **More setup in Telegram:** remove an asset, set its comparison index and change the other settings of
-  `config.ini` in the chat, for example the times. New assets, signals, target weights, your strategy text and the
+- [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
+  `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text and the
   privacy switches already work there.
 - [ ] **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
@@ -112,7 +112,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (47 entries)</summary>
+<summary>What is already part of CaSa (48 entries)</summary>
 
 **Usability**
 
@@ -136,8 +136,10 @@ Ideas that are only built when a test or a precondition allows it.
   and Strategy.
 - [x] **A way back in every menu:** "Back" below the pages of `/alert` and `/settings` shows the menu again, "Cancel"
   ends a choice.
-- [x] **New asset in Telegram:** `/new_asset` checks that prices come for the symbol and writes the line into
-  `assets.ini`.
+- [x] **Add and remove assets in Telegram:** `/new_asset` checks that prices come for a symbol and writes the line into
+  `assets.ini`, also for several symbols in one line. **Remove asset** takes one out again, but not one you still hold.
+- [x] **Reports:** the evening summary, the weekly trading result, the monthly report and the note about a new
+  version can each come with sound, without sound or not at all: `/alert` → **Reports**.
 - [x] **Updates in Telegram:** a daily check for a new version and `/update`. On the CaSa image one tap installs it, and while a test version
   runs, one button goes back to the stable version.
 - [x] **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a

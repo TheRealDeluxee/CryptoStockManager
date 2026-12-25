@@ -32,7 +32,11 @@ File: [assets.ini](#assetsini)
 `/alert` → **Assets** → **➕ New asset** (the same as `/new_asset`)<br>
 File: [assets.ini](#assetsini)
 
-**Remove an asset or set its comparison index**<br>
+**Remove an asset**<br>
+`/alert` → **Assets** → **🗑 Remove asset**<br>
+File: [assets.ini](#assetsini)
+
+**Set the comparison index of an asset**<br>
 Only in the file: [assets.ini](#assetsini)
 
 **Record a purchase or a sale**<br>
@@ -64,6 +68,10 @@ Only in the file: `[alertsconfig]` and `[schedule]` in [config.ini](#configini)
 
 **Use the AI answer inside Telegram**<br>
 Only in the file: `[anthropic]` in [config.ini](#configini)
+
+**Make the evening summary or another regular message silent, or switch it off**<br>
+`/alert` → **Reports**<br>
+File: `[reports]` in [config.ini](#configini)
 
 **Hide the amounts of my positions**<br>
 `/settings` → **Privacy**<br>
@@ -144,7 +152,7 @@ anywhere, create a new one with @BotFather (`/revoke`) and enter it in `config.i
 The placeholders in angle brackets stand for your own values.
 
 **A `config.ini` with the least it needs.** CaSa adds the sections `[alerts]`, `[anthropic]`, `[schedule]`,
-`[beta]` and `[privacy]` with their defaults at the start.
+`[beta]`, `[privacy]` and `[reports]` with their defaults at the start.
 
 ```ini
 [telegram]
@@ -200,7 +208,8 @@ Each file has its own chapter: what a setting does, its default, the possible va
 
 The settings of the program. The setup wizard writes the file; a section that is missing is added by CaSa at the
 start. A comment after a value (`#` or `;`) is not part of the value. Changes apply after `/restart`, except
-`[alerts]` and `[privacy]`, which apply from the next analysis on.
+`[alerts]` and `[privacy]`, which apply from the next analysis on, and `[reports]`, which applies to the next
+message.
 
 ```ini
 [telegram]
@@ -267,6 +276,15 @@ betaupdates = no
 #   your holdings in percent, no quantity and no amount
 telegram = no
 guide = no
+
+[reports]
+# The regular messages CaSa sends by itself (also: /alert -> Reports):
+# on = with sound, silent = without sound, off = not sent. A change applies to the next message.
+# Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes
+evening_summary = on
+trading_result = on
+monthly_report = on
+update_note = on
 ```
 
 P&L means profit and loss.
@@ -1002,6 +1020,34 @@ With `yes`: The Guide request (file and API) names your profit or loss and the s
 A change applies from the next analysis on, with the buttons at once. A value other than yes or no hides the
 amounts and is noted in the log. What the switches do not cover: [Privacy](../PRIVACY.md#how-to-send-less).
 
+#### `[reports]`: the regular messages
+
+Four messages come by themselves. Each has one line with `on` (with sound), `silent` (without sound) or `off`
+(not sent); the easy way is `/alert` → **Reports**.
+
+**`evening_summary`**<br>
+The evening summary: your daily profit and loss and the daily screening. With `off`, `/overview` still shows your daily profit and loss<br>
+Default: `on`
+
+**`trading_result`**<br>
+The trading result chart, once a week. With `off`, `/overview` still shows it<br>
+Default: `on`
+
+**`monthly_report`**<br>
+The report on the first day of a month: how the alarms and the ratings of the Guide did afterwards<br>
+Default: `on`
+
+**`update_note`**<br>
+The note that a new version of CaSa is out. With `off`, `/update` still shows whether there is a newer version<br>
+Default: `on`
+
+A change applies to the next message, with the buttons and by hand, without `/restart`. A missing line counts as
+`on`. So does a value that is none of the three: CaSa does not switch a message off because of a typing mistake,
+and the page **Reports** names the line. The times of the messages are in `[schedule]`.
+
+Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes. An older
+version of CaSa ignores the section and sends every message with its sound.
+
 ## Technical reference
 
 ### When a change applies
@@ -1010,6 +1056,7 @@ amounts and is noted in the log. What the switches do not cover: [Privacy](../PR
 |---|---|
 | Anything with a Telegram command | No `/restart` needed. A signal setting from `/smart_alert_config` applies from the next analysis on |
 | `[alerts]` or `[privacy]` in `config.ini`, by hand | From the next analysis on |
+| `[reports]` in `config.ini`, by hand | With the next message |
 | Comparison index or Binance pair in `assets.ini`, by hand | At the next analysis |
 | Everything else by hand | After `/restart` |
 
@@ -1045,6 +1092,7 @@ written):
 - The section `[schedule]`, or its lines `trading_result` and `quality_list`.
 - The section `[beta]` with all three switches on `no`.
 - The section `[privacy]` with both switches on `no`.
+- The section `[reports]` with all four messages `on`.
 - `strategy.txt` and `ai_prompt.txt` when they are missing.
 - The Binance pair of a crypto line in `assets.ini` that has none.
 
@@ -1185,7 +1233,7 @@ overwritten.
 
 Every sent alarm is recorded with date, asset, alarm, price and Chart Activity, the same alarm of the same asset, period
 and day once. This shows over time whether the alarms also work on new data and not only in the backtest. On the
-1st of each month the report comes with the evening summary:
+1st of each month the report comes at the time of the evening summary (silent or off: `/alert` → **Reports**):
 
 ```text
 Alarm            n weeks   20d   60d

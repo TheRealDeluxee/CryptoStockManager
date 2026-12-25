@@ -9,6 +9,22 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Reports** (`/alert` → **Reports**): the regular messages of CaSa can each come with sound (**On**), without sound (**Silent**) or not at all (**Off**): the evening summary, the weekly trading result, the monthly report and the note about a new version. All four are on, as before. A choice is saved in the new section `[reports]` of `config.ini` and applies to the next message, without `/restart`. `/overview` and `/update` still answer when you ask. Alarms, plan alerts, date reminders and messages about a problem are not part of it. An older version of CaSa ignores the section
+- `/new_asset` takes several symbols in one line, for example `/new_asset SAP.DE TSM EUNL.DE` (at most 10): CaSa checks each one, shows what it found and what it leaves out, says how many assets would be on, and saves all of them with one tap. Without the kind in front, Yahoo Finance says whether a symbol is a stock or an ETF; with the kind, a comma separates the symbols (`/new_asset crypto cardano, polkadot`)
+- **Remove asset** (`/alert` → **Assets**): takes an asset out of `assets.ini` after a question, with the file from before kept as `assets.ini.bak`. An asset you still hold is not removed, because its loss limit would no longer be checked; a plan, a date or a target weight of the asset is named and stays
+
+### Fixed
+
+- `/new_asset` accepted symbols with `=` (futures such as `GC=F`), but `assets.ini` read them as another symbol. They are now refused with a hint at an exchange-traded commodity
+
+### Changed
+
+- The menu `/alert` is headed "Notifications" and has a fifth button, **Reports**. The buttons Assets, Signals, Dates and Plans are unchanged
+- The monthly report has its own switch: it comes on the first day of a month also when the evening summary is switched off
+- `/status` names a regular message that is switched off instead of its next run
+
 ## [0.1.43b4] – 2026-12-25 (beta)
 
 ### Added

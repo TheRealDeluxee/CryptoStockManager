@@ -299,7 +299,7 @@ async def _send_text(app, chat_id, text, parse_mode, markup=None, silent=False):
                 await _with_retry(lambda: app.bot.send_message(text=plain, **options))
 
 
-async def _send_album(app, chat_id, item, text):
+async def _send_album(app, chat_id, item, text, silent=False):
     """Several images as one Telegram message (media group, at most 10): one notification, each image can
     still be opened on its own. The text is the caption of the first image (longer than 1024 characters: as
     its own message after the album). The files are deleted by _notify_worker (see _message_files)."""
@@ -314,13 +314,13 @@ async def _send_album(app, chat_id, item, text):
         try:
             media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None)
                      for number, file in enumerate(files)]
-            return await app.bot.send_media_group(chat_id=chat_id, media=media)
+            return await app.bot.send_media_group(chat_id=chat_id, media=media, disable_notification=silent)
         finally:
             for file in files:
                 file.close()
     await _with_retry(send)
     if not caption_fits:
-        await _send_text(app, chat_id, text, None, None)
+        await _send_text(app, chat_id, text, None, None, silent=silent)
 
 
 async def _send_document(app, chat_id, item, text, parse_mode):
@@ -466,7 +466,7 @@ async def _deliver(app, chat_id, item, written=None):
         if not caption_fits:
             await _send_text(app, chat_id, text, parse_mode, markup, silent=silent)
     elif item.get('type') == 'album':
-        await _send_album(app, chat_id, item, text)
+        await _send_album(app, chat_id, item, text, silent=bool(item.get('silent')))
     elif item.get('type') == 'document':
         await _send_document(app, chat_id, item, text, parse_mode)
     elif item.get('type') == 'text':
@@ -1135,7 +1135,9 @@ def _alarm_keyboard():
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in _by_name(entries).items()]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new'), _BACK_ALERTS])
+    rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new'),
+                 InlineKeyboardButton('🗑 Remove asset', callback_data='ast|rm')])
+    rows.append([_BACK_ALERTS])
     return InlineKeyboardMarkup(rows), len(active)
 
 
@@ -1170,19 +1172,23 @@ async def _asset_ask_symbol(message, context, section):
                              reply_markup=InlineKeyboardMarkup([_ASSET_STEP]))
 
 
-async def _asset_check_symbol(message, context, asset, text, own_name=''):
-    """The typed symbol: only one CaSa gets a price for goes on; then the name and the question on or off.
-    own_name: the name typed behind the symbol in the one-line form, instead of the one Yahoo gives."""
-    section = asset['section']
+# ── /new_asset with several symbols (25/12/2026): all are checked first, then one question for all of them ──
+ASSETS_AT_ONCE = 10   # each symbol costs a few requests to Yahoo or CoinGecko
+
+
+def _symbols(text):
+    """The words of a list of symbols, without repeats: "NVDA, TSM SAP.DE" -> ['NVDA', 'TSM', 'SAP.DE']."""
+    return list({word.lower(): word for word in re.split(r'[\s,;]+', text or '') if word}.values())
+
+
+async def _asset_look(section, text, own_name=''):
+    """One typed symbol: {'section', 'symbol', 'name', 'price', 'currency'}. section None: Yahoo says whether it is a
+    stock or an ETF (a commodity needs the word: Yahoo has no kind for it). ValueError with a text for the user when it is listed, no symbol or without a
+    price. own_name: a typed name instead of the one Yahoo gives."""
     asset_type = 'crypto' if section == 'crypto' else 'stock'
-    try:
-        symbol = cl.asset_symbol(section, text)
-        if any(key[1] == symbol.lower() for key in cl.read_assets()):
-            raise ValueError(f'{symbol} is already one of your assets.')
-    except (OSError, ValueError, configparser.Error) as error:
-        await message.reply_text(f'{_safe(error)}\nSend another symbol.',
-                                 reply_markup=InlineKeyboardMarkup([_ASSET_STEP]))
-        return
+    symbol = cl.asset_symbol(section or 'stocks', text)
+    if any(key[1] == symbol.lower() for key in cl.read_assets()):
+        raise ValueError(f'{symbol} is already one of your assets.')
     try:
         found = await asyncio.to_thread(func.asset_lookup, asset_type, symbol)
         try:   # the typed name without the signs of the file; nothing left: the name Yahoo gives
@@ -1192,10 +1198,143 @@ async def _asset_check_symbol(message, context, asset, text, own_name=''):
     except Exception as error:   # no prices: a typing mistake would only show at night as a failed analysis
         func.log_print(f"New asset: no price for {symbol} ({type(error).__name__})", 'WARN')
         source = 'CoinGecko' if asset_type == 'crypto' else 'Yahoo Finance'
-        await message.reply_text(f'{source} gives no price for {symbol}, so it is not saved. Check the spelling '
-                                 f'and send the symbol again.', reply_markup=InlineKeyboardMarkup([_ASSET_STEP]))
+        raise ValueError(f'{source} gives no price for {symbol}, so it is not saved.') from None
+    section = section or found.get('section')
+    if not section:
+        raise ValueError(f'{symbol} is no stock or ETF at Yahoo Finance, so it is not saved. '
+                         f'A coin: /new_asset crypto <its CoinGecko id>.')
+    return {'section': section, 'symbol': symbol, 'name': name, 'price': found['price'], 'currency': found['currency']}
+
+
+def _on_after(found):
+    """How many assets would be on with the new ones, against the recommended number: one line per type."""
+    active, lines = cl.read_assets(alarm_only=True), []
+    for asset_type, word, limit in (('stock', 'stocks, ETFs and commodities', f'{cl.MAX_STOCKS}'),
+                                    ('crypto', 'cryptos', f'{cl.MAX_CRYPTO} ({cl.MAX_CRYPTO_WITH_KEY} with a '
+                                                          f'CoinGecko key)')):
+        new = sum(1 for asset in found if (asset['section'] == 'crypto') == (asset_type == 'crypto'))
+        if new:
+            now = sum(1 for key in active if key[0] == asset_type)
+            mark = '⚠ ' if now + new > (cl.MAX_STOCKS if asset_type == 'stock' else cl.MAX_CRYPTO) else ''
+            lines.append(f'{mark}On now: {now} {word}, with these {now + new}. Recommended: at most {limit}.')
+    return '\n'.join(lines)
+
+
+async def _assets_check(message, context, section, words):
+    """Several symbols: each is checked, then one list with what was found and one question for all."""
+    if len(words) > ASSETS_AT_ONCE:
+        context.user_data.pop('asset', None)
+        await message.reply_text(f'At most {ASSETS_AT_ONCE} symbols at once, these are {len(words)}. Nothing was '
+                                 f'checked or saved. Send them in smaller groups.')
         return
-    asset.update(step='name', symbol=symbol, name=name, price=found['price'], currency=found['currency'])
+    asset = _asset_start(context, section)
+    asset['step'] = 'checking'
+    await message.reply_text(f'Checking {len(words)} symbols …')
+    found, left_out = [], []
+    for word in words:
+        try:
+            found.append(await _asset_look(section, word))
+        except (OSError, ValueError, configparser.Error) as error:   # one symbol never stops the others
+            left_out.append(f'✖ {word[:20]}: {_safe(error)}')
+    if context.user_data.get('asset') is not asset:   # cancelled or another input started meanwhile
+        return
+    if not found:   # the next message is the next try, as with one symbol
+        asset['step'] = 'symbol'
+        await message.reply_text('\n'.join(['None of them can be added.', *left_out, '',
+                                            _ASSET_SYMBOL_HELP['crypto' if section == 'crypto' else 'stock']]),
+                                 reply_markup=InlineKeyboardMarkup([_ASSET_STEP]))
+        return
+    asset.update(step='several', found=found)
+    lines = [f"✔ {item['symbol']}: {item['name']}, {cl.ASSET_KINDS[item['section']]}, {func.format_euro(item['price'])}"
+             + (f" (traded in {item['currency']})" if item['currency'] not in ('', 'EUR') else '') for item in found]
+    count = f"{len(found)} asset{'s' if len(found) > 1 else ''}"
+    await message.reply_text(
+        '\n'.join(['Found:', *lines, *(['', 'Left out:', *left_out] if left_out else []), '', _on_after(found), '',
+                   f'Save {count} with the alarm analysis on (CaSa watches them and sends alarms) or off (only '
+                   f'/analyse and the Guide)?']),
+        reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✔ Save all: on', callback_data='ast|all|on'),
+                                            InlineKeyboardButton('✔ Save all: off', callback_data='ast|all|off')],
+                                           _ASSET_CANCEL]))
+
+
+# ── Remove an asset (/alert -> Assets -> Remove asset): choose, read what stays, confirm ──
+def _remove_keyboard():
+    """All assets as buttons; a symbol too long for a button (Telegram: 64 bytes) can only be removed in the file."""
+    buttons = [InlineKeyboardButton(_half_button(name), callback_data=f'ast|rm|{key[0]}|{key[1]}')
+               for key, name in _by_name(cl.read_assets()).items() if len(f'ast|rmok|{key[0]}|{key[1]}'.encode()) <= 64]
+    return InlineKeyboardMarkup([buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+                                + [[InlineKeyboardButton('⬅ Back', callback_data='ast|list'), *_CLOSE_ROW]])
+
+
+def _asset_entries(symbol, asset_type):
+    """What other files still hold about an asset that is removed: [(what, where it is deleted)]."""
+    found, plans, events = [], [], []
+    if any(plan['symbol'] == symbol and plan['type'] == asset_type and not plan.get('done')
+           for plan in cl.read_plans(problems=plans)):
+        found.append(('a plan', '/plan_alert'))
+    dates = sum(1 for event in cl.read_events(problems=events) if event['symbol'] == symbol and event['type'] == asset_type)
+    if dates:
+        found.append((f"{dates} date{'s' if dates > 1 else ''}", '/event_alert'))
+    if (asset_type, symbol) in cl.read_targets():
+        found.append(('a target weight', '/strategy'))
+    return found
+
+
+def _remove_question(asset_type, symbol):
+    """Text and buttons before an asset is removed. ValueError when it cannot be: not listed, or still held (its
+    loss limit would no longer be checked)."""
+    assets = cl.read_assets()
+    if (asset_type, symbol) not in assets:
+        raise ValueError(f'{symbol} is not in assets.ini.')
+    name = assets[(asset_type, symbol)]
+    if (asset_type, symbol) in cl.held_assets(cl.read_transactions()):
+        raise ValueError(f'You still hold {name}. Without its line in assets.ini CaSa would no longer check your loss '
+                         f'limit for it.\nWhat to do: record the sale first with /record. To get no more alarms, '
+                         f'switch it off in the list.')
+    entries = _asset_entries(symbol, asset_type)
+    text = (f"Remove {name} ({symbol.upper() if asset_type == 'stock' else symbol}) from your assets?\n"
+            f"CaSa no longer analyses it, and the Guide no longer answers for it. Your recorded transactions stay.")
+    if entries:
+        text += ('\n\nStays in your files and is no longer checked: '
+                 + ', '.join(f'{what} (delete it with {where})' for what, where in entries)
+                 + '. It is easier to delete before you remove the asset.')
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🗑 Yes, remove', callback_data=f'ast|rmok|{asset_type}|{symbol}')],
+                                       [InlineKeyboardButton('⬅ Back', callback_data='ast|rm'), *_CLOSE_ROW]])
+
+
+async def _cb_remove_asset(query, context, parts):
+    """The buttons of Remove asset: the list, the question, the removal."""
+    action, key = parts[1], tuple(parts[2:4])
+    try:
+        if action == 'rm' and not key:
+            await query.edit_message_text('Remove which asset? CaSa asks once more before it does.',
+                                          reply_markup=_remove_keyboard())
+            return
+        if len(key) != 2 or key[0] not in ('stock', 'crypto'):
+            raise ValueError('Unknown choice.')
+        text, keyboard = _remove_question(*key)   # checked again at the tap on Yes: it may be held meanwhile
+        if action == 'rm':
+            await query.edit_message_text(text, reply_markup=keyboard)
+            return
+        name = cl.remove_asset(key[1], key[0])
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.edit_message_text(f'{_safe(error)}\nNot removed.')
+        return
+    _cmdq(context.application).put({'cmd': 'reload_assets'})
+    await query.edit_message_text(f'Removed from assets.ini: {name}. The main program reloads. The file before it: '
+                                  f'assets.ini.bak.\nBack again: /new_asset.')
+
+
+async def _asset_check_symbol(message, context, asset, text, own_name=''):
+    """The typed symbol: only one CaSa gets a price for goes on; then the name and the question on or off.
+    own_name: the name typed behind the symbol in the one-line form, instead of the one Yahoo gives."""
+    try:
+        found = await _asset_look(asset['section'], text, own_name)
+    except (OSError, ValueError, configparser.Error) as error:
+        await message.reply_text(f'{_safe(error)}\nCheck the spelling or send another symbol.',
+                                 reply_markup=InlineKeyboardMarkup([_ASSET_STEP]))
+        return
+    asset.update(found, step='name')
     await _asset_ask_save(message, asset)
 
 
@@ -1215,7 +1354,13 @@ async def _on_asset_text(update, context, asset):
     """Typed answers of /new_asset: the symbol, then (optional) another name."""
     text = (update.message.text or '').strip()
     if asset.get('step') == 'symbol':
-        await _asset_check_symbol(update.message, context, asset, text)
+        words = _symbols(text)
+        if len(words) > 1:
+            await _assets_check(update.message, context, asset['section'], words)
+        else:
+            await _asset_check_symbol(update.message, context, asset, text)
+    elif asset.get('step') == 'several':
+        await update.message.reply_text('Tap a button below the list: save all with on or off, or Cancel.')
     elif asset.get('step') == 'name':
         try:
             asset['name'] = cl.asset_name(text)
@@ -1227,12 +1372,19 @@ async def _on_asset_text(update, context, asset):
 
 async def _cmd_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # /new_asset: add an asset to assets.ini; /new_asset <stock|etf|commodity|crypto> <symbol> [name] skips the
-    # questions
+    # questions. Several at once: /new_asset NVDA TSM SAP.DE (Yahoo says what each one is) or, with the kind, separated by
+    # commas (/new_asset crypto cardano, polkadot): without a comma the words behind the symbol are its name
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     args = context.args or []
     section = _ASSET_WORDS.get(args[0].lower()) if args else None
-    if section and len(args) >= 2:
+    behind = ' '.join(args[1:] if section else args)
+    words = _symbols(behind)
+    if len(words) > 1 and (not section or len(behind.split(',')[0].split()) == 1 and ',' in behind):
+        await _assets_check(update.message, context, section, words)
+    elif words and not section:
+        await _asset_check_symbol(update.message, context, _asset_start(context, None), words[0])
+    elif section and len(args) >= 2:
         await _asset_check_symbol(update.message, context, _asset_start(context, section), args[1],
                                   own_name=' '.join(args[2:]))
     elif section:
@@ -1259,6 +1411,33 @@ async def _cb_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     elif action == 'cancel':
         context.user_data.pop('asset', None)
         await query.edit_message_text('Cancelled: no asset added.')
+    elif action in ('rm', 'rmok'):
+        await _cb_remove_asset(query, context, parts)
+    elif action == 'list':   # from Remove asset back to the list of assets
+        try:
+            keyboard, count = _alarm_keyboard()
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}')
+            return
+        await query.edit_message_text(f'Alarm analysis: {count} assets on. Tap to toggle.', reply_markup=keyboard)
+    elif action == 'all' and len(parts) > 2 and parts[2] in ('on', 'off'):
+        if not asset or asset.get('step') != 'several':
+            await query.edit_message_text('This question is no longer active. Start again with /new_asset.')
+            return
+        try:
+            saved, problems = cl.add_assets([(item['section'], item['symbol'], item['name']) for item in asset['found']],
+                                            parts[2] == 'on')
+        except (OSError, ValueError, configparser.Error) as error:
+            await query.edit_message_text(f'Error: {_safe(error)}\nNot saved.')
+            return
+        context.user_data.pop('asset', None)
+        lines = [f'✖ {_safe(problem)}' for problem in problems]
+        if saved:
+            _cmdq(app).put({'cmd': 'reload_assets'})
+            names = ', '.join(symbol.upper() if kind == 'stock' else symbol for kind, symbol in saved)
+            lines = [f'Saved in assets.ini, alarm analysis {parts[2]}: {names}. The main program reloads. The file '
+                     f'before it: assets.ini.bak.', *lines, 'Next: /analyse and a symbol shows its chart.']
+        await query.edit_message_text('\n'.join(lines))
     elif action == 'kind' and len(parts) > 2 and parts[2] in cl.ASSET_KINDS:
         await query.edit_message_text(f"New asset: {cl.ASSET_KINDS[parts[2]]}")
         await _asset_ask_symbol(query.message, context, parts[2])
@@ -2376,9 +2555,11 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await _run_command(_RECORD[action], update, context)
 
 
-# /alert: the four alert settings behind one menu item; each button runs its command (which still works typed)
+# /alert: everything that makes CaSa write to you, behind one menu item: the four alert settings (each button
+# runs its command, which still works typed) and the regular messages (Reports). Headed "Notifications", the word
+# of the phones for this place (the user, 25/12/2026)
 # (button, the line that explains it: the user's wording; it may wrap on a phone)
-ALERT_MENU_TITLE = 'Alerts – what do you want to change?'
+ALERT_MENU_TITLE = 'Notifications – what do you want to change?'
 SETTINGS_MENU_TITLE = 'Settings – what do you want to do?'
 # the way back from a page of a menu, and out of a choice (_cb_nav)
 _BACK_ALERTS = InlineKeyboardButton('⬅ Back', callback_data='nav|alrt')
@@ -2394,7 +2575,8 @@ _CLOSE_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]
 _ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
                'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
                'dates': ('Dates', 'Which events do you want a reminder for?', '_cmd_event'),
-               'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan')}
+               'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan'),
+               'reports': ('Reports', 'Which regular messages do you want, with or without a sound?', '_cmd_reports')}
 
 
 # /settings: status, update, restart and the Telegram pause behind one menu item, as /alert
@@ -2468,7 +2650,7 @@ async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await _run_menu_choice(update, context, 'Alerts', _ALERT_MENU)
+    await _run_menu_choice(update, context, 'Notifications', _ALERT_MENU)
 
 
 async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2501,6 +2683,79 @@ async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     _cmdq(app).put({'cmd': 'report'})
     await update.message.reply_text('The details for a bug report follow (after a running analysis).')
+
+
+# ── Reports (/alert -> Reports): config.ini [reports], each regular message on, silent or off ──
+REPORT_STATE_NAMES = {'on': 'On', 'silent': 'Silent', 'off': 'Off'}
+REPORT_STATES_LINE = 'On = with sound · Silent = without sound · Off = not sent'
+REPORTS_TEXT = ('Reports – the regular messages of CaSa\n' + REPORT_STATES_LINE + '\n\n'
+                'Alarms are set under Signals, plan alerts under Plans and date reminders under Dates. '
+                'A message about a problem always comes.\nTap a message to change it.')
+
+
+def _reports_view():
+    """Text and buttons of the overview: one button per regular message with its setting in words."""
+    problems = []
+    states = cl.read_reports(problems=problems)
+    rows = [[InlineKeyboardButton(f"{cl.REPORTS[key][0]}: {REPORT_STATE_NAMES[states[key]]}",
+                                  callback_data=f'rep|{key}|open')] for key in cl.REPORTS]
+    text = REPORTS_TEXT + ''.join(f'\n\n⚠ {problem}.\nWhat to do: tap the message below and choose.'
+                                  for problem in problems)
+    return text, InlineKeyboardMarkup(rows + [[_BACK_ALERTS]])
+
+
+def _report_detail(key):
+    """Text and buttons of one regular message: what it is, when it comes, the three choices with ✓ at the
+    current one."""
+    label, what, *_rest, while_off = cl.REPORTS[key]
+    state = cl.read_reports()[key]
+    text = (f"<b>{html.escape(label)}</b> – {html.escape(what)}.\nComes: {html.escape(cl.report_when(key))}.\n\n"
+            f"{REPORT_STATES_LINE}.\nA change applies to the next message."
+            + (f"\n{html.escape(while_off)}" if while_off else ''))
+    row = [InlineKeyboardButton(f"{REPORT_STATE_NAMES[choice]}{' ✓' if choice == state else ''}",
+                                callback_data=f'rep|{key}|{choice}') for choice in cl.REPORT_STATES]
+    return text, InlineKeyboardMarkup([row, [InlineKeyboardButton('⬅ Back', callback_data='rep|back')]])
+
+
+async def _cmd_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /alert -> Reports: the regular messages (evening summary, weekly trading result, monthly report, update note)
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    try:
+        text, keyboard = _reports_view()
+    except (OSError, ValueError, configparser.Error) as error:
+        await update.message.reply_text(f'Error in config.ini [reports]: {_safe(error)}')
+        return
+    await update.message.reply_text(text, reply_markup=keyboard)
+
+
+async def _cb_reports(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # Tap in /alert -> Reports: a message opens its page; there a choice is saved at once (the main program reads
+    # the setting when the message is due); Back = the overview
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    parts = query.data.split('|')
+    try:
+        if parts[1:] == ['back']:
+            text, keyboard = _reports_view()
+            await query.edit_message_text(text, reply_markup=keyboard)
+            return
+        key, what = parts[1], parts[2]
+        if key not in cl.REPORTS or what not in cl.REPORT_STATES + ('open',):
+            raise ValueError('Unknown choice.')
+        if what != 'open':
+            problems = []
+            same = cl.read_reports(problems=problems)[key] == what
+            if same and not any(f'[reports] {key} ' in problem for problem in problems):
+                return   # the page shows this choice already
+            cl.set_report(key, what)
+        text, keyboard = _report_detail(key)
+    except (OSError, ValueError, IndexError, configparser.Error) as error:
+        await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
+        return
+    await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
 # ── Privacy (/settings -> Privacy): config.ini [privacy], one switch for the messages, one for the Guide ──
@@ -3233,7 +3488,7 @@ async def _post_init(app: Application) -> None:
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
-        BotCommand("alert", "Assets, signals, dates, plans"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
+        BotCommand("alert", "Assets, signals, dates, plans, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
         BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in
@@ -3387,6 +3642,7 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("settings", _cmd_settings))   # menu: status, update, restart, pause as buttons
     app.add_handler(CallbackQueryHandler(_cb_settings, pattern=r"^set\|"))
     app.add_handler(CallbackQueryHandler(_cb_privacy, pattern=r"^priv\|"))   # /settings -> Privacy
+    app.add_handler(CallbackQueryHandler(_cb_reports, pattern=r"^rep\|"))   # /alert -> Reports
     app.add_handler(CommandHandler("pause", _cmd_pause))
     app.add_handler(CommandHandler("demo", _cmd_demo))
     app.add_handler(CommandHandler("report", _cmd_report))

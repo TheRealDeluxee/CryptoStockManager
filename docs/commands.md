@@ -76,7 +76,7 @@ Buttons with your assets. Tap one and you get its chart and figures of today, wi
 One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights
 
 **`/alert`**<br>
-One menu with four buttons: which assets CaSa watches, which signals reach you, your dates and your plans
+One menu with five buttons, headed "Notifications": which assets CaSa watches, which signals reach you, your dates, your plans and the regular messages
 
 **`/help`**<br>
 A short overview of all commands, with typed examples
@@ -98,6 +98,7 @@ Three things to know:
 | See a sample alert | `/demo` |
 | Look at one stock or cryptocurrency now | `/analyse` |
 | Choose which alerts I receive | `/alert` |
+| Make the evening summary silent or switch it off | `/alert` → **Reports** |
 | See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
 | Record a buy or a sale | `/portfolio` → **Transactions** (or `/record`) |
 | Look through my transactions | `/portfolio` → **Transactions** |
@@ -168,14 +169,15 @@ Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, w
 
 ### `/alert`
 
-One menu for the four alert settings. Each button is explained in one short line.
+One menu, headed **Notifications**, for everything that makes CaSa write to you: the four alert settings and the
+regular messages. Each button is explained in one short line.
 
 ```
 /alert
 ```
 
 **Assets**<br>
-Which assets do you want to watch? Below the list: **➕ New asset**<br>
+Which assets do you want to watch? Below the list: **➕ New asset** and **🗑 Remove asset**<br>
 Same as typing: `/smart_alert`
 
 **Signals**<br>
@@ -190,7 +192,11 @@ Same as typing: `/event_alert`
 Which buy, sell and stop prices should alert you?<br>
 Same as typing: `/plan_alert`
 
-A tap shows the same as the command, and **⬅ Back** below each of the four pages shows this menu again. The four
+**Reports**<br>
+Which regular messages do you want, with or without a sound?<br>
+Only as a button: [Reports](#reports)
+
+A tap shows the same as the command, and **⬅ Back** below each of the five pages shows this menu again. The four
 commands are not in the command menu, but they work when typed.
 `/plan_alert` is described under [Investment planning](#investment-planning).
 
@@ -217,6 +223,16 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
 reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/alert` → **Assets**.
 
+**Several at once.** Send the symbols in one line, at most 10:
+
+```
+/new_asset SAP.DE TSM EUNL.DE
+```
+
+CaSa checks each one and shows a list: what it found, with the price, and what it leaves out, with the reason. One
+wrong symbol does not stop the others. It also says how many assets would then be on and how many are recommended.
+Then you save all of them with one tap, on or off. The names come from Yahoo Finance.
+
 <details>
 <summary>In one line, the right symbol, what stays in the file</summary>
 
@@ -224,6 +240,7 @@ reloads. In the menu you find it as the button **➕ New asset** below the list 
 /new_asset stock SAP.DE
 /new_asset stock SAP.DE SAP
 /new_asset crypto cardano
+/new_asset crypto cardano, polkadot
 ```
 
 Format: `/new_asset <stock|etf|commodity|crypto> <symbol> [name]`; CaSa continues with step 3. Without a name it
@@ -232,12 +249,32 @@ suggests the one of Yahoo Finance; you can still change it before saving.
 - **The right exchange.** The ending of a Yahoo symbol names the exchange (`.DE` Xetra, `.L` London, none = USA).
   Take the one you trade on; a listing in euro needs no exchange rate. The line "traded in USD" shows when it is
   another currency.
+- **Several with the kind in front** need a comma between them. Without a comma the words behind the symbol are its
+  name.
+- **Without the kind** Yahoo Finance says whether a symbol is a stock or an ETF. For a commodity or a coin write the
+  word in front.
+- **Gold, oil and other futures** (symbols with `=`, such as `GC=F`) cannot be stored. Take an exchange-traded
+  commodity, for example `4GLD.DE`.
 - **Already listed.** A symbol that is in the file is refused, also one that is hidden with `#` at the start of
   its line.
-- **Only in the file:** removing an asset, the comparison index of a stock and names longer than 15 characters
+- **Only in the file:** the comparison index of a stock and names longer than 15 characters
   ([assets.ini](configuration.md#assetsini)).
 
 </details>
+
+### Remove an asset
+
+`/alert` → **Assets** → **🗑 Remove asset**. There is no command for it.
+
+1. Tap the asset. CaSa shows what will happen and asks once more.
+2. Tap **🗑 Yes, remove**. CaSa takes the line out of `assets.ini`, keeps the file from before as `assets.ini.bak`
+   and reloads.
+
+- **An asset you still hold is not removed:** CaSa would no longer check your loss limit for it. Record the sale
+  first. To get no more alarms, switch the asset off instead.
+- **Your other files stay as they are.** A plan, a date or a target weight of the asset is named before you
+  confirm; it is no longer checked, and you delete it with its own command.
+- The last asset cannot be removed: CaSa does not start without one.
 
 ### `/smart_alert`
 
@@ -330,6 +367,39 @@ Several dates at once: the asset, then one date per line.
 - The dates are saved in `events.ini` ([Configuration](configuration.md)).
 
 </details>
+
+### Reports
+
+The regular messages CaSa sends by itself. Each one can come with sound, without sound or not at all. There is no
+command for it: `/alert` → **Reports**.
+
+**Evening summary**<br>
+Your daily profit and loss and the table Daily Screening, every day<br>
+Off: `/overview` still shows your daily profit and loss
+
+**Weekly trading result**<br>
+The chart of your trading result of the last 13 weeks, once a week<br>
+Off: `/overview` still shows it
+
+**Monthly report**<br>
+How the alarms and the ratings of the Guide did afterwards, on the first day of a month
+
+**Update note**<br>
+Tells you that a new version of CaSa is out<br>
+Off: `/update` still shows whether there is a newer version
+
+A tap on a message opens it with three choices:
+
+- **On**: with sound. This is the setting of all four until you change it.
+- **Silent**: the message comes without a sound.
+- **Off**: the message is not sent.
+
+The choice is saved at once and applies to the next message; no `/restart` is needed.
+
+Not set here: alarms and infos (**Signals**), plan alerts (**Plans**) and date reminders (**Dates**). A message
+about a problem always comes.
+
+File: `[reports]` in [config.ini](configuration.md#reports-the-regular-messages)
 
 ---
 
@@ -853,6 +923,7 @@ Where the other settings are changed:
 |---|---|
 | Which assets are watched | [`/smart_alert`](#smart_alert) |
 | Alarm, info or off per signal | [`/smart_alert_config`](#smart_alert_config) |
+| On, silent or off per regular message | `/alert` → **Reports**: [Reports](#reports) |
 | Target weights | [`/strategy`](#strategy) |
 | Everything else (times, loss limit, keys, beta versions) | the files in the folder `data`: [Configuration](configuration.md) |
 
@@ -1079,7 +1150,7 @@ also type the minutes as a message.
 **In the command menu** (the button next to the text field)
 
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
-- [`/alert`](#alert) – Menu: Assets, Signals, Dates, Plans
+- [`/alert`](#alert) – Menu: Assets, Signals, Dates, Plans, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in

@@ -112,6 +112,11 @@ No. The free data can be late, up to a day for some exchanges. Signals are calcu
 finished trading days: stocks three times a day, crypto also every hour. Only the loss limit uses the current price. The buy zone and sell zone of your plan are
 checked every hour, the stop of your plan at each daily close.
 
+**Can I switch off the evening summary or make it silent?**
+Yes: `/alert` → **Reports**. The evening summary, the weekly trading result, the monthly report and the note
+about a new version can each come with sound, without sound or not at all. Alarms and infos are set under
+**Signals**.
+
 ## AI
 
 **Do I need ChatGPT or Claude?**

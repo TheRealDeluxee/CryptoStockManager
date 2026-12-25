@@ -239,6 +239,9 @@ week, dividends included.
   </picture>
 </p>
 
+Each of these regular messages can come with sound, without sound or not at all: `/alert` → **Reports**
+([Telegram commands](commands.md#reports)).
+
 More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](configuration.md#transactionscsv).
 
 <details>

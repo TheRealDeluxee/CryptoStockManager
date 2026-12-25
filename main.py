@@ -40,8 +40,8 @@ VERSION = "0.1.43b4"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
-# Recommended number of assets with 1 for the free APIs (see README "How many assets with 1?")
-MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = 8, 12, 30
+# Recommended number of assets that are on, for the free APIs
+MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = cl.MAX_CRYPTO, cl.MAX_CRYPTO_WITH_KEY, cl.MAX_STOCKS
 
 # The times of the analyses, the evening summary, the date reminders and the update check are in config.ini
 # [schedule] (defaults in classes.SCHEDULE_DEFAULTS: 09:30, 17:45 and 22:30 = after the close in Asia, Europe
@@ -1866,6 +1866,16 @@ class CryptoStockManager:
             privacy = {'telegram': True, 'guide': True}
         func.privacy_telegram, func.privacy_guide = privacy['telegram'], privacy['guide']
 
+    def report_state(self, key):
+        """config.ini [reports]: 'on', 'silent' or 'off' for a regular message, read when the message is due, so a
+        change in /alert -> Reports applies to the next one. A file that cannot be read never silences a message:
+        it counts as on."""
+        try:
+            return cl.read_reports(getattr(self, 'config_file_path', 'config.ini'))[key]
+        except (OSError, ValueError, configparser.Error) as error:
+            func.log_print(f"config.ini [reports] could not be read, {key} is sent: {error}", 'WARN')
+            return 'on'
+
     def load_alert_settings(self):
         """Alarm/info switches from config.ini [alerts]; read before every analysis so that changes
         from /smart_alert_config apply without a restart. On an error the previous switches stay."""
@@ -1976,17 +1986,26 @@ class CryptoStockManager:
             return
         if current or (newest == self.update_notified and not manual):
             return
+        state = 'on' if manual else self.report_state('update_note')   # /update always answers, with a sound
+        if state == 'off':   # not marked as told: switched on again, the note comes with the next daily check
+            if self.__dict__.get('update_off_logged') != newest:
+                self.update_off_logged = newest
+                func.log_print(f"New CaSa version on GitHub: {newest} (running {VERSION}); its note is switched off "
+                               f"(/alert -> Reports)")
+            return
         self.update_notified = newest
+        quiet = state == 'silent'
         kind = 'beta version' if is_beta(newest) else 'version'
         text = (f"<b>New CaSa {kind} {html.escape(version_name(newest))}</b> (running: "
                 f"{html.escape(version_text())})\n{changes_link(newest)}"
                 + ("\nA preview: some features may still change." if is_beta(newest) else ''))
         if can_update_itself():
             func.pushover(text + "\nUpdate now? CaSa restarts afterwards (about 1 minute). Your files stay.",
-                          html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back)
+                          html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back,
+                          silent=quiet)
         else:
             func.pushover(text + "\nUpdate on the Pi: casa-update (CaSa image), otherwise the new files from GitHub.",
-                          html_format=True)
+                          html_format=True, silent=quiet)
         func.log_print(f"New CaSa version on GitHub: {newest} (running {VERSION})")
 
     def update_report(self):
@@ -2295,9 +2314,15 @@ class CryptoStockManager:
         figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
                    for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
         lines += ['', '<b>Info</b>'] + [html.escape(line) for line in facts + figures]
+        off = [name for key, name in (('evening_summary', 'summary'), ('trading_result', 'trading result'))
+               if name in next_runs and self.report_state(key) == 'off']
+        for name in off:
+            del next_runs[name]
         if next_runs:
             lines += ['', '<b>Next</b>'] + [f"{when:%d/%m %H:%M} {name}" for name, when in
                                             sorted(next_runs.items(), key=lambda item: item[1])]
+        if off:   # two short lines for the phone
+            lines += [f"Off: {', '.join(off)}", '(change: /alert → Reports)']
         warnings = sum(state == 'warn' for state, _ in checks)
         lines += ['', f"⚠ {warnings} point{'s' if warnings > 1 else ''} to check (marked above)." if warnings
                   else '✅ No problems found.']
@@ -3288,11 +3313,19 @@ class CryptoStockManager:
         if any(result == 'saved' and date == tomorrow for date, _, result in results):
             self.event_reminders()   # a date tomorrow: reminder and analysis right away
 
-    def send_summary(self):
+    def send_summary(self, scheduled=False):
         """Evening summary: the daily tables (crypto, stocks), your daily P&L and the trading result chart
-        as ONE Telegram message (album) – one notification instead of several."""
+        as ONE Telegram message (album) – one notification instead of several. scheduled: the run of the evening
+        follows config.ini [reports] (on, silent, off); a summary you ask for always comes, with its sound."""
+        state = self.report_state('evening_summary') if scheduled else 'on'
+        if state == 'off':
+            func.log_print('Evening summary not sent: switched off (/alert -> Reports)')
+            if datetime.date.today().day == 1:   # the monthly report has its own switch
+                self.send_journal_report(scheduled)
+            return
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).')
+            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).',
+                          silent=state == 'silent')
             return
         album = []
         # your daily P&L first: the first image of the album is shown large in Telegram
@@ -3306,22 +3339,27 @@ class CryptoStockManager:
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
             album.append((image_name, ''))
-        self._send_album(album)
+        self._send_album(album, silent=state == 'silent')
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
-            self.send_journal_report()
+            self.send_journal_report(scheduled)
 
 
-    def _send_album(self, album):
+    def _send_album(self, album, silent=False):
         """album: [(image name, note or '')] -> one Telegram message with all images; the text: the data
-        time and the notes of the single images."""
+        time and the notes of the single images. silent: without a sound on the phone."""
         if not album:
             return
         notes = [note for _, note in album if note]
         message = '\n'.join([f'Data as of: {self.last_daily_update}'] + notes)
-        func.pushover_album([name for name, _ in album], message)
+        func.pushover_album([name for name, _ in album], message, silent=silent)
 
-    def send_journal_report(self):
-        """Monthly: the alarm journal and, once a Guide verdict is recorded, the Guide journal."""
+    def send_journal_report(self, scheduled=False):
+        """Monthly: the alarm journal and, once a Guide verdict is recorded, the Guide journal. scheduled: it
+        follows config.ini [reports] monthly_report (on, silent, off)."""
+        state = self.report_state('monthly_report') if scheduled else 'on'
+        if state == 'off':
+            func.log_print('Monthly report not sent: switched off (/alert -> Reports)')
+            return
         for label, report in (('Alarm journal', cl.journal_report), ('Guide journal', cl.guide_journal_report)):
             try:
                 text = report()
@@ -3329,7 +3367,7 @@ class CryptoStockManager:
                 func.log_print(f"{label} report failed: {error}", 'WARN')
                 continue
             if text:
-                func.pushover(text, html_format=True)
+                func.pushover(text, html_format=True, silent=state == 'silent')
 
     def send_pnl(self, album=None):
         """Own positions (crypto and stocks together): value, 1d P&L and total P&L as a table image.
@@ -3413,10 +3451,15 @@ class CryptoStockManager:
         func.pushover_image(image_name, message, delete_after_send=True)
 
     def send_trading_result(self):
-        """Trading result chart of the last 13 weeks, once a week (config.ini [schedule] trading_result)."""
-        self.send_pnl_chart()
+        """Trading result chart of the last 13 weeks, once a week (config.ini [schedule] trading_result); on,
+        silent or off: config.ini [reports] trading_result."""
+        state = self.report_state('trading_result')
+        if state == 'off':
+            func.log_print('Weekly trading result not sent: switched off (/alert -> Reports)')
+            return
+        self.send_pnl_chart(silent=state == 'silent')
 
-    def send_pnl_chart(self, weeks=13, album=None):
+    def send_pnl_chart(self, weeks=13, album=None, silent=False):
         """Profit/loss per week over the last 13 weeks (Monday to Sunday, the current week up to today):
         realized from the sales in transactions.csv, for the current week also the open positions if sold
         today. album: a list – the image is added to it instead of sent now."""
@@ -3458,7 +3501,7 @@ class CryptoStockManager:
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
         message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
-        func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
+        func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
 
     def _notify_once(self, key, title, text):
         """A message about a file, once: the checks run every hour. The same problem is named again only after it was gone
@@ -4180,6 +4223,13 @@ def run_program():
                            f"CoinGecko key {'yes' if func.coingecko_api_key else 'no'}, "
                            f"Claude API {'yes' if func.claude_available() else 'no'}")
             cl.note_version(VERSION)   # version_history.csv: one line per change of the version, never cut
+            report_problems = []   # a wrong line of [reports] counts as on: nothing is silenced, the log names it
+            try:
+                cl.read_reports(problems=report_problems)
+            except (OSError, ValueError, configparser.Error) as error:
+                report_problems.append(f"config.ini [reports] could not be read, every regular message is sent: {error}")
+            for problem in report_problems:
+                func.log_print(problem, 'WARN')
             # A restart via /restart must not send known alarms again.
             if old_manager is not None:
                 manager.crypto_items_hh, manager.crypto_items_hd = old_manager.crypto_items_hh, old_manager.crypto_items_hd
@@ -4218,7 +4268,7 @@ def run_program():
             schedule.every().hour.do(guarded(manager.hundred_hour_analysis))
             for at in times['daily_analysis']:
                 schedule.every().day.at(at).do(daily_analysis)
-            schedule.every().day.at(times['evening_summary']).do(guarded(manager.send_summary))
+            schedule.every().day.at(times['evening_summary']).do(guarded(manager.send_summary), scheduled=True)
             day, at = times['trading_result']   # e.g. Sunday 12:00
             getattr(schedule.every(), day).at(at).do(guarded(manager.send_trading_result))
             # started after the second analysis time (default 17:45): the daily analysis runs at once
