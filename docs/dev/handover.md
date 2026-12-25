@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b10 (`beta-0.1.43b10`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b11 (`beta-0.1.43b11`, 25/12/2026).
 - New in 0.1.43b10: several signals of one asset in one message (status.md, "Several signals"). To see in the real Telegram: a message with two signals.
 - New in 0.1.43b9: `/status` with night data, daily jobs, overdue stocks and new errors; deleting a plan or date ends in the list (status.md, first entry).
 - New in 0.1.43b9: shorter `/help`, `/status` with the result first, no message after a reload that worked, corrected texts (status.md).
@@ -22,7 +22,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,590 tests pass (25/12/2026, about half a minute as eight processes).
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
-- Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is built, not in a version yet: look at a real Guide answer with it.
+- Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given

@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b11] – 2026-12-25 (beta)
+
 ### Added
 
 - With a risk profile the Guide request holds an **entry check** by CaSa: the potential/risk ratio of a purchase today and after a breakout, both against the limit of your profile. The Guide says in one sentence when a breakout and the ratio exclude each other, and from which price a purchase would fit

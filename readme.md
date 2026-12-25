@@ -239,6 +239,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 You get these with the next stable version, or now with the test version.
 
+- With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
 - When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.
 - `/status` starts with the result: "No problems found." or what needs a look. It now also checks the data CaSa loads at night and the daily jobs.
 - When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
