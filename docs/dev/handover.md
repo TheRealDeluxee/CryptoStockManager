@@ -13,7 +13,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b11 (`beta-0.1.43b11`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b12 (`beta-0.1.43b12`, 25/12/2026).
+- New in 0.1.43b12: eleven packages raised (status.md). To see on the Pi: **Update now** installs them, `/status` then says "Libs version ok".
+- Next idea of the user (25/12/2026, nothing built): CaSa works out the loss budget itself (percent of the portfolio value with a cap, first buy and whole position) and gives the AI only the amount. Show a short design first;
+  amount and percent together give away the portfolio value.
 - New in 0.1.43b10: several signals of one asset in one message (status.md, "Several signals"). To see in the real Telegram: a message with two signals.
 - New in 0.1.43b9: `/status` with night data, daily jobs, overdue stocks and new errors; deleting a plan or date ends in the list (status.md, first entry).
 - New in 0.1.43b9: shorter `/help`, `/status` with the result first, no message after a reload that worked, corrected texts (status.md).

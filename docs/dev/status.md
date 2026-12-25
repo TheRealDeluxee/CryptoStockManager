@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Eleven packages raised** (25/12/2026, the user's order; beta 0.1.43b12): `requirements.txt`. The whole suite passes with them on Windows with Python 3.13.7, 3.14.11 and 3.15.3. For the Pi (aarch64) wheels exist for
+  all of them, not installed there yet. `pip-audit`: only pillow 13.0.0, CVE-2026-137940 (a division in ImageMath with a crafted TIFF), no fixed version; CaSa uses no ImageMath and opens no pictures from outside.
+  Python itself stays 3.13: on the Pi it belongs to the system.
+
 Beta 0.1.43b11 (25/12/2026) holds the next three points and the chosen language in the files for an AI app.
 
 - **Entry check for the risk profile** (25/12/2026, the user's order): `func.confirmed_low`, `func.recent_breakout`, `main.entry_check_text`, `PROFILE_TASK`, `profile_text`,

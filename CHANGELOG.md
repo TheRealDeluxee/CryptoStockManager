@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b12] – 2026-12-25 (beta)
+
+### Changed
+
+- Eleven Python packages are newer (small steps, among them `anthropic` and `urllib3`). **Update now** installs them together with the new version
+
 ## [0.1.43b11] – 2026-12-25 (beta)
 
 ### Added
