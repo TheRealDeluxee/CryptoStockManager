@@ -276,7 +276,9 @@ class CryptoStock:
         # Return the cut data so that chart and summary use the same 100 values.
         return df, alarms_filter
 
-    def plot_send(self, df, data_type, alarms_filter):
+    def plot_send(self, df, data_type, alarms_filter, noted=None):
+        """The messages of the decided alarms. noted(codes): notes them as sent, called when the file of their message stands
+        in the outbox and before Telegram can have it (func.outbox_step)."""
         if not alarms_filter:
             return
         last_line = self.target_line()   # stocks and ETFs: share / target weight
@@ -307,9 +309,10 @@ class CryptoStock:
                 button = button + pattern_row
                 message = with_note(info['msg'], dq.note(getattr(self, 'quality', None)))   # data_quality
                 # durable: the alarm is marked as known already (func.filter); it stays in the outbox until Telegram has it
-                func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
-                                    delete_after_send=True, html_format=True, buttons=button,
-                                    silent=info.get('kind') == 'info', durable=True)   # an info without a sound on the phone
+                with self._alarm_step(keys, alarms_filter, data_type, noted):
+                    func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
+                                        delete_after_send=True, html_format=True, buttons=button,
+                                        silent=info.get('kind') == 'info', durable=True)   # an info without a sound on the phone
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
                 # never come again. It goes out as text; if even that fails it is forgotten and decided again next time,
@@ -317,15 +320,23 @@ class CryptoStock:
                 # The reason stands in the log, not in the chat (no Python error in a message).
                 func.log_print(f"Alarm of {self.symbol} ({data_type}) without its chart: {error}", 'ERROR')
                 try:
-                    func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE,
-                                  info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
-                                  durable=True)
+                    with self._alarm_step(keys, alarms_filter, data_type, noted):
+                        func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE,
+                                      info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
+                                      durable=True)
                 except Exception as text_error:
                     for key in keys:
                         self.state.alarm_prev.pop(key, None)
                     failed = failed or text_error
         if failed is not None:
             raise failed
+
+    def _alarm_step(self, codes, alarms, data_type, noted):
+        """func.outbox_step for the message of these alarms: which they are (read_sent), and noted(codes)."""
+        values = {str(code): float(alarms[code]['value']) for code in codes
+                  if isinstance(alarms.get(code, {}).get('value'), (int, float, np.integer, np.floating))}
+        about = ['alarm', 'hh' if data_type == '100h' else 'hd', self.type, self.symbol.lower(), values]
+        return func.outbox_step(about=about if values else None, done=(lambda: noted(codes)) if noted else None)
 
     def target_line(self, amounts=None):
         """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise.
@@ -2032,6 +2043,24 @@ def set_plan_value(symbol, key, value, path=PLAN_FILE):
     _write_lines(path, lines)
 
 
+def plan_step_done(step):
+    """[plan, name, value]: does the plan stand like that? For a message prepared before the plan was marked (func.outbox_recover).
+    Files that cannot be read: True, a message too many is better than none."""
+    try:
+        symbol, name, value = step
+        if name in ('wake', 'break_done'):   # plan_meta.json
+            return any(plan['key'].lower() == symbol.lower() and plan.get(name) == value for plan in read_plans(problems=[]))
+        with open(PLAN_FILE, encoding='utf-8-sig') as file:
+            lines = file.read().splitlines()
+        start, end = _plan_sections(lines).get(symbol.lower(), (0, 0))
+        found = [line.split('=', 1)[1] for line in lines[start:end]
+                 if '=' in line and line.split('=', 1)[0].strip().lower() == name]
+        return bool(found) and ' '.join(found[0].split()) == ' '.join(str(value).split())
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, configparser.Error) as error:
+        func.log_print(f"{PLAN_FILE} not read, the prepared message is sent: {error}", 'WARN')
+        return True
+
+
 def convert_value_alerts(old_path='valuealert.ini', path=PLAN_FILE, today=None):
     """Up to 0.1.11 the price alerts were in valuealert.ini. At the start they become plans in planalert.ini:
     'below' = support (buy zone only at or below it, max_entry 0), 'above' = target; notes are kept.
@@ -3394,7 +3423,24 @@ def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told
 
 def read_sent(path=SENT_PATH, today=None):
     """({(period, type, symbol lower): alarm_prev}, events_done) of sent_alarms.json; the reminders only of the same
-    day. A missing or damaged file: nothing (as before, an alarm of the day can come again)."""
+    day. A missing or damaged file: nothing (as before, an alarm of the day can come again). With them the alarms and reminders
+    that wait in the outbox: CaSa can have stopped before it noted them."""
+    alarms, events = _read_sent_file(path, today)
+    for about, written in func.outbox_marks():
+        try:
+            if about[0] == 'event' and datetime.fromtimestamp(written).date() == (today or datetime.now().date()):
+                events.add(str(about[1]))
+            elif about[0] == 'alarm':
+                period, asset_type, symbol, values = about[1:]
+                known = alarms.setdefault((period, asset_type, symbol), {})
+                for code, value in values.items():   # the value is the time of the alarm: the newest counts
+                    known[code] = {'value': max(float(value), known.get(code, {}).get('value', float(value)))}
+        except (ValueError, TypeError, IndexError, AttributeError, OSError, OverflowError) as error:
+            func.log_print(f"A waiting message does not say what it is about: {error}", 'WARN')
+    return alarms, events
+
+
+def _read_sent_file(path, today):
     try:
         with open(path, encoding='utf-8') as file:
             saved = json.load(file)

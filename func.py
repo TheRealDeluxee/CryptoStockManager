@@ -8,6 +8,8 @@ import html
 import importlib.metadata
 import io
 import json
+import contextlib
+import contextvars
 import logging
 import re
 import socket
@@ -3409,10 +3411,14 @@ def set_message_queue(queue: mp.Queue):
 # in the folder outbox until Telegram has confirmed it; the next start sends what is left there. A file is written
 # once, by the process that creates the message (the main program; the Telegram process for its own notes), and only
 # the Telegram process removes it: no file has two writers.
+# A stop at any moment must neither lose nor double a message (25/12/2026), so the order is always the same: the file
+# (it says what it is about), then the mark (sent_alarms.json, planalert.ini), then the queue. The next start reads from the
+# files what is on its way already (outbox_marks). While the Telegram process sends, <id>.sending stands beside the file.
 OUTBOX_DIR = 'outbox'
 OUTBOX_DAYS = 7   # an older message is given up: an ERROR in the log and one note in Telegram
 OUTBOX_NAME = re.compile(r'[0-9a-f]{32}')
 _CHART_NAME = re.compile(r'[\w-]+')
+_outbox_step = contextvars.ContextVar('outbox_step', default=None)   # see outbox_step
 
 
 def _outbox_path(outbox_id, suffix='.json'):
@@ -3453,14 +3459,94 @@ def outbox_remove(outbox_id, reserve=False):
     except OSError as error:   # it stays: the next start sends the message a second time
         log_print(f"{_outbox_path(outbox_id)} could not be removed ({error}): its message comes again after the "
                   f"next start", 'WARN')
+        return
+    if not reserve:
+        outbox_not_sending(outbox_id)
 
 
-def outbox_reserve(message, priority=1, buttons=None):
+def outbox_sending(outbox_id, state=''):
+    """Notes that Telegram gets this message now (<id>.sending). When CaSa stops before the answer, nobody can say whether it
+    arrived: Telegram cannot be asked. The next start then sends it again and says so. state 'chart': the chart has arrived,
+    its text not yet."""
+    if not outbox_id:
+        return
+    try:
+        with open(_outbox_path(outbox_id, '.sending'), 'w', encoding='utf-8') as file:
+            file.write(state)
+    except OSError as error:   # the message goes out all the same
+        log_print(f"{_outbox_path(outbox_id, '.sending')} could not be written ({error})", 'WARN')
+
+
+def outbox_not_sending(outbox_id):
+    """The message did not arrive (no connection), or it is done."""
+    try:
+        os.remove(_outbox_path(outbox_id, '.sending'))
+    except OSError:   # was not written
+        pass
+
+
+def outbox_was_sending(outbox_id):
+    """None, or the state of outbox_sending that was left when CaSa stopped."""
+    try:
+        with open(_outbox_path(outbox_id, '.sending'), encoding='utf-8', errors='replace') as file:
+            return file.read(20)
+    except OSError:
+        return None
+
+
+@contextlib.contextmanager
+def outbox_step(about=None, done=None, replaces=None):
+    """For the first message inside that must arrive: about: what it tells, for the next start (outbox_marks); done(): marks it as
+    sent; replaces: the id of its prepared short form. Both happen between its file and the queue (_hand_over)."""
+    token = _outbox_step.set({'about': about, 'done': done, 'replaces': replaces})
+    try:
+        yield
+    finally:
+        _outbox_step.reset(token)
+
+
+def _hand_over(item, durable):
+    """A message to the Telegram process; durable: first its file, then the marks of outbox_step."""
+    if durable:
+        step = _outbox_step.get() or {}
+        item = outbox_add(dict(item, **{key: step[key] for key in ('about', 'replaces') if step.get(key)}))
+        if step.get('replaces') and item.get('outbox'):
+            outbox_release(step['replaces'])
+        done = step.get('done')
+        step.clear()   # only the first message
+        if done:
+            done()
+    _message_queue.put(item)
+
+
+def outbox_marks():
+    """[(what it is about, time written)] of the messages that wait: alarms and reminders that are on their way already, although
+    CaSa stopped before it could note them. A file that cannot be read is named by outbox_read."""
+    try:
+        names = os.listdir(OUTBOX_DIR)
+    except OSError:
+        return []
+    marks = []
+    for name in names:
+        stem, suffix = os.path.splitext(name)
+        if suffix != '.json' or not OUTBOX_NAME.fullmatch(stem):
+            continue
+        try:
+            with open(os.path.join(OUTBOX_DIR, name), encoding='utf-8') as file:
+                entry = json.load(file)
+            if isinstance(entry.get('about'), list) and isinstance(entry.get('written'), (int, float)):
+                marks.append((entry['about'], entry['written']))
+        except (OSError, ValueError, AttributeError, RecursionError):
+            continue
+    return marks
+
+
+def outbox_reserve(message, priority=1, buttons=None, step=None, html_format=True):
     """Prepares the short form of a message before the step that makes it necessary (a plan is marked as ended):
-    if CaSa stops between that step and its message, the next start sends this text (outbox_recover). Returns the id
-    for outbox_release, None without a file."""
-    entry = outbox_add({'type': 'text', 'message': mask_secrets(message), 'priority': priority, 'html': True,
-                        'buttons': buttons}, reserve=True)
+    if CaSa stops between that step and its message, the next start sends this text (outbox_recover). step: how to see
+    whether the step was done (classes.plan_step_done). Returns the id for outbox_release, None without a file."""
+    entry = outbox_add({'type': 'text', 'message': mask_secrets(message), 'priority': priority, 'html': html_format,
+                        'buttons': buttons, 'step': step}, reserve=True)
     return entry.get('outbox')
 
 
@@ -3469,22 +3555,39 @@ def outbox_release(outbox_id):
     outbox_remove(outbox_id, reserve=True)
 
 
-def outbox_recover():
+def _outbox_field(path, field):
+    """One field of a file of the outbox, None when it cannot be read."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            return json.load(file).get(field)
+    except (OSError, ValueError, AttributeError, RecursionError):
+        return None
+
+
+def outbox_recover(step_done=None):
     """At the start of CaSa, before the Telegram process runs: a prepared message that is still there belongs to a
-    step whose own message never went out (CaSa stopped in between). It becomes a message of the outbox. Returns
-    how many."""
+    step whose own message never went out (CaSa stopped in between). It becomes a message of the outbox - not when its full
+    message is there already, and not when the step itself was not done (step_done: it is decided again). Returns how many."""
     try:
         names = sorted(os.listdir(OUTBOX_DIR))
     except OSError:
         return 0
     count = 0
+    replaced = {_outbox_field(os.path.join(OUTBOX_DIR, name), 'replaces') for name in names if name.endswith('.json')} \
+        if any(name.endswith('.reserve') for name in names) else set()
     for name in names:
         stem, suffix = os.path.splitext(name)
         path = os.path.join(OUTBOX_DIR, name)
         try:
             if suffix == '.reserve' and OUTBOX_NAME.fullmatch(stem):
-                os.replace(path, _outbox_path(stem))
-                count += 1
+                step = _outbox_field(path, 'step')
+                if stem in replaced or (step and step_done and not step_done(step)):
+                    os.remove(path)
+                else:
+                    os.replace(path, _outbox_path(stem))
+                    count += 1
+            elif suffix == '.sending' and OUTBOX_NAME.fullmatch(stem) and stem + '.json' not in names:
+                os.remove(path)   # its message is done
             elif suffix == '.tmp':   # a file CaSa was writing when it stopped: never complete
                 os.remove(path)
         except OSError as error:
@@ -3564,7 +3667,7 @@ def pushover(message: str, priority: int = 0, html_format=False, buttons=None, d
         item = {'type': 'text', 'message': message, 'priority': priority, 'html': html_format, 'buttons': buttons}
         if silent:
             item['silent'] = True
-        _message_queue.put(outbox_add(item) if durable else item)
+        _hand_over(item, durable)
     else:
         log_message('message', message)
 
@@ -3602,7 +3705,7 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
     if _message_queue:
         item = {'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
                 'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons, 'silent': silent}
-        _message_queue.put(outbox_add(item) if durable else item)
+        _hand_over(item, durable)
     else:
         log_message('chart', message)
 

@@ -169,6 +169,12 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   message. `_plan_stop` marks a day as checked only after the check went through. `_analyse_items` writes
   `sent_alarms.json` after each asset whose alarms were handed over, without the alarms of the assets still to come
   (`pending`): a stop in the middle of sending neither loses them nor sends the first ones twice.
+  Order of every durable message (25/12/2026, `func.outbox_step`, `_hand_over`): its file with `about` (which alarm or reminder) and
+  `replaces` (its prepared short form), then the mark (`sent_alarms.json`), then the queue. `cl.read_sent` adds the `about` of waiting
+  files. Plans: `main.mark_then_send` for every alert that marks a plan and for the 5-year view: `.reserve` with `step` [plan, name, value],
+  mark, message; `outbox_recover(cl.plan_step_done)` drops it when the full message is there or the plan was not marked.
+  `<id>.sending` stands while the bot sends (content `chart`: the chart arrived, its long text not yet); left at a start: held `unsure`, "Sent again".
+  An older CaSa ignores the new fields and `.sending`.
 - Log level `NETWORK` (`func.level_of`, `func.is_network_error`): a server not reachable; `func.no_data` turns a
   download without data into `NoConnection` when every try failed for lack of a connection (`func.unreachable`).
 - Positions (package 3): `func.position_balances` (value, day and total P&L; units bought after the previous

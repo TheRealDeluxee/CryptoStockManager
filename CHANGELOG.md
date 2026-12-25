@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- A stop or restart of CaSa at an unlucky moment no longer sends an alarm, the end of a plan or a 5-year review twice, and no longer loses a date reminder, a results reminder or a plan alert.
+- A message that was being sent when CaSa stopped comes again with the note that you may have it already. Before, it said it could not be sent.
+- A chart with a long text no longer comes twice when the connection breaks between the two.
+
 ### Documentation
 
 - [Comparison](docs/comparison.md): CaSa is no longer ranked and has no overall grade, because its own author gave the grades. Its grades per criterion are still there, last in each table

@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **No message twice, none lost at a stop** (25/12/2026, the user's "Ja"; in no version yet): `func.outbox_step`, `_hand_over`, `outbox_marks`, `outbox_sending`, `main.mark_then_send`, `_mark_and_tell`, `_remind`, `cl.plan_step_done`, `_read_sent_file`; reasons in decisions.md, order in architecture.md. Tests (private): `test_outbox_twice.py` stops CaSa before every single write of the five plan alerts. Not seen on the Pi or with a real power cut.
 - **One look for all pictures, light and dark** (25/12/2026, the user's go; beta 0.1.43b17): `style.py`, `docs/design/style-guide.md`, the seven drawing functions of `func.py` converted;
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.

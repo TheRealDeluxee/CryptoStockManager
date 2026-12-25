@@ -2121,6 +2121,22 @@ def store_situations(analysed):
         func.log_print(f"{cl.SITUATIONS_PATH} not written: {error}", 'WARN')
 
 
+def mark_then_send(short, step, mark, send, buttons=None, priority=1, html_format=True):
+    """A step that is written into a plan (mark) and its message (send), safe against a stop at any moment (25/12/2026). The short
+    form of the message is prepared in the outbox before the plan is marked: the full message needs prices and a chart, and if
+    CaSa stops in those seconds the next start sends the short form (func.outbox_recover). It does not when the full message
+    is written already, or when the plan is not marked yet (step: [plan, name, value]): then the alert is decided again."""
+    reserve = func.outbox_reserve(short, priority=priority, buttons=buttons, step=step, html_format=html_format)
+    try:
+        mark()
+    except Exception:
+        func.outbox_release(reserve)   # the step was not done: it is checked again
+        raise
+    with func.outbox_step(replaces=reserve):
+        send()
+    func.outbox_release(reserve)
+
+
 class CryptoStockManager:
     def __init__(self, config_file_path="config.ini", output_dir="plots"):
         self.output_dir = output_dir
@@ -2447,10 +2463,17 @@ class CryptoStockManager:
         # All alarms of this run are marked as known already (func.filter). The file of the sent alarms gets an asset's
         # alarms when they are handed over, not at the end of the run: a stop in between would send the alarms of the
         # first assets a second time after the restart (decided again, and still in the outbox or sent already).
+        # Noted message by message, when the file of the message is written and before Telegram has it (plot_send).
         pending = {id(item): set(alarms) for item, _df, alarms in analysed if alarms}
+
+        def noted(item):
+            def note(codes):
+                pending.get(id(item), set()).difference_update(codes)
+                self.save_sent(pending)
+            return note
         for item, df, alarms in analysed:
             try:
-                item.plot_send(df, data_type, alarms)
+                item.plot_send(df, data_type, alarms, noted(item))
                 alarm_count += len(alarms)
                 message_count += len(func.alarm_messages(alarms))
                 self._journal_alarms(item, df, data_type, alarms)
@@ -4246,11 +4269,9 @@ class CryptoStockManager:
             key = f"{event['key']}_before"
             if event['date'] != tomorrow or key in self.events_done:
                 continue
-            self.events_done.add(key)
-            self.save_sent()
             text = f" – {html.escape(event['text'])}" if event['text'] else ''
             trigger = f"Trigger: Event tomorrow, {event['date'].strftime('%A, %d/%m/%Y')}{text}"
-            self._alert_with_analysis(event['symbol'], event['type'], event['name'], 'Event tomorrow', trigger)
+            self._remind(key, event['symbol'], event['type'], event['name'], 'Event tomorrow', trigger)
         self.earnings_reminders()
 
     def _plan_splits(self):
@@ -4345,7 +4366,6 @@ class CryptoStockManager:
                 'target' if plan['target'] is not None and price >= plan['target'] else 'waiting'
             if status == plan['status'] or (plan['status'] == 'turn_up' and status == 'waiting'):
                 continue   # after "Turn up" the plan stays there until the price comes back into a zone
-            cl.set_plan_value(plan['key'], 'status', status)
             now = func.format_euro(price)
             # buy-zone: no message, only the status is kept; the message comes at the turn ("Turn up")
             if status == 'target' and is_held:
@@ -4363,16 +4383,21 @@ class CryptoStockManager:
                     action = 'Take partial profits as planned.'
                 buttons = self._trade_buttons(plan, 'sell')
             else:
+                cl.set_plan_value(plan['key'], 'status', status)
                 func.log_print(f"Plan {plan['name']}: status {status}, price {price:.2f}")
                 continue
             sent_key = (plan['key'].lower(), status)
             if self.plan_zone_sent.get(sent_key) == datetime.date.today():
                 # at most one target message per day and plan (price moving around the mark)
+                cl.set_plan_value(plan['key'], 'status', status)
                 func.log_print(f"Plan {plan['name']}: status {status} again today, no second message")
                 continue
-            self.plan_zone_sent[sent_key] = datetime.date.today()
+
+            def mark(plan=plan, status=status, sent_key=sent_key):
+                cl.set_plan_value(plan['key'], 'status', status)
+                self.plan_zone_sent[sent_key] = datetime.date.today()
             messages += 1
-            self._plan_message(plan, title, trigger, buttons, action=action)
+            self._mark_and_tell(plan, 'status', status, mark, title, trigger, buttons, action)
         func.log_print(f"Plan alerts: {checked} of {len(plans)} checked, {messages} messages")
 
     def _plan_wake(self, plan, symbol, is_held):
@@ -4390,7 +4415,8 @@ class CryptoStockManager:
         planned = plan['start']
         early = planned is not None and planned > today   # woken by a purchase before its day
         cl.set_plan_value(plan['key'], 'start', f"{today:%d/%m/%Y}")
-        cl.set_plan_meta(plan, wake=False, ref_price=price, ref_time=time.strftime('%d/%m/%Y %H:%M'))
+        # "awake" is written last: until then the next start wakes the plan again
+        awake = dict(wake=False, ref_price=price, ref_time=time.strftime('%d/%m/%Y %H:%M'))
         # today's closes are not finished: the next stop and turn checks start with the close of today
         last_day = closes.index[-1].date() if not closes.empty else None
         self.plan_stop_checked[plan['key'].lower()] = last_day
@@ -4408,8 +4434,8 @@ class CryptoStockManager:
                            [[('🗑 Delete plan', f"pldel|{plan['key']}")]],
                            'The price was already below your stop when the plan woke up: no purchase. '
                            'The plan has ended.', shown=dict(plan, start=today))
+            cl.set_plan_meta(plan, **awake)
             return True
-        cl.set_plan_value(plan['key'], 'status', 'waiting')
 
         def place(label, level, above, below):
             if level is None:
@@ -4432,13 +4458,18 @@ class CryptoStockManager:
                       if top is not None else '')
             if level is not None and not closes.empty and float(closes.iloc[-1]) > level:
                 # the breakout happened while the plan slept: said here, no second message
-                cl.set_plan_meta(plan, break_done=True)
+                awake['break_done'] = True
                 action = (f"The last daily close ({euro(float(closes.iloc[-1]))}) is already above break-above: the "
                           f"breakout happened while the plan slept, no \"Breakout\" message will follow. " + action).strip()
             if func.claude_available():   # the levels are from before the plan slept: a current look
                 action = (action + ' The prices of the plan are from before it slept: 🤖 Guide (API) checks '
                                    'them with today\'s news.').strip()
-        self._plan_message(dict(plan, start=today, status='waiting'), 'Plan active', trigger, action=action)
+
+        def mark():
+            cl.set_plan_value(plan['key'], 'status', 'waiting')
+            cl.set_plan_meta(plan, **awake)
+        self._mark_and_tell(plan, 'wake', False, mark, 'Plan active', trigger, None, action,
+                            shown=dict(plan, start=today, status='waiting'))
         return False
 
     def _plan_closes(self, plan, symbol, today):
@@ -4496,14 +4527,14 @@ class CryptoStockManager:
         close, day = float(finished.iloc[-1]), finished.index[-1].date()
         if not (was_in_zone and close > top and ema.iloc[-1] > ema.iloc[-2]):
             return False
-        cl.set_plan_value(plan['key'], 'status', 'turn_up')
         title = 'Turn up (add-on)' if is_held else 'Turn up'
         trigger = (f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} > buy-zone {func.format_euro(top)}, "
                    f"12-day average rising")
         action = 'You already hold it.' if is_held else ''
         if func.claude_available():   # the AI buttons are below the message: a current second opinion
             action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
-        self._plan_message(plan, title, trigger, self._trade_buttons(plan, 'buy'), action=action)
+        self._mark_and_tell(plan, 'status', 'turn_up', lambda: cl.set_plan_value(plan['key'], 'status', 'turn_up'),
+                            title, trigger, self._trade_buttons(plan, 'buy'), action)
         return True
 
     def _plan_break(self, plan, symbol, is_held):
@@ -4525,9 +4556,11 @@ class CryptoStockManager:
         if above.empty:
             return False
         day, close = above.index[0].date(), float(above.iloc[0])
-        cl.set_plan_meta(plan, break_done=True)
-        if plan['status'] in ('waiting', 'buy_zone'):
-            cl.set_plan_value(plan['key'], 'status', 'turn_up')
+
+        def mark():   # break_done last: until then the next start reports the breakout
+            if plan['status'] in ('waiting', 'buy_zone'):
+                cl.set_plan_value(plan['key'], 'status', 'turn_up')
+            cl.set_plan_meta(plan, break_done=True)
         euro = func.format_euro
         trigger = (f"Daily close {euro(close)} on {day:%d/%m/%Y} > break-above {euro(level)} "
                    f"({(close / level - 1) * 100:.1f} % above it)")
@@ -4536,8 +4569,8 @@ class CryptoStockManager:
         action = 'You already hold it.' if is_held else ''
         if func.claude_available():
             action = (action + ' Before buying: 🤖 Guide (API) gives a current second opinion with today\'s news.').strip()
-        self._plan_message(plan, 'Breakout (add-on)' if is_held else 'Breakout', trigger,
-                           self._trade_buttons(plan, 'buy'), action=action)
+        self._mark_and_tell(plan, 'break_done', True, mark, 'Breakout (add-on)' if is_held else 'Breakout', trigger,
+                            self._trade_buttons(plan, 'buy'), action)
         return True
 
     def _plan_stop(self, plan, symbol, is_held):
@@ -4586,26 +4619,30 @@ class CryptoStockManager:
         if getattr(self, 'long_term_checked', None) == today:
             return
         self.long_term_checked = today
+
+        def tell(key, name, value, text):   # written into the plan and sent (mark_then_send)
+            mark_then_send(text, [key, name, value], lambda: cl.set_plan_value(key, name, value),
+                           lambda: func.pushover(text, durable=True), priority=0, html_format=False)
         for plan in plans:
             if not plan.get('thesis'):
                 continue
             key = plan['key']
             try:
                 if plan['review'] and plan['review'] <= today:
-                    func.pushover(f"📅 Review your 5-year plan: {plan['name']}\n{plan['thesis']}\n"
-                                  f"Does the reason still hold after the latest results? Ask the Guide for a new view; "
-                                  f"the next reminder comes in 3 months.", durable=True)
-                    cl.set_plan_value(key, 'review', f"{today + datetime.timedelta(days=cl.REVIEW_DAYS):%d/%m/%Y}")
+                    tell(key, 'review', f"{today + datetime.timedelta(days=cl.REVIEW_DAYS):%d/%m/%Y}",
+                         f"📅 Review your 5-year plan: {plan['name']}\n{plan['thesis']}\n"
+                         f"Does the reason still hold after the latest results? Ask the Guide for a new view; "
+                         f"the next reminder comes in 3 months.")
                 if plan['type'] != 'stock' or not plan['breaks']:
                     continue
                 broken = self._broken_reasons(plan)
                 was_broken = plan['long_status'].startswith('broken')
                 if broken and not was_broken:
                     reasons = '; '.join(broken)
-                    func.pushover(f"⚠ 5-year plan: the reason may no longer hold – {plan['name']}\n{reasons}\n"
-                                  f"Your reason: {plan['thesis']}\nCaSa only reports this; you decide whether to "
-                                  f"change your plan.", durable=True)
-                    cl.set_plan_value(key, 'long-status', f"broken {today:%d/%m/%Y}: {reasons}")
+                    tell(key, 'long-status', f"broken {today:%d/%m/%Y}: {reasons}",
+                         f"⚠ 5-year plan: the reason may no longer hold – {plan['name']}\n{reasons}\n"
+                         f"Your reason: {plan['thesis']}\nCaSa only reports this; you decide whether to "
+                         f"change your plan.")
                 elif not broken and was_broken:
                     cl.set_plan_value(key, 'long-status', f"ok again {today:%d/%m/%Y}")
             except Exception as error:   # one plan must not stop the others
@@ -4674,22 +4711,20 @@ class CryptoStockManager:
                           buttons=buttons, durable=True)
 
     def _end_plan(self, plan, status, title, trigger, buttons, action, shown=None):
-        """Marks a plan as ended and sends its message (shown: the plan as the message shows it). The short form of
-        the message is prepared in the outbox before the plan is marked: the full message needs prices and a chart,
-        and if CaSa stops in those seconds the next start sends the short form (func.outbox_recover). A plan that
-        ended without a word would be the worst case of a stop."""
+        """Marks a plan as ended and sends its message (shown: the plan as the message shows it). A plan that ended
+        without a word would be the worst case of a stop."""
+        self._mark_and_tell(plan, 'status', status, lambda: cl.set_plan_value(plan['key'], 'status', status),
+                            title, trigger, buttons, action, shown)
+
+    def _mark_and_tell(self, plan, name, value, mark, title, trigger, buttons, action, shown=None):
+        """mark() writes a plan alert into the plan, then its message goes out (mark_then_send). name, value: what stands in
+        the plan after mark()."""
         code = plan['symbol'].upper() if plan['type'] == 'stock' else plan['symbol'].lower()
-        reserve = func.outbox_reserve(
-            f"<b>{html.escape(plan['name'])} ({html.escape(code)})</b>\nPlan: {html.escape(title)}\n"
-            f"Trigger: {html.escape(trigger)}\n{html.escape(action)}\n\n"
-            f"<i>Short form: CaSa stopped before the full message with the chart was sent.</i>", buttons=buttons)
-        try:
-            cl.set_plan_value(plan['key'], 'status', status)
-        except Exception:
-            func.outbox_release(reserve)   # the plan has not ended: it is checked again
-            raise
-        self._plan_message(shown or plan, title, trigger, buttons, action=action)
-        func.outbox_release(reserve)
+        short = (f"<b>{html.escape(plan['name'])} ({html.escape(code)})</b>\nPlan: {html.escape(title)}\n"
+                 f"Trigger: {html.escape(trigger)}\n" + (f"{html.escape(action)}\n" if action else '')
+                 + "\n<i>Short form: CaSa stopped before the full message with the chart was sent.</i>")
+        mark_then_send(short, [plan['key'], name, value], mark,
+                       lambda: self._plan_message(shown or plan, title, trigger, buttons, action=action), buttons=buttons)
 
     @staticmethod
     def _trade_buttons(plan, *actions):
@@ -4717,10 +4752,19 @@ class CryptoStockManager:
             key = f'earnings_{symbol}_{date}'
             if date != tomorrow or key in self.events_done or (symbol.lower(), date) in planned:
                 continue
-            self.events_done.add(key)
-            self.save_sent()
             trigger = "Trigger: Quarterly results tomorrow"
-            self._alert_with_analysis(symbol, asset_type, name, 'Quarterly results tomorrow', trigger)
+            self._remind(key, symbol, asset_type, name, 'Quarterly results tomorrow', trigger)
+
+    def _remind(self, key, symbol, asset_type, name, title, trigger):
+        """The reminder of a date. It counts as sent when its message is written to the outbox, not before its analysis: a stop
+        in those seconds lost it."""
+        def done():
+            if key not in self.events_done:
+                self.events_done.add(key)
+                self.save_sent()
+        with func.outbox_step(about=['event', key], done=done):
+            self._alert_with_analysis(symbol, asset_type, name, title, trigger)
+        done()
 
     def startup_message(self, update=''):
         """Short start message: version, assets in the analysis, the computer CaSa runs on. update: the result of an
@@ -4982,7 +5026,7 @@ def run_program():
                         setattr(manager, name, old_manager.__dict__[name])
             manager.load_config_items()
             telegram_bot._load_config()  # detect a missing bot configuration before the start
-            func.outbox_recover()   # before the bot reads the outbox: a message prepared when CaSa stopped goes out
+            func.outbox_recover(cl.plan_step_done)   # before the bot reads the outbox: a message prepared when CaSa stopped goes out
             bot_process = mp.Process(target=telegram_bot.run_standalone,
                                      args=(notify_q, command_q), daemon=True)
             bot_process.start()

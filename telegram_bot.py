@@ -356,6 +356,7 @@ async def _send_album(app, chat_id, item, text, silent=False):
                 file.close()
     await _with_retry(send)
     if not caption_fits:
+        _chart_arrived(item)
         await _send_text(app, chat_id, text, None, None, silent=silent)
 
 
@@ -367,6 +368,7 @@ async def _send_document(app, chat_id, item, text, parse_mode):
                    disable_notification=silent)
     if func.telegram_length(text, parse_mode == 'HTML') > 1024:   # too long for a caption: its own message
         await _with_retry(lambda: app.bot.send_document(**options))
+        _chart_arrived(item)
         await _send_text(app, chat_id, text, parse_mode, silent=silent)
         return
     try:
@@ -420,7 +422,11 @@ def _clock(moment):
 
 def _late_note(written, held=None):
     """Line below a message that was kept: Telegram could not be reached, it was held during the pause (/pause,
-    held 'pause') or it waited in the outbox while CaSa was not running (held 'restart')."""
+    held 'pause') or it waited in the outbox while CaSa was not running (held 'restart'). held 'unsure': CaSa stopped while
+    Telegram got it, and nobody can say whether it arrived."""
+    if held == 'unsure':
+        return (f"\n\nSent again: written at {_clock(written)}. CaSa stopped while it was being sent, so you may have it "
+                f"already.")
     reason = {'pause': 'during the Telegram pause',
               'restart': 'CaSa was restarted before it could be sent'}.get(held, 'Telegram could not be reached before')
     return f"\n\nSent late: written at {_clock(written)}, {reason}."
@@ -466,6 +472,13 @@ def _unreadable_text(names):
             f"the ending .unreadable; you may delete {'it' if len(names) == 1 else 'them'}.")
 
 
+def _chart_arrived(item):
+    """The chart (file, album) is in the chat, its long text follows on its own: when that finds no connection, the next try
+    sends the text alone. The outbox keeps it for the next start."""
+    item['chart_sent'] = True
+    func.outbox_sending(item.get('outbox'), 'chart')
+
+
 async def _deliver(app, chat_id, item, written=None):
     """Sends one message of the queue; an error is raised to _send_item. written: the time a kept message was
     written (a line below it says so)."""
@@ -478,7 +491,9 @@ async def _deliver(app, chat_id, item, written=None):
     if item.get('buttons'):
         markup = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row]
                                        for row in item['buttons']])
-    if item.get('type') == 'image':
+    if item.get('chart_sent'):   # an earlier try brought the chart, file or album
+        await _send_text(app, chat_id, text, parse_mode, markup, silent=bool(item.get('silent')))
+    elif item.get('type') == 'image':
         # fixed file (e.g. logo in the start message) or a chart from the plots folder
         path = item.get('path') or os.path.join(item.get('output_dir', 'plots'), item.get('symbol', 'plot') + '.png')
         if not os.path.exists(path):
@@ -508,6 +523,7 @@ async def _deliver(app, chat_id, item, written=None):
             await _with_retry(lambda: _send_photo(app, path, chat_id=chat_id, disable_notification=silent))
             caption_fits, text, parse_mode = False, func._strip_telegram_html(text), None
         if not caption_fits:
+            _chart_arrived(item)
             await _send_text(app, chat_id, text, parse_mode, markup, silent=silent)
     elif item.get('type') == 'album':
         await _send_album(app, chat_id, item, text, silent=bool(item.get('silent')))
@@ -530,17 +546,24 @@ async def _send_item(app, chat_id, item, written=None):
     A message of the outbox is given up only when Telegram refuses the message itself or CaSa cannot build it (a
     short note then names it); with every other answer of Telegram it is kept like one without a connection."""
     kind = _message_kind(item)
+
+    def not_arrived():   # the mark stays when a part arrived, or perhaps all of it before the last start
+        if item.get('outbox') and not item.get('chart_sent') and item.get('held') != 'unsure':
+            func.outbox_not_sending(item['outbox'])
+        return 'no connection'
+    if not item.get('chart_sent'):
+        func.outbox_sending(item.get('outbox'))
     try:
         await _deliver(app, chat_id, item, written)
     except Exception as error:
         if func.is_network_error(error):
-            return 'no connection'
+            return not_arrived()
         if item.get('outbox') and _passes(error):
             if not item.get('waits'):   # the reason once, not at every try
                 item['waits'] = True
                 func.log_print(f"Telegram {kind} not sent ({type(error).__name__}: {error}): it stays in the folder "
                                f"{func.OUTBOX_DIR} and is tried again\n{_first_line(item)}", 'ERROR')
-            return 'no connection'
+            return not_arrived()
         logging.exception('Telegram message could not be sent')
         func.log_print(f"Telegram {kind} not sent: {type(error).__name__}: {error}\n{_first_line(item)}", 'ERROR')
         if item.get('outbox'):   # an alarm must not vanish without a word: its first lines as plain text
@@ -548,15 +571,15 @@ async def _send_item(app, chat_id, item, written=None):
                 await _send_text(app, chat_id, _refused_text(item), None)
             except Exception as note_error:
                 if func.is_network_error(note_error) or _passes(note_error):
-                    return 'no connection'   # kept: the whole message is tried again
+                    return not_arrived()   # kept: the whole message is tried again
                 func.log_print(f"Telegram note about the refused {kind} not sent: {type(note_error).__name__}: "
                                f"{note_error}", 'ERROR')
         func.outbox_remove(item.get('outbox'))
         _delete_files(item)
         return 'failed'
     late = f" late (written {datetime.fromtimestamp(written):%d/%m %H:%M})" if written else ''
-    func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
     func.outbox_remove(item.get('outbox'))   # Telegram has it: only now it leaves the outbox (first the file, then the chart)
+    func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
     _delete_files(item)
     return 'sent'
 
@@ -623,7 +646,10 @@ def _outbox_waiting(kept):
         func.log_print(f"Folder {func.OUTBOX_DIR} not read: {type(error).__name__}: {error}", 'ERROR')
         return set()
     for item in waiting:
-        item['held'] = 'restart'
+        state = func.outbox_was_sending(item['outbox'])
+        item['held'] = 'restart' if state is None else 'unsure'
+        if state == 'chart':
+            item['chart_sent'] = True
         kept.append((item['written'], item))
     if waiting:
         func.log_print(f"{_plural(len(waiting))} not sent before CaSa stopped ({func.OUTBOX_DIR}): sent now", 'WARN')
@@ -677,7 +703,8 @@ async def _notify_worker(app: Application) -> None:
                     kept.pop(0)
                     if not kept and item.get('held') != 'note':
                         func.log_print({'pause': 'Telegram pause over: all held messages sent',
-                                        'restart': 'All messages of the last run sent'}.get(
+                                        'restart': 'All messages of the last run sent',
+                                        'unsure': 'All messages of the last run sent'}.get(
                                             item.get('held'), 'Telegram can be reached again: all kept messages sent'))
             continue
         try:

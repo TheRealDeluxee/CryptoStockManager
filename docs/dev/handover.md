@@ -32,7 +32,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,838 tests pass (25/12/2026, about half a minute as eight processes).
+- 1,864 tests pass (25/12/2026, about half a minute as eight processes).
 - On GitHub, in no version yet: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - On GitHub, in no version yet: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -44,7 +44,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
-- **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
+- **Delivery of alarms, known limits** (read in the code 25/12/2026):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
   - A CaSa that does not run on the day the loss limit is crossed never reports it (closing that changes the alarm: the user's decision).
@@ -80,11 +80,8 @@ Not looked at yet: dead code of the program, the pages, `docs/dev`. Before the n
 
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 
-1. **Open fault, not fixed: a message can come twice.** Two short moments: (a) CaSa stops between Telegram's answer and the removal of the file in
-   `data/outbox` (`telegram_bot._send_item`); (b) CaSa stops between the file in the outbox and the saving of `sent_alarms.json`
-   (`main._analyse_items`). Nothing is lost. b7 fixed the larger case only: a stop while the alarms of a run go out. **The regression tests for (a) and (b)
-   are missing:** write them first, they must show the double message on the code of today. (a) cannot be closed completely, because Telegram has no
-   way to ask whether a message arrived: design first, then the user's "Ja".
+1. **Messages twice or lost at a stop: fixed, on GitHub, in no version yet** (status.md, "No message twice, none lost at a stop"). Known limits: decisions.md, "A stop at any moment".
+   To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
    (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.
 3. **Before a stable version:** level 3 of the private `release.md`. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
