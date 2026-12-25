@@ -388,8 +388,8 @@ Settings → **Pause** (or `/pause 60`) in Telegram: the Pi reads no commands an
 `casa-setup`
 
 **Updates:** CaSa checks for a new release every day at 19:30, or at once with `/update`. If there is one, tap
-**⬆ Update now**: CaSa updates itself, your files stay. It usually takes about 1 minute, with new Python packages
-2–5 minutes. Please do not switch the device off meanwhile. The message itself then says
+**⬆ Update now**: CaSa updates itself, your files stay. The message says how long it usually takes: about
+1 minute, or 1–3 minutes when the new version needs other Python packages. Please do not switch the device off meanwhile. The message itself then says
 "⏳ Updating …", and the start message of the new version begins with "✅ Update complete" and a link "What's new in
 0.1.x" – two messages in all. If something goes wrong, the old version keeps running (when the new packages cannot
 be installed, its program files go back too, so the next start runs the old version). This works with the CaSa

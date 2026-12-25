@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- Light charts and tables have one brilliant white background, almost white with a touch of blue. The price area of a watched asset is no longer grey
+- The charts name the asset in the line below and show the small logo on the right, so a chart can be told apart when it is passed on or saved
+- The messages about an update name one time that fits this update: about 1 minute, or 1–3 minutes with the number of new Python packages. CaSa compares the packages of the new version with the installed ones first
+
 ## [0.1.43b18] – 2026-12-25 (beta)
 
 ### Changed

@@ -1159,7 +1159,7 @@ The levels are explained with `logfile.txt` in [Configuration](configuration.md)
 `Libs: update pandas`; a version newer than the tested one (installed by hand) is named as
 `Libs: newer than tested: pandas`, because a too new package can cause errors as well. With such a line the
 status has a third button, **🔧 Install tested versions**: on the CaSa image for the Raspberry Pi one tap
-installs the versions of `requirements.txt` and restarts CaSa (2 to 5 minutes; the CaSa version stays).
+installs the versions of `requirements.txt` and restarts CaSa (1 to 3 minutes; the CaSa version stays).
 Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` on Windows. Python itself is
 not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.

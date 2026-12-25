@@ -5,11 +5,13 @@ from datetime import datetime, timedelta
 import random
 import math
 import html
+import importlib.metadata
 import io
 import json
 import logging
 import re
 import socket
+import subprocess
 import traceback
 import urllib.parse
 import uuid
@@ -2983,8 +2985,8 @@ def volume_ticks(highest):
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
-                  profile_df=None, phase_df=None, candles=False):
-    """The chart of the shown values. candles: with candles instead of the price line (needs PriceOpen, PriceHigh, PriceLow). profile_df: the long history the volume profile counts (250 days / 450
+                  profile_df=None, phase_df=None, candles=False, asset_name=''):
+    """The chart of the shown values. asset_name: for the line below the chart, as in assets.ini. candles: with candles instead of the price line (needs PriceOpen, PriceHigh, PriceLow). profile_df: the long history the volume profile counts (250 days / 450
     hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
     if privacy_telegram:   # [privacy] telegram: no average cost in the chart, drawn as for a watched asset
         zero_line = None
@@ -3123,9 +3125,10 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # The time spans below the chart (the user's wish 20/12/2026, short): the shown line, and the zones and the
         # volume profile when they come from a longer history, e.g. "100 day chart in USD, 250 day zones and volume
         # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
-        ax3.set_xlabel(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
-                                  df.attrs.get('currency') if per_unit != 1.0 else None),
-                       loc='right', fontsize=style.SIZE.chart, color=c.muted, labelpad=10)   # a little below the date marks
+        # the name of the asset before it and the logo on the right follow at the end (style.chart_foot; the user, 25/12/2026)
+        spans = span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
+                           df.attrs.get('currency') if per_unit != 1.0 else None)
+        ax3.set_xlabel(spans, loc='left', fontsize=style.SIZE.chart, color=c.muted, labelpad=10)   # a little below the date marks
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
         ax1.tick_params(axis='y', right=True, labelright=True, labelsize=style.SIZE.chart, labelcolor=c.muted, length=2,
@@ -3378,10 +3381,10 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
             draw_phases(fig, ax1, df, profile_df if phase_df is None else phase_df)
+        style.chart_foot(fig, ax3, asset_name, spans)
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
-    # Set figure background to white
     fig.patch.set_facecolor(c.canvas)
     # dpi=200 gives about 1200 pixels width, matching Telegram's maximum size of 1280 pixels.
     plt.savefig(os.path.join(output_dir, f"{symbol}.png"), dpi=style.DPI, bbox_inches='tight', facecolor=c.canvas, transparent=False)
@@ -6406,7 +6409,51 @@ def review_time(assets):
     return f"about {minutes} minute{'' if minutes == 1 else 's'}"
 
 
-UPDATE_TIME = 'about 1 minute, with new Python packages 2–5 minutes'   # in every text about an update
+# How long an update takes. Seen on a Raspberry Pi 5 (25/12/2026): under a minute, also once with eleven raised packages; the longer
+# time leaves room for a slow connection or an older Pi.
+UPDATE_SHORT, UPDATE_PACKAGES = 'about 1 minute', '1–3 minutes'
+
+
+def packages_to_install(version, fetch=False):
+    """Names of the packages an update to this tag has to install: requirements.txt of the tag against what is installed. None when
+    it cannot be told (no Git copy, tag not loaded, no answer). fetch: load the tags first, as the update itself does."""
+    if not re.fullmatch(r'(v\d+\.\d+\.\d+|beta-\d+\.\d+\.\d+b\d+)', str(version)) or not os.path.isdir(os.path.join(PROGRAM_DIR, '.git')):
+        return None
+    try:
+        if fetch:
+            subprocess.run(['git', 'fetch', '-q', '--tags', '--force', 'origin'], cwd=PROGRAM_DIR, capture_output=True, timeout=30)
+        shown = subprocess.run(['git', 'show', f'{version}:requirements.txt'], cwd=PROGRAM_DIR, capture_output=True, text=True,
+                               encoding='utf-8', timeout=10)
+        if shown.returncode != 0:
+            return None
+        from packaging.requirements import Requirement   # comes with matplotlib
+        names = []
+        for line in shown.stdout.splitlines():
+            line = line.split('#')[0].strip()
+            if not line or line.startswith('-'):
+                continue
+            needed = Requirement(line)
+            if needed.marker is not None and not needed.marker.evaluate():
+                continue
+            try:
+                if needed.specifier.contains(importlib.metadata.version(needed.name), prereleases=True):
+                    continue
+            except importlib.metadata.PackageNotFoundError:
+                pass
+            names.append(needed.name)
+        return names
+    except (OSError, subprocess.SubprocessError, ImportError, ValueError) as error:   # only the time in a text depends on it
+        log_print(f"Packages of {version} not compared: {error}", 'WARN')
+        return None
+
+
+def update_time(version, fetch=False):
+    """The time in every text about an update: short when no Python package changes, else with their number."""
+    names = packages_to_install(version, fetch)
+    if names is None:
+        return UPDATE_PACKAGES
+    return f"{UPDATE_PACKAGES} ({len(names)} new Python package{'s' if len(names) > 1 else ''})" if names else UPDATE_SHORT
+
 
 TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request
 CLAUDE_KEY = re.compile(r'sk-ant-[\w-]{8,}')       # a key of the Claude API

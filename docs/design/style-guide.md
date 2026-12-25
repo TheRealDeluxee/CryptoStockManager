@@ -45,9 +45,8 @@ words on the left. A minus is `−`, not a hyphen. A missing figure is `–`.
 ## Layout
 
 - **Tables** are 5.9 inches wide (1,180 pixels); each row has the same height in every table. Thin grey lines separate the rows.
-- **Logo:** small at the bottom right (`style.logo`). Not in the alarm chart, and not where it takes room from the content.
-- **Page:** white or night blue, never transparent. In dark mode one tone for the whole picture; in light mode the price area of a watched
-  asset is slightly grey. Without a page Telegram would show another colour behind it.
+- **Logo:** small at the bottom right (`style.logo`). In the alarm chart it stands in the line below the chart (`style.chart_foot`). Not where it takes room from the content.
+- **Page:** brilliant white or night blue, never transparent, one tone for the whole picture. Without a page Telegram would show another colour behind it.
 
 ## Kinds of pictures
 
@@ -58,14 +57,19 @@ words on the left. A minus is `−`, not a hyphen. A missing figure is `–`.
   <img src="../design/alarm.png" width="560" alt="Alarm chart of an own position with phases, zones, volume profile and volume">
 </picture>
 
-This chart has rules of its own. Arrangement, sizes, indicators and texts stay as they are; the style gives only the colours.
+This chart has rules of its own. Arrangement, sizes, indicators and texts stay as they are; the style gives the colours and the line below the chart.
 
 - The price line is anthracite, white in dark mode, **never blue**. Below your buy price it is red.
-- Bollinger bands, volume profile and the phase "Sideways" are neutral grey.
-- The plot area is slightly grey for a watched asset and has the page colour for one you hold.
+- Bollinger bands, volume profile and the phase "Sideways" are grey, blue-grey in dark mode.
+- The plot area has the colour of the page, for a watched asset too. An asset you hold has the tag E with your average buy price.
 - A chart pattern has the darker pink of the logo, so that it differs from the green and red marks. In dark mode it is purple: a light pink is
   hard to tell from the white price line.
-- No logo and no decoration.
+- **The line below the chart** (`style.chart_foot`) is the same in every chart: alarm, `/analyse`, hourly, yearly and demo.
+  - Left, from the left edge of the price area: the name of the asset, then ` · ` and the time spans, small and grey. The name makes a chart that is
+    passed on or saved clear without its message.
+  - Right, up to the right edge of the price area: the logo, at the height of the text.
+  - A name that is too long is shortened with `…`. The time spans are never shortened, and the text never touches the logo.
+- No other decoration.
 
 ### Tables
 
@@ -109,11 +113,22 @@ no text may touch another one. At most seven columns; what does not fit goes int
 The user chooses in Telegram: `/settings` → **Dark mode** or **Light mode** (`config.ini`, `[pictures] mode`). Telegram does not tell a bot whether the phone is in dark
 mode. `classes.use_picture_mode` sets it in both processes; a drawing function asks `style.colours()` and nothing else.
 
-**The dark page is night blue, `#0B1424`,** because it goes with the blue of the logo:
+| Role | For | Light | Dark |
+|---|---|---|---|
+| `canvas`, `surface` | the page and the price area | `#F9FAFB` brilliant white | `#0B1424` night blue |
+| `rule` | thin separating lines | `#DCE1E7` | `#2C3A52` |
+| `track` | the empty part of a scale | `#E4E8EE` | `#2A3850` |
+| `sideways` | the phase "Sideways" | `#E9EBEE` | `#2F3B4F` |
+
+**The dark page is night blue** because it goes with the blue of the logo:
 
 - One tone for the whole picture. No second dark tone behind a chart, a row or a table; what has to be separated gets a thin line.
 - No black and no neutral grey: lines, scales, the Bollinger band, the volume profile and the sideways phase are blue-grey.
-- The light page is white.
+
+**The light page is brilliant white:** almost white with a touch of blue, the counterpart of the night blue.
+
+- One tone for the whole picture here too: no pure white and no second grey behind a chart, a row or a table.
+- The thin lines, the scales and the sideways phase have the same touch of blue. No warm or yellowish white: it does not go with the logo.
 
 ## Make a new picture
 

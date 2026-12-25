@@ -2411,13 +2411,15 @@ async def _cb_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             note = 'Beta versions are off.'
         except (OSError, ValueError) as error:
             note = f'betaupdates could not be switched off ({_safe(error)}): set it to no in config.ini yourself.'
+        takes = func.update_time(version)   # before the update starts: it changes the packages
         _cmdq(context.application).put({'cmd': 'update', 'version': version})
-        status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … usually {func.UPDATE_TIME}. "
+        status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … usually {takes}. "
                   f"Please do not switch the device off. The start message follows. {html.escape(note)}")
     else:
+        takes = func.update_time(version)
         _cmdq(context.application).put({'cmd': 'update', 'version': version})
         name = version.removeprefix('beta-').lstrip('v')
-        status = (f"⏳ Updating to {html.escape(name)} … usually {func.UPDATE_TIME}. "
+        status = (f"⏳ Updating to {html.escape(name)} … usually {takes}. "
                   f"Please do not switch the device off. The start message follows.")
     # the message itself says what happens, without the buttons (no second tap) - no extra message (the user's
     # wish 20/12/2026: an update sends two messages, this one and the start message with the result)
@@ -2969,7 +2971,7 @@ async def _cb_libs(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     _cmdq(context.application).put({'cmd': 'install_packages'})
     await query.message.reply_text('⏳ Installing the tested package versions … the start message follows in '
-                                   '2–5 minutes. The CaSa version stays the same.')
+                                   f'{func.UPDATE_PACKAGES}. The CaSa version stays the same.')
 
 
 async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

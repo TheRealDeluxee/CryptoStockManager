@@ -297,7 +297,7 @@ class CryptoStock:
             try:
                 func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones,
                                    self.state.pattern, volume_bars, profile_df=history,
-                                   phase_df=getattr(self, 'phase_history', None), candles=chart is not df)
+                                   phase_df=getattr(self, 'phase_history', None), candles=chart is not df, asset_name=self.search)
                 # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
                 button = func.ai_buttons(self.type, self.symbol)
                 if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run

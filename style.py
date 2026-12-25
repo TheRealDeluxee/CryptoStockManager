@@ -19,9 +19,9 @@ BRAND = SimpleNamespace(blue='#0081FD', purple='#C801FD', pink='#F00794', red='#
 # One role = one meaning in both modes. Text roles reach a contrast of 4.5:1 on canvas and surface, lines 3:1 (tests).
 LIGHT = SimpleNamespace(
     name='light',
-    canvas='#FFFFFF', surface='#F5F6F8',             # the page; the plot area of a watched asset (the same in dark)
+    canvas='#F9FAFB', surface='#F9FAFB',             # brilliant white: the page; the plot area of a watched asset (the same tone)
     ink='#343A42', muted='#5B6572', on_colour='#FFFFFF',   # figures and names; labels; text on a coloured tag
-    rule='#DCE2E9', track='#E5EAF1',                 # thin separating lines; the empty part of a scale
+    rule='#DCE1E7', track='#E4E8EE',                 # thin separating lines; the empty part of a scale
     accent='#0081FD', focus='#0062BF',               # CaSa blue: lines and bars; text (Chart Activity)
     up='#087757', down='#BE3030', caution='#A3510B',  # gain, buy; loss, sale; below a target, situation downwards
     middle='#D79A00',                                # own position near its buy price
@@ -29,7 +29,7 @@ LIGHT = SimpleNamespace(
     price='#202327', tag='#30343A',                  # alarm chart: the price line (never blue) and its tag "A"
     band='#A4A4A4', band_edge='#989898',             # Bollinger
     profile='#B8B8B8', value_area='#8E8E8E',         # volume profile and its 70 %
-    rising='#E3F4EC', falling='#FBE9E7', sideways='#EDEDED',   # phases
+    rising='#E3F4EC', falling='#FBE9E7', sideways='#E9EBEE',   # phases
     pattern='#C4067A')                               # chart pattern: the pink of the logo, darker
 DARK = SimpleNamespace(
     name='dark',
@@ -162,7 +162,8 @@ def scale(ax, left, right, y, value, steps, colour, height=0.3):
 
 
 def logo(fig, right, bottom, height=0.17):
-    """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches."""
+    """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches.
+    Returns its left edge, also as a share."""
     wide, high = fig.get_size_inches()
     name = fig.text(right, bottom + height / high * 0.42, 'CaSa', fontsize=9, fontweight='bold', color=colours().focus, ha='right', va='center')
     left = fig.transFigure.inverted().transform((name.get_window_extent(fig.canvas.get_renderer()).x0, 0))[0]
@@ -178,6 +179,27 @@ def logo(fig, right, bottom, height=0.17):
     for x, top in ((152, 295), (280, 194), (405, 256)):
         ax.add_patch(Rectangle((x, top), 73, 436 - top, facecolor=BRAND.blue, linewidth=0))
     ax.set(xlim=(0, 576), ylim=(436, 0))
+    return left - (width + 0.05) / wide
+
+
+def chart_foot(fig, ax, name, words):
+    """The line below the alarm chart: the name of the asset and words on the left, the logo on the right, both between the edges of
+    the chart. A long name is shortened with …, never the words. words = the x label of ax."""
+    label, box, renderer = ax.xaxis.label, ax.get_position(), fig.canvas.get_renderer()
+    label.set_parse_math(False)   # a $ in a name is a letter
+    ax.set_xlabel(words, loc='left')
+    ax.xaxis.get_tightbbox(renderer)   # moves the label below the dates
+    place = label.get_window_extent(renderer)
+    wide, high = fig.canvas.get_width_height()
+    left = logo(fig, box.x1, (place.y0 + place.y1) / 2 / high - 0.17 * 0.42 / fig.get_figheight())
+    if not name:
+        return
+    shown = name
+    while True:
+        ax.set_xlabel(f"{shown}{'' if shown == name else '…'} · {words}", loc='left')
+        if len(shown) <= 4 or label.get_window_extent(renderer).width <= (left - box.x0) * wide - 12:
+            return
+        shown = shown[:-1].rstrip()
 
 
 def save(fig, path, tight=False):

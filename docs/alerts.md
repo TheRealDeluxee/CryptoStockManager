@@ -799,7 +799,7 @@ A real chart of a watched US stock, with prices in US dollars. The coloured band
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
-The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price; in a light chart, a watched asset has a slightly grey background
+The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
@@ -846,7 +846,7 @@ A chart pattern, with its name and the dashed neckline
 The prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price
 
 **Small text below the chart**<br>
-The time the chart shows, e.g. "100 day chart, 250 day zones and volume profile"
+The name of the asset and the time the chart shows, e.g. "Example Software · 100 day chart, 250 day zones and volume profile". On the right is the logo of CaSa
 
 **Step by step.** The animation builds the chart above in twelve steps, one element at a time (one minute, then
 it starts again):
@@ -882,7 +882,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
 <details>
 <summary>Details of the chart: tags, zones, pattern, currencies, phases (beta)</summary>
 
-- **Text below the chart:** the time it shows and, when longer, the time of the zones and the volume profile,
+- **Text below the chart:** the name of the asset (a long one is shortened with …), the time the chart shows and, when longer, the time of the zones and the volume profile,
   e.g. "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the yearly chart: "250 day
   chart, zones and volume profile"). A stock quoted outside the euro also names the currency of its prices, e.g.
   "100 day chart in USD, …".

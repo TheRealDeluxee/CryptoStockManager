@@ -2498,7 +2498,7 @@ class CryptoStockManager:
                 f"{html.escape(version_text())})\n{changes_link(newest)}"
                 + ("\nA preview: some features may still change." if is_beta(newest) else ''))
         if can_update_itself():
-            func.pushover(text + f"\nUpdate now? It usually takes {func.UPDATE_TIME}. CaSa restarts afterwards. Your files stay.",
+            func.pushover(text + f"\nUpdate now? It usually takes {func.update_time(newest, fetch=True)}. CaSa restarts afterwards. Your files stay.",
                           html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back,
                           silent=quiet)
         else:
@@ -3146,7 +3146,7 @@ class CryptoStockManager:
         history = func.crypto_day_range(full, symbol) if asset_type == 'crypto' else full
         func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
                            func.chart_volume_bars(history, asset_type, symbol, '100d'),   # hourly bars: finer profile
-                           profile_df=history, phase_df=item.phase_history)
+                           profile_df=history, phase_df=item.phase_history, asset_name=name)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol, alert=guide_id) if ask_ai else [])
         if ask_ai and not trigger:   # /analyse: on request the chart of one year and the last hours as candles
             rows += func.chart_buttons(asset_type, symbol)
@@ -3182,7 +3182,7 @@ class CryptoStockManager:
         image_name = 'demo_' + uuid.uuid4().hex
         func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
                            func.chart_volume_bars(full, asset_type, symbol, '100d'), profile_df=full,
-                           phase_df=item.phase_history)
+                           phase_df=item.phase_history, asset_name=name)
         row = [('🤖 Guide (File)', 'demo|file')]
         if func.claude_available():
             row.append(('🤖 Guide (API)', 'demo|api'))
@@ -3217,7 +3217,7 @@ class CryptoStockManager:
         image_name = 'year_' + uuid.uuid4().hex
         func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, pattern,
                            func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart,
-                           phase_df=item.phase_days(full))
+                           phase_df=item.phase_days(full), asset_name=name)
         days = 'trading days' if asset_type == 'stock' else 'days'
         message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart\n"
                    f"The last {len(chart)} {days}, the time the zones R1/S1 come from, with the volume profile of the "
@@ -3249,7 +3249,7 @@ class CryptoStockManager:
         item.state = func.calc_state_fuctions(item.state, chart, item.dividends, eur=eur[eur['Date'].isin(chart['Date'])])
         image_name = 'hours_' + uuid.uuid4().hex
         func.plot_and_save(chart, image_name, '100h', item.state.zero_line, sr_zones, None, None, profile_df=full,
-                           candles=candles)
+                           candles=candles, asset_name=name)
         hours = 'trading hours' if asset_type == 'stock' else 'hours'
         # the user's wording (24/12/2026)
         parts = [f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Hourly chart",
