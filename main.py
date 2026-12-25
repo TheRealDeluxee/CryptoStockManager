@@ -2290,7 +2290,7 @@ class CryptoStockManager:
                 f"{html.escape(version_text())})\n{changes_link(newest)}"
                 + ("\nA preview: some features may still change." if is_beta(newest) else ''))
         if can_update_itself():
-            func.pushover(text + "\nUpdate now? CaSa restarts afterwards (about 1 minute). Your files stay.",
+            func.pushover(text + f"\nUpdate now? It usually takes {func.UPDATE_TIME}. CaSa restarts afterwards. Your files stay.",
                           html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back,
                           silent=quiet)
         else:

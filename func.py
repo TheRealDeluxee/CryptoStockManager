@@ -6450,6 +6450,8 @@ def clear_log():
     log_print('Log file cleared with the button below /status.')
 
 
+UPDATE_TIME = 'about 1 minute, with new Python packages 2–5 minutes'   # in every text about an update
+
 TELEGRAM_TOKEN = re.compile(r'\d{6,}:[\w-]{30,}')   # a bot token, e.g. in the URL of a failed request
 CLAUDE_KEY = re.compile(r'sk-ant-[\w-]{8,}')       # a key of the Claude API
 COINGECKO_KEY = re.compile(r'CG-[\w-]{16,}')       # a key of CoinGecko

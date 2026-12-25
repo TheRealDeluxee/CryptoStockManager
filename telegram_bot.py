@@ -2321,11 +2321,13 @@ async def _cb_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         except (OSError, ValueError) as error:
             note = f'betaupdates could not be switched off ({_safe(error)}): set it to no in config.ini yourself.'
         _cmdq(context.application).put({'cmd': 'update', 'version': version})
-        status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … the start message follows in 1–3 "
-                  f"minutes. {html.escape(note)}")
+        status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … usually {func.UPDATE_TIME}. "
+                  f"Please do not switch the device off. The start message follows. {html.escape(note)}")
     else:
         _cmdq(context.application).put({'cmd': 'update', 'version': version})
-        status = f'⏳ Updating to {html.escape(version)} … the start message follows in 1–3 minutes.'
+        name = version.removeprefix('beta-').lstrip('v')
+        status = (f"⏳ Updating to {html.escape(name)} … usually {func.UPDATE_TIME}. "
+                  f"Please do not switch the device off. The start message follows.")
     # the message itself says what happens, without the buttons (no second tap) - no extra message (the user's
     # wish 20/12/2026: an update sends two messages, this one and the start message with the result)
     try:

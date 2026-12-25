@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- The messages about an update say how long it takes: usually about 1 minute, with new Python packages 2–5 minutes. Before, one said 1 minute, the next 1–3, and none named the packages
+
 ## [0.1.43b12] – 2026-12-25 (beta)
 
 ### Changed
