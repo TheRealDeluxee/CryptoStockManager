@@ -1172,3 +1172,7 @@ keep and compares with the old strategy only at the end, before the user agrees.
 before. Screening, four cases: 4.38 instead of 4.04 of 5 points, 10 % fewer words, no more faults. Strategy check, two cases with the talk that follows: the first answer is as good as before (4.24 and 4.18) and not longer, the whole
 talk better (4.53 instead of 3.86), because the old task knew no `/strategy` message and rewrote rules that should stay. Known weakness: with a sound strategy the new task advises to improve the rules rather than simply to keep it; the
 old one proposed such additions too. Two earlier rounds did not count, because the helper agents knew the wish. Small test: it shows no gain for other models or for returns.
+
+**`/status` as system check (25/12/2026, the user's order).** One set of rules: the readers of the start collect their errors in a list for `/status` instead of a second check that could drift apart. A fourth group **Operation** was added to the
+three the user named, because analyses, night data, jobs and the computer are neither settings nor services. A service that does not answer counts as an issue but stands last, with "Nothing to do". Figures (disk, memory, log counts, last runs) are
+folded: they need a judgement only when a limit is crossed. Not built: a check for misspelled names of settings (an old section left in the file is allowed, so it would raise false alarms), and a paid test question to Claude.

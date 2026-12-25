@@ -242,7 +242,7 @@ You get these with the next stable version, or now with the test version.
 - `/screening` shows all your assets in one table whenever you want, not only in the evening. The assets are grouped by sector, and a coloured dot marks what you hold. The button **Screening Guide (File)** makes a file with which your own AI app says what stands out and why, your own positions first.
 - With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
 - When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.
-- `/status` starts with the result: "No problems found." or what needs a look. It now also checks the data CaSa loads at night and the daily jobs.
+- `/status` is now a system check: it says whether everything works, and names each issue with what to do. It checks your settings and files, the services and keys, the analyses, the data CaSa loads at night and the daily jobs. What you have not set up is no issue.
 - When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
 - After deleting a plan or a date you are back in the list and can delete the next one.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.

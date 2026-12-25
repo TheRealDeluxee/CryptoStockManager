@@ -89,7 +89,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `VOLUME_COLUMNS` to NaN when `volume_usable` is false. `process_data` / `_daily_analysis` keep the report in
   `item.quality`; `blocks('today')` empties the alarms (log WARN) and makes `_ai_question` raise `dq.Blocked`
   (`ai_api` / `ai_prompt` send its text, no API call). The note: `cl.with_note` (alarms), below the trigger in
-  `single_daily_analysis`, after `last_day` in the AI request, `data_notes` -> `_status_checks`.
+  `single_daily_analysis`, after `last_day` in the AI request, `data_notes` -> `operation_checks`.
+- `/status` (25/12/2026): `_status_checks` joins `file_checks`, `service_checks`, `operation_checks`, `optional_checks` (lists of `Check`), `status_text` writes the message.
+  Settings: `cl.check_config` calls the readers of the start with `problems=[]` (`cl._found`: raise, or collect); `cl.check_transactions`, `cl.check_strategy`. A new setting: its reader gets
+  `problems` and a line in `check_config`, and a case in `WRONG` of `test_system_check.py`.
 - Update messages (20/12/2026): `_cb_update` edits the offer (`text_html` + status, no buttons; a reply only
   when Telegram refuses the edit); `update_casa` sends nothing on success; `update_report()` returns the result
   for the top of `startup_message(update)`.

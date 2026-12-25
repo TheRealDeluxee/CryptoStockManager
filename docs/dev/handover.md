@@ -33,7 +33,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - New in beta 0.1.43b28 (status.md, first entries; to see on the phone): the daily P&L with the name first and Status instead of Action, only "Data as of" below it, the first day without data. To decide before 0.1.43: a damaged `transactions.csv` stops the check of all plans and stops.
-- 1,915 tests pass (25/12/2026, about half a minute as ten processes).
+- `/status` as system check (status.md, first entry): on GitHub, in no version yet (next beta); to see in the real Telegram on the phone. The start reads `config.ini` with the same functions.
+- 2,003 tests pass (25/12/2026, about half a minute as ten processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.

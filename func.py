@@ -6761,7 +6761,8 @@ def claude_available():
 
 def claude_check():
     """Free test for /status: asks the API for the model in config.ini (no tokens, no cost). Returns None when
-    key and model are accepted; PermissionError (key wrong) or RuntimeError (everything else) otherwise."""
+    key and model are accepted; PermissionError (key refused), LookupError (model unknown), ConnectionError (no answer right
+    now) or RuntimeError (everything else) otherwise."""
     if not anthropic_api_key:
         raise RuntimeError("no api_key in config.ini [anthropic]")
     try:
@@ -6770,10 +6771,12 @@ def claude_check():
         raise RuntimeError("Python package 'anthropic' missing")
     try:
         anthropic.Anthropic(api_key=anthropic_api_key, timeout=20, max_retries=1).models.retrieve(anthropic_model)
-    except anthropic.AuthenticationError as error:
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
         raise PermissionError(f"key not accepted ({error.status_code})") from None
     except anthropic.NotFoundError:
-        raise RuntimeError(f"model {anthropic_model} unknown") from None
+        raise LookupError(f"model {anthropic_model} is unknown") from None
+    except (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError) as error:
+        raise ConnectionError(type(error).__name__) from None
     except anthropic.APIError as error:
         raise RuntimeError(type(error).__name__) from None
 

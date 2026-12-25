@@ -1105,6 +1105,8 @@ names it. Pictures already in the chat stay as they are. An older version of CaS
 CaSa reads `config.ini`, `assets.ini` and `transactions.csv` at the start and does not start with a value it cannot use. The reason is
 written to `logfile.txt` and the console as a `CRITICAL` line "Program error: …".
 
+`/status` uses the same rules while CaSa runs and names all wrong values at once: send it after a change by hand, before `/restart`.
+
 <details>
 <summary>The checks and what CaSa completes by itself</summary>
 
@@ -1541,8 +1543,7 @@ damaged file in it is named once in Telegram and kept with the ending `.unreadab
 
 ## Troubleshooting
 
-Two tools show what is wrong. `/status` tests the bot, each analysis, the night data, the daily jobs, your files, the price services and the keys
-right now. Below it, **📄 Show log file** sends `logfile.txt`; lines with `CRITICAL` or `ERROR` name the reason.
+Two tools show what is wrong. `/status` checks your files, the services and the running analyses right now, and says for each issue what to do. Below it, **📄 Show log file** sends `logfile.txt`; lines with `CRITICAL` or `ERROR` name the reason.
 
 **CaSa does not start after you changed a file**<br>
 A value cannot be used. The log has a `CRITICAL` line "Program error: …" with the reason, e.g. `config.ini [schedule] daily_analysis: '25:00' is not a time like 09:30` or `total_loss_limit must be negative, e.g. -5`<br>
@@ -1580,9 +1581,9 @@ What to do: Correct the line named in the message
 A line in `assets.ini` is wrong<br>
 What to do: Correct the line named in the message
 
-**`/status`: "<file> not readable: …"**<br>
-The same for one of `assets.ini`, `transactions.csv`, `planalert.ini`, `events.ini` or `strategy.txt`; for `transactions.csv` with the line number<br>
-What to do: Correct the line
+**`/status`: "… issues found"**<br>
+The message names the file and the place; for `transactions.csv` with the line number<br>
+What to do: What stands after →
 
 **`/status`: "Binance pair unknown: …"**<br>
 A pair in `assets.ini` does not exist on Binance. The chart works without it<br>

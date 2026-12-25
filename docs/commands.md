@@ -1112,7 +1112,7 @@ it works.
 
 ### `/status`
 
-A small health check of CaSa.
+The system check of CaSa: does everything work, and what needs you?
 
 ```
 /status
@@ -1121,17 +1121,33 @@ A small health check of CaSa.
 **What you get back:** at once "Bot running (…). Status of the main program follows (after a running analysis)."
 Then one message, the most important first:
 
-1. **The result:** "No problems found." or the points to check, each with ⚠.
-2. **Next:** the next scheduled runs (`crypto hourly analysis`: the hourly analysis runs for cryptocurrencies only).
-3. **Watched:** the number of crypto and stocks, your active plans and upcoming dates.
-4. **Checklist:** everything else CaSa tested right now.
-5. **Info:** the computer and some figures.
+1. **The result:** "All required checks passed", or the number of issues. Each issue names what is wrong and, after →, what to do. What stops
+   your alarms or the next start comes first, what passes by itself last.
+2. **The checklist** in four groups: Configuration, Services, Operation and Optional features.
+3. **Details**, folded, one tap opens them: the next runs, what is watched, the last runs, the computer and the log.
+4. **Last checked:** the time of the check.
 
 | Mark | Meaning |
 |---|---|
-| ✅ | ok |
-| ⚠ | to check |
-| ➖ | not run yet |
+| ✅ | works |
+| ⚠ | needs a look: something you set up is faulty, or a service does not answer |
+| ➖ | not set up or not run yet; this is no problem |
+
+An example with two issues:
+
+```
+⚠ 2 issues found
+
+Schedule
+config.ini [schedule] evening_summary: '25:30' is not a time like 09:30
+→ Use a time between 00:00 and 23:59. Then send /restart.
+
+Claude API key
+Claude refuses the key.
+→ Enter a valid key in config.ini [anthropic], or leave it empty. Then send /restart.
+```
+
+The check changes none of your files, costs nothing and never shows a key.
 
 Two buttons below the status:
 
@@ -1143,59 +1159,79 @@ Two buttons below the status:
 <details>
 <summary>Every line of the checklist</summary>
 
-**Telegram bot**<br>
+**Configuration**
+
+**Settings**<br>
+Every value of `config.ini` that CaSa reads, with the same rules as at the start: Telegram, privacy, reports, language of the strategy check, dark mode, features in test. A misspelled name of a setting is not noticed: CaSa then uses the default
+
+**Alerts and schedules**<br>
+The alarm limits, the signals in `[alerts]` and every time in `[schedule]`
+
+**Assets**<br>
+Every line of `assets.ini`
+
+**Transactions**<br>
+Every line of `transactions.csv`, that you never sold more than you bought, and that each position has its asset in `assets.ini`. ➖ without a transaction
+
+**Old copies of your files**<br>
+Only when there is one: a file next to `main.py` that CaSa does not use, because it takes the one in the folder `data`
+
+**Services**
+
+**Telegram**<br>
 Whether the bot process runs
 
-**Each analysis**<br>
-The last run, how many assets were ok, and "overdue" when it is late. Stocks are analysed Monday to Friday, so a weekend is no delay
+**Yahoo Finance, CoinGecko, Binance**<br>
+One current price from each that your assets need. "Does not answer right now" passes by itself. "Gave no price for …" or "pair unknown" needs a look at the symbol or the pair in `assets.ini`
 
-**Price data**<br>
-The check of the loaded prices in the last runs: `Price data without notes`, or ⚠ one line per asset with its data note ([Understanding alerts and charts](alerts.md))
+**CoinGecko API key, Claude API key**<br>
+Tested with free requests that use no tokens, for Claude also the name of the model. "Refuses the key" means the key is wrong; "could not be tested" says nothing about the key. ➖ without a key
+
+**Operation**
+
+**Analyses**<br>
+Whether the last runs worked and none is overdue. Stocks are analysed Monday to Friday, so a weekend is no delay
+
+**Prices**<br>
+The check of the loaded prices in the last runs; one line per asset with its data note ([Understanding alerts and charts](alerts.md))
 
 **Night data**<br>
 Every night CaSa loads the risk classes of your assets, for example `Night data 03:01, 24/24 ok`. ⚠ when some could not be loaded, ➖ when CaSa was off at that time. `Quality list` appears only when more than a tenth of the comparison list has no current figures
 
 **Daily jobs**<br>
-`Daily jobs ok`: the last run of every job worked since CaSa started, for example the evening summary, the date reminders, the hourly check of your plans and the update check. ⚠ names a job that failed, with its time
+Whether the last run of every job worked since CaSa started, for example the evening summary, the date reminders, the hourly check of your plans and the update check. An issue names the job and its time
 
-**Files**<br>
-Whether your files can be read. ⚠ "Not used" names an old copy of one of your files next to `main.py`: CaSa uses the one in the folder `data`
+**Computer**<br>
+⚠ with less than 1 GB of free disk space, from 1 GB of memory used by CaSa, from 90 % CPU load, from 80 °C (Raspberry Pi), or when CaSa cannot write to its folder
 
-**Disk**<br>
-Free space of the total
+**Journals**<br>
+Only when one cannot be read: `alarm_journal.csv` or `guide_journal.csv`
 
-**Memory**<br>
-Memory used by CaSa (⚠ from 1 GB)
+**Log**<br>
+⚠ with critical errors, or errors in the last 24 hours. All counts are in the details
 
-**CPU load**<br>
-⚠ from 90 %
+**Python and packages**<br>
+Python 3.11 or newer, and every package in the version CaSa was tested with (`requirements.txt`)
 
-**CPU temperature**<br>
-Raspberry Pi only, ⚠ from 80 °C
+**Optional features**
 
-**Log file**<br>
-All entries of the last 3 weeks (or since the log starts) per level, for example `Errors since 04/12: 2`. This is a count of the past, not of what is wrong now, see below
+**Investment strategy**<br>
+Whether `strategy.txt` can be read, the targets stay within 100 % and have their asset in `assets.ini`, and the risk profile is one CaSa knows
 
-**Yahoo Finance, CoinGecko, Binance**<br>
-One current price from each. Binance gives the chart its daily high and low: ⚠ also when it does not know a pair of `assets.ini`, ➖ when no crypto has a pair
+**Trading plans, events**<br>
+How many are active. An entry that cannot be used is named; the others are checked as usual
 
-**Keys**<br>
-The CoinGecko API key and the Claude API key with its model. These are free requests that use no tokens
-
-**Python**<br>
-`Python version ok`: 3.11 or newer
-
-**Packages**<br>
-`Libs version ok`: every package is the version CaSa was tested with (`requirements.txt`)
+**Guide template**<br>
+`standard` or `your own` (`ai_prompt.txt`). ⚠ when it cannot be read or has no placeholder at all, because the Guide then gets no figures
 
 **The four levels of the log file:**
 
-| Level | Meaning | Mark |
+| Level | Meaning | In the result |
 |---|---|---|
-| Critical errors | CaSa or a part of it does not work until you act | ⚠ from one |
-| Errors | One task failed, the rest runs | ⚠ from one in the last 24 hours |
-| Warnings | CaSa gets over them by itself | always ✅ |
-| Network problems | No internet, a timeout, a server or Telegram not reachable; CaSa tries again by itself | always ✅ |
+| Critical errors | CaSa or a part of it does not work until you act | from one |
+| Errors | One task failed, the rest runs | from one in the last 24 hours |
+| Warnings | CaSa gets over them by itself | never |
+| Network problems | No internet, a timeout, a server or Telegram not reachable; CaSa tries again by itself | never |
 
 The levels are explained with `logfile.txt` in [Configuration](configuration.md).
 
@@ -1208,9 +1244,7 @@ Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` 
 not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.
 
-**Info**, one item per line: the computer, transactions, the running time, the alarms since the start, and a missing CoinGecko or Claude API key.
-
-**Power (Raspberry Pi 5).** Three more lines show the power of the board now, its average since the start and
+**Power (Raspberry Pi 5).** Three more lines in the details show the power of the board now, its average since the start and
 the energy since the start, for example `Power about 3.1 W`, `Avg power since start about 2.6 W` and
 `Energy about 41 Wh since start`. The average is the energy divided by the hours it was measured over. It is an estimate from the board's power chip,
 read every 5 minutes. USB devices, the fan and the losses of the power supply are not included, so a meter at the

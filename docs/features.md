@@ -484,7 +484,7 @@ CaSa is built to run for weeks on a small computer such as a Raspberry Pi withou
 
 | You can | How |
 |---|---|
-| check that everything works | `/status`: a checklist of what CaSa tests right now, and the log |
+| check that everything works | `/status`: a system check that names each issue and what to do |
 | update, restart or pause | `/settings` |
 | see whether the alerts were worth it | A report on the 1st of each month |
 
@@ -495,8 +495,8 @@ one.
 <details>
 <summary>Details: status, journals, log</summary>
 
-- **`/status`** tests the bot, each analysis, the night data, the daily jobs, files, disk, memory, CPU load and temperature, the log of
-  the last three weeks, Yahoo, CoinGecko, Binance, the keys, Python and the package versions.
+- **`/status`** checks your settings and files with the rules of the start, the services and keys, the analyses, the computer and the packages.
+  What you have not set up is no issue ([every line](commands.md#status)).
 - **Alarm journal:** every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro,
   after costs). **Guide journal:** every rating of the Guide is checked 4 and 13 weeks later. The monthly report
   shows both.

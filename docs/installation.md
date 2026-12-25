@@ -533,8 +533,8 @@ the program files unless you answer `y` to going back.
 
 Two helpers for every problem:
 
-- **`/status`** in Telegram: a checklist of what CaSa tests right now (bot, analyses, night data, daily jobs, files, data
-  sources, keys, Python and packages).
+- **`/status`** in Telegram: checks your files, the services, the analyses and the packages right now and says for each issue
+  what to do.
 - **`logfile.txt`** in the folder `data`: one line per event, with every error. Keys do not appear in it; your
   holdings and amounts do, so look at it before you share it.
 

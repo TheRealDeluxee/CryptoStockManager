@@ -16,6 +16,7 @@ import pandas as pd
 import phases
 from datetime import datetime, timedelta
 from dataclasses import dataclass, field
+from collections import namedtuple
 from typing import Dict, Any, List, Optional
 
 
@@ -1060,9 +1061,9 @@ def parse_strategy_block(text):
                 if key in targets:
                     raise ValueError(f"Targets: {symbol.upper()} stands there twice.")
                 targets[key] = _target_weight(symbol.upper(), weight)
-        total = round(sum(targets.values()), 2)
-        if total > 100:
-            raise ValueError(f"The targets add up to {total:g} %, at most 100 % are possible.")
+        too_much = targets_too_high(targets)
+        if too_much:
+            raise ValueError(too_much)
         result['targets'] = targets
     return result
 
@@ -1089,6 +1090,12 @@ def save_strategy(block, path=STRATEGY_FILE):
         for left in (work, work + '.bak'):
             if os.path.exists(left):
                 os.remove(left)
+
+
+def targets_too_high(targets):
+    """The sentence for targets above 100 % together, '' when they fit."""
+    total = round(sum(targets.values()), 2)
+    return f"The targets add up to {total:g} %, at most 100 % are possible." if total > 100 else ''
 
 
 def read_targets(path=STRATEGY_FILE):
@@ -3052,9 +3059,9 @@ def privacy_section(telegram='no', guide='no'):
     return PRIVACY_COMMENTS + [f'telegram = {telegram}', f'guide = {guide}']
 
 
-def read_privacy(path='config.ini'):
+def read_privacy(path='config.ini', problems=None):
     """config.ini [privacy]: {'telegram': bool, 'guide': bool} (missing = no). A value other than yes/no raises
-    ValueError."""
+    ValueError (problems: see _found)."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     found = {}
@@ -3062,8 +3069,8 @@ def read_privacy(path='config.ini'):
         try:
             found[key] = config.getboolean('privacy', key, fallback=False)
         except ValueError:
-            raise ValueError(f"config.ini [privacy] {key} must be yes or no, not "
-                             f"'{config.get('privacy', key)}'.") from None
+            _found(problems, ValueError(f"config.ini [privacy] {key} must be yes or no, not "
+                                        f"'{config.get('privacy', key)}'."))
     return found
 
 
@@ -3177,11 +3184,14 @@ def set_report(key, state, path='config.ini'):
     _set_line('reports', reports_section(), key, state, path)
 
 
-def read_review_language(path='config.ini'):
-    """config.ini [reports] strategy_check_language: 'en', 'de' or 'fr'; anything else or a missing line is 'en'."""
+def read_review_language(path='config.ini', problems=None):
+    """config.ini [reports] strategy_check_language: 'en', 'de' or 'fr'; anything else or a missing line is 'en'. The former is
+    named in problems (a list)."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     value = config.get('reports', 'strategy_check_language', fallback='en').strip().lower()
+    if value not in REVIEW_LANGUAGES and problems is not None:
+        problems.append('config.ini [reports] strategy_check_language is not en, de or fr')
     return value if value in REVIEW_LANGUAGES else 'en'
 
 
@@ -3255,27 +3265,77 @@ def _clock(text, key):
     return f"{int(match.group(1)):02d}:{match.group(2)}"
 
 
-def read_schedule(path='config.ini'):
+def _found(problems, error):
+    """One wrong setting: raised (the start of CaSa), or kept in the list problems, so that /status names all of them.
+    Both use the same reader, so they can never judge a line differently."""
+    if problems is None:
+        raise error
+    problems.append(file_error_text(error))
+
+
+def read_schedule(path='config.ini', problems=None):
     """Times from config.ini [schedule] (missing keys: the defaults). daily_analysis is a sorted list,
-    the others one time each. ValueError for a wrong time."""
+    the others one time each. ValueError for a wrong time (problems: see _found)."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     times = {}
     for key, default in SCHEDULE_DEFAULTS.items():
         value = config.get('schedule', key, fallback=default).strip() or default
-        if key == 'daily_analysis':
-            times[key] = sorted({_clock(part, key) for part in value.split(',') if part.strip()})
-            if not times[key]:
-                raise ValueError("config.ini [schedule] daily_analysis: at least one time is needed")
-        elif key == 'trading_result':   # "Sunday 12:00" -> ('sunday', '12:00')
-            day, _, clock = value.partition(' ')
-            if day.strip().lower() not in WEEKDAYS:
-                raise ValueError(f"config.ini [schedule] trading_result: '{value}' is not a day and time "
-                                 "like Sunday 12:00")
-            times[key] = (day.strip().lower(), _clock(clock, key))
-        else:
-            times[key] = _clock(value, key)
+        try:
+            if key == 'daily_analysis':
+                times[key] = sorted({_clock(part, key) for part in value.split(',') if part.strip()})
+                if not times[key]:
+                    raise ValueError("config.ini [schedule] daily_analysis: at least one time is needed")
+            elif key == 'trading_result':   # "Sunday 12:00" -> ('sunday', '12:00')
+                day, _, clock = value.partition(' ')
+                if day.strip().lower() not in WEEKDAYS:
+                    raise ValueError(f"config.ini [schedule] trading_result: '{value}' is not a day and time "
+                                     "like Sunday 12:00")
+                times[key] = (day.strip().lower(), _clock(clock, key))
+            else:
+                times[key] = _clock(value, key)
+        except ValueError as error:
+            _found(problems, error)
     return times
+
+
+def read_alert_limits(path='config.ini', problems=None):
+    """config.ini [alertsconfig]: {'seven_day_price_change', 'previous_alarm_change', 'total_loss_limit'} as numbers.
+    A missing, unreadable or impossible value raises (problems: see _found)."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    limits = {}
+    for key in ('seven_day_price_change', 'previous_alarm_change', 'total_loss_limit'):
+        try:
+            limits[key] = config.getfloat('alertsconfig', key)
+        except configparser.NoSectionError as error:
+            _found(problems, error)
+            return limits
+        except configparser.Error as error:
+            _found(problems, error)
+        except ValueError:
+            _found(problems, ValueError(f"config.ini [alertsconfig] {key} is empty or no number (e.g. "
+                                        f"{key} = {-5 if key == 'total_loss_limit' else 1})"))
+    if not all(math.isfinite(value) for value in limits.values()):
+        _found(problems, ValueError('Alarm values must be finite numbers.'))
+    if any(limits.get(key, 0) < 0 for key in ('seven_day_price_change', 'previous_alarm_change')):
+        _found(problems, ValueError('Alarm thresholds must not be negative.'))
+    if limits.get('total_loss_limit', -1) >= 0:
+        _found(problems, ValueError('total_loss_limit must be negative, e.g. -5 (= alarm at a total P&L below -5 %).'))
+    return limits
+
+
+def read_telegram(path='config.ini', problems=None):
+    """config.ini [telegram]: {'token', 'chat_id'}. A missing or empty one raises, without its value (problems: see _found)."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    if not config.read(path, encoding='utf-8-sig'):
+        raise FileNotFoundError('config.ini not found')
+    found = {}
+    for key in ('token', 'chat_id'):
+        found[key] = config.get('telegram', key, fallback='').strip()
+        if not found[key]:
+            _found(problems, ValueError(f'config.ini [telegram] {key} is missing or empty.'))
+    return found
 
 
 def update_config(path='config.ini'):
@@ -3426,9 +3486,9 @@ def update_config(path='config.ini'):
     return changes
 
 
-def read_alert_settings(path='config.ini', scopes=False):
+def read_alert_settings(path='config.ini', scopes=False, problems=None):
     """Kinds from config.ini [alerts] (required, see ensure_alert_section): {key: (stocks, crypto)};
-    scopes=True: {key: 'all' or 'portfolio_only'} (who gets the signal)."""
+    scopes=True: {key: 'all' or 'portfolio_only'} (who gets the signal). problems: see _found."""
     config = configparser.ConfigParser(interpolation=None)
     if not config.read(path, encoding='utf-8-sig'):
         raise FileNotFoundError(f"{path} not found.")
@@ -3436,10 +3496,13 @@ def read_alert_settings(path='config.ini', scopes=False):
         raise ValueError(f"{path}: section [alerts] is missing (it is created at the start of CaSa).")
     settings = {}
     for key in ALERTS:
-        if not config.has_option('alerts', key):
-            raise ValueError(f"{path} [alerts]: line '{key}' is missing (it is added at the start of CaSa).")
-        kinds, scope, _old = parse_alert_value(key, config.get('alerts', key))
-        settings[key] = scope if scopes else kinds
+        try:
+            if not config.has_option('alerts', key):
+                raise ValueError(f"{path} [alerts]: line '{key}' is missing (it is added at the start of CaSa).")
+            kinds, scope, _old = parse_alert_value(key, config.get('alerts', key))
+            settings[key] = scope if scopes else kinds
+        except ValueError as error:
+            _found(problems, error)
     return settings
 
 
@@ -3464,6 +3527,91 @@ def set_alert_setting(key, asset_type, kind, path='config.ini'):
         crypto = kind
     lines[index] = alert_line(key, (stock, crypto), scope)
     _write_lines(path, lines)
+
+
+# ── The checks of the user's files for /status ────────────────────────────
+# title: the part of CaSa; text: what is wrong (lines); fix: what to do; stops: CaSa would not start again with it.
+FileProblem = namedtuple('FileProblem', 'title text fix stops', defaults=(False,))
+_THEN_RESTART = 'Then send /restart.'
+
+
+def check_config(path='config.ini'):
+    """Every setting of config.ini, read by the functions CaSa itself uses: [FileProblem] in two lists, ('settings', 'alerts').
+    No key or token is quoted."""
+    settings, alerts = [], []
+    try:
+        read_telegram(path, problems=[])   # is the file there and readable at all?
+    except FileNotFoundError:
+        return [FileProblem('config.ini', ['config.ini is missing.'], 'Put the file back: CaSa cannot start without it.', True)], []
+    except (OSError, ValueError, configparser.Error) as error:
+        return [FileProblem('config.ini', [file_error_text(error)], 'Correct this place in config.ini. CaSa cannot start again '
+                            'before that.', True)], []
+
+    def language(path, problems):
+        read_review_language(path, problems)
+    checks = (
+        (settings, 'Telegram', read_telegram, 'Enter it in config.ini. Without it CaSa cannot start again.', True),
+        (settings, 'Privacy', read_privacy, 'Use yes or no, or tap /settings → Privacy. Until then your amounts are hidden.', False),
+        (settings, 'Reports', read_reports, 'Choose it in /notifications → Reports.', False),
+        (settings, 'Strategy check', language, 'Use en, de or fr. Until then it is English.', False),
+        (settings, 'Dark mode', read_picture_mode, 'Tap Dark mode or Light mode in /settings.', False),
+        (settings, 'Features in test', read_beta, f'Use yes or no. {_THEN_RESTART}', True),
+        (alerts, 'Alarm limits', read_alert_limits, f'Enter a number as in the example. {_THEN_RESTART}', True),
+        (alerts, 'Alarms and infos', read_alert_settings, 'Correct the line, or set it in /notifications → Signals.', True),
+        (alerts, 'Schedule', read_schedule, f'Use a time between 00:00 and 23:59. {_THEN_RESTART}', True))
+    for found, title, read, fix, stops in checks:
+        problems = []
+        try:
+            read(path, problems=problems)
+        except (OSError, ValueError, configparser.Error) as error:   # e.g. the whole section is missing
+            problems.append(file_error_text(error))
+        if problems:
+            if title == 'Features in test':   # a wrong betaupdates counts as no, the other two stop the start
+                stops = any('betaupdates' not in text for text in problems)
+            found.append(FileProblem(title, problems, fix, stops))
+    return settings, alerts
+
+
+def check_transactions(assets=None):
+    """(rows, FileProblem or None): every line of transactions.csv and, for each asset, that no more is sold than bought.
+    assets: the assets of assets.ini, to name a position without prices."""
+    try:
+        rows = read_transactions()
+        for kind, symbol in sorted({(row['type'], row['symbol']) for row in rows if row['action'] != 'watchlist'}):
+            apply_transactions(CryptoStock(symbol, symbol, kind), rows)
+    except (OSError, ValueError) as error:
+        text, fix = transactions_problem(error)
+        fix = fix.removeprefix('What to do: ').removesuffix(' CaSa does not change the file.')
+        return None, FileProblem('Transactions', [text, 'Until it is corrected, plans and stops are not checked.'],
+                                 fix[0].upper() + fix[1:])
+    lost = sorted(symbol.upper() for kind, symbol in held_assets(rows) if assets is not None and (kind, symbol) not in assets)
+    if lost:
+        return rows, FileProblem('Positions without prices', [f"You hold {', '.join(lost)}, but assets.ini does not have it: no profit "
+                                 'and loss, no Loss limit.'], 'Add it with /new_asset.')
+    return rows, None
+
+
+def check_strategy(assets=None):
+    """(targets, own text, risk profile, FileProblem or None) of strategy.txt."""
+    try:
+        targets, text = read_strategy()
+        profile = read_risk_profile()
+    except (OSError, ValueError) as error:
+        return {}, '', None, FileProblem('Investment strategy', [file_error_text(error) if not isinstance(error, UnicodeError) else
+                                         f'strategy.txt: {file_error_text(error)}'], 'Correct this place in strategy.txt.')
+    problems, fixes = [], []
+    if targets_too_high(targets):
+        problems.append(targets_too_high(targets))
+        fixes.append('Lower a target in /strategy.')
+    lost = [symbol.upper() for kind, symbol in targets if assets is not None and (kind, symbol) not in assets]
+    if lost:
+        problems.append(f"Target without an asset in assets.ini: {', '.join(lost)}.")
+        fixes.append('Add the asset with /new_asset, or delete the line in strategy.txt.')
+    word = re.search(r'^\s*risk profile\s*[:=]\s*([a-z-]+)\s*\.?\s*$', text, re.IGNORECASE | re.MULTILINE)   # one word CaSa does not know
+    if word:
+        problems.append(f"Risk profile '{word.group(1)}' is unknown.")
+        fixes.append(f"Use {', '.join(RISK_PROFILES)}.")
+    return targets, text, profile, FileProblem('Investment strategy', problems, ' '.join(fixes)) if problems else None
 
 
 # ── Sent alarms and reminders (sent_alarms.json) ──────────────────────────
@@ -3850,7 +3998,7 @@ PATTERN_LABEL_HEADER = ['judged', 'id', 'type', 'symbol', 'name', 'pattern', 'st
                         'file']
 
 
-def read_beta(path='config.ini'):
+def read_beta(path='config.ini', problems=None):
     """config.ini [beta]: {'patterntraining': bool, 'phases': bool, 'betaupdates': bool} (missing = no). A value
     other than yes/no (on/off, true/false, 1/0) raises ValueError - except for betaupdates: an unreadable value
     there means the stable versions (the safe side) and is only logged."""
@@ -3861,13 +4009,13 @@ def read_beta(path='config.ini'):
         try:
             found[key] = config.getboolean('beta', key, fallback=False)
         except ValueError:
-            if key == 'betaupdates':
+            if key == 'betaupdates' and problems is None:
                 func.log_print(f"config.ini [beta] betaupdates must be yes or no, not "
                                f"'{config.get('beta', key)}': only stable versions are offered", 'WARN')
                 found[key] = False
                 continue
-            raise ValueError(f"config.ini [beta] {key} must be yes or no, not "
-                             f"'{config.get('beta', key)}'.") from None
+            _found(problems, ValueError(f"config.ini [beta] {key} must be yes or no, not "
+                                        f"'{config.get('beta', key)}'."))
     return found
 
 

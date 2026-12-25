@@ -49,13 +49,7 @@ CSV_HEADER = cl.CSV_HEADER   # qty, price, net amount, ...
 
 
 def _load_config() -> Dict[str, str]:
-    # like the main program: a comment after a value is not part of the value, "%" is a normal character
-    cfg = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
-    if not cfg.read("config.ini", encoding="utf-8-sig"):
-        raise FileNotFoundError("config.ini not found")
-    token = cfg.get("telegram", "token")
-    chat_id = cfg.get("telegram", "chat_id")
-    return {"token": token, "chat_id": str(chat_id)}
+    return cl.read_telegram()   # the same check as in /status
 
 
 def _authorized(update: Update, chat_id: str) -> bool:

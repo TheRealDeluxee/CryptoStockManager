@@ -254,7 +254,7 @@ Ideas that are only built when a test or a precondition allows it.
   has confirmed it. If CaSa restarts while Telegram cannot be reached, the message follows afterwards. Only when CaSa stops
   while a message is being sent can it come twice; it then says so.
 - [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
-  failing.
+  failing, and `/status` as a system check that names each issue with what to do.
 
 </details>
 

@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- `/status` is a system check: issues first, each with its cause and what to do; then Configuration, Services, Operation and Optional features; the figures are folded. It shows the time of the check
+- `/status` checks all of `config.ini` with the rules of the start and names every wrong value at once, and looks into `assets.ini`, `transactions.csv`, `strategy.txt`, plans, events and `ai_prompt.txt` instead of saying "All 5 files readable"
+- A function that is not set up (key, strategy, plans, events) is marked ➖ and no issue; one that is set up but faulty is named
+- `/status` tells a refused key or an unknown symbol from a service that does not answer right now
+- An empty `token` or `chat_id` in `config.ini` is named at the start
+
 ## [0.1.43b28] – 2026-12-25 (beta)
 
 ### Changed

@@ -23,6 +23,7 @@ import traceback
 import types
 import urllib.parse
 import uuid
+from collections import namedtuple
 from queue import Empty
 
 import pandas as pd
@@ -2137,6 +2138,294 @@ def mark_then_send(short, step, mark, send, buttons=None, priority=1, html_forma
     func.outbox_release(reserve)
 
 
+# ── /status: the system check (the user, 25/12/2026) ──────────────────────
+# One result. state: 'ok', 'off' (not set up or not run yet, no problem) or 'warn'; text: the line of the checklist, for 'warn' the
+# reason (lines); fix: what to do; rank: 0 = alarms or the next start are at stake, 1 = a function is faulty, 2 = passes by itself.
+Check = namedtuple('Check', 'group state text title fix rank', defaults=('', '', 1))
+STATUS_GROUPS = ('Configuration', 'Services', 'Operation', 'Optional features')
+STATUS_LINES = 4      # lines per problem, the rest is counted
+STATUS_LENGTH = 4000   # visible characters: Telegram takes 4096, a longer message would lose its layout
+
+
+def warn(group, title, text, fix, rank=1):
+    return Check(group, 'warn', [text] if isinstance(text, str) else list(text), title, fix, rank)
+
+
+def count_word(number, word):
+    return f"{number} {word}{'' if number == 1 else 's'}"
+
+
+def status_text(checks, head, end, folded):
+    """The message of /status in Telegram HTML. Too long for one message: without the folded part, then with fewer problems -
+    how many are missing is said."""
+    problems = sorted((check for check in checks if check.state == 'warn'), key=lambda check: check.rank)
+
+    def block(check):
+        lines = check.text[:STATUS_LINES]
+        lines += [f"… and {len(check.text) - STATUS_LINES} more"] if len(check.text) > STATUS_LINES else []
+        return ['', f"<b>{html.escape(check.title)}</b>", *map(html.escape, lines), *([f"→ {html.escape(check.fix)}"] if check.fix else [])]
+
+    groups = []
+    for group in STATUS_GROUPS:
+        lines = [f"{'✅' if check.state == 'ok' else '➖'} {html.escape(check.text)}" for check in checks
+                 if check.group == group and check.state != 'warn']
+        groups += ['', f'<b>{group}</b>', *lines] if lines else []
+    details = ['', f'<blockquote expandable><b>Details</b>\n{folded}</blockquote>'] if folded else []
+
+    def message(shown, details):
+        if problems:
+            top = [f"⚠ <b>{count_word(len(problems), 'issue')} found</b>", *(line for check in shown for line in block(check))]
+            if len(shown) < len(problems):
+                top += ['', f"… and {len(problems) - len(shown)} more. Solve these first, then send /status again."]
+        else:
+            top = ['✅ <b>All required checks passed</b>']
+        return '\n'.join([*head, '', *top, *groups, *details, *end])
+    for shown, below in [(problems, details), *((problems[:number], []) for number in range(len(problems), 0, -1))]:
+        text = message(shown, below)
+        if func.telegram_length(text) <= STATUS_LENGTH:
+            break
+    return text
+
+
+def file_checks():
+    """Configuration: config.ini, assets.ini and transactions.csv, by the readers CaSa itself uses."""
+    group, checks = 'Configuration', []
+    settings, alerts = cl.check_config()
+    for found, good in ((settings, 'Settings valid'), (alerts, 'Alerts and schedules valid')):
+        checks += [warn(group, problem.title, problem.text, problem.fix, 0 if problem.stops else 1) for problem in found]
+        if not found and not any(problem.title == 'config.ini' for problem in settings):
+            checks.append(Check(group, 'ok', good))
+    assets = known_assets()
+    if assets is None:
+        try:
+            cl.read_assets()
+        except (OSError, ValueError, configparser.Error) as error:
+            missing = isinstance(error, (cl.NoAssetsError, FileNotFoundError))
+            checks.append(warn(group, 'Assets', cl.file_error_text(error),
+                               'Add one with /new_asset.' if isinstance(error, cl.NoAssetsError) else
+                               'Put the file back: CaSa cannot start without it.' if missing else
+                               'Correct this place in assets.ini. CaSa cannot start again before that.', 0))
+    else:
+        checks.append(Check(group, 'ok', 'Assets valid'))
+    rows, problem = cl.check_transactions(assets)
+    if problem:
+        checks.append(warn(group, problem.title, problem.text, problem.fix, 0))
+    if rows is not None and (cl.has_trades(rows) or not problem):
+        checks.append(Check(group, *(('ok', 'Transactions valid') if cl.has_trades(rows) else ('off', 'No transactions yet'))))
+    doubled = cl.doubled_user_files(func.PROGRAM_DIR)
+    if doubled:   # an old copy next to the one in data (e.g. from an old setup wizard)
+        checks.append(warn(group, 'Old copies of your files', f"Not used, in the CaSa folder instead of {cl.DATA_DIR}: {', '.join(doubled)}",
+                           f'Delete the old ones, or move your changes to {cl.DATA_DIR}.'))
+    return checks
+
+
+def known_assets():
+    """The assets of assets.ini, None when it cannot be used (its own line says why; what needs it is then not checked)."""
+    try:
+        return cl.read_assets()
+    except (OSError, ValueError, configparser.Error):
+        return None
+
+
+def optional_checks():
+    """Optional features: strategy, plans, dates and the template of the Guide. Not set up is no problem, damaged is one."""
+    group, checks, assets = 'Optional features', [], known_assets()
+    targets, text, profile, problem = cl.check_strategy(assets)
+    if problem:
+        checks.append(warn(group, problem.title, problem.text, problem.fix))
+    else:
+        parts = [part for part in (count_word(len(targets), 'target') if targets else '', 'own rules' if text else '') if part]
+        checks.append(Check(group, 'ok', f"Investment strategy: {', '.join(parts)}") if parts
+                      else Check(group, 'off', 'Investment strategy not defined'))
+    today = datetime.date.today()
+    for file, title, read, count, word, none, way in (
+            ('planalert.ini', 'Trading plans', cl.read_plans, lambda plan: plan['status'] != 'ended', 'trading plan',
+             'No trading plans', '/plan_alert'),
+            ('events.ini', 'Events', cl.read_events, lambda event: event['date'] >= today, 'upcoming event', 'No events scheduled', '/event_alert')):
+        if assets is None:   # their assets are not known
+            checks.append(Check(group, 'off', f'{title} not checked: assets.ini'))
+            continue
+        problems = []
+        try:   # one faulty entry: the others still work
+            found = read(problems=problems)
+        except (OSError, ValueError, configparser.Error) as error:
+            reason = cl.file_error_text(error)
+            checks.append(warn(group, title, [reason if file in reason else f'{file}: {reason}', 'Until it is corrected, none of them is checked.'],
+                               f'Correct this place in {file}.', 0))
+            continue
+        lines = [f"{entry['name']} is not in assets.ini, not checked" if entry['missing'] else entry['text']
+                 for entry in problems if not entry['done']]
+        if lines:
+            checks.append(warn(group, title, lines, f"{'Add the asset with /new_asset, or delete' if any(e['missing'] for e in problems) else 'Correct'} "
+                               f"the entry {'in ' + way if any(e['missing'] for e in problems) else 'in ' + file}.", 0))
+        number = sum(map(count, found))
+        if number or not lines:
+            checks.append(Check(group, 'ok', count_word(number, word)) if number else Check(group, 'off', none))
+    try:
+        template = cl.read_ai_prompt()
+    except (OSError, ValueError) as error:
+        checks.append(warn(group, 'Guide template', f'ai_prompt.txt: {cl.file_error_text(error)}', 'Correct the file, or delete it: CaSa then '
+                           'writes its own template again.'))
+        return checks
+    if template in (None, AI_PROMPT_TEMPLATE.strip()):
+        checks.append(Check(group, 'ok', 'Guide template: standard'))
+    elif not set(re.findall(r'\{(\w+)\}', AI_PROMPT_TEMPLATE)) & set(re.findall(r'\{(\w+)\}', template)):
+        checks.append(warn(group, 'Guide template', 'Your ai_prompt.txt has no placeholder such as {closes}: the Guide gets no figures.',
+                           'Put the placeholders back, or delete the file: CaSa then writes its own template again.'))
+    else:
+        checks.append(Check(group, 'ok', 'Guide template: your own'))
+    return checks
+
+
+def no_answer(error):
+    """True when a service is only not reachable right now (no connection, too busy, a fault on its side)."""
+    code = getattr(getattr(error, 'response', None), 'status_code', None)
+    return func.is_network_error(error) or code == 429 or (code or 0) >= 500
+
+
+def service_checks(manager):
+    """Services: one free request to each. A refused key or an unknown symbol needs the user, a service that does not answer does
+    not. No request costs money, no key is shown."""
+    group = 'Services'
+    checks = [Check(group, 'ok', 'Telegram connected') if manager.bot_alive() else
+              warn(group, 'Telegram', 'The Telegram bot has stopped.', 'Send /restart, or start CaSa again.', 0)]
+
+    def waiting(name, effect):
+        return warn(group, name, f'{name} does not answer right now. {effect}', 'Nothing to do: CaSa tries again by itself.', 2)
+    for name, items, kind in (('Yahoo Finance', manager.stock_items_hd, 'stock'), ('CoinGecko', manager.crypto_items_hd, 'crypto')):
+        if not items:
+            continue
+        symbol = items[0].symbol.upper() if kind == 'stock' else items[0].symbol.lower()
+        try:
+            func.current_price(symbol, kind)
+            checks.append(Check(group, 'ok', f'{name} available'))
+        except Exception as error:   # any failure of the source is the result of the test
+            func.log_print(f'/status: {name} {symbol}: {error}', func.level_of(error))
+            checks.append(waiting(name, 'New prices come later.') if no_answer(error) else
+                          warn(group, name, f'{name} gave no price for {symbol}.', f'If it stays like this, check {symbol} in assets.ini.'))
+    # Binance: only the day's high and low for the chart's volume profile (the pairs in assets.ini)
+    if func.binance_pairs_ini:
+        try:
+            func.binance_check(manager.crypto_items_hd[0].symbol.lower() if manager.crypto_items_hd else None)
+            checks.append(Check(group, 'ok', 'Binance available'))
+        except LookupError as error:   # a pair of assets.ini that Binance does not know
+            checks.append(warn(group, 'Binance', f'Binance {error}. The charts work without it.', 'Correct or remove the pair in assets.ini.', 2))
+        except Exception as error:
+            func.log_print(f'/status: Binance: {error}', func.level_of(error))
+            checks.append(waiting('Binance', 'The charts work without it.'))
+    for name, section, key, test in (('CoinGecko', 'coingecko', func.coingecko_api_key, func.coingecko_check),
+                                     ('Claude', 'anthropic', func.anthropic_api_key, func.claude_check)):
+        label = f'{name} API key'
+        if not key:
+            checks.append(Check(group, 'off', f'{label} not configured'))
+            continue
+        try:
+            test()
+            checks.append(Check(group, 'ok', f'{label} accepted'))
+        except PermissionError:
+            checks.append(warn(group, label, f'{name} refuses the key.',
+                               f"Enter a valid key in config.ini [{section}], or leave it empty. Then send /restart."))
+        except LookupError as error:
+            checks.append(warn(group, label, f'The {error}.', f'Correct model in config.ini [{section}]. Then send /restart.'))
+        except Exception as error:   # the key could not be tested
+            func.log_print(f'/status: {label}: {error}', func.level_of(error))
+            checks.append(warn(group, label, f'The key could not be tested: {name} does not answer right now.', 'Nothing to do now. Try /status again later.', 2)
+                          if no_answer(error) else warn(group, label, f'The key could not be tested ({type(error).__name__}).',
+                                                        '📄 Show log file names the reason.'))
+    return checks
+
+
+def operation_checks(manager):
+    """Operation: the analyses, prices, jobs, the computer, the log and the packages: (checks, details). What works is one short
+    line; its figures stand in the details."""
+    group, checks, now = 'Operation', [], time.time()
+    details = {'Watched': [], 'Last runs': [], 'Computer': [], 'Log': []}
+    look = '📄 Show log file names the reason.'
+    limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
+    expected = {'crypto 100h': manager.crypto_items_hh, 'crypto 100d': manager.crypto_items_hd, 'stocks 100d': manager.stock_items_hd}
+    late, waiting = [], []
+    for key, name in manager.RUN_NAMES.items():
+        if key not in manager.last_runs:
+            if expected[key]:   # a time that has passed since the start without a run: no longer "not yet"
+                overdue = now - manager.started > limits[key] * 3600 if key in limits else stocks_overdue(manager)
+                (late if overdue else waiting).append(f'{name}: not run yet')
+            continue
+        when, ok, total = manager.last_runs[key]
+        details['Last runs'].append(f'{name} {short_time(when)}, {ok}/{total} ok')
+        overdue = now - when > limits[key] * 3600 if key in limits else stocks_overdue(manager)
+        if ok < total or overdue:
+            late.append(details['Last runs'][-1] + (', overdue' if overdue else ''))
+    if late:
+        checks.append(warn(group, 'Analyses', late, f'CaSa tries again with the next run. {look}', 0))
+    elif manager.last_runs:
+        checks.append(Check(group, 'ok', 'Analyses up to date'))
+    if waiting and not late:
+        checks += [Check(group, 'off', line) for line in waiting]
+    # the check of the loaded prices in the last runs (data_quality): one line per asset with a note
+    notes = sorted(set(getattr(manager, 'data_notes', {}).values()))
+    if notes:
+        checks.append(warn(group, 'Prices', [f"{name}: {text.removeprefix('Data note: ')}" for name, text in notes],
+                           'CaSa checks again with the next run. If it stays, check the symbol in assets.ini.'))
+    elif manager.last_runs:
+        checks.append(Check(group, 'ok', 'Prices without notes'))
+    for (state, text), title, fix in [*((check, 'Night data', 'CaSa tries again tonight.') for check in night_checks(manager)),
+                                      *((check, 'Daily jobs', 'CaSa tries again tomorrow.' if 'no answer' in check[1] else look)
+                                        for check in job_checks(manager))]:
+        checks.append(warn(group, title, text, fix, 2 if 'no answer' in text or title == 'Night data' else 1) if state == 'warn'
+                      else Check(group, state, text))
+    max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
+    crypto, stock = len(manager.crypto_items_hd), len(manager.stock_items_hd)
+    watched = f'{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks'
+    details['Watched'].append(watched)
+    if crypto > max_crypto or stock > MAX_STOCKS:
+        checks.append(warn(group, 'Too many assets', f'{watched}: analyses may fail.', 'Switch some off: /notifications → Watchlist.'))
+    # the computer: one line when all is well, the figures in the details
+    before = len(checks)
+    disk = shutil.disk_usage('.')
+    free = disk.free / 1e9
+    figures = [(f'Disk: {free:.1f} of {disk.total / 1e9:.0f} GB free', free < 1, 'below 1 GB', 'Free some space on it.', 0)]
+    if not os.access('.', os.W_OK):   # e.g. a damaged SD card that the system has switched to read-only
+        checks.append(warn(group, 'Files', f'CaSa cannot write to its folder {cl.DATA_DIR}: settings, plans and journals are not saved.',
+                           'Check the rights of the folder and the disk or SD card.', 0))
+    journals = cl.unreadable_files(('alarm_journal.csv', 'guide_journal.csv'))
+    if journals:
+        checks.append(warn(group, 'Journals', f"{', '.join(journals)}: not saved as UTF-8, nothing new is added.",
+                           'Open the file in a text editor and save it with the encoding UTF-8.'))
+    memory, total = process_memory(), system_memory_total()   # memory of CaSa: much more = probably a leak
+    if memory:
+        figures.append((f'Memory: {memory:,.0f} of {total:,.0f} MB' if total else f'Memory: {memory:,.0f} MB', memory >= 1024, '1 GB or more',
+                        'Send /restart.', 1))
+    load = cpu_load()
+    if load is not None:
+        figures.append((f'CPU load: {load:.0f} %', load >= 90, '90 % or more', 'Normal during an analysis. Try /status again later.', 2))
+    temperature = cpu_temperature()
+    if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
+        figures.append((f'CPU temperature: {temperature:.0f} °C', temperature >= 80, '80 °C or more', 'Give the device more air or a fan.', 1))
+    for line, bad, limit, fix, rank in figures:
+        details['Computer'].append(line)
+        if bad:
+            checks.append(warn(group, line.partition(':')[0], f'{line} ({limit})', fix, rank))
+    if len(checks) == before:
+        checks.append(Check(group, 'ok', 'Computer ok'))
+    critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
+    if since:   # critical errors need you, new errors a look; warnings and network problems CaSa gets over
+        details['Log'] = [f'Since {since:%d/%m}:', f'Critical errors: {critical}', f'Errors: {errors}', f'Warnings: {warnings}',
+                          f'Network problems: {network}']
+        new = recent_errors()
+        lines = ([f'Critical errors since {since:%d/%m}: {critical}'] if critical else []) + ([f'New errors in 24 hours: {new}'] if new else [])
+        checks.append(warn(group, 'Log', lines, f'{look} Once solved, clear it: the count starts again.') if lines
+                      else Check(group, 'ok', 'No new errors in the log'))
+    libs = [text for state, text in version_checks() if state == 'warn']
+    checks.append(warn(group, 'Python and packages', libs, 'Use the button below, or update CaSa.' if any(
+        'update ' in text or 'newer than tested' in text for text in libs) else 'Update CaSa (/update), or run the setup again.') if libs
+                  else Check(group, 'ok', 'Python and packages ok'))
+    try:
+        details['Watched'].append(count_word(len(cl.read_transactions()), 'transaction'))
+    except (OSError, ValueError):   # named above
+        pass
+    return checks, details
+
+
 class CryptoStockManager:
     def __init__(self, config_file_path="config.ini", output_dir="plots"):
         self.output_dir = output_dir
@@ -2172,23 +2461,10 @@ class CryptoStockManager:
         func.commodities = cl.read_commodities()   # [commodities]: no company figures, a group of their own
         func.binance_pairs_ini = cl.read_binance_pairs()   # Binance pair per crypto (assets.ini, last field)
         cl.read_schedule(config_file_path)   # a wrong time in [schedule] stops the start with a clear message
-        values = {}
-        for key in ('seven_day_price_change', 'previous_alarm_change', 'total_loss_limit'):
-            try:
-                values[key] = config.getfloat('alertsconfig', key)
-            except ValueError:
-                raise ValueError(f"config.ini [alertsconfig] {key} is empty or no number (e.g. "
-                                 f"{key} = {-5 if key == 'total_loss_limit' else 1})") from None
-        func.seven_day_price_change = values['seven_day_price_change']
-        func.previous_alarm_change = values['previous_alarm_change']
-        func.total_loss_limit = values['total_loss_limit']
-        limits = (func.seven_day_price_change, func.previous_alarm_change, func.total_loss_limit)
-        if not all(math.isfinite(value) for value in limits):
-            raise ValueError('Alarm values must be finite numbers.')
-        if func.seven_day_price_change < 0 or func.previous_alarm_change < 0:
-            raise ValueError('Alarm thresholds must not be negative.')
-        if func.total_loss_limit >= 0:
-            raise ValueError('total_loss_limit must be negative, e.g. -5 (= alarm at a total P&L below -5 %).')
+        limits = cl.read_alert_limits(config_file_path)   # a wrong value stops the start; /status uses the same check
+        func.seven_day_price_change = limits['seven_day_price_change']
+        func.previous_alarm_change = limits['previous_alarm_change']
+        func.total_loss_limit = limits['total_loss_limit']
         # Optional CoinGecko demo key: used if set, otherwise the free public access
         func.telegram_token = config.get('telegram', 'token', fallback='').strip()   # only for mask_secrets
         func.coingecko_api_key = config.get('coingecko', 'api_key', fallback='').strip()
@@ -2703,133 +2979,15 @@ class CryptoStockManager:
     RUN_NAMES = {'crypto 100h': 'Crypto hourly', 'crypto 100d': 'Crypto daily', 'stocks 100d': 'Stocks daily'}
 
     def _status_checks(self):
-        """/status as a small health check: (checks, facts). checks = (state, text) for what CaSa really tests
-        now: the bot, each analysis, the night data, the scheduled jobs, the asset limits, the files, the disk, memory, CPU load and temperature, errors
-        in the log, one live price from Yahoo, CoinGecko and Binance (and the Binance pairs of assets.ini), the
-        CoinGecko and Claude keys (free requests),
-        Python and the packages (version_checks); state 'ok', 'warn' or 'off' (not run yet, no problem).
-        facts = short figures without a test (transactions, plans, dates, a missing key)."""
-        checks, facts, now = [], [], time.time()
-        checks.append(('ok', 'Telegram bot running') if self.bot_alive() else ('warn', 'Telegram bot stopped'))
-        limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
-        expected = {'crypto 100h': self.crypto_items_hh, 'crypto 100d': self.crypto_items_hd,
-                    'stocks 100d': self.stock_items_hd}
-        for key, name in self.RUN_NAMES.items():
-            if key not in self.last_runs:
-                if expected[key]:   # a time that has passed since the start without a run: no longer "not yet"
-                    late = now - self.started > limits[key] * 3600 if key in limits else stocks_overdue(self)
-                    checks.append(('warn' if late else 'off', f"{name}: not run yet"))
-                continue
-            when, ok, total = self.last_runs[key]
-            text = f"{name} {short_time(when)}, {ok}/{total} ok"
-            overdue = now - when > limits[key] * 3600 if key in limits else stocks_overdue(self)
-            checks.append(('warn', text + (', overdue' if overdue else '')) if ok < total or overdue else ('ok', text))
-        # the check of the loaded prices in the last runs (data_quality): one line per asset with a note
-        notes = sorted(set(getattr(self, 'data_notes', {}).values()))
-        checks += [('warn', f"Prices {name}: {text.removeprefix('Data note: ')}") for name, text in notes]
-        if self.last_runs and not notes:
-            checks.append(('ok', 'Price data without notes'))
-        checks += night_checks(self) + job_checks(self)
-        max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
-        crypto, stock = len(self.crypto_items_hd), len(self.stock_items_hd)
-        if crypto > max_crypto or stock > MAX_STOCKS:   # the counts are in the head, as in the start message
-            checks.append(('warn', f"Too many assets: {crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"))
-        readable, values = [], {}
-        files = (('assets.ini', cl.read_assets), ('transactions.csv', cl.read_transactions),
-                 ('planalert.ini', cl.read_plans), ('events.ini', cl.read_events), ('strategy.txt', cl.read_targets))
-        for name, read in files:
-            try:
-                if name in ('planalert.ini', 'events.ini'):   # one faulty entry: the others still work
-                    problems = []
-                    values[name] = read(problems=problems)
-                    checks += [('warn', f"{name}: {problem['name']} is not in assets.ini, not checked" if problem['missing']
-                                else problem['text']) for problem in problems if not problem['done']]
-                else:
-                    values[name] = read()
-                readable.append(name)
-            except (OSError, UnicodeError, ValueError, configparser.Error) as error:
-                checks.append(('warn', f"{name} not readable: {cl.file_error_text(error)}"))
-        doubled = cl.doubled_user_files(func.PROGRAM_DIR)
-        if doubled:   # an old copy next to the one in data (e.g. from an old setup wizard)
-            checks.append(('warn', f"Not used, in the CaSa folder instead of {cl.DATA_DIR}: {', '.join(doubled)}"))
-        if readable:   # the names only of a file that cannot be read (line above)
-            checks.append(('ok', f"All {len(files)} files readable" if len(readable) == len(files)
-                           else f"{len(readable)} of {len(files)} files readable"))
-        disk = shutil.disk_usage('.')
-        free = disk.free / 1e9
-        checks.append(('warn' if free < 1 else 'ok', f"Disk: {free:.1f} of {disk.total / 1e9:.0f} GB free"
-                                                      + (' (below 1 GB)' if free < 1 else '')))
-        memory, total = process_memory(), system_memory_total()   # memory of CaSa: much more = probably a leak
-        if memory:
-            text = f"Memory: {memory:,.0f} of {total:,.0f} MB" if total else f"Memory: {memory:,.0f} MB"
-            checks.append(('warn', text + ' (1 GB or more)') if memory >= 1024 else ('ok', text))
-        load = cpu_load()
-        if load is not None:
-            checks.append(('warn', f"CPU load: {load:.0f} % (90 % or more)") if load >= 90
-                          else ('ok', f"CPU load: {load:.0f} %"))
-        temperature = cpu_temperature()
-        if temperature is not None:   # Raspberry Pi: from 80 °C it slows itself down
-            checks.append(('warn', f"CPU temperature: {temperature:.0f} °C (80 °C or more)") if temperature >= 80
-                          else ('ok', f"CPU temperature: {temperature:.0f} °C"))
-        critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
-        if since:   # critical errors need you, new errors a look; warnings and network problems CaSa gets over
-            checks.append(('warn' if critical else 'ok', f"Critical errors since {since:%d/%m}: {critical}"))
-            new = recent_errors()
-            checks.append(('warn' if new else 'ok', f"Errors since {since:%d/%m}: {errors}" + (f" ({new} in 24 h)" if new else '')))
-            checks.append(('ok', f"Warnings since {since:%d/%m}: {warnings}"))
-            checks.append(('ok', f"Network problems since {since:%d/%m}: {network}"))
-        # small live tests: one current price from each data source, the keys (free requests, no tokens)
-        for source, items, asset_type in (('Yahoo', self.stock_items_hd, 'stock'),
-                                          ('CoinGecko', self.crypto_items_hd, 'crypto')):
-            if not items:
-                continue
-            symbol = items[0].symbol.upper() if asset_type == 'stock' else items[0].symbol.lower()
-            try:
-                price = func.current_price(symbol, asset_type)
-                checks.append(('ok', f"{source}: {symbol} {func.format_euro(price)}"))
-            except Exception as error:   # any failure of the source is the result of the test
-                checks.append(('warn', f"{source} does not answer ({symbol}): {str(error)[:60]}"))
-        # Binance: only the day's high and low for the chart's volume profile (the pairs in assets.ini)
-        if func.binance_pairs_ini:
-            first = self.crypto_items_hd[0].symbol.lower() if self.crypto_items_hd else None
-            try:
-                pair, price = func.binance_check(first)
-                shown = func.format_euro(price) if pair.endswith('EUR') else f"{price:,.2f}"
-                checks.append(('ok', f"Binance: {pair} {shown}"))
-            except LookupError as error:   # a pair of assets.ini that Binance does not know
-                checks.append(('warn', f"Binance {error}"))
-            except Exception as error:
-                checks.append(('warn', f"Binance does not answer: {str(error)[:60]}"))
-        elif self.crypto_items_hd:
-            checks.append(('off', 'Binance not tested: no pair'))
-        if func.coingecko_api_key:
-            try:
-                func.coingecko_check()
-                checks.append(('ok', 'CoinGecko API key accepted'))
-            except PermissionError as error:
-                checks.append(('warn', f"CoinGecko API key {error}"))
-            except Exception as error:   # no answer: the key could not be tested
-                checks.append(('warn', f"CoinGecko key not checked: {str(error)[:60]}"))
-        if func.claude_available():
-            try:
-                func.claude_check()
-                checks.append(('ok', f"Claude API: {func.anthropic_model}"))   # key and model accepted
-            except (PermissionError, RuntimeError) as error:
-                checks.append(('warn', f"Claude API: {error}"))
-        checks += version_checks()
-        counts = []
-        if 'transactions.csv' in values:
-            counts.append((len(values['transactions.csv']), 'transaction'))
-        if 'planalert.ini' in values:
-            counts.append((sum(plan['status'] != 'ended' for plan in values['planalert.ini']), 'active plan'))
-        if 'events.ini' in values:
-            counts.append((sum(e['date'] >= datetime.date.today() for e in values['events.ini']), 'upcoming date'))
-        facts += [f"{number} {word}{'' if number == 1 else 's'}" for number, word in counts]
-        if not func.claude_available():
-            facts.append('no Claude API key')
-        if not func.coingecko_api_key:
-            facts.append('no CoinGecko API key')
-        return checks, facts
+        """The system check behind /status (the user, 25/12/2026): (checks, details). checks: a list of Check in the order of the
+        message - what CaSa needs (Configuration, Services, Operation) and what is optional. A function that is not set up is
+        'off', never a problem; one that is set up but faulty is 'warn', with what is wrong and what to do.
+        details: {heading: lines} of figures without a judgement, for the folded part.
+        The files are checked by the readers CaSa itself uses (cl.check_config, check_transactions, check_strategy), the keys
+        by free requests."""
+        checks = file_checks() + service_checks(self)
+        more, details = operation_checks(self)
+        return checks + more + optional_checks(), details
 
     def send_report(self):
         """/report: a message with the link to the bug report form on GitHub (version,
@@ -2858,9 +3016,34 @@ class CryptoStockManager:
         func.log_print('Report for a bug report sent to the chat')
 
     def send_status(self):
-        """/status: first the result and what needs a look, then the next runs and what CaSa watches, below it the whole
-        checklist and the details of the computer (the user, 25/12/2026: the result stood at the very end)."""
-        parts, problems = self._health()
+        """/status: the problems first, each with its reason and what to do, then the checklist in groups; the next runs and the
+        figures of the computer are folded below it."""
+        checks, details = self._status_checks()
+        now = datetime.datetime.now()
+        details = {'Next': self._next_runs(), **details}
+        parts, _problems = self._health()
+        # one fact per line (short on the phone); the parts of the log line get a readable label
+        labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
+                  ('power ', 'Power about '), ('mean power since start ', 'Avg power since start about '),
+                  ('energy ', 'Energy about '))
+        details['Computer'] = [f"🖥 {system_name()[0]}", f"💿 {system_name()[1]}", *details['Computer'],
+                               *(next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
+                                 for part in parts if part.startswith(tuple(prefix for prefix, _ in labels)))]
+        head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}", *channel_lines(str(self.version))]
+        end = ['', f"Last checked: {now:%d %b %Y, %H:%M}"]
+        folded = '\n\n'.join('\n'.join([f'<b>{title}</b>'] + [html.escape(line) for line in lines])
+                             for title, lines in details.items() if lines)
+        text = status_text(checks, head, end, folded)
+        # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
+        buttons = [[('📄 Show log file', 'logfile|send'), ('🗑 Clear log file', 'logfile|clear')]]
+        # a package that is older or newer than the tested version (version_checks): one tap installs the tested ones
+        if any(check.state == 'warn' and 'Libs: ' in line and ('update ' in line or 'newer than tested' in line)
+               for check in checks for line in check.text):
+            buttons.append([('🔧 Install tested versions', 'libs|install')])
+        self._send_with_logo(text, buttons=buttons)
+
+    def _next_runs(self):
+        """The next scheduled runs for /status, one line each, and the regular messages that are off."""
         next_runs = {}
         # the hourly analysis runs for cryptocurrencies only: the line says so (the user, 22/12/2026)
         names = {'hundred_hour_analysis': 'crypto hourly analysis', 'hundred_day_analysis': 'daily analysis',
@@ -2870,44 +3053,10 @@ class CryptoStockManager:
             name = names.get(getattr(getattr(job.job_func, 'func', None), '__name__', ''))
             if name and job.next_run and (name not in next_runs or job.next_run < next_runs[name]):
                 next_runs[name] = job.next_run
-        host, system = system_name()   # the head as in the start message
-        max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
-        marks = {'ok': '✅', 'warn': '⚠', 'off': '➖'}
-        checks, facts = self._status_checks()
-        warnings = [f"⚠ {html.escape(text)}" for state, text in checks if state == 'warn']
-        lines = [f"<b>CaSa status</b> · version {html.escape(version_text(str(self.version)))}",
-                 *channel_lines(str(self.version)), '']
-        lines += [f"<b>{len(warnings)} point{'s' if len(warnings) > 1 else ''} to check</b>", *warnings] if warnings \
-            else ['✅ No problems found.']
-        # one fact per line (short on the phone); the parts of the log line get a readable label
-        # (memory, CPU load and the log are checks above)
-        labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
-                  ('power ', 'Power about '), ('mean power since start ', 'Avg power since start about '),
-                  ('energy ', 'Energy about '))
-        figures = [next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
-                   for part in parts if part.startswith(tuple(prefix for prefix, _ in labels))]
         off = [name for key, name in (('evening_summary', 'summary'), ('trading_result', 'trading result'))
                if name in next_runs and self.report_state(key) == 'off']
-        for name in off:
-            del next_runs[name]
-        if next_runs:
-            lines += ['', '<b>Next</b>'] + [f"{when:%d/%m %H:%M} {name}" for name, when in
-                                            sorted(next_runs.items(), key=lambda item: item[1])]
-        if off:   # two short lines for the phone
-            lines += [f"Off: {', '.join(off)}", '(change: /notifications → Reports)']
-        watched = [fact for fact in facts if fact.partition(' ')[2].startswith(('active plan', 'upcoming date'))]
-        lines += ['', '<b>Watched</b>',
-                  f"{len(self.crypto_items_hd)}/{max_crypto} crypto, {len(self.stock_items_hd)}/{MAX_STOCKS} stocks", *watched]
-        lines += ['', '<b>Checklist</b>'] + [f"{marks[state]} {html.escape(text)}" for state, text in checks if state != 'warn']
-        lines += ['', '<b>Info</b>', f"🖥 {html.escape(host)}", f"💿 {html.escape(system)}"]
-        lines += [html.escape(line) for line in facts + figures if line not in watched]
-        # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
-        buttons = [[('📄 Show log file', 'logfile|send'), ('🗑 Clear log file', 'logfile|clear')]]
-        # a package that is older or newer than the tested version (the line "Libs: update ..." / "Libs: newer than
-        # tested: ..." of version_checks): one tap installs the tested ones
-        if any('Libs: ' in line and ('update ' in line or 'newer than tested' in line) for line in lines):
-            buttons.append([('🔧 Install tested versions', 'libs|install')])
-        self._send_with_logo('\n'.join(lines), buttons=buttons)
+        lines = [f"{when:%d/%m %H:%M} {name}" for name, when in sorted(next_runs.items(), key=lambda item: item[1]) if name not in off]
+        return lines + ([f"Off: {', '.join(off)}", '(change: /notifications → Reports)'] if off else [])
 
     def _send_with_logo(self, text, buttons=None):
         """With the logo as image, the text below it; without the logo file as a plain message.
