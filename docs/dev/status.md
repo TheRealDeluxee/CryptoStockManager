@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Messages that repeat, Python errors in the chat (25/12/2026, the user asked for similar faults after the new listing; on `main`, in no version yet):** `_analyse_items` names a failed asset once a day (`told_failed`), again when it worked in between; before, a coin without data came up to 24 times a day. `cl.chat_error_text` for the three places where a caught error reaches the chat (commands of the main program, scheduled jobs, `_on_error` of the bot). `year_chart` uses `check_new`. Tests: `tests/test_normal_states.py`; rules in the private `CLAUDE.md`. Known gap: a `ValueError` of a library still shows its own text. No alarm, limit or weight changed.
+
 Beta 0.1.43b6 (25/12/2026) holds the first three points.
 
 - **A new listing is no error (25/12/2026, the user's "Ja"):** `func.check_new` raises `TooNew` (a ValueError) for daily prices below `MIN_PRICES` whose first day is at most 60 days old; `/analyse` and the Guide show its text, the regular run says it once per start (`told_new`) and does not count it as failed. Older assets with few prices stay an error.

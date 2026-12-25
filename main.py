@@ -2028,7 +2028,7 @@ class CryptoStockManager:
                 level = func.level_of(error, 'ERROR')
                 offline += level == 'NETWORK'
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", level)
-                failed.append(f"{item.search}: {error}")
+                failed.append((item, error))
         for item, df, alarms in analysed:
             try:
                 item.plot_send(df, data_type, alarms)
@@ -2038,7 +2038,7 @@ class CryptoStockManager:
             except Exception as error:
                 # One failed asset must not block the others.
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", 'ERROR')
-                failed.append(f"{item.search}: {error}")
+                failed.append((item, error))
         if data_type == '100d':
             store_situations(analysed)
         if analysed:
@@ -2051,10 +2051,23 @@ class CryptoStockManager:
                            f"{alarm_count} alarms, {len(failed)} failed, "
                            + (f"{len(too_new)} too new, " if too_new else '') + f"{time.time() - start:.0f} s",
                            'INFO' if not failed else 'NETWORK' if offline == len(failed) else 'WARN')
-        if failed:
-            # One message per run instead of one per asset (e.g. when Yahoo blocks requests)
-            func.pushover(f"Analysis ({data_type}) failed for {len(failed)} of {len(items)} assets:\n"
-                          + "\n".join(failed))
+        # One message per run instead of one per asset (e.g. when Yahoo blocks requests), and each asset once a day: a coin
+        # without data would otherwise repeat it 24 times. An asset that worked again in between is named again.
+        told, today = self.__dict__.setdefault('told_failed', {}), datetime.date.today()
+        broken = {(data_type, item.type, item.symbol.lower()) for item, _error in failed}
+        for item in items:
+            key = (data_type, item.type, item.symbol.lower())
+            if key not in broken:
+                told.pop(key, None)
+        news = [(item, error) for item, error in failed if told.get((data_type, item.type, item.symbol.lower())) != today]
+        if news:
+            told.update({(data_type, item.type, item.symbol.lower()): today for item, _error in news})
+            func.pushover(f"Analysis ({data_type}) failed for {len(news)} of {len(items)} assets:\n"
+                          + "\n".join(f"{item.search}: {cl.chat_error_text(error).splitlines()[0]}" for item, error in news)
+                          + "\nUntil it works again there are no signals of this analysis for "
+                          + ("this asset" if len(news) == 1 else "these assets")
+                          + ".\nWhat to do: nothing at first, CaSa tries again with every analysis. If this comes back for days, "
+                          "check the symbol in assets.ini.")
         for item, error in too_new:
             key, told = (item.type, item.symbol.lower()), self.__dict__.setdefault('told_new', set())
             if key not in told:   # once since the start of CaSa, not after every run
@@ -2802,7 +2815,9 @@ class CryptoStockManager:
         name = entries[key]
         symbol = symbol.upper() if asset_type == 'stock' else symbol.lower()
         item = cl.apply_transactions(cl.CryptoStock(symbol, name, asset_type), cl.read_transactions())
-        full, _ = func.finished_days(item.get_API_data('100d'))   # as /analyse: finished trading days
+        loaded = item.get_API_data('100d')
+        func.check_new(name, asset_type, loaded)
+        full, _ = func.finished_days(loaded)   # as /analyse: finished trading days
         eur = full   # euro at each day's rate: the average cost of the position (the percentages on the left)
         full = func.indicators_long(func.exchange_prices(full))   # the long history: 250 days
         sr_zones = func.support_resistance(full)
@@ -4341,8 +4356,8 @@ def guarded(job, name=None):
             if job_failures.get(name) != today:
                 job_failures[name] = today
                 try:
-                    func.pushover(f"\u26a0 Scheduled job failed: {name}\n{type(error).__name__}: {error}\n"
-                                  "CaSa keeps running; details in logfile.txt (/status).")
+                    func.pushover(f"\u26a0 Scheduled job failed: {name}\n"
+                                  + cl.chat_error_text(error, "CaSa keeps running and does it again at its next time."))
                 except Exception:
                     func.log_print(f"The failure of {name} could not be reported:\n{traceback.format_exc()}", 'ERROR')
             return None
@@ -4494,7 +4509,7 @@ def run_program():
                         func.pushover(str(error))
                     except Exception as error:
                         func.log_print(f"Command {command.get('cmd')} failed:\n{traceback.format_exc()}", 'ERROR')
-                        func.pushover(f'Command failed: {error}')
+                        func.pushover(f'Command failed: {cl.chat_error_text(error)}')
                     if restart:
                         break
                 if not restart:

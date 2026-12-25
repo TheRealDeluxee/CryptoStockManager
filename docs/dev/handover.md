@@ -16,6 +16,7 @@ the repo is public. Last update: 25/12/2026.
 
 ## 2. Current state
 
+- **After the beta, on `main`, in no version yet (25/12/2026):** a failed asset is named once a day instead of after every run; no Python error in the chat (status.md, first entry).
 - **Beta 0.1.43b6 is out (25/12/2026):** strategy check once a month under Reports (default off), `/notifications` instead of `/alert`, a clear
   text for a new listing with fewer than 26 trading days (status.md, first entries). Not seen in the real Telegram yet: the page of the strategy
   check with its language row, the monthly file (first possible run: 01/01/2027, when it is switched on).

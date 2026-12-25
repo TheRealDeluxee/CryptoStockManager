@@ -1097,6 +1097,21 @@ def file_error_text(error):
     return str(error)
 
 
+# errors that CaSa never raises itself with a text for the user: a fault in the program, their text helps nobody in the chat
+PROGRAM_ERRORS = (KeyError, IndexError, TypeError, AttributeError, ArithmeticError, NameError, AssertionError)
+
+
+def chat_error_text(error, waits=''):
+    """A caught error as text for the chat: the reason, what does not work meanwhile (waits) and, for a fault in the program
+    itself, what to do instead of a Python error (the log has it with its traceback)."""
+    if isinstance(error, PROGRAM_ERRORS):
+        parts = ['an unexpected error in the program itself.', waits,
+                 'What to do: try it again. If it comes back, /report makes a report with the details from the log.']
+    else:
+        parts = [file_error_text(error), waits]
+    return '\n'.join(part for part in parts if part)
+
+
 def unreadable_files(names=('config.ini', 'assets.ini', 'strategy.txt', 'events.ini', 'planalert.ini', 'transactions.csv',
                             'ai_prompt.txt', 'alarm_journal.csv', 'guide_journal.csv')):
     """The files of the user that are there but not saved as UTF-8 (a UnicodeDecodeError does not name its file)."""

@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- An asset without data was reported after every analysis, a coin up to 24 times a day. CaSa now names it once a day, and again when it had worked in between; the message says what is missing meanwhile and what to do
+- A fault in the program itself reached the chat as a Python error such as `KeyError`. The message is now in plain words and names `/report`; the details stay in the log
+
 ## [0.1.43b6] – 2026-12-25 (beta)
 
 ### Added

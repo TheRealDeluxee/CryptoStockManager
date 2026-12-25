@@ -3597,7 +3597,7 @@ async def _on_error(update, context):
     if isinstance(update, Update) and update.effective_message and _authorized(update, context.application.bot_data['chat_id']):
         # Name the cause directly so that it can be fixed without looking into the log
         await update.effective_message.reply_text(
-            f'The command failed: {type(error).__name__}: {_safe(error)[:300]}\nDetails in logfile.txt.')
+            f'The command failed: {_safe(cl.chat_error_text(error))[:400]}')
 
 
 def run_standalone(notify_q: Queue, command_q: Queue) -> None:
