@@ -4998,12 +4998,13 @@ def quality(symbol, name, peers, prices=None):
         value = shares[key]
         return 0 if value is None else 1 if value >= 67 else -1 if value <= 33 else 0
 
-    rows = [('Profit', financial or ('no data' if profit is None else f"{profit:.0f}%"), shares['profit'], label('profit'),
+    without = 'n/a' if financial == 'bank' else financial   # 'exchange' names itself; the word bank was wrong for an insurer
+    rows = [('Profit', without or ('no data' if profit is None else f"{profit:.0f}%"), shares['profit'], label('profit'),
              tone('profit')),
-            ('Safety', financial or ('no data' if safety is None else f"{safety:.1f}"), shares['safety'],
+            ('Safety', without or ('no data' if safety is None else f"{safety:.1f}"), shares['safety'],
              zone or '–', {'safe': 1, 'risk': -1}.get(zone, 0)),
             ('Growth', 'no data' if growth is None else f"{growth:+.0f}%", shares['growth'], label('growth'), tone('growth')),
-            ('Price', 'bank' if financial == 'bank' else 'loss' if price == 'loss' else 'no data' if price is None
+            ('Price', 'n/a' if financial == 'bank' else 'loss' if price == 'loss' else 'no data' if price is None
              else f"{price:.0f}x", shares['price'], label('price'), tone('price'))]
     # the order since 21/12/2026: quality (Profit, Safety, Growth), then valuation (Price) - as company_summary
     # two plain sentences: (1) the quality lines, (2) the valuation
@@ -5178,8 +5179,8 @@ def company_summary(quality_info):
         return None
     financial, shares = quality_info.get('financial'), quality_info['shares']
     if financial == 'bank':
-        return {'line': 'not rated (bank)', 'quality_word': None, 'quality_rank': None,
-                'quality_text': 'not rated (bank)', 'valuation_word': None, 'valuation_text': None, 'warning': False}
+        return {'line': 'not rated (financial)', 'quality_word': None, 'quality_rank': None,
+                'quality_text': 'not rated (financial)', 'valuation_word': None, 'valuation_text': None, 'warning': False}
     keys = ('growth',) if financial == 'exchange' else ('profit', 'safety', 'growth')
     ranks = [shares[key] for key in keys if shares.get(key) is not None]
     rank = sum(ranks) / len(ranks) if len(ranks) >= 2 else None
@@ -5202,7 +5203,7 @@ def company_short(quality_info):
     if summary is None:
         return None
     if summary['quality_word'] is None and summary['valuation_word'] is None and quality_info.get('financial') == 'bank':
-        return 'Not rated', '(bank)', False
+        return 'Not rated', '(financial)', False
     word, price = summary['quality_word'], summary['valuation_word']
     return (f"{word.capitalize()} quality" if word else 'Quality n/a',
             f"{price.capitalize()} valuation" if price else 'Valuation n/a', bool(summary['warning']))
@@ -5282,7 +5283,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
 
     def row(name, shown, good=None, label='–', tone=0):
         # one line of the figure list: name, real value, rating bar (percentile_bar), text after it: the percentage the
-        # bar shows, or a word. Without a rating ("no data", "bank", "no R1") no bar: an empty one would read as bad
+        # bar shows, or a word. Without a rating ("no data", "n/a", "no R1") no bar: an empty one would read as bad
         bar = label if label == '–' else percentile_bar(good if '{' in label else None, label, tone)
         # fixed width, about 36 characters: values aligned, one line also on a phone (no line break)
         return f"{name:<8}{shown:>8} {bar}"

@@ -4,8 +4,13 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Company: "bank" was wrong for an insurer** (25/12/2026; committed, in no version yet): `not rated (financial)` in the message, the pictures and the file; `n/a` in Profit, Safety and Price. The
+  inner word of `financial_kind` stays `bank`.
 - **Dot before own positions** (25/12/2026, the user's wish; beta 0.1.43b15): `main.own_dots`, `func.own_colour`, `func.OWN_BAND` 2 %, in the evening table and `/screening`; the transactions count as they are now
   (`positions_now`), grey without a known profit, no dots when `transactions.csv` cannot be read.
+- **Strategy check (File), two faults** (25/12/2026; committed, in no version yet): the shares were asked at the start and unknown after a restart, now they come from the values of the run itself; ten or more equal closes are named
+  (`FROZEN_CLOSES`), and the file says how the company figures are worked out (`REVIEW_FIGURES`). Open: an exchange that no longer trades an asset sends the same close every day with a new date and no volume; the
+  data check does not see that, so the alarms of such an asset are silent without a word.
 - **Daily Screening by sector, strategy overview removed** (25/12/2026, the user's wish; beta 0.1.43b14): `func.table_groups`, `main.sectors_of` (evening and `/screening`; nothing is loaded). Gaps
   of `/screening` are dashes, also for old prices (`daily_stale`); `screening_text` is the time and three lines. The overview of 0.1.43b13
   is gone with its code and tests; reasons: `decisions.md`. A tap on its button below an old message does nothing.

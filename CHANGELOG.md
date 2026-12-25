@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- Strategy check (File): right after a restart the file did not know the share of any asset. It now works the shares out from its own run
+- Strategy check (File): it says what the company figures are, and names an asset whose price has not moved for ten days or more
+- Company: an insurer or asset manager was called a bank. It now says `not rated (financial)`, and the figures that do not fit show `n/a`
+
 ## [0.1.43b15] – 2026-12-25 (beta)
 
 ### Added

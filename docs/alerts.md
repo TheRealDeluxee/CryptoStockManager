@@ -424,7 +424,7 @@ cheaper than only 12 %).
 - The figures come from the yearly accounts and are loaded again after 7 days. News of today is not in them.
 - `(weak balance sheet)` behind the quality means that Safety is in its risk zone: a mean must not hide that.
   `n/a` means the figures are missing (the valuation also with an operating loss). A bank, insurer or asset
-  manager shows `not rated (bank)`, because three of the four figures do not fit it.
+  manager shows `not rated (financial)`, because three of the four figures do not fit it.
 
 The limits of the words: [glossary](glossary.md#company). The four lines:
 [Profit, Safety, Price, Growth](glossary.md#profit-safety-price-growth).
@@ -752,7 +752,7 @@ which the list was loaded.
 
 **Financial companies.** Card, payment and data companies (Visa, Mastercard, PayPal, S&P Global) get all four
 lines. Exchanges with a clearing house (Deutsche Börse, CME) show "exchange" in Profit and Safety (the margins
-of their members are on their balance sheet). Banks, insurers and asset managers show "bank" in Profit, Safety
+of their members are on their balance sheet). Banks, insurers and asset managers show "n/a" in Profit, Safety
 and Price (EV/EBITDA does not fit them).
 
 **More for the Guide.** The Guide request gets figures that are not in the message: Profit and Safety a year

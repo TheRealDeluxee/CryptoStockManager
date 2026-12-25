@@ -486,7 +486,7 @@ How expensive the company is next to the same large companies of its sector. The
 
 `(weak balance sheet)` stands behind the quality when Safety is in its "risk" zone: a mean must not hide that.
 `n/a` means the figures are missing (valuation also with an operating loss: `valuation n/a (loss)`). A bank,
-insurer or asset manager shows `not rated (bank)`, because three of the four figures do not fit it. An exchange
+insurer or asset manager shows `not rated (financial)`, because three of the four figures do not fit it. An exchange
 with a clearing house has only Growth, which is not enough for a quality word.
 
 **Example.** `Company: strong quality, high valuation` means: among the large companies of its sector the
@@ -705,7 +705,7 @@ whose price figure is yellow, the zone "grey".
 
 **When it can mislead.** Green is not "buy" and red is not "sell": the colours describe single figures, and no
 figure of CaSa had a proven [edge](#edge). A line without a rating has no bar but a dash, for example `no data –`,
-`bank –` or `no R1 –`. The company lines compare with other companies, not with the past.
+`n/a –` or `no R1 –`. The company lines compare with other companies, not with the past.
 
 More: [Understanding alerts and charts](alerts.md).
 
@@ -1138,7 +1138,7 @@ Red: bottom third
 Green: top third (cheap)<br>
 Red: bottom third (expensive)
 
-Special values: `bank` for banks, insurers and asset managers in Profit, Safety and Price (these figures do not
+Special values: `n/a` for banks, insurers and asset managers in Profit, Safety and Price (these figures do not
 fit them); `exchange` for exchanges with a clearing house in Profit and Safety (the margins of their members are
 on their balance sheet); `loss` in Price with an operating loss; `no data` when Yahoo has no figure. Card,
 payment and data companies get all four lines.

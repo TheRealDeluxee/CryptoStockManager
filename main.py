@@ -685,6 +685,16 @@ When there are new candidates, the last thing is one line in a code block, for C
 with the Yahoo Finance symbols (at most five, no "=" in a symbol, no cryptocurrency). Check for each that symbol, exchange and company belong together, and prefer the listing with the most trading. Below it one sentence: adding them only means that CaSa analyses them; it is no purchase. Without candidates leave the line out."""
 
 
+# what the figures of the file are, as func.fetch_quality and func.quality work them out
+REVIEW_FIGURES = ("WHAT THE FIGURES MEAN\n"
+                  "Prices are shown in euro. Company figures come from Yahoo Finance: profit = gross profit / total assets of the last fiscal year; "
+                  "safety = Altman Z'' score of that year (a model for the risk of insolvency); growth = revenue of the last fiscal year against the "
+                  "year before; price = enterprise value / EBITDA of the last 12 months, no price/earnings ratio. A rank compares with the large "
+                  "companies of the sector in CaSa's own list of about 330, 100 is best (for price: cheapest). n/a: the figure does not suit this "
+                  "kind of company. Investment risk = how much the price moved in up to five years, no forecast.")
+FROZEN_CLOSES = 10   # so many equal closes in a row: named in the file, the price may be old
+
+
 def review_header(targets, text, profile, shares, names):
     """My strategy, my risk profile and the sums for the file of the strategy check; percentages only."""
     lines = ['MY STRATEGY (my own words)', text or 'I have written down no rules yet.']
@@ -724,6 +734,10 @@ def review_row(name, symbol, asset_type, alarms, share, item, full, details):
     lines.append(f"Price: {func.format_euro(price)}, close of {full['Date'].iloc[-1]:%d/%m/%Y}; {', '.join(moves)}; "
                  f"{(price / closes.max() - 1) * 100:.1f} % from the highest close of {len(closes)} days"
                  + (f" ({note.rstrip('.')})" if note else ''))
+    same = int((closes[::-1] == price).cumprod().sum())
+    if same >= FROZEN_CLOSES:   # an exchange that no longer trades it: no error of the data can be proven, so it is only named
+        lines.append(f"Careful: the last {same} closes are all the same. The price may be old or the asset no longer traded there: check it, "
+                     "and judge neither trend nor risk from it.")
     lines.append(f"Trend: {func.trend_phase(closes)}")
     seen = [f"{part['name']} since {part['since']:%d/%m/%Y}" for part in [state.phase, *(state.situations or [])[:1]] if part]
     lines.append(f"Chart: {'; '.join(seen) or 'nothing special'}; RSI {full['RSI14'].iloc[-1]:.0f}"
@@ -747,7 +761,7 @@ def review_row(name, symbol, asset_type, alarms, share, item, full, details):
 
 def review_request(header, rows, missing, language='en'):
     """The whole text of the file: the task, my strategy, the assets."""
-    parts = [language_head(language) + REVIEW_TASK.format(evidence=AI_EVIDENCE['stock']), header,
+    parts = [language_head(language) + REVIEW_TASK.format(evidence=AI_EVIDENCE['stock']), header, REVIEW_FIGURES,
              f"MY ASSETS ({len(rows)}, figures of {time.strftime('%d/%m/%Y')}; profit or loss with dividends, price changes in the currency of the exchange, "
              f"largest targets and holdings first)", *rows]
     if missing:
@@ -3541,16 +3555,16 @@ class CryptoStockManager:
             targets, text = cl.read_strategy()
             names, on = cl.read_assets(), cl.read_assets(alarm_only=True)
             held = cl.held_assets(cl.read_transactions())
-            shares = cl.stock_shares(targets, cl.position_values, held)
-            header = review_header(targets, text, cl.read_risk_profile(), shares, names)
+            shares, profile = cl.stock_shares(targets, cl.position_values, held), cl.read_risk_profile()
         except (OSError, ValueError, configparser.Error) as error:
             func.pushover(f"Strategy check (File) not started.\n{cl.file_error_text(error)}")
             return
-        by_key = {key: (target, now) for key, target, now in shares}
-        first = [key for key in by_key if key in names]   # largest target first, then what is held, then the others by name
+        by_key = {key for key, _, _ in shares}
+        first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
-        self.review = {'language': language, 'silent': silent, 'header': header, 'open': first + rest, 'names': names, 'on': set(on),
-                       'shares': by_key, 'rows': [], 'missing': []}
+        # the shares are worked out at the end from the values of this run: after a restart they are not known at the start
+        self.review = {'language': language, 'silent': silent, 'targets': targets, 'text': text, 'profile': profile, 'held': held,
+                       'open': first + rest, 'names': names, 'on': set(on), 'values': dict(cl.position_values), 'found': {}, 'missing': []}
 
     def strategy_review_step(self):
         """The next asset of a running strategy check; the file is sent after the last one. One asset that fails never stops
@@ -3563,22 +3577,29 @@ class CryptoStockManager:
             name = review['names'][key]
             try:
                 _, symbol, item, _, full, _, details = self._daily_analysis(key[1], key[0])
-                review['rows'].append(review_row(name, symbol, key[0], key in review['on'], review['shares'].get(key), item, full,
-                                                 details))
+                review_row(name, symbol, key[0], key in review['on'], None, item, full, details)   # an asset that fails, fails here
+                review['found'][key] = (name, symbol, key[0], key in review['on']), (item, full, details)
+                if key in review['held']:
+                    review['values'][key] = item.state.current_balance_eur
             except Exception as error:   # no prices, a new listing, removed meanwhile
                 func.log_print(f"Strategy check: {key[1]} without figures: {error}", func.level_of(error, 'WARN'))
                 review['missing'].append(f"{name} ({key[1].upper() if key[0] == 'stock' else key[1]})")
             return
         self.review = None   # before sending: an error here must not start it again
-        if not review['rows']:
+        shares = cl.stock_shares(review['targets'], review['values'], review['held'])
+        by_key = {key: (target, now) for key, target, now in shares}
+        order = [key for key in by_key if key in review['found']] + [key for key in review['found'] if key not in by_key]
+        rows = [review_row(*review['found'][key][0], by_key.get(key), *review['found'][key][1]) for key in order]
+        header = review_header(review['targets'], review['text'], review['profile'], shares, review['names'])
+        if not rows:
             func.pushover("Strategy check (File): no asset could be analysed, so there is no file.\n"
                           "What to do: look at /status, and try again later.")
             return
         missing = (f"\nWithout figures: {html.escape(', '.join(review['missing'][:5]))}"
                    + (f" and {len(review['missing']) - 5} more" if len(review['missing']) > 5 else '')) if review['missing'] else ''
         func.pushover_file(time.strftime('CaSa_strategy_check_%Y-%m-%d.txt'),
-                           review_request(review['header'], review['rows'], review['missing'], review['language']),
-                           f"<b>🤖 Strategy check (File)</b> – your strategy and {len(review['rows'])} assets in one file, no API costs"
+                           review_request(header, rows, review['missing'], review['language']),
+                           f"<b>🤖 Strategy check (File)</b> – your strategy and {len(rows)} assets in one file, no API costs"
                            f"{missing}\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
                            "2. Choose a strong model and switch on the web search\n"
