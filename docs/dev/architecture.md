@@ -159,7 +159,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   be read gets `.unreadable` and one note (`_unreadable_text`); `_outbox_entry` takes only known fields (no path).
   `main._end_plan` writes the short form of a stop message as `<id>.reserve` before `planalert.ini` gets "ended" and
   removes it when the full message is queued; `func.outbox_recover` (before the bot starts) turns a leftover into a
-  message. `_plan_stop` marks a day as checked only after the check went through.
+  message. `_plan_stop` marks a day as checked only after the check went through. `_analyse_items` writes
+  `sent_alarms.json` after each asset whose alarms were handed over, without the alarms of the assets still to come
+  (`pending`): a stop in the middle of sending neither loses them nor sends the first ones twice.
 - Log level `NETWORK` (`func.level_of`, `func.is_network_error`): a server not reachable; `func.no_data` turns a
   download without data into `NoConnection` when every try failed for lack of a connection (`func.unreachable`).
 - Positions (package 3): `func.position_balances` (value, day and total P&L; units bought after the previous

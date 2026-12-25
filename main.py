@@ -1850,12 +1850,13 @@ class CryptoStockManager:
         for change in cl.convert_value_alerts():   # price alerts up to 0.1.11 -> plans
             func.log_print(change)
 
-    def save_sent(self):
-        """Alarms and reminders sent so far to sent_alarms.json (read again at the next start)."""
+    def save_sent(self, pending=None):
+        """Alarms and reminders sent so far to sent_alarms.json (read again at the next start). pending: the alarms
+        of the running analysis that are not handed over yet (cl.save_sent)."""
         items = [('hh', item) for item in self.crypto_items_hh + self.stock_items_hh] + \
                 [('hd', item) for item in self.crypto_items_hd + self.stock_items_hd]
         try:
-            cl.save_sent(items, self.events_done)
+            cl.save_sent(items, self.events_done, pending=pending)
         except Exception as error:   # never stops the analysis
             func.log_print(f"Sent alarms not saved: {error}", 'WARN')
 
@@ -2029,6 +2030,10 @@ class CryptoStockManager:
                 offline += level == 'NETWORK'
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", level)
                 failed.append((item, error))
+        # All alarms of this run are marked as known already (func.filter). The file of the sent alarms gets an asset's
+        # alarms when they are handed over, not at the end of the run: a stop in between would send the alarms of the
+        # first assets a second time after the restart (decided again, and still in the outbox or sent already).
+        pending = {id(item): set(alarms) for item, _df, alarms in analysed if alarms}
         for item, df, alarms in analysed:
             try:
                 item.plot_send(df, data_type, alarms)
@@ -2039,6 +2044,8 @@ class CryptoStockManager:
                 # One failed asset must not block the others.
                 func.log_print(f"Analysis {item.symbol} ({data_type}) failed: {error}", 'ERROR')
                 failed.append((item, error))
+            if pending.pop(id(item), None):   # handed over (what could not be is forgotten by plot_send)
+                self.save_sent(pending)
         if data_type == '100d':
             store_situations(analysed)
         if analysed:

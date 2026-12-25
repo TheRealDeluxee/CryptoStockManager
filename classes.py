@@ -287,6 +287,7 @@ class CryptoStock:
         chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
+        failed = None   # an alarm that could not be handed over at all: raised when the others of the asset are through
         for key, info in alarms_filter.items():
             image_name = "alarm_" + uuid.uuid4().hex
             try:
@@ -307,16 +308,19 @@ class CryptoStock:
                                     silent=info.get('kind') == 'info', durable=True)   # an info without a sound on the phone
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
-                # never come again. It goes out as text; if even that fails it is forgotten and decided again next time.
+                # never come again. It goes out as text; if even that fails it is forgotten and decided again next time,
+                # and the other alarms of the asset still go out (they are marked as known too).
                 # The reason stands in the log, not in the chat (no Python error in a message).
                 func.log_print(f"Alarm of {self.symbol} ({data_type}) without its chart: {error}", 'ERROR')
                 try:
                     func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE,
                                   info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
                                   durable=True)
-                except Exception:
+                except Exception as text_error:
                     self.state.alarm_prev.pop(key, None)
-                    raise
+                    failed = failed or text_error
+        if failed is not None:
+            raise failed
 
     def target_line(self, amounts=None):
         """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise.
@@ -3183,13 +3187,17 @@ def set_alert_setting(key, asset_type, kind, path='config.ini'):
 SENT_PATH = 'sent_alarms.json'   # what was sent, so that a restart (update, power cut) sends nothing twice
 
 
-def save_sent(items, events_done, path=SENT_PATH, today=None):
+def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None):
     """items: [(period 'hh'/'hd', CryptoStock)] - the value of each alarm last sent per asset and period
-    (state.alarm_prev, the day of the alarm) and the reminders of today (events_done)."""
-    alarms = {}
+    (state.alarm_prev, the day of the alarm) and the reminders of today (events_done). pending: {id(item): codes}
+    decided in the running analysis and not handed over yet - left out, so that a stop in the middle of sending
+    lets the next start decide them again."""
+    alarms, pending = {}, pending or {}
     for period, item in items:
+        waiting = {str(code) for code in pending.get(id(item), ())}
         values = {str(code): float(info['value']) for code, info in item.state.alarm_prev.items()
-                  if isinstance(info, dict) and isinstance(info.get('value'), (int, float, np.integer, np.floating))}
+                  if str(code) not in waiting
+                  and isinstance(info, dict) and isinstance(info.get('value'), (int, float, np.integer, np.floating))}
         if values:
             alarms[f"{period}|{item.type}|{item.symbol.lower()}"] = values
     day = (today or datetime.now().date()).isoformat()

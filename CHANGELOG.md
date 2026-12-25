@@ -13,6 +13,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 - An asset without data was reported after every analysis, a coin up to 24 times a day. CaSa now names it once a day, and again when it had worked in between; the message says what is missing meanwhile and what to do
 - A fault in the program itself reached the chat as a Python error such as `KeyError`. The message is now in plain words and names `/report`; the details stay in the log
+- Two alarms of one asset in the same run: when the first could be sent neither with its chart nor as text, the second was never sent. It goes out now, and the first is decided again with the next analysis
+- A stop of CaSa while the alarms of a run went out (an update, a power cut) could bring the first of them a second time after the restart. CaSa now notes an alarm as sent when it is handed over, asset by asset
 
 ## [0.1.43b6] – 2026-12-25 (beta)
 
