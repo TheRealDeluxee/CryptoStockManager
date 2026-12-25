@@ -1025,7 +1025,7 @@ One menu for seven buttons, each explained in one short line.
 ```
 
 **Status**<br>
-Checklist of CaSa's functions and the next runs<br>
+Does everything work, and what needs you?<br>
 Same as typing: `/status`
 
 **Update**<br>
@@ -1124,7 +1124,7 @@ Then one message, the most important first:
 1. **The result:** "All required checks passed", or the number of issues. Each issue names what is wrong and, after →, what to do. What stops
    your alarms or the next start comes first, what passes by itself last.
 2. **The checklist** in four groups: Configuration, Services, Operation and Optional features.
-3. **Details**, folded, one tap opens them: the next runs, what is watched, the last runs, the computer and the log.
+3. **Computer** and **Log**, folded, one tap opens them: figures for the search for a fault.
 4. **Last checked:** the time of the check.
 
 | Mark | Meaning |
@@ -1190,7 +1190,10 @@ Tested with free requests that use no tokens, for Claude also the name of the mo
 **Operation**
 
 **Analyses**<br>
-Whether the last runs worked and none is overdue. Stocks are analysed Monday to Friday, so a weekend is no delay
+One line for each: the last run and how many assets were analysed, for example `Stocks daily · 21:05 · 3/3`, with the date when it was not today. Before the first run since the start: `next run` and its time. ⚠ when an asset failed or a run is overdue. Stocks are analysed Monday to Friday, so a weekend is no delay
+
+**Watchlist**<br>
+Only as an issue: when no asset is watched, because CaSa then analyses nothing and sends no signals, or when there are more than the free data services allow
 
 **Prices**<br>
 The check of the loaded prices in the last runs; one line per asset with its data note ([Understanding alerts and charts](alerts.md))
@@ -1208,7 +1211,7 @@ Whether the last run of every job worked since CaSa started, for example the eve
 Only when one cannot be read: `alarm_journal.csv` or `guide_journal.csv`
 
 **Log**<br>
-⚠ with critical errors, or errors in the last 24 hours. All counts are in the details
+⚠ with critical errors, or errors in the last 24 hours. All counts are in the folded part
 
 **Python and packages**<br>
 Python 3.11 or newer, and every package in the version CaSa was tested with (`requirements.txt`)
@@ -1244,7 +1247,7 @@ Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` 
 not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.
 
-**Power (Raspberry Pi 5).** Three more lines in the details show the power of the board now, its average since the start and
+**Power (Raspberry Pi 5).** Three more lines under **Computer** show the power of the board now, its average since the start and
 the energy since the start, for example `Power about 3.1 W`, `Avg power since start about 2.6 W` and
 `Energy about 41 Wh since start`. The average is the energy divided by the hours it was measured over. It is an estimate from the board's power chip,
 read every 5 minutes. USB devices, the fan and the losses of the power supply are not included, so a meter at the

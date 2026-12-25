@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b30] – 2026-12-25 (beta)
+
+### Changed
+
+- `/status`: the last runs of the analyses are lines of the checklist, with the date when a run was not today; before the first run the next one is named. Only the computer and the log are still folded; the next runs and the number of watched assets are gone
+- The messages "No daily results yet" and "No screening yet" name the time of the next daily analysis themselves
+
+### Fixed
+
+- `/status` said that all checks passed when no asset was watched. This is now an issue
+
 ## [0.1.43b29] – 2026-12-25 (beta)
 
 ### Changed

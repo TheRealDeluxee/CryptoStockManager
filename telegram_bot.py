@@ -835,7 +835,7 @@ async def _cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if not _authorized(update, app.bot_data["chat_id"]):  # type: ignore[index]
         return
 
-    # The bot answers at once; the details (analyses, next runs, problems) come from the main program,
+    # The bot answers at once; the details (checks, analyses, problems) come from the main program,
     # during a running analysis only after it.
     _cmdq(app).put({'cmd': 'status'})
     await update.message.reply_text(f"Bot running ({datetime.now():%d/%m/%Y %H:%M}). "
@@ -877,7 +877,7 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await update.message.reply_text(cl.NO_TRANSACTIONS, reply_markup=_rows_markup(cl.NO_TRANSACTIONS_BUTTONS))
         return
     if not os.path.exists(cl.DAILY_RESULTS_FILE):
-        await update.message.reply_text(cl.NO_DAILY_RESULTS, reply_markup=InlineKeyboardMarkup([[_BACK_PORTFOLIO]]))
+        await update.message.reply_text(cl.no_daily_results(), reply_markup=InlineKeyboardMarkup([[_BACK_PORTFOLIO]]))
         return
     _cmdq(context.application).put({'cmd': 'portfolio'})
     await update.message.reply_text('Creating your profit and loss table and chart … (a few seconds, longer while an analysis is running)')
@@ -896,7 +896,7 @@ async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await update.message.reply_text(cl.NOT_WATCHED, reply_markup=_rows_markup(cl.NOT_WATCHED_BUTTONS))
         return
     if not os.path.exists(cl.DAILY_RESULTS_FILE):
-        await update.message.reply_text(cl.NO_SCREENING)
+        await update.message.reply_text(cl.no_screening())
         return
     _cmdq(context.application).put({'cmd': 'screening'})
     # the time: about 2 seconds in the log of a Raspberry Pi 5 (25/12/2026); a command waits for a running analysis
@@ -2894,7 +2894,7 @@ _ALERT_MENU = {'assets': 'Watchlist', 'signals': 'Signals', 'plans': 'Buy and se
 
 
 # /settings: status, update, restart and the Telegram pause behind one menu item, as /notifications
-_SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the next runs", '_cmd_status'),
+_SETTINGS_MENU = {'status': ('Status', 'Does everything work, and what needs you?', '_cmd_status'),
                   'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
                   'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
                   'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),

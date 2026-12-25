@@ -479,7 +479,7 @@ your transactions yourself.
    and the trading result of the last 13 weeks.
 
 Right after the first start **Profit and loss** may answer `No daily results yet. They come with the next daily analysis
-(times in /status).` Then try again after the next analysis.
+(17:45).` Then try again after that time.
 
 Every question of `/record` in detail, and all other commands: [Telegram commands](commands.md).
 
@@ -617,7 +617,7 @@ CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it ins
 The same: the device has an older Python. CaSa keeps running with its version until then
 
 **`/portfolio` → Profit and loss answers `No daily results yet.`**<br>
-Wait for the next daily analysis; `/status` shows the times
+Wait for the next daily analysis; the message names its time
 
 **`/analyse` takes longer for a new asset**<br>
 Normal: CaSa first loads five years of prices for the investment risk (about a minute longer)

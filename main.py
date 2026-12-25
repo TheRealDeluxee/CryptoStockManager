@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b29"
+VERSION = "0.1.43b30"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -1898,9 +1898,9 @@ def last_due(clocks, spare, weekdays=range(7)):
 
 
 def short_time(when):
-    """'03:01' for today, otherwise '24/12 03:01' (the lines of /status are short)."""
+    """'03:01' for today, otherwise '24 Dec 03:01' (the lines of /status are short)."""
     stamp = time.localtime(when)
-    return time.strftime('%H:%M' if time.strftime('%d/%m', stamp) == time.strftime('%d/%m') else '%d/%m %H:%M', stamp)
+    return time.strftime('%H:%M' if time.strftime('%d/%m', stamp) == time.strftime('%d/%m') else '%d %b %H:%M', stamp)
 
 
 def job_times(manager):
@@ -2170,7 +2170,7 @@ def status_text(checks, head, end, folded):
         lines = [f"{'✅' if check.state == 'ok' else '➖'} {html.escape(check.text)}" for check in checks
                  if check.group == group and check.state != 'warn']
         groups += ['', f'<b>{group}</b>', *lines] if lines else []
-    details = ['', f'<blockquote expandable><b>Details</b>\n{folded}</blockquote>'] if folded else []
+    details = ['', f'<blockquote expandable>{folded}</blockquote>'] if folded else []
 
     def message(shown, details):
         if problems:
@@ -2335,32 +2335,42 @@ def service_checks(manager):
     return checks
 
 
+def next_run(manager, key):
+    """The next run of an analysis that has not run since the start, as a datetime; None when it is not known."""
+    if key == 'crypto 100h':
+        return min((job.next_run for job in schedule.jobs if job.next_run and
+                    getattr(getattr(job.job_func, 'func', None), '__name__', '') == 'hundred_hour_analysis'), default=None)
+    return cl.next_analysis(job_times(manager)['daily_analysis'], stocks=key == 'stocks 100d')
+
+
 def operation_checks(manager):
     """Operation: the analyses, prices, jobs, the computer, the log and the packages: (checks, details). What works is one short
     line; its figures stand in the details."""
     group, checks, now = 'Operation', [], time.time()
-    details = {'Watched': [], 'Last runs': [], 'Computer': [], 'Log': []}
+    details = {'Computer': [], 'Log': []}
     look = '📄 Show log file names the reason.'
     limits = {'crypto 100h': 2, 'crypto 100d': 26}   # hours until a run counts as overdue (as in _health)
     expected = {'crypto 100h': manager.crypto_items_hh, 'crypto 100d': manager.crypto_items_hd, 'stocks 100d': manager.stock_items_hd}
-    late, waiting = [], []
+    late, good = [], []
     for key, name in manager.RUN_NAMES.items():
         if key not in manager.last_runs:
             if expected[key]:   # a time that has passed since the start without a run: no longer "not yet"
-                overdue = now - manager.started > limits[key] * 3600 if key in limits else stocks_overdue(manager)
-                (late if overdue else waiting).append(f'{name}: not run yet')
+                if now - manager.started > limits[key] * 3600 if key in limits else stocks_overdue(manager):
+                    late.append(f'{name} · not run yet')
+                else:
+                    when = next_run(manager, key)
+                    good.append(Check(group, 'off', f'{name} · next run {cl.moment_text(when)}' if when else f'{name} · not run yet'))
             continue
         when, ok, total = manager.last_runs[key]
-        details['Last runs'].append(f'{name} {short_time(when)}, {ok}/{total} ok')
+        line = f'{name} · {short_time(when)} · {ok}/{total}'
         overdue = now - when > limits[key] * 3600 if key in limits else stocks_overdue(manager)
         if ok < total or overdue:
-            late.append(details['Last runs'][-1] + (', overdue' if overdue else ''))
+            late.append(line + (' analysed' if ok < total else '') + (', overdue' if overdue else ''))
+        else:
+            good.append(Check(group, 'ok', line))
     if late:
         checks.append(warn(group, 'Analyses', late, f'CaSa tries again with the next run. {look}', 0))
-    elif manager.last_runs:
-        checks.append(Check(group, 'ok', 'Analyses up to date'))
-    if waiting and not late:
-        checks += [Check(group, 'off', line) for line in waiting]
+    checks += good
     # the check of the loaded prices in the last runs (data_quality): one line per asset with a note
     notes = sorted(set(getattr(manager, 'data_notes', {}).values()))
     if notes:
@@ -2376,7 +2386,9 @@ def operation_checks(manager):
     max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
     crypto, stock = len(manager.crypto_items_hd), len(manager.stock_items_hd)
     watched = f'{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks'
-    details['Watched'].append(watched)
+    if not crypto and not stock and known_assets() is not None:   # every other check would pass, and nothing is ever analysed
+        checks.append(warn(group, 'Watchlist', 'No assets are watched: CaSa analyses nothing and sends no signals.',
+                           'Switch some on: /notifications → Watchlist.', 0))
     if crypto > max_crypto or stock > MAX_STOCKS:
         checks.append(warn(group, 'Too many assets', f'{watched}: analyses may fail.', 'Switch some off: /notifications → Watchlist.'))
     # the computer: one line when all is well, the figures in the details
@@ -2409,20 +2421,16 @@ def operation_checks(manager):
         checks.append(Check(group, 'ok', 'Computer ok'))
     critical, errors, warnings, network, since = log_errors()   # the last 3 weeks; 📄 Show log file shows them
     if since:   # critical errors need you, new errors a look; warnings and network problems CaSa gets over
-        details['Log'] = [f'Since {since:%d/%m}:', f'Critical errors: {critical}', f'Errors: {errors}', f'Warnings: {warnings}',
+        details['Log'] = [f'Since {since:%d %b}:', f'Critical errors: {critical}', f'Errors: {errors}', f'Warnings: {warnings}',
                           f'Network problems: {network}']
         new = recent_errors()
-        lines = ([f'Critical errors since {since:%d/%m}: {critical}'] if critical else []) + ([f'New errors in 24 hours: {new}'] if new else [])
+        lines = ([f'Critical errors since {since:%d %b}: {critical}'] if critical else []) + ([f'New errors in 24 hours: {new}'] if new else [])
         checks.append(warn(group, 'Log', lines, f'{look} Once solved, clear it: the count starts again.') if lines
                       else Check(group, 'ok', 'No new errors in the log'))
     libs = [text for state, text in version_checks() if state == 'warn']
     checks.append(warn(group, 'Python and packages', libs, 'Use the button below, or update CaSa.' if any(
         'update ' in text or 'newer than tested' in text for text in libs) else 'Update CaSa (/update), or run the setup again.') if libs
                   else Check(group, 'ok', 'Python and packages ok'))
-    try:
-        details['Watched'].append(count_word(len(cl.read_transactions()), 'transaction'))
-    except (OSError, ValueError):   # named above
-        pass
     return checks, details
 
 
@@ -3016,11 +3024,10 @@ class CryptoStockManager:
         func.log_print('Report for a bug report sent to the chat')
 
     def send_status(self):
-        """/status: the problems first, each with its reason and what to do, then the checklist in groups; the next runs and the
-        figures of the computer are folded below it."""
+        """/status: the problems first, each with its reason and what to do, then the checklist in groups; the
+        figures of the computer and the log are folded below it."""
         checks, details = self._status_checks()
         now = datetime.datetime.now()
-        details = {'Next': self._next_runs(), **details}
         parts, _problems = self._health()
         # one fact per line (short on the phone); the parts of the log line get a readable label
         labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
@@ -3042,22 +3049,6 @@ class CryptoStockManager:
             buttons.append([('🔧 Install tested versions', 'libs|install')])
         self._send_with_logo(text, buttons=buttons)
 
-    def _next_runs(self):
-        """The next scheduled runs for /status, one line each, and the regular messages that are off."""
-        next_runs = {}
-        # the hourly analysis runs for cryptocurrencies only: the line says so (the user, 22/12/2026)
-        names = {'hundred_hour_analysis': 'crypto hourly analysis', 'hundred_day_analysis': 'daily analysis',
-                 'send_summary': 'summary', 'event_reminders': 'reminders', 'plan_alert_check': 'plan alerts',
-                 'send_trading_result': 'trading result'}
-        for job in schedule.jobs:
-            name = names.get(getattr(getattr(job.job_func, 'func', None), '__name__', ''))
-            if name and job.next_run and (name not in next_runs or job.next_run < next_runs[name]):
-                next_runs[name] = job.next_run
-        off = [name for key, name in (('evening_summary', 'summary'), ('trading_result', 'trading result'))
-               if name in next_runs and self.report_state(key) == 'off']
-        lines = [f"{when:%d/%m %H:%M} {name}" for name, when in sorted(next_runs.items(), key=lambda item: item[1]) if name not in off]
-        return lines + ([f"Off: {', '.join(off)}", '(change: /notifications → Reports)'] if off else [])
-
     def _send_with_logo(self, text, buttons=None):
         """With the logo as image, the text below it; without the logo file as a plain message.
         Name compared without case: Linux (Raspberry Pi) distinguishes logo.png and logo.PNG, Windows does not."""
@@ -3078,7 +3069,7 @@ class CryptoStockManager:
             func.pushover(cl.NO_TRANSACTIONS, buttons=cl.NO_TRANSACTIONS_BUTTONS)
             return
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover(cl.NO_DAILY_RESULTS)
+            func.pushover(cl.no_daily_results())
             return
         album = []
         self.send_pnl(album)
@@ -4189,7 +4180,7 @@ class CryptoStockManager:
                 self.send_journal_report(scheduled)
             return
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).',
+            func.pushover(cl.no_daily_results(),
                           silent=state == 'silent')
             return
         album = []
@@ -4221,9 +4212,9 @@ class CryptoStockManager:
             func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
             return
         if frame['Piece [€]'].isna().all():
-            func.pushover('The last daily analysis brought no results. CaSa tries again with the next one (times in /status).'
+            func.pushover(f'The last daily analysis brought no results. CaSa tries again with the next one{cl.next_analysis_note()}.'
                           if any(run for _, run in runs) else
-                          cl.NO_SCREENING)
+                          cl.no_screening())
             return
         image_name = 'screening_' + uuid.uuid4().hex
         func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')

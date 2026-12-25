@@ -1174,5 +1174,5 @@ talk better (4.53 instead of 3.86), because the old task knew no `/strategy` mes
 old one proposed such additions too. Two earlier rounds did not count, because the helper agents knew the wish. Small test: it shows no gain for other models or for returns.
 
 **`/status` as system check (25/12/2026, the user's order).** One set of rules: the readers of the start collect their errors in a list for `/status` instead of a second check that could drift apart. A fourth group **Operation** was added to the
-three the user named, because analyses, night data, jobs and the computer are neither settings nor services. A service that does not answer counts as an issue but stands last, with "Nothing to do". Figures (disk, memory, log counts, last runs) are
-folded: they need a judgement only when a limit is crossed. Not built: a check for misspelled names of settings (an old section left in the file is allowed, so it would raise false alarms), and a paid test question to Claude.
+three the user named, because analyses, night data, jobs and the computer are neither settings nor services. A service that does not answer counts as an issue but stands last, with "Nothing to do". Figures (disk, memory, log counts) are
+folded: they need a judgement only when a limit is crossed. The next runs and the number of watched assets were removed on the same day (the user): they do not say whether CaSa works. Not built: a check for misspelled names of settings (an old section left in the file is allowed, so it would raise false alarms), and a paid test question to Claude.

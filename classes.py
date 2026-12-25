@@ -2351,8 +2351,44 @@ def _write_text(path, text):
 
 
 DAILY_RESULTS_FILE = 'daily_results.pkl'   # the last daily analysis; without it there is nothing to show yet
-NO_DAILY_RESULTS = 'No daily results yet. They come with the next daily analysis (times in /status).'
-NO_SCREENING = 'No screening yet. It comes with the next daily analysis (times in /status).'
+
+
+def moment_text(when):
+    """'21:05' for today, otherwise '23 Dec 21:05': a time alone would look like today."""
+    return f"{when:%H:%M}" if when.date() == datetime.now().date() else f"{when:%d %b %H:%M}"
+
+
+def next_analysis(times, stocks=False):
+    """The next daily analysis as a datetime, None without one. times: 'HH:MM' of config.ini [schedule]; stocks=True: the next one
+    with stocks (Monday to Friday from 08:00, as CryptoStockManager._is_stock_trading_hours)."""
+    now = datetime.now()
+    for ahead in range(8):
+        day = now.date() + timedelta(days=ahead)
+        for clock in sorted(times):
+            when = datetime.combine(day, datetime.strptime(clock, '%H:%M').time())
+            if when > now and not (stocks and (day.weekday() > 4 or clock < '08:00')):
+                return when
+    return None
+
+
+def next_analysis_note():
+    """' (17:45)' behind "the next daily analysis" in a message, '' when the time cannot be worked out."""
+    try:
+        watched = set(read_assets(alarm_only=True)) | set(held_assets(read_transactions()))
+        when = next_analysis(read_schedule()['daily_analysis'], stocks=not any(kind == 'crypto' for kind, _symbol in watched))
+    except (OSError, ValueError, configparser.Error):   # /status names the file
+        return ''
+    return f' ({moment_text(when)})' if when else ''
+
+
+def no_daily_results():
+    return f'No daily results yet. They come with the next daily analysis{next_analysis_note()}.'
+
+
+def no_screening():
+    return f'No screening yet. It comes with the next daily analysis{next_analysis_note()}.'
+
+
 NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
 NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'
