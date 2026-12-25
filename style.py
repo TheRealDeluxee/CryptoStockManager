@@ -161,6 +161,17 @@ def scale(ax, left, right, y, value, steps, colour, height=0.3):
                                facecolor=colour if i < value else c.track))
 
 
+def share_bar(ax, left, right, y, share, target, most, height=0.3):
+    """A share as a bar from 0 to most (the end of the scale, the same for all rows), the target as an upright line. Blue: neither
+    more nor less than the target is good or bad. None: nothing is drawn for it."""
+    c, wide = colours(), (right - left) / most
+    ax.add_patch(Rectangle((left, y - height / 2), right - left, height, linewidth=0, facecolor=c.track))
+    if share:
+        ax.add_patch(Rectangle((left, y - height / 2), share * wide, height, linewidth=0, facecolor=c.accent))
+    if target:
+        ax.plot([left + target * wide] * 2, [y - height * 0.95, y + height * 0.95], color=c.ink, linewidth=LINE.price, solid_capstyle='butt', zorder=3)
+
+
 def logo(fig, right, bottom, height=0.17):
     """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches.
     Returns its left edge, also as a share."""

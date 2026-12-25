@@ -609,20 +609,29 @@ you want it to be.
 /strategy
 ```
 
-**What you get back:** "Your strategy" with how much is assigned and how much is still free (of 100 %). Below it one
-button per stock and ETF that has a target, with its %, the highest first, and the button
-**➕ Add target** for the others.
+**What you get back:** a picture with one row per stock and ETF that has a target or that you hold: your target, the share now and the
+difference in percentage points. The bar is the share now, the upright line your target. Below it how much of the 100 % is assigned and still
+free, and the buttons:
 
-**No strategy yet?** Then the page offers **🤖 Develop my strategy (File)** first: your AI app works one out with you
-([how it works](#develop-a-strategy-with-an-ai-app)). Or enter it yourself with **Write text**, **Set targets** and **Risk profile**.
+- **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
+- **Edit strategy**: change text, risk profile and targets yourself
+- **🤖 Develop new strategy (File)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
+- **⬅ Back**: the menu `/portfolio`
 
-1. Tap an asset to change its target, or **➕ Add target** and then one of the assets without a target
-   (**⬅ Back** returns to your targets). CaSa asks "How many % for …?" and names what is free.
+The shares come from the last daily analysis. A target or share that is not known is `–`.
+
+**No strategy yet?** Then the page has **🤖 Develop strategy (File)** and **Set strategy**, where you enter it yourself. Targets without a text,
+or a text without targets, are a strategy already: the page says what is missing.
+
+**Targets** (under **Edit strategy** or **Set strategy**): one button per stock and ETF that has one, with its %, the highest first.
+
+1. Tap an asset to change its target, or **➕ Add target** (**Set targets** while there is none) and then one of the assets without a target.
+   CaSa asks "How many % for …?" and names what is free.
 2. Send the number as a message, for example `3`. `0` removes the target; the asset is then behind
    **➕ Add target** again.
-3. The overview comes back for the next asset. Every change is saved at once. **⬅ Back** shows the menu `/portfolio`.
+3. The page comes back for the next asset. Every change is saved at once. **⬅ Back** shows the picture with the new targets.
 
-**Edit strategy** shows your own rules for the Guide. **Change text** lets you write them anew:
+**Your own rules** for the Guide stand at the top of the same page. **Change text** lets you write them anew:
 
 1. Tap the text to copy it, when you want to change only a part.
 2. Send the whole new text as one message, at most 3,500 characters.
@@ -630,7 +639,7 @@ button per stock and ETF that has a target, with its %, the highest first, and t
 
 Targets and risk profile stay as they are.
 
-**Risk profile** opens a page with three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
+**Risk profile**, on the same page, opens three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
 
 **🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
@@ -643,6 +652,8 @@ it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
    valid answer too.
 4. New assets come as a line [`/new_asset`](#new_asset). Copy it and send it to CaSa, which checks each one and asks
    before it saves.
+5. At the end the AI asks whether you want to keep the strategy, adjust the weights or improve the rules together. Keeping it is fine.
+   After a change you agree to, it gives you one `/strategy …` message with your whole strategy. Send it to CaSa and tap **✅ Save**.
 
 The file holds your strategy text, your risk profile and your targets, and for each asset CaSa's figures, whether you
 hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
@@ -652,9 +663,9 @@ The button is there as soon as you have a target or a strategy text.
 
 #### Develop a strategy with an AI app
 
-**🤖 Develop my strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
-a strategy already, the button is behind **Edit strategy** and is called **🤖 Develop new strategy (File)**: then the file holds your present
-one, and the AI asks what no longer fits. Your present strategy stays until you save the new one.
+**🤖 Develop strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
+a strategy already, the button is called **🤖 Develop new strategy (File)**: the AI then starts afresh and leaves your present one aside while you
+talk. At the end it compares the two, and the new one with what you hold. Your present strategy stays until you save the new one.
 
 1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks one to three questions at
    a time (one when you speak), for example what the money is for, when you need it and how large a fall you can bear. It does not ask

@@ -944,6 +944,21 @@ def comparison_etf_line(text):
     return match.group(1).rstrip('.').upper() if match else ''
 
 
+def last_values(path='daily_results.pkl'):
+    """({('stock', symbol lower case): € of your position}, 'dd/mm/yyyy hh:mm') of the last daily analysis, for the bot process, which
+    analyses nothing itself; ({}, '') without one. The table knows names only: a name that stands there twice is left out."""
+    try:
+        saved = pd.read_pickle(path)   # CaSa's own file (main.save_daily_results)
+        rows = saved['stocks'].drop_duplicates('Name', keep=False)
+        by_name = dict(zip(rows['Name'], rows['Value [€]']))
+        when = str((saved.get('runs') or {}).get('stocks') or saved.get('updated') or '')
+        return {key: float(by_name[name]) for key, name in read_assets().items() if key[0] == 'stock' and name in by_name}, when
+    except Exception as error:   # none yet, damaged, of another version: the page shows a dash
+        if os.path.exists(path):
+            func.log_print(f"Shares for /strategy not read: {error}", 'WARN')
+        return {}, ''
+
+
 def stock_shares(targets, values, held):
     """[(key, target % or None, share now % or None)] of all stocks and ETFs with a target or held, largest target first.
     The share is None for every asset while not every holding has been analysed (as target_status)."""

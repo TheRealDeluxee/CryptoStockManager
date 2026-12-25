@@ -1567,68 +1567,89 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                   reply_markup=keyboard)
 
 
-# ── /strategy: target weights of all stocks and ETFs; tap an asset, type the %, see what is still free ──
+# ── /strategy: the overview of the strategy, the files for an AI app and "Edit strategy" with text, risk profile and targets ──
 _STRATEGY_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='strat|cancel')]
-_STRATEGY_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+back')   # from "Add target" to the targets
+_STRATEGY_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+back')   # to the first page
+_STRATEGY_EDIT_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+text')   # from its pages to "Edit strategy"
 
 
-def _strategy_view(unused=False):
-    """Text (HTML) and buttons of /strategy: assigned and free %, one button per stock and ETF with its target (no list
-    in the text, it said the same: the user, 23/12/2026),
-    and "➕ Add target" (the user, 22/12/2026: the assets without a target made the page long).
-    unused=True: the page behind that button, the stocks and ETFs without a target. While no target is set,
-    the first page lists all of them itself. Without a strategy (neither targets nor rules) the first page is _no_strategy_view."""
-    stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
-    targets = cl.read_targets()
+def _strategy_rows():
+    """([(name, target %, share now %)], time of the shares): every stock or ETF with a target or held, for the picture of /strategy."""
+    targets, names = cl.read_targets(), cl.read_assets()
+    values, when = cl.last_values()
+    rows = cl.stock_shares(targets, values, cl.held_assets(cl.read_transactions(_TRANSACTIONS_PATH)))
+    return [(names.get(key, key[1].upper()), target, now) for key, target, now in rows], when if any(now is not None for *_, now in rows) else ''
+
+
+def _strategy_view():
+    """Text (HTML) and buttons of /strategy (the user, 25/12/2026), below the picture of _strategy_page: the three ways on; everything
+    that changes the strategy by hand is behind "Edit strategy". Without a strategy _no_strategy_view."""
+    targets, own_text = cl.read_strategy()
+    if not cl.strategy_written(targets, own_text):
+        return _no_strategy_view()
     assigned = round(sum(targets.values()), 2)
-    # a target without a button (not in assets.ini any more) still counts in the sum: name it
-    lines = [html.escape(f"{key[1]} {weight:g} %") for key, weight in targets.items() if key not in stocks]
-    others = f"Not in assets.ini, but counted: {', '.join(lines)}\n" if lines else ''
-    text = ("<b>Your strategy</b> – target share of your stocks and ETFs\n"
-            + ("" if targets else "No targets yet.\n")
-            + f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n{others}"
-            "Tap an asset to change its target (0 removes it).\n"
-            f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.\n"
-            f"Your own rules for the Guide: {'none' if not cl.read_strategy()[1] else 'behind Edit strategy'}.")
-    # highest target first; the assets with the same or no target by name
-    ordered = sorted(_by_name(stocks).items(), key=lambda item: -targets.get(item[0], 0))
-    with_target = [item for item in ordered if item[0] in targets]
-    without = [item for item in ordered if item[0] not in targets]
-
-    def button_rows(items):
-        buttons = [InlineKeyboardButton(_half_button(name, f" · {targets[key]:g} %") if key in targets else name,
-                                        callback_data=f"strat|{key[1]}")
-                   for key, name in items if len(f"strat|{key[1]}".encode()) <= 64]
-        return [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    if unused and without:
-        text = ("<b>Add a target</b> – for which stock or ETF?\n"
-                f"Assigned: {assigned:g} % · <b>free: {100 - assigned:g} %</b>")
-        return text, InlineKeyboardMarkup(button_rows(without) + [[_STRATEGY_BACK]])
-    if not cl.strategy_written(targets, cl.read_strategy()[1]):
-        return _no_strategy_view(bool(stocks))
-    rows = button_rows(with_target) if with_target else button_rows(without)
-    if with_target and without:
-        rows.append([InlineKeyboardButton('➕ Add target', callback_data='strat|+add')])
-    rows.append([InlineKeyboardButton('Edit strategy', callback_data='strat|+text'),
-                 InlineKeyboardButton('Risk profile', callback_data='strat|+risk')])
-    rows.append([InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')])
-    return text, InlineKeyboardMarkup(rows + [[_BACK_PORTFOLIO]])
-
-
-def _no_strategy_view(stocks):
-    """/strategy without a strategy (the user, 25/12/2026): the AI app first, below it the ways to enter one by hand; no check, no
-    list of assets. stocks: is there a stock or ETF that can get a target?"""
     text = ("<b>Your strategy</b>\n"
-            "You have no strategy yet.\n\n"
-            "Your AI app can develop one with you. It asks a few simple questions about your goals, your experience and the losses "
-            "you can bear.\n\n"
-            "Or enter it yourself: your own rules as a text, or how many percent of each stock or ETF you want to own.\n"
-            f"Risk profile for the Guide: {cl.read_risk_profile() or 'none'}.")
-    by_hand = [InlineKeyboardButton('Write text', callback_data='strat|+text')]
-    if stocks:
-        by_hand.append(InlineKeyboardButton('Set targets', callback_data='strat|+add'))
-    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Develop my strategy (File)', callback_data='strat|+define')], by_hand,
-                                       [InlineKeyboardButton('Risk profile', callback_data='strat|+risk')], [_BACK_PORTFOLIO]])
+            + (f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n" if targets else 'Targets: none yet (Edit strategy)\n')
+            + f"Risk profile: {cl.read_risk_profile() or 'none'}\n"
+            + ('Your rules: saved' if own_text else 'Your rules: none yet. Write them under Edit strategy, or work them out with Develop new strategy.'))
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')],
+                                       [InlineKeyboardButton('Edit strategy', callback_data='strat|+text')],
+                                       [InlineKeyboardButton('🤖 Develop new strategy (File)', callback_data='strat|+define')],
+                                       [_BACK_PORTFOLIO]])
+
+
+async def _strategy_page(message, user_data):
+    """The first page of /strategy as new messages: the picture with targets, shares now and differences, below it the text with the
+    buttons (as Transactions). A picture that fails is logged and the page comes without it."""
+    text, keyboard = _strategy_view()
+    targets, own_text = cl.read_strategy()
+    path = os.path.join(tempfile.gettempdir(), f'casa_strategy_{os.getpid()}.png')
+    try:
+        rows, when = _strategy_rows() if cl.strategy_written(targets, own_text) else ([], '')
+        if any(target is not None or now for _name, target, now in rows):
+            cl.use_picture_mode()   # this process draws for itself
+            subtitle = f'Share of your stocks and ETFs · {when[:16]}' if when else 'Now: after the next daily analysis'
+            for start in range(0, len(rows), _TABLE_ROWS_PER_IMAGE):
+                await asyncio.to_thread(func.create_strategy_image, rows[start:start + _TABLE_ROWS_PER_IMAGE], path, 'Strategy overview', subtitle)
+                with open(path, 'rb') as photo:
+                    await message.reply_photo(photo=photo)
+    except Exception as error:
+        func.log_print(f'Strategy overview not drawn: {_safe(error)}', 'WARN')
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+    user_data['strategy_shown'] = targets   # the way back draws again only when a target has changed since
+    await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
+
+
+def _no_strategy_view():
+    """/strategy without a strategy (the user, 25/12/2026): the AI app first, or by hand."""
+    text = ("<b>Your strategy</b>\n"
+            "You have no strategy yet. It says what you want to own, how much of it, and when you buy and sell.\n\n"
+            "<b>Develop strategy:</b> your AI app works one out with you. It asks a few simple questions about your goals, your experience and "
+            "the losses you can bear.\n"
+            "<b>Set strategy:</b> you enter it yourself.")
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Develop strategy (File)', callback_data='strat|+define')],
+                                       [InlineKeyboardButton('Set strategy', callback_data='strat|+text')], [_BACK_PORTFOLIO]])
+
+
+def _target_buttons(items, targets):
+    """Two buttons per row, one per stock or ETF with its target; a tap asks for the new %."""
+    buttons = [InlineKeyboardButton(_half_button(name, f" · {targets[key]:g} %") if key in targets else name, callback_data=f"strat|{key[1]}")
+               for key, name in items if len(f"strat|{key[1]}".encode()) <= 64]
+    return [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+
+
+def _strategy_add_view():
+    """The page "Add target" of "Edit strategy": the stocks and ETFs without a target. All have one: "Edit strategy" again."""
+    targets = cl.read_targets()
+    without = [item for item in _by_name({key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}).items() if item[0] not in targets]
+    if not without:
+        return _strategy_edit_view()
+    assigned = round(sum(targets.values()), 2)
+    return ("<b>Add a target</b> – for which stock or ETF?\n"
+            f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>",
+            InlineKeyboardMarkup(_target_buttons(without, targets) + [[_STRATEGY_EDIT_BACK]]))
 
 
 def _risk_profile_view():
@@ -1650,7 +1671,7 @@ def _risk_profile_view():
     rows = [[InlineKeyboardButton(name.capitalize(), callback_data=f"strat|+risk|{name}")] for name in cl.RISK_PROFILES]
     if now:
         rows.append([InlineKeyboardButton('No profile', callback_data='strat|+risk|none')])
-    return text, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
+    return text, InlineKeyboardMarkup(rows + [[_STRATEGY_EDIT_BACK]])
 
 
 def _strategy_file_view(define=False):
@@ -1659,13 +1680,13 @@ def _strategy_file_view(define=False):
     count = len(cl.read_assets())
     written = cl.strategy_written(*cl.read_strategy())
     define = define or not written
-    back = InlineKeyboardButton('⬅ Back', callback_data='strat|+text') if define and written else _STRATEGY_BACK   # Edit strategy
     languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|{language}")
-                                       for language, label in _GUIDE_LANGUAGES.items()], [back]])
+                                       for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
     if define:
-        return (f"<b>Develop {'new' if written else 'my'} strategy (File)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
-                "The AI works one out with you: it asks one to three questions at a time, also when you are new to investing. At the end it "
-                "gives you a message for CaSa. You read the strategy here and save it with a tap."
+        return (f"<b>Develop {'new ' if written else ''}strategy (File)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
+                "The AI works one out with you: it asks one to three questions at a time, also when you are new to investing. "
+                + ('It starts afresh and compares the new one with your present one and your assets only at the end. ' if written else '') +
+                "Then it gives you a message for CaSa. You read the strategy here and save it with a tap."
                 + (' Your present strategy stays until then.' if written else '') + "\n"
                 f"In the file: {'your present strategy and ' if written else ''}CaSa's figures for your {count} assets. For what you hold also its share and your profit or loss in percent.\n"
                 "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
@@ -1698,20 +1719,31 @@ def _screening_file_view():
                                    for language, label in _GUIDE_LANGUAGES.items()]])), count
 
 
-def _strategy_text_view():
-    """The page "Edit strategy" of /strategy (the user, 23 and 25/12/2026): the own rules of strategy.txt, to read, copy and change, and
-    the way to a new strategy with an AI app. Without a strategy that way is on the first page (_no_strategy_view)."""
-    text = cl.read_strategy()[1]
-    head = "<b>Strategy text</b> – your own rules for the Guide\n"
-    develop = ([[InlineKeyboardButton('🤖 Develop new strategy (File)', callback_data='strat|+define')]]
-               if cl.strategy_written(*cl.read_strategy()) else [])
-    back = [_STRATEGY_BACK]
-    if func.telegram_length(html.escape(text, quote=False)) > cl.STRATEGY_TEXT_MAX + 200:   # written by hand: too long for one message
-        return (f"{head}<pre>{html.escape(text[:3000], quote=False)}</pre>\n… This is the beginning only. The text has {len(text)} "
-                f"characters, too many to change it here: please edit {cl.STRATEGY_FILE}.", InlineKeyboardMarkup(develop + [back]))
-    shown = f"<pre>{html.escape(text, quote=False)}</pre>\n" if text else 'No text yet.\n'
-    return (head + shown + "The Guide gets this text with every request.",
-            InlineKeyboardMarkup([[InlineKeyboardButton('Change text' if text else 'Write text', callback_data='strat|+text|change')]] + develop + [back]))
+def _strategy_edit_view():
+    """The page "Edit strategy" of /strategy, "Set strategy" without one (the user, 23 and 25/12/2026): everything that is changed by hand -
+    the own rules to read, copy and change, the risk profile and the targets."""
+    targets, text = cl.read_strategy()
+    stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
+    assigned = round(sum(targets.values()), 2)
+    ordered = sorted(((key, name) for key, name in _by_name(stocks).items() if key in targets), key=lambda item: -targets[item[0]])
+    # a target without a button (not in assets.ini any more) still counts in the sum: name it
+    lost = ', '.join(html.escape(f"{key[1]} {weight:g} %") for key, weight in targets.items() if key not in stocks)
+    end = (f"Risk profile: {cl.read_risk_profile() or 'none'}\n"
+           + (f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n" if targets else 'No targets yet.\n')
+           + (f"Not in assets.ini, but counted: {lost}\n" if lost else '')
+           + ("Tap an asset to change its target (0 removes it).\n" if ordered else '')
+           + "The Guide gets all of this with every request.")
+    head = f"<b>{'Edit' if cl.strategy_written(targets, text) else 'Set'} strategy</b>\n"
+    shown = f"<pre>{html.escape(text, quote=False)}</pre>\n" if text else 'Your rules: none yet.\n'
+    first = [InlineKeyboardButton('Change text' if text else 'Write text', callback_data='strat|+text|change')]
+    if len(text) > cl.STRATEGY_TEXT_MAX or func.telegram_length(head + shown + end) > 4000:   # written by hand: too long for one message
+        shown = (f"<pre>{html.escape(text[:2500], quote=False)}</pre>\n… This is the beginning only. The text has {len(text)} "
+                 f"characters, too many to change it here: please edit {cl.STRATEGY_FILE}.\n")
+        first = []
+    rows = [first + [InlineKeyboardButton('Risk profile', callback_data='strat|+risk')]] + _target_buttons(ordered, targets)
+    if len(ordered) < len(stocks):
+        rows.append([InlineKeyboardButton('➕ Add target' if targets else 'Set targets', callback_data='strat|+add')])
+    return head + shown + end, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
 
 
 async def _on_strategy_rules(update, context, strategy):
@@ -1780,7 +1812,7 @@ async def _strategy_block(update, context, pasted):
 
 
 async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /strategy: overview of the targets with buttons; with the lines of an AI app below it: that strategy, to save
+    # /strategy: the overview with buttons; with the lines of an AI app below it: that strategy, to save
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     for other in ('trade', 'event', 'plan', 'strategy'):   # only one guided input at a time
@@ -1790,11 +1822,9 @@ async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await _strategy_block(update, context, pasted)
         return
     try:
-        text, keyboard = _strategy_view()
+        await _strategy_page(update.message, context.user_data)
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {_safe(error)}')
-        return
-    await update.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
 async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1808,10 +1838,14 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         context.user_data.pop('strategy', None)
         await query.edit_message_text('Closed. Your changes were saved right away.' if choice == 'done' else 'Cancelled. Nothing changed.')
         return
-    if choice in ('+add', '+back'):   # the assets without a target, or the targets again (a symbol has no +)
+    if choice in ('+add', '+back'):   # the assets without a target, or the first page again (a symbol has no +)
         context.user_data.pop('strategy', None)
         try:
-            text, keyboard = _strategy_view(unused=choice == '+add')
+            if choice == '+back' and context.user_data.get('strategy_shown') != cl.read_targets():   # the picture above is outdated
+                await query.edit_message_reply_markup(reply_markup=None)
+                await _strategy_page(query.message, context.user_data)
+                return
+            text, keyboard = _strategy_add_view() if choice == '+add' else _strategy_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
@@ -1825,12 +1859,12 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 return
             _strategy_block_view(block)   # an asset removed meanwhile
             cl.save_strategy(block)
-            text, keyboard = _strategy_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}\nNothing changed.')
             return
         _cmdq(context.application).put({'cmd': 'reload_assets'})
-        await query.edit_message_text('✅ Saved.\n\n' + text, parse_mode='HTML', reply_markup=keyboard)
+        await query.edit_message_text('✅ Saved.')
+        await _strategy_page(query.message, context.user_data)
         return
     if choice == '+text|change':
         for other in ('trade', 'event', 'plan'):   # only one guided input at a time
@@ -1849,7 +1883,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                     await query.edit_message_text('This text is no longer waiting. Nothing changed. Please start again: /strategy')
                     return
                 cl.set_strategy_text(draft)
-            text, keyboard = _strategy_text_view()
+            text, keyboard = _strategy_edit_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
@@ -1901,7 +1935,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         try:
             if chosen:
                 cl.set_risk_profile(None if chosen == 'none' else chosen)   # refuses an unknown name
-            text, keyboard = _strategy_view() if chosen else _risk_profile_view()
+            text, keyboard = _strategy_edit_view() if chosen else _risk_profile_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
@@ -1927,7 +1961,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def _on_strategy_text(update, context, strategy):
-    """Typed % in /strategy: checked against the free %, saved, then the overview again. Or the new strategy text."""
+    """Typed % in /strategy: checked against the free %, saved, then "Edit strategy" again. Or the new strategy text."""
     if strategy.get('rules'):
         await _on_strategy_rules(update, context, strategy)
         return
@@ -1951,7 +1985,7 @@ async def _on_strategy_text(update, context, strategy):
                                              f"(or lower another target first).", reply_markup=keyboard)
             return
         cl.set_target(strategy['symbol'], 'stock', weight)
-        text, overview = _strategy_view()
+        text, overview = _strategy_edit_view()
     except (OSError, ValueError, configparser.Error) as error:
         context.user_data.pop('strategy', None)
         await _reply_long(update, f'Error: {_safe(error)}\nNot changed.')

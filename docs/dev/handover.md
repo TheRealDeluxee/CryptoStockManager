@@ -29,12 +29,14 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,832 tests pass (25/12/2026, about half a minute as eight processes).
+- 1,838 tests pass (25/12/2026, about half a minute as eight processes).
+- On GitHub, in no version yet: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
+  with a real AI app: the talk at the end of the strategy check and its `/strategy` message.
+- New in beta 0.1.43b21: the logos on the new page colours, names and pages of `/strategy` and the Screening Guide (status.md, first entries). To see on the phone: the page without a strategy, Edit strategy.
+- New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").
-- New in beta 0.1.43b21: the logos on the new page colours, names and pages of `/strategy` and the Screening Guide (status.md, first entries). To see on the phone: the page without a strategy, Edit strategy.
-- New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.

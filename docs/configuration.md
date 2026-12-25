@@ -44,11 +44,11 @@ Only in the file: [assets.ini](#assetsini)
 File: [transactions.csv](#transactionscsv)
 
 **Set how much of each stock or ETF I want to own**<br>
-`/portfolio` → **Strategy** (the same as `/strategy`)<br>
+`/portfolio` → **Strategy** (the same as `/strategy`) → **Edit strategy**<br>
 File: `[targets]` in [strategy.txt](#strategytxt)
 
 **Choose my risk profile for the Guide**<br>
-`/strategy` → **Risk profile**<br>
+`/strategy` → **Edit strategy** → **Risk profile**<br>
 In the file: a line in `[strategy]` of [strategy.txt](#strategytxt)
 
 **Write down my own rules for the AI**<br>
@@ -728,7 +728,7 @@ buy (loss budget / (entry − stop)); without one it gives no euro amount. Comme
 
 #### Risk profile
 
-One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Risk profile**.
+One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit strategy** → **Risk profile**.
 Without the line the Guide answers without a profile.
 
 **What it changes.** The Guide rates the opportunity the same for everyone. Below it stands a second line, for example
@@ -786,7 +786,7 @@ independent: a target does not switch the alarms on or off. Each alarm and info 
 (the amount is what you would have to buy so that it has exactly its target weight). It is not a buy or sell
 signal: whether it is a good moment is up to you.
 
-**In Telegram:** the target weights are easiest to set with `/strategy` (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
+**In Telegram:** the target weights are easiest to set with `/strategy` → **Edit strategy** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
 `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert nike target 3`; `target 0` removes it. Both write
 `strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are

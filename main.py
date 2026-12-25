@@ -680,9 +680,23 @@ YOUR TASK
 
 FORM
 Simple words for someone who is no expert; explain a technical term once. Start with the result in at most five sentences. Then one section per point of the task, short paragraphs or blocks, no table with more than three columns (I read on a phone). At the end the open questions and the sources.
-When there are new candidates, the last thing is one line in a code block, for CaSa:
+When there are new candidates, one line in a code block follows, for CaSa:
 /new_asset SYMBOL SYMBOL
-with the Yahoo Finance symbols (at most five, no "=" in a symbol, no cryptocurrency). Check for each that symbol, exchange and company belong together, and prefer the listing with the most trading. Below it one sentence: adding them only means that CaSa analyses them; it is no purchase. Without candidates leave the line out."""
+with the Yahoo Finance symbols (at most five, no "=" in a symbol, no cryptocurrency). Check for each that symbol, exchange and company belong together, and prefer the listing with the most trading. Below it one sentence: adding them only means that CaSa analyses them; it is no purchase. Without candidates leave the line out.
+
+HOW WE GO ON
+The last thing in your answer is one question, in at most three sentences: do I want to keep the strategy as it is, adjust the weights, or improve the rules with you? Say which of the three you advise and why; keeping it is as good an answer as the others. Only when its foundation no longer fits, say so and name the button "Develop new strategy (File)" in CaSa, which starts afresh. Then stop and wait. No strategy block yet.
+When I want a change: first ask what you need to know, one to three questions per message, and never answer for me. Then propose the change with its reason and its drawback, old and new side by side, and ask whether I agree. Only after my yes give me the message for CaSa, in one code block:
+/strategy
+Risk profile: balanced
+Targets: SYMBOL1 80, SYMBOL2 10
+Rules:
+(my whole strategy text)
+END
+- It replaces everything I have. So "Targets:" holds all my targets in one line, also the unchanged ones, together at most 100, and "Rules:" my whole strategy text: every rule we did not talk about stays word for word, in its language. Above the block name in one or two lines what changed; all else stays.
+- Risk profile: my present one unless we changed it (cautious, balanced or risk-taking); without one leave the line out. The words /strategy, Risk profile, Targets, Rules and END stay in English, no line of the rules starts with # or ;, and the whole message has less than 4,000 characters.
+- A target that is not in my list yet: before the block one line /new_asset SYMBOL in a code block of its own; I send it first.
+- CaSa shows me the strategy and saves it only after I tap Save."""
 
 
 # Screening Guide (File) below /screening (the user, 25/12/2026): no strategy check but a look through the assets of the table, with one point that
@@ -700,7 +714,7 @@ RULES
 
 YOUR TASK
 1. The list today: in two or three sentences what moves it, for example a sector, a country or the whole market, and what is calm.
-2. What stands out: at most five assets, the most important first, and what I hold before what I only watch when both matter equally. For each: what the figures show, the likely reason from the news, what speaks for it and what against it, and which date comes next, for example quarterly results.
+2. What stands out: at most five assets, in the order in which they matter to me, not by how new they are: first a critical development in something I hold, also when it has gone on for days or weeks; then what touches my strategy or a target; then what I only watch. Leave out what has no consequence for me: fewer than five, or none, is right. For each: what the figures show, whether it began today or since when it has gone on (the dates in the data; never conclude from a date that I know it already), the likely reason from the news, what speaks for it and what against it, and which date comes next, for example quarterly results.
 3. My strategy: only for the assets of point 2, one sentence each. Does what happened touch one of my rules, my risk profile or a target? Name the rule. When my strategy says nothing about it, say so. When I have written down neither rules nor targets, one sentence is enough for the whole point.
 4. What next: at most three assets for a closer look in CaSa, each with the question to answer there. None when none needs it.
 
@@ -771,9 +785,11 @@ END
 Below the blocks one sentence: CaSa shows me the strategy and saves it only after I tap Save; from then on "Strategy check (File)" in CaSa checks this strategy."""
 # the same conversation when a strategy is saved already (the button "Develop new strategy", the user, 25/12/2026)
 DEVELOP_FIRST = 'I have not written one down yet, and I may know little about investing.'
-DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to define a new one; I may still know little about investing. After the question on '
-                 'writing or speaking ask me what no longer fits and what I want to keep. Take nothing over from the old one without my yes, and name '
-                 'at the end what changes.')
+DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to start afresh; I may still know little about investing. Leave the old one and my '
+                 'targets aside while we talk: do not mention them and do not ask what I want to keep, so that they do not lead my answers. Only when '
+                 'the new strategy is settled, and before you ask whether I agree to it, compare it with the old one and with what I hold: the main '
+                 'differences, what each one means for me in simple words, what I would have to change, and what speaks for keeping the old one. '
+                 'The old one stays in force until I save the new one.')
 DEVELOP_LENGTH = 2800   # characters of the rules in the block: with targets and profile below one Telegram message (4,096)
 
 

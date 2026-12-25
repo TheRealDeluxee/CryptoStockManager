@@ -187,7 +187,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `_entry_view`; the typed commands keep the full list), `rep|` (Reports: `rep|<key>|open`,
   `rep|<key>|<on, silent or off>`, `rep|back`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
   `/pause`; like `/portfolio` through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
-  only in `/strategy`.
+  only in `/strategy`. Its picture (`func.create_strategy_image`) takes the shares from `daily_results.pkl` (`cl.last_values`): the bot reads the file, only the analysis writes it.
 - Reports (`config.ini [reports]`, 25/12/2026): the four messages that come by the schedule alone, each on, silent
   or off. `cl.REPORTS` (key, name, what it holds, the key of its time), `read_reports` (a missing line or a wrong
   value is on; wrong values go to `problems` without the value), `set_report` (through `_set_line`, which also

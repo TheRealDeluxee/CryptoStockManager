@@ -273,8 +273,8 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
 Decide in a calm moment what you want to do, and let CaSa remind you when the moment comes.
 
 **Target weights**<br>
-Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target<br>
-How: `/strategy`
+Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target, and a picture shows targets and shares side by side<br>
+How: `/portfolio` → Strategy
 
 **Trading plan**<br>
 A buy zone, a sell zone and a stop for one asset. CaSa tells you when the price turns up after your buy zone, reaches your sell zone or closes below your stop. A plan can sleep until a day you name, for example until after the yearly results, and it can tell you when the price closes above a level you set<br>
@@ -293,12 +293,12 @@ For a single company the Guide also says whether it belongs into your portfolio 
 How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
-One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Develop my strategy (File)** the AI works one out with you, question by question. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → Edit strategy → 🤖 Develop new strategy (File). The check also once a month by itself: `/notifications` → Reports
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Develop strategy (File)** the AI works one out with you, question by question. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → 🤖 Develop new strategy (File). The check also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
-How: `/strategy` → Risk profile
+How: `/strategy` → Edit strategy → Risk profile
 
 A stop in CaSa is a message after the daily close, **not an order** at your broker.
 

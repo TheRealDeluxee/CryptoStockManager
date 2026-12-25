@@ -6321,6 +6321,28 @@ def create_pnl_chart(weekly, output_path, title=''):
     style.save(fig, output_path)
 
 
+def create_strategy_image(rows, output_path, title='', subtitle=''):
+    """The own targets beside the shares of today (/strategy). rows: (name, target % or None, share now % or None), in the order to
+    show. No green or red: a share above or below the target is no order to trade."""
+    c, S = style.colours(), style.SIZE
+    LEFT, RIGHT, TARGET, NOW, DIFF = 0.36, 0.66, 0.77, 0.88, 1.0
+    fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (LEFT, 'left', 'Now, line: target'), (TARGET, 'right', 'Target'),
+                                                  (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle)
+    limit = ax.transData.transform((LEFT - 0.02, 0))[0]
+    most = max([value for row in rows for value in row[1:] if value] + [1])
+    for i, (name, target, now) in enumerate(rows):
+        y = top + 0.5 + i
+        if i:
+            style.rule(ax, y - 0.5)
+        style.fit(ax.text(0, y, name, fontsize=S.name, fontweight='bold', color=c.ink, va='center'), limit)
+        style.share_bar(ax, LEFT, RIGHT, y, now, target, most)
+        diff = None if None in (target, now) else round(now, 1) - round(target, 1)
+        for x, text in ((TARGET, '–' if target is None else f'{target:.1f} %'), (NOW, '–' if now is None else f'{now:.1f} %'),
+                        (DIFF, '–' if diff is None else '0.0' if abs(diff) < 0.05 else f'{diff:+.1f}'.replace('-', '−'))):
+            ax.text(x, y, text, fontsize=S.body, color=c.muted if text == '–' else c.ink, ha='right', va='center')
+    style.save(fig, output_path)
+
+
 def create_transactions_image(rows, output_path, title='', subtitle=''):
     """Transactions (/transactions, /history) as a table in the style of the daily screening.
     rows: dicts with date (datetime), name, type ('crypto'/'stock'), action ('buy'/'sell'), amount (€), qty,

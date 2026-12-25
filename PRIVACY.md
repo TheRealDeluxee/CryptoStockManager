@@ -198,7 +198,7 @@ into your own rules is in it, because the text goes in word for word. From a pro
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
 The file of **🤖 Screening Guide (File)** below `/screening` holds the same kinds of data, only for the assets of the table: those whose alarms are on and
 those you hold. All your targets are in it too.
-The file of **🤖 Develop my strategy (File)** (or **new strategy**) in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time and the losses you can
+The file of **🤖 Develop strategy (File)** (or **new strategy**) in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time and the losses you can
 bear. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
 It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first
 this is off.

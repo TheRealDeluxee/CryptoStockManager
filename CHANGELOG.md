@@ -11,6 +11,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- `/strategy` opens with a picture: target, share now and difference for each stock and ETF. Below it Strategy check, Edit strategy and **Develop new strategy (File)**, which is no longer hidden behind Edit strategy
+- `/strategy`: targets, text and risk profile are changed on one page, **Edit strategy**. Without a strategy it is called **Set strategy**
+- **Develop new strategy (File)**: the AI app starts afresh and compares the new strategy with your present one and your assets only at the end
+- **Screening Guide (File)**: the AI app names first what matters to you, critical developments in your own positions before everything else, and says whether something is new or has gone on for some time
+- **Strategy check (File)**: at the end the AI app asks whether you want to keep the strategy, adjust the weights or improve the rules together, and gives you the finished `/strategy` message after your yes
 - `/screening` and `/overview`: the first answer says how long the pictures take
 
 ## [0.1.43b21] – 2026-12-25 (beta)
