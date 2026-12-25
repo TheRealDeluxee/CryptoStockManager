@@ -1111,7 +1111,7 @@ The Altman Z''-score, a model's estimate of the insolvency risk, no guarantee: "
 Revenue growth of the last year
 
 **Price**<br>
-The valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ
+The valuation EV/EBITDA: company value divided by the earnings before interest, tax, depreciation and amortisation of the last 12 months; "loss" when these earnings are zero or negative. The sentence also compares the stock with its own past year-ends: that value comes from the last yearly accounts and can differ
 
 **Why it is useful.** The chart figures say nothing about the business. These four lines show whether a company
 is robust enough to recover from a drop. Sectors have different normal margins, growth and valuations (a utility
@@ -1141,7 +1141,7 @@ Red: bottom third (expensive)
 
 Special values: `n/a` for banks, insurers and asset managers in Profit, Safety and Price (these figures do not
 fit them); `exchange` for exchanges with a clearing house in Profit and Safety (the margins of their members are
-on their balance sheet); `loss` in Price with an operating loss; `no data` when Yahoo has no figure. Card,
+on their balance sheet); `loss` in Price when the EBITDA is zero or negative; `no data` when Yahoo has no figure. Card,
 payment and data companies get all four lines.
 
 **Example.** `09 Profit 74%` with a full green bar: gross profit is 74 % of total assets, more than at most large Technology
@@ -1196,7 +1196,7 @@ Where it misleads:
 
 - It compares different businesses: one with many factories and machines has a lower EV/EBITDA at the same
   value, so a low figure alone does not prove a stock cheap.
-- With an operating loss (`loss`) the figure says nothing: CaSa cannot tell from it whether the stock is cheap
+- With an EBITDA of zero or below (`loss`) the figure says nothing: CaSa cannot tell from it whether the stock is cheap
   or expensive, and the line has no rating.
 - The comparison with its own past year-ends uses the yearly accounts on both sides, so its value now can differ
   from the line Price. "Cheaper" or "more expensive" is said from more than 10 % away from the median of the past

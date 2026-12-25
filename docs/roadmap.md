@@ -181,7 +181,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Backtest scripts in the repo** (`backtests/`, rules and results in `docs/dev/backtesting.md`): every rule
   change can be checked against historical data.
 - [x] **Backtest result in alarm messages:** every alarm and info that points up or down ends with "no proven edge in the
-  backtest" and points to the 🤖 Guide; you decide. Activity>6 has no direction, its last line says that the number
+  backtest" and points to the 🤖 Guide; you decide. The Loss limit has its own text. Activity>6 has no direction, its last line says that the number
   shows how unusual the day is, not where the price goes.
 
 **Indicators and charts**

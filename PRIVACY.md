@@ -116,12 +116,12 @@ Privacy policy: [binance.com/en/privacy](https://www.binance.com/en/privacy)
 
 **Alternative.me** (tobieskrambs GmbH, Germany)<br>
 Nothing beyond the request: the Fear & Greed index is loaded<br>
-When: Daily<br>
+When: For a message or a Guide request about Bitcoin, at most once an hour<br>
 Privacy policy: [alternative.me/privacy](https://alternative.me/privacy/)
 
 **U.S. Office of Financial Research**<br>
 Nothing beyond the request: the Financial Stress Index is loaded<br>
-When: Daily<br>
+When: For `/analyse`, a plan or date alert and a Guide request about a stock, ETF or commodity, at most every 12 hours<br>
 Privacy policy: [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/)
 
 **GitHub**<br>
@@ -136,7 +136,7 @@ Privacy policy: [PyPI privacy notice](https://policies.python.org/pypi.org/Priva
 
 **Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe)<br>
 The Guide request (see below) and your Claude key<br>
-When: When you tap **Guide (API)**. `/status` also tests your key and the name of the model, without any of your data. Both only with your own key<br>
+When: When you tap **Guide (API)** or send `/ai_api_guide` or `/ai_api_plan`. `/status` also tests your key and the name of the model, without any of your data. Both only with your own key<br>
 Privacy policy: [Commercial terms](https://www.anthropic.com/legal/commercial-terms), [how long data is kept](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 **No amounts to the price services.** Yahoo, CoinGecko and Binance learn which assets you ask about, not whether

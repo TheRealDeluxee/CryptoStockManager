@@ -718,7 +718,7 @@ A close back below €100, and even more one below €96, the low of the fall. T
 
 - Then, within 40 days, a close above the whole price area of the old support. The price is still there
 
-- When it took longer than ten days, the line in the message names the days
+- When it took longer than ten days, the folded part of the message names the days
 
 </details>
 

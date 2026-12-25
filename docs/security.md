@@ -32,7 +32,7 @@ In the log, on the console and in every message to Telegram a key or token is re
 Requests to services use `https` with a checked certificate and a time limit
 
 **Text from outside is text**<br>
-Names and figures from the price services are never run as a command or used as a file name. What a button sends back is checked against your own assets before anything is written
+Names and figures from the price services are never run as a command or used as a path on your computer. The Guide file you receive carries the name of the asset, reduced to letters, digits and `_`. What a button sends back is checked against your own assets before anything is written
 
 **The AI answer starts nothing**<br>
 A plan or a date from an AI answer is saved only when you tap the button below it

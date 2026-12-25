@@ -59,9 +59,10 @@ that something happened, not what to do.
 - Each signal is set separately for stocks and for crypto, in `/smart_alert_config` or in `config.ini`
   `[alerts]`. Who gets it is `all` or `portfolio_only`: by default rise signals also come for assets you only
   watch, most fall signals only for assets you hold.
-- Signals use finished trading days only (crypto: the close at 00:00 UTC). The loss limit and the sell zone of a
+- Signals of the daily analysis use finished trading days only (crypto: the close at 00:00 UTC). For cryptocurrencies
+  Positive-5 and Negative-5 also come from the hourly analysis, with hourly prices. The loss limit and the sell zone of a
   plan use the current price and say "Intraday" while the day runs.
-- Trend filter: Positive-5 only comes above the 200-day average. Oversold, 100-day low and 100-day high report when the
+- Trend filter: Positive-5 only comes above the 200-day average (in the hourly analysis the 200-hour average). Oversold, 100-day low and 100-day high report when the
   12-day average turns.
 - Activity>6 comes on unusual days up and down. It asks only for the number; the line Situation tells you what is
   happening, so that you can judge the day.
@@ -524,12 +525,12 @@ travels through Telegram. What goes where: [Privacy](../PRIVACY.md). How your ke
 [Security and your data](security.md).
 
 **What the alerts can and cannot do.** The signals were tested on ten years of prices, and none showed a proven
-edge. CaSa says so in every alarm that points up or down. Use an alert as a reason to look, and decide yourself
+edge. CaSa says so in every alarm that points up or down, apart from your own Loss limit. Use an alert as a reason to look, and decide yourself
 ([the backtest](backtest.md)).
 
 ### Known limitations
 
-- **Prices are not real time.** Signals use finished trading days. Data from Yahoo can be late.
+- **Prices are not real time.** Signals use finished trading days, for cryptocurrencies also hourly prices. Data from Yahoo can be late.
 - **Stocks are analysed daily**, only cryptocurrencies every hour.
 - **Crypto uses closing prices only.** The free CoinGecko data has no daily high and low and about one year of
   history.

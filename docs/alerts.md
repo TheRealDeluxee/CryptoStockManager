@@ -32,7 +32,7 @@ experienced readers. The formulas behind each figure are in the [glossary](gloss
   bars, and a chart.
 - A message describes what happened. It is not a forecast and not advice to buy or sell.
 - In the tests on past prices (the backtest) no signal had a proven advantage. Every alarm that points up or down
-  says so in its last line. A message is a reason to look, and the decision is yours.
+  says so in its last line, apart from your own Loss limit. A message is a reason to look, and the decision is yours.
 - No single figure decides anything. Chart Activity, the company line and the risk measure three different things and
   are never added up.
 
@@ -256,7 +256,7 @@ analysis, the hourly analysis of crypto, a plan alert and a date reminder are me
 **Plan alert**<br>
 `Plan: <title>` and below it `Trigger: <prices>`, e.g. `Trigger: Price 121.00 € ≥ sell-zone 120.00 €`
 
-The examples show each signal in its default kind; set as an alarm it gets the ending, set as an info it has
+The examples show Activity>6 as an alarm, its default for crypto (for stocks it is an info), and the other signals in their default for stocks; set as an alarm it gets the ending, set as an info it has
 none. The titles of a plan alert are "Turn up" ("Turn up (add-on)" when you hold the asset), "Sell zone reached" (below your average buy price "Partial
 sale"), "Breakout" (the first daily close above your level `break-above`), "Exit", "Ended before buying" and "Plan active" (a plan that slept until a day starts); below the trigger stand what your plan foresees and, in italics, your
 plan. When each one comes: [buy zone, sell zone, stop](glossary.md#buy-zone-sell-zone-stop).
@@ -903,7 +903,7 @@ are in the legend.
 - **Dots:** the 100-day high and low of the fast EMA; hidden when a chart pattern is drawn.
 - **Chart pattern (pink, purple in a dark chart):** the pattern line with labels and its name ("Possible double bottom" while it is
   only forming), the pattern points at the closing prices, the neckline as a dashed line as thick as the pattern
-  with the label "Neckline" (for a triple top or bottom from its lowest trough or highest peak; the line
+  with the label "Neckline" until the breakout (for a triple top or bottom from its lowest trough or highest peak; the line
   "Chart pattern" explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond
   it), a star at the breakout. There is no target line or tag: the patterns had no edge in the backtests.
 - **Volume profile:** as on TradingView, over the same history as R1/S1 (the last 250 trading days in a daily
@@ -1177,8 +1177,8 @@ decide."
 
 - **Everything is relative.** Bars and Chart Activity compare an asset with its own last 100 values, company bars
   with about 30 companies of its sector. "High" is high for this asset or this list.
-- **Finished days.** Signals, Chart Activity and figures use the closes of finished trading days. Data from Yahoo can be
-  a day late.
+- **Finished days.** Signals, Chart Activity and figures use the closes of finished trading days, the hourly analysis of
+  cryptocurrencies hourly prices. Data from Yahoo can be a day late.
 - **Information-only lines.** R1/S1, vsIndex, the company lines, the chart pattern and the volume profile
   change neither Chart Activity nor any alarm. The Situation uses the same price areas as R1/S1, but not the ratio.
 - **No proven edge.** In the backtest no signal was told from chance, and "no proven edge" is not "proved
@@ -1332,6 +1332,7 @@ above; `/smart_alert_config`). Cross-EMA Sell and the Loss limit need your posit
 assets you hold. The trigger line of an info stays neutral (no buy or sell).
 
 **Finished trading days.** Signals, Chart Activity and figures are calculated from the closes of finished trading days.
+Only the hourly analysis of cryptocurrencies uses hourly prices; Positive-5 and Negative-5 can come from it.
 While a trading day runs (a stock during the trading hours of its exchange and 15 minutes after the close,
 crypto until 00:00 UTC) its price is not a close yet: such a signal comes with the first daily analysis after
 the close.
@@ -1459,8 +1460,8 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 - An asset you sold after the last daily analysis (entered in `transactions.csv`) is left out of the daily P&L
   at once, also with `/portfolio`.
 - Below the image: the line `Dividends: …`, the dividends included in the total P&L (estimated from Yahoo:
-  dividend per share × your shares before the ex-date, before tax, last two years) and the split of your stocks and ETFs by sector and by
-  currency (from Yahoo; ETFs are one group and are left out of the currencies).
+  dividend per share × your shares before the ex-date, before tax, last two years) and the split of your stocks, ETFs and commodities by sector and by
+  currency (from Yahoo; ETFs and commodities are groups of their own and are left out of the currencies).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
 - On days without stock analysis (weekend, holiday) the stocks stay in the daily P&L with the values of the last
   stock analysis and `–` as 1d P&L (note below the image); the daily screening of the evening then shows only crypto

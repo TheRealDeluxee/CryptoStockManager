@@ -119,11 +119,11 @@ First you create your own Telegram bot (with @BotFather). On Windows the program
 
 ## Can I trust the signals?
 
-Use them as a reason to look, not as advice. CaSa's signals were tested on ten years of past prices (a backtest). **No signal had a proven advantage over an ordinary day**, and every alarm that points up or down says so.
+Use them as a reason to look, not as advice. CaSa's signals were tested on ten years of past prices (a backtest). **No signal had a proven advantage over an ordinary day**, and every alarm that points up or down says so (your own Loss limit is no forecast and has its own text).
 
 What a signal does give you: you learn that something happened, with the context to judge it. An alarm journal records every alarm and reports each month how the price moved afterwards compared with the market.
 
-- Prices come from free sources and can be a day late. Signals use the closing prices of finished trading days.
+- Prices come from free sources and can be a day late. Signals use the closing prices of finished trading days, for cryptocurrencies also hourly prices.
 - Stocks are analysed three times a day, cryptocurrencies also every hour.
 
 The method and the result per alert: [Do the alerts predict anything?](docs/backtest.md)
