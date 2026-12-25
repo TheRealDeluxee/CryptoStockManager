@@ -33,7 +33,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,838 tests pass (25/12/2026, about half a minute as eight processes).
-- On GitHub, in no version yet: the new opening of the readme ("Talk to AI about your investments"; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
+- On GitHub, in no version yet: the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
 - New in beta 0.1.43b23: the picture "Portfolio balance" with its legend, Edit manually / Set manually, and `DEVELOP_AGAIN` shows the new strategy whole before the comparison (not tried with a real AI).
 - New in beta 0.1.43b22: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
   with a real AI app: the talk at the end of the strategy check and its `/strategy` message.

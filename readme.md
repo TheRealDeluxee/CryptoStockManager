@@ -14,23 +14,25 @@
 
 ## What is CaSa?
 
-**Talk to AI about your investments.**<br>
-Understanding them can be as simple as having a conversation.
+**Understanding your investments can be as simple as using Telegram.**<br>
+Once CaSa is set up, all you need to do is read and send messages.
 
-CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies and alerts you through **Telegram** when something deserves your attention.
+CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies, keeps track of your portfolio and alerts you when something deserves your attention. All in a familiar **Telegram** chat.
 
-**Want to know more?** Upload a CaSa file to an AI app such as ChatGPT or Claude and simply talk about your investments. The file brings the figures, chart data and your personal strategy:\*
+No complicated dashboards. No financial background required. No AI subscription needed.
+
+**Want to talk about it?** If you like, take the conversation further with an AI app such as ChatGPT or Claude. Upload a CaSa file with your figures, chart data and investment strategy, then simply speak or type:\*
 
 - "Why did my stock fall today?"
 - "Is this an opportunity or a warning sign?"
 - "Does this company fit my strategy?"
 - "Can you explain that in simpler terms?"
 
-**You don't need to speak the language of finance. Just speak your own.** No course to complete, no complicated dashboards, no endless videos. Ask questions, follow your curiosity and learn at your own pace. Once CaSa is set up, all you need is Telegram and a question.
+**You don't need to speak the language of finance. Just speak your own.** Learn at your own pace, with your own investments, without spending hours on websites, tables or tutorials.
 
 **CaSa keeps watch. You ask questions. You make the decisions.**
 
-Free and open source · Runs on your own computer or a Raspberry Pi · No account, no usage statistics · No automatic trading
+Free and open source · AI optional · Runs on your own computer or a Raspberry Pi · No account, no usage statistics · No automatic trading
 
 \*Voice input depends on your AI app. You decide what you upload; the file can contain your strategy and the shares of your portfolio.
 
