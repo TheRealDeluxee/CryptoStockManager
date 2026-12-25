@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Softer pictures at the top of the readme** (25/12/2026, the user's order with a package of eight pictures; docs only). Logo in light grey and anthracite
+  (`docs/light/logo.png`, `docs/logo.png`; `logo.png` in the root stays for the program), demo and typical day in softer colours, same frames and timing. The light demo of the package had three faults (a
+  square behind the island and a block beside the watch in the chart view, a frayed bot picture): the screen of the phone comes from the version before, case and watch from the package.
+
 Beta 0.1.43b10 (25/12/2026) holds the next point.
 
 - **Several signals of one asset in one message** (25/12/2026, the user's wish and "Ja", discussed with an outside review). `func.alarm_messages` joins the

@@ -1,4 +1,7 @@
-![CaSa](logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo.png">
+  <img src="docs/light/logo.png" alt="CaSa" width="1024">
+</picture>
 
 # CaSa
 
