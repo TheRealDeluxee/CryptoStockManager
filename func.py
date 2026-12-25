@@ -12,6 +12,7 @@ import re
 import socket
 import traceback
 import urllib.parse
+import uuid
 import warnings
 import xml.etree.ElementTree as ElementTree
 
@@ -3347,12 +3348,167 @@ def set_message_queue(queue: mp.Queue):
     global _message_queue
     _message_queue = queue
 
-def pushover(message: str, priority: int = 0, html_format=False, buttons=None):
+
+# ── Outbox: messages that must arrive (alarms, plan and date alerts) ─────────────────
+# An alarm is marked as known when it is decided (filter, sent_alarms.json) and a plan is marked as ended before
+# its message goes out. The messages wait in memory while Telegram cannot be reached: a restart in that time
+# (update, power cut) lost them, and the alarm did not come again. So such a message stands in a file of its own
+# in the folder outbox until Telegram has confirmed it; the next start sends what is left there. A file is written
+# once, by the process that creates the message (the main program; the Telegram process for its own notes), and only
+# the Telegram process removes it: no file has two writers.
+OUTBOX_DIR = 'outbox'
+OUTBOX_DAYS = 7   # an older message is given up: an ERROR in the log and one note in Telegram
+OUTBOX_NAME = re.compile(r'[0-9a-f]{32}')
+_CHART_NAME = re.compile(r'[\w-]+')
+
+
+def _outbox_path(outbox_id, suffix='.json'):
+    return os.path.join(OUTBOX_DIR, outbox_id + suffix)
+
+
+def outbox_add(item, reserve=False):
+    """Writes a message to the outbox and returns it with its id ('outbox') and the time it was written. Without
+    the file (disk full, no rights) the message is returned as it came, with a WARN in the log: it is then sent
+    as any other message. reserve: prepared only, see outbox_release."""
+    outbox_id = uuid.uuid4().hex
+    entry = dict(item, outbox=outbox_id, written=time.time())
+    temp = _outbox_path(outbox_id, '.tmp')
+    try:
+        os.makedirs(OUTBOX_DIR, exist_ok=True)
+        with open(temp, 'w', encoding='utf-8') as file:   # a complete file first, then its name: never half a message
+            json.dump(entry, file, ensure_ascii=False)
+        os.replace(temp, _outbox_path(outbox_id, '.reserve' if reserve else '.json'))
+    except (OSError, TypeError, ValueError) as error:
+        log_print(f"A message could not be written to the folder {OUTBOX_DIR} ({error}): a restart before it is sent "
+                  f"would lose it", 'WARN')
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        return dict(item)
+    return entry
+
+
+def outbox_remove(outbox_id, reserve=False):
+    """Removes a message from the outbox: Telegram has confirmed it, or it was given up. Without an id nothing."""
+    if not outbox_id:
+        return
+    try:
+        os.remove(_outbox_path(outbox_id, '.reserve' if reserve else '.json'))
+    except FileNotFoundError:
+        pass
+    except OSError as error:   # it stays: the next start sends the message a second time
+        log_print(f"{_outbox_path(outbox_id)} could not be removed ({error}): its message comes again after the "
+                  f"next start", 'WARN')
+
+
+def outbox_reserve(message, priority=1, buttons=None):
+    """Prepares the short form of a message before the step that makes it necessary (a plan is marked as ended):
+    if CaSa stops between that step and its message, the next start sends this text (outbox_recover). Returns the id
+    for outbox_release, None without a file."""
+    entry = outbox_add({'type': 'text', 'message': mask_secrets(message), 'priority': priority, 'html': True,
+                        'buttons': buttons}, reserve=True)
+    return entry.get('outbox')
+
+
+def outbox_release(outbox_id):
+    """The full message is on its way (or the step did not happen): the prepared short form is not needed."""
+    outbox_remove(outbox_id, reserve=True)
+
+
+def outbox_recover():
+    """At the start of CaSa, before the Telegram process runs: a prepared message that is still there belongs to a
+    step whose own message never went out (CaSa stopped in between). It becomes a message of the outbox. Returns
+    how many."""
+    try:
+        names = sorted(os.listdir(OUTBOX_DIR))
+    except OSError:
+        return 0
+    count = 0
+    for name in names:
+        stem, suffix = os.path.splitext(name)
+        path = os.path.join(OUTBOX_DIR, name)
+        try:
+            if suffix == '.reserve' and OUTBOX_NAME.fullmatch(stem):
+                os.replace(path, _outbox_path(stem))
+                count += 1
+            elif suffix == '.tmp':   # a file CaSa was writing when it stopped: never complete
+                os.remove(path)
+        except OSError as error:
+            log_print(f"{path} could not be taken over ({error})", 'WARN')
+    if count:
+        log_print(f"{count} message(s) prepared before CaSa stopped: sent now ({OUTBOX_DIR})", 'WARN')
+    return count
+
+
+def _outbox_entry(path, stem):
+    """One file of the outbox as a message for the Telegram process. Raises ValueError when it is not one: the
+    content of a file is data, also in CaSa's own folder (no path, no other kind of message, no other field)."""
+    with open(path, encoding='utf-8') as file:
+        entry = json.load(file)
+    if not isinstance(entry, dict) or entry.get('outbox') != stem:
+        raise ValueError('not a message of the outbox')
+    written, message, kind = entry.get('written'), entry.get('message'), entry.get('type')
+    if isinstance(written, bool) or not isinstance(written, (int, float)) or not math.isfinite(written):
+        raise ValueError('no time')
+    if not isinstance(message, str) or not message.strip() or kind not in ('text', 'image'):
+        raise ValueError('no text')
+    priority = entry.get('priority')
+    item = {'type': kind, 'message': message, 'outbox': stem, 'written': float(written),
+            'priority': priority if isinstance(priority, int) and not isinstance(priority, bool) else 0,
+            'html': entry.get('html') is True, 'silent': entry.get('silent') is True, 'buttons': None}
+    buttons = entry.get('buttons')
+    if buttons is not None:
+        if not (isinstance(buttons, list) and all(
+                isinstance(row, list) and all(isinstance(button, list) and len(button) == 2
+                                              and all(isinstance(part, str) for part in button) for button in row)
+                for row in buttons)):
+            raise ValueError('buttons not readable')
+        item['buttons'] = [[tuple(button) for button in row] for row in buttons]
+    if kind == 'image':
+        name = entry.get('symbol')
+        if not isinstance(name, str) or not _CHART_NAME.fullmatch(name):
+            raise ValueError('no chart name')
+        # always the plots folder of this CaSa: a path in the file is not followed
+        item.update(symbol=name, output_dir=output_dir, delete_after_send=True)
+    return item
+
+
+def outbox_read():
+    """(messages, problems) of the outbox, the oldest first. A file that cannot be read never stops the others: it
+    gets the ending .unreadable (not read again, nothing deleted) and its name stands in problems."""
+    try:
+        names = sorted(os.listdir(OUTBOX_DIR))
+    except OSError:
+        return [], []
+    items, problems = [], []
+    for name in names:
+        stem, suffix = os.path.splitext(name)
+        if suffix != '.json':
+            continue
+        path = os.path.join(OUTBOX_DIR, name)
+        try:
+            if not OUTBOX_NAME.fullmatch(stem):
+                raise ValueError('not a name of the outbox')
+            items.append(_outbox_entry(path, stem))
+        except (OSError, ValueError, TypeError, RecursionError) as error:
+            log_print(f"{path} could not be read ({type(error).__name__}: {error}): its message is not sent", 'ERROR')
+            problems.append(name)
+            try:
+                os.replace(path, path[:-len('.json')] + '.unreadable')
+            except OSError:
+                pass
+    items.sort(key=lambda item: item['written'])
+    return items, problems
+
+
+def pushover(message: str, priority: int = 0, html_format=False, buttons=None, durable=False):
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
+    # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it
     message = mask_secrets(message)
     if _message_queue:
-        _message_queue.put({'type': 'text', 'message': message, 'priority': priority, 'html': html_format,
-                            'buttons': buttons})
+        item = {'type': 'text', 'message': message, 'priority': priority, 'html': html_format, 'buttons': buttons}
+        _message_queue.put(outbox_add(item) if durable else item)
     else:
         log_message('message', message)
 
@@ -3376,15 +3532,17 @@ def pushover_file(file_name: str, content: str, message: str, html_format=False)
         log_message('file', message)
 
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
-                   silent=False):
+                   silent=False, durable=False):
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # silent=True: without a sound on the phone (an info)
+    # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it.
+    # Its chart needs a file name of its own (alarm_<uuid>) and is deleted after sending.
     message = mask_secrets(message)
     if _message_queue:
-        _message_queue.put({'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
-                            'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons,
-                            'silent': silent})
+        item = {'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
+                'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons, 'silent': silent}
+        _message_queue.put(outbox_add(item) if durable else item)
     else:
         log_message('chart', message)
 

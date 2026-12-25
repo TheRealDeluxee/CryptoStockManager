@@ -110,7 +110,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (46 entries)</summary>
+<summary>What is already part of CaSa (47 entries)</summary>
 
 **Usability**
 
@@ -232,6 +232,8 @@ Ideas that are only built when a test or a precondition allows it.
 **Reliability**
 
 - [x] **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
+- [x] **No alarm lost in a restart:** an alarm, plan alert or date reminder stays in the folder `outbox` until Telegram
+  has confirmed it. If CaSa restarts while Telegram cannot be reached, the message follows afterwards.
 - [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
   failing.
 
@@ -246,6 +248,12 @@ What CaSa can do today is described in [Features](features.md); what changed in 
 - **X/Twitter tracking:** the API is expensive and the posts are hard to evaluate.
 - **Sideways market filter:** tested in the backtest without an edge (see
   [the method and result log](dev/backtesting.md)).
+- **Alerts that depend on the phase of the price** (a filter, other limits or a weight for a rising, sideways or falling
+  phase): tested on past prices without a reliable improvement
+  ([What else was tried](backtest.md#what-else-was-tried)). The band stays a description.
+- **A warning from an order of events before a fall** (a new high, then unusual activity, lost momentum, a fall alert
+  and the end of the rising phase): tested on past prices. The order comes about as often in coin-flip prices, and
+  the price did not fall afterwards ([What else was tried](backtest.md#what-else-was-tried)).
 - **A "chance of a rise" in percent:** 160 conditions were tested on past prices, and nothing held in later years. A
   percentage would promise something CaSa cannot know ([the method and result log](dev/backtesting.md)).
 - **A stop from a fixed formula** (e.g. two usual daily ranges below the price): it knows neither the support nor your reason

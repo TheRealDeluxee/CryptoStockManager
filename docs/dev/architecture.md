@@ -148,6 +148,18 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Sending: `_notify_worker` takes the queue in order; `_send_item` logs "sent" or "not sent". A network error
   (`func.is_network_error`) after the pauses of `_with_retry` keeps the message in memory (`_keep`, charts renamed
   to `kept_<n>_<name>.png`), tried again every `TELEGRAM_KEEP_PAUSE` s with one try; newer messages queue behind it.
+- Outbox (`data/outbox/`, 25/12/2026): a message that must arrive is sent with `durable=True` (`func.pushover`,
+  `func.pushover_image`: the alarms and infos of `classes.plot_send`, plan and date alerts of
+  `main._alert_with_analysis` / `single_daily_analysis` with a trigger, the 5-year view). `func.outbox_add` writes
+  `<id>.json` (the queue item with `outbox` and `written`) before the item goes into the queue; `_send_item` removes
+  it after Telegram's answer ('sent', or 'failed' after a short note `_refused_text`: only when Telegram refuses the message itself, `BadRequest`, or CaSa cannot build it; every other Telegram error keeps it like a missing connection, `_passes`). The main process creates a
+  file, the bot removes it. `_outbox_waiting` loads what is left at the start of `_notify_worker` (held `restart`,
+  ids in `known` so that the same item from the queue is skipped); at a stop these stay, the other kept messages are
+  dropped as before. Tried for `func.OUTBOX_DAYS`, then `_given_up_text` (itself in the outbox). A file that cannot
+  be read gets `.unreadable` and one note (`_unreadable_text`); `_outbox_entry` takes only known fields (no path).
+  `main._end_plan` writes the short form of a stop message as `<id>.reserve` before `planalert.ini` gets "ended" and
+  removes it when the full message is queued; `func.outbox_recover` (before the bot starts) turns a leftover into a
+  message. `_plan_stop` marks a day as checked only after the check went through.
 - Log level `NETWORK` (`func.level_of`, `func.is_network_error`): a server not reachable; `func.no_data` turns a
   download without data into `NoConnection` when every try failed for lack of a connection (`func.unreachable`).
 - Positions (package 3): `func.position_balances` (value, day and total P&L; units bought after the previous
@@ -189,7 +201,9 @@ downloaded release has `move_to_data_folder` in `main.py` (the newest tag may be
 `logfile.txt` (`func.log_print`: date, time, level DEBUG/INFO/WARNING/ERROR/CRITICAL, message; library errors through
 `func.log_library_errors`, console lines in the same layout through `func.ConsoleFormat`), `daily_results.pkl`
 (`save_daily_results` / `load_daily_results`), `strategy_fit.json` (last strategy fit per company, `cl.read_strategy_fits`), `sent_alarms.json` (`cl.save_sent` after each analysis run and
-reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day). Formats: [configuration.md](../configuration.md).
+reminder, `cl.read_sent` at the start: `state.alarm_prev` per asset and period, `events_done` of the same day),
+`version_history.csv` (`cl.note_version` in `run_program`: `date;time;version;previous`, a line only when the last line
+names another version; an older CaSa ignores the file and writes no line). Formats: [configuration.md](../configuration.md).
 `pattern_labels/`: the user's verdicts on chart patterns (three buttons below every chart with a pattern when
 `config.ini [beta] patterntraining = yes`, read by `cl.read_beta` into
 `func.help_training_pattern`; in

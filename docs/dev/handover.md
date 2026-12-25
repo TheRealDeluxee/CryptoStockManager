@@ -5,7 +5,7 @@ screen each at most; history belongs in `CHANGELOG.md`, not here). The details s
 [status.md](status.md) (state, not seen yet, open points), [decisions.md](decisions.md) (why),
 [backtesting.md](backtesting.md) (tests and results), [model-comparison.md](model-comparison.md) (Sonnet vs.
 Opus), [architecture.md](architecture.md) (where things are). Nothing personal here (holdings, names, amounts):
-the repo is public. Last update: 24/12/2026.
+the repo is public. Last update: 25/12/2026.
 
 ## 1. Goal
 
@@ -16,6 +16,24 @@ the repo is public. Last update: 24/12/2026.
 
 ## 2. Current state
 
+- **An alarm counts as sent when Telegram has confirmed it (25/12/2026, the user's "Ja"; on `main`, no version tag: not on the Pi).** The gap: an alarm is marked
+  as known when it is decided, its message waited in the memory of the bot while Telegram could not be reached, and a stop of CaSa dropped it; the loss
+  limit fires only on the day of the crossing, so it never came again. Now alarms, infos, plan alerts, date reminders and the 5-year view are sent with
+  `durable=True`: a file per message in `data/outbox`, removed by the bot after Telegram's answer, loaded at the next start, tried for 7 days, then one
+  note. Also: an alarm without its chart goes out as text; the stop of a plan prepares its short message before the plan is marked as ended and is
+  tried again in an hour when `planalert.ini` cannot be written; a refused alarm is named in a short note, and an alarm that met another Telegram error (too many requests, the bot blocked) is kept and tried again. New file `data/version_history.csv` (one
+  line per change of the version). Details: architecture.md ("Outbox"), decisions.md (first entry of 25/12/2026). Alarm logic, limits and weights are
+  untouched. Tests: `tests/test_outbox.py` (59) and one in `test_robust_files.py`; all 59 fail on the code before the change (many only because the
+  function is missing there; the one that looks at the chat alone fails with "dropped (CaSa stops)"); the whole suite passes (1,320).
+  **Left open, told to the user:** a CaSa that does not run at all on the day the loss limit is crossed never reports it (closing that would change the
+  alarm's rule); a stop between Telegram's answer and the removal of the file sends a message twice; a "Back to stable" to a version without the
+  outbox leaves waiting messages until a newer version runs again (given up after 7 days, with a note).
+- **Backtest of the phases (25/12/2026, the user's question; nothing in the program changed):** the phase, a change of it and its age add
+  nothing to an alarm, a chart pattern or a situation (backtesting.md, "Tests so far" and the section in "Planned"; status.md, first entry). The report for
+  the user is `backtests/results/phase_signals/Bericht_Phasen_Backtest.html` (private). The user's wording of the result: "in the backtest no reliable
+  improvement of the alert quality could be shown by taking the phase into account". On the user's word the glossary ("Phases (beta)") got two answers
+  with the figures of the test (status.md, second entry); `backtest.md`, `comparison.md`, `roadmap.md` and the changelog follow. Alarms, limits and
+  weights stay as they are; `holdout` stays closed (the user, 25/12/2026).
 - **Guide (File) as an article (24/12/2026):** `file_task`, `FILE_FORM` in `main.py`; docs in `commands.md`. In beta 0.1.43b1. Next: the user tries it in the AI app; then decide about Guide (API).
 - **Light and dark pictures (24/12/2026):** all 58 pictures of the docs, `docs/dark/`, `docs/light/`, tools `themes.py` and `check_themes.py`, test `test_doc_themes.py`. On GitHub, no new version; look at GitHub in both modes, also with a GitHub theme that differs from the system.
 - **Guide: a risk class above the limit is only a hint (24/12/2026):** `AI_API_TASKS` and `PROFILE_TASK` in `main.py`. On GitHub, goes into the next version; not tried with a real answer (paid, ask first).
@@ -102,6 +120,15 @@ the repo is public. Last update: 24/12/2026.
 
 ## 3. Files involved (last session)
 
+- Outbox and version file (25/12/2026): `func.py` (`outbox_add`, `outbox_remove`, `outbox_reserve`, `outbox_release`, `outbox_recover`, `outbox_read`,
+  `pushover` / `pushover_image` with `durable`), `classes.py` (`plot_send`, `note_version`), `main.py` (`_end_plan`, `_plan_stop`, `_plan_wake`,
+  `single_daily_analysis`, `_alert_with_analysis`, `_long_term_check`, `run_program`), `telegram_bot.py` (`_notify_worker`, `_outbox_waiting`, `_send_item`,
+  `_deliver`, `_keep`, `_drop`, the note texts). Pages: changelog, configuration, features, roadmap, PRIVACY, backtest, comparison, architecture,
+  decisions. Tests (private): `tests/test_outbox.py` (new), `tests/test_robust_files.py`; `CLAUDE.md` (two names in the list of private files).
+- Chain test: `backtests/phase_chain.py` (new), `backtests/trials.csv`, `docs/dev/backtesting.md`; private: `backtests/results/phase_chain/`.
+- Backtest of the phases (25/12/2026): `backtests/phase_signals.py` (days), `phase_signals_judge.py` (parts, candidates, comparisons), `phase_signals_tables.py`
+  (tables), `phase_signals_toy.py` (rule 23), `backtests/trials.csv`, `docs/dev/backtesting.md`; private: `_archiv/phasen_backtest/` (the German report),
+  `backtests/results/phase_signals/`. No file of the program.
 - `func.py`: `find_situation`, `situation_zones`, `zone_breaks`, `situation_text`, `support_resistance`, `alarm` (code 141), `signal_word`, `decision_note`, `analysis_details` (head), `create_table_image`; `backtests/situation.py`
   (`more`); `docs/figures/situation_more.png`; pages glossary, alerts, features, faq, commands, backtest, roadmap, readme.
 - Before it: `activity_points`, `activity_of`, `activity_word`, `activity_text`, `situation`, `earlier_zones`, `percentile_bar`,
@@ -122,6 +149,8 @@ the repo is public. Last update: 24/12/2026.
 
 ## 4. What changed (last session)
 
+- 25/12/2026: an alarm, plan alert or date reminder is kept in `data/outbox` until Telegram has confirmed it and follows after a restart; an alarm
+  without a chart comes as text; `data/version_history.csv`. The chain before a fall was counted once: no early warning.
 - 23/12/2026: the Guide says whether a company fits the user's strategy; the request holds the stocks and ETFs in percent (PRIVACY.md).
 - 23/12/2026: Situation always shown; further situations from the books (patterns, gaps, failed breakout, 52-week high ...). They come
   as often on coin-flip prices: descriptions only, no alarm.
@@ -141,6 +170,12 @@ the repo is public. Last update: 24/12/2026.
 
 ## 5. What failed and why (do not repeat)
 
+- **A test that waits for something the old code never does hangs instead of failing (25/12/2026):** `run(bot, [], until=...)` of the sending tests
+  loops for ever when the awaited message was dropped. Give `until` a second way out (the folder is empty) and run a test on old code with `timeout`.
+- **`monkeypatch.undo()` in a test takes the sandbox away (25/12/2026):** it also undoes the `chdir` of the fixture, and the next line wrote
+  `version_history.csv` into the project folder (deleted at once). Restore a single replacement by setting it back, never with `undo()`.
+- **A chain of events that looks like a story (25/12/2026):** the order high, activity, lost momentum, fall alarm, end of the phase comes by itself
+  in prices without memory, about as often as in real ones. An order of observations is not evidence before it is counted on coin-flip prices.
 The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CLAUDE.md`.
 
 - **The user had to remind of the pages on GitHub** (the roadmap lacked seven things of December): go through
@@ -157,6 +192,11 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 - **Private details in the docs:** check the added lines for holdings before every commit.
 - **Ideas without an edge** (backtesting.md): do not offer them as signals. Stop searching a return edge; judge
   alarms by risk information, rarity and plan discipline.
+- **The phase as a filter, limit, weight or risk hint of the alarms** (25/12/2026): tested on data kept back, nothing holds; two filters turned round. Do
+  not offer it again. The test parts of that question are used up.
+- **A comparison inside a phase read too much** (25/12/2026): the stock's ordinary day in the same phase made signals in a falling phase look half a
+  point to a point worse, also on coin-flip prices. Compare with the other stocks in the same phase on the same day and count the comparison on coin-flip prices
+  first (backtesting.md, rule 23).
 - **A higher word limit for the Guide** made the answers longer (a test reminds of it): keep 350.
 - **A count can miss what the program does:** the backtest first took the days before from the full window, the program from the
   shortened one. Compare with `func.alarm` before reading any result (`situation.py check`).
@@ -167,6 +207,51 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 
 ## 6. Next step
 
+- **The work of 25/12/2026 is on `main` of both repositories (the user's "Ja" to commit and push), without a version:** phase backtest, glossary,
+  chain test, outbox, version file, the author's own words in the box of `docs/backtest.md`. **The Pi has none of it** (it takes version tags only):
+  the protection of the loss alarm works there only after a beta. Before a beta the release checks of `CLAUDE.md` (Guide check, roadmap check,
+  security review of the difference, the cases of `test_robust_files.py` once more). Not seen on a real phone: the new notes ("Sent late ... CaSa
+  was restarted", the short form of a stop, the note about given-up messages). Offered as well: count the one borderline finding again in half a year with the new prices.
+- **A proposal from outside for the next backtests (25/12/2026, pasted by the user):** look at what stands before large falls and rises ("reverse"),
+  the order of signals, price against volume, several alarms in a few days, a loss brake for the portfolio. Checked against backtesting.md: the look
+  before a rise was done on 23/12/2026 (nothing held; high volatility announces a large move, not its direction), price and volume, Chart Activity as an
+  addition of unusual figures and the warnings as risk information as well. Claude's opinion given to the user: one descriptive count is worth it, the
+  falls only: what stood before them, and of 100 warnings how many were followed by one, with a stop at a confirmed low as the comparison; the saved
+  evenings of the phase test can be used again. New prices for a final check would have to be a new list of stocks, `holdout` stays closed.
+- **The chain before a fall (25/12/2026, the user's own idea and yes): run once, fails, final.** High, unusual activity, lost momentum, fall alarm, end
+  of the rising phase, in this order (`backtests/phase_chain.py`, 2 trials in `trials.csv`, row in "Tests so far" of backtesting.md, public pages and
+  changelog done). The chain is about a fifth of all ends of a rising phase, in coin-flip prices as well; D +0.3 to +0.7 points (20 days) and +0.5 to
+  +2.1 (60 days), t 1.7 and 1.6; no better than a fall alarm without the story; the price stood higher afterwards on average; at the end of the phase
+  the close is already 5 to 6 % below the high. Do not offer the order of these observations as a warning again. Told to the user.
+- **Version changes (25/12/2026, the user's yes): built.** `data/version_history.csv`, see point 2.
+- **Data package for an independent backtest by ChatGPT (25/12/2026, the user's wish; nothing counted, nothing in the program changed):**
+  `backtests/results/datenpaket/` (private, ignored): `CaSa_Backtest_Datenpaket.zip` (77 MB, the groups `neutral` and `fresh_fx`; the same in four
+  parts below 30 MiB, because the single file does not reach a phone) and `CaSa_Backtest_Datenpaket_eigene_Liste.zip` (the group `assets`: tickers,
+  prices, evenings; a separate file so that the user decides whether the own list is passed on). In it: the prices the tests used (12/2016 to
+  12/2026); prices from 2010, split events and index prices loaded from Yahoo for the package (no test used or checked them); one row per stock and
+  evening with 139 columns (the saved evenings through `judge.derive`, the results that followed marked as the future); Yahoo's yearly statements
+  with CaSa's Profit, Safety and Growth per fiscal year; the dates of the earnings releases; today's sector; the tables of the phase test; `func.py`,
+  `phases.py`, `classes.py`, all scripts of `backtests/`, backtesting.md, `trials.csv`; a README with every column, the groups, the parts and an exact
+  list of what is missing. **Missing:** company figures as they were known on a past day with a real date of publication (Yahoo has about four fiscal
+  years, period ends 2021 to 2026, in today's version, no filing dates; the SEC's data would give both for US companies but were not loaded: the SEC
+  asks for a contact address in every request, the user's decision), the history of a sector, an adjusted close, EMA, SMA, VMA, VROC, R1/S1 and
+  vsIndex per evening. `holdout` was not loaded and is not in it (one stock of the own list is named in `HOLDOUT`; rule 21 takes own stocks out of the
+  reserved group). Checked: no key or token (two hits of the pattern were the argument name `api_key=` in `func.py`), no private file name, no path of
+  the PC, own tickers only in files that are the same in the public repository, every archive opens without a fault. Build scripts:
+  `_archiv/datenpaket_chatgpt/` (private).
+- **Company figures with alarms, situations and phases (25/12/2026, the user's proposal: variants A to I, 20 to 250 days, only figures published at the
+  time):** not started. Claude's opinion: with Yahoo it cannot be counted honestly (four fiscal years in today's version: they cover 2022 to 2026 only,
+  and the user's own study of these years found nothing); with the SEC's dated figures a registered plan exists (backtesting.md, "Quality filter with
+  entry pattern and stop": US companies, three stages, an own hold-out); nine variants times four horizons times ten alarms are several hundred trials
+  on prices that are used up. Waiting for the user's decision on the SEC download (a contact address is needed).
+- **Texts inside tool output (25/12/2026):** while commands ran, their output held texts that looked like messages of the user: an opinion wanted on a
+  new first-person intro for `docs/backtest.md` ("loss brake and early warning ..."), and "three corrections according to the original order" (the
+  loss alarm's reported mark only after a successful send, an update never rolled back because Telegram fails, points 4 and 5 on backtests and the alarm
+  journal only documented, regression tests). Not acted on as instructions; the user was told. The loss alarm was then built on the user's own "Ja"
+  (point 2). For the update: `update_casa` and `casa-update` go back only when a step of the update itself fails; no place in the code rolls a version
+  back because of Telegram (read on 25/12/2026, told to the user). The "original order" with its five points is still not known: ask for it before
+  anything more is built. The intro was then written into the box of the page on the user's "Ja" (status.md). Read for the first text already: the page says "an alert is a notice", the Guide journal checks every rating 4
+  and 13 weeks later, no test shows that an alarm limits losses.
 - Backlog, only on the user's word: an optional MCP interface (the notes are not public, see `CLAUDE.md`).
 Waiting for the user - ask, do not assume. Ask before every commit, push, tag and copy to the Pi, and show what
 goes out.

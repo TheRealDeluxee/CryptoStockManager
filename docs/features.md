@@ -531,5 +531,7 @@ edge. CaSa says so in every alarm that points up or down. Use an alert as a reas
 - **Some dates are missing.** Yahoo does not have a results date for every stock.
 - If the file of sent alarms (`data/sent_alarms.json`) is missing or damaged, an alarm of the day can come once
   more.
+- **The loss limit reports on the day it is crossed.** If CaSa does not run at all on that day, this alarm does not
+  come later. An alarm that was decided but could not be sent is kept and follows after the restart.
 
 **Next:** [Installation](installation.md)

@@ -1475,6 +1475,10 @@ stretch is only named after the fact. Hourly charts have no band.
 
 **Why did the last stretch change afterwards?** The newest days are the hardest to judge: nobody knows yet whether a small rise goes on. A new close can turn the newest phase over, and now and then a new trend is named some days late. In CaSa's test the older days of the band hardly changed: on average about 3 of 100 from one day to the next. Never assume that the band you see on an old chart was already visible on that day.
 
+**How should you read the band?** As a description of the past weeks. CaSa's test on past prices (209 stocks and ETFs, 2018 to 2026) counted two things. The phase shown for the newest day changed about 12 times a year per stock, on average. And when "Sideways" turned into "Rising", the price already stood about 12 % above the first day of the new phase (the median: in half of the cases more, in half less). So "Rising" says that the price has risen, not that it will rise. These are results of the past, not a forecast: [the test of the phases](backtest.md#what-else-was-tried).
+
+**Why can an alert and the phase disagree?** Because an alert can react faster to a change of the price than the band. An alert comes on the day its rule is met. The band names a new phase only once a move has stayed: a short way out and back is no phase. In the same test, ten trading days after a [Cross-EMA Sell](#ema-12-and-26) in a rising phase the band showed another phase in 87 of 100 cases (after an ordinary day of a rising phase: 34 of 100). No reliable statement on where the price goes next follows from this: the test found no reliable improvement of the alerts from the phase. This is a result of the past as well, not a forecast.
+
 **How good is it?** On 40 real charts whose phases a person had judged, CaSa found the whole order on 24. On the others at least one phase was missing, too many or different. A short, very high peak is easily missed.
 
 <details>

@@ -176,6 +176,18 @@ How CaSa tests an idea before it becomes a signal, and what has been tested so f
     on both, it describes chance and gets no backtest without another reason, written down first. That is a filter,
     no proof: equal counts do not rule out an edge, and a difference shows none - only rule 10 decides that.
 
+23. **A comparison inside a state that the price itself makes: the same day, and first on prices without memory**
+    (since 25/12/2026). A phase, a trend, a zone or a drawdown lasts as long as the price allows: a fall that goes on adds
+    days to "falling", a quick recovery ends it. The mean over a stock's days in such a state (comparison B of the phase
+    test) is therefore not what a day chosen that evening can expect, and the mean over the stock's whole period (rule 4)
+    is tilted the other way for a stock that fell. Found on 25/12/2026: on coin-flip prices up signals in a falling phase
+    stood half a point to a point below B (four worlds; means of the candidates 1, 2, 3 and 5 of the phase test: -0.52, -0.87, -0.65, -1.36), and on random walks (`phase_signals_toy.py`, 300 worlds, a state made
+    by the price) B read -0.06 to -0.34 points and A +0.18 to +0.29 where zero is right. For a signal inside such a state
+    the comparison is the other stocks in the same state on the same day (`phase_signals_judge.same_day`: at least five,
+    each as the difference to its own A; -0.01 to -0.11 in the toy, -0.11, -0.52, -0.31, +0.07 on the coin-flip prices: smaller, not zero,
+    because A is still in it), and the planned comparison is counted on coin-flip prices or on the toy before a real result
+    is read: what it shows there is its own tilt.
+
 ## Report format
 
 Every script prints a table with these columns (per signal and group, `common.evaluate` via `common.judge`):
@@ -331,6 +343,8 @@ user's own plan.
 | 20/12/2026 | Warnings as information about risk (the user's go; rule written down before the script): is the lowest point of the 60 trading days after Cross-EMA Sell, Negative-5 and the 100-day high deeper than usual for the same asset? 3 trials, 174 in the ledger | the saved events of `data_correction.py` (`new`), `assets` and `neutral` decide, `crypto` described | **no risk information for any of the three.** Deeper than usual over the whole period, in points (`assets` / `neutral`): Cross-EMA Sell 1.4 / 1.0, Negative-5 2.0 / 1.2, 100-day high 1.0 / 0.7; `t overlap` 0.9-1.9, DSR 0.12-0.62, needed for DSR 0.95: 1.4-3.3 points. All of it comes from the first half (1.1-2.6 points); in the second half −0.4 to +0.3 (Negative-5 in `assets` 1.6). After Negative-5 in `neutral` the highest point was 3.0 points higher than usual too (`t overlap` 3.3): a wider range, not a one-sided danger - not in `assets` (−1.5). The buy signals look the same (Cross-EMA Buy 1.6 / 1.5 deeper), so the lowest point does not tell warnings from buy signals. No sentence about risk is added to the messages; not tried again with another horizon or threshold | `risk_warnings.py` |
 | 21/12/2026 | Company figures as a filter of the alarms (a study of the user outside this repository; its scripts and data are not here, so the figures were not recomputed; 48 variants, not in `trials.csv`): do the sector ranks of profit, safety, growth and price tell good alarms from bad ones? | the user's alarms, 2023–2026 | **no figure and no combination did.** Consequence: the line "Company" of the messages is information only (`func.company_summary`), never a filter, a score or a condition of an alarm. Do not offer it as a signal again; if a release is ever tried, the 48 variants count as trials | – (external) |
 | 23/12/2026 | Chart Activity from 0 to 15 and the six situations, with the two alarms built on them; 8 trials, judged with 218 (rule below) | assets 45, neutral 102, crypto 6 (described only); 10 years; every day computed with the functions of the program, 500 days identical to `func.alarm` | **no edge** (rule 10; DSR <= 0.06 in `assets`, 0.00 in `neutral`; random test p >= 0.28). 60-day excess in the direction of the name, `assets` / `neutral`: Activity>6 +1.8 / -1.5, Oversold -1.0 / -0.2, turn at support -1.5 / -1.5, breakout -0.3 / -0.5, strong rise +1.6 / -0.5, turn at resistance +0.4 / -0.1, fall below support -3.2 / -0.7, sharp fall -0.6 / -1.3. More points did not help (first days with 8 / 9 / 10 points, upward, `neutral`: -0.9 / -0.9 / +0.3). **First look:** a situation stands on 11.7 % of the real days and on 10.9 % of the coin-flip days: the pictures describe a day, chance makes nearly as many. Only "fall below support" (2.2 against 1.6 %) and "turn at resistance" (2.6 against 2.2 %) come more often on real prices. Chart Activity: normal 47.7, slightly unusual 28.6, noticeable 17.4, unusual 4.9, very unusual 1.5 % of the days (coin 46.0, 29.7, 18.4, 4.6, 1.2). **Old against new alarms** (60 days, independent cases, difference with its 95 % range): Activity>6 `assets` +0.5 (-1.8 to 2.7), `neutral` +0.3 (-0.8 to 1.4); Oversold `assets` -1.0 (-3.0 to 1.1), **`neutral` -1.3 (-2.4 to -0.2): worse in B**; crypto too few cases to tell. The old Oversold had no edge either (`neutral` +1.4, `t overlap` 1.7, DSR 0.14; market excess +0.4). One of six such comparisons falls outside its range by luck in about one of four tests. Alarms a year per asset, old -> new: Activity>6 3.2 -> 2.6 (23 % on the same day), Oversold 3.3 -> 3.2 (48 % on the same day). Correction after the first count, before any result was read: the alarm columns read the days before from the full window, the program from the shortened one (1 of 500 days differed); only these columns were computed again | `situation.py` |
+| 25/12/2026 | Phases, phase changes and phase age with the alarms, chart patterns and situations (the user's question; rules, parts and twelve candidates written down before the test parts were opened, section below); 18 trials | `neutral` 102, `assets` (26 stocks and ETFs with enough days) and `fresh_fx` 81: 209 in all, 434,805 evenings from 05/2018 to 12/2026, each from the days up to it with the program's functions (400 days equal to `func.alarm`); search to 09/2021, test 1 the same stocks from 2022 on, test 2 other stocks; `holdout` not used | **the phase adds nothing to an alarm, a chart pattern or a situation.** Search: no table beats tables with moved results (p 0.13 to 0.85), the weighted model sorts like chance. Final test, once: 11 of 12 candidates fail - "fall alarms only in a falling phase / after a change to falling" won 6.8 and 8.8 points of "right" in the search and lost 5.4 to 7.1 in both tests; nothing about risk holds (lowest point 0.4 to 0.9 points deeper from 2022 on); one holds the written rule (5-day trend line first above +5 % in a falling phase: 2.2 and 1.6 points less than an ordinary day of the phase after 20 days, t 3.4) but not rule 10 (the price still rose 1.0 and 0.6 %), and against the other stocks in the same phase on the same day it misses the hurdle (1.9 and 0.7 points, t 2.9). The comparison inside a phase was tilted by half a point to a point (four worlds of coin-flip prices; new rule 23). The band reads the same in all three parts: 12 changes per stock and year, "rising" first shown about 12 % above the start, a falling label kept 20 days later in one case of three. Nothing changes in the program. | `phase_signals.py`, `phase_signals_judge.py`, `phase_signals_tables.py`, `phase_signals_toy.py` |
+| 25/12/2026 | A chain before a fall (the user's idea: a new high, then unusual activity, then lost momentum, then a fall alarm, then the end of the rising phase, within 30 trading days; one fixed chain, rules written down before any count, section below); 2 trials | the saved evenings of the phase test, 209 stocks and ETFs, 05/2018 to 12/2026, in its three parts (search to 09/2021, test 1 the same stocks from 2022, test 2 the 81 other stocks); a second look at the two test parts; four coin-flip worlds of the search period first | **the chain is no early warning.** It is common and comes by itself: 321 / 408 / 421 chains in the three parts (0.8 / 0.65 / 0.6 per stock and year), 22 / 19 / 18 % of all ends of a rising phase, in coin-flip prices 21 to 27 %. Against the other stocks in the same phase on the same day (D) the price fell +0.56 / +0.71 / +0.27 points more after 20 days (rule: 1.0 in every part) and +2.07 / +1.27 / +0.51 after 60 days (rule: 1.5 in every part); `t overlap` over all parts 1.7 and 1.6 (rule: 3.0). The order adds nothing: chain minus "a fall alarm and the end of the phase without the story" +0.09 (20 days) and +0.40 (60 days), the sign changes between the parts; chain minus "other order" +0.13 and +0.45. Rule 10 fails as well: the price did not fall afterwards, mean result +0.2 / +2.0 / +0.5 % after 20 days and +2.6 / +6.2 / +2.1 % after 60 days, 53 to 58 % of the cases stood higher at the end. It comes late: the fall alarm stands 2 days before the end of the phase (median), the high 8 to 9 days, and at the end the close is already 5 to 6 % below the highest close since the high (median; a quarter 8 to 9 % and more), about as in coin-flip prices (5 to 6 %). Coin-flip check of the measure: D of the chain -0.20 / +0.63 / -0.18 / -0.45 (20 days) and -0.44 / -0.24 / +0.50 / -0.22 (60 days), no t above 1. Described only: after a chain the lowest point of the next 60 days was -11 to -13 % on average and 43 to 46 % of the cases fell 10 % or deeper in between, after every end of a rising phase -10 % and 34 to 42 %. "Fails" is final (second look); nothing was varied. Do not offer the order of these observations as a warning again | `phase_chain.py` |
 
 **Cross-check with TradingView** (reported by the user on 24/12/2026, run on 23/12/2026; no trial, no new rule): "trend turn, stop at
 the daily close" on SAP, March 2018 to November 2026. All 31 trades have the same day of purchase and of sale as
@@ -362,6 +376,233 @@ from "recognised" in `situations.csv`, never from "begin".
   every pair as a trial.
 
 ## Planned
+
+### A chain before a fall: high, unusual activity, lost momentum, fall alarm, end of the rising phase (written down on 25/12/2026, before any count; the user's idea and yes; run, see "Tests so far")
+
+The user's idea of 25/12/2026, after the phase test: before a fall a stock (1) reaches a new high, (2) its trading activity
+gets unusual, (3) the price loses momentum, (4) the first negative alarms come, (5) the rising phase ends. The single
+observations were counted before; whether this order is an early warning was not. One fixed chain and nothing searched, so
+every part is read once, for it alone.
+
+**Data:** the saved evenings of the phase test (`results/phase_signals/panel_real_*.pkl`: 209 stocks and ETFs, every evening
+with the program's functions and the prices up to it), in the three parts of that test: `search` (to 30/09/2021), `test 1`
+(the same stocks from 03/01/2022) and `test 2` (the other 81 stocks, their whole period). The test parts were opened on
+25/12/2026 for the phase candidates, and the idea leans on that report. So this is a second look at these parts: "fails" is
+final; "holds" needs stocks that were never loaded before anything is built. `holdout` stays closed (the user, 25/12/2026).
+
+**The five steps (the program's own figures, no new limit):**
+
+1. high: an evening with the alarm "100-day high" or the first day of No. 21 (new 52-week high);
+2. activity: an evening with a Chart Activity of 4 or more ("noticeable" and above);
+3. momentum: an evening with the 5-day trend line (ROC5) below zero;
+4. fall alarm: an evening with Negative-5 or Cross-EMA Sell;
+5. end: the evening on which the newest label of the band changes from rising to sideways or falling.
+
+The chain is complete on the evening of step 5 when evenings t1 <= t2 <= t3 <= t4 <= t5 of the same stock exist, one per
+step, with t5 at most 30 trading days after t1.
+
+**Groups, each judged from the evening of step 5** (rule 2a: from the next open; a fall counts as right):
+
+- **chain:** as above;
+- **other order:** the observations 1 to 4 all stand in the 30 trading days up to the evening of step 5, but in no such order;
+- **without the story:** a fall alarm stands in those 30 days, but at least one of the steps 1 to 3 is missing;
+- **every end of a rising phase** (how often and what follows in general). Described as well: a fall alarm in a rising
+  phase, from its own evening.
+
+**Measures** at 20 and 60 trading days, independent cases per stock (rule 6), weeks as clusters with `t overlap`: the share
+of falls after costs, mean and median result, lowest and highest point, the share with a lowest point of -10 % or deeper, the
+share of false alarms (the price higher at the end). Comparison D decides (the other stocks in the same phase on the same
+day, rule 23); A and B are shown. The chain is also set against "other order" and "without the story" (difference of the D
+values, t from the weeks of both). Without a return: chains per stock and year, the days from the high to step 5 and from
+the fall alarm to step 5, and how far the close of step 5 already stands below the highest close since the high.
+
+**Coin-flip prices** (rules 22 and 23), the four worlds of the search period: how often the chain comes there, and what D
+shows where zero is right.
+
+**Rule, written before:** the chain holds when D shows at least 1 point (20 days) or 1.5 points (60 days) more fall than the
+other stocks in each of the three parts, with a `t overlap` of at least 3.0 over all parts together, and when it is at least
+1 point better than "without the story" over all parts together with the same sign in each part (otherwise the story adds
+nothing to the fall alarm and the end of the phase). An alarm would need rule 10 as well: the price fell after costs on
+average. Fewer than 60 independent cases in a part: no conclusion for it. 2 trials (20 and 60 days). Nothing is varied
+afterwards: no other window, limit, step or order.
+
+### Phases, phase changes and phase age with the alarms, chart patterns and situations (written down on 25/12/2026, while the days were counted and before any result was read; the user's question; run, see "Tests so far")
+
+The user's question: does CaSa tell chances and risks more reliably, and send fewer false alarms, when it looks at the phase
+of the band (`phases.py`, version 6), at a change of the phase and at the age of the phase? Expected from "Limits of the
+method" and the tests so far: no. It is examined anyway, as a search with a test on data kept back. Nothing in the program
+changes.
+
+**Days** (`phase_signals.py days`, no result in it): every stock of `neutral` (102), `assets` (45) and `fresh_fx` (81), every
+day from day 350 on, each from the days up to it only and with the program's functions: the figures from the last 300 days as
+loaded, the phases from the last 500, all situations of the day (`find_situations`), the chart pattern, Chart Activity, the
+alarms (`check`: equal to `func.alarm`). No crypto: the program shows no phase without a daily high and low.
+
+**What a day knows** (only this can become a rule):
+- phase: the label of the newest piece of that evening's band;
+- age: days since the first day of the newest piece, as that evening's band dates it (100 = it began before the shown days);
+- change: the first evening whose newest label differs from the evening before, with its kind (six: rising to sideways ...),
+  and the days since the last change.
+
+"Before a change" and "the phase as it is drawn later" are hindsight: the price move that changes the phase is the result
+that is measured. They are described, marked as hindsight, and never tested as a rule. What can be asked honestly instead:
+how often a change follows a signal, against days of the same phase without it (counts, no return).
+
+**Signals** (the first day each): the ten alarms (Positive-5, Activity>6, Oversold, Cross-EMA Buy and Sell, Negative-5,
+100-day high and low, Pattern up and down), the situations No. 1 to 30 (complete; early stages apart), a chart pattern that
+is forming. Direction: as in `all_alerts.py` for the alarms (Activity>6: the side of the day), the `direction` of a
+situation; without a direction only the size of the move and the lowest point.
+
+**Results:** bought at the next open (rule 2a), costs 0.2 %, after 5, 10, 20 and 60 trading days: share right (in the
+direction, after costs), mean and median, the lowest point in between (the highest for a fall signal) as a mean and as its
+worst tenth, the number of cases, of independent cases (rule 6) and of weeks. 20 and 60 days decide, 5 and 10 are information.
+
+**Three comparisons, always all three:** (A) an ordinary day of the same stock in the same part of the period (rule 4);
+(B) an ordinary day of the same stock **in the same phase**: a rising phase may go on by itself, then the signal adds
+nothing; (C) the same signal in the other phases. "The phase helps a signal" means: its excess over B in this phase
+differs from its excess over B in the other phases.
+
+**Chance:** (1) the results moved against the days by a random number of trading days, the same for all stocks, 500 draws:
+p = the share of draws whose best cell of a table reaches the real best one; (2) the whole count on coin-flip prices of
+`neutral` (rule 22; one coin per calendar day for all stocks, so they still move together): what the same tables show on
+prices without memory.
+
+**Parts, fixed now:**
+- search: `neutral` and `assets`, the days up to 30/09/2021 (their 60 days end in 2021). Everything is looked at, chosen and
+  tuned here, as often as wished; what is tried is listed with the result.
+- test 1: the same stocks from 03/01/2022 on. test 2: `fresh_fx`, other stocks, all years (2022 on shown apart).
+- The test parts are opened once, at the end, for a frozen list of at most 12 candidates (signal, condition, horizon,
+  direction, kind of statement), written into this file before. No change afterwards; a candidate that fails stays failed.
+- `holdout` (rule 21) stays closed unless a candidate passes both tests and rule 10.
+
+**A candidate holds** when in test 1 and in test 2 each there are at least 30 weeks, the effect has the sign of the search
+part, and:
+- a statement about returns: the excess over B is at least 1 point (20 days) or 1.5 points (60 days), and over both tests
+  together `t overlap` is at least 3.0 (12 candidates at 5 %, one-sided, need about 2.9);
+- a filter against false alarms: the kept alarms are right at least 3 points more often than all alarms of that kind, their
+  excess over A is not lower, and the left-out alarms are not better than an ordinary day (A);
+- a statement about risk: the lowest point is at least 2 points deeper (or less deep) than B.
+
+A candidate that holds is a proposal for the user's decision, not an alarm: a release still needs rule 10, the DSR with all
+trials and the random test.
+
+**Trials:** the candidates opened on the test parts, plus the ledger.
+
+**The search part and the frozen candidates (written down on 25/12/2026 between 03:15 and 03:30, before a test part was opened;
+only the number of days of test 1 had been seen):**
+
+Search part: 122 stocks, 07/05/2018 to 30/09/2021, 100,876 days. Looked at there (`phase_signals_tables.py`, all tables in
+`results/phase_signals/tables_real`): the band itself; the phase alone, by age, days since the change, share of falling
+stocks and daily range, and the evening of a change by its six kinds; 62 signals and groups of signals by phase (5, 10, 20,
+60 days), by days since the change, by kind of the change, by phase and age and by the share of falling stocks (20 and 60
+days; 1,482 cells with enough cases at 20 and 60 days); twelve filters; Chart Activity above 4 to 9 and the 5-day trend
+line beyond 5 to 15 %; a weighted model (logistic, four levels, two penalties); the striking cells in three pieces of the
+search part (to 12/2019, from 01/2020, without 15/02 to 30/06/2020) and against the mean of all stocks of the day.
+
+What it showed, in short: no table has a best cell that tables with moved results do not reach (shift test, 500 draws:
+p 0.13 to 0.85; a first version of the test drew only 28 different shifts, because the shortest stock set the range, and
+had read p = 0.00 at 60 days: corrected before the candidates were chosen). The phase alone, its age and the evening of a
+change say nothing about the return: one of 57 cells per horizon reaches |t| 2 against A, where chance expects three (a
+rising phase that began before the shown 100 days: -1.3 points after 20 days, t -2.0). The weighted model sorts the alarms
+no better than chance (order within a kind of alarm 0.47 to 0.51 where 0.50 is chance). The deeper low after a falling phase comes from
+15/02 to 30/06/2020 (-2.1 points in all, -0.1 without those months). The one theme that keeps its sign in all three pieces:
+up signals at a support in a falling phase are followed by less than an ordinary day of a falling phase.
+
+The twelve candidates, the best of the search and the user's own hypotheses (filters, age, change). "Search" is the figure
+of the search part with its three pieces; the sign of it is the sign a test part must show:
+
+| No. | Kind | Signal | Condition (known that evening) | Days | Search (to 12/2019 / from 01/2020 / without 02-06/2020) |
+|---|---|---|---|---|---|
+| 1 | return | up situations at a support (No. 7, 13, 28, the first day each), expected up | newest phase falling | 20 | excess B -2.19, t -3.20, 528 cases (-2.43 / -1.79 / -2.25) |
+| 2 | return | as 1 | newest phase falling | 60 | excess B -4.88, t -2.56, 416 cases (-3.55 / -4.50 / -3.06) |
+| 3 | return | all rise alarms (Positive-5, Oversold, Cross-EMA Buy, 100-day low, Pattern up) | newest phase falling | 60 | excess B -4.43, t -2.26, 463 cases (-2.15 / -6.64 / -2.53) |
+| 4 | return | all fall alarms (Negative-5, Cross-EMA Sell, 100-day high, Pattern down) | newest phase falling and younger than 20 days | 60 | excess B +4.89, t 2.46, 201 cases (+2.63 / +8.27 / +2.09) |
+| 5 | return | 5-day trend line first above +5 %, price above the 200-day average, expected up | newest phase falling | 20 | excess B -3.15, t -2.98, 142 cases (-3.55 / -3.38 / -3.38) |
+| 6 | return | No. 21 new 52-week high, expected up | newest phase sideways | 20 | excess B -1.15, t -2.05, 363 cases (-1.17 / -1.73 / -1.34) |
+| 7 | filter | all rise alarms | keep when the newest phase is not falling | 20 | kept right 55.9 % against 56.3 % of all: -0.4 points (-0.9 / 0.0 / -0.7) |
+| 8 | filter | all fall alarms | keep when the newest phase is falling | 20 | kept right 48.8 % against 42.0 %: +6.8 points (-5.4 / +14.5 / -1.5) |
+| 9 | filter | all fall alarms | keep when the phase changed to falling within the last 10 days | 20 | kept right 50.8 % against 42.0 %: +8.8 points (-7.4 / +17.9 / -2.7) |
+| 10 | risk | every day, no signal | newest phase falling | 20 | lowest point 2.14 points deeper than A (-0.13 / -4.20 / -0.13) |
+| 11 | risk | every day, no signal | newest phase falling and younger than 15 days | 20 | lowest point 5.62 points deeper than A (-0.59 / -10.67 / -0.72) |
+| 12 | risk | as 1 | newest phase falling | 60 | lowest point 2.86 points deeper than B (-1.43 / -5.42 / -1.40) |
+
+Fixed with the list: a statement about the phase alone (10, 11) is measured against A, because B would be the phase itself.
+Candidates 7 to 11 are expected to fail: their search figures come from one episode or have the wrong sign already; they are
+tested because they are the plain form of the user's question. Shown in addition, without a say in the verdict: test 2 from
+2022 on, each candidate per calendar year, and for the lowest point its mean over the weeks with a t (the rule reads the mean
+over the cases, where one crash week with many stocks counts many times). Run: `phase_signals_judge.py candidates` (list in
+`CANDIDATES`), once.
+Different from the plan above: the coin-flip count runs on `neutral` and `assets` (the search period), not on `neutral` alone.
+
+**The final test (25/12/2026; the test parts opened once at 04:01, every opening in `results/phase_signals/test_opened.txt`):**
+test 1 has 128 stocks and 159,368 days, test 2 81 stocks and 174,561 days (100,645 of them from 2022 on); 209 stocks and
+434,805 evenings in all; 400 random days were equal to `func.alarm`. Effect: excess over B in points (1 to 6), points of
+"right" the filter wins (7 to 9), lowest point against the comparison (10 to 12).
+
+| No. | Search | Test 1 | Test 2 (from 2022 on) | t of both tests | Verdict of the rule |
+|---|---|---|---|---|---|
+| 1 | -2.19 | -1.40 | -1.09 (-1.42) | -2.20 | fails: t below 3.0 |
+| 2 | -4.88 | -0.83 | -2.52 (-1.65) | -2.01 | fails: below 1.5 points, t |
+| 3 | -4.43 | -0.63 | -2.03 (-1.59) | -1.45 | fails: below 1.5 points, t |
+| 4 | +4.89 | +1.87 | +2.72 (+2.50) | 2.39 | fails: t |
+| 5 | -3.15 | -2.24 | -1.58 (-1.86) | -3.38 | **holds** |
+| 6 | -1.15 | +0.13 | -0.57 (-0.44) | -0.89 | fails: sign |
+| 7 | -0.40 | +0.57 | -1.38 (-0.64) | | fails |
+| 8 | +6.81 | -6.55 | -5.38 (-9.13) | | fails: reversed |
+| 9 | +8.76 | -7.08 | -4.61 (-7.65) | | fails: reversed |
+| 10 | -2.14 | -0.40 | -0.56 (-0.05) | | fails: less than 2 points |
+| 11 | -5.62 | -0.85 | -2.33 (-0.90) | | fails: less than 2 points in test 1 |
+| 12 | -2.86 | -0.52 | -0.74 (-0.49) | | fails: less than 2 points |
+
+Eleven of twelve fail. The two filters by phase kept the worse alarms in both tests (8: right 39.0 and 37.9 % against 45.5
+and 43.3 % of all fall alarms); what they won in the search part came from the months 02 to 06/2020. Nothing about risk
+holds. Candidate 5 holds the written rule: after the 5-day trend line first rose above +5 % in a falling phase (price above
+the 200-day average) the price was higher 20 days later in 49.5 % (293 cases) and 53.2 % (254) of the cases, against 57.1
+and 59.2 % on an ordinary day of a falling phase, with the same sign in each of the 18 year cells. It is no alarm: the
+average after it stayed above zero (+0.97 and +0.61 %), so rule 10 is met in neither direction, and `holdout` stays closed.
+It concerns a limit CaSa does not use: Positive-5 starts at +10 % and had 33 independent cases in a falling phase in the
+search part.
+
+**The coin-flip count, and a comparison that was not neutral (found after the final test):** the whole count on coin-flip
+prices of the search period (122 stocks; four worlds with coins of their own, `phase_signals.py days coin` to `coin4`) gave the candidates in a falling phase the sign they have on real
+prices. Excess over B there, where zero is right: 1: -1.07 / -1.05 / -0.80 / +0.86; 2: -0.89 / -1.25 / -0.29 / -1.03; 3: -1.11 / -1.09 / +0.61 / -1.04; 4: +3.77 / +0.04 / -0.65 / +0.38; 5: -1.67 / +0.20 / -0.67 / -3.30; 6: -0.63 / -0.95 / -0.37 / -1.06 (means -0.52, -0.87, -0.65, +0.88, -1.36, -0.75). The reason is rule 23, written for it: B is the mean over a
+stock's days in the phase, and how many days a phase has depends on what followed. Comparison D was added (the other stocks
+in the same phase on the same day, `phase_signals_judge.py neutral`) and the test parts were read a second time for it: the
+six return candidates only, no new candidate, no say in the verdict above.
+
+| No. | D: search | D: test 1 | D: test 2 | D: both tests (t) | D on coin-flip prices |
+|---|---|---|---|---|---|
+| 1 | -1.44 | -0.38 | -0.36 | -0.28 (-0.99) | -0.69 / -0.33 / +0.06 / +0.54 (mean -0.11) |
+| 2 | -2.50 | +0.07 | -1.12 | -0.92 (-1.63) | -1.45 / -0.15 / -0.17 / -0.33 (mean -0.52) |
+| 3 | -0.70 | +0.80 | -0.69 | +0.09 (0.16) | -1.29 / +0.15 / +0.89 / -0.98 (mean -0.31) |
+| 4 | +1.45 | +1.76 | +2.29 | +1.95 (2.06) | +2.20 / -0.98 / -1.15 / +0.73 (mean +0.20) |
+| 5 | -2.64 | -1.93 | -0.67 | -1.46 (-2.87) | -1.74 / +0.40 / +1.05 / +0.57 (mean +0.07) |
+| 6 | -0.15 | +0.20 | -0.74 | -0.41 (-1.27) | -0.25 / -0.43 / -0.40 / -0.95 (mean -0.51) |
+
+Against D candidate 5 misses the written hurdle as well (test 2 below 1 point, t of both tests below 3.0), and against A it
+shows nothing in test 2 (-0.22, t -0.34): the finding is borderline, not robust. Cells with |t| of 2 or more in the five
+tables at 20 and 60 days: with D 59 of 1,284 on real prices (4.6 %) against 5.9 / 2.9 / 5.4 / 5.6 % on coin-flip prices; with B 4.7 %
+against 2.9 / 1.0 / 1.8 / 1.6 %, the difference being the falling phase at 60 days (the months of 2020). The filters and the risk
+statements on coin-flip prices: filter 8 +9.0 / -1.0 / -7.2 / +7.8 points, filter 9 +12.9 / -0.2 / -9.2 / +2.9 (a filter by phase swings by ten points from one
+world to the next, because the kept alarms stand in a few weeks); the lowest point after a day in a falling phase -1.1 / -0.5 / -0.2 / -1.6
+points, in a young one -4.3 / -1.5 / -0.8 / -2.8: a deeper low after a falling phase also comes without memory (the size of the days stays).
+
+**The band itself (counts, no return; search / test 1 / test 2):** share of the days sideways 53.4 / 53.8 / 54.9 %, rising
+31.9 / 26.5 / 27.4, falling 14.6 / 19.7 / 17.6; the newest label changes 11.5 / 12.3 / 11.8 times per stock and year, in
+the middle 15 days after the change before. A change is shown late: "sideways to rising" on the evening the new piece is
+dated 30 / 22 / 25 days old and the price stands 12.4 / 12.1 / 11.6 % above its start (medians), "sideways to falling" 16 /
+21 / 20 days and -9.4 / -10.6 / -9.6 %, "rising to falling" 6 / 5 / 6 days and -8.9 / -6.7 / -7.4 %. The label is the same
+20 days later for falling in 30.4 / 34.7 / 31.4 %, rising 48.2 / 42.2 / 43.3, sideways 61.7 / 59.0 / 60.5. An alarm is
+quicker than the band: ten days after Cross-EMA Sell in a rising phase the band shows sideways or falling in 87 / 90 / 85 %
+(usual 31 / 36 / 35), after Negative-5 in a sideways phase falling in 37 / 42 / 46 % (usual 10 to 13), after Positive-5 in a
+sideways phase rising in 53 / 55 / 49 % (usual 15 to 16). An alarm against the phase is therefore no contradiction, and by
+the final test no worse alarm.
+
+**Reading (25/12/2026):** the phase, a change of it and its age add nothing to an alarm, a chart pattern or a situation:
+no filter, no other limit, no weight, no minimum age, no risk hint for a falling phase. The band stays a description.
+Offered to the user, texts only: how often and how late the band changes, and a sentence for an alarm against the phase.
+Not to be offered again: a filter or a weight by phase. The test parts of this question are used up; a new idea about
+phases needs new data.
 
 ### Chart Activity from 0 to 15 and the situation (written down on 23/12/2026, before the run; run, see "Tests so far")
 

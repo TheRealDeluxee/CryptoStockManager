@@ -285,22 +285,35 @@ class CryptoStock:
         chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
         # A separate image per message prevents it from being overwritten later.
         pattern_row = None
-        for info in alarms_filter.values():
+        for key, info in alarms_filter.items():
             image_name = "alarm_" + uuid.uuid4().hex
-            func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones, self.state.pattern,
-                               volume_bars, profile_df=history, phase_df=getattr(self, 'phase_history', None),
-                               candles=chart is not df)
-            # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
-            button = func.ai_buttons(self.type, self.symbol)
-            if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
-                pattern_row = pattern_buttons(self.type, self.symbol, self.search, self.state.pattern,
-                                              getattr(self, 'pattern_prices', None),
-                                              os.path.join(func.output_dir, image_name + '.png'))
-            button = button + pattern_row
-            message = with_note(info['msg'], dq.note(getattr(self, 'quality', None)))   # data_quality
-            func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
-                                delete_after_send=True, html_format=True, buttons=button,
-                                silent=info.get('kind') == 'info')   # an info without a sound on the phone
+            try:
+                func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones,
+                                   self.state.pattern, volume_bars, profile_df=history,
+                                   phase_df=getattr(self, 'phase_history', None), candles=chart is not df)
+                # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
+                button = func.ai_buttons(self.type, self.symbol)
+                if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
+                    pattern_row = pattern_buttons(self.type, self.symbol, self.search, self.state.pattern,
+                                                  getattr(self, 'pattern_prices', None),
+                                                  os.path.join(func.output_dir, image_name + '.png'))
+                button = button + pattern_row
+                message = with_note(info['msg'], dq.note(getattr(self, 'quality', None)))   # data_quality
+                # durable: the alarm is marked as known already (func.filter); it stays in the outbox until Telegram has it
+                func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
+                                    delete_after_send=True, html_format=True, buttons=button,
+                                    silent=info.get('kind') == 'info', durable=True)   # an info without a sound on the phone
+            except Exception as error:
+                # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
+                # never come again. It goes out as text; if even that fails it is forgotten and decided again next time.
+                func.log_print(f"Alarm of {self.symbol} ({data_type}) without its chart: {error}", 'ERROR')
+                try:
+                    func.pushover(with_last_line(info['msg'], last_line) + f"\n\n<i>No chart: {html.escape(str(error))}</i>",
+                                  info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
+                                  durable=True)
+                except Exception:
+                    self.state.alarm_prev.pop(key, None)
+                    raise
 
     def target_line(self, amounts=None):
         """'Share / Target: …' for a stock or ETF with a target weight in strategy.txt, '' otherwise.
@@ -3014,6 +3027,43 @@ def read_sent(path=SENT_PATH, today=None):
     except (OSError, ValueError, TypeError, AttributeError) as error:
         func.log_print(f"{path} not read, alarms of today can come again: {error}", 'WARN')
         return {}, set()
+
+
+# ── Version changes (version_history.csv) ──────────────────────────────────
+# One line each time CaSa starts with another version than the last line names (an update, "Back to stable", a new
+# installation). The journals have no column for the version and the log is cut at 1 MB: a later look at the alarms
+# could not tell which rules were in force on a day. The file is never cut. A CaSa before this file writes no line:
+# a time with such a version in between is missing (the line after it names the version before that time).
+VERSIONS_PATH = 'version_history.csv'
+VERSIONS_HEADER = ['date', 'time', 'version', 'previous']
+
+
+def note_version(version, path=VERSIONS_PATH, now=None):
+    """Adds a line to version_history.csv when the last line names another version (or there is none yet). Returns
+    True when a line was written. Never raises and never changes a line that is there: CaSa runs without the file
+    (a WARN in the log), a file that cannot be read stays as it is."""
+    now = now or datetime.now()
+    try:
+        try:
+            with open(path, encoding='utf-8-sig') as file:
+                lines = file.read().splitlines()
+        except FileNotFoundError:
+            lines = []
+        last = ''
+        for line in lines:
+            fields = [field.strip() for field in line.split(';')]
+            if len(fields) >= 3 and fields[2] and fields[2] != VERSIONS_HEADER[2]:
+                last = fields[2]
+        if last == version:
+            return False
+        if not any(line.strip() for line in lines):
+            lines = [';'.join(VERSIONS_HEADER)]
+        lines.append(f"{now:%d/%m/%Y};{now:%H:%M};{version};{last}")
+        _write_lines(path, lines)
+        return True
+    except (OSError, UnicodeError) as error:
+        func.log_print(f"{path} not written ({error}): this change of the version stands only in the log", 'WARN')
+        return False
 
 
 # ── Situations (situations.csv) ────────────────────────────────────────────

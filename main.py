@@ -2618,8 +2618,10 @@ class CryptoStockManager:
         # a daily chart without one, crypto too (pattern_labels, the user's own training data)
         rows += cl.pattern_buttons(asset_type, symbol, name, item.state.pattern, full,
                                    os.path.join(func.output_dir, image_name + '.png'))
+        # a plan or date alert (trigger) must arrive: its step is done already (status of the plan, reminder of the
+        # day), so it stays in the outbox until Telegram has it; an analysis on request is not kept
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
-                            buttons=rows or None)
+                            buttons=rows or None, durable=bool(trigger))
 
     def demo_alarm(self, at=None):
         """/settings -> Demo: a sample alarm to show CaSa or to record it. The real analysis and chart of
@@ -3655,13 +3657,12 @@ class CryptoStockManager:
             close = float(closes.iloc[-1])
             reason = (f"daily close {close:.2f} on {last_day:%d/%m/%Y} below stop-plan {stop:.2f} when the plan "
                       f"became active")
-            cl.set_plan_value(plan['key'], 'status', f"ended {today:%d/%m/%Y}: {reason}")
-            self._plan_message(dict(plan, start=today), 'Ended before buying',
-                               f"Daily close {euro(close)} on {last_day:%d/%m/%Y} < stop-plan {euro(stop)} on the "
-                               f"day the plan became active",
-                               [[('🗑 Delete plan', f"pldel|{plan['key']}")]],
-                               action='The price was already below your stop when the plan woke up: no purchase. '
-                                      'The plan has ended.')
+            self._end_plan(plan, f"ended {today:%d/%m/%Y}: {reason}", 'Ended before buying',
+                           f"Daily close {euro(close)} on {last_day:%d/%m/%Y} < stop-plan {euro(stop)} on the "
+                           f"day the plan became active",
+                           [[('🗑 Delete plan', f"pldel|{plan['key']}")]],
+                           'The price was already below your stop when the plan woke up: no purchase. '
+                           'The plan has ended.', shown=dict(plan, start=today))
             return True
         cl.set_plan_value(plan['key'], 'status', 'waiting')
 
@@ -3796,13 +3797,14 @@ class CryptoStockManager:
 
     def _plan_stop(self, plan, symbol, is_held):
         """Stop of a plan: a daily close below it since the start of the plan (only finished days, _plan_closes)
-        ends the plan. Checked once per new finished day. Returns True when the plan ended."""
+        ends the plan. Checked once per new finished day; the day counts as checked only when the check went
+        through (a planalert.ini that cannot be written just then is tried again at the next hourly check, not a
+        day later). Returns True when the plan ended."""
         today = datetime.date.today()
         closes = self._plan_closes(plan, symbol, today)
-        if not closes.empty and self.plan_stop_checked.get(plan['key'].lower()) == closes.index[-1].date():
+        last_day = None if closes.empty else closes.index[-1].date()
+        if last_day is not None and self.plan_stop_checked.get(plan['key'].lower()) == last_day:
             return False
-        if not closes.empty:
-            self.plan_stop_checked[plan['key'].lower()] = closes.index[-1].date()
         start = plan['start']
         if start is None:   # plan written by hand without start: closes count from today on
             start = today
@@ -3810,10 +3812,11 @@ class CryptoStockManager:
         days = closes[closes.index.date >= start]
         below = days[days < plan['stop']]
         if below.empty:
+            if last_day is not None:
+                self.plan_stop_checked[plan['key'].lower()] = last_day
             return False
         day, close = below.index[0].date(), float(below.iloc[0])
         reason = f"daily close {close:.2f} on {day:%d/%m/%Y} below stop-plan {plan['stop']:.2f}"
-        cl.set_plan_value(plan['key'], 'status', f"ended {today:%d/%m/%Y}: {reason}")
         delete = [[('🗑 Delete plan', f"pldel|{plan['key']}")]]
         if is_held:
             # the user's wording (20/12/2026): CaSa names what happened and leaves the decision - "sell as planned,
@@ -3824,8 +3827,10 @@ class CryptoStockManager:
         else:
             title, action = 'Ended before buying', 'The price closed below your stop: no purchase.'
             buttons = delete
-        self._plan_message(plan, title, f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} < stop-plan "
-                                        f"{func.format_euro(plan['stop'])}", buttons, action=f"{action} The plan has ended.")
+        self._end_plan(plan, f"ended {today:%d/%m/%Y}: {reason}", title,
+                       f"Daily close {func.format_euro(close)} on {day:%d/%m/%Y} < stop-plan "
+                       f"{func.format_euro(plan['stop'])}", buttons, f"{action} The plan has ended.")
+        self.plan_stop_checked[plan['key'].lower()] = last_day
         return True
 
     def _long_term_check(self, plans, today=None):
@@ -3844,7 +3849,7 @@ class CryptoStockManager:
                 if plan['review'] and plan['review'] <= today:
                     func.pushover(f"📅 Review your 5-year plan: {plan['name']}\n{plan['thesis']}\n"
                                   f"Does the reason still hold after the latest results? Ask the Guide for a new view; "
-                                  f"the next reminder comes in 3 months.")
+                                  f"the next reminder comes in 3 months.", durable=True)
                     cl.set_plan_value(key, 'review', f"{today + datetime.timedelta(days=cl.REVIEW_DAYS):%d/%m/%Y}")
                 if plan['type'] != 'stock' or not plan['breaks']:
                     continue
@@ -3854,7 +3859,7 @@ class CryptoStockManager:
                     reasons = '; '.join(broken)
                     func.pushover(f"⚠ 5-year plan: the reason may no longer hold – {plan['name']}\n{reasons}\n"
                                   f"Your reason: {plan['thesis']}\nCaSa only reports this; you decide whether to "
-                                  f"change your plan.")
+                                  f"change your plan.", durable=True)
                     cl.set_plan_value(key, 'long-status', f"broken {today:%d/%m/%Y}: {reasons}")
                 elif not broken and was_broken:
                     cl.set_plan_value(key, 'long-status', f"ok again {today:%d/%m/%Y}")
@@ -3921,7 +3926,25 @@ class CryptoStockManager:
             func.pushover(f"<b>{html.escape(name)} ({html.escape(symbol.upper() if asset_type == 'stock' else symbol.lower())})</b>\n{trigger}\n\n"
                           f"<i>No chart: {html.escape(str(error))}</i>" + (f"\n\n{footer}" if footer else ''),
                           priority=priority, html_format=True,
-                          buttons=buttons)
+                          buttons=buttons, durable=True)
+
+    def _end_plan(self, plan, status, title, trigger, buttons, action, shown=None):
+        """Marks a plan as ended and sends its message (shown: the plan as the message shows it). The short form of
+        the message is prepared in the outbox before the plan is marked: the full message needs prices and a chart,
+        and if CaSa stops in those seconds the next start sends the short form (func.outbox_recover). A plan that
+        ended without a word would be the worst case of a stop."""
+        code = plan['symbol'].upper() if plan['type'] == 'stock' else plan['symbol'].lower()
+        reserve = func.outbox_reserve(
+            f"<b>{html.escape(plan['name'])} ({html.escape(code)})</b>\nPlan: {html.escape(title)}\n"
+            f"Trigger: {html.escape(trigger)}\n{html.escape(action)}\n\n"
+            f"<i>Short form: CaSa stopped before the full message with the chart was sent.</i>", buttons=buttons)
+        try:
+            cl.set_plan_value(plan['key'], 'status', status)
+        except Exception:
+            func.outbox_release(reserve)   # the plan has not ended: it is checked again
+            raise
+        self._plan_message(shown or plan, title, trigger, buttons, action=action)
+        func.outbox_release(reserve)
 
     @staticmethod
     def _trade_buttons(plan, *actions):
@@ -4156,6 +4179,7 @@ def run_program():
                            f"Python {platform.python_version()}), "
                            f"CoinGecko key {'yes' if func.coingecko_api_key else 'no'}, "
                            f"Claude API {'yes' if func.claude_available() else 'no'}")
+            cl.note_version(VERSION)   # version_history.csv: one line per change of the version, never cut
             # A restart via /restart must not send known alarms again.
             if old_manager is not None:
                 manager.crypto_items_hh, manager.crypto_items_hd = old_manager.crypto_items_hh, old_manager.crypto_items_hd
@@ -4176,6 +4200,7 @@ def run_program():
                 manager.plan_zone_sent = old_manager.plan_zone_sent
             manager.load_config_items()
             telegram_bot._load_config()  # detect a missing bot configuration before the start
+            func.outbox_recover()   # before the bot reads the outbox: a message prepared when CaSa stopped goes out
             bot_process = mp.Process(target=telegram_bot.run_standalone,
                                      args=(notify_q, command_q), daemon=True)
             bot_process.start()

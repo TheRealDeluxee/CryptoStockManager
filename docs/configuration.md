@@ -1126,6 +1126,8 @@ meant to be changed, if you want to.
 | `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
 | `daily_results.pkl` | The last daily analysis, so that `/portfolio` works right after a restart |
 | `sent_alarms.json` | The alarms and today's date reminders already sent, so that a restart sends nothing twice |
+| `outbox` | Alarms and plan alerts that Telegram has not confirmed yet; they are sent after a restart |
+| `version_history.csv` | One line each time CaSa starts with another version; never cut |
 | `risk_cache.json` | The investment risk of your assets, computed at night |
 | `plots` | The pictures of the charts |
 | `logfile.old.txt` | The log before the current one |
@@ -1388,8 +1390,10 @@ writes `<key>` or `<token>` instead, also inside error messages of libraries, so
 - Short Telegram connection problems are only one `NETWORK` line (the bot retries on its own).
 - A message that cannot be sent after three more tries (5, 15 and 45 seconds) is kept with its chart and tried
   again every 2 minutes for up to 24 hours ("not sent, no connection: kept"); newer messages wait behind it, a late
-  message says when it was written, and one older than 24 hours is dropped with an `ERROR` line (kept messages are
-  lost when CaSa stops).
+  message says when it was written, and one older than 24 hours is dropped with an `ERROR` line. Kept messages
+  are lost when CaSa stops, with one exception: alarms, infos, plan alerts and date reminders stand in the folder
+  `outbox` until Telegram has confirmed them. They are sent first after the next start ("Sent late: written at …,
+  CaSa was restarted before it could be sent") and tried for 7 days; then one message names what was given up.
 - Two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line.
 
 </details>
@@ -1435,10 +1439,12 @@ the name of the file and send `/restart`.
 **Files CaSa builds again.** `strategy.txt` and `ai_prompt.txt` are created again when they are missing. A
 deleted file in `hourly_bars` is loaded again at the next chart. Without `plan_meta.json` only the Guide's
 comparison with the saved plan is missing. If `sent_alarms.json` is missing or damaged, an alarm of the day can
-come once more.
+come once more. Without the folder `outbox` an alarm that still waited for Telegram when CaSa stopped is not sent; a
+damaged file in it is named once in Telegram and kept with the ending `.unreadable`. A deleted
+`version_history.csv` begins again with the version that runs.
 
 **Private data.** `config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files,
-`daily_results.pkl` and `sent_alarms.json` contain personal data. The folder `data` is excluded from Git via
+`daily_results.pkl`, `sent_alarms.json` and the folder `outbox` contain personal data. The folder `data` is excluded from Git via
 `.gitignore`. A copy of the folder holds your keys: keep it as safe as the original
 ([Security and your data](security.md)).
 

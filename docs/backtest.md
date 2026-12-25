@@ -14,7 +14,13 @@ it, and why CaSa is still useful.**
 > **About this page.** CaSa's author tested CaSa's own signals, with the help of an AI assistant. It is not an
 > independent study and not investment advice. The scripts, the rules and every single test are public:
 > [backtests/](../backtests/README.md) and [the full method and result log](dev/backtesting.md). Figures as of
-> 23/12/2026.
+> 25/12/2026.
+>
+> **How the author uses CaSa, in the author's own words:** "I use CaSa to tell me when a position falls below my
+> loss limit or when a price moves in an unusual way. Whether I buy or sell I decide myself, with the help of the
+> Guide, CaSa's request to an AI. The tests on this page check the alerts alone: on their own they show no edge.
+> They are meant to point to something, not to predict. The ratings of the AI are not tested here. CaSa notes
+> every rating of the Guide and checks it 4 and 13 weeks later."
 
 ## On this page
 
@@ -42,7 +48,7 @@ The word "Buy" in the name of a signal is not a recommendation
 **The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left<br>
 A figure that looks good can come from the whole market and not from the signal
 
-**Ten further ideas** were tested with the same rules, among them chart patterns and six situations in an earlier version. None showed an edge<br>
+**Twelve further ideas** were tested with the same rules, among them chart patterns, six situations in an earlier version, the phase of the price and an order of events before a fall. None showed an edge<br>
 A chart pattern or a situation in a message describes the chart. It is not a forecast
 
 **Crypto:** too few cases that do not overlap<br>
@@ -201,6 +207,18 @@ Too few cases; the few there are point the wrong way
 
 **A filter that removes Cross-EMA signals in sideways markets**<br>
 Removes most signals, the rest are no better
+
+**The phase of the price (rising, sideways, falling) with the alerts, chart patterns and situations: as a filter, with other limits or as a weight (209 stocks and ETFs, 2018 to 2026; twelve rules fixed on the years to 2021, then checked once on the later years and on other stocks)**<br>
+Eleven of the twelve failed. Fall alerts kept only in a falling phase were right 7 points more often in the years to 2021 and 5 to 7 points
+less often on the data kept back. The one rule that held is no alert, and it missed the hurdle against the other stocks in the same phase on
+the same day. No reliable improvement of the alerts from the phase
+
+**An order of events before a fall: a new high, then unusual activity, then lost momentum, then a fall alert, then the end of the rising phase, all within 30 trading days (the same 209 stocks and ETFs; one order, fixed before anything was counted)**<br>
+The order is common and comes by itself: about one in five rising phases ended this way, in real prices (18 to 22 %)
+as in coin-flip prices (about 20 to 27 %). Afterwards the price did 0.3 to 0.7 points worse in 20 days than other
+stocks in the same phase on the same day, and 0.5 to 2.1 points worse in 60 days: below the hurdle of 1 and 1.5
+points in every part of the data. On average it stood higher than before. The order added nothing to a fall alert
+alone, and it comes late: when the phase ends, the price is already 5 to 6 % below its high. No early warning
 
 ## What this result can and cannot say
 

@@ -590,7 +590,7 @@ signal has no proven edge?
 the signal, with a public record; 2 for a public record of how the ratings did; 3.5 for signals that were tested
 without an edge and calls that are tracked against the market; 4–4.5 for untested signals or no record; 5 for no
 signals. A tool's own record counts, not the user's strategies. CaSa's 3.5 rests on its published backtest
-([backtest.md](backtest.md)): eight alerts and ten further ideas tested on ten years of prices with rules fixed
+([backtest.md](backtest.md)): eight alerts and twelve further ideas tested on up to ten years of prices with rules fixed
 in advance, none with an edge.
 
 **Your portfolio and plan: 20 %.** Your buys with profit and loss, stocks and crypto together, dividends, a split of

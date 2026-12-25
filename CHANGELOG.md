@@ -9,6 +9,23 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- A small file `version_history.csv` in the folder `data`: one line each time CaSa starts with another version (date, time, the version and the one before). It is never cut, so a later look at the alarm journal can tell which version was running on a day
+
+### Fixed
+
+- **An alarm can no longer get lost in a restart.** While Telegram could not be reached, an alarm waited only in memory. An update or a power cut in that time dropped it, and because CaSa had already noted it as sent it did not come again (the loss limit reports only on the day it is crossed). Alarms, infos, plan alerts and date reminders now stand in the folder `data/outbox` until Telegram has confirmed them. After a restart they go out first, with the line "Sent late". After 7 days without a connection CaSa gives them up and names them in one message
+- An alarm whose chart cannot be drawn (a full disk, for example) now comes as text instead of not at all
+- Plan alert: when a plan ends at its stop, a short form of the message is saved before the plan is marked as ended, so the exit is reported even if CaSa stops in that moment. If `planalert.ini` cannot be written just then, the stop is checked again at the next hourly check instead of a day later
+- An alarm that Telegram refuses is now named in a short note with its first lines instead of only in the log; an alarm that could not be sent for a reason that passes (too many messages at once, a fault at Telegram, the bot blocked) is tried again instead of being dropped
+
+### Documentation
+
+- [Backtest](docs/backtest.md): the box at the top now says in the author's own words what CaSa is used for, and that the ratings of the AI are not part of these tests (the Guide journal checks each one 4 and 13 weeks later)
+- [Backtest](docs/backtest.md#what-else-was-tried): one more idea tested without a result: an order of events before a fall (a new high, unusual activity, lost momentum, a fall alert, the end of the rising phase). It comes about as often in coin-flip prices, and the price did not fall afterwards
+- [Glossary](docs/glossary.md#phases-beta): two new answers on the phases band: how to read it (it describes the past weeks and names a new phase late) and why an alert and the phase can disagree. The figures come from a new test on past prices. It found no reliable improvement of the alerts from the phase ([What else was tried](docs/backtest.md#what-else-was-tried)), so nothing changes in the alerts
+
 ## [0.1.43b3] – 2026-12-25 (beta)
 
 ### Changed
