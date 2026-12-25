@@ -1180,6 +1180,15 @@ def target_text(status, qty=0.0, value=0.0, amounts=True):
     return text
 
 
+class NoAssetsError(ValueError):
+    """assets.ini can be read, but no asset stands in it."""
+
+
+ASSETS_HOW_TO = ('open assets.ini in the folder {folder} and enter at least one asset (create the file when it is missing), '
+                 'for example:\n\n[crypto]\nbitcoin = Bitcoin; on\n\n[stocks]\nNVDA = Nvidia; on\n\n'
+                 'More can be added later in Telegram with /new_asset.')
+
+
 def read_assets(path="assets.ini", alarm_only=False):
     """All assets of assets.ini: {(type, symbol lower case): name}; [stocks], [etf] and [commodities] are type
     'stock'.
@@ -1202,7 +1211,7 @@ def read_assets(path="assets.ini", alarm_only=False):
                 continue
             entries[(asset_type, symbol)] = name or symbol
     if not entries and not alarm_only:
-        raise ValueError(f"{path} contains no active symbols.")
+        raise NoAssetsError(f"{path} holds no asset yet.")
     return entries
 
 
@@ -2334,12 +2343,51 @@ def _write_text(path, text):
             os.remove(temp_path)
 
 
+DAILY_RESULTS_FILE = 'daily_results.pkl'   # the last daily analysis; without it there is nothing to show yet
+NO_DAILY_RESULTS = 'No daily results yet. They come with the next daily analysis (times in /status).'
+NO_SCREENING = 'No screening yet. It comes with the next daily analysis (times in /status).'
+NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
+NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
+NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'
+# below it: the first step of the guided purchase (as Buy in /portfolio -> Transactions) and the way back, (label, button data)
+NO_TRANSACTIONS_BUTTONS = [[('🟢 Record a buy', 'rec|buy')], [('⬅ Back', 'nav|pf')]]
+
+
+NO_HOLDINGS = 'No open position\n\nTo sell something in CaSa, record its purchase first.'
+
+
+def has_trades(rows):
+    """Is there a buy or a sale? (lines "watchlist" of old files are none)"""
+    return any(row['action'] in ('buy', 'sell') for row in rows)
+
+
+class TransactionsHeaderError(ValueError):
+    """transactions.csv is empty or its first line does not hold the column names."""
+
+
+def transactions_problem(error):
+    """(what is wrong, what to do) for a transactions.csv that cannot be read. CaSa never repairs or replaces the file."""
+    open_it = f'What to do: open transactions.csv in the folder {DATA_DIR} with a text editor'
+    keeps = 'CaSa does not change the file.'
+    if isinstance(error, TransactionsHeaderError):
+        return str(error), (f"{open_it}. Its first line must be:\n{';'.join(CSV_HEADER)}\n"
+                            f"If your transactions are missing, put back your own copy of the file. {keeps}")
+    if isinstance(error, UnicodeError):
+        return 'transactions.csv is not saved as UTF-8.', f'{open_it} and save it with the encoding UTF-8. {keeps}'
+    if isinstance(error, OSError):
+        return 'transactions.csv cannot be opened.', (f'What to do: close other programs that use transactions.csv in the folder '
+                                                      f'{DATA_DIR}, then try again. {keeps}')
+    entry = 'this line' if ', line ' in str(error) else 'the entry'   # e.g. more sold than bought: no single line
+    return str(error), f'{open_it}, correct {entry} and save the file. {keeps}'
+
+
 def read_transactions(path="transactions.csv"):
     try:
         with open(path, newline="", encoding="utf-8-sig") as file:
             reader = csv.DictReader(file, delimiter=';')
             if reader.fieldnames not in (CSV_HEADER, CSV_HEADER_0114, OLD_CSV_HEADER):
-                raise ValueError("transactions.csv has a wrong or missing header.")
+                raise TransactionsHeaderError('transactions.csv is empty.' if not reader.fieldnames else
+                                              'transactions.csv, line 1: the header with the column names is missing or wrong.')
             # completely empty lines (e.g. ";;;;;;;;" from a spreadsheet) are left out
             numbered = [(line, row) for line, row in enumerate(reader, 2)
                         if any((value or '').strip() for key, value in row.items() if key is not None)
@@ -2353,6 +2401,8 @@ def read_transactions(path="transactions.csv"):
             row.setdefault('wallet', '')
     except FileNotFoundError:
         return []
+    except csv.Error as error:   # no ValueError of its own: the callers would not catch it
+        raise ValueError(f'transactions.csv, line {reader.line_num}: the line cannot be read.') from error
     for line, row in numbered:
         try:
             if None in row or any(value is None for value in row.values()):
@@ -2380,6 +2430,8 @@ def read_transactions(path="transactions.csv"):
             text = str(error)
             if 'could not convert string' in text:
                 text = 'the quantity, the price or the net amount is missing or no number.'
+            elif 'does not match format' in text or 'unconverted data' in text or 'day is out of range' in text:
+                text = 'the date is missing or not in the form DD/MM/YYYY.'
             raise ValueError(f"transactions.csv, line {line}: {text}") from error
     return rows
 

@@ -287,7 +287,7 @@ You get these with the next stable version, or now with the test version.
 - The AI assessment (the "Guide") rates how attractive the situation is for the next three months, instead of saying buy or sell.
 - A new page lists exactly which data goes to which service: [Privacy](PRIVACY.md).
 - The whole documentation was rewritten for beginners, with a [glossary](docs/glossary.md) that explains every figure.
-- Dividends count in your profit, and your stocks are shown by sector and currency. Gold and other commodities can be watched.
+- Dividends count in your profit, and your assets are shown by sector. Gold and other commodities can be watched.
 - You can set how much of each stock or ETF you want to own, and write down your own rules for the AI.
 - Prices are checked before anything is calculated. A price that is too old sends no alarm.
 - A sample alarm shows what CaSa sends before you add your own assets. An [article](docs/backtest.md) says openly what the tests of the alerts found.

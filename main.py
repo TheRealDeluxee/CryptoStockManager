@@ -1995,7 +1995,7 @@ def update_ai_prompt(config_path='config.ini', path=cl.AI_PROMPT_FILE):
     return AI_PROMPT_TEMPLATE.strip()
 
 
-DAILY_RESULTS_FILE = 'daily_results.pkl'   # last daily analysis: /portfolio works right after a restart
+DAILY_RESULTS_FILE = cl.DAILY_RESULTS_FILE   # last daily analysis: /portfolio works right after a restart
 
 
 def stocks_old(manager):
@@ -2920,13 +2920,24 @@ class CryptoStockManager:
 
     def send_portfolio(self):
         """/portfolio: daily P&L table and 13-week chart now (from the last daily analysis), as one message."""
+        try:   # the bot has checked this before; the file can change until a running analysis is done
+            rows = cl.read_transactions()
+        except (OSError, ValueError) as error:
+            func.pushover('\n'.join(('Profit and loss cannot be shown', *cl.transactions_problem(error))))
+            return
+        if not cl.has_trades(rows):
+            func.pushover(cl.NO_TRANSACTIONS, buttons=cl.NO_TRANSACTIONS_BUTTONS)
+            return
         if self.df_crypto_hd.empty and self.df_stock_hd.empty:
-            func.pushover('No daily results yet. They come with the next daily analysis (times in /status).')
+            func.pushover(cl.NO_DAILY_RESULTS)
             return
         album = []
         self.send_pnl(album)
         self._send_album(album)
-        self.send_pnl_chart()   # own message: the statement below the chart needs HTML
+        chart = self.send_pnl_chart()   # own message: the statement below the chart needs HTML
+        if not album and not chart:   # a tap always gets an answer: with hidden amounts there is no chart
+            func.pushover('Nothing to show right now: no open position has a price from the last daily analysis, and the '
+                          'trading result is hidden (/settings → Privacy).')
 
     def _health(self):
         """(parts, problems) for the health check and /status."""
@@ -4058,12 +4069,12 @@ class CryptoStockManager:
         """/screening: the table Daily Screening of the last daily analysis once more, stocks also on the weekend."""
         frame, runs = screening_table(self)
         if not runs:
-            func.pushover('No assets are watched. Switch some on: /notifications → Watchlist.')
+            func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
             return
         if frame['Piece [€]'].isna().all():
             func.pushover('The last daily analysis brought no results. CaSa tries again with the next one (times in /status).'
                           if any(run for _, run in runs) else
-                          'No screening yet. It comes with the next daily analysis (times in /status).')
+                          cl.NO_SCREENING)
             return
         image_name = 'screening_' + uuid.uuid4().hex
         func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
@@ -4114,7 +4125,6 @@ class CryptoStockManager:
             return
         frame = pd.concat(frames, ignore_index=True)
         keys = {item.search: (item.type, item.symbol.lower()) for item in self.crypto_items_hd + self.stock_items_hd}
-        symbols = {item.search: item.symbol for item in self.stock_items_hd}   # Yahoo symbols for the split
         try:
             targets = cl.read_targets()
         except (OSError, ValueError) as error:
@@ -4124,11 +4134,12 @@ class CryptoStockManager:
         try:   # the transactions as they are now: a buy or a (partial) sale after the last analysis counts at once
             positions_now(self, frame, keys)
         except (OSError, ValueError) as error:
-            func.log_print(f"Daily P&L: transactions.csv could not be read: {error}", 'WARN')
-        # assets you own, and those with a target weight (strategy.txt) also before the first buy
-        frame = frame[(frame['Value [€]'] > 0) | frame['Target [%]'].notna()].copy()
-        if frame.empty:
+            self._transactions_problem(error)
+        # assets you own, and with them those with a target weight (strategy.txt) you have not bought yet; without a
+        # position there is no profit or loss: target weights alone belong to /strategy
+        if not (frame['Value [€]'] > 0).any():
             return
+        frame = frame[(frame['Value [€]'] > 0) | frame['Target [%]'].notna()].copy()
         # share of each stock or ETF in the value of all your stocks and ETFs (crypto not counted)
         stocks = frame['Type'] != 'crypto'
         base = frame.loc[stocks, 'Value [€]'].sum()
@@ -4150,22 +4161,13 @@ class CryptoStockManager:
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
-        notes = []
+        notes = []   # below the picture only the time of the data (the user, 25/12/2026), also when the stocks have another one
         if self.df_stock_hd.empty:
             notes.append('Stocks not included (no stock analysis yet).')
         elif old_stocks:
             day = getattr(self, 'stocks_date', None)
             notes.append(f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
                          f"since, e.g. weekend), without 1d P&L.")
-        dividends = frame.loc[owned, 'Dividends [€]'].fillna(0).sum() if 'Dividends [€]' in frame else 0.0
-        if dividends > 0.005:   # part of Total P&L since 13/12/2026; short (the user, 22/12/2026): the docs say
-            # that they are estimated from Yahoo before tax
-            notes.append('Dividends: in Total P&L' if hidden else f"Dividends: {func.format_euro(dividends)}")
-        held = frame[owned & stocks & frame['Name'].isin(symbols)]
-        try:   # your stocks and ETFs by sector and currency (Yahoo, kept for a day)
-            notes += func.portfolio_split(list(zip(held['Name'].map(symbols), held['Value [€]'], held['Type'])))
-        except Exception as error:   # never stops the message
-            func.log_print(f"Daily P&L: split by sector and currency skipped: {error}", 'WARN')
         note = '\n'.join(notes)
         func.log_print(f"Daily P&L: {len(frame)} positions" +   # the log can be sent to the chat
                        ('' if hidden else f", value {value:.2f} €, 1d {d1:+.2f} €"))
@@ -4187,7 +4189,7 @@ class CryptoStockManager:
     def send_pnl_chart(self, weeks=13, album=None, silent=False):
         """Profit/loss per week over the last 13 weeks (Monday to Sunday, the current week up to today):
         realized from the sales in transactions.csv, for the current week also the open positions if sold
-        today. album: a list – the image is added to it instead of sent now."""
+        today. album: a list – the image is added to it instead of sent now. Returns True when there is a chart."""
         today = datetime.date.today()
         if func.privacy_telegram:   # the trading result is amounts in euro only: not sent
             func.log_print('Trading result not sent: config.ini [privacy] telegram = yes')
@@ -4195,9 +4197,9 @@ class CryptoStockManager:
         try:
             rows = cl.read_transactions()
         except (OSError, UnicodeError, ValueError) as error:
-            func.log_print(f"P&L chart skipped: transactions.csv could not be read: {error}", 'WARN')
+            self._transactions_problem(error)
             return
-        if not any(row['action'] in ('buy', 'sell') for row in rows):
+        if not cl.has_trades(rows):   # nothing to report, and no message that comes every week
             return
         # Held assets without prices from today's analysis (e.g. stocks after a start on the weekend, when
         # there is no stock analysis): load their daily prices now, otherwise this week's change would be missing
@@ -4221,12 +4223,13 @@ class CryptoStockManager:
         if album is not None:
             note = f"Unrealised without (no prices in the daily analysis): {', '.join(missing)}" if missing else ''
             album.append((image_name, note))
-            return
+            return True
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
         message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
+        return True
 
     def _notify_once(self, key, title, text):
         """A message about a file, once: the checks run every hour. The same problem is named again only after it was gone
@@ -4245,6 +4248,13 @@ class CryptoStockManager:
         self._notify_once(file, f'{file} could not be read',
                           f"{cl.file_error_text(error)}\n{what} checked until this is solved.\n"
                           f"What to do: correct the file in the folder {cl.DATA_DIR}.")
+
+    def _transactions_problem(self, error):
+        """transactions.csv cannot be read: told once by whatever runs first (plan check, evening summary, trading result)."""
+        what, todo = cl.transactions_problem(error)
+        self._notify_once('transactions.csv', 'transactions.csv could not be read',
+                          f"{what}\nNo plan and no stop-plan is checked and no new profit and loss is worked out until this is "
+                          f"solved.\n{todo}")
 
     def _entry_problems(self, kind, file, problems):
         """One message per plan or date that is left out (cl.entry_problem_text); solved ones are forgotten."""
@@ -4295,11 +4305,16 @@ class CryptoStockManager:
         try:
             self._plan_splits()   # before any check: a plan in old shares would break its stop-plan at once
             all_plans = cl.read_plans(problems=problems)   # one faulty plan never stops the others and their stops
-            transactions = cl.read_transactions()
-            held = cl.held_assets(transactions)
         except (OSError, ValueError, configparser.Error) as error:
             self._file_problem('planalert.ini', error)
             return
+        try:
+            transactions = cl.read_transactions()
+            held = cl.held_assets(transactions)
+        except (OSError, ValueError) as error:
+            self._transactions_problem(error)
+            return
+        self._notify_once('transactions.csv', '', None)   # readable (again)
         self._entry_problems('plan', 'planalert.ini', problems)
         self._long_term_check(all_plans)   # 5-year views: once a day, also when the 3-month plan has ended
         # 3-month plans: only plans with prices
@@ -4961,9 +4976,12 @@ def report_failed_start(error):
                     return
         bot = telegram_bot._load_config()
         func.telegram_token = bot['token'].strip()   # masked in the text below
+        no_assets = isinstance(error, cl.NoAssetsError) or (isinstance(error, FileNotFoundError) and text == 'assets.ini not found.')
+        what_to_do = (cl.ASSETS_HOW_TO.format(folder=cl.DATA_DIR) + '\n' if no_assets
+                      else f'correct this file in the folder {cl.DATA_DIR}. ')
         message = func.mask_secrets(
             f"CaSa cannot start\n{text}\nNo prices are checked and no alarms come until this is solved.\n"
-            f"What to do: correct this file in the folder {cl.DATA_DIR}. On the Raspberry Pi CaSa then starts by itself "
+            f"What to do: {what_to_do}On the Raspberry Pi CaSa then starts by itself "
             "within a minute, on Windows start it again.")
         answer = requests.post(f"https://api.telegram.org/bot{func.telegram_token}/sendMessage",
                                json={'chat_id': bot['chat_id'].strip(), 'text': message[:4000]}, timeout=15)

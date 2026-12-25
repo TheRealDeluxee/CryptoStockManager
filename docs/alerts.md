@@ -1441,13 +1441,13 @@ daily analysis.
 The profit and loss of each position you hold, with a total row. Some of its columns:
 
 **Share**<br>
-The share of each stock and ETF in your stocks, orange while below the target; `–` for crypto (not part of your stocks)
+The share of each stock and ETF in your stocks, orange when the status is `BELOW`; `–` for crypto (not part of your stocks)
 
 **Target**<br>
 Your target weight for it (`strategy.txt`), `–` without one
 
-**Action**<br>
-`INCREASE` when the share is below your target, `DECREASE` when it is above; empty within half a percentage point of the target or without a target. It compares the share with the target you set yourself, it is not a signal and says nothing about the price
+**Status**<br>
+Where the share stands against your target: `BELOW`, `ABOVE`, or `ON TARGET` within half a percentage point; `–` without a target. It only names the difference to the target you set yourself. It is not a signal, no order to buy or sell, and says nothing about the price. A share above the target also falls when you buy other assets
 
 **1d P&L in %**<br>
 The change of the position today (same sign as the €)
@@ -1459,9 +1459,9 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 
 - An asset you sold after the last daily analysis (entered in `transactions.csv`) is left out of the daily P&L
   at once, also with `/portfolio`.
-- Below the image: the line `Dividends: …`, the dividends included in the total P&L (estimated from Yahoo:
-  dividend per share × your shares before the ex-date, before tax, last two years) and the split of your stocks, ETFs and commodities by sector and by
-  currency (from Yahoo; ETFs and commodities are groups of their own and are left out of the currencies).
+- Below the image stands only the time of the data.
+- The total P&L includes the dividends (estimated from Yahoo: dividend per share × your shares before the ex-date,
+  before tax, last two years).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
 - On days without stock analysis (weekend, holiday) the stocks stay in the daily P&L with the values of the last
   stock analysis and `–` as 1d P&L (note below the image); the daily screening of the evening then shows only crypto

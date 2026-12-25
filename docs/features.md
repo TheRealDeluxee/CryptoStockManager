@@ -252,8 +252,7 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
   ([FIFO](glossary.md#fifo)).
 - **Daily profit and loss:** value, the day's change in € and %, total profit or loss. Shares bought today count
   from their price; trades before a stock split are shown in today's shares.
-- **Shares:** for stocks and ETFs their share of your stocks and, with a target, the target weight. Below it the
-  split of your stocks, ETFs and commodities by sector and by currency.
+- **Shares:** for stocks and ETFs their share of your stocks and, with a target, the target weight.
 - **Dividends:** each dividend per share from Yahoo (in euro, before tax) times the shares you held before its
   ex-date, for the last two years. They are part of the total profit and loss, the Loss limit and the weekly
   result.

@@ -809,9 +809,9 @@ strategy worked out with an AI app is sent as one [`/strategy` message](commands
   later, or nothing yet, and why; above the target the same for the excess (sell all, a part with the number of
   shares and the reason for it, or keep it for now).
 - The daily P&L has a column "Share" with the share of each stock and ETF in your stocks. With a target it also
-  shows the target in its own column (both orange while the share is below it) and the column "Action" with
-  `INCREASE` or `DECREASE` ([Understanding alerts and charts](alerts.md#your-daily-pl)). Assets with a target
-  appear there also before the first buy (value 0).
+  shows the target in its own column and the column "Status" with `BELOW`, `ABOVE` or `ON TARGET` (within half a
+  percentage point); share and target are orange when it says `BELOW` ([Understanding alerts and charts](alerts.md#your-daily-pl)). Assets with a target
+  appear there also before the first buy (value 0), as soon as you hold at least one asset.
 - In each analysis CaSa first analyses all assets and then sends the alarms, so the share comes from the values
   of the same run, also right after a start; only if a stock you hold could not be analysed, the share shows `–`.
 

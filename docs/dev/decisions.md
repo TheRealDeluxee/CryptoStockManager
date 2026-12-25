@@ -538,7 +538,8 @@ portfolio apps), in the day's P&L on the ex-date (the price falls by about the d
 would show a loss that is none), and in the weekly result as realised in the week of the ex-date (Yahoo has no
 pay date). Only the two loaded years: an older holding misses its older dividends. (2) The split of the stocks
 and ETFs by sector and currency below the daily P&L, from `yahoo_info` (kept a day, already asked by `is_etf`);
-ETFs as one group and not in the currencies, since their trading currency says nothing about their holdings.
+ETFs as one group and not in the currencies, since their trading currency says nothing about their holdings. Removed on 25/12/2026 (the user: only "Data as of"
+below the table), with the line of the dividends; they still count in the total P&L.
 
 **What other open-source projects taught** (13/12/2026, the user asked to read the source of comparable projects).
 Read: freqtrade's Telegram module (GPL-3, so the idea only, no code copied), ai-hedge-fund (virattt), TradingAgents

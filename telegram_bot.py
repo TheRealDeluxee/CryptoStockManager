@@ -873,6 +873,18 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     # summary
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
+    # "Creating ..." only when there is something to create (the user, 25/12/2026: a new user got no answer at all)
+    try:
+        rows = cl.read_transactions(_TRANSACTIONS_PATH)
+    except (OSError, ValueError) as error:
+        await _reply_transactions_problem(update.message, error, 'Profit and loss cannot be shown')
+        return
+    if not cl.has_trades(rows):
+        await update.message.reply_text(cl.NO_TRANSACTIONS, reply_markup=_rows_markup(cl.NO_TRANSACTIONS_BUTTONS))
+        return
+    if not os.path.exists(cl.DAILY_RESULTS_FILE):
+        await update.message.reply_text(cl.NO_DAILY_RESULTS, reply_markup=InlineKeyboardMarkup([[_BACK_PORTFOLIO]]))
+        return
     _cmdq(context.application).put({'cmd': 'portfolio'})
     await update.message.reply_text('Creating your profit and loss table and chart … (a few seconds, longer while an analysis is running)')
 
@@ -880,6 +892,17 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # /screening: the table Daily Screening of the last daily analysis again; it starts no analysis
     if not _authorized(update, context.application.bot_data["chat_id"]):
+        return
+    # "Creating ..." only when there is something to create, as in /overview; a file that cannot be read: the main program answers
+    try:
+        watched = cl.read_assets(alarm_only=True) or cl.held_assets(cl.read_transactions(_TRANSACTIONS_PATH))
+    except (OSError, ValueError, configparser.Error):
+        watched = True
+    if not watched:
+        await update.message.reply_text(cl.NOT_WATCHED, reply_markup=_rows_markup(cl.NOT_WATCHED_BUTTONS))
+        return
+    if not os.path.exists(cl.DAILY_RESULTS_FILE):
+        await update.message.reply_text(cl.NO_SCREENING)
         return
     _cmdq(context.application).put({'cmd': 'screening'})
     # the time: about 2 seconds in the log of a Raspberry Pi 5 (25/12/2026); a command waits for a running analysis
@@ -971,6 +994,11 @@ def _claude_key_set():
     return bool(cfg.get('anthropic', 'api_key', fallback='').strip())
 
 
+def _free_guide(asset_type, symbol):
+    """The button below "No Claude API key": the Guide as a file for an AI app, which needs none."""
+    return InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Guide (File)', callback_data=f'ai|{asset_type}|{symbol}')]])
+
+
 async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # Tap on a button from /analyse or /ai
     query = update.callback_query
@@ -981,7 +1009,7 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await query.answer()
     cmd, asset_type, symbol = query.data.split('|', 2)
     if cmd in ('ai_decision', 'ai_plan') and not _claude_key_set():
-        await query.edit_message_text(func.CLAUDE_NO_KEY)
+        await query.edit_message_text(func.CLAUDE_NO_KEY, reply_markup=_free_guide(asset_type, symbol))
         return
     try:
         name = _asset_name(symbol, asset_type)  # assets.ini may have changed in the meantime
@@ -1050,7 +1078,7 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     symbol, _, origin = symbol.partition('|')   # the time of the message the Guide was asked from (optional)
     cmd = _LANGUAGE_CMDS[code]
     if cmd != 'ai' and not _claude_key_set():   # key removed in the meantime
-        await query.edit_message_text(func.CLAUDE_NO_KEY)
+        await query.edit_message_text(func.CLAUDE_NO_KEY, reply_markup=_free_guide(asset_type, symbol))
         return
     try:
         name = _asset_name(symbol, asset_type)
@@ -1081,7 +1109,12 @@ async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> No
     if not _authorized(update, app.bot_data['chat_id']):
         return
     if cmd != 'ai' and not _claude_key_set():
-        await update.message.reply_text(func.CLAUDE_NO_KEY)
+        try:   # the way without a key: for this asset, or the choice of one
+            asset_type, symbol, _, _ = _find_asset(*_split_type(list(context.args or [])))
+        except (OSError, ValueError, IndexError, configparser.Error):
+            await _reply_asset_buttons(update, 'ai', f"{func.CLAUDE_NO_KEY}\n\n{_AI_QUESTIONS['ai']}")
+            return
+        await update.message.reply_text(func.CLAUDE_NO_KEY, reply_markup=_free_guide(asset_type, symbol))
         return
     if not context.args:
         await _reply_asset_buttons(update, cmd, _AI_QUESTIONS[cmd])
@@ -1765,6 +1798,7 @@ def _strategy_edit_view():
            + (f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n" if targets else 'No targets yet.\n')
            + (f"Not in assets.ini, but counted: {lost}\n" if lost else '')
            + ("Tap an asset to change its target (0 removes it).\n" if ordered else '')
+           + ('' if stocks else "Targets are for stocks and ETFs, and your list holds none yet.\n")
            + "The Guide gets all of this with every request.")
     head = f"<b>{'Edit' if cl.strategy_written(targets, text) else 'Set'} manually</b>\n"
     shown = f"<pre>{html.escape(text, quote=False)}</pre>\n" if text else 'Your rules: none yet.\n'
@@ -1776,6 +1810,8 @@ def _strategy_edit_view():
     rows = [first + [InlineKeyboardButton('Risk profile', callback_data='strat|+risk')]] + _target_buttons(ordered, targets)
     if len(ordered) < len(stocks):
         rows.append([InlineKeyboardButton('➕ Add target' if targets else 'Set targets', callback_data='strat|+add')])
+    if not stocks:
+        rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new')])
     return head + shown + end, InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]])
 
 
@@ -3493,10 +3529,13 @@ async def _start_guided_trade(message, context, action, note=''):
     try:
         entries = cl.read_assets() if action == 'buy' else _held_assets()
     except (OSError, UnicodeError, csv.Error, configparser.Error, ValueError) as error:
-        await message.reply_text(f'Error: {_safe(error)}')
+        if action == 'sell':
+            await _reply_transactions_problem(message, error, 'The sale cannot be recorded')
+        else:
+            await message.reply_text(f'Error: {_safe(error)}')
         return
-    if not entries:
-        await message.reply_text('No holdings to sell.' if action == 'sell' else 'No assets in assets.ini.')
+    if not entries:   # only a sale: without an asset cl.read_assets has raised
+        await message.reply_text(cl.NO_HOLDINGS, reply_markup=_rows_markup(cl.NO_TRANSACTIONS_BUTTONS))
         return
     context.user_data.pop('event', None)
     context.user_data.pop('plan', None)   # only one guided input at a time
@@ -3821,7 +3860,7 @@ async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         rows = (cl.read_transactions(_TRANSACTIONS_PATH) if symbol.lower() == 'all'
                 else _get_history(symbol))
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await _reply_long(update, f'Transactions could not be read: {_safe(error)}')
+        await _reply_transactions_problem(update.message, error)
         return
     if symbol.lower() == 'all':
         if not rows:
@@ -3841,7 +3880,7 @@ async def _transactions_page(update):
     try:
         rows = cl.read_transactions(_TRANSACTIONS_PATH)
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await _reply_long(update, f'Transactions could not be read: {_safe(error)}')
+        await _reply_transactions_problem(update.message, error)
         return
     record = [InlineKeyboardButton('🟢 Buy', callback_data='rec|buy')]
     if rows:
@@ -3904,7 +3943,7 @@ async def _reply_traded_buttons(message, question):
     try:
         entries = _traded_assets()
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await message.reply_text(f'Transactions could not be read: {_safe(error)}')
+        await _reply_transactions_problem(message, error)
         return
     if not entries:
         await message.reply_text('No transactions saved yet.')
@@ -3914,14 +3953,25 @@ async def _reply_traded_buttons(message, question):
     await message.reply_text(question, reply_markup=InlineKeyboardMarkup([all_row] + list(keyboard.inline_keyboard)))
 
 
+def _rows_markup(rows):
+    """Buttons given as rows of (label, button data), as func.pushover takes them."""
+    return InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row] for row in rows])
+
+
+async def _reply_transactions_problem(message, error, title='Transactions cannot be shown'):
+    """transactions.csv cannot be read: what is wrong, what to do and the way back."""
+    await message.reply_text('\n'.join((title, *map(_safe, cl.transactions_problem(error)))),
+                             reply_markup=InlineKeyboardMarkup([[_BACK_PORTFOLIO]]))
+
+
 async def _reply_held_buttons(message, prefix, question):
     try:
         entries = _held_assets()
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
-        await message.reply_text(f'Transactions could not be read: {_safe(error)}')
+        await _reply_transactions_problem(message, error)
         return
     if not entries:
-        await message.reply_text('No holdings.')
+        await message.reply_text(cl.NO_HOLDINGS, reply_markup=_rows_markup(cl.NO_TRANSACTIONS_BUTTONS))
         return
     await message.reply_text(question, reply_markup=_asset_keyboard(entries, prefix, cancel=False, close=True))
 

@@ -6029,45 +6029,8 @@ def format_euro_short(value):
     scaled, unit = (value / 1e6, 'M€') if size >= 999.95e3 else (value / 1e3, 'k€')
     return f"{scaled:.2f} {unit}" if abs(round(scaled, 2)) < 100 else f"{scaled:.1f} {unit}"
 
-YAHOO_CURRENCY_UNITS = {'GBp': 'GBP', 'GBX': 'GBP', 'ILA': 'ILS', 'ZAc': 'ZAR'}   # Yahoo's cents -> currency
-
-
 TYPE_LABELS = {'crypto': 'Crypto', 'etf': 'ETF', 'commodity': 'Commodity'}   # below the name in the tables
-SPLIT_GROUPS = {'etf': 'ETFs', 'commodity': 'Commodities'}   # groups of their own in portfolio_split
-
-
-def portfolio_split(positions):
-    """Your stocks, ETFs and commodities by sector and by currency, as up to two short lines below the daily P&L
-    (portfolio apps call it X-Ray). positions: [(Yahoo symbol, value in EUR, kind)], kind 'stock', 'etf' or
-    'commodity' (True/False: ETF or stock). Sector and currency of the listing from Yahoo (yahoo_info, kept for a
-    day). ETFs and commodities are groups of their own and are left out of the currencies: the currency they
-    trade in says little about what they hold (gold is priced in dollars everywhere). Nothing with fewer than two
-    positions."""
-    positions = [(symbol, float(value), 'etf' if kind is True else kind or 'stock')
-                 for symbol, value, kind in positions if value and value > 0]
-    if len(positions) < 2:
-        return []
-
-    def shares(groups):
-        total = sum(groups.values())
-        ordered = sorted(groups.items(), key=lambda item: (-item[1], item[0]))
-        return ', '.join(f"{name} {value / total * 100:.0f} %" for name, value in ordered)
-
-    sectors, currencies = {}, {}
-    for symbol, value, kind in positions:
-        group = SPLIT_GROUPS.get(kind)
-        info = {} if group else yahoo_info(symbol)
-        sector = group or info.get('sector') or 'Sector unknown'
-        sectors[sector] = sectors.get(sector, 0.0) + value
-        if not group:
-            currency = info.get('currency')
-            currency = YAHOO_CURRENCY_UNITS.get(currency, currency) or 'Currency unknown'
-            currencies[currency] = currencies.get(currency, 0.0) + value
-    lines = [f"By sector: {shares(sectors)}"]
-    if currencies:
-        left_out = ' and '.join(group for group in SPLIT_GROUPS.values() if group in sectors)
-        lines.append(f"By currency{f' (without {left_out})' if left_out else ''}: {shares(currencies)}")
-    return lines
+SPLIT_GROUPS = {'etf': 'ETFs', 'commodity': 'Commodities'}   # groups of their own in the tables by sector
 
 
 SECTOR_UNKNOWN = 'Sector unknown'
@@ -6166,16 +6129,17 @@ def create_table_image(df, output_path, title='', subtitle=''):
             cell(1, y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
     style.save(fig, output_path)
 
-PNL_ACTION_BAND = 0.5   # percentage points around the target weight without an action in the daily P&L
+TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L
 
 
-def pnl_action(weight, target):
-    """Column ACTION of the daily P&L: 'INCREASE' when the share of your stocks is below your own target weight,
-    'DECREASE' when it is above, '' within PNL_ACTION_BAND points of it or without a target. A comparison with the
-    target you set, not a signal."""
-    if pd.isna(target) or pd.isna(weight) or abs(weight - target) <= PNL_ACTION_BAND:
+def target_status(weight, target):
+    """Column Status of the daily P&L: the share of your stocks is 'BELOW' or 'ABOVE' your own target weight, 'ON TARGET'
+    within TARGET_BAND points of it, '' without a target. It names the difference, not what to do about it (the user, 25/12/2026)."""
+    if pd.isna(target) or pd.isna(weight):
         return ''
-    return 'INCREASE' if weight < target else 'DECREASE'
+    if abs(weight - target) <= TARGET_BAND:
+        return 'ON TARGET'
+    return 'BELOW' if weight < target else 'ABOVE'
 
 
 def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
@@ -6183,8 +6147,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     sorted by the share of your stocks (then crypto by value), total row at the bottom.
     df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
     Weight [%] (share of your stocks) and Target [%] (target weight), each in its own column, and with them the
-    column ACTION: INCREASE / DECREASE when the share is more than PNL_ACTION_BAND points away from the target
-    (the user, 22/12/2026: instead of the bars of the 1d contribution).
+    column Status (target_status). The name stands first, then what belongs to the target, then the money (the user, 25/12/2026).
     amounts=False (default with [privacy] telegram): no euro amount - the value column is the share of all
     positions in %, 1d and total P&L in % only."""
     c, S = style.colours(), style.SIZE
@@ -6204,7 +6167,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     def euro_signed(value):
         return ('+' if value > 0 else '−' if value < 0 else '') + format_euro(abs(value))
 
-    # own columns "share" and "target" on the left when the stocks have a share (wider image)
+    # own columns "share", "target" and "status" after the name when the stocks have a share
     shares = 'Weight [%]' in df and df['Weight [%]'].notna().any()
     # largest share first, then the rest (crypto) by value; 1d P&L empty (NaN): stocks with values of an
     # earlier day (weekend), shown as '–'
@@ -6213,11 +6176,11 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
           .drop(columns='_order').reset_index(drop=True))
     rows = len(df)
     if shares:
-        col = {'share': (0.075, 'right'), 'target': (0.165, 'right'), 'name': (0.19, 'left'),
-               'value': (0.56, 'right'), 'action': (0.655, 'center'), 'd1': (0.85, 'right'), 'total': (1.0, 'right')}
+        col = {'name': (0.0, 'left'), 'share': (0.355, 'right'), 'target': (0.445, 'right'), 'status': (0.515, 'center'),
+               'value': (0.705, 'right'), 'd1': (0.85, 'right'), 'total': (1.0, 'right')}
     else:
         col = {'name': (0.0, 'left'), 'value': (0.50, 'right'), 'd1': (0.76, 'right'), 'total': (1.0, 'right')}
-    heads = {'share': 'Share', 'target': 'Target', 'name': 'Name', 'value': 'Value' if amounts else 'Of all', 'action': 'Action',
+    heads = {'share': 'Share', 'target': 'Target', 'name': 'Name', 'value': 'Value' if amounts else 'Of all', 'status': 'Status',
              'd1': '1D P&L', 'total': 'Total P&L'}
     fig, ax, header_y = style.table(rows + 1.1, title, [(*col[key], heads[key]) for key in col], subtitle)
     renderer = fig.canvas.get_renderer()
@@ -6250,21 +6213,21 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
                 color=GREY, ha='left', va='center')
         value_text = ax.text(col['value'][0], y, value_cell(row['Value [€]']), fontsize=S.body, color=DARK,
                              ha='right', va='center')
-        if shares:   # share of your stocks and target weight, '–' if none (orange: below the target)
+        right = value_text
+        if shares:   # share of your stocks, target weight and status, '–' if none (orange: below the target)
             weight, target = row.get('Weight [%]', float('nan')), row.get('Target [%]', float('nan'))
             weight = 0.0 if pd.isna(weight) and pd.notna(target) else weight
-            below = pd.notna(target) and weight < target - 0.05
-            colour = c.caution if below else DARK if pd.notna(target) else GREY
-            ax.text(col['share'][0], y, '–' if pd.isna(weight) else f'{weight:.1f} %', fontsize=S.body, color=colour,
-                    ha='right', va='center')
+            status = target_status(weight, target)
+            colour = c.caution if status == 'BELOW' else DARK if status else GREY
+            right = ax.text(col['share'][0], y, '–' if pd.isna(weight) else f'{weight:.1f} %', fontsize=S.body, color=colour,
+                            ha='right', va='center')
             ax.text(col['target'][0], y, '–' if pd.isna(target) else f'{target:g} %', fontsize=S.body, color=colour,
                     ha='right', va='center')
-            action = pnl_action(weight, target)   # what brings the share to your own target
-            if action:
-                ax.text(col['action'][0], y, action, fontsize=S.small, color=GREEN if action == 'INCREASE' else RED,
-                        fontweight='bold', ha='center', va='center')
-        # Long names must not run into the value: shorten with "…" until they fit
-        gap = value_text.get_window_extent(renderer).x0 - 24
+            # no green or red: a share above or below the target is no order to trade (style guide)
+            ax.text(col['status'][0], y, status or '–', fontsize=S.small, color=GREY if status == 'ON TARGET' else colour,
+                    fontweight='bold' if status else 'normal', ha='center', va='center')
+        # Long names must not run into the next column: shorten with "…" until they fit
+        gap = right.get_window_extent(renderer).x0 - 24
         style.fit(name_text, gap)
 
         money_cells(y, (d1, row['Total P&L [€]']), (row['1d P&L [%]'], row['Total P&L [%]']))

@@ -149,7 +149,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `func.claude_notes` turns them into lines above the cost line of the Guide.
 - Commodities: section `[commodities]` in `assets.ini` (`cl.STOCK_SECTIONS`, type 'stock'); `cl.read_commodities` ->
   `func.commodities`, `func.is_commodity`: no quality (`func.quality`), no earnings date, MSCI World
-  (`automatic_index`), `Type` 'commodity' (`TYPE_LABELS`, `SPLIT_GROUPS` in `portfolio_split`), own research
+  (`automatic_index`), `Type` 'commodity' (`TYPE_LABELS`, `SPLIT_GROUPS` in `table_groups`), own research
   lines and type in `_ai_question`.
 - Guided inputs keep their state in `context.user_data` (`trade`, `plan`); typed answers go to `_on_text`.
 - Sending: `_notify_worker` takes the queue in order; `_send_item` logs "sent" or "not sent". A network error

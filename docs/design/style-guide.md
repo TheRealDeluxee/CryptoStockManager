@@ -82,7 +82,9 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
 - **Small price lines** (`style.spark`) show the closes of the last 30 days without an axis. Each has its own scale, so the heights of two lines cannot
   be compared. A line shows at least 4 % of height: a calm ETF looks calm.
 - **Share and target** (`style.share_bar`, the picture of `/strategy`): the blue bar is the share now, the upright line the target, one scale for all rows. `style.share_key` is the legend in place of the column head.
-  No green or red: a share above or below the target is no order to trade.
+  No green or red: a share above or below the target is no order to trade. The same holds for the column Status of the daily P&L: `BELOW` in `caution`,
+  `ABOVE` in `ink`, `ON TARGET` in `muted`.
+- **The name comes first** in a table of assets, then the columns that belong together side by side.
 - A long name is shortened with `…` (`style.fit`) and never runs into a figure.
 
 ### Results with bars

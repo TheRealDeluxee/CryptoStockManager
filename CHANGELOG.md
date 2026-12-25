@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- Daily profit and loss: the name stands first, then share, target and the new column **Status** (`BELOW`, `ABOVE`, `ON TARGET`). It replaces **Action** with `INCREASE` / `DECREASE`, which read like advice to buy or sell; the limit of half a percentage point is the same
+- Below the table of the daily profit and loss stands only the time of the data: the lines with the dividends and the split by sector and currency are gone. The dividends still count in the total profit and loss
+
+### Fixed
+
+- **Profit and loss** without a transaction gave no answer after "Creating …". CaSa now leads to the first purchase, and says "Creating …" only when there is a daily analysis to show
+- A damaged `transactions.csv`: **Profit and loss** names the line and what to do; the regular checks name the right file (before: `planalert.ini`), once. CaSa does not change the file
+- A new installation: selling without a position, `/screening` before the first analysis, the Guide (API) without a key and targets with only cryptos in the list now say what is missing and offer the next step as a button. Without any asset in `assets.ini` the start message shows an example
+- With target weights but no position the evening summary no longer holds a profit and loss table of dashes
+
 ## [0.1.43b27] – 2026-12-25 (beta)
 
 ### Changed
