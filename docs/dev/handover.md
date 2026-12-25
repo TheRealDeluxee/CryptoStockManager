@@ -20,14 +20,16 @@ the repo is public. Last update: 25/12/2026.
   committed):** the study looked at 503bbae (beta 0.1.43b3). Its first finding, an alarm lost by a send error or a restart, is real there and
   closed since b4 (the outbox): the same scratch test fails on 503bbae and passes on `main`. The mark before the check for old prices is harmless
   (the block ends only with a new day, which is another value). Two small leftovers were reproduced and fixed on the user's "Ja" (on `main`,
-  in no version yet; status.md, first entry): the second of two alarms of an asset was never sent when chart and text of the first
+  in beta 0.1.43b7; status.md, first entry): the second of two alarms of an asset was never sent when chart and text of the first
   failed (`plot_send`); a stop in the middle of sending brought the first alarms twice (`save_sent(pending)`). No kept, dropped or blocked message in the logs of the PC and
   the Pi (a few days only). The study's figures were recounted (its `replay.py`, `shadow.py` and an own count): they hold. Claude's verdict: the
   "quarter echo" rule (a notice 58 to 65 trading days after a large opening gap) is an imprecise earnings calendar: about two thirds of the
   notices followed by a new gap hit, the others hit less often than the comparison; nine tenths of its "fewer false notices" are simply fewer
   notices. Not as an alarm and not worth a silent log; the known results date (`next_earnings_date`) is the better source. The four company
   limits as a filter: worse than no filter, discard. One message per stock and evening: a change of the look only, on the user's word.
-- **After the beta, on `main`, in no version yet (25/12/2026):** a failed asset is named once a day instead of after every run; no Python error in the chat (status.md, first entry).
+- **Beta 0.1.43b7 is out (tag `beta-0.1.43b7`, 25/12/2026):** fixes only. A failed asset is named once a day instead of after every run; no
+  Python error in the chat; the second of two alarms of an asset is no longer lost; no double alarm after a stop while sending (status.md,
+  first entries). Not seen in the real Telegram or on the Pi.
 - **Beta 0.1.43b6 is out (25/12/2026):** strategy check once a month under Reports (default off), `/notifications` instead of `/alert`, a clear
   text for a new listing with fewer than 26 trading days (status.md, first entries). Not seen in the real Telegram yet: the page of the strategy
   check with its language row, the monthly file (first possible run: 01/01/2027, when it is switched on).
@@ -69,7 +71,7 @@ the repo is public. Last update: 25/12/2026.
 - **Follow-up questions with Guide (File) (24/12/2026)** in the docs, a new day animation and an ungraded part of `comparison.md`; on GitHub, no new version.
 - **License AGPLv3 (24/12/2026)** and `TRADEMARK.md` are on GitHub, without a new version; `/update` brings them with the next one (first entry under
   "Released" in status.md).
-- **Newest beta: 0.1.43b5** (tag `beta-0.1.43b5`, 25/12/2026): see the first entry. Not seen in Telegram.
+- **Newest beta: 0.1.43b7** (tag `beta-0.1.43b7`, 25/12/2026): see the first entries. Not seen in Telegram.
 - Beta 0.1.43b4 before it (tag `beta-0.1.43b4`, 25/12/2026): the outbox (an alarm counts as sent when Telegram has confirmed it), `version_history.csv`, the two phase backtests in the pages. Not seen with the real Telegram, on a real phone or on the Pi.
 - Beta 0.1.43b3 before it (tag `beta-0.1.43b3`, 25/12/2026): the entry on the second real answer above. Not seen in Telegram.
 - Beta 0.1.43b2 before it (tag `beta-0.1.43b2`, 25/12/2026): the entry on the first real answer above. Not seen in Telegram.
@@ -246,7 +248,7 @@ The technical pitfalls (heredoc, CRLF, encoding, Telegram "Conflict") are in `CL
 ## 6. Next step
 
 - **After the check of the alarm study (25/12/2026):** the fix of the two leftovers is on `main` (`classes.py`,
-  `main.py`, changelog, status, architecture; three tests in the private store); the Pi gets it with the next version. Asked, not answered: a reminder
+  `main.py`, changelog, status, architecture; three tests in the private store); in beta 0.1.43b7, the Pi gets it with "Update now". Asked, not answered: a reminder
   before the known results date of a held stock ("Was denkst du?" first); several triggers of one stock and evening in one message. Do not
   offer the quarter echo, the four company limits as a filter or the risk class as an alarm again.
 - **The user tries beta 0.1.43b5 on the Pi and the phone** (Reports, several assets, Remove asset, Strategy check). An asset must be switched on to be
