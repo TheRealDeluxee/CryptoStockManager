@@ -4,6 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+Beta 0.1.43b8 (25/12/2026) holds the next two points.
+
+- **`/notifications` with states and short lists (25/12/2026, the user's "Ja"):** `telegram_bot.py` (`_ALERT_MENU`, `_alerts_view`, `_alert_state`, `_plans_view`, `_dates_view`, `_entry_view`, `_list_view`, `_show_page`, `_upcoming_events`). Tests: `tests/test_notifications_menu.py` (25; 24 fail on the program before). Not seen in the real Telegram.
 - **Guide (API): the plan alert does the watching; `/restart` keeps four notes (25/12/2026, found by a clean-up review, the user's "Ja"; on `main`, in no version yet):** the plan rules of 25/12/2026 moved from `FILE_CHANGES` into `AI_API_TASKS` (block whenever a level can be watched, "No purchase yet:", "No plan:" only without a level, the day to check again as the last line of the dates block, the reassessment level is one the plan watches); `FILE_CHANGES` lost nine pairs and keeps two (ratio wording, dates block). The file request is identical character by character in 16 combinations (hash before and after), the API request is about 550 characters longer. **Not tried with a real paid answer:** whether the API answer now gives the block and the date line as asked is open. `run_program` carries `told_new`, `told_failed`, `plan_break_checked`, `long_term_checked` over a `/restart`. Tests: two new in `tests/test_prompt_file.py` (both fail before), four old ones follow the new sentences. Docs: `commands.md`, `features.md`.
 
 Beta 0.1.43b7 (25/12/2026) holds the next two points.

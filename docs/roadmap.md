@@ -114,7 +114,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (49 entries)</summary>
+<summary>What is already part of CaSa (50 entries)</summary>
 
 **Usability**
 
@@ -140,6 +140,8 @@ Ideas that are only built when a test or a precondition allows it.
   ends a choice.
 - [x] **Add and remove assets in Telegram:** `/new_asset` checks that prices come for a symbol and writes the line into
   `assets.ini`, also for several symbols in one line. **Remove asset** takes one out again, but not one you still hold.
+- [x] **Notifications at a glance:** the buttons of `/notifications` show how everything is set, and plans and dates are
+  short lists you tap through in one message.
 - [x] **Reports:** the evening summary, the weekly trading result, the monthly report and the note about a new
   version can each come with sound, without sound or not at all: `/notifications` → **Reports**. There the strategy check can also be
   switched on as a monthly file.

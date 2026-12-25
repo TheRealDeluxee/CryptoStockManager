@@ -556,7 +556,7 @@ def _with_asset(lines, section, symbol, name, alarms, path):
 
 
 def remove_asset(symbol, asset_type, path="assets.ini"):
-    """Take an asset out of assets.ini (/notifications -> Assets -> Remove asset): only its line goes, the file before it is
+    """Take an asset out of assets.ini (/notifications -> Watchlist -> Remove asset): only its line goes, the file before it is
     kept as assets.ini.bak. The entries of the asset in other files stay. ValueError when it is not listed or the
     last one: CaSa does not start without an asset. Returns its name."""
     symbol, assets = symbol.strip().lower(), read_assets(path)

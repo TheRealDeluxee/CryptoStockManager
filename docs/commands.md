@@ -76,7 +76,7 @@ Buttons with your assets. Tap one and you get its chart and figures of today, wi
 One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights
 
 **`/notifications`**<br>
-One menu with five buttons: which assets CaSa watches, which signals reach you, your dates, your plans and the regular messages
+One menu with five buttons: which assets CaSa watches, which signals reach you, your plans, your dates and the regular messages
 
 **`/help`**<br>
 A short overview of all commands, with typed examples
@@ -169,34 +169,35 @@ Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, w
 
 ### `/notifications`
 
-One menu, headed **Notifications**, for everything that makes CaSa write to you: the four alert settings and the
-regular messages. Each button is explained in one short line.
+One menu, headed **Notifications**, for everything that makes CaSa write to you. Each button shows how it is set right
+now, for example **Watchlist: 24 of 32 on**.
 
 ```
 /notifications
 ```
 
-**Assets**<br>
-Which assets do you want to watch? Below the list: **➕ New asset** and **🗑 Remove asset**<br>
+**Watchlist**<br>
+The assets CaSa watches: tap one to switch its alarms on or off. Below the list: **➕ New asset** and **🗑 Remove asset**<br>
 Same as typing: `/smart_alert`
 
 **Signals**<br>
-Which signals should trigger an alarm or info?<br>
+Which signals should trigger an alarm or an info? The button counts every signal that is not off.<br>
 Same as typing: `/smart_alert_config`
 
-**Dates**<br>
-Which events do you want a reminder for?<br>
-Same as typing: `/event_alert`
+**Buy and sell plans**<br>
+Your plans as a short list, each with its state, for example **SAP: waiting**. Tap one to see it in full or to delete it.<br>
+All plans in full: `/plan_alert`
 
-**Plans**<br>
-Which buy, sell and stop prices should alert you?<br>
-Same as typing: `/plan_alert`
+**Dates**<br>
+The dates you want a reminder for, the next one first. Tap one to see it in full or to delete it.<br>
+All dates in full: `/event_alert`
 
 **Reports**<br>
 Which regular messages do you want, with or without a sound?<br>
 Only as a button: [Reports](#reports)
 
-A tap shows the same as the command, and **⬅ Back** below each of the five pages shows this menu again. The four
+A page opens in the same message, and **⬅ Back** shows the menu again: your chat stays tidy. An entry CaSa cannot use
+stands on the button, for example **Dates: 3 upcoming, 1 problem**; tap through to it to read what is wrong. The four
 commands are not in the command menu, but they work when typed.
 `/plan_alert` is described under [Investment planning](#investment-planning).
 
@@ -221,7 +222,7 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 **⬅ Back** in steps 2 to 4 lets you choose the kind again, **✖ Cancel** ends without saving.
 
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
-reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/notifications` → **Assets**.
+reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/notifications` → **Watchlist**.
 
 **Several at once.** Send the symbols in one line, at most 10:
 
@@ -264,7 +265,7 @@ suggests the one of Yahoo Finance; you can still change it before saving.
 
 ### Remove an asset
 
-`/notifications` → **Assets** → **🗑 Remove asset**. There is no command for it.
+`/notifications` → **Watchlist** → **🗑 Remove asset**. There is no command for it.
 
 1. Tap the asset. CaSa shows what will happen and asks once more.
 2. Tap **🗑 Yes, remove**. CaSa takes the line out of `assets.ini`, keeps the file from before as `assets.ini.bak`
@@ -401,7 +402,7 @@ A tap on a message opens it with three choices:
 
 The choice is saved at once and applies to the next message; no `/restart` is needed.
 
-Not set here: alarms and infos (**Signals**), plan alerts (**Plans**) and date reminders (**Dates**). A message
+Not set here: alarms and infos (**Signals**), plan alerts (**Buy and sell plans**) and date reminders (**Dates**). A message
 about a problem always comes.
 
 File: `[reports]` in [config.ini](configuration.md#reports-the-regular-messages)
@@ -1173,7 +1174,7 @@ also type the minutes as a message.
 **In the command menu** (the button next to the text field)
 
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
-- [`/notifications`](#notifications) – Menu: Assets, Signals, Dates, Plans, Reports
+- [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in

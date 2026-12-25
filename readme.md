@@ -225,6 +225,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 **Updates in December 2026**
 
+- The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. (beta)
 - You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**). (beta)
 - One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). If you want, it comes by itself once a month. (beta)
 - An alert is no longer lost when CaSa restarts (an update, a power cut) while Telegram cannot be reached: it follows after the restart, with a note that it comes late. (beta)

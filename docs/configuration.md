@@ -25,15 +25,15 @@ the files behind them are plain text and are described here in full. Beginners n
 File: `[alerts]` in [config.ini](#configini)
 
 **Switch a listed asset on or off**<br>
-`/notifications` → **Assets** (the same as `/smart_alert`)<br>
+`/notifications` → **Watchlist** (the same as `/smart_alert`)<br>
 File: [assets.ini](#assetsini)
 
 **Add a new asset**<br>
-`/notifications` → **Assets** → **➕ New asset** (the same as `/new_asset`)<br>
+`/notifications` → **Watchlist** → **➕ New asset** (the same as `/new_asset`)<br>
 File: [assets.ini](#assetsini)
 
 **Remove an asset**<br>
-`/notifications` → **Assets** → **🗑 Remove asset**<br>
+`/notifications` → **Watchlist** → **🗑 Remove asset**<br>
 File: [assets.ini](#assetsini)
 
 **Set the comparison index of an asset**<br>

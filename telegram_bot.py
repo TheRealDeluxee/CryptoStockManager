@@ -689,13 +689,13 @@ HELP_TEXT = (
         "(English, German or French)\n"
         "\n"
         "<b>Alarms and dates</b>\n"
-        "/notifications – one menu with five buttons:\n"
-        "  Assets (/smart_alert) – which assets the alarm analysis watches; below the list ➕ New asset "
+        "/notifications – one menu with five buttons, each shows its state:\n"
+        "  Watchlist (/smart_alert) – which assets the alarm analysis watches; below the list ➕ New asset "
         "(/new_asset) adds stocks, ETFs, commodities or coins to assets.ini, also several in one line, and 🗑 Remove asset "
         "takes one out\n"
         "  Signals (/smart_alert_config) – alarm, info or off per signal (stocks, crypto)\n"
+        "  Buy and sell plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
         "  Dates (/event_alert) – show upcoming dates (with 🗑 to delete) or add new ones\n"
-        "  Plans (/plan_alert) – buy zone, target, stop: show (with 🗑 to delete) or add one\n"
         "  Reports – evening summary, weekly result, monthly report, update note and strategy check: on, silent or off\n"
         "\n"
         "<b>Portfolio</b>\n"
@@ -1123,6 +1123,7 @@ async def _cb_pattern(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 BUTTON_HALF = 18   # so many characters of one of two buttons in a row are readable on a phone 375 pixels wide
+BUTTON_ROW = 38    # the same for a button alone in its row
 
 
 def _half_button(name, end=''):
@@ -1262,7 +1263,7 @@ async def _assets_check(message, context, section, words):
                                            _ASSET_CANCEL]))
 
 
-# ── Remove an asset (/notifications -> Assets -> Remove asset): choose, read what stays, confirm ──
+# ── Remove an asset (/notifications -> Watchlist -> Remove asset): choose, read what stays, confirm ──
 def _remove_keyboard():
     """All assets as buttons; a symbol too long for a button (Telegram: 64 bytes) can only be removed in the file."""
     buttons = [InlineKeyboardButton(_half_button(name), callback_data=f'ast|rm|{key[0]}|{key[1]}')
@@ -1908,9 +1909,7 @@ async def _cmd_event(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         if not context.args:
             # like /plan_alert: every event in its own box, the buttons below the last message
             today = datetime.now().date()
-            problems = []
-            upcoming = [event for event in cl.read_events(problems=problems) if event['date'] >= today]
-            problems = [problem for problem in problems if not problem['done']]
+            upcoming, problems = _upcoming_events()
             row = [InlineKeyboardButton('➕ Add event', callback_data='evg|add')]
             if upcoming or problems:
                 row.append(InlineKeyboardButton('🗑 Delete event', callback_data='evg|del'))
@@ -1995,6 +1994,9 @@ async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         return
     parts = query.data.split('|')
     action = parts[1]
+    if action in ('list', 'o'):   # /notifications: the short list, one entry of it
+        await _show_page(query, *((_dates_view,) if action == 'list' else (_entry_view, 'evg', query.data.split('|', 2)[2])))
+        return
     try:
         if action == 'add':
             context.user_data.pop('trade', None)   # only one guided input at a time
@@ -2003,10 +2005,8 @@ async def _cb_event_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) -
                                           reply_markup=_asset_keyboard(cl.read_assets(), 'evg|asset', cancel=False))
             await query.message.reply_text('Or cancel:', reply_markup=InlineKeyboardMarkup([_EVENT_CANCEL]))
         elif action == 'del':
-            today = datetime.now().date()
-            problems = []
-            upcoming = [event for event in cl.read_events(problems=problems) if event['date'] >= today]
-            upcoming += [problem for problem in problems if not problem['done']]   # also one whose asset was deleted
+            upcoming, problems = _upcoming_events()
+            upcoming += problems   # also one whose asset was deleted
             # one button per event (Telegram allows at most 64 bytes of button data)
             buttons = [[InlineKeyboardButton(f"🗑 {_event_label(event, '%d/%m')}",
                                              callback_data=f"evdel|{event['key']}")]
@@ -2365,6 +2365,9 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         return
     parts = query.data.split('|')
     action = parts[1]
+    if action in ('list', 'o'):   # /notifications: the short list, one entry of it
+        await _show_page(query, *((_plans_view,) if action == 'list' else (_entry_view, 'plg', query.data.split('|', 2)[2])))
+        return
     plan = context.user_data.get('plan')
     try:
         if action == 'add':
@@ -2591,11 +2594,9 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await _run_command(_RECORD[action], update, context)
 
 
-# /notifications: everything that makes CaSa write to you, behind one menu item: the four alert settings (each button
-# runs its command, which still works typed) and the regular messages (Reports). Headed "Notifications", the word
-# of the phones for this place (the user, 25/12/2026)
-# (button, the line that explains it: the user's wording; it may wrap on a phone)
-ALERT_MENU_TITLE = 'Notifications – what do you want to change?'
+# /notifications: everything that makes CaSa write to you, behind one menu item. One button per row with its state, the
+# explanation is on the page behind it; the pages open in the same message (the user, 25/12/2026: _alerts_view)
+ALERT_MENU_TITLE = 'Notifications – what should CaSa tell you about?'
 SETTINGS_MENU_TITLE = 'Settings – what do you want to do?'
 # the way back from a page of a menu, and out of a choice (_cb_nav)
 _BACK_ALERTS = InlineKeyboardButton('⬅ Back', callback_data='nav|alrt')
@@ -2608,11 +2609,8 @@ _PORTFOLIO_MENU = {'overview': ('Overview', "Today's profit and loss per positio
                                     '_cmd_transactions'),
                    'strategy': ('Strategy', 'How much of each stock or ETF do you want to own?', '_cmd_strategy')}
 _CLOSE_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]
-_ALERT_MENU = {'assets': ('Assets', 'Which assets do you want to watch?', '_cmd_alarm'),
-               'signals': ('Signals', 'Which signals should trigger an alarm or info?', '_cmd_alert_config'),
-               'dates': ('Dates', 'Which events do you want a reminder for?', '_cmd_event'),
-               'plans': ('Plans', 'Which buy, sell and stop prices should alert you?', '_cmd_plan'),
-               'reports': ('Reports', 'Which regular messages do you want, with or without a sound?', '_cmd_reports')}
+# the keys are the button data: the buttons of older messages keep working
+_ALERT_MENU = {'assets': 'Watchlist', 'signals': 'Signals', 'plans': 'Buy and sell plans', 'dates': 'Dates', 'reports': 'Reports'}
 
 
 # /settings: status, update, restart and the Telegram pause behind one menu item, as /notifications
@@ -2626,16 +2624,143 @@ _SETTINGS_MENU = {'status': ('Status', "Checklist of CaSa's functions and the ne
 
 
 def _menu_view(title, menu, prefix):
-    """Text and buttons of a menu (/notifications, /settings): the commands as buttons, each with the line that explains it."""
+    """Text and buttons of a menu (/portfolio, /settings): the commands as buttons, each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
     text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
     if len(buttons) <= 3:
         rows = [buttons]
-    elif len(buttons) <= 5:
-        rows = [buttons[:2], buttons[2:]]
     else:   # at most three buttons in a row
         rows = [buttons[start:start + 3] for start in range(0, len(buttons), 3)]
     return text, InlineKeyboardMarkup(rows)
+
+
+def _with_problems(state, problems):
+    """'4, 1 problem': an entry CaSa leaves out is named on the button."""
+    return state + (f", {len(problems)} problem{'s' if len(problems) > 1 else ''}" if problems else '')
+
+
+def _alert_state(key):
+    """The state of one page of /notifications in a few words, for its button."""
+    problems = []
+    if key == 'assets':
+        return f'{len(cl.read_assets(alarm_only=True))} of {len(cl.read_assets())} on'
+    if key == 'signals':
+        settings = cl.read_alert_settings()
+        return f"{sum(kinds != ('off', 'off') for kinds in map(tuple, settings.values()))} of {len(settings)} on"
+    if key == 'plans':
+        plans = cl.read_plans(problems=problems)
+        return _with_problems(str(len(plans) or 'none'), [p for p in problems if not p['done']])
+    if key == 'dates':
+        dates, problems = _upcoming_events()
+        return _with_problems(f'{len(dates)} upcoming' if dates else 'none', problems)
+    states = cl.read_reports(problems=problems)
+    return _with_problems(f"{sum(state != 'off' for state in states.values())} of {len(states)} on", problems)
+
+
+def _alerts_view():
+    """Text and buttons of /notifications. A file that cannot be read stands on its button and never stops the menu."""
+    rows = []
+    for key, label in _ALERT_MENU.items():
+        try:
+            state = _alert_state(key)
+        except (OSError, ValueError, KeyError, configparser.Error) as error:
+            func.log_print(f'/notifications: the state of {label} cannot be read: {error}')
+            state = 'cannot be read'
+        rows.append([InlineKeyboardButton(f'{label}: {state}', callback_data=f'alrt|{key}')])
+    return ALERT_MENU_TITLE, InlineKeyboardMarkup(rows)
+
+
+LIST_BUTTONS = 40   # entries with a button of their own on one page (Telegram allows 100 buttons in a message)
+_PLAN_SHORT = {'waiting': 'waiting', 'buy_zone': 'in the buy-zone', 'turn_up': 'turned up', 'target': 'at the sell-zone',
+               'ended': 'ended'}
+
+
+def _row_button(name, end, data):
+    """One button alone in its row: a long name is shortened, so that the state at its end stays readable."""
+    room = BUTTON_ROW - len(end)
+    return [InlineKeyboardButton((name if len(name) <= room else name[:room - 1].rstrip() + '…') + end, callback_data=data)]
+
+
+def _list_view(title, help_line, entries, add, command):
+    """A short list for the menu: one button per entry (name, state, button data), then Add and Back. What gets no button
+    (too many, or a key longer than the 64 bytes Telegram allows) is counted in the text with the command that shows all."""
+    fitting = [entry for entry in entries if len(entry[2].encode()) <= 64][:LIST_BUTTONS]
+    text = f'<b>{title}</b>\n{help_line}'
+    if len(fitting) < len(entries):
+        text += f'\n{len(entries) - len(fitting)} more: {command} shows all.'
+    return text, InlineKeyboardMarkup([_row_button(*entry) for entry in fitting] + [[add], [_BACK_ALERTS]])
+
+
+def _plans_view():
+    problems = []
+    plans = cl.read_plans(problems=problems)
+    entries = []
+    for plan in plans:
+        state = 'sleeps' if cl.plan_sleep_text(plan) else _PLAN_SHORT[plan['status']]
+        if plan['status'] == 'turn_up' and plan.get('break_done'):
+            state = 'breakout'
+        entries.append((plan['name'], f': {state}', f"plg|o|{plan['key']}"))
+    entries = [(p['name'], ': problem', f"plg|o|{p['key']}") for p in problems if not p['done']] + entries
+    return _list_view('Buy and sell plans', 'CaSa writes to you when a price reaches your buy-zone, your sell-zone or your stop.'
+                      + ('\nTap a plan to see it.' if entries else '\nNo plan yet.'), entries,
+                      InlineKeyboardButton('➕ Add plan', callback_data='plg|add'), '/plan_alert')
+
+
+def _upcoming_events():
+    """(dates from today on, the next one first; the faulty entries that are not over)"""
+    today, problems = datetime.now().date(), []
+    upcoming = [event for event in cl.read_events(problems=problems) if event['date'] >= today]
+    return upcoming, [problem for problem in problems if not problem['done']]
+
+
+def _dates_view():
+    upcoming, problems = _upcoming_events()
+    entries = [(p['name'], ': problem', f"evg|o|{p['key']}") for p in problems]
+    entries += [(_event_label(event), '', f"evg|o|{event['key']}") for event in upcoming]
+    return _list_view('Dates', 'CaSa reminds you one day before a date, with an analysis.'
+                      + ('\nTap a date to see it.' if entries else '\nNo date yet.'), entries,
+                      InlineKeyboardButton('➕ Add event', callback_data='evg|add'), '/event_alert')
+
+
+def _entry_view(kind, key):
+    """One plan ('plg') or date ('evg') of the short list: the whole entry, Delete, and Back to the list."""
+    problems = []
+    entries = cl.read_plans(problems=problems) if kind == 'plg' else cl.read_events(problems=problems)
+    back = [InlineKeyboardButton('⬅ Back', callback_data=f'{kind}|list')]
+    entry = next((e for e in entries if e['key'] == key), None)
+    if entry is not None:
+        text = _plan_box(entry) if kind == 'plg' else _event_box(entry, datetime.now().date())
+    else:
+        text = ''.join(_problem_boxes([p for p in problems if p['key'] == key], 'plan' if kind == 'plg' else 'event'))
+    if not text:
+        return f"This {'plan' if kind == 'plg' else 'date'} no longer exists.", InlineKeyboardMarkup([back])
+    delete = InlineKeyboardButton('🗑 Delete', callback_data=f"{'pldel' if kind == 'plg' else 'evdel'}|{key}")
+    return text, InlineKeyboardMarkup([[delete], back])
+
+
+def _watchlist_view():
+    keyboard, count = _alarm_keyboard()
+    return (f'<b>Watchlist</b>\nCaSa watches the assets that are on and sends their alarms: {count} of {len(cl.read_assets())}.\n'
+            f'Tap an asset to switch it on or off. /analyse works for all of them.'), keyboard
+
+
+def _signals_view():
+    cl.ensure_alert_section()   # normally done at the start of CaSa
+    return _ALERT_CONFIG_TEXT, _alert_config_keyboard()
+
+
+def _reports_page():
+    text, keyboard = _reports_view()
+    return html.escape(text), keyboard
+
+
+async def _show_page(query, view, *args):
+    """A page of /notifications in the message of the menu (HTML). A file that cannot be read: the reason and the way back."""
+    try:
+        text, keyboard = view(*args)
+    except (OSError, ValueError, KeyError, configparser.Error) as error:
+        text, keyboard = f'Error: {html.escape(_safe(error))}', InlineKeyboardMarkup([[_BACK_ALERTS]])
+    await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
 async def _reply_menu(update, title, menu, prefix):
@@ -2652,7 +2777,7 @@ async def _cb_nav(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     target = query.data.split('|', 1)[1]
     if target == 'alrt':
-        text, keyboard = _menu_view(ALERT_MENU_TITLE, _ALERT_MENU, 'alrt')
+        text, keyboard = _alerts_view()
     elif target == 'set':
         context.user_data.pop('pause', None)   # the question "how many minutes" is no longer open
         text, keyboard = _menu_view(SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
@@ -2682,11 +2807,19 @@ async def _run_menu_choice(update, context, title, menu):
 async def _cmd_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
-    await _reply_menu(update, ALERT_MENU_TITLE, _ALERT_MENU, 'alrt')
+    text, keyboard = _alerts_view()
+    await update.message.reply_text(text, reply_markup=keyboard)
 
 
 async def _cb_alerts(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await _run_menu_choice(update, context, 'Notifications', _ALERT_MENU)
+    # a button of /notifications: its page opens in the same message, nothing stays behind in the chat
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    view = {'assets': _watchlist_view, 'signals': _signals_view, 'plans': _plans_view, 'dates': _dates_view,
+            'reports': _reports_page}.get(query.data.split('|', 1)[1])
+    await _show_page(query, view or _alerts_view)
 
 
 async def _cmd_settings(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -2725,7 +2858,7 @@ async def _cmd_report(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 REPORT_STATE_NAMES = {'on': 'On', 'silent': 'Silent', 'off': 'Off'}
 REPORT_STATES_LINE = 'On = with sound · Silent = without sound · Off = not sent'
 REPORTS_TEXT = ('Reports – the regular messages of CaSa\n' + REPORT_STATES_LINE + '\n\n'
-                'Alarms are set under Signals, plan alerts under Plans and date reminders under Dates. '
+                'Alarms are set under Signals, plan alerts under Buy and sell plans and date reminders under Dates. '
                 'A message about a problem always comes.\nTap a message to change it.')
 
 
@@ -3537,7 +3670,7 @@ async def _post_init(app: Application) -> None:
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
-        BotCommand("notifications", "Assets, signals, dates, plans, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
+        BotCommand("notifications", "Watchlist, signals, plans, dates, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("portfolio", "Overview, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy"),   # /status, /update, /restart, /pause, /demo, Privacy
         BotCommand("report", "Report a problem"),   # the bug report form on GitHub, filled in

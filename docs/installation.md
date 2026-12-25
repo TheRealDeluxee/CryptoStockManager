@@ -450,14 +450,14 @@ The analysis shows Chart Activity (0 to 15: how unusual today is for the asset i
 
 ### 4. Choose your alerts: `/notifications`
 
-Send `/notifications`. Five buttons appear. If your version does not know this command yet, type `/alert`: this older name always works.
+Send `/notifications`. Five buttons appear, each shows how it is set right now. If your version does not know this command yet, type `/alert`: this older name always works.
 
 | Button | The question it answers |
 |---|---|
-| **Assets** | Which assets do you want to watch? |
+| **Watchlist** | Which assets do you want to watch? |
 | **Signals** | Which signals should trigger an alarm or info? |
+| **Buy and sell plans** | Which buy, sell and stop prices should alert you? |
 | **Dates** | Which events do you want a reminder for? |
-| **Plans** | Which buy, sell and stop prices should alert you? |
 | **Reports** | Which regular messages do you want, with or without a sound? |
 
 An **alarm** rings on your phone, an **info** arrives silently. You do not have to change anything now: CaSa

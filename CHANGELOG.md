@@ -7,10 +7,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **MINOR** (0.**2**.0): a larger step; while the version starts with 0, this can also include changes to commands or files that you have to follow
 - **MAJOR** (**1**.0.0): first stable release, after that only for changes that require adjustments by the user
 
-## [Unreleased]
+## [0.1.43b8] – 2026-12-25 (beta)
 
 ### Changed
 
+- **`/notifications` shows the state at a glance:** each button says how it is set ("Watchlist: 24 of 32 on", "Dates: 3 upcoming"), and the pages open in the same message. **Buy and sell plans** and **Dates** are short lists now: a tap shows the whole entry, with a button to delete it. An entry CaSa cannot use stands on the button
+- The buttons **Assets** and **Plans** are now called **Watchlist** and **Buy and sell plans**. The typed commands `/smart_alert`, `/smart_alert_config`, `/plan_alert` and `/event_alert` answer as before
 - **Guide (API)** now gives a plan to save whenever there is a price worth watching, as Guide (File) already does. While your rules do not allow a purchase, a line "No purchase yet:" says why; a weak ratio or a high risk class no longer removes the plan, and the answer no longer asks you to watch a price yourself. A day to check again comes as a date to save
 
 ### Fixed

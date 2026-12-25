@@ -13,10 +13,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b7 (`beta-0.1.43b7`, 25/12/2026).
-- On `main`, in no version yet: the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b8 (`beta-0.1.43b8`, 25/12/2026).
+- New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,464 tests pass (25/12/2026, about two minutes).
+- 1,489 tests pass (25/12/2026, about a minute as four processes).
 - **Delivery of alarms, known limits** (read in the code 25/12/2026; the possible double message is an open fault, point 6, no. 1):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
@@ -44,11 +44,11 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 6. Next step
 
+In work, the user's order of 25/12/2026: tidy up the tests, then compare the old and the new suite with faults built into a copy of the program;
+where the new one finds fewer, the old test stays. No commit before the user has seen the result.
+
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 
-0. **Approved by the user on 25/12/2026, to build without a commit:** the first page of `/notifications` gets one button per row with its state (Watchlist, Signals,
-   Buy and sell plans, Dates, Reports), no explanations and no symbols; pages open in the same message; plans and dates first as a short list, a tap opens the
-   entry; a faulty entry stands on the button and never stops the menu. Alarm / Info / Off stay for Signals. Then show the pages.
 1. **Open fault, not fixed: a message can come twice.** Two short moments: (a) CaSa stops between Telegram's answer and the removal of the file in
    `data/outbox` (`telegram_bot._send_item`); (b) CaSa stops between the file in the outbox and the saving of `sent_alarms.json`
    (`main._analyse_items`). Nothing is lost. b7 fixed the larger case only: a stop while the alarms of a run go out. **The regression tests for (a) and (b)
@@ -64,7 +64,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
 5. **Two wrong sentences in the API request, waiting for the user's word:** the size of a first buy (loss budget / distance gives shares, not euro) and "the full
    date with the year first" next to DD/MM/YYYY. The file request has them right.
 6. **To look at in the real Telegram, on the phone and on the Pi** (Claude saw none of it):
-   - Since 0.1.43: Reports, several assets in one line, Remove asset, Strategy check with its language row; its monthly file comes first on 01/01/2027
+   - Since 0.1.43: the new pages of `/notifications` (width of the buttons, the way back), Reports, several assets in one line, Remove asset, Strategy check with its language row; its monthly file comes first on 01/01/2027
      when it is on; the notes of the outbox (late, refused, given up, unreadable, "No chart", the short form of a stop).
    - On the Pi after the update: the first line of `data/version_history.csv`, the folder `data/outbox` with the first alarm; the time of the night job and
      of the first analysis of a day.

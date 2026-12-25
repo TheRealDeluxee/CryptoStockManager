@@ -175,10 +175,11 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   gets `language`, `main.guide_request` adds `GUIDE_LANGUAGE_NOTE` at the end (the template is unchanged).
 - Button callback data: prefixes like `tr|`, `rec|`, `aibtn|`, `aidbtn|`, `aipbtn|`, `ail|`, `alarm|` (`/smart_alert`,
   only on/off), `acfg|` (`/smart_alert_config`: `_alert_config_keyboard`, `_alert_detail`; `acfg|label` names a
-  row and does nothing), `alrt|` (`/notifications`, headed "Notifications": one menu item, its buttons run `/smart_alert`, `/smart_alert_config`,
-  `/event_alert`, `/plan_alert` and the page Reports through `_run_command`), `rep|` (Reports: `rep|<key>|open`,
+  row and does nothing), `alrt|` (`/notifications`: `_alerts_view` with the state per button from `_alert_state`; a tap shows the page in the same
+  message through `_show_page`), `plg|list`, `plg|o|<key>`, `evg|list`, `evg|o|<key>` (the short lists of plans and dates and one entry: `_list_view`,
+  `_entry_view`; the typed commands keep the full list), `rep|` (Reports: `rep|<key>|open`,
   `rep|<key>|<on, silent or off>`, `rep|back`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
-  `/pause`; both menus through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
+  `/pause`; like `/portfolio` through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
   only in `/strategy`.
 - Reports (`config.ini [reports]`, 25/12/2026): the four messages that come by the schedule alone, each on, silent
   or off. `cl.REPORTS` (key, name, what it holds, the key of its time), `read_reports` (a missing line or a wrong
