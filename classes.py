@@ -261,7 +261,7 @@ class CryptoStock:
         risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
         if data_type == '100d':
             self.ratings = {'risk': risk['class'] if risk else None, 'company': func.company_short(quality_info),
-                            'sector': (quality_info or {}).get('sector'), 'lynch': (quality_info or {}).get('lynch')}
+                            'sector': (quality_info or {}).get('sector')}
         alarms, self.state.tech_indicators, self.state.score = func.alarm(df,self.search,self.state.watch_list, self.state.current_profit_pct, self.state.amount_older_than_one_year, self.state.amount_older_than_one_year_pct, data_type, self.state.pattern, self.state.sr_zones, self.type, yesterday_profit_pct=self.state.yesterday_profit_pct, market=market, quality_info=quality_info,
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,

@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b14] – 2026-12-25 (beta)
+
+### Changed
+
+- Daily Screening, in the evening and with `/screening`: the assets are grouped by sector, then ETFs, commodities and crypto. Inside a group the change of the day sorts as before
+- `/screening`: an asset without a result, or with an old price, stands in the table with `–`. Below the table are only the time and one line each for Risk, Company and Chart Activity
+- Strategy check (File): the message at the start says how long it takes for your number of assets, for example about 4 minutes for 57
+
+### Removed
+
+- The button **Strategy overview** below `/screening` and its picture (only in 0.1.43b13)
+
 ## [0.1.43b13] – 2026-12-25 (beta)
 
 ### Added

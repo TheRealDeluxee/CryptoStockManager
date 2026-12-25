@@ -13,8 +13,9 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b13 (`beta-0.1.43b13`, 25/12/2026).
-- New in 0.1.43b13: `/screening` with the button Strategy overview, and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b14 (`beta-0.1.43b14`, 25/12/2026).
+- New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
+- New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
 - New in 0.1.43b12: eleven packages raised (status.md). To see on the Pi: **Update now** installs them, `/status` then says "Libs version ok".
 - Next idea of the user (25/12/2026, nothing built): CaSa works out the loss budget itself (percent of the portfolio value with a cap, first buy and whole position) and gives the AI only the amount. Show a short design first;
   amount and percent together give away the portfolio value.
@@ -24,7 +25,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,693 tests pass (25/12/2026, about half a minute as eight processes).
+- 1,684 tests pass (25/12/2026, about half a minute as eight processes).
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
 - Open research, nothing to build yet: 1.5:1 against 2:1 side by side, and a size from the risk that knows quarterly results and gaps (`backtesting.md`, "Open research").

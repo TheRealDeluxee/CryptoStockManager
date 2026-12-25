@@ -248,7 +248,7 @@ says `searched` (`func.pattern_charts`).
 The bot puts `{'cmd': 'screening'}` into the queue; `main.send_screening` draws the rows of `main.screening_table` with `func.create_table_image`. `screening_table` only reads what the last
 daily analysis left (`df_crypto_hd`, `df_stock_hd`, `daily_runs`, `daily_stale`, `daily_ratings`) and never loads anything. Built so that later steps have their place (25/12/2026, none of them built):
 
-- **Filter and order:** between `screening_table` and the picture, with a further key in the queue command (`view`, used by the button "Strategy overview", `scr|strategy`). The plain `/screening` stays one tap. `create_table_image` sorts by the day itself today.
+- **Filter and order:** between `screening_table` and the picture, with a further key in the queue command. The plain `/screening` stays one tap. `create_table_image` sorts by the day itself today.
 - **Further figures:** they go into `item.ratings` (`classes.process_data`) and from there into `daily_ratings`, as Investment Risk and Company do. The phase stands in the column Situation only when there is no situation. The rows hold the name, not the symbol; a
   button for one asset needs `symbol`. A new column in `cols` instead makes the stored file of the version before unreadable once: until the next daily analysis there is no table.
 - **New investments:** a source of its own with its own rows, not mixed with the tracked assets. It loads data, so it never runs with the plain `/screening`.

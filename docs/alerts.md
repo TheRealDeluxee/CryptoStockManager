@@ -1475,10 +1475,12 @@ Company instead of the bar ([Telegram commands](commands.md#screening)):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: sorted by today's change with bar, 7-day change and Chart Activity (sample figures)">
+  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with today's change as a bar, 7-day change and Chart Activity (sample figures)">
 </picture>
 
-- **Order**: today's change, the largest gain first. It says nothing about which asset is the better one
+- **Groups**: the sectors of the stocks by name, then ETFs, commodities and crypto. `Sector unknown` holds stocks without
+  a sector at Yahoo. With one group only there is no heading
+- **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
 - **Price**: current price in €
 - **Bar and 1D P&L**: today's change in % – the bar goes right (green) for a gain and left (red) for a loss; the
   largest move of the day fills half of the bar column

@@ -36,7 +36,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b13"
+VERSION = "0.1.43b14"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -1870,42 +1870,49 @@ def stocks_old(manager):
     return not manager.df_stock_hd.empty and getattr(manager, 'stocks_date', None) != datetime.date.today()
 
 
+def sectors_of(manager, frame):
+    """The sector of each single stock, None for all others: from the last daily analysis, or from the stored figures when it
+    brought none."""
+    rated = getattr(manager, 'daily_ratings', {}).get('stocks', {})
+    symbols = {item.search: item.symbol for item in manager.stock_items_hd}
+    return pd.Series([(rated.get(name) or {}).get('sector') or func.stored_sector(symbols.get(name, '')) if kind == 'stock' else None
+                      for name, kind in zip(frame['Name'], frame['Type'])], index=frame.index, dtype=object)
+
+
 def screening_table(manager):
-    """What /screening shows, only from the last daily analysis (nothing is loaded or calculated anew):
-    (rows, states, missing, old_prices). rows: crypto and stocks together, one row per watched or held asset; states:
-    [(label, time of the analysis or None, overdue)]; missing: names without a row; old_prices: ['name: last price of ...'].
+    """What /screening shows, only from the last daily analysis (nothing is loaded or calculated anew): (rows, runs).
+    rows: one row per watched or held asset. An asset without a result, or whose last price was too old, has gaps ('–' in the
+    picture) and no message (the user, 25/12/2026). runs: [('stocks', time of the analysis or None), ('crypto', ...)].
     Filters, another order or further columns of /screening belong between this function and the picture."""
-    times, stale = getattr(manager, 'daily_runs', {}), getattr(manager, 'daily_stale', {})
-    ratings = getattr(manager, 'daily_ratings', {})
-    clocks = job_times(manager)['daily_analysis']
-    frames, states, missing, old_prices = [], [], [], []
-    for kind, label, frame, items, due in (
-            ('stocks', 'Stocks', manager.df_stock_hd, manager.stock_items_hd,
-             last_due([at for at in clocks if at >= '08:00'], 2, range(5))),   # as in stocks_overdue
-            ('crypto', 'Crypto', manager.df_crypto_hd, manager.crypto_items_hd, last_due(clocks, 2))):
+    frames, runs = [], []
+    for kind, frame, items in (('stocks', manager.df_stock_hd, manager.stock_items_hd),
+                               ('crypto', manager.df_crypto_hd, manager.crypto_items_hd)):
         if not items:
             continue
-        run = times.get(kind)
-        states.append((label, run, bool(run and due and run_stamp(run) < due)))
-        if not run:
-            continue
-        names = [item.search for item in items]
-        frame = frame[frame['Name'].isin(names)].copy()   # not what was taken off the list since then
-        rated = [ratings.get(kind, {}).get(name) or {} for name in frame['Name']]
-        frame['Risk'] = pd.Series([entry.get('risk') for entry in rated], index=frame.index, dtype=float)
-        for column, key in (('Company', 'company'), ('Sector', 'sector'), ('Lynch', 'lynch')):
-            frame[column] = pd.Series([entry.get(key) for entry in rated], index=frame.index, dtype=object)
-        if not frame.empty:
-            frames.append(frame)
-        shown = set(frame['Name'])
-        missing += [name for name in names if name not in shown]
-        old_prices += [f'{name}: {text}' for name, text in stale.get(kind, {}).items() if name in shown]
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(), states, missing, old_prices
+        run = getattr(manager, 'daily_runs', {}).get(kind)
+        runs.append((kind, run))
+        found = {} if not run else {row['Name']: row for row in frame.to_dict('records')}
+        rated, old = getattr(manager, 'daily_ratings', {}).get(kind, {}), getattr(manager, 'daily_stale', {}).get(kind, {})
+        rows = []
+        for item in items:   # not what was taken off the list since then
+            entry = rated.get(item.search) or {}
+            row = found.get(item.search) or {'Name': item.search,
+                                             'Type': 'crypto' if kind == 'crypto' else func.stored_kind(item.symbol)}
+            if item.search in old:
+                row = {'Name': row['Name'], 'Type': row['Type']}
+            rows.append({**row, 'Risk': entry.get('risk'), 'Company': entry.get('company')})
+        frames.append(pd.DataFrame(rows, columns=[*frame.columns, 'Risk', 'Company']))
+    table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    if not table.empty:
+        numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk']
+        table[numbers] = table[numbers].astype(float)
+        table['Sector'] = sectors_of(manager, table)
+    return table, runs
 
 
 def positions_now(manager, frame, keys):
     """The rows of the daily tables with the transactions as they are now: a buy or a (partial) sale after the last analysis
-    counts at once. keys: name -> (type, symbol). Changes frame; for the daily P&L and the strategy overview."""
+    counts at once. keys: name -> (type, symbol). Changes frame."""
     rows = cl.read_transactions()
     prices, dividends = getattr(manager, 'daily_prices', {}), getattr(manager, 'daily_dividends', {})
     for index, name in frame['Name'].items():
@@ -1922,99 +1929,26 @@ def positions_now(manager, frame, keys):
     return held
 
 
-def strategy_observations(frame):
-    """At most three plain facts about the rows of the strategy overview. They describe, they never say what to do: a target is
-    no order, and a missing one is no fault."""
-    held, target = frame['Held'], frame['Target [%]']
-    lines = []
-    difference = (frame['Weight [%]'] - target)[held].dropna()
-    if not difference.empty and difference.abs().max() > func.PNL_ACTION_BAND:
-        row = difference.abs().idxmax()
-        lines.append(f"Largest difference of a holding: {frame.at[row, 'Name']}, {abs(difference[row]):.1f} points "
-                     f"{'above' if difference[row] > 0 else 'below'} its target.")
-    for count, one, many in ((int((target.notna() & ~held).sum()), 'asset with a target is not held', 'assets with a target are not held'),
-                             (int((held & target.isna()).sum()), 'holding has no target', 'holdings have no target')):
-        if count:
-            lines.append(f'{count} {one if count == 1 else many}.')
-    if not lines and not difference.empty:
-        lines.append('Every holding is within half a point of its target.')
-    return lines[:3]
+def day_text(run):
+    """'25 Dec 2026, 09:31' of '25/12/2026 09:31:27'; without a time (a file of CaSa up to 0.1.43b12) only the day."""
+    day, _, clock = run.partition(' ')
+    return datetime.datetime.strptime(day, '%d/%m/%Y').strftime('%d %b %Y') + (f', {clock[:5]}' if clock else '')
 
 
-def strategy_overview_text(frame, groups, left_out):
-    """The text below the strategy overview: structure, observations, sectors, and what the percentages mean."""
-    parts, stocks = [], frame[frame['Type'] == 'stock']
-    if left_out:
-        parts.append(f'Shares and differences are not shown: no result for {short_list(left_out)}, which you hold.')
-    elif frame['Held'].any():
-        kinds = [(label, frame.loc[frame['Type'] == kind, 'Weight [%]'].sum())
-                 for kind, label in (('etf', 'ETFs'), ('stock', 'single stocks'), ('commodity', 'commodities'))]
-        line = 'Structure: ' + ', '.join(f'{share:.0f} % {label}' for label, share in kinds if share > 0) + '.'
-        sectors = [(name, sums[0]) for name, rows, sums in groups
-                   if name in stocks['Sector'].dropna().unique() and (rows['Held'] & (rows['Type'] == 'stock')).any()]
-        if sectors:
-            name, share = max(sectors, key=lambda sector: sector[1])
-            line += (f' Single stocks in {len(sectors)} sectors, the largest: {name} ({share:.1f} %).' if len(sectors) > 1 else
-                     f' Single stocks in one sector: {name} ({share:.1f} %).')
-        parts.append(line)
-    seen = strategy_observations(frame) if not left_out else []
-    if seen:
-        parts.append('Observations:\n' + '\n'.join(f'• {line}' for line in seen))
-    if len(stocks) and stocks['Sector'].isna().all():   # stored before CaSa kept the sectors
-        parts.append('Sectors come with the next daily analysis.')
-    elif stocks['Held'].any() and stocks.loc[stocks['Held'], 'Sector'].notna().all():
-        owned = set(stocks.loc[stocks['Held'], 'Sector'])
-        empty = [name for _, name in func.SECTOR_ETFS.values() if name not in owned]
-        if empty:
-            etf = (frame['Held'] & (frame['Type'] == 'etf')).any()
-            parts.append(f"Sectors without direct holdings: {', '.join(empty)}."
-                         + (' Your ETFs may already cover them; CaSa does not look into an ETF.' if etf else ''))
-    notes = ['Share and target: percent of your stocks, ETFs and commodities, without crypto and cash.']
-    if frame['Target [%]'].notna().any():
-        notes.append('Combined target: the sum of the single targets.' + (
-            ' No difference where a holding of the group has no target.' if (frame['Held'] & frame['Target [%]'].isna()).any() else ''))
-    notes.append('Risk: price swings of the last five years, no forecast.')
-    return '\n\n'.join(parts + ['\n'.join(notes)])
-
-
-def run_stamp(run):
-    """'25/12/2026 22:30:00' as a timestamp; only a day (a file of CaSa up to 0.1.43b12) counts to its end."""
-    try:
-        return datetime.datetime.strptime(run, '%d/%m/%Y %H:%M:%S').timestamp()
-    except ValueError:
-        return datetime.datetime.strptime(run, '%d/%m/%Y').timestamp() + 86399
-
-
-def short_list(names, most=5):
-    """'A, B, C and 4 more': a caption has 1024 characters."""
-    return ', '.join(names[:most]) + (f' and {len(names) - most} more' if len(names) > most else '')
-
-
-def screening_text(states, missing, old_prices, frame=None, day=True):
-    """The text below the table of /screening: from when the values are, what is overdue, what is missing. day: the picture
-    has the change of the day."""
-    lines = []
-    if len({run for _, run, _ in states}) == 1 and states[0][1]:
-        lines.append(f'Data as of: {states[0][1][:16]}')
+def screening_text(runs, frame):
+    """The text below the table of /screening: the time of the figures and one line for each column that needs one. Nothing
+    else (the user, 25/12/2026): a gap in the table says by itself that a figure is missing."""
+    known = [(kind, day_text(run)) for kind, run in runs if run]
+    if len({at for _, at in known}) == 1 and len(known) == len(runs):
+        when = known[0][1]
     else:
-        lines += ['Data as of:'] + [f"{label}: {run[:16] if run else 'no analysis yet'}" for label, run, _ in states]
-        if day and all(run for _, run, _ in states):
-            lines.append('1D is the change on the day of each analysis.')
-    late = [label for label, _, overdue in states if overdue]
-    if late:
-        lines.append(f"Outdated: {' and '.join(late)}. A newer daily analysis was due but did not take place (/status).")
-    if old_prices:
-        lines.append(f"Old prices: {short_list(old_prices, 3)}.")
-    if missing:
-        lines.append(f"Without a result, not in the table: {short_list(missing)}.")
-    if frame is not None and not frame.empty:
-        if any(isinstance(company, (tuple, list)) and company[2] for company in frame['Company']):
-            lines.append('* Weak balance sheet.')
-        if frame['Risk'].isna().all() and frame['Company'].isna().all():   # stored by CaSa up to 0.1.43b12
-            lines.append('Risk and Company come with the next daily analysis.')
-    if day and frame is not None and not frame.empty:
-        lines.append('Risk: price swings of the last five years, no forecast. Chart Activity: how unusual the day was, up or down.')
-    return '\n'.join(lines)
+        when = ' · '.join(f'{at} ({kind})' for kind, at in known)
+    weak = any(isinstance(company, (tuple, list)) and company[2] for company in frame['Company'])
+    return (f'Data as of {when}\n\n'
+            'Risk (1–7) – Historical price volatility over five years, 7 is the highest.\n'
+            'Company – Quality (profit, safety, growth) and valuation (EV/EBITDA), compared with large companies of its sector.'
+            f"{' * Weak balance sheet.' if weak else ''}\n"
+            f'Chart Activity (0–{func.ACTIVITY_MAX}) – How unusual the price, up or down, and the volume are compared with the last 100 days.')
 
 
 def store_situations(analysed):
@@ -3874,6 +3808,7 @@ class CryptoStockManager:
         frames = [frame for frame in frames if not frame.empty]
         if frames:
             frame = pd.concat(frames, ignore_index=True).sort_values('1d P&L [%]', ascending=False)
+            frame['Sector'] = sectors_of(self, frame)
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
@@ -3883,84 +3818,21 @@ class CryptoStockManager:
             self.send_journal_report(scheduled)
 
 
-    def send_screening(self, view=None):
-        """/screening: the table Daily Screening of the last daily analysis once more, stocks also on the weekend.
-        view 'strategy' (the button below it): the strategy overview, by sector with your shares and targets."""
-        frame, states, missing, old_prices = screening_table(self)
-        if view == 'strategy' and not frame.empty:
-            self._send_strategy_overview(frame, states, missing, old_prices)
-            return
-        if not states:
+    def send_screening(self):
+        """/screening: the table Daily Screening of the last daily analysis once more, stocks also on the weekend."""
+        frame, runs = screening_table(self)
+        if not runs:
             func.pushover('No assets are watched. Switch some on: /notifications → Watchlist.')
             return
-        if frame.empty:
-            if any(run for _, run, _ in states):
-                func.pushover('The last daily analysis brought no results.\n' + screening_text(states, missing, old_prices)
-                              + '\nCaSa tries again with the next one (times in /status).')
-            else:
-                func.pushover('No screening yet. It comes with the next daily analysis (times in /status).')
+        if frame['Piece [€]'].isna().all():
+            func.pushover('The last daily analysis brought no results. CaSa tries again with the next one (times in /status).'
+                          if any(run for _, run in runs) else
+                          'No screening yet. It comes with the next daily analysis (times in /status).')
             return
-        # two times in one ranking: the picture says it too; with one time the text below is enough
-        runs = {run for _, run, _ in states if run}
-        subtitle = ' · '.join(f'{label} {run[:16]}' for label, run, _ in states if run) if len(runs) > 1 else ''
         image_name = 'screening_' + uuid.uuid4().hex
-        func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening',
-                                subtitle=subtitle)
-        func.pushover_image(image_name, screening_text(states, missing, old_prices, frame), delete_after_send=True,
-                            buttons=[[('Strategy overview', 'scr|strategy')],
-                                     [('🤖 Strategy check (File)', 'strat|+file|new')]])   # the second step: an AI app
-
-    def _send_strategy_overview(self, frame, states, missing, old_prices):
-        """How is the portfolio built, and how far is it from the own targets? Without crypto: it has no target weight."""
-        coins = {item.search for item in self.crypto_items_hd}
-        missing = [name for name in missing if name not in coins]
-        rows, left_out = self._strategy_rows(frame, missing)
-        if rows.empty:
-            func.pushover('The strategy overview shows stocks, ETFs and commodities. None of them has a result yet.')
-            return
-        old_prices = [line for line in old_prices if line.partition(':')[0] not in coins]
-        states = [state for state in states if state[0] == 'Stocks']
-        groups = func.strategy_groups(rows)
-        image_name = 'screening_' + uuid.uuid4().hex
-        func.create_strategy_image(groups, os.path.join(self.output_dir, image_name + '.png'), title='Strategy overview')
-        text = screening_text(states, missing, old_prices, rows, day=False) if states else ''
-        func.pushover_image(image_name, f'{text}\n\n{strategy_overview_text(rows, groups, left_out)}'.strip(), delete_after_send=True)
-
-    def _strategy_rows(self, frame, missing):
-        """The rows of the strategy overview: the stocks, ETFs and commodities of /screening with Held, Weight [%] and Target [%],
-        and a row for every target without one. Both percentages have the same base, the value of all stocks, ETFs and
-        commodities (strategy.txt [targets], as the daily P&L). Share: 0 for a target that is not held, empty for an asset
-        only watched. Returns (rows, held stocks without a result): with one of them no share is known."""
-        keys = {item.search: (item.type, item.symbol.lower()) for item in self.crypto_items_hd + self.stock_items_hd}
-        targets, names, held = {}, {}, None
-        try:
-            targets, names = cl.read_targets(), cl.read_assets()
-        except (OSError, ValueError, configparser.Error) as error:
-            func.log_print(f'Strategy overview: targets could not be read: {error}', 'WARN')
-        try:
-            held = positions_now(self, frame, keys)
-        except (OSError, ValueError) as error:   # the values of the last analysis stay
-            func.log_print(f'Strategy overview: transactions.csv could not be read: {error}', 'WARN')
-        left_out = [name for name in missing if held and keys[name] in held and keys[name][0] == 'stock']
-        frame = frame[frame['Type'] != 'crypto']
-        shown, extra = {keys.get(name) for name in frame['Name']}, []
-        for key in targets:
-            if key not in shown:   # alarms off and not held, or without a result: only what is stored
-                kind, sector, lynch = func.stored_company(key[1])
-                extra.append({'Name': names.get(key, key[1].upper()), 'Type': kind, 'Sector': sector if kind == 'stock' else None, 'Lynch': lynch,
-                              'Risk': func.risk_class_on_file(*key), 'Value [€]': 0.0})
-                keys[extra[-1]['Name']] = key
-        rows = pd.DataFrame(frame.to_dict('records') + extra, columns=frame.columns)
-        for index, row in rows.iterrows():   # results stored by an older CaSa: the sector from the stored figures
-            if row['Type'] == 'stock' and not isinstance(row['Sector'], str) and row['Name'] in keys:
-                rows.loc[index, ['Sector', 'Lynch']] = func.stored_company(keys[row['Name']][1])[1:]
-        rows['Risk'] = rows['Risk'].astype(float)
-        rows['Target [%]'] = pd.Series([targets.get(keys.get(name)) for name in rows['Name']], index=rows.index, dtype=float)
-        rows['Held'] = (rows['Value [€]'] > 0) | rows['Name'].isin(left_out)
-        base = rows['Value [€]'].sum()
-        share = (rows['Value [€]'] / base * 100) if base > 0 else rows['Value [€]'] * 0.0
-        rows['Weight [%]'] = share.where((rows['Held'] | rows['Target [%]'].notna()) & (not left_out))
-        return rows, left_out
+        func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
+        func.pushover_image(image_name, screening_text(runs, frame), delete_after_send=True,
+                            buttons=[[('🤖 Strategy check (File)', 'strat|+file|new')]])   # the second step: an AI app
 
     def monthly_strategy_check(self):
         """The strategy check (File) of the month, only when config.ini [reports] strategy_check is on or silent."""
@@ -4732,7 +4604,7 @@ class CryptoStockManager:
         elif action == 'reload_privacy':   # after /settings -> Privacy: applies to the next message
             self.load_privacy()
         elif action == 'screening':
-            self.send_screening(command.get('view'))
+            self.send_screening()
         elif action == 'portfolio':
             self.send_portfolio()
         elif action == 'status':

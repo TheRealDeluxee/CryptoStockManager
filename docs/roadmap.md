@@ -240,8 +240,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Total value and daily P&L** (profit and loss) in the evening summary.
 - [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
-- [x] **All assets in one table, and a strategy overview:** `/screening` shows the last daily screening at any time. A button below it
-  shows your share, your target and the difference by sector, without prices of the day and without a request to buy or sell.
+- [x] **All assets in one table by sector:** in the evening, and with `/screening` at any time.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L and the alerts show the difference.
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 

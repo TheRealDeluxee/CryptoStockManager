@@ -219,14 +219,13 @@ yours.
 | see today's profit and loss per position | `/portfolio` → **Overview**, and every evening by itself |
 | look through your transactions | `/portfolio` → **Transactions** |
 
-**Every evening (19:00)** one message with two images arrives: all your assets sorted by today's change, and the
-profit and loss of your positions with a total row. `/screening` shows the first table again at any time, and its button
-**Strategy overview** compares your portfolio with your target weights.
+**Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change, and the
+profit and loss of your positions with a total row. `/screening` shows the first table again at any time.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets sorted by today's change, with the 7-day change and Chart Activity (sample figures)">
+    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with today's change, with the 7-day change and Chart Activity (sample figures)">
   </picture>
 </p>
 

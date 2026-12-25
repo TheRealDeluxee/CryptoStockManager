@@ -98,7 +98,6 @@ Three things to know:
 | See a sample alert | `/demo` |
 | Look at one stock or cryptocurrency now | `/analyse` |
 | Compare all my assets in one table | `/screening` |
-| Compare my portfolio with my targets | `/screening` → **Strategy overview** |
 | Choose which alerts I receive | `/notifications` |
 | Make the evening summary silent or switch it off | `/notifications` → **Reports** |
 | See my portfolio and today's profit or loss | `/portfolio` → **Overview** |
@@ -174,8 +173,8 @@ summary, whenever you want it, with Investment Risk and Company instead of the b
 /screening
 ```
 
-**What you get back:** one picture with all assets, sorted by the change of the day. It comes from the last daily
-analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
+**What you get back:** one picture with all assets, grouped by sector and inside a group sorted by the change of the
+day. It comes from the last daily analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
 
 Two columns are not in the evening table:
 
@@ -186,36 +185,16 @@ Two columns are not in the evening table:
 
 Both describe the asset, they are no signal. There is no total score.
 
-Below the picture stands how old the figures are:
+Below the picture stand the time of the last daily analysis and one line for each of these figures. When stocks and
+crypto were analysed at different times, for example at the weekend, both times are named.
 
-- **Data as of:** date and time of the last daily analysis. When stocks and crypto were analysed at different times,
-  for example at the weekend, each has its own line, and the picture shows both times too.
-- **Outdated:** a newer daily analysis was due but did not take place, for example because CaSa was off.
-- **Old prices:** assets whose last price was already several days old at the analysis, with its date.
-- **Without a result, not in the table:** tracked assets the last analysis had no figures for: a new one, one with
-  too few days of prices, or one whose prices could not be loaded.
-
-**Strategy overview:** the first button below the table answers another question: not what happened today, but how your
-portfolio is built and how far it is from your own targets. It has no prices of the day.
-
-- **Groups:** the sectors of your stocks, then ETFs and commodities. A group shows the number of its assets.
-- **Below the name:** the [Lynch type](glossary.md#lynch-type), a rough estimate from the figures, sometimes unclear.
-- **Share:** your part of the value of all your stocks, ETFs and commodities. `0.0 %` means a target without a
-  position yet, `–` an asset you only watch.
-- **Target:** your target weight from [strategy.txt](configuration.md#strategytxt), measured on the same value. `–` means
-  that you set none, not 0 %. In the heading of a group stands the **combined** target, the sum of the single ones.
-- **Diff. (points):** share minus target in percentage points. A group in which you hold an asset without a target has
-  none. It is a fact, not a request to buy or sell.
-
-Crypto is not in it, because target weights do not count it. CaSa does not know your cash either.
-
-Below the picture stand how your portfolio is made up, at most three observations (for example how many of your holdings
-have no target) and the sectors you hold no stock of. Your ETFs may already cover those: CaSa does not look into an ETF.
+`–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or
+when the last price was already several days old.
 
 **The next step:** the button **🤖 Strategy check (File)** opens the page of the
 [strategy check](#strategy). After you chose the language, CaSa makes one file with your strategy and the figures of
 your whole list. You share it with your AI app, which checks the list and looks for new assets. This file loads fresh
-prices and takes a few minutes; the table itself loads nothing.
+prices, which takes about 4 seconds per asset; the table itself loads nothing.
 
 <details>
 <summary>Details: which assets are in the table</summary>
@@ -223,6 +202,7 @@ prices and takes a few minutes; the table itself loads nothing.
 - Tracked are the assets that are on in the [Watchlist](#smart_alert), and those you hold. An asset that is off and
   not held is not in the table; `/analyse` works for it.
 - The evening summary leaves the stocks out on days without stock analysis. `/screening` shows them with their date.
+- `/status` says when an analysis is overdue.
 - An asset you took off the list since the last analysis is left out.
 - After a restart the table is still there. Before the first daily analysis CaSa says that there is none yet.
 - During a running analysis the table comes after it.
@@ -644,7 +624,7 @@ it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
 **🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
 
 1. Choose the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
-   are off. That takes a few minutes; alarms and commands go on meanwhile.
+   are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets, and CaSa names the time; alarms and commands go on meanwhile.
 2. The file comes into the chat. Share it with your AI app, switch on its web search and send it with the text from
    the message.
 3. The AI looks at your strategy, at the assets you have and for at most five new ones. "Everything still fits" is a

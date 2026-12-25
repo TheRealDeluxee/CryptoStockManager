@@ -852,19 +852,6 @@ async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     await update.message.reply_text('Creating the table of the last screening …')
 
 
-async def _cb_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "Strategy overview" below the table of /screening: a second picture, the table stays
-    query = update.callback_query
-    if not _authorized(update, context.application.bot_data['chat_id']):
-        await query.answer()
-        return
-    if query.data != 'scr|strategy':
-        await query.answer('Unknown choice.')
-        return
-    await query.answer('The strategy overview follows …')
-    _cmdq(context.application).put({'cmd': 'screening', 'view': 'strategy'})
-
-
 async def _cmd_check(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
@@ -1763,8 +1750,13 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         language = choice.partition('|')[2]
         if language in _GUIDE_LANGUAGES:
             _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language})
+            try:
+                count = len(cl.read_assets())
+            except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
+                count = 0
             await query.edit_message_text(f'Strategy check (File), answer in {_GUIDE_LANGUAGES[language]}: the figures of your '
-                                          'assets are being collected. The file comes here in a few minutes.')
+                                          + (f'{count} assets are being collected. The file comes here in {func.review_time(count)}, '
+                                             'later when an analysis is running.' if count else 'assets are being collected.'))
             return
         try:
             text, keyboard = _strategy_file_view()
@@ -3856,7 +3848,6 @@ def _run_bot(notify_q: Queue, command_q: Queue) -> None:
     app.add_handler(CommandHandler("status", _cmd_status))
     app.add_handler(CommandHandler("analyse", _cmd_check))
     app.add_handler(CommandHandler("screening", _cmd_screening))
-    app.add_handler(CallbackQueryHandler(_cb_screening, pattern=r"^scr\|"))
     app.add_handler(CommandHandler(["ai_prompt", "ai"], _cmd_ai))   # /ai: old name
     app.add_handler(CommandHandler(["ai_api_guide", "ai_api_decision3s"], _cmd_ai_decision))   # /ai_api_decision3s: old name
     app.add_handler(CommandHandler("ai_api_plan", _cmd_ai_plan))

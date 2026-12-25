@@ -4,10 +4,14 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Daily Screening by sector, strategy overview removed** (25/12/2026, the user's wish; beta 0.1.43b14): `func.table_groups`, `main.sectors_of` (evening and `/screening`; nothing is loaded). Gaps
+  of `/screening` are dashes, also for old prices (`daily_stale`); `screening_text` is the time and three lines. The overview of 0.1.43b13
+  is gone with its code and tests; reasons: `decisions.md`. A tap on its button below an old message does nothing.
+- **Time of the strategy check (File)** (25/12/2026, the user's wish; beta 0.1.43b14): `func.review_time`, 4 s per asset, measured on the Pi 5 in a real run (26 assets between two log lines, 4.0-4.3 s). A slower Pi was not measured.
+
 - **`/screening`: the last Daily Screening with one tap** (25/12/2026, the user's order; beta 0.1.43b13). `main.screening_table` (stored rows, times, gaps), `screening_text`, `send_screening`;
   `daily_runs` and `daily_stale` are new in `daily_results.pkl` (an older CaSa ignores them, an older file is read). Tests: `tests/test_screening.py`. Not seen in the
-  real Telegram. Risk and Company (`item.ratings` of the analysis, `func.company_short`, `daily_ratings`) stand there instead of the bar; a button below opens the page of the strategy check, another the strategy overview
-  (`send_screening('strategy')`, `_strategy_rows`, `func.strategy_groups`, `func.create_strategy_image`, `strategy_observations`; shares through `main.positions_now`, the same code as the daily P&L).
+  real Telegram. Risk and Company (`item.ratings` of the analysis, `func.company_short`, `daily_ratings`) stand there instead of the bar; a button below opens the page of the strategy check.
   Rank and green first row are gone from `create_table_image`, so from the evening table too; its picture in the docs is drawn by `draw_screening.py` (private tools). Extensions: `architecture.md`, "/screening".
 
 - **One time for an update in all texts** (25/12/2026, the user's "Ja"; beta 0.1.43b13): `func.UPDATE_TIME`. The 2–5 minutes are an estimate; measure at the update to 0.1.43b12 in the log of the Pi.
