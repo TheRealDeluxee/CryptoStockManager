@@ -507,21 +507,25 @@ async def _deliver(app, chat_id, item, written=None):
             return
         # Telegram allows 1024 visible characters as caption (HTML tags do not count);
         # longer texts follow as a separate message, nothing is cut off.
-        caption_fits = func.telegram_length(text, parse_mode == 'HTML') <= 1024
+        # The link to the explanation of the chart stands directly below it: alone, or at the end of a text that fits.
+        chart_help = func.CHART_HELP if item.get('chart_help') and parse_mode == 'HTML' else None
+        whole = f"{text}\n\n{chart_help}" if chart_help else text
+        caption_fits = func.telegram_length(whole, parse_mode == 'HTML') <= 1024
         # an info without a sound on the phone, as freqtrade's "silent" messages: a signal without a
         # proven edge (docs/alerts.md) need not interrupt; alarms and everything else ring as before
         silent = bool(item.get('silent'))
         try:
             await _with_retry(lambda: _send_photo(
-                app, path, chat_id=chat_id, caption=text if caption_fits else None, parse_mode=parse_mode,
+                app, path, chat_id=chat_id, caption=whole if caption_fits else chart_help, parse_mode=parse_mode,
                 reply_markup=markup if caption_fits else None, disable_notification=silent))
         except BadRequest as error:
-            if not (caption_fits and parse_mode == 'HTML'):
+            if not ((caption_fits or chart_help) and parse_mode == 'HTML'):
                 raise
             # formatting of the caption rejected: chart without caption, text follows as plain text
             func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
             await _with_retry(lambda: _send_photo(app, path, chat_id=chat_id, disable_notification=silent))
-            caption_fits, text, parse_mode = False, func._strip_telegram_html(text), None
+            if caption_fits:
+                caption_fits, text, parse_mode = False, func._strip_telegram_html(text), None
         if not caption_fits:
             _chart_arrived(item)
             await _send_text(app, chat_id, text, parse_mode, markup, silent=silent)

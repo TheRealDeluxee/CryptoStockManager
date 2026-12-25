@@ -3627,6 +3627,8 @@ def _outbox_entry(path, stem):
             raise ValueError('no chart name')
         # always the plots folder of this CaSa: a path in the file is not followed
         item.update(symbol=name, output_dir=output_dir, delete_after_send=True)
+        if entry.get('chart_help') is True:
+            item['chart_help'] = True
     return item
 
 
@@ -3695,7 +3697,8 @@ def pushover_file(file_name: str, content: str, message: str, html_format=False,
         log_message('file', message)
 
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
-                   silent=False, durable=False):
+                   silent=False, durable=False, chart_help=False):
+    # chart_help=True: the link CHART_HELP below the chart (an alarm, /analyse; the picture its animation explains)
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # silent=True: without a sound on the phone (an info)
@@ -3705,6 +3708,8 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
     if _message_queue:
         item = {'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
                 'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons, 'silent': silent}
+        if chart_help:
+            item['chart_help'] = True
         _hand_over(item, durable)
     else:
         log_message('chart', message)
@@ -5324,6 +5329,9 @@ def lynch_line(quality_info):
 
 
 GLOSSARY_URL = 'https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/glossary.md'
+
+
+CHART_HELP = f'<a href="{GLOSSARY_URL.replace("glossary.md", "alerts.md")}#the-chart-step-by-step">How to read this chart</a>'
 
 
 def glossary_link(text, anchor):

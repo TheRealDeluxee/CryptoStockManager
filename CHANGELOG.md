@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- Below the chart of an alarm, a plan alert and `/analyse`: the link "How to read this chart" to the animation that explains it step by step.
+
 ### Fixed
 
 - A stop or restart of CaSa at an unlucky moment no longer sends an alarm, the end of a plan or a 5-year review twice, and no longer loses a date reminder, a results reminder or a plan alert.

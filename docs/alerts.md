@@ -784,7 +784,8 @@ Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are 
 ### The chart
 
 **What it means.** The picture above the text shows the last 100 days (hourly analysis: 100 hours), made for the
-phone. Weekends and nights without trading leave no gaps.
+phone. Weekends and nights without trading leave no gaps. The link **How to read this chart** below the picture leads to
+[the animation](#the-chart-step-by-step) that explains it.
 
 Hourly charts show **candles** instead of a line. One candle is one hour: the thick part goes from the opening to the
 closing price, the thin line from the lowest to the highest. Green: the hour closed at or above its opening, red:
@@ -848,7 +849,9 @@ The prices of the tags A, R1, S1 and, for an asset you hold, "E": your average b
 **Small text below the chart**<br>
 The name of the asset and the time the chart shows, e.g. "Example Software · 100 day chart, 250 day zones and volume profile". On the right is the logo of CaSa
 
-**Step by step.** The animation builds the chart above in twelve steps, one element at a time (one minute, then
+#### The chart, step by step
+
+The animation builds the chart above in twelve steps, one element at a time (one minute, then
 it starts again):
 
 <picture>

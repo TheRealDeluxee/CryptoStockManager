@@ -3231,7 +3231,7 @@ class CryptoStockManager:
         # a plan or date alert (trigger) must arrive: its step is done already (status of the plan, reminder of the
         # day), so it stays in the outbox until Telegram has it; an analysis on request is not kept
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
-                            buttons=rows or None, durable=bool(trigger))
+                            buttons=rows or None, durable=bool(trigger), chart_help=True)
 
     def demo_alarm(self, at=None):
         """/settings -> Demo: a sample alarm to show CaSa or to record it. The real analysis and chart of
@@ -3263,7 +3263,7 @@ class CryptoStockManager:
         wait = (at or 0) - time.time()
         if 0 < wait <= DEMO_MAX_WAIT:
             time.sleep(wait)
-        func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row])
+        func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row], chart_help=True)
 
     def year_chart(self, symbol, asset_type):
         """Button "Yearly chart" below /analyse: the chart of the long history the zones R1/S1 come from (250 days,

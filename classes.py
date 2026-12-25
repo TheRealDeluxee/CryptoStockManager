@@ -312,7 +312,8 @@ class CryptoStock:
                 with self._alarm_step(keys, alarms_filter, data_type, noted):
                     func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
                                         delete_after_send=True, html_format=True, buttons=button,
-                                        silent=info.get('kind') == 'info', durable=True)   # an info without a sound on the phone
+                                        silent=info.get('kind') == 'info', durable=True,   # an info without a sound on the phone
+                                        chart_help=True)
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
                 # never come again. It goes out as text; if even that fails it is forgotten and decided again next time,

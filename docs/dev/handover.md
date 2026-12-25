@@ -32,7 +32,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- 1,864 tests pass (25/12/2026, about half a minute as eight processes).
+- 1,872 tests pass (25/12/2026, about half a minute as eight processes).
 - On GitHub, in no version yet: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - On GitHub, in no version yet: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -80,6 +80,7 @@ Not looked at yet: dead code of the program, the pages, `docs/dev`. Before the n
 
 Ask before every commit, push, tag, **copy to the Pi** and paid call; show what goes out.
 
+0. **Link "How to read this chart" below the chart:** on GitHub, in no version yet (status.md, first entry). To see on the phone: the link, the text of the lock screen.
 1. **Messages twice or lost at a stop: fixed, on GitHub, in no version yet** (status.md, "No message twice, none lost at a stop"). Known limits: decisions.md, "A stop at any moment".
    To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
