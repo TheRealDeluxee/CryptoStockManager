@@ -14,6 +14,9 @@ Main program: loads the files, schedules analyses, handles commands from the bot
 **`func.py`**<br>
 Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image
 
+**`style.py`**<br>
+The look of all pictures: colours, sizes and shared parts, light and dark ([style guide](design/style-guide.md))
+
 **`phases.py`**<br>
 Beta: the rising, sideways and falling stretches of a daily chart for the band above it (`[beta] phases`), and the phase in the line Situation
 

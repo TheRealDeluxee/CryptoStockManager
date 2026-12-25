@@ -73,6 +73,10 @@ Only in the file: `[anthropic]` in [config.ini](#configini)
 `/notifications` → **Reports**<br>
 File: `[reports]` in [config.ini](#configini)
 
+**Get dark charts and tables**<br>
+`/settings` → **Pictures**<br>
+File: `[pictures]` in [config.ini](#configini)
+
 **Hide the amounts of my positions**<br>
 `/settings` → **Privacy**<br>
 File: `[privacy]` in [config.ini](#configini)
@@ -152,7 +156,7 @@ anywhere, create a new one with @BotFather (`/revoke`) and enter it in `config.i
 The placeholders in angle brackets stand for your own values.
 
 **A `config.ini` with the least it needs.** CaSa adds the sections `[alerts]`, `[anthropic]`, `[schedule]`,
-`[beta]`, `[privacy]` and `[reports]` with their defaults at the start.
+`[beta]`, `[privacy]`, `[reports]` and `[pictures]` with their defaults at the start.
 
 ```ini
 [telegram]
@@ -208,7 +212,7 @@ Each file has its own chapter: what a setting does, its default, the possible va
 
 The settings of the program. The setup wizard writes the file; a section that is missing is added by CaSa at the
 start. A comment after a value (`#` or `;`) is not part of the value. Changes apply after `/restart`, except
-`[alerts]` and `[privacy]`, which apply from the next analysis on, and `[reports]`, which applies to the next
+`[alerts]`, `[privacy]` and `[pictures]`, which apply from the next analysis on, and `[reports]`, which applies to the next
 message.
 
 ```ini
@@ -287,6 +291,10 @@ monthly_report = on
 update_note = on
 strategy_check = off
 strategy_check_language = en
+
+[pictures]
+# Charts and tables with a light or a dark background (also: /settings -> Pictures): light or dark
+mode = light
 ```
 
 P&L means profit and loss.
@@ -1067,6 +1075,15 @@ and the page **Reports** names the line. The times of the messages are in `[sche
 Alarms, plan alerts and date reminders are not set here, and a message about a problem always comes. An older
 version of CaSa ignores the section and sends every message with its sound.
 
+#### `[pictures]`: light or dark
+
+**`mode`**<br>
+`light` or `dark`: the background of all charts and tables. The easy way is `/settings` → **Pictures**<br>
+Default: `light`
+
+With the button it applies to the next picture, by hand from the next analysis on. Any other value counts as `light`; the page **Pictures**
+names it. Pictures already in the chat stay as they are. An older version of CaSa ignores the section.
+
 ## Technical reference
 
 ### When a change applies
@@ -1074,7 +1091,7 @@ version of CaSa ignores the section and sends every message with its sound.
 | What you changed | When it applies |
 |---|---|
 | Anything with a Telegram command | No `/restart` needed. A signal setting from `/smart_alert_config` applies from the next analysis on |
-| `[alerts]` or `[privacy]` in `config.ini`, by hand | From the next analysis on |
+| `[alerts]`, `[privacy]` or `[pictures]` in `config.ini`, by hand | From the next analysis on |
 | `[reports]` in `config.ini`, by hand | With the next message |
 | Comparison index or Binance pair in `assets.ini`, by hand | At the next analysis |
 | Everything else by hand | After `/restart` |
@@ -1112,6 +1129,7 @@ written):
 - The section `[beta]` with all three switches on `no`.
 - The section `[privacy]` with both switches on `no`.
 - The section `[reports]` with all four messages `on`.
+- The section `[pictures]` with `mode = light`.
 - `strategy.txt` and `ai_prompt.txt` when they are missing.
 - The Binance pair of a crypto line in `assets.ini` that has none.
 

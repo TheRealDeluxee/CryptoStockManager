@@ -176,7 +176,7 @@ Every alarm, info and `/analyse` comes with a chart of the last 100 days, made f
 | In the chart | What it shows |
 |---|---|
 | Price line with price tag | Where the price is now |
-| Red or black price line | For an asset you hold: red while the price is below your average buy price, black above it |
+| Red price line | For an asset you hold: the price is below your average buy price. Otherwise the line is dark, or white in a dark chart |
 | Bands R1 and S1 | Resistance and support: price areas where rises and falls stopped before |
 | Bollinger Bands | The usual range of the price around its 20-day average |
 | Bars on the right | Volume profile: at which prices most was traded |
@@ -225,7 +225,7 @@ profit and loss of your positions with a total row. `/screening` shows the first
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with today's change, with the 7-day change and Chart Activity (sample figures)">
+    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with a small price line, today's change, the 7-day change and Chart Activity (sample figures)">
   </picture>
 </p>
 
@@ -502,8 +502,8 @@ one.
   shows both.
 - **Errors:** "Scheduled job failed: …" comes once a day per job, the details are in `logfile.txt`. Without a
   network at the start the bot keeps trying to connect.
-- **`/settings`** holds Status, Update, Restart, Pause, Demo and Privacy (hide the amounts of your positions in
-  messages or in the Guide request, see [Privacy](../PRIVACY.md#how-to-send-less)). Pause stops Telegram on this CaSa for 1 to 720
+- **`/settings`** holds Status, Update, Restart, Pause, Demo, Privacy (hide the amounts of your positions in
+  messages or in the Guide request, see [Privacy](../PRIVACY.md#how-to-send-less)) and Pictures (light or dark charts and tables). Pause stops Telegram on this CaSa for 1 to 720
   minutes; its messages follow afterwards. Demo sends a sample alarm marked "Demo – not a real signal", with
   nothing from your portfolio.
 - **`/restart`** reloads your files, not the program code. A new version: on the CaSa image `/update` installs it

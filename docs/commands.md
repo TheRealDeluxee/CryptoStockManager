@@ -973,7 +973,7 @@ The two Record buttons stay after saving.
 
 ### `/settings`
 
-One menu for six buttons, each explained in one short line.
+One menu for seven buttons, each explained in one short line.
 
 ```
 /settings
@@ -1001,6 +1001,10 @@ Same as typing: `/demo`
 
 **Privacy**<br>
 Hides the amounts of your positions in messages or in the Guide request<br>
+Same as typing: –
+
+**Pictures**<br>
+Light or dark charts and tables, from the next picture on. CaSa cannot see whether your phone is in dark mode<br>
 Same as typing: –
 
 **Privacy** shows two switches, **Messages** and **Guide request**. With a switch on, CaSa writes no quantity,
@@ -1257,7 +1261,7 @@ also type the minutes as a message.
 - [`/screening`](#screening) – Latest screening of all tracked assets in one table
 - [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Overview, Transactions, Strategy
-- [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy
+- [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy, Pictures
 - [`/report`](#report) – Report a problem: the form on GitHub, filled in
 
 **Typed, or reached through a button**

@@ -2131,6 +2131,7 @@ class CryptoStockManager:
         func.help_training_pattern, func.beta_phases = beta['patterntraining'], beta['phases']
         func.beta_updates = beta['betaupdates']   # the update check also offers beta versions
         self.load_privacy()
+        cl.use_picture_mode(self.config_file_path)
         self.stock_update = False
         # For the health check in the log: start time, last runs, alarms since the start, bot state
         self.started = time.time()
@@ -2154,6 +2155,7 @@ class CryptoStockManager:
         self.stocks_date = None   # day of the last daily stock analysis (df_stock_hd is kept until the next one)
         self.daily_runs = {}   # 'crypto', 'stocks' -> time of the analysis their table comes from (/screening)
         self.daily_stale = {}   # 'crypto', 'stocks' -> {name: 'last price of ...'} of that analysis
+        self.daily_lines = {}   # 'crypto', 'stocks' -> {name: closes of the last 30 days} (cl.price_line, Daily Screening)
         self.daily_ratings = {}   # 'crypto', 'stocks' -> {name: {'risk': class, 'company': func.company_short}}
         # Daily closing prices per asset from the last daily analysis, for the P&L chart.
         # Kept when assets are reloaded and on days without stock analysis (weekend).
@@ -2212,7 +2214,8 @@ class CryptoStockManager:
         try:
             pd.to_pickle({'crypto': self.df_crypto_hd, 'stocks': self.df_stock_hd, 'stocks_date': self.stocks_date,
                           'updated': self.last_daily_update, 'runs': getattr(self, 'daily_runs', {}),
-                          'stale': getattr(self, 'daily_stale', {}), 'ratings': getattr(self, 'daily_ratings', {})},
+                          'stale': getattr(self, 'daily_stale', {}), 'ratings': getattr(self, 'daily_ratings', {}),
+                          'lines': getattr(self, 'daily_lines', {})},
                          DAILY_RESULTS_FILE)
         except Exception as error:   # never stops the analysis
             func.log_print(f"Daily results not saved: {error}", 'WARN')
@@ -2237,6 +2240,7 @@ class CryptoStockManager:
                 'stocks': self.last_daily_update if day and self.last_daily_update.startswith(day) else day}
             self.daily_stale = saved.get('stale') or {}
             self.daily_ratings = saved.get('ratings') or {}
+            self.daily_lines = saved.get('lines') or {}   # none in a file of CaSa up to 0.1.43b16
             func.log_print(f"Daily results of {self.last_daily_update} loaded (until the next daily analysis)")
         except Exception as error:   # damaged file: wait for the next daily analysis
             func.log_print(f"Daily results not loaded: {error}", 'WARN')
@@ -2335,6 +2339,7 @@ class CryptoStockManager:
         """Alarm/info switches from config.ini [alerts]; read before every analysis so that changes
         from /smart_alert_config apply without a restart. On an error the previous switches stay."""
         self.load_privacy()
+        cl.use_picture_mode(self.config_file_path)
         try:
             func.alert_settings = cl.read_alert_settings(self.config_file_path)
             func.alert_scopes = cl.read_alert_settings(self.config_file_path, scopes=True)
@@ -2994,6 +2999,7 @@ class CryptoStockManager:
                 item.search: issue.text.partition(' - ')[0] for item in items
                 for issue in getattr(getattr(item, 'quality', None), 'issues', []) if issue.code == 'stale'}
             self.daily_ratings[kind] = {item.search: getattr(item, 'ratings', {}) for item in items}
+            self.__dict__.setdefault('daily_lines', {})[kind] = {item.search: cl.price_line(getattr(self, 'daily_prices', {}).get((item.type, item.symbol.lower()))) for item in items}
         self.save_daily_results()
         self.update_journal()
 
@@ -3935,6 +3941,9 @@ class CryptoStockManager:
             frame = pd.concat(frames, ignore_index=True).sort_values('1d P&L [%]', ascending=False)
             frame['Sector'] = sectors_of(self, frame)
             frame['Own'] = own_dots(self, frame)
+            lines = {name: closes for part in getattr(self, 'daily_lines', {}).values() for name, closes in part.items()}
+            if any(lines.values()):   # right after an update from 0.1.43b16 or older there are none until the next analysis
+                frame['Closes'] = frame['Name'].map(lines)
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
@@ -4729,6 +4738,8 @@ class CryptoStockManager:
             func.log_print(f'Alarm analysis reloaded: {len(self.crypto_items_hd + self.stock_items_hd)} assets')
         elif action == 'reload_privacy':   # after /settings -> Privacy: applies to the next message
             self.load_privacy()
+        elif action == 'reload_pictures':   # after /settings -> Pictures: applies to the next picture
+            cl.use_picture_mode(self.config_file_path)
         elif action == 'screening':
             self.send_screening()
         elif action == 'portfolio':
@@ -4881,6 +4892,7 @@ def run_program():
                 manager.daily_runs = getattr(old_manager, 'daily_runs', {})
                 manager.daily_stale = getattr(old_manager, 'daily_stale', {})
                 manager.daily_ratings = getattr(old_manager, 'daily_ratings', {})
+                manager.daily_lines = getattr(old_manager, 'daily_lines', {})
                 manager.missing_held_notified = old_manager.missing_held_notified   # no second notice
                 manager.file_problems = getattr(old_manager, 'file_problems', {})
                 manager.plan_stop_checked = old_manager.plan_stop_checked

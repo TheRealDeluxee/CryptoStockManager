@@ -1405,7 +1405,7 @@ and again until the area holds 70 % of the volume.
 
 ### Chart patterns
 
-Pink lines in the chart, with the name of the pattern, and the line `Chart pattern: …` in the block Situation of the folded part.
+Pink lines in the chart (purple in a dark chart), with the name of the pattern, and the line `Chart pattern: …` in the block Situation of the folded part.
 
 **What it means.** *In general:* chart patterns are shapes in a price line that chart readers take as a sign of
 a turn, for example two peaks at the same height (a double top). *In CaSa:* six patterns are searched: double top

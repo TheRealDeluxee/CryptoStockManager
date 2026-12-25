@@ -2462,6 +2462,13 @@ def daily_prices(df, live=None):
     return series.groupby(level=0).last()   # CoinGecko: midnight value and the current value on the same day
 
 
+def price_line(prices, days=30):
+    """The closes of the last 30 calendar days as a list, for the small price line of the Daily Screening; None without prices."""
+    if prices is None or prices.empty:
+        return None
+    return [float(price) for price in prices[prices.index > prices.index[-1] - pd.Timedelta(days=days)]]
+
+
 def daily_ranges(df):
     """Low and high inside each trading day in euro (columns low, high; index as daily_prices) from an analysis
     DataFrame with PriceLow/PriceHigh (stocks), None without them (crypto: one price per day). With prices of
@@ -2957,6 +2964,44 @@ def set_privacy_setting(key, on, path='config.ini'):
     _set_switch('privacy', privacy_section(), key, on, path)
 
 
+# config.ini [pictures] (25/12/2026): light or dark charts and tables. Telegram does not tell a bot whether the phone is in dark
+# mode, so it is a setting of the installation.
+def pictures_section(mode='light'):
+    return ['[pictures]', '# Charts and tables with a light or a dark background (also: /settings -> Pictures): light or dark', f'mode = {mode}']
+
+
+def read_picture_mode(path='config.ini', problems=None):
+    """config.ini [pictures] mode: 'light' or 'dark'. A missing line and any other value count as light; the latter is named in
+    problems (a list)."""
+    config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
+    config.read(path, encoding='utf-8-sig')
+    mode = config.get('pictures', 'mode', fallback='light').strip().lower()
+    if mode not in func.style.MODES:
+        if problems is not None:
+            problems.append('config.ini [pictures] mode is not light or dark: it counts as light')
+        return 'light'
+    return mode
+
+
+def set_picture_mode(mode, path='config.ini'):
+    """Change the line of config.ini [pictures] (for /settings -> Pictures); all other lines stay exactly as they are."""
+    if mode not in func.style.MODES:
+        raise ValueError(f"Unknown picture mode '{mode}'.")
+    _set_line('pictures', pictures_section(), 'mode', mode, path)
+
+
+def use_picture_mode(path='config.ini'):
+    """The setting for the next pictures of this process (the analysis and the bot each draw some). Never stops a picture: when
+    the file cannot be read, the mode of before stays."""
+    problems = []
+    try:
+        func.style.use(read_picture_mode(path, problems))
+    except (OSError, ValueError, configparser.Error) as error:
+        problems.append(f'config.ini [pictures] could not be read, the pictures stay {func.style.colours().name}: {error}')
+    for problem in problems:
+        func.log_print(problem, 'WARN')
+
+
 # config.ini [reports] (25/12/2026): the regular messages CaSa sends by itself, each on (with sound), silent or
 # off. Alarms, plan alerts and date reminders have their own pages; a message about a problem is never switched off.
 # key: (name on the button, what the message holds, the key of its time in [schedule], when it comes with the
@@ -3230,6 +3275,11 @@ def update_config(path='config.ini'):
         lines += [''] + reports_section()
         changes.append('section [reports] added: the regular messages (evening summary, weekly trading result, '
                        'monthly report, update note), all on as before (/notifications -> Reports)')
+    if 'pictures' not in headers:   # 25/12/2026: [pictures], light as before
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += [''] + pictures_section()
+        changes.append('section [pictures] added: charts and tables stay light (dark: /settings -> Pictures)')
     # [version] (version number up to 0.0.x, today in main.py): the whole section is removed
     start = next((i for i, line in enumerate(lines) if line.strip().lower() == '[version]'), None)
     if start is not None:

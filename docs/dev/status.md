@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **One look for all pictures, light and dark** (25/12/2026, the user's go; committed, in no version yet): `style.py`, `docs/design/style-guide.md`, the seven drawing functions of `func.py` converted;
+  setting `[pictures] mode` with the page `/settings` -> Pictures; small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
+  no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
+  Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
 - **Strategy conversation** (25/12/2026, the user's wish; committed, in no version yet): no targets and no text (`cl.strategy_written`) → the file holds `main.DEVELOP_TASK` instead of `REVIEW_TASK` (unchanged). Way back: `/strategy` block,
   `cl.parse_strategy_block` (needs the last line END, because Telegram cuts long messages), `cl.save_strategy` (one step, `.bak`). A target of 100 stays refused: older versions could not read the file.
 - **Company: "bank" was wrong for an insurer** (25/12/2026; beta 0.1.43b16): `not rated (financial)` in the message, the pictures and the file; `n/a` in Profit, Safety and Price. The

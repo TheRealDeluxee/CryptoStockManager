@@ -12,6 +12,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Added
 
 - Strategy check (File) without a strategy: the file asks your AI app to work out a strategy with you, one to three questions at a time. The result comes back as one `/strategy` message with risk profile, targets and rules; CaSa shows it and saves it only after a tap
+- Dark charts and tables: `/settings` → **Pictures** switches between light and dark (`config.ini`, new section `[pictures]`; an older version ignores it)
+- Daily Screening in the evening: a small price line of the last 30 days for each asset instead of the bar of the day; the figure of the day stays. After the update the lines come with the next daily analysis
+
+### Changed
+
+- One look for all pictures: the same colours, sizes and thin lines in every table, the CaSa logo at the bottom right, words in colour instead of filled boxes. The alarm chart keeps its arrangement and its texts, only the colours are new
 
 ## [0.1.43b16] – 2026-12-25 (beta)
 

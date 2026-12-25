@@ -239,6 +239,7 @@ CaSa is updated often. The stable version is **0.1.42**. New functions are tried
 
 You get these with the next stable version, or now with the test version.
 
+- Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Pictures**). The evening table shows a small price line of the last 30 days for each asset.
 - `/screening` shows all your assets in one table whenever you want, not only in the evening. The assets are grouped by sector, and a coloured dot marks what you hold.
 - With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
 - When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.

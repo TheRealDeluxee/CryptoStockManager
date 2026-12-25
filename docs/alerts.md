@@ -777,7 +777,7 @@ Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are 
 - In CaSa's backtests chart patterns gave no reliable advantage.
 - Without a pattern there is no such line.
 - There is no price target: the patterns had no edge in the backtests, also the stricter ones.
-- The pattern is drawn in pink in the chart.
+- The pattern is drawn in pink in the chart, in purple in a dark chart.
 
 </details>
 
@@ -799,7 +799,7 @@ A real chart of a watched US stock, with prices in US dollars. The coloured band
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
-The price: black in the chart you get, white in the dark picture here. For an asset you hold it is red below your average buy price and black above it, on a white background; a watched asset has a black line on a grey background
+The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price; a watched asset has a slightly grey background
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
@@ -839,7 +839,7 @@ Dashed line "usual": the middle of the shown days, half of them had more volume 
 Hourly charts show only the amount, on the left. A high bar says that much was traded, not where the price goes next.
 The `2×` behind R1 or S1 in the legend is something else: how often the price touched that zone
 
-**Pink line**<br>
+**Pink line** (purple in a dark chart)<br>
 A chart pattern, with its name and the dashed neckline
 
 **Legend at the bottom right**<br>
@@ -900,7 +900,7 @@ text below it says "100 day chart in USD, …"); the euro values are in the lege
 - **Right axis:** a stock quoted outside the euro is drawn in the currency of its exchange, as on TradingView.
   CaSa analyses it on these prices, converted with today's rate; the euro values are in the legend.
 - **Dots:** the 100-day high and low of the fast EMA; hidden when a chart pattern is drawn.
-- **Chart pattern (pink):** the pattern line with labels and its name ("Possible double bottom" while it is
+- **Chart pattern (pink, purple in a dark chart):** the pattern line with labels and its name ("Possible double bottom" while it is
   only forming), the pattern points at the closing prices, the neckline as a dashed line as thick as the pattern
   with the label "Neckline" (for a triple top or bottom from its lowest trough or highest peak; the line
   "Chart pattern" explains it: CaSa confirms the pattern only with a close at least half a normal day's move beyond
@@ -1471,11 +1471,11 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
 name; on days without stock analysis only crypto. `/screening` shows the last table again at any time with Risk and
-Company instead of the bar ([Telegram commands](commands.md#screening)):
+Company instead of the small price line ([Telegram commands](commands.md#screening)):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with a dot before own positions, today's change as a bar, 7-day change and Chart Activity (sample figures)">
+  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with a dot before own positions, a small price line of 30 days, today's change, 7-day change and Chart Activity (sample figures)">
 </picture>
 
 - **Dot before the name**: you hold this asset. Its colour shows your total profit or loss with dividends: green above
@@ -1485,10 +1485,11 @@ Company instead of the bar ([Telegram commands](commands.md#screening)):
   a sector at Yahoo. With one group only there is no heading
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
 - **Price**: current price in €
-- **Bar and 1D P&L**: today's change in % – the bar goes right (green) for a gain and left (red) for a loss; the
-  largest move of the day fills half of the bar column
+- **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
+  direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
+- **1D P&L**: today's change in %
 - **7D**: change over the last 7 days in %
-- **CHART ACTIVITY**: the number of the line [Chart Activity](#chart-activity), the darker the more unusual the day, up or down; `–`
+- **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:
   blue for up, orange for down, grey for still open or sideways. Without one the phase stands there. A percentage

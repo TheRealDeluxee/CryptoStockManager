@@ -28,6 +28,7 @@ warnings.filterwarnings('ignore', message=r'The inplace keyword .* is deprecated
 
 import data_quality as dq   # checks of the loaded prices (stage 2 of the data-quality review)
 import phases   # beta: the phase band above daily charts
+import style   # the look of all pictures: colours, sizes, lines (docs/design/style-guide.md)
 import matplotlib #Install
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,39 +37,13 @@ import matplotlib.patches as mpatches
 import matplotlib.transforms as mtransforms
 import multiprocessing as mp
 
-# ── Picture style: one font and one set of colours for every picture CaSa draws (the chart, the daily
-# screening, the daily P&L, the trading result, the transactions). The font Inter is part of CaSa (folder fonts,
-# SIL Open Font License), so the pictures look the same on Windows and on a Raspberry Pi; without the files
-# matplotlib's own font is used.
-PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK, PIC_ORANGE = '#1e8449', '#c0392b', '#8a8a8a', '#222222', '#ca6f1e'
-# Chart Activity in a picture: one colour that grows with the number (steps 0-3, 4-6, 7-9, 10 and more); the direction
-# stands in the words of the situation: up blue, down orange. Not green and red: that would rate it as good or bad.
-PIC_ACTIVITY, PIC_UP, PIC_DOWN = ('#e4e4e4', '#bcd6f5', '#2a6fc4', '#174a8c'), '#2a6fc4', '#b8560b'
-PIC_FONT = 'Inter'
-FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
-
-
-def picture_style(folder=None):
-    """Load the font files of the folder fonts and make Inter the font of all pictures (signs it does not have
-    come from matplotlib's DejaVu Sans). Returns True when Inter is used."""
-    from matplotlib import font_manager
-    loaded = False
-    for file_name in ('Inter-Regular.ttf', 'Inter-Bold.ttf'):
-        try:
-            font_manager.fontManager.addfont(os.path.join(folder or FONT_DIR, file_name))
-            loaded = True
-        except (OSError, RuntimeError, ValueError):
-            pass
-    matplotlib.rcParams['font.family'] = [PIC_FONT, 'DejaVu Sans'] if loaded else ['DejaVu Sans']
-    return loaded
+style.load_font()
 
 
 def minus(text):
     """A number as text with the minus sign of print (−) instead of the hyphen, in every picture."""
     return str(text).replace('-', '\u2212')
 
-
-picture_style()
 
 _message_queue = None
 # Program files (quality_list.txt, logo.png). The user's files are in its folder data (classes.DATA_DIR), the
@@ -2798,10 +2773,11 @@ def alarm_candles(df, symbol):
 def draw_candles(ax, x, df):
     """One candle per value instead of the price line: green = closed at or above its opening, red = below; the thin line from
     the lowest to the highest price."""
+    c = style.colours()
     opening, close = df['PriceOpen'].to_numpy(float), df['Price'].to_numpy(float)
-    colors = [PIC_GREEN if up else PIC_RED for up in close >= opening]
+    colors = [c.up if up else c.down for up in close >= opening]
     bottom, top = ax.get_ylim()
-    ax.vlines(x, df['PriceLow'], df['PriceHigh'], color=colors, linewidth=0.8, zorder=3)
+    ax.vlines(x, df['PriceLow'], df['PriceHigh'], color=colors, linewidth=style.LINE.rule, zorder=3)
     # an hour that closed where it opened stays visible as a short dash
     ax.bar(x, np.maximum(np.abs(close - opening), (top - bottom) * 0.002), bottom=np.minimum(opening, close), width=0.7,
            color=colors, linewidth=0, zorder=3)
@@ -2924,8 +2900,8 @@ def span_title(shown, data_type, sr_zones=None, profile_df=None, profile=None, c
 
 
 # per phase: colour of the text, light colour of the background, text
-PHASE_STYLES = {'rising': (PIC_GREEN, '#e3f1e4', '\u2197 Rising'), 'falling': (PIC_RED, '#fae3e3', '\u2198 Falling'),
-                'sideways': ('#1f5fae', '#e2eaf6', '\u2192 Sideways')}
+PHASE_STYLES = {'rising': ('up', 'rising', '\u2197 Rising'), 'falling': ('down', 'falling', '\u2198 Falling'),
+                'sideways': ('ink', 'sideways', '\u2192 Sideways')}
 PHASE_BAND_HEIGHT = 0.05   # of the chart's height (0.075 with the dark lower edge until 0.1.34)
 
 
@@ -2953,26 +2929,24 @@ def draw_phases(fig, ax1, df, history):
     per_day = box.width * fig.get_figwidth() * fig.dpi / (x_right - x_left)      # pixels of one day in the band
     for first, last, label in found:
         line, fill, name = PHASE_STYLES[label]
+        line, fill = getattr(style.colours(), line), getattr(style.colours(), fill)
         # no edge around a phase; a thin grey line where one ends and the next begins (the user, 20/12/2026: the
         # light colours alone did not show the ends well)
         if first != found[0][0]:
-            band.plot([first - 0.5, first - 0.5], [0, 1], color='0.5', linewidth=0.6, solid_capstyle='butt', zorder=3)
+            band.plot([first - 0.5, first - 0.5], [0, 1], color=style.colours().muted, linewidth=style.LINE.grid, solid_capstyle='butt', zorder=3)
         band.add_patch(Rectangle((first - 0.5, 0), last - first + 1, 1, facecolor=fill, edgecolor='none', linewidth=0))
         days = last - first + 1
         texts = [name, name.split()[0], '']                      # longest first: the first that fits is shown
         if label in ('rising', 'falling') and days >= 22:
             texts.insert(0, f"{name} \u00b7 {(closes[last] / closes[first] - 1) * 100:+.0f}%".replace('-', '\u2212'))
-        shown = band.text((first + last) / 2, 0.47, '', ha='center', va='center', fontsize=6.5, color=line,
+        shown = band.text((first + last) / 2, 0.47, '', ha='center', va='center', fontsize=style.SIZE.note, color=line,
                           clip_on=True)
         for text in texts:
             shown.set_text(text)
             if not text or shown.get_window_extent(renderer).width <= days * per_day - 4:
                 break
-    band.text(-0.012, 0.5, 'phases (beta)', transform=band.transAxes, ha='right', va='center', fontsize=6,
-              color='0.45', style='italic')
-
-
-LOSS_LINE_COLOR = PIC_RED   # the price line below the buy price
+    band.text(-0.012, 0.5, 'phases (beta)', transform=band.transAxes, ha='right', va='center', fontsize=style.SIZE.fine,
+              color=style.colours().muted, style='italic')
 
 
 def split_at_level(x, values, level):
@@ -3016,10 +2990,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         zero_line = None
     if df is None or df.empty:
         raise ValueError("No chart possible without price data.")
+    c = style.colours()
     if df is not None and not df.empty:
     #----------Create
         fig, (ax1, ax3) = plt.subplots(2, 1, gridspec_kw={'height_ratios': [3, 1]}, sharex=True)
         ax2 = ax1.twinx()
+        ax3.set_facecolor(c.canvas)
         #fig.patch.set_alpha(0)
         # Running number instead of calendar date: weekends and nights without trading
         # create no gaps, every bar has the same width.
@@ -3031,10 +3007,10 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         if zero_line is not None and zero_line != 0:
             # no line at the buy price (the user's design of 21/12/2026): the price line changes its colour there
             # and the left axis has its 0 % mark
-            ax1.set_facecolor('white')
+            ax1.set_facecolor(c.canvas)
             df['Percentage Deviation'] = df['Price']/zero_line * 100 - 100
         else:
-            ax1.set_facecolor('#f0f0f0')
+            ax1.set_facecolor(c.surface)
             mean_price = df['Price'].mean()
             df['Percentage Deviation'] = df['Price']/mean_price * 100 - 100
 
@@ -3047,7 +3023,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # otherwise the dates overlap. All vertical lines are kept.
         labeled = set(ticks[::2]) if len(ticks) > 8 else set(ticks)
         for ax in [ax1, ax2, ax3]:
-            #ax1.set_title('100 Hours' if data_type=='100h' else '100 Days', fontsize=14)
+            #ax1.set_title('100 Hours' if data_type=='100h' else '100 Days', fontsize=style.SIZE.title)
             ax.xaxis.set_major_locator(mticker.FixedLocator(ticks))
             ax.xaxis.set_major_formatter(mticker.FuncFormatter(
                 lambda value, pos: dates.iloc[int(round(value))].strftime('%b %d') if int(round(value)) in labeled else ''))
@@ -3075,15 +3051,15 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             x,
             df['BB_Lower'], 
             df['BB_Upper'], 
-            color='grey', 
-            alpha=0.1, 
+            color=c.band,
+            alpha=style.ALPHA.band, 
             linewidth=0,
             label='Bollinger range'
         )
         # the two bands as thin solid grey lines over a lighter fill (the user's design of 20/12/2026): the range
         # stays visible without competing with the price line
         for column in ('BB_Upper', 'BB_Lower'):
-            ax1.plot(x, df[column], color='0.62', linewidth=0.8, linestyle='-', zorder=1.5)
+            ax1.plot(x, df[column], color=c.band_edge, linewidth=style.LINE.rule, linestyle='-', zorder=1.5)
         # Include the price, otherwise a breakout from the band is cut off.
         lower = min(df['BB_Lower'].min(), df['Price'].min())
         upper = max(df['BB_Upper'].max(), df['Price'].max())
@@ -3140,20 +3116,20 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 trans = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
                 _, va_low, va_high = value_area(profile)
                 widths = profile[shown] / profile[shown].max() * 0.18      # longest shown row 18 % of the width
-                vp_colors = ['#7d7d7d' if va_low <= i <= va_high else '#a6a6a6' for i in range(below, below + rows)]
+                vp_colors = [c.value_area if va_low <= i <= va_high else c.profile for i in range(below, below + rows)]
                 ax1.barh(edges[below:below + rows], widths, height=np.diff(edges[below:below + rows + 1]),
                          left=1 - widths, align='edge',  # no gaps, no edges
-                         color=vp_colors, alpha=0.55, linewidth=0, transform=trans, zorder=0)
+                         color=vp_colors, alpha=style.ALPHA.profile, linewidth=0, transform=trans, zorder=0)
         # The time spans below the chart (the user's wish 20/12/2026, short): the shown line, and the zones and the
         # volume profile when they come from a longer history, e.g. "100 day chart in USD, 250 day zones and volume
         # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
         ax3.set_xlabel(span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
                                   df.attrs.get('currency') if per_unit != 1.0 else None),
-                       loc='right', fontsize=7, color='#555555', labelpad=10)   # a little below the date marks
+                       loc='right', fontsize=style.SIZE.chart, color=c.muted, labelpad=10)   # a little below the date marks
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
-        ax1.tick_params(axis='y', right=True, labelright=True, labelsize=7, labelcolor='#555555', length=2,
-                        color='#999999')
+        ax1.tick_params(axis='y', right=True, labelright=True, labelsize=style.SIZE.chart, labelcolor=c.muted, length=2,
+                        color=c.muted)
         if per_unit == 1.0:
             ax1.yaxis.set_major_locator(MaxNLocator(nbins=5))
         else:   # round prices of the exchange (e.g. 100 $, 120 $)
@@ -3171,12 +3147,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # asset's own currency on a second line: the legend stays narrow in the space bottom right)
         # legend entries: (tag text, tag colour, price text)
         # a stock quoted outside the euro: first the price of its exchange (as the axis), the euro value below
-        handles = [('A', 'black', f"{native_now}\n{format_euro(price_now)}" if native_now else format_euro(price_now))]
+        handles = [('A', c.tag, f"{native_now}\n{format_euro(price_now)}" if native_now else format_euro(price_now))]
         if zero_line is not None and zero_line != 0:
             # E = your average buy price ("Einstand"), only here (the user 21/12/2026): the chart has no line or tag
             # for it, the price line changes its colour there
             native_cost = native_text(df, zero_line)
-            handles.append(('E', '#555555', f"{native_cost}\n{format_euro(zero_line)}" if native_cost
+            handles.append(('E', c.muted, f"{native_cost}\n{format_euro(zero_line)}" if native_cost
                             else format_euro(zero_line)))
 
         def pct_label(axis, y, value, color, tag_text):
@@ -3184,7 +3160,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             return axis.annotate(minus(f"{value:+.1f}%"), xy=(-0.01, y),
                           xycoords=mtransforms.blended_transform_factory(axis.transAxes, axis.transData),
                           xytext=(-(9 + 5 * len(tag_text)), 0), textcoords='offset points', ha='right', va='center',
-                          fontsize=7, color=color, fontweight='bold', annotation_clip=False, zorder=10)
+                          fontsize=style.SIZE.chart, color=color, fontweight='bold', annotation_clip=False, zorder=10)
         tag_prices = []   # prices of the R1/S1 tags: axis labels next to them are hidden
         zone_tags = {}    # 'R1'/'S1' -> (tag text, percentage label, price of the zone): to keep T in order
         outside = mtransforms.blended_transform_factory(ax1.transAxes, ax1.transData)
@@ -3192,8 +3168,8 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             for zone, name in zip(sr_zones, ('R1', 'S1')):
                 if zone is None:
                     continue
-                color = PIC_RED if name == 'R1' else PIC_GREEN
-                alpha = 0.13 if zone['touches'] >= 2 else 0.08   # weak zone (1 touch) lighter
+                color = c.down if name == 'R1' else c.up
+                alpha = style.ALPHA.zone if zone['touches'] >= 2 else style.ALPHA.weak_zone   # weak zone (1 touch) lighter
                 native = native_text(df, zone['center'])
                 text = native or human_format_euro(zone['center'], None)   # first the currency of the axis
                 if zone['touches']:
@@ -3201,19 +3177,19 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 else:
                     text += " · period high" if name == 'R1' else " · period low"
                 text += f"\n{human_format_euro(zone['center'], None)}" if native else ''
-                tag = dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none')
+                tag = style.tag(color)
                 if zone['high'] >= lower and zone['low'] <= upper:
                     # a light band across the chart and the volume profile: the core of the zone (its centre ± half a
                     # typical daily range; nearby pivots can make the zone itself much wider)
                     ax1.axhspan(zone.get('core_low', zone['low']), zone.get('core_high', zone['high']), color=color,
                                 alpha=alpha, linewidth=0, zorder=0.5)
                     y = min(max(zone['center'], lower), upper)
-                    ax1.text(-0.01, y, name, transform=outside, fontsize=7, color='white', fontweight='bold',
+                    ax1.text(-0.01, y, name, transform=outside, fontsize=style.SIZE.chart, color=c.on_colour, fontweight='bold',
                              va='center', ha='right', zorder=10, clip_on=False, bbox=tag)
                 else:
                     # Zone outside the chart: tag with arrow at the top/bottom edge
                     y, arrow = (upper, '▲') if zone['center'] > upper else (lower, '▼')
-                    ax1.text(-0.01, y, f"{arrow} {name}", transform=outside, fontsize=7, color='white', fontweight='bold',
+                    ax1.text(-0.01, y, f"{arrow} {name}", transform=outside, fontsize=style.SIZE.chart, color=c.on_colour, fontweight='bold',
                              va='center', ha='right', zorder=10, clip_on=False, bbox=tag)
                 # Too close to the price tag: move the tag up (R1) or down (S1) so that both stay readable
                 gap = 0.06 * (upper - lower)
@@ -3233,48 +3209,48 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 further = zone.get('next')
                 if further and lower < further['center'] < upper:
                     second = name[0] + '2'
-                    ax1.axhline(further['center'], color=color, linewidth=0.8, alpha=0.6, linestyle=(0, (4, 3)),
+                    ax1.axhline(further['center'], color=color, linewidth=style.LINE.rule, alpha=style.ALPHA.level, linestyle=style.DASH.further,
                                 zorder=0.6)
                     if all(abs(further['center'] - other) >= gap for other in tag_prices + [price_now]):
-                        ax1.text(-0.01, further['center'], second, transform=outside, fontsize=7, color='white',
+                        ax1.text(-0.01, further['center'], second, transform=outside, fontsize=style.SIZE.chart, color=c.on_colour,
                                  fontweight='bold', va='center', ha='right', zorder=10, clip_on=False,
-                                 bbox=dict(tag, alpha=0.55))
+                                 bbox=dict(tag, alpha=style.ALPHA.further))
                         further_pct = (further['center'] / df['Price'].iloc[-1] * (1 + dev_now / 100) - 1) * 100
                         pct_label(ax1, further['center'], further_pct, color, second).set_alpha(0.7)
                         tag_prices.append(further['center'])
 
-        # Chart pattern (chart_pattern): pink, solid and thick so that it stands out from the dotted EMAs
+        # Chart pattern (chart_pattern): pink (purple in dark mode), solid and thick so that it stands out from the dotted EMAs
         if pattern is not None:
-            pink = '#e91e8c'
+            pink = c.pattern
             last = len(df) - 1
             xs = [last - ago for ago, _ in pattern['points']]
             ys = [price for _, price in pattern['points']]
-            ax1.plot(xs, ys, color=pink, linewidth=3, alpha=0.9, solid_joinstyle='round', zorder=4)
+            ax1.plot(xs, ys, color=pink, linewidth=style.LINE.pattern, alpha=style.ALPHA.strong, solid_joinstyle='round', zorder=4)
             for px, py, label in zip(xs, ys, pattern['labels']):
                 if label:
                     ax1.annotate(label, (px, py), xytext=(0, 7 if pattern['top'] else -12), textcoords='offset points',
-                                 ha='center', fontsize=7, fontweight='bold', color=pink, zorder=5)
+                                 ha='center', fontsize=style.SIZE.chart, fontweight='bold', color=pink, zorder=5)
             # Neckline from the first neck point to today: dashed, as thick as the pattern line, with a short
             # label - the price the pattern has to break (the rule is explained in the pattern sentence)
             (ago_a, va), (ago_b, vb) = pattern['neck']
             neck_at = lambda px: va + (vb - va) * (px - (last - ago_a)) / max(1, ago_a - ago_b)
-            ax1.plot([last - ago_a, last], [va, neck_at(last)], color=pink, linewidth=3, linestyle='--', alpha=0.9,
+            ax1.plot([last - ago_a, last], [va, neck_at(last)], color=pink, linewidth=style.LINE.pattern, linestyle='--', alpha=style.ALPHA.strong,
                      zorder=4)
             if pattern['status'] != 'breakout':
                 ax1.annotate("Neckline", (last - ago_a, neck_at(last - ago_a)),
                              xytext=(0, 4),
                              textcoords='offset points', va='bottom',
-                             ha='left', fontsize=6.5, color=pink, fontweight='bold', zorder=5)
+                             ha='left', fontsize=style.SIZE.note, color=pink, fontweight='bold', zorder=5)
             # Name tag above (top) or below (bottom) the pattern, like on TradingView
             shown_name = pattern['name'] if pattern['status'] == 'breakout' else f"Possible {pattern['name'].lower()}"
             ax1.annotate(shown_name, (xs[len(xs) // 2], max(ys) if pattern['top'] else min(ys)),
                          xytext=(0, 18 if pattern['top'] else -22), textcoords='offset points',
-                         ha='center', va='center', fontsize=7, color='white', fontweight='bold', zorder=6,
-                         bbox=dict(boxstyle='round,pad=0.3', facecolor=pink, edgecolor='none', alpha=0.9))
+                         ha='center', va='center', fontsize=style.SIZE.chart, color=c.on_colour, fontweight='bold', zorder=6,
+                         bbox=dict(style.tag(pink, 0.3), alpha=style.ALPHA.strong))
             # no target line or "T" tag: chart patterns had no edge in the backtests (see chart_pattern)
             if pattern['at'] is not None:   # star at the breakout
                 ago, price = pattern['at']
-                ax1.plot(last - ago, price, marker='*', markersize=12, color=pink, zorder=6)
+                ax1.plot(last - ago, price, marker='*', markersize=style.MARK.star, color=pink, zorder=6)
 
         # Legend in the free space bottom right (next to the volume bars, below the volume profile): the same tags
         # as left of the chart, the price next to it (own currency below): no extra height above the chart
@@ -3288,14 +3264,14 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             euro, _, native = text.partition('\n')
             y_euro = y_offset + (3.2 if native else 0)
             ax3.annotate(name, (1, 1), xycoords='axes fraction', xytext=(legend_x - 57, y_euro), textcoords='offset points',
-                         ha='left', va='center', fontsize=7, color='white', fontweight='bold', annotation_clip=False,
-                         bbox=dict(boxstyle='round,pad=0.25', facecolor=color, edgecolor='none'))
+                         ha='left', va='center', fontsize=style.SIZE.chart, color=c.on_colour, fontweight='bold', annotation_clip=False,
+                         bbox=style.tag(color))
             ax3.annotate(euro, (1, 1), xycoords='axes fraction', xytext=(legend_x - 44, y_euro),
-                         textcoords='offset points', ha='left', va='center', fontsize=7, annotation_clip=False)
+                         textcoords='offset points', ha='left', va='center', fontsize=style.SIZE.chart, color=c.ink, annotation_clip=False)
             if native:
                 ax3.annotate(native, (1, 1), xycoords='axes fraction', xytext=(legend_x - 44, y_offset - 3.6),
-                             textcoords='offset points', ha='left', va='center', fontsize=6, fontstyle='italic',
-                             color='#555555', annotation_clip=False)
+                             textcoords='offset points', ha='left', va='center', fontsize=style.SIZE.fine, fontstyle='italic',
+                             color=c.muted, annotation_clip=False)
 
         min_remap = linear_remap(
             lower,
@@ -3324,36 +3300,36 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             draw_candles(ax1, x, df)
         elif own:
             xs, above, below = split_at_level(x, df['Price'], zero_line)
-            ax1.plot(xs, above, label='Price', color='k', linewidth=1.5)
-            ax1.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.5)
+            ax1.plot(xs, above, label='Price', color=c.price, linewidth=style.LINE.price)
+            ax1.plot(xs, below, color=c.down, linewidth=style.LINE.price)
         else:
-            ax1.plot(x, df['Price'], label='Price', color='k', linewidth=1.5)
-        ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color=PIC_GREEN, alpha=0.55)
-        ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color=PIC_RED, alpha=0.55)
+            ax1.plot(x, df['Price'], label='Price', color=c.price, linewidth=style.LINE.price)
+        ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color=c.up, alpha=style.ALPHA.average)
+        ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color=c.down, alpha=style.ALPHA.average)
         large, small = (6, 5) if candles else (10, 7)   # smaller marks: they would hide the candles
         if pattern is None:   # with a chart pattern: no turning points and max/min, the pattern is easier to see
-            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=large, color=PIC_GREEN, label='Buy')
-            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=large, color=PIC_RED, label='Sell')
-            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=small, color=PIC_RED, label='Max')   # 100-value maximum
-            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=small, color=PIC_GREEN, label='Min')   # 100-value minimum
+            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=large, color=c.up, label='Buy')
+            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=large, color=c.down, label='Sell')
+            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=small, color=c.down, label='Max')   # 100-value maximum
+            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=small, color=c.up, label='Min')   # 100-value minimum
 
         if candles:
             pass   # the percentage axis has no line of its own
         elif own:
             xs, above, below = split_at_level(x, df['Percentage Deviation'], 0.0)
-            ax2.plot(xs, above, color='k', linewidth=1.0, label='Deviation (%)')
-            ax2.plot(xs, below, color=LOSS_LINE_COLOR, linewidth=1.0)
+            ax2.plot(xs, above, color=c.price, linewidth=style.LINE.second, label='Deviation (%)')
+            ax2.plot(xs, below, color=c.down, linewidth=style.LINE.second)
         else:
-            ax2.plot(x, df['Percentage Deviation'], color='k', linewidth=1.0, label='Deviation (%)')
+            ax2.plot(x, df['Percentage Deviation'], color=c.price, linewidth=style.LINE.second, label='Deviation (%)')
 
         # Current price as a short tag "A" on the percentage axis (like TradingView), values in the legend
         current_pct = df['Percentage Deviation'].iloc[-1]
-        ax2.axhline(current_pct, color='black', linewidth=0.7, linestyle=(0, (2, 2)), alpha=0.6, zorder=1)
+        ax2.axhline(current_pct, color=c.tag, linewidth=style.LINE.thin, linestyle=style.DASH.level, alpha=style.ALPHA.level, zorder=1)
         ax2.text(-0.01, current_pct, 'A',   # A = actual price; its prices are in the legend
                  transform=mtransforms.blended_transform_factory(ax2.transAxes, ax2.transData),
-                 ha='right', va='center', fontsize=7.5, color='white', fontweight='bold', zorder=10, clip_on=False,
-                 bbox=dict(boxstyle='round,pad=0.3', facecolor='black', edgecolor='none'))
-        pct_label(ax2, current_pct, current_pct, 'black', 'A')
+                 ha='right', va='center', fontsize=style.SIZE.small, color=c.on_colour, fontweight='bold', zorder=10, clip_on=False,
+                 bbox=style.tag(c.tag, 0.3))
+        pct_label(ax2, current_pct, current_pct, c.tag, 'A')
         # hide axis labels right next to the tags (price, R1, S1) so that they do not overlap
         span = max_remap - min_remap
         to_pct = lambda price: linear_remap(price, lower, upper, min_remap, max_remap)
@@ -3362,15 +3338,15 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             lambda value, pos: '' if any(abs(value - t) < 0.06 * span for t in tag_pcts) else pct_text(value)))
 
         if 'Volume' in df.columns:
-            colors = [PIC_GREEN if close > open_val else PIC_RED
+            colors = [c.up if close > open_val else c.down
                     for open_val, close in zip(df['Price'].shift(1), df['Price'])]
-            colors[0] = PIC_GREY
+            colors[0] = c.muted
             if candles:   # the colours of the candles
-                colors = [PIC_GREEN if up else PIC_RED for up in df['Price'] >= df['PriceOpen']]
+                colors = [c.up if up else c.down for up in df['Price'] >= df['PriceOpen']]
             # distance between two values is always 1 -> bar 80% of it
             ax3.bar(x, df['Volume'],
                     width=0.8, align='center',
-                    color=colors, alpha=0.7, linewidth=0)
+                    color=colors, alpha=style.ALPHA.volume, linewidth=0)
 
             ax3.margins(x=0.01)  # some margin so that nothing is cut off
 
@@ -3387,17 +3363,17 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 amounts.yaxis.tick_right()
                 amounts.set_yticks(heights, ['0' if not mark else human_format(height, None)
                                              for mark, height in zip(marks, heights)])
-                amounts.tick_params(labelsize=7, labelcolor='#555555', pad=2)   # marks as on the left
+                amounts.tick_params(labelsize=style.SIZE.chart, labelcolor=c.muted, color=c.muted, pad=2)   # marks as on the left
                 plt.setp(amounts.get_yticklabels(), fontweight='bold')
-                ax3.plot([-0.5, len(df) - 0.5], [usual, usual], color='black', linewidth=0.7,
-                         linestyle=(0, (2, 2)), alpha=0.6)
+                ax3.plot([-0.5, len(df) - 0.5], [usual, usual], color=c.tag, linewidth=style.LINE.thin,
+                         linestyle=style.DASH.level, alpha=style.ALPHA.level)
                 ax3.annotate('usual', (0, usual), xycoords=('axes fraction', 'data'), xytext=(-24, 0),
-                             textcoords='offset points', ha='right', va='center', fontsize=6.5, color='#555555',
+                             textcoords='offset points', ha='right', va='center', fontsize=style.SIZE.note, color=c.muted,
                              annotation_clip=False)
 
         # every axis label in the font of the zone labels R1/S1 (the user's wish 20/12/2026): bold, 7 points, grey
         for ax in (ax1, ax2, ax3):
-            ax.tick_params(labelsize=7, labelcolor='#555555')
+            ax.tick_params(labelsize=style.SIZE.chart, labelcolor=c.muted, color=c.muted)
             plt.setp(ax.get_xticklabels() + ax.get_yticklabels(), fontweight='bold')
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
@@ -3406,9 +3382,9 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
     # Set figure background to white
-    fig.patch.set_facecolor('white')
+    fig.patch.set_facecolor(c.canvas)
     # dpi=200 gives about 1200 pixels width, matching Telegram's maximum size of 1280 pixels.
-    plt.savefig(os.path.join(output_dir, f"{symbol}.png"), dpi=200, bbox_inches='tight', facecolor='white', transparent=False)
+    plt.savefig(os.path.join(output_dir, f"{symbol}.png"), dpi=style.DPI, bbox_inches='tight', facecolor=c.canvas, transparent=False)
     plt.close(fig)
 
 def telegram_length(text, html_format=True):
@@ -5972,16 +5948,9 @@ def portfolio_split(positions):
     return lines
 
 
-# The small print of the picture tables: about 6.5 pixels high on a phone 375 pixels wide (the user, 23/12/2026; 6.5 points
-# before were 5 pixels, not readable without zooming)
-PIC_SMALL = 7.5
-
-
 SECTOR_UNKNOWN = 'Sector unknown'
-PIC_HEADING = '#e6ebf2'   # the line with the name of a group
-PIC_YELLOW = '#e3a008'
 OWN_BAND = 2.0            # dot of an own position: yellow up to this total profit or loss in %, so that small moves change no colour
-OWN_COLOURS = {'green': PIC_GREEN, 'yellow': PIC_YELLOW, 'red': PIC_RED, 'grey': PIC_GREY}
+OWN_ROLES = {'green': 'up', 'yellow': 'middle', 'red': 'down', 'grey': 'muted'}   # the dot -> its colour in style.py
 
 
 def stored_sector(symbol):
@@ -6014,125 +5983,66 @@ def own_colour(result):
     return 'green' if result > OWN_BAND else 'red' if result < -OWN_BAND else 'yellow'
 
 
-def create_table_image(df, output_path, title='', subtitle='', dpi=200):
-    """Daily screening: by sector (table_groups), in a group sorted by 1d P&L, without a number or a colour for the first row
-    (the user, 25/12/2026: it looked like a list of the best); 1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
-    (Stock, ETF, Crypto; column Type) and its situation (column Situation), if there is one.
-    With the columns Risk and Company (/screening) these two stand there instead of the bar. Column Own: the colour of the dot
-    before an own position (own_colour), None without one."""
-    GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
-
-    def pct_color(value):
-        return GREEN if value > 0 else RED if value < 0 else GREY
-
-    groups = table_groups(df)
-    HEAD = 0.62   # height of a heading, a row is 1
-    rows = len(df) + HEAD * sum(name is not None for name, _ in groups)
-    fig, ax = plt.subplots(figsize=(7.2, 0.95 + rows * 0.42))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(rows + 1.6, -0.2)   # y downwards: title on top, then header, then rows
-    ax.axis('off')
-
-    # columns (x position, alignment)
-    col = {'name': (0.027, 'left'), 'price': (0.45, 'right'),
-           'bar': (0.48, 0.69), 'd1': (0.80, 'right'), 'd7': (0.89, 'right'), 'activity': (0.95, 'center')}
-    ratings = 'Company' in df
+def create_table_image(df, output_path, title='', subtitle=''):
+    """Daily screening: by sector (table_groups), in a group sorted by 1d P&L. Column Closes: the last closes as a small line.
+    With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position."""
+    c, groups, ratings, HEAD = style.colours(), table_groups(df), 'Company' in df, 0.68
+    at = {'name': 0.027, 'price': 0.45, 'line': (0.495, 0.665), 'd1': 0.80, 'd7': 0.895, 'activity': 1.0}
+    heads = [(at['name'], 'left', 'Name')]
     if ratings:
-        col.update(price=(0.42, 'right'), d1=(0.54, 'right'), d7=(0.63, 'right'), risk=(0.69, 'center'), company=(0.74, 'left'))
+        at.update(price=0.41, d1=0.535, d7=0.63, risk=0.69, company=0.735)
+        heads += [(at['risk'], 'center', 'Risk'), (at['company'], 'left', 'Company')]
+    elif 'Closes' in df:
+        heads.append((sum(at['line']) / 2, 'center', '30 days'))
+    heads += [(at['price'], 'right', 'Price'), (at['d1'], 'right', '1D P&L'), (at['d7'], 'right', '7D'), (1, 'right', 'Chart\nActivity')]
+    rows = len(df) + HEAD * sum(name is not None for name, _ in groups)
+    fig, ax, top = style.table(rows, title, heads, subtitle)
+    renderer, S = fig.canvas.get_renderer(), style.SIZE
 
-    # title
-    ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
-    ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
+    def cell(x, y, text, size=S.body, color=c.ink, align='right', weight='normal'):
+        return ax.text(x, y, text, fontsize=size, color=color, fontweight=weight, ha=align, va='center')
 
-    # header
-    header_y = 1.0
-    for key, label in (('name', 'NAME'), ('price', 'PRICE'), ('d1', '1D P&L'),
-                       ('d7', '7D'), ('activity', 'CHART\nACTIVITY')) + (
-                       (('risk', 'RISK'), ('company', 'COMPANY')) if ratings else ()):
-        x, align = col[key]
-        ax.text(x, header_y, label, fontsize=PIC_SMALL, color=GREY, fontweight='bold', ha=align, va='center')
-    ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
-
-    # bar length: the largest move fills half of the bar column
-    bar_left, bar_right = col['bar']
-    bar_mid = (bar_left + bar_right) / 2
-    max_abs = max(df['1d P&L [%]'].abs().max(), 0.01)
-
-    lines, top = [], header_y + 0.5   # (row, middle, shaded)
     for heading, members in groups:
         if heading is not None:
-            ax.add_patch(mpatches.FancyBboxPatch((0, top + 0.06), 1, HEAD - 0.08, boxstyle='round,pad=0,rounding_size=0.01',
-                                                 facecolor=PIC_HEADING, edgecolor='none', zorder=0))
-            ax.text(col['name'][0], top + 0.06 + (HEAD - 0.08) / 2, heading, fontsize=8, color=DARK, fontweight='bold', va='center')
+            cell(0, top + HEAD * 0.6, heading, S.small, c.muted, 'left', 'bold')
             top += HEAD
+            style.rule(ax, top)
         for number, (_, row) in enumerate(members.iterrows()):
-            lines.append((row, top + 0.5, number % 2 == 0))
+            y, d1, d7 = top + 0.5, row['1d P&L [%]'], row['7d P&L [%]']
+            if number:
+                style.rule(ax, top)
             top += 1
-
-    for row, y, shaded in lines:
-        d1, d7, activity = row['1d P&L [%]'], row['7d P&L [%]'], row['Chart Activity']
-
-        background = '#f7f7f7' if shaded else 'white'
-        ax.add_patch(mpatches.FancyBboxPatch((0, y - 0.42), 1, 0.84, boxstyle='round,pad=0,rounding_size=0.01',
-                                             facecolor=background, edgecolor='none', zorder=0))
-
-        name_text = ax.text(col['name'][0], y - 0.13, row['Name'], fontsize=9, color=DARK, fontweight='bold',
-                            ha='left', va='center')
-        if isinstance(row.get('Own'), str):   # left of the name, so that all names stay in one line
-            ax.plot([0.0135], [y - 0.13], marker='o', markersize=5.5, markeredgewidth=0, linestyle='none', color=OWN_COLOURS[row['Own']])
-        kind_text = ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row.get('Type'), 'Stock'),
-                            fontsize=PIC_SMALL, color=GREY, ha='left', va='center')
-        price_text = ax.text(col['price'][0], y, '–' if pd.isna(row['Piece [€]']) else format_euro(row['Piece [€]']), fontsize=8.5, color=DARK, ha='right', va='center')
-        # Long names (e.g. "Trane Technologies") must not run into the price: shorten with "…" until they fit
-        renderer = fig.canvas.get_renderer()
-        gap = price_text.get_window_extent(renderer).x0 - 24
-        found = row.get('Situation')
-        if isinstance(found, dict):   # "Stock · breakout": up blue, down orange, undecided grey
-            end = ax.transData.inverted().transform((kind_text.get_window_extent(renderer).x1, 0))[0]
-            # an early stage without "Potential": the percentage says it, and the name stays readable in the small line
-            tail = f" {found['percent']}%" if found.get('percent') is not None else ''
-            words = f" · {situation_name({**found, 'percent': None})}"
-            below = ax.text(end, y + 0.22, words + tail, fontsize=PIC_SMALL, ha='left', va='center',
-                            color=PIC_UP if found['direction'] > 0 else PIC_DOWN if found['direction'] < 0 else GREY)
-            while len(words) > 12 and below.get_window_extent(renderer).x1 > gap + 12:   # "inverse head and shoulders …"
-                words = words[:-1]
-                below.set_text(words.rstrip() + '…' + tail)
-        name = str(row['Name'])
-        while len(name) > 4 and name_text.get_window_extent(renderer).x1 > gap:
-            name = name[:-1]
-            name_text.set_text(name.rstrip() + '…')
-
-        # 1d P&L as a bar from the middle
-        if ratings:   # no green or red: a high risk class or valuation is a description, no signal
-            risk, company = row['Risk'], row['Company']
-            ax.text(col['risk'][0], y, '–' if pd.isna(risk) else f'{int(risk)}/7', fontsize=8.5, color=DARK, ha='center', va='center')
-            if isinstance(company, (tuple, list)):
-                ax.text(col['company'][0], y - 0.17, company[0] + ('*' if company[2] else ''), fontsize=PIC_SMALL, color=DARK, va='center')
-                ax.text(col['company'][0], y + 0.17, company[1], fontsize=PIC_SMALL, color=DARK, va='center')
-            else:
-                ax.text(col['company'][0], y, '–', fontsize=PIC_SMALL, color=GREY, va='center')
-        else:
-            length = d1 / max_abs * (bar_right - bar_left) / 2
-            ax.add_patch(mpatches.Rectangle((min(bar_mid, bar_mid + length), y - 0.15), abs(length), 0.3,
-                                            facecolor=pct_color(d1), edgecolor='none', alpha=0.85, zorder=1))
-            ax.plot([bar_mid, bar_mid], [y - 0.3, y + 0.3], color='#cccccc', linewidth=0.8, zorder=2)
-
-        ax.text(col['d1'][0], y, '–' if pd.isna(d1) else minus(f"{d1:+.2f} %"), fontsize=9, color=pct_color(d1), fontweight='bold', ha='right', va='center')
-        ax.text(col['d7'][0], y, '–' if pd.isna(d7) else minus(f"{d7:+.1f} %"), fontsize=7.5, color=pct_color(d7), ha='right', va='center')
-
-        # Chart Activity as a small badge, stronger with the number
-        activity = None if pd.isna(activity) else int(activity)
-        step = sum((activity or 0) >= limit for limit in (4, 7, 10))
-        badge = PIC_ACTIVITY[step]
-        ax.text(col['activity'][0], y, '–' if activity is None else f'{activity}/{ACTIVITY_MAX}', fontsize=7.5,
-                color='white' if step > 1 else DARK, fontweight='bold',
-                ha='center', va='center',
-                bbox=dict(boxstyle='round,pad=0.3', facecolor=badge, edgecolor='none'))
-
-    fig.patch.set_facecolor('white')
-    plt.savefig(output_path, dpi=dpi, bbox_inches='tight', facecolor='white')
-    plt.close(fig)
-
+            price = cell(at['price'], y, '–' if pd.isna(row['Piece [€]']) else format_euro(row['Piece [€]']))
+            right = price.get_window_extent(renderer).x0 - 14
+            style.fit(cell(at['name'], y - 0.17, str(row['Name']), S.name, align='left', weight='bold'), right)
+            if isinstance(row.get('Own'), str):
+                ax.plot(0.009, y - 0.17, 'o', markersize=style.MARK.dot, markeredgewidth=0, color=getattr(c, OWN_ROLES[row['Own']]))
+            kind = cell(at['name'], y + 0.2, TYPE_LABELS.get(row.get('Type'), 'Stock'), S.small, c.muted, 'left')
+            found = row.get('Situation')
+            if isinstance(found, dict):   # direction: up blue, down orange, undecided grey
+                end = ax.transData.inverted().transform((kind.get_window_extent(renderer).x1, 0))[0]
+                tail = f" {found['percent']}%" if found.get('percent') is not None else ''
+                words = f" · {situation_name({**found, 'percent': None})}"
+                below = cell(end, y + 0.2, words + tail, S.small, c.focus if found['direction'] > 0 else c.caution if found['direction'] < 0 else c.muted, 'left')
+                while len(words) > 12 and below.get_window_extent(renderer).x1 > right:
+                    words = words[:-1]
+                    below.set_text(words.rstrip() + '…' + tail)
+            if ratings:
+                risk, company = row['Risk'], row['Company']
+                cell(at['risk'], y, '–' if pd.isna(risk) else f'{int(risk)}/7', color=c.risk, align='center')
+                if isinstance(company, (tuple, list)):
+                    cell(at['company'], y - 0.17, company[0] + ('*' if company[2] else ''), S.small, align='left')
+                    cell(at['company'], y + 0.2, company[1], S.small, align='left')
+                else:
+                    cell(at['company'], y, '–', S.small, c.muted, 'left')
+            elif isinstance(row.get('Closes'), (list, tuple)):
+                style.spark(ax, *at['line'], y, row['Closes'])
+            cell(at['d1'], y, '–' if pd.isna(d1) else minus(f"{d1:+.2f} %"), S.name, style.signed(d1), weight='bold')
+            cell(at['d7'], y, '–' if pd.isna(d7) else minus(f"{d7:+.1f} %"), S.small, style.signed(d7))
+            activity = 0 if pd.isna(row['Chart Activity']) else int(row['Chart Activity'])
+            color, weight = style.activity(activity)
+            cell(1, y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
+    style.save(fig, output_path)
 
 PNL_ACTION_BAND = 0.5   # percentage points around the target weight without an action in the daily P&L
 
@@ -6146,7 +6056,7 @@ def pnl_action(weight, target):
     return 'INCREASE' if weight < target else 'DECREASE'
 
 
-def create_pnl_image(df, output_path, title='', subtitle='', dpi=200, amounts=None):
+def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     """Daily P&L of the own positions (crypto and stocks together) in the style of the daily screening:
     sorted by the share of your stocks (then crypto by value), total row at the bottom.
     df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
@@ -6155,7 +6065,8 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200, amounts=No
     (the user, 22/12/2026: instead of the bars of the 1d contribution).
     amounts=False (default with [privacy] telegram): no euro amount - the value column is the share of all
     positions in %, 1d and total P&L in % only."""
-    GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
+    c, S = style.colours(), style.SIZE
+    GREEN, RED, GREY, DARK = c.up, c.down, c.muted, c.ink
     if amounts is None:
         amounts = not privacy_telegram
     all_value = df['Value [€]'].sum()
@@ -6179,96 +6090,75 @@ def create_pnl_image(df, output_path, title='', subtitle='', dpi=200, amounts=No
     df = (df.assign(_order=order).sort_values(['_order', 'Value [€]'], ascending=False)
           .drop(columns='_order').reset_index(drop=True))
     rows = len(df)
-    fig, ax = plt.subplots(figsize=(7.6 if shares else 6.4, 1.4 + (rows + 1) * 0.42))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(rows + 2.7, -0.2)   # y downwards: title, header, rows, total row
-    ax.axis('off')
-
     if shares:
-        col = {'share': (0.075, 'right'), 'target': (0.165, 'right'), 'name': (0.185, 'left'),
-               'value': (0.53, 'right'), 'action': (0.615, 'center'), 'd1': (0.84, 'right'), 'total': (1.0, 'right')}
+        col = {'share': (0.075, 'right'), 'target': (0.165, 'right'), 'name': (0.19, 'left'),
+               'value': (0.56, 'right'), 'action': (0.655, 'center'), 'd1': (0.85, 'right'), 'total': (1.0, 'right')}
     else:
-        col = {'name': (0.01, 'left'), 'value': (0.50, 'right'), 'd1': (0.76, 'right'), 'total': (1.0, 'right')}
-    ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
-    ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
-    header_y = 1.0
-    for key, label in (('share', 'SHARE'), ('target', 'TARGET'), ('name', 'NAME'),
-                       ('value', 'VALUE' if amounts else 'OF ALL'), ('action', 'ACTION'),
-                       ('d1', '1D P&L'), ('total', 'TOTAL P&L')):
-        if key not in col:
-            continue
-        x, align = col[key]
-        ax.text(x, header_y, label, fontsize=PIC_SMALL, color=GREY, fontweight='bold', ha=align, va='center')
-    ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
-
+        col = {'name': (0.0, 'left'), 'value': (0.50, 'right'), 'd1': (0.76, 'right'), 'total': (1.0, 'right')}
+    heads = {'share': 'Share', 'target': 'Target', 'name': 'Name', 'value': 'Value' if amounts else 'Of all', 'action': 'Action',
+             'd1': '1D P&L', 'total': 'Total P&L'}
+    fig, ax, header_y = style.table(rows + 1.1, title, [(*col[key], heads[key]) for key in col], subtitle)
     renderer = fig.canvas.get_renderer()
 
     def money_cells(y, euro, pct, weight='bold'):
         # € value on top, % below in small print (1D and total)
         for key, value, percent in (('d1', euro[0], pct[0]), ('total', euro[1], pct[1])):
             if pd.isna(value):   # no 1d P&L for this row
-                ax.text(col[key][0], y, '–', fontsize=8.5, color=GREY, ha='right', va='center')
+                ax.text(col[key][0], y, '–', fontsize=S.body, color=GREY, ha='right', va='center')
                 continue
             if not amounts:   # the percentage alone, in the size of the amount
                 sign = '+' if percent > 0 else '−' if percent < 0 else ''
-                ax.text(col[key][0], y, f"{sign}{abs(percent):.2f} %", fontsize=8.5, color=pct_color(percent),
+                ax.text(col[key][0], y, f"{sign}{abs(percent):.2f} %", fontsize=S.body, color=pct_color(percent),
                         fontweight=weight, ha='right', va='center')
                 continue
-            ax.text(col[key][0], y - 0.13, euro_signed(value), fontsize=8.5, color=pct_color(value),
+            ax.text(col[key][0], y - 0.17, euro_signed(value), fontsize=S.body, color=pct_color(value),
                     fontweight=weight, ha='right', va='center')
             sign = '+' if percent > 0 else '−' if percent < 0 else ''
-            ax.text(col[key][0], y + 0.22, f"{sign}{abs(percent):.2f} %", fontsize=PIC_SMALL, color=pct_color(percent),
+            ax.text(col[key][0], y + 0.2, f"{sign}{abs(percent):.2f} %", fontsize=S.small, color=pct_color(percent),
                     ha='right', va='center')
 
     for i, row in df.iterrows():
-        y = header_y + 1 + i
+        y = header_y + 0.5 + i
+        if i:
+            style.rule(ax, y - 0.5)
         d1 = row['1d P&L [€]']
-        background = '#f7f7f7' if i % 2 else 'white'
-        ax.add_patch(mpatches.FancyBboxPatch((0, y - 0.42), 1, 0.84, boxstyle='round,pad=0,rounding_size=0.01',
-                                             facecolor=background, edgecolor='none', zorder=0))
-        name_text = ax.text(col['name'][0], y - 0.13, str(row['Name']), fontsize=9, color=DARK, fontweight='bold',
+        name_text = ax.text(col['name'][0], y - 0.17, str(row['Name']), fontsize=S.name, color=DARK, fontweight='bold',
                             ha='left', va='center')
-        ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row['Type'], 'Stock'), fontsize=PIC_SMALL,
+        ax.text(col['name'][0], y + 0.2, TYPE_LABELS.get(row['Type'], 'Stock'), fontsize=S.small,
                 color=GREY, ha='left', va='center')
-        value_text = ax.text(col['value'][0], y, value_cell(row['Value [€]']), fontsize=8.5, color=DARK,
+        value_text = ax.text(col['value'][0], y, value_cell(row['Value [€]']), fontsize=S.body, color=DARK,
                              ha='right', va='center')
         if shares:   # share of your stocks and target weight, '–' if none (orange: below the target)
             weight, target = row.get('Weight [%]', float('nan')), row.get('Target [%]', float('nan'))
             weight = 0.0 if pd.isna(weight) and pd.notna(target) else weight
             below = pd.notna(target) and weight < target - 0.05
-            colour = PIC_ORANGE if below else DARK if pd.notna(target) else GREY
-            ax.text(col['share'][0], y, '–' if pd.isna(weight) else f'{weight:.1f} %', fontsize=8, color=colour,
+            colour = c.caution if below else DARK if pd.notna(target) else GREY
+            ax.text(col['share'][0], y, '–' if pd.isna(weight) else f'{weight:.1f} %', fontsize=S.body, color=colour,
                     ha='right', va='center')
-            ax.text(col['target'][0], y, '–' if pd.isna(target) else f'{target:g} %', fontsize=8, color=colour,
+            ax.text(col['target'][0], y, '–' if pd.isna(target) else f'{target:g} %', fontsize=S.body, color=colour,
                     ha='right', va='center')
             action = pnl_action(weight, target)   # what brings the share to your own target
             if action:
-                ax.text(col['action'][0], y, action, fontsize=PIC_SMALL, color='white', fontweight='bold', ha='center',
-                        va='center', bbox=dict(boxstyle='round,pad=0.3', edgecolor='none',
-                                               facecolor=GREEN if action == 'INCREASE' else RED))
+                ax.text(col['action'][0], y, action, fontsize=S.small, color=GREEN if action == 'INCREASE' else RED,
+                        fontweight='bold', ha='center', va='center')
         # Long names must not run into the value: shorten with "…" until they fit
         gap = value_text.get_window_extent(renderer).x0 - 24
-        name = str(row['Name'])
-        while len(name) > 4 and name_text.get_window_extent(renderer).x1 > gap:
-            name = name[:-1]
-            name_text.set_text(name.rstrip() + '…')
+        style.fit(name_text, gap)
 
         money_cells(y, (d1, row['Total P&L [€]']), (row['1d P&L [%]'], row['Total P&L [%]']))
 
     # total row: sum of all positions, percentages relative to yesterday's value / cost
-    y = header_y + 1 + rows + 0.25
-    ax.plot([0, 1], [y - 0.55, y - 0.55], color='#bbbbbb', linewidth=0.8)
+    y = header_y + rows + 0.55
+    ax.plot([0, 1], [y - 0.55, y - 0.55], color=c.muted, linewidth=style.LINE.rule)
     value = df['Value [€]'].sum()
     d1 = df['1d P&L [€]'].sum()
     total = df['Total P&L [€]'].sum()
     yesterday, cost = value - d1, value - total
-    ax.text(col['name'][0], y, 'Total', fontsize=9, color=DARK, fontweight='bold', ha='left', va='center')
-    ax.text(col['value'][0], y, value_cell(value), fontsize=8.5, color=DARK, fontweight='bold', ha='right', va='center')
+    ax.text(col['name'][0], y, 'Total', fontsize=S.name, color=DARK, fontweight='bold', ha='left', va='center')
+    ax.text(col['value'][0], y, value_cell(value), fontsize=S.body, color=DARK, fontweight='bold', ha='right', va='center')
     money_cells(y, (d1, total), (d1 / yesterday * 100 if yesterday else 0.0, total / cost * 100 if cost else 0.0))
 
-    fig.patch.set_facecolor('white')
-    plt.savefig(output_path, dpi=dpi, bbox_inches='tight', facecolor='white')
-    plt.close(fig)
+    style.save(fig, output_path)
 
 
 def trading_statement_text(st):
@@ -6327,7 +6217,7 @@ def trading_statement_text(st):
                       '<blockquote expandable><b>Details</b>\n' + '\n'.join(lines) + '</blockquote>'] + notes)
 
 
-def create_pnl_chart(weekly, output_path, title='', dpi=200):
+def create_pnl_chart(weekly, output_path, title=''):
     """Trading result as a picture: on top three figures (realised in these weeks, unrealised if sold today,
     their sum), below them one bar per week for the realised result (sales and dividends, from transactions.csv)
     and, apart from the weeks, the column "Now" in light colour with a dashed outline for the open positions
@@ -6337,7 +6227,8 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
     weekly.attrs['sales'] = {week: [profit, ...]} splits each bar into one part per sale and
     weekly.attrs['open'] = [change, ...] the column "Now" into one part per open asset
     (same colour, white line between the parts, no names): gains upwards, losses downwards."""
-    GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
+    c = style.colours()
+    GREEN, RED, GREY, DARK = c.up, c.down, c.muted, c.ink
     realized = weekly['realized'].to_numpy(float)
     open_change = float(weekly['unrealized'].to_numpy(float)[-1])
     open_parts = weekly.attrs.get('open') or ([open_change] if abs(open_change) > 0.005 else [])
@@ -6350,17 +6241,17 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
         sign = '+' if value >= 0.5 else '−' if value <= -0.5 else '±'
         return ('≈ ' if about else '') + f"{sign}{abs(value):,.0f} €"
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.5))
-    fig.patch.set_facecolor('white')
-    ax.set_facecolor('white')
-    fig.text(0.03, 0.955, title, fontsize=11, color=DARK, fontweight='bold', va='center')
+    fig, ax = plt.subplots(figsize=(style.WIDTH, 4.5))
+    fig.patch.set_facecolor(c.canvas)
+    ax.set_facecolor(c.canvas)
+    fig.text(0.03, 0.94, title, fontsize=style.SIZE.title, color=DARK, fontweight='bold', va='center')
     # the three figures; "≈": the open positions are valued at the last price and not sold yet
     figures = (('Realised', realized.sum(), False), ('Unrealised · if sold today', open_change, True),
                ('Total', realized.sum() + open_change, bool(open_parts)))
     for x, (label, value, about) in zip((0.03, 0.36, 0.69), figures):
-        fig.text(x, 0.885, label, fontsize=8, color=GREY, va='center')
-        fig.text(x, 0.815, whole(value, about), fontsize=16, color=color(value), va='center')
-    fig.add_artist(plt.Line2D([0.03, 0.97], [0.755, 0.755], color='#dddddd', linewidth=0.8))
+        fig.text(x, 0.87, label, fontsize=style.SIZE.body, color=GREY, va='center')
+        fig.text(x, 0.805, whole(value, about), fontsize=style.SIZE.figure, fontweight='bold', color=color(value), va='center')
+    fig.add_artist(plt.Line2D([0.03, 0.97], [0.75, 0.75], color=c.rule, linewidth=style.LINE.rule))
 
     for i, week in enumerate(weekly.index):
         parts = sales_by_week.get(week) or ([realized[i]] if abs(realized[i]) > 0.005 else [])
@@ -6368,24 +6259,24 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
         heights = {True: 0.0, False: 0.0}
         for value in parts:
             up = value >= 0
-            ax.bar(i, value, bottom=heights[up], width=0.7, color=color(value), alpha=0.9, zorder=3,
-                   edgecolor='white', linewidth=0.8)
+            ax.bar(i, value, bottom=heights[up], width=0.7, color=color(value), alpha=style.ALPHA.strong, zorder=3,
+                   edgecolor=c.canvas, linewidth=style.LINE.rule)
             heights[up] += value
     # column "Now", one step apart from the weeks: one light part per open asset, gains up and losses down
     now = len(weekly) + 0.6
     ends = {True: 0.0, False: 0.0}
     for value in open_parts:
         up = value >= 0
-        ax.bar(now, value, bottom=ends[up], width=0.7, color=color(value), alpha=0.3, zorder=3,
-               edgecolor='white', linewidth=0.8)
+        ax.bar(now, value, bottom=ends[up], width=0.7, color=color(value), alpha=style.ALPHA.open, zorder=3,
+               edgecolor=c.canvas, linewidth=style.LINE.rule)
         ends[up] += value
     for end in ends.values():   # dashed outline: not realised yet
         if abs(end) > 0.005:
-            ax.bar(now, end, width=0.7, fill=False, zorder=4, edgecolor=color(end), linewidth=0.8,
-                   linestyle='--', alpha=0.7)
+            ax.bar(now, end, width=0.7, fill=False, zorder=4, edgecolor=color(end), linewidth=style.LINE.rule,
+                   linestyle='--', alpha=style.ALPHA.further)
     if open_parts:
-        ax.axvline(len(weekly) - 0.2, color='#dddddd', linewidth=0.8, zorder=1)
-    ax.axhline(0, color=GREY, linewidth=0.8, zorder=4)
+        ax.axvline(len(weekly) - 0.2, color=c.rule, linewidth=style.LINE.rule, zorder=1)
+    ax.axhline(0, color=GREY, linewidth=style.LINE.rule, zorder=4)
     low, high = min(ends[False], 0.0), max(ends[True], 0.0)
     for i, week in enumerate(weekly.index):   # stacked gains and losses can reach further than the sum
         parts = sales_by_week.get(week) or [realized[i]]
@@ -6397,7 +6288,7 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
 
     def label(x, value, end):
         ax.text(x, end + (pad * 0.14 if value >= 0 else -pad * 0.14), f"{value:+,.0f}".replace('-', '−'),
-                fontsize=PIC_SMALL, color=color(value), ha='center', va='bottom' if value >= 0 else 'top')
+                fontsize=style.SIZE.small, color=color(value), ha='center', va='bottom' if value >= 0 else 'top')
     # sum of each week at the end of its gains (or losses); empty weeks without a label
     for i, (week, value) in enumerate(zip(weekly.index, realized)):
         if abs(value) > 0.005:
@@ -6408,83 +6299,65 @@ def create_pnl_chart(weekly, output_path, title='', dpi=200):
     # a date under every second week, counted back from the current one
     ticks = [i for i in range(len(weekly)) if (len(weekly) - 1 - i) % 2 == 0]
     ax.set_xticks(ticks + ([now] if open_parts else []))
-    ax.set_xticklabels([f"{weekly.index[i]:%d/%m}" for i in ticks] + (['Now'] if open_parts else []), fontsize=8)
+    ax.set_xticklabels([f"{weekly.index[i]:%d/%m}" for i in ticks] + (['Now'] if open_parts else []), fontsize=style.SIZE.body)
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: minus(f"{v:,.0f} €")))
     for side in ('top', 'right', 'left'):
         ax.spines[side].set_visible(False)
-    ax.spines['bottom'].set_color('#dddddd')
-    ax.tick_params(colors=GREY, labelsize=8, length=0)
-    ax.grid(axis='y', color='#eeeeee', linewidth=0.6, zorder=0)
+    ax.spines['bottom'].set_color(c.rule)
+    ax.tick_params(colors=GREY, labelsize=style.SIZE.body, length=0)
+    ax.grid(axis='y', color=c.rule, linewidth=style.LINE.grid, zorder=0)
     ax.set_axisbelow(True)
-    handles = [mpatches.Patch(color=GREEN, alpha=0.9, label='Realised gain'),
-               mpatches.Patch(color=RED, alpha=0.9, label='Realised loss'),
-               mpatches.Patch(facecolor=GREY, alpha=0.3, edgecolor=GREY, linestyle='--',
-                              label='Unrealised (open positions, since the buy)')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, 0.005), ncol=3, fontsize=8,
+    handles = [mpatches.Patch(color=GREEN, alpha=style.ALPHA.strong, label='Realised gain'),
+               mpatches.Patch(color=RED, alpha=style.ALPHA.strong, label='Realised loss'),
+               mpatches.Patch(facecolor=GREY, alpha=style.ALPHA.open, edgecolor=GREY, linestyle='--',
+                              label='Unrealised, open positions')]
+    fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(0.012, 0.012), ncol=3, fontsize=style.SIZE.small, columnspacing=1.2,
                frameon=False, handlelength=1.2, labelcolor=GREY)
-    fig.subplots_adjust(top=0.71, left=0.13, right=0.97, bottom=0.14)
-    plt.savefig(output_path, dpi=dpi, facecolor='white')
-    plt.close(fig)
+    fig.subplots_adjust(top=0.71, left=0.13, right=0.97, bottom=0.155)
+    style.logo(fig, 1 - style.MARGIN / style.WIDTH, 0.035)
+    style.save(fig, output_path)
 
 
-def create_transactions_image(rows, output_path, title='', subtitle='', dpi=200):
+def create_transactions_image(rows, output_path, title='', subtitle=''):
     """Transactions (/transactions, /history) as a table in the style of the daily screening.
     rows: dicts with date (datetime), name, type ('crypto'/'stock'), action ('buy'/'sell'), amount (€), qty,
     optional price (per unit from the statement; without it amount / qty, fee included), fee (€, included in
     the amount) and wallet: wallet and fee shown small below the name."""
-    GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
+    c, S = style.colours(), style.SIZE
+    GREEN, RED, GREY, DARK = c.up, c.down, c.muted, c.ink
     rows = sorted(rows, key=lambda row: row['date'], reverse=True)   # newest first
     count = len(rows)
-    fig, ax = plt.subplots(figsize=(7.6, 0.95 + count * 0.42))   # wide: room for the names
-    ax.set_xlim(0, 1)
-    ax.set_ylim(count + 1.6, -0.2)   # y downwards: title on top, then header, then rows
-    ax.axis('off')
-
-    # columns (x position, alignment)
-    col = {'rank': (0.025, 'center'), 'date': (0.06, 'left'), 'name': (0.185, 'left'), 'action': (0.535, 'center'),
-           'qty': (0.69, 'right'), 'amount': (0.85, 'right'), 'unit': (1.0, 'right')}
-    ax.text(0.0, 0.25, title, fontsize=12, fontweight='bold', color=DARK, va='center')
-    ax.text(1.0, 0.25, subtitle, fontsize=7.5, color=GREY, va='center', ha='right')
-    header_y = 1.0
-    for key, label in (('rank', '#'), ('date', 'DATE'), ('name', 'NAME'), ('action', 'ACTION'),
-                       ('qty', 'QUANTITY'), ('amount', 'AMOUNT'), ('unit', 'PRICE/UNIT')):
-        x, align = col[key]
-        ax.text(x, header_y, label, fontsize=PIC_SMALL, color=GREY, fontweight='bold', ha=align, va='center')
-    ax.plot([0, 1], [header_y + 0.35, header_y + 0.35], color='#dddddd', linewidth=0.8)
-
+    col = {'rank': (0.0, 'left'), 'date': (0.045, 'left'), 'name': (0.19, 'left'), 'action': (0.52, 'center'),
+           'qty': (0.70, 'right'), 'amount': (0.855, 'right'), 'unit': (1.0, 'right')}
+    heads = {'rank': '#', 'date': 'Date', 'name': 'Name', 'action': 'Action', 'qty': 'Quantity', 'amount': 'Amount', 'unit': 'Price/unit'}
+    fig, ax, header_y = style.table(count, title, [(*col[key], heads[key]) for key in col], subtitle)
     renderer = fig.canvas.get_renderer()
     for i, row in enumerate(rows):
-        y = header_y + 1 + i
-        ax.add_patch(mpatches.FancyBboxPatch((0, y - 0.42), 1, 0.84, boxstyle='round,pad=0,rounding_size=0.01',
-                                             facecolor='#f7f7f7' if i % 2 else 'white', edgecolor='none', zorder=0))
-        ax.text(col['rank'][0], y, str(i + 1), fontsize=8, color=GREY, ha='center', va='center')
-        ax.text(col['date'][0], y, row['date'].strftime('%d/%m/%Y'), fontsize=7.5, color=GREY, ha='left', va='center')
+        y = header_y + 0.5 + i
+        if i:
+            style.rule(ax, y - 0.5)
+        ax.text(col['rank'][0], y, str(i + 1), fontsize=S.small, color=GREY, ha='left', va='center')
+        ax.text(col['date'][0], y, row['date'].strftime('%d/%m/%Y'), fontsize=S.small, color=GREY, ha='left', va='center')
         details = ' · '.join(part for part in (row.get('wallet') or '',
                                                f"fee {format_euro(row['fee'])}" if row.get('fee') else '') if part)
-        name_text = ax.text(col['name'][0], y - (0.14 if details else 0), str(row['name']), fontsize=9, color=DARK,
+        name_text = ax.text(col['name'][0], y - (0.17 if details else 0), str(row['name']), fontsize=S.name, color=DARK,
                             fontweight='bold', ha='left', va='center')
         if details:   # wallet and fee small below the name
-            ax.text(col['name'][0], y + 0.24, details, fontsize=PIC_SMALL, color=GREY, ha='left', va='center')
+            ax.text(col['name'][0], y + 0.2, details, fontsize=S.small, color=GREY, ha='left', va='center')
         buy = row['action'] == 'buy'
-        badge = ax.text(col['action'][0], y, 'BUY' if buy else 'SELL', fontsize=PIC_SMALL, color='white', fontweight='bold',
-                        ha='center', va='center', bbox=dict(boxstyle='round,pad=0.3', facecolor=GREEN if buy else RED,
-                                                            edgecolor='none'))
+        badge = ax.text(col['action'][0], y, 'BUY' if buy else 'SELL', fontsize=S.small, color=GREEN if buy else RED, fontweight='bold',
+                        ha='center', va='center')
         # Long names must not run into the action badge: shorten with "…" until they fit
         gap = badge.get_window_extent(renderer).x0 - 10
-        name = str(row['name'])
-        while len(name) > 4 and name_text.get_window_extent(renderer).x1 > gap:
-            name = name[:-1]
-            name_text.set_text(name.rstrip() + '…')
+        style.fit(name_text, gap)
         qty = f"{row['qty']:.8f}".rstrip('0').rstrip('.') if row['type'] == 'crypto' else f"{row['qty']:g}"
-        ax.text(col['qty'][0], y, qty, fontsize=8, color=DARK, ha='right', va='center')
-        ax.text(col['amount'][0], y, format_euro(row['amount']), fontsize=8.5, color=DARK, fontweight='bold',
+        ax.text(col['qty'][0], y, qty, fontsize=S.body, color=DARK, ha='right', va='center')
+        ax.text(col['amount'][0], y, format_euro(row['amount']), fontsize=S.body, color=DARK, fontweight='bold',
                 ha='right', va='center')
         unit_price = row.get('price') or (row['amount'] / row['qty'] if row['qty'] else 0.0)
-        ax.text(col['unit'][0], y, format_euro(unit_price), fontsize=7.5, color=GREY, ha='right', va='center')
+        ax.text(col['unit'][0], y, format_euro(unit_price), fontsize=S.small, color=GREY, ha='right', va='center')
 
-    fig.patch.set_facecolor('white')
-    plt.savefig(output_path, dpi=dpi, bbox_inches='tight', facecolor='white')
-    plt.close(fig)
+    style.save(fig, output_path)
 
 
 LOG_FILE = 'logfile.txt'
