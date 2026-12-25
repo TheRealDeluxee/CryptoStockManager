@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- Daily Screening and `/screening`: a dot before each asset you hold, green in profit, red in loss, yellow within 2 % of it
+
 ## [0.1.43b14] – 2026-12-25 (beta)
 
 ### Changed

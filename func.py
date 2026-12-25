@@ -5978,6 +5978,9 @@ PIC_SMALL = 7.5
 
 SECTOR_UNKNOWN = 'Sector unknown'
 PIC_HEADING = '#e6ebf2'   # the line with the name of a group
+PIC_YELLOW = '#e3a008'
+OWN_BAND = 2.0            # dot of an own position: yellow up to this total profit or loss in %, so that small moves change no colour
+OWN_COLOURS = {'green': PIC_GREEN, 'yellow': PIC_YELLOW, 'red': PIC_RED, 'grey': PIC_GREY}
 
 
 def stored_sector(symbol):
@@ -6003,11 +6006,19 @@ def table_groups(df):
     return groups if len(groups) > 1 else [(None, rows) for _, rows in groups]
 
 
+def own_colour(result):
+    """Colour of the dot of an own position from its total profit or loss in %; grey when it is not known."""
+    if result is None or pd.isna(result):
+        return 'grey'
+    return 'green' if result > OWN_BAND else 'red' if result < -OWN_BAND else 'yellow'
+
+
 def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     """Daily screening: by sector (table_groups), in a group sorted by 1d P&L, without a number or a colour for the first row
     (the user, 25/12/2026: it looked like a list of the best); 1d P&L also shown as a bar (green to the right, red to the left). Below each name its type
     (Stock, ETF, Crypto; column Type) and its situation (column Situation), if there is one.
-    With the columns Risk and Company (/screening) these two stand there instead of the bar."""
+    With the columns Risk and Company (/screening) these two stand there instead of the bar. Column Own: the colour of the dot
+    before an own position (own_colour), None without one."""
     GREEN, RED, GREY, DARK = PIC_GREEN, PIC_RED, PIC_GREY, PIC_DARK
 
     def pct_color(value):
@@ -6022,7 +6033,7 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
     ax.axis('off')
 
     # columns (x position, alignment)
-    col = {'name': (0.02, 'left'), 'price': (0.45, 'right'),
+    col = {'name': (0.027, 'left'), 'price': (0.45, 'right'),
            'bar': (0.48, 0.69), 'd1': (0.80, 'right'), 'd7': (0.89, 'right'), 'activity': (0.95, 'center')}
     ratings = 'Company' in df
     if ratings:
@@ -6066,6 +6077,8 @@ def create_table_image(df, output_path, title='', subtitle='', dpi=200):
 
         name_text = ax.text(col['name'][0], y - 0.13, row['Name'], fontsize=9, color=DARK, fontweight='bold',
                             ha='left', va='center')
+        if isinstance(row.get('Own'), str):   # left of the name, so that all names stay in one line
+            ax.plot([0.0135], [y - 0.13], marker='o', markersize=5.5, markeredgewidth=0, linestyle='none', color=OWN_COLOURS[row['Own']])
         kind_text = ax.text(col['name'][0], y + 0.22, TYPE_LABELS.get(row.get('Type'), 'Stock'),
                             fontsize=PIC_SMALL, color=GREY, ha='left', va='center')
         price_text = ax.text(col['price'][0], y, '–' if pd.isna(row['Piece [€]']) else format_euro(row['Piece [€]']), fontsize=8.5, color=DARK, ha='right', va='center')

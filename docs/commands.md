@@ -176,6 +176,8 @@ summary, whenever you want it, with Investment Risk and Company instead of the b
 **What you get back:** one picture with all assets, grouped by sector and inside a group sorted by the change of the
 day. It comes from the last daily analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
 
+A coloured dot before a name marks what you hold ([what the colours mean](alerts.md#daily-screening)).
+
 Two columns are not in the evening table:
 
 - **Risk:** the class of the [Investment Risk](glossary.md#investment-risk), 1 to 7: how much the price moved in the

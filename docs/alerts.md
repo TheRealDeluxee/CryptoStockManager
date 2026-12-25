@@ -1475,9 +1475,12 @@ Company instead of the bar ([Telegram commands](commands.md#screening)):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with today's change as a bar, 7-day change and Chart Activity (sample figures)">
+  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with a dot before own positions, today's change as a bar, 7-day change and Chart Activity (sample figures)">
 </picture>
 
+- **Dot before the name**: you hold this asset. Its colour shows your total profit or loss with dividends: green above
+  +2 %, red below −2 %, yellow in between, grey when the profit is not known at the moment. A red dot next to a green
+  change of the day means: up today, but still a loss since you bought. A buy or sale counts at once
 - **Groups**: the sectors of the stocks by name, then ETFs, commodities and crypto. `Sector unknown` holds stocks without
   a sector at Yahoo. With one group only there is no heading
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one

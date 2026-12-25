@@ -1907,6 +1907,7 @@ def screening_table(manager):
         numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk']
         table[numbers] = table[numbers].astype(float)
         table['Sector'] = sectors_of(manager, table)
+        table['Own'] = own_dots(manager, table)
     return table, runs
 
 
@@ -1929,6 +1930,27 @@ def positions_now(manager, frame, keys):
     return held
 
 
+OWN_LINE = (f'Dot – Your position, total profit or loss with dividends: green above +{func.OWN_BAND:g} %, red below '
+            f'−{func.OWN_BAND:g} %, yellow in between.')
+
+
+def own_dots(manager, table):
+    """The colour of the dot of each own position (func.own_colour) with the transactions as they are now, None without one."""
+    keys = {item.search: (kind, item.symbol.lower()) for kind, items in (('crypto', manager.crypto_items_hd), ('stock', manager.stock_items_hd))
+            for item in items}
+    try:
+        frame = table.copy()
+        held = positions_now(manager, frame, keys)
+    except (OSError, ValueError) as error:   # the table comes without dots
+        func.log_print(f'Daily Screening: transactions.csv could not be read: {error}', 'WARN')
+        return pd.Series(None, index=table.index, dtype=object)
+    colours = []
+    for _, row in frame.iterrows():
+        known = pd.notna(row['Piece [€]']) and pd.notna(row['Value [€]']) and row['Value [€]'] > 0   # not: an old or no price
+        colours.append(None if keys.get(row['Name']) not in held else func.own_colour(row['Total P&L [%]'] if known else None))
+    return pd.Series(colours, index=table.index, dtype=object)
+
+
 def day_text(run):
     """'25 Dec 2026, 09:31' of '25/12/2026 09:31:27'; without a time (a file of CaSa up to 0.1.43b12) only the day."""
     day, _, clock = run.partition(' ')
@@ -1944,7 +1966,7 @@ def screening_text(runs, frame):
     else:
         when = ' · '.join(f'{at} ({kind})' for kind, at in known)
     weak = any(isinstance(company, (tuple, list)) and company[2] for company in frame['Company'])
-    return (f'Data as of {when}\n\n'
+    return (f'Data as of {when}\n\n' + (f'{OWN_LINE}\n' if frame['Own'].notna().any() else '') +
             'Risk (1–7) – Historical price volatility over five years, 7 is the highest.\n'
             'Company – Quality (profit, safety, growth) and valuation (EV/EBITDA), compared with large companies of its sector.'
             f"{' * Weak balance sheet.' if weak else ''}\n"
@@ -3809,10 +3831,11 @@ class CryptoStockManager:
         if frames:
             frame = pd.concat(frames, ignore_index=True).sort_values('1d P&L [%]', ascending=False)
             frame['Sector'] = sectors_of(self, frame)
+            frame['Own'] = own_dots(self, frame)
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-            album.append((image_name, ''))
+            album.append((image_name, OWN_LINE if frame['Own'].notna().any() else ''))
         self._send_album(album, silent=state == 'silent')
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
             self.send_journal_report(scheduled)
