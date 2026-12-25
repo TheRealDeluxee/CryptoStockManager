@@ -14,13 +14,26 @@
 
 ## What is CaSa?
 
-**For long-term investors who want to stop checking prices all day.**
+**Talk to AI about your investments.**<br>
+Your portfolio. Your strategy. Your questions.
 
-CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram** message when something worth your attention happens. Each message says in plain words what changed, with a chart and the figures behind it.
+CaSa is for long-term investors who want to stop checking prices all day. It monitors your stocks, ETFs and cryptocurrencies and alerts you via **Telegram** when something deserves your attention.
 
-**You learn as you go.** With every message you read, you get to know the key terms, what the figures say and how to read a price move. No course, no textbook.
+**Want to understand what's happening?** Upload a CaSa file to an AI app such as ChatGPT or Claude. It brings together the key figures, chart data and your personal strategy, so the AI has the context to discuss your investments with you. Just ask in your own words, by voice or text:\*
 
-It runs on your own computer or a Raspberry Pi. Free and open source. No subscription. No automatic trading.
+- "Why did my stock drop today?"
+- "Is this an opportunity or a warning sign?"
+- "Does this company still fit my strategy?"
+- "What would change in my portfolio if I increased my position?"
+- "Can you explain that in simpler terms?"
+
+**Learn while you invest.** No need to work through complex tables, browse countless websites, watch hours of videos or take a course. Explore the questions that matter to you, with your own investments as examples, at your own pace.
+
+**CaSa keeps watch. You ask questions. You make the decisions.**
+
+Free and open source · Runs on your own computer or a Raspberry Pi · No automatic trading
+
+\*Voice input depends on your AI app. You decide what you upload; the file can contain your strategy and the shares of your portfolio.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/casa_demo.gif">
