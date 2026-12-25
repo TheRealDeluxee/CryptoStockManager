@@ -32,3 +32,4 @@ date;test;trials;counted;script
 25/12/2026;Entry rules of the profile balanced;16;planned: 6 single rules, 10 ways to buy, no rule proven to protect, buying in steps fails;entry_rules.py
 25/12/2026;Entry rules, extension;14;planned: breakout and ratio limits, steps, half size, against the world ETF, check on 81 new stocks, data not sufficient for every rule;entry_rules_more.py
 25/12/2026;Why the loss can be larger than planned;5;planned: stop order, two emergency orders, two smaller sizes, one emergency order holds the written limit for one of two ways to buy;stop_excess.py
+25/12/2026;Falls from the high, early turn at a support;4;planned: purchase after the early stage against the complete turn (all, after a fall of 20 %), depth as a hint of risk, own history of falls, all fail;early_turn.py, falls.py

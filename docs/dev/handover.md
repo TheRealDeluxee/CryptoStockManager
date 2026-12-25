@@ -20,6 +20,9 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in beta 0.1.43b19: brilliant white as the light page, name and logo below the charts, the time of an update that fits it
   (status.md). Not seen yet on the iPhone and the Pi. The new time shows from the second update on: the text comes from the running version.
 - New in 0.1.43b16: two faults of the strategy check and the word for insurers (status.md, first entries). To see on the Pi: the shares in the file, also right after an update.
+- On GitHub: the notes and two scripts of the test "Falls from the high and the early turn at a support" (backtesting.md, trials.csv, status.md). The new task of the strategy check is dropped, the old one is back; a copy is in
+  `evals/dropped_strategy_task/` (only local). The next backtest on the stored evenings: run the prices through `data_quality.check_prices` first
+  (wrong lows of the source, K6).
 - New in 0.1.43b12: eleven packages raised (status.md). To see on the Pi: **Update now** installs them, `/status` then says "Libs version ok".
 - Next idea of the user (25/12/2026, nothing built): CaSa works out the loss budget itself (percent of the portfolio value with a cap, first buy and whole position) and gives the AI only the amount. Show a short design first;
   amount and percent together give away the portfolio value.
@@ -30,10 +33,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
 - 1,838 tests pass (25/12/2026, about half a minute as eight processes).
+- New in beta 0.1.43b23: the picture "Portfolio balance" with its legend, Edit manually / Set manually, and `DEVELOP_AGAIN` shows the new strategy whole before the comparison (not tried with a real AI).
 - New in beta 0.1.43b22: `/strategy` as one page with a picture, Develop starts afresh, two additions to the AI files (Screening Guide, Strategy check); status.md, first entries. To see on the phone: the picture, Edit strategy;
   with a real AI app: the talk at the end of the strategy check and its `/strategy` message.
 - New in beta 0.1.43b21: the logos on the new page colours, names and pages of `/strategy` and the Screening Guide (status.md, first entries). To see on the phone: the page without a strategy, Edit strategy.
-- New in beta 0.1.43b23: the picture "Portfolio balance" with its legend, Edit manually / Set manually, and `DEVELOP_AGAIN` shows the new strategy whole before the comparison (not tried with a real AI).
 - New in beta 0.1.43b20: **Guide (File)** below `/screening` with a task of its own, **Define new strategy (File)** in `/strategy` (status.md). To see: a real AI answer to each; the user discusses both with ChatGPT.
 - Built, in no version yet: the chosen language stands out in the files for an AI app (status.md, first entry).
 - Does the Guide say "wait" too often? The rules explain much of it (25/12/2026, `decisions.md` "Entry rules"). The entry check is in 0.1.43b11: look at a real Guide answer with it.
