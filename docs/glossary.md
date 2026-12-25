@@ -1594,6 +1594,9 @@ grows too.
 - **Plus:** you hold more than planned.
 - **Minus:** you hold less than planned.
 - **0.0:** share and target are the same.
+
+The daily profit and loss says it in one word (column **Status**): `ABOVE`, `BELOW`, or `ON TARGET` when the difference is at most half a
+percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is above. The word is no order to buy or sell.
 - **`–`:** something is missing, for example you never set a target.
 
 **The trap.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether

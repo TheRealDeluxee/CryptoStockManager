@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b28] – 2026-12-25 (beta)
+
 ### Changed
 
 - Daily profit and loss: the name stands first, then share, target and the new column **Status** (`BELOW`, `ABOVE`, `ON TARGET`). It replaces **Action** with `INCREASE` / `DECREASE`, which read like advice to buy or sell; the limit of half a percentage point is the same
