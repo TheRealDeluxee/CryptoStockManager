@@ -8,7 +8,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
-- **New opening of the readme** (25/12/2026, the user's text, small changes agreed; on GitHub, in no version yet): "Understanding your investments can be as simple as using Telegram.", AI as an option; the short description on GitHub begins with "Talk to AI about your investments". The talk runs in the AI app, not in Telegram;
+- **New opening of the readme** (25/12/2026, the user's text, small changes agreed; on GitHub, in no version yet): "Understanding your investments can be as simple as using Telegram.", AI as an option; the short description on GitHub begins with the same sentence. The talk runs in the AI app, not in Telegram;
   the voice mode with a CaSa file was not tried. No other provider is named. The readme now says "no usage statistics", not "no tracking": other services see the IP address.
 - **Glossary: Share and target, Potential/risk ratio, Risk profile** (25/12/2026, the user's "Ja"; on GitHub, in no version yet), and the picture `docs/figures/portfolio_balance.png` in commands.md, drawn by
   `_archiv/docs_tools/draw_balance.py`. Linked from commands, configuration and features.
