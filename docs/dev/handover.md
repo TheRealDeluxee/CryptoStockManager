@@ -13,8 +13,9 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b14 (`beta-0.1.43b14`, 25/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b15 (`beta-0.1.43b15`, 25/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
+- New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
 - New in 0.1.43b12: eleven packages raised (status.md). To see on the Pi: **Update now** installs them, `/status` then says "Libs version ok".
 - Next idea of the user (25/12/2026, nothing built): CaSa works out the loss budget itself (percent of the portfolio value with a cap, first buy and whole position) and gives the AI only the amount. Show a short design first;

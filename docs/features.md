@@ -220,7 +220,7 @@ yours.
 | look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change, and the
-profit and loss of your positions with a total row. `/screening` shows the first table again at any time.
+profit and loss of your positions with a total row. `/screening` shows the first table again at any time. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>

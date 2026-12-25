@@ -4,7 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
-- **Dot before own positions** (25/12/2026, the user's wish; committed, in no version yet): `main.own_dots`, `func.own_colour`, `func.OWN_BAND` 2 %, in the evening table and `/screening`; the transactions count as they are now
+- **Dot before own positions** (25/12/2026, the user's wish; beta 0.1.43b15): `main.own_dots`, `func.own_colour`, `func.OWN_BAND` 2 %, in the evening table and `/screening`; the transactions count as they are now
   (`positions_now`), grey without a known profit, no dots when `transactions.csv` cannot be read.
 - **Daily Screening by sector, strategy overview removed** (25/12/2026, the user's wish; beta 0.1.43b14): `func.table_groups`, `main.sectors_of` (evening and `/screening`; nothing is loaded). Gaps
   of `/screening` are dashes, also for old prices (`daily_stale`); `screening_text` is the time and three lines. The overview of 0.1.43b13
