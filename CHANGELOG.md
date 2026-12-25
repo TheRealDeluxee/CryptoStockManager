@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Documentation
+
+- [Glossary](docs/glossary.md): three new entries for beginners, each with an example to recalculate: Share and target, Potential/risk ratio, Risk profile
+- [Telegram commands](docs/commands.md#strategy): a picture of **Portfolio balance** with sample figures, light and dark
+
 ## [0.1.43b23] – 2026-12-25 (beta)
 
 ### Changed

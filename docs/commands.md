@@ -609,7 +609,7 @@ you want it to be.
 /strategy
 ```
 
-**What you get back:** the picture **Portfolio balance** with one row per stock and ETF that has a target or that you hold: your target, the share now and the
+**What you get back:** the picture **Portfolio balance** ([explained with an example](glossary.md#share-and-target)) with one row per stock and ETF that has a target or that you hold: your target, the share now and the
 difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it how much of the 100 % is assigned and still
 free, and the buttons:
 
@@ -617,6 +617,13 @@ free, and the buttons:
 - **Edit manually**: change text, risk profile and targets yourself
 - **🤖 Develop new strategy (File)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
 - **⬅ Back**: the menu `/portfolio`
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/portfolio_balance.png">
+    <img src="figures/portfolio_balance.png" width="480" alt="Portfolio balance: four assets with target, share now and difference. World ETF 5 points below its target, Example Software 3 points above, Example Pharma on target, Example Energy without a target (sample figures)">
+  </picture>
+</p>
 
 The shares come from the last daily analysis. A target or share that is not known is `–`.
 
@@ -640,7 +647,7 @@ or a text without targets, are a strategy already: the page says what is missing
 Targets and risk profile stay as they are.
 
 **Risk profile**, on the same page, opens three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
-it. What they mean for the Guide: [Risk profile](configuration.md#risk-profile).
+it. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
 **🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
 

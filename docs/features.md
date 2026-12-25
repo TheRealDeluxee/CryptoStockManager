@@ -297,7 +297,7 @@ One file about your whole list for an AI app: it checks your strategy and your a
 How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → 🤖 Develop new strategy (File). The check also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
-Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile<br>
+Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile ([what it means](glossary.md#risk-profile))<br>
 How: `/strategy` → Edit manually → Risk profile
 
 A stop in CaSa is a message after the daily close, **not an order** at your broker.

@@ -729,7 +729,8 @@ buy (loss budget / (entry − stop)); without one it gives no euro amount. Comme
 #### Risk profile
 
 One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit manually** → **Risk profile**.
-Without the line the Guide answers without a profile.
+Without the line the Guide answers without a profile. In simple words, with an example: [Risk profile](glossary.md#risk-profile) and
+[Potential/risk ratio](glossary.md#potentialrisk-ratio).
 
 **What it changes.** The Guide rates the opportunity the same for everyone. Below it stands a second line, for example
 `For your profile (balanced): a small first part fits`. The four answers: a purchase fits, a small first part fits, no purchase

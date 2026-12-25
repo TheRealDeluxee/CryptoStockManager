@@ -29,7 +29,8 @@ The terms in the order in which a message shows them:
 - **In the chart:** [EMA 12 and 26](#ema-12-and-26) · [Bollinger Bands](#bollinger-bands) ·
   [Volume profile](#volume-profile) · [Chart patterns](#chart-patterns) · [Phases (beta)](#phases-beta)
 - **Your own position:** [FIFO](#fifo) · [P&L](#pl) · [Loss limit](#loss-limit) ·
-  [Buy zone, sell zone, stop](#buy-zone-sell-zone-stop) · [Strategy fit](#strategy-fit)
+  [Buy zone, sell zone, stop](#buy-zone-sell-zone-stop) · [Share and target](#share-and-target) ·
+  [Potential/risk ratio](#potentialrisk-ratio) · [Risk profile](#risk-profile) · [Strategy fit](#strategy-fit)
 - **The tests:** [Backtest](#backtest) · [Edge](#edge)
 - [Other lines of a message](#other-lines-of-a-message)
 
@@ -1570,6 +1571,97 @@ broker. More: [Configuration](configuration.md) and [Features](features.md#inves
 
 **Why did I get no stop alert at noon?** Suppose the plan stop is €90. The price dips to €88 and closes at €92. The daily close did not trigger that stop. A separate [loss limit](#loss-limit) may still have been crossed during the day.
 
+### Share and target
+
+Example: `Share / Target: 13.0 % / 10 %`. The line stands in messages about a stock or ETF with a target; the picture
+[Portfolio balance](commands.md#strategy) in `/strategy` shows all of them.
+
+**What it is.** The **target** is the part you want an asset to have, chosen by you. The **share** is the part it has now. Both count
+within your stocks and ETFs only: crypto and the money in your bank account are not in it.
+
+**An example.** Your stocks and ETFs are worth €10,000 together. €1,300 of it is one company. Its share is 13%. Your target is 10%.
+The difference is **+3**: you hold more than you planned.
+
+**Why "percentage points" and not "percent"?** From 10% to 13% is 3 percentage points. But €1,300 is 30% more than the planned
+€1,000. Both are true. CaSa shows the points.
+
+**How can a share grow when I bought nothing?** The price did it. You hold €1,000 of a company and €9,000 of other assets: 10%. The
+company doubles, the rest stays. Now it is €2,000 of €11,000: about 18%. It also works the other way: when the others fall, the share
+grows too.
+
+**How to read the difference**
+
+- **Plus:** you hold more than planned.
+- **Minus:** you hold less than planned.
+- **0.0:** share and target are the same.
+- **`–`:** something is missing, for example you never set a target.
+
+**The trap.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
+the company is good or the price is fair. You also do not have to sell to get closer to a target: new money for the other assets lowers
+the share as well. In the first example €3,000 more in the others makes it €1,300 of €13,000: 10%.
+
+### Potential/risk ratio
+
+Example: `Potential/risk ratio: 2.0:1`. The line stands in an answer of the [AI Guide](commands.md#ai-guide) when there is a plan with
+a stop.
+
+**What it is.** How much you could gain if your plan works, compared with how much you could lose if it does not. `2.0:1` means:
+twice as much room up as down.
+
+**An example.** You would buy at €100. You want to sell at €112. Your [stop](#buy-zone-sell-zone-stop) is at €94.
+
+- Room up: €112 − €100 = €12
+- Room down: €100 − €94 = €6
+- €12 ÷ €6 = 2, so **2:1**
+
+**Why does a higher price make it worse?** Take the same plan, but buy at €104. Now there is €8 room up and €10 room down: 0.8:1. The
+company is the same, only your entry is worse. That is one reason why the Guide can say "no purchase yet".
+
+**What the number says.** At 1:1 you risk as much as you can gain. At 2:1 one plan that works makes up for two that end at the stop,
+before costs: +€12 − €6 − €6 = €0. Many investors ask for 2:1 or more. That is a custom, not a law.
+
+**What CaSa does with it.** CaSa works out the number itself, the AI does not. With a [risk profile](#risk-profile) it compares the number with
+the limit of the profile. The exact value counts: 1.96:1 is not 2:1.
+
+**How is that different from R1/S1?** [R1/S1](#r1s1) measures the way to the next price areas in the chart. This ratio uses the prices of your plan:
+its entry, its sell zone and its stop. Without a sell zone the next resistance takes its place.
+
+**The trap.** Taking 5:1 for a good chance. The ratio measures distances, not how likely they are. A sell zone far away makes the
+number look great, but the price may never get there. And a price can jump below your stop overnight: then you lose more than planned.
+
+### Risk profile
+
+Example: `For your profile (balanced): a small first part fits`. The line stands in an answer of the [AI Guide](commands.md#ai-guide).
+
+**What it is.** A choice of yours: how careful should a new purchase be? There are three: cautious, balanced and risk-taking. You choose
+it in `/strategy`. Without a choice the line does not come.
+
+**How is that different from Investment Risk?** [Investment Risk](#investment-risk) describes the asset: how much its price moved. The risk profile
+describes you: how much of that you want to accept.
+
+**What each profile asks for**
+
+| Profile | Investment Risk | [Potential/risk](#potentialrisk-ratio) |
+|---|---|---|
+| Cautious | up to 4 of 7 | 2.5:1 or more |
+| Balanced | up to 5 of 7 | 2:1 or more |
+| Risk-taking | up to 7 of 7 | 1.5:1 or more |
+
+Each profile also says what the chart should show first and what to do shortly before quarterly results:
+[all rules](configuration.md#risk-profile).
+
+**An example.** A stock has risk class 6. The ratio of the plan is 2.2:1. With "balanced" the ratio is enough, but class 6 is above 5: at
+most a small first part fits. With "cautious" the purchase does not fit.
+
+**What is a "small first part"?** You buy only a part of what you planned and keep the rest of the money. If the price falls, less is at
+stake. How large the part is, you decide.
+
+**What it does not change.** The Guide rates the opportunity the same for everyone. Alerts come as before. Your own rules win over the
+profile.
+
+**The trap.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? The
+limits are rules of thumb. CaSa has not tested whether they lead to better results.
+
 ### Strategy fit
 
 Example: `Strategy fit: Limited (worth following only for a special opportunity)`. The line stands in an answer of the
@@ -1584,7 +1676,7 @@ years. The other way round, a cheap price does not make a company suit you.
 **The three lines, three questions**
 
 - **Opportunity:** is the situation attractive for the next three months?
-- **For your profile:** does a purchase today agree with your [risk profile](configuration.md#risk-profile) and your rules?
+- **For your profile:** does a purchase today agree with your [risk profile](#risk-profile) and your rules?
 - **Strategy fit:** does the company belong into your portfolio?
 
 **What it says**
@@ -1639,7 +1731,7 @@ More: [Features](features.md#stock-and-crypto-analysis)
 
 **Share / Target**<br>
 The share of a stock or ETF in your stocks against your target weight<br>
-More: [Features](features.md#investment-planning)
+More: [Share and target](#share-and-target)
 
 **Amount >1 year (crypto)**<br>
 The part of your holding that is older than one year<br>

@@ -8,6 +8,8 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
   setting `[pictures] mode` (in 0.1.43b17 with the page `/settings` -> Pictures); small price lines in the evening table (`daily_lines`). Checked: the geometry of the alarm chart equals the old one in four cases,
   no text cut off or on top of another in the tables, 0.1.42 and 0.1.43b16 read a `config.ini` with the new section. Not seen: a real phone, a drawing on the Pi.
   Still in the old look: the pictures and animations of the docs except `daily_summary` (second step), `trading_result.jpg`.
+- **Glossary: Share and target, Potential/risk ratio, Risk profile** (25/12/2026, the user's "Ja"; on GitHub, in no version yet), and the picture `docs/figures/portfolio_balance.png` in commands.md, drawn by
+  `_archiv/docs_tools/draw_balance.py`. Linked from commands, configuration and features.
 - **Develop new strategy shows the new one whole before the comparison** (25/12/2026, the user's "Ja"; beta 0.1.43b23; not tried with a real AI): `DEVELOP_AGAIN`. A verdict Keep / Adjust / Rebuild at the end of the strategy check was compared
   (`evals/keep_verdict/`, only local) and not taken over: 10 of 10 right verdicts against 8 of 10, the limit written down before was 3 more. The present task said "keep" in all six sound cases.
 - **The picture of `/strategy` is called "Portfolio balance"** (25/12/2026, the user's choice; beta 0.1.43b23), before "Strategy overview": it shows shares and targets, not the whole strategy.
