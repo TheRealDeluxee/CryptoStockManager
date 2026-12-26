@@ -238,6 +238,17 @@ CaSa is updated often. The stable version is **0.1.43**. New functions are tried
 - A restart no longer costs you an alert or a reminder: it follows afterwards.
 
 <details>
+<summary><b>In the test version only (beta)</b></summary>
+
+You get these with the next stable version, or now with the test version.
+
+- The Loss limit no longer gets lost when CaSa was off or had no prices: the next daily analysis checks the days in between, up to 7 days back.
+- The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it. A position whose analysis failed stays in the table with its last known value.
+- An animation explains the evening table column by column. The link below the table leads to it. The trading result of the last 13 weeks now has such a link, too.
+
+</details>
+
+<details>
 <summary><b>More updates in December 2026</b></summary>
 
 - Each chart names its asset, and the evening table shows a small price line of the last 30 days for each asset.

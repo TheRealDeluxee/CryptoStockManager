@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43"
+VERSION = "0.1.44b1"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -4515,7 +4515,7 @@ class CryptoStockManager:
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
-        message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}'
+        message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}\n{func.TRADING_RESULT_HELP}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
         return True
 

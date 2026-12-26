@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b1] – 2026-12-26 (beta)
+
+### Added
+
+- **Trading result of the last 13 weeks:** the link **How to read this chart** below it leads to the explanation
+
 ### Fixed
 
 - **Loss limit:** the alarm is no longer lost when CaSa was off, had no prices or could not send it. The next daily analysis checks the closes since the last check, up to 7 days back. Still below the limit: the alarm names the day. Recovered: one late note. Longer than 7 days: one message names the unchecked days. After this update a position that is already below your limit and was never reported sends one alarm

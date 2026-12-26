@@ -128,7 +128,7 @@ Ideas that are only built when a test or a precondition allows it.
   (`1×`, `2×`, `3×`).
 - [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,
   almost empty and red is bad.
-- [x] **Links to learn from:** a term in the trigger, a link below each table and one below the chart lead to the explanation; now and then a
+- [x] **Links to learn from:** a term in the trigger, a link below each table and each chart lead to the explanation; now and then a
   message holds one fitting question with a link to its answer.
 
 **Setup**
@@ -254,7 +254,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
 - [x] **No alarm lost in a restart:** an alarm, plan alert or date reminder stays in the folder `outbox` until Telegram
   has confirmed it. If CaSa restarts while Telegram cannot be reached, the message follows afterwards. Only when CaSa stops
-  while a message is being sent can it come twice; it then says so.
+  while a message is being sent can it come twice; it then says so. The Loss limit is also made up for after up to 7 days without an
+  analysis.
 - [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
   failing, and `/status` as a system check that names each issue with what to do.
 

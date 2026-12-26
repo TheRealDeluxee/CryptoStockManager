@@ -1,22 +1,23 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 25/12/2026.
+Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
-- **My Daily P&L: a missing 1D value is no zero** (26/12/2026, reported by the user; on GitHub, in no version yet). `func.day_total` (total row and log line), `main.price_of_today` (last price of an earlier day: no 1D; coins by the UTC day),
+- **Trading result with a link to its explanation** (26/12/2026, the user's wish; beta 0.1.44b1): `func.TRADING_RESULT_HELP` as the last line in `send_pnl_chart`. Not seen in the real Telegram.
+- **My Daily P&L: a missing 1D value is no zero** (26/12/2026, reported by the user; beta 0.1.44b1). `func.day_total` (total row and log line), `main.price_of_today` (last price of an earlier day: no 1D; coins by the UTC day),
   `main.pnl_rows` (an asset without a result keeps its last row). New `daily_last` in `daily_results.pkl` (an older CaSa ignores it, an older file is read). `/strategy` is unchanged: it shows no share while a stock has no result.
   Tests: `tests/test_daily_total.py` (13 of 19 failed on the old code). Not seen in the real Telegram. The Daily Screening and `/screening` follow the same rule
   (`main.without_earlier_days`, `evening_rows`: the day of the price against the day of the analysis, so `/screening` at the weekend keeps the values of Friday; `tests/test_screening_days.py`, 3 of 4 failed on the old code).
-- **`telegram_message.jpg` and `casa_demo.gif` drawn instead of recorded** (26/12/2026, the user's "Ja"; on GitHub, in no version yet): both showed old charts and texts. `draw_message.py` (private tools) takes text, chart and button from the program
+- **`telegram_message.jpg` and `casa_demo.gif` drawn instead of recorded** (26/12/2026, the user's "Ja"; beta 0.1.44b1): both showed old charts and texts. `draw_message.py` (private tools) takes text, chart and button from the program
   (`sample_alarm.py`: an invented stock whose averages really cross), draws phone and watch, light and dark; the film has a still picture for less motion and is about 1.3 MB instead of 8. `tests/test_message_picture.py` fails when the
   text of the message changes. Needs Microsoft Edge.
-- **Animated help for the Daily Screening** (26/12/2026, the user's "Ja" to the trial; on GitHub, in no version yet): `docs/figures/daily_screening.gif` and `.png` (light and dark) on alerts.md "Daily screening", in place of the still table there (features.md keeps it).
+- **Animated help for the Daily Screening** (26/12/2026, the user's "Ja" to the trial; beta 0.1.44b1): `docs/figures/daily_screening.gif` and `.png` (light and dark) on alerts.md "Daily screening", in place of the still table there (features.md keeps it).
   Drawn by `draw_table_help.py` (private tools) from the picture of `func.create_table_image`; the columns are found in the drawing. `tests/test_table_help.py` fails when the table or a text changes without a new animation. No change to the program or its messages:
   the link below the table already leads there. More tables only after the user has seen this page.
-- **The loss limit is made up for after a time without a check** (26/12/2026, the user's order; on `main`, in no version yet): `func.LOSS_LOOKBACK_DAYS`, `func.loss_crossed` (one condition for today and for later), `cl.CryptoStock.loss_since`, `_held_on`, `_loss_gaps`,
+- **The loss limit is made up for after a time without a check** (26/12/2026, the user's order; beta 0.1.44b1): `func.LOSS_LOOKBACK_DAYS`, `func.loss_crossed` (one condition for today and for later), `cl.CryptoStock.loss_since`, `_held_on`, `_loss_gaps`,
   `main._loss_checked`; memory: key `loss` of `sent_alarms.json` (an older CaSa ignores and drops it). A loss alarm in the outbox is never given up by age (`func.about_loss`). `tests/test_loss_catch_up.py`: 39 cases, 26 failed on the old code. Why: decisions.md.
-- **Alarm journal: Activity>6 without a result, old rules in lines of their own** (26/12/2026, the user's "Ja"; on `main`, in no version yet): `cl._journal_line`, `cl.OLD_RULE`. The file is unchanged.
+- **Alarm journal: Activity>6 without a result, old rules in lines of their own** (26/12/2026, the user's "Ja"; beta 0.1.44b1): `cl._journal_line`, `cl.OLD_RULE`. The file is unchanged.
 - **Glossary: Read more at Wikipedia** (26/12/2026, the user's "Ja"): 16 entries, 18 links, only on the page, none in Telegram. The articles were compared with the entries (as of 26/12/2026; long mathematical parts, mainly of Moving average, not in full). Left out on purpose: Double top and Head and
   shoulders (call a further move "highly likely"), Market profile (time, not volume), Average true range (another average), Risk-return ratio (another figure), Percentile rank (counts equal values by half), Risk appetite
   (about organisations), Income statement (the accounts of a company), Gap and Candlestick chart (no entry of their own here).
