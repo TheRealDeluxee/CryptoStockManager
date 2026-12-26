@@ -1577,6 +1577,10 @@ What to do: Correct the line named in the message
 The whole file cannot be read, e.g. the heading of a plan such as `[TSM]` was deleted. No plan is checked until it is corrected<br>
 What to do: Correct the line named in the message
 
+**"transactions.csv could not be read"**<br>
+A line is wrong, or more is sold than was bought. Your plans and stops are still checked, with your last known positions. Profit and loss is missing or wrong, and CaSa cannot start again until the file is corrected<br>
+What to do: Correct the line named in the message before you use `/restart` or `/update`
+
 **"assets.ini could not be read: …"**<br>
 A line in `assets.ini` is wrong<br>
 What to do: Correct the line named in the message

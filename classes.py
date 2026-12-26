@@ -2566,6 +2566,15 @@ def split_adjusted(rows):
     return result
 
 
+def checked_transactions():
+    """read_transactions, and for each asset that no more is sold than bought: such a line can be read, but the position would
+    silently be gone. Raises ValueError or OSError."""
+    rows = read_transactions()
+    for kind, symbol in sorted({(row['type'], row['symbol']) for row in rows if row['action'] != 'watchlist'}):
+        apply_transactions(CryptoStock(symbol, symbol, kind), rows)
+    return rows
+
+
 def held_assets(rows):
     """Assets you currently hold according to transactions.csv (bought minus sold quantity above zero),
     as a set of (type, symbol lower)."""
@@ -3612,13 +3621,12 @@ def check_transactions(assets=None):
     """(rows, FileProblem or None): every line of transactions.csv and, for each asset, that no more is sold than bought.
     assets: the assets of assets.ini, to name a position without prices."""
     try:
-        rows = read_transactions()
-        for kind, symbol in sorted({(row['type'], row['symbol']) for row in rows if row['action'] != 'watchlist'}):
-            apply_transactions(CryptoStock(symbol, symbol, kind), rows)
+        rows = checked_transactions()
     except (OSError, ValueError) as error:
         text, fix = transactions_problem(error)
         fix = fix.removeprefix('What to do: ').removesuffix(' CaSa does not change the file.')
-        return None, FileProblem('Transactions', [text, 'Until it is corrected, plans and stops are not checked.'],
+        return None, FileProblem('Transactions', [text, 'Your plans and stops are still checked, with your last known '
+                                                    'positions. CaSa cannot start again until this is corrected.'],
                                  fix[0].upper() + fix[1:])
     lost = sorted(symbol.upper() for kind, symbol in held_assets(rows) if assets is not None and (kind, symbol) not in assets)
     if lost:

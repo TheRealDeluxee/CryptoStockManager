@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b32"
+VERSION = "0.1.43b33"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -2673,6 +2673,7 @@ class CryptoStockManager:
             func.log_print(f"assets.ini: Binance pairs not written: {error}", 'WARN')
         self.crypto_items_hh, self.crypto_items_hd = crypto_hh, crypto_hd
         self.stock_items_hh, self.stock_items_hd = stock_hh, stock_hd
+        self.known_transactions = rows   # for the plan check, when the file is damaged later
         # Daily tables are kept: price, P&L and rating do not depend on the holdings.
         func.log_print(f"Loaded: {len(entries)} of {len(all_entries)} symbols in the alarm analysis, {len(rows)} transactions.")
 
@@ -4412,8 +4413,8 @@ class CryptoStockManager:
         """transactions.csv cannot be read: told once by whatever runs first (plan check, evening summary, trading result)."""
         what, todo = cl.transactions_problem(error)
         self._notify_once('transactions.csv', 'transactions.csv could not be read',
-                          f"{what}\nNo plan and no stop-plan is checked and no new profit and loss is worked out until this is "
-                          f"solved.\n{todo}")
+                          f"{what}\nYour plans and stops are still checked, with your last known positions. Until this is solved, "
+                          f"profit and loss is missing or wrong and CaSa cannot start again.\n{todo}")
 
     def _entry_problems(self, kind, file, problems):
         """One message per plan or date that is left out (cl.entry_problem_text); solved ones are forgotten."""
@@ -4468,12 +4469,12 @@ class CryptoStockManager:
             self._file_problem('planalert.ini', error)
             return
         try:
-            transactions = cl.read_transactions()
-            held = cl.held_assets(transactions)
-        except (OSError, ValueError) as error:
+            self.known_transactions = cl.checked_transactions()
+            self._notify_once('transactions.csv', '', None)   # readable (again)
+        except (OSError, ValueError) as error:   # a stop must not wait for it: the positions as last read (at the latest at the start)
             self._transactions_problem(error)
-            return
-        self._notify_once('transactions.csv', '', None)   # readable (again)
+        transactions = self.__dict__.get('known_transactions', [])
+        held = cl.held_assets(transactions)
         self._entry_problems('plan', 'planalert.ini', problems)
         self._long_term_check(all_plans)   # 5-year views: once a day, also when the 3-month plan has ended
         # 3-month plans: only plans with prices

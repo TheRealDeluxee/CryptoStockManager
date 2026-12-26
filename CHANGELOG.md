@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b33] – 2026-12-26 (beta)
+
+### Fixed
+
+- A damaged `transactions.csv` no longer stops the check of your plans and stops: CaSa goes on with your last known positions and names the line once. This also holds when a typing error sells more than you bought: before, a stop could then say that you do not hold the asset
+
 ## [0.1.43b32] – 2026-12-26 (beta)
 
 ### Changed

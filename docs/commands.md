@@ -520,7 +520,7 @@ runs. If there are none yet, CaSa says that they come with the next daily analys
   Target weights alone give no table here: without a position there is no profit or loss. They are in
   [`/strategy`](#strategy).
 - **`transactions.csv` cannot be read:** CaSa names the line and what to do. It never changes the file itself.
-  When a regular check finds it, the message comes once.
+  When a regular check finds it, the message comes once. Your plans and stops are still checked, with your last known positions.
 
 </details>
 

@@ -245,6 +245,7 @@ You get these with the next stable version, or now with the test version.
 - `/status` is now a system check (the file of `/report` names its result as well): it says whether everything works, and names each issue with what to do. It checks your settings and files, the services and keys, the analyses, the data CaSa loads at night and the daily jobs. What you have not set up is no issue.
 - When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
 - After deleting a plan or a date you are back in the list and can delete the next one.
+- When the file with your purchases is damaged, CaSa still checks your plans and stops and tells you which line to correct.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.
 - You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
 - `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".

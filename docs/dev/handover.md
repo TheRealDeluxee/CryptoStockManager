@@ -13,7 +13,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b32 (`beta-0.1.43b32`, 26/12/2026).
+- Newest stable release: 0.1.42 (`v0.1.42`, 24/12/2026). Newest beta: 0.1.43b33 (`beta-0.1.43b33`, 26/12/2026).
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).
@@ -32,12 +32,12 @@ personal here (holdings, names, amounts): the repo is public. Last update: 25/12
 - New in 0.1.43b9: a tap or command is tried again after a short network problem (status.md). To see on the Pi: `grep -a "try 2 of 3" data/logfile.txt`.
 - New in 0.1.43b8: `/notifications` with the state on each button and short lists for plans and dates (status.md); the plan rule "the plan alert does the watching" also for Guide (API); `/restart` keeps four notes that are said once
   (status.md, 25/12/2026, "Guide (API): the plan alert does the watching").
-- New in beta 0.1.43b28 (status.md, first entries; to see on the phone): the daily P&L with the name first and Status instead of Action, only "Data as of" below it, the first day without data. To decide before 0.1.43: a damaged `transactions.csv` stops the check of all plans and stops.
+- New in beta 0.1.43b28 (status.md, first entries; to see on the phone): the daily P&L with the name first and Status instead of Action, only "Data as of" below it, the first day without data. A damaged `transactions.csv` no longer stops plans and stops: in beta 0.1.43b33 (status.md, first entry).
 - `/status` as system check (status.md, first entry): in beta 0.1.43b29; to see in the real Telegram on the phone. The start reads `config.ini` with the same functions.
 - `/status` rearranged: in beta 0.1.43b30 (status.md).
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
-- 2,014 tests pass (25/12/2026, about half a minute as ten processes).
+- 2,038 tests pass (26/12/2026, about half a minute as ten processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -90,7 +90,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    To see on the Pi: the folder `data/outbox` is empty after an alarm.
 2. **Clean-up, an own "Ja" for each step:** the split rules are in use since 25/12/2026; the tests are tidied (status.md, "Tests tidied"); open are
    (3) remove dead code of the program, (5) an age limit for the conversions of old files, only when the user sets it.
-3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. commands, configuration, installation, faq and project-structure against the program (eleven places corrected), the other pages as well (twelve). the review of the code (five faults, corrected in beta 0.1.43b26, status.md, first entry). Next: about a day of 0.1.43b32 on the Pi without a fault, then propose the release; with the release "Latest Version" and the beta block of the readme. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
+3. **Before a stable version (0.1.43 asked for by the user on 25/12/2026, not released):** level 3 of the private `release.md`; done so far: tests, security review, keys, packages, files of the PC and the Pi. commands, configuration, installation, faq and project-structure against the program (eleven places corrected), the other pages as well (twelve). the review of the code (five faults, corrected in beta 0.1.43b26, status.md, first entry). Pi log read 26/12/2026: no error, but it still ran 0.1.43b30 and no alarm had come. Next: 0.1.43b33 on the Pi over a trading day (Monday 28/12/2026, evening), then propose the release; with the release "Latest Version" and the beta block of the readme. Pillow has an open finding in `ImageMath` without a fix (22/12/2026); CaSa uses Pillow only through
    matplotlib and not that part. Look again and raise it when a fix is out.
 4. **Real Guide answers, read with the user** (API about 0.30 USD each, nine answers about 2.70 USD, ask first). API: plan block, "No purchase yet:", the day to
    check again, the line about the risk profile. File: one for a held stock, with a complete entry pattern (an optional retest is never a missing part). Then
@@ -106,6 +106,9 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      trading result, `/report` with its file, "Install tested versions", "Back to stable", the version question of `install_casa.bat`.
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
+   - **Links to learn from, stage 1** (26/12/2026): built only in the separate copy `.claude/worktrees/learn-links` (branch `learn-links`, no commit; its tests lie there too, changed ones
+     included). Not part of 0.1.43; the user's "Ja" (26/12/2026): planned for the first beta after 0.1.43.
+     Each question at most once in 30 days. Its tests: 2,031 passed, 1 skipped (26/12/2026). Taking it over: public files and tests, then commit in both stores on the user's word. Stage 2 (basics) and 3 (Wikipedia) not begun.
    - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step, the pictures of
      the docs (blue price line, status.md): done, on GitHub. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
