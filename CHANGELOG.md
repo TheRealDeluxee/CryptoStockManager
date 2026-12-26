@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b5] – 2026-12-26 (beta)
+
+### Fixed
+
+- **`/portfolio` → Strategy** opens the page again. In 0.1.44b4 the button answered "The last line END is missing"; the saved strategy was not touched
+
 ## [0.1.44b4] – 2026-12-26 (beta)
 
 ### Changed

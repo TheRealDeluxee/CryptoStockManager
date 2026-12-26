@@ -1895,8 +1895,9 @@ async def _cmd_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     for other in ('trade', 'event', 'plan', 'strategy'):   # only one guided input at a time
         context.user_data.pop(other, None)
-    pasted = (update.message.text or '').strip('` \n').partition('\n')[2]
-    if cl.is_strategy_block(pasted):
+    first, _, pasted = (update.message.text or '').strip('` \n').partition('\n')
+    # only below the typed command: after a tap in /portfolio the message is the menu, and its lines ("Profit and loss: ...") look like a block
+    if first.lower().startswith('/strateg') and cl.is_strategy_block(pasted):
         await _strategy_block(update, context, pasted)
         return
     try:

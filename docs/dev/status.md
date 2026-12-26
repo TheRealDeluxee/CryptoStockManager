@@ -4,6 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Button Strategy in `/portfolio` said "END is missing"** (26/12/2026, reported by the user in 0.1.44b4; beta 0.1.44b5). `_cmd_strategy` also runs after a tap, its message is then the menu, and "Profit and loss: ..." matched the wider `cl.is_strategy_block`. Now only below a typed `/strategy`.
+  The stand-in of a tap had an empty text; `test_no_menu_text_is_read_as_input` taps every button of the three menus with the real text.
 - **Develop strategy (File): four faults repaired, "Beta" on it and on the Screening Guide (File)** (26/12/2026, the user; beta 0.1.44b4). `func.single_reached` (a target of 99 is reached when the asset is everything), `cl.is_strategy_block` (a block is
   recognised by any "word:" line or END), `cl.parse_strategy_block` (text below END is left out and said in the preview), `DEVELOP_TASK` says BELOW. Tests: `tests/test_strategy_develop.py`, 8 failed on the old code. Not seen in the real Telegram.
   New `DEVELOP_TASK` and `DEVELOP_AGAIN` (the user's "Ja", 26/12/2026): advise first, five to seven questions, a proposal in two messages, rules of about 1,200 characters. In sixteen simulated conversations with five invented users 31 instead of 70 questions and rated
