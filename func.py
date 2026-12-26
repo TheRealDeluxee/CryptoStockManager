@@ -5372,6 +5372,11 @@ PNL_HELP = doc_link('How to read this table', 'alerts.md', 'your-daily-pl')
 DAILY_SCREENING_HELP = doc_link('How to read this table', 'alerts.md', 'daily-screening')
 SCREENING_HELP = doc_link('How to read this table', 'commands.md', 'screening')
 TRADING_RESULT_HELP = doc_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
+STRATEGY_HELP = doc_link('How to read this picture', 'commands.md', 'strategy')
+TRANSACTIONS_HELP = doc_link('How to read this table', 'commands.md', 'transactions')
+STATUS_HELP = doc_link('How to read this page', 'commands.md', 'status')
+JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
+GUIDE_JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'guide_journalcsv-created-automatically')
 
 # The trigger of a signal leads to its explanation. code: (the linked words, None = all of them; place in the glossary)
 TRIGGER_LINKS = {'121': ('5-day trend line', 'roc5-and-vroc5'), '321': ('5-day trend line', 'roc5-and-vroc5'),

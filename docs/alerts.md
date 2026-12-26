@@ -1449,7 +1449,31 @@ daily analysis.
 
 ### Your daily P&L
 
-The profit and loss of each position you hold, with a total row. Some of its columns:
+The profit and loss of each position you hold, with a total row. The animation explains it step by step (one minute, then it starts again):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_pnl.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_pnl.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_pnl.gif">
+    <img src="figures/daily_pnl.gif" width="480" alt="Animation How to read My Daily P&amp;L, seven steps with invented figures: one row per position, Share and Target, Status, 1D P&amp;L, the dash, Total P&amp;L, the total row">
+  </picture>
+</p>
+
+<details>
+<summary>The seven steps as text</summary>
+
+1. **One row per position.** What you hold: stocks and ETFs with the largest share first, then crypto. The last row adds everything up.
+2. **Share and Target.** Share is the part of your stocks and ETFs. Target is the weight you set yourself. Crypto does not count here: a dash.
+3. **Status.** Example Software has 30% and its target is 40%: BELOW. It names the difference and is no order to buy or sell.
+4. **1D P&L.** What the position gained or lost today, in euro and in percent. Example Software is up 2.04%, Bitcoin down 1.96%.
+5. **The dash.** There is no price of today yet, for example at the weekend or on a holiday. 0.00 € would mean: the price has not moved.
+6. **Total P&L.** Your gain or loss since you bought, with estimated dividends. Example Software is up today and still down 7.69%.
+7. **The total row.** 1D: 3 of 4 means: today counts three of your four positions, one has no price of today yet. Total P&L counts all four.
+
+</details>
+
+**Some columns in detail**
 
 **Share**<br>
 The share of each stock and ETF in your stocks, orange when the status is `BELOW`; `–` for crypto (not part of your stocks)
@@ -1540,10 +1564,30 @@ The animation explains the table column by column (one minute, then it starts ag
 Once a week (Sunday 12:00, `config.ini` `[schedule]` `trading_result`) and with `/portfolio`: your profit or
 loss from sales, week by week (from `transactions.csv`, FIFO: the oldest buy counts as sold first).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="dark/trading_result.jpg">
-  <img src="trading_result.jpg" alt="Trading result of the last 13 weeks: three figures on top, realised profit per week as bars, the open positions as the column &quot;Now&quot; (sample figures)">
-</picture>
+The animation explains the picture step by step (one minute, then it starts again):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/trading_result.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/trading_result.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/trading_result.gif">
+    <img src="figures/trading_result.gif" width="480" alt="Animation How to read the trading result, six steps with invented figures: the whole picture, one bar per week, several sales in one week, the column Now, the three figures, putting it together">
+  </picture>
+</p>
+
+<details>
+<summary>The six steps as text</summary>
+
+1. **Your trading at a glance.** What your sales brought in the last 13 weeks, and what your open positions would bring today.
+2. **One bar per week.** The result of sales and dividends: a gain points up, a loss down. The date is the Monday. No bar: nothing was realised.
+3. **Several sales in one week.** In the week of 09/11 two sales won 210 € and one lost 30 €. The lines split the bar, +180 is the sum.
+4. **The column Now.** Your open positions if sold today, one part per asset. It counts since you bought them, not only these 13 weeks.
+5. **The three figures.** Realised is the sum of the bars, Unrealised is the column Now. The sign ≈ means: it rests on the latest prices.
+6. **Putting it together.** Of the total of 548 € only 338 € are realised. The other 210 € can still change every day. It is no forecast.
+
+</details>
+
+**In detail**
 
 - **Three figures on top**: *Realised* is the sum of the bars of these 13 weeks. *Unrealised* is the profit or
   loss of your open positions if sold today, counted since their buys (not only these 13 weeks). *Total* is the

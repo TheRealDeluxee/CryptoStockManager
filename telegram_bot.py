@@ -1661,7 +1661,8 @@ def _strategy_view():
     text = ("<b>Your strategy</b>\n"
             + (f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n" if targets else 'Targets: none yet (Edit manually)\n')
             + f"Risk profile: {cl.read_risk_profile() or 'none'}\n"
-            + ('Your rules: saved' if own_text else 'Your rules: none yet. Write them under Edit manually, or work them out with Develop new strategy.'))
+            + ('Your rules: saved' if own_text else 'Your rules: none yet. Write them under Edit manually, or work them out with Develop new strategy.')
+            + f'\n{func.STRATEGY_HELP}')
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')],
                                        [InlineKeyboardButton('Edit manually', callback_data='strat|+text')],
                                        [InlineKeyboardButton('🤖 Develop new strategy (File)', callback_data='strat|+define')],
@@ -1689,7 +1690,7 @@ async def _strategy_page(message, user_data):
         if os.path.exists(path):
             os.remove(path)
     user_data['strategy_shown'] = targets   # the way back draws again only when a target has changed since
-    await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
+    await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 
 def _no_strategy_view():
@@ -1922,7 +1923,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
-        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
+        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
         return
     if choice == '+block|save':   # the strategy of an AI app
         block = (context.user_data.pop('strategy', None) or {}).get('block')
@@ -3928,7 +3929,8 @@ async def _reply_transactions_table(update, rows, title):
             cl.use_picture_mode()   # this process draws for itself
             await asyncio.to_thread(func.create_transactions_image, part, path, name, subtitle)
             with open(path, 'rb') as photo:
-                await update.message.reply_photo(photo=photo)
+                last = {'caption': func.TRANSACTIONS_HELP, 'parse_mode': 'HTML'} if number == len(parts) else {}
+                await update.message.reply_photo(photo=photo, **last)
         finally:
             if os.path.exists(path):
                 os.remove(path)

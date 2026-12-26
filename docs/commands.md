@@ -618,7 +618,7 @@ Shows your recorded transactions as a table image.
 
 **What you get back:** all your transactions as a table in the style of the daily screening, newest first, with
 the number of transactions and the sums bought and sold (and the fees, when recorded). 40 rows fit on one image;
-more are sent as several images. Below the table are the buttons **🟢 Buy**, **🔴 Sell** and **Sell all** (the
+more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy**, **🔴 Sell** and **Sell all** (the
 same as [`/record`](#record)), **One asset** (then one button per asset you have traded) and **⬅ Back** to the
 menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
@@ -650,7 +650,7 @@ you want it to be.
 
 **What you get back:** the picture **Portfolio balance** ([explained with an example](glossary.md#share-and-target)) with one row per stock and ETF that has a target or that you hold: your target, the share now and the
 difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it how much of the 100 % is assigned and still
-free, and the buttons:
+free, a link to this explanation, and the buttons:
 
 - **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
 - **Edit manually**: change text, risk profile and targets yourself
@@ -1153,7 +1153,7 @@ Then one message:
    your alarms or the next start comes first, what passes by itself last.
 3. **The checklist** in four groups: Configuration, Services, Operation and Optional features.
 4. **Log:** how many errors, warnings and network problems it holds.
-5. **Last checked:** the time of the check.
+5. **Last checked:** the time of the check, and a link to this explanation.
 
 | Mark | Meaning |
 |---|---|

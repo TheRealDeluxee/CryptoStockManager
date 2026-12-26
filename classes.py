@@ -4149,17 +4149,11 @@ def journal_report(path=JOURNAL_PATH):
                      f"{number(e['excess_60']):>6}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Alarm journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
-            f"n = alarms. weeks = weeks with a {final}-day result / weeks with alarms (alarms of one week count "
-            f"once: they often come from the same market move). 20d / 60d = average change after 20 and 60 "
-            f"trading days (crypto: days) compared with the market (stocks: their index, crypto: Bitcoin, both "
-            f"in euro), after {JOURNAL_COSTS:g} % costs, in percentage points: + = better than the market (sell "
-            f"alarms: + = fell more than the market). Activity>6 has no direction, so no result."
-            + (" (old) = the rule before 0.1.42." if any(key.endswith(OLD_RULE) for key in stats) else '') + "\n"
             f"{waiting} alarms still waiting for their {final}-day result.")
     if min((e[f'done_{final}'] for code, e in stats.items() if code not in NO_DIRECTION), default=JOURNAL_MIN_WEEKS) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
                  f"before drawing conclusions.</i>")
-    return text
+    return f'{text}\n{func.JOURNAL_HELP}'
 
 
 # ── Pattern labels (folder pattern_labels) ────────────────────────────────
@@ -4603,15 +4597,7 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
                          f"{number(e['excess_13w']):>6}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Guide journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"
-            f"n = Guide answers (a second answer for the same asset and close replaces the first). weeks = weeks "
-            f"with a {final}-week result / weeks with answers (answers of one week count once). 4w / 13w = "
-            f"average change of the asset 4 and 13 weeks after the answer compared with its market (stocks: "
-            f"their index, crypto: Bitcoin, both in euro), in percentage points."
-            + (f" low = the average lowest close on the way to the {final}-week result, in % of the price of the "
-               f"answer. A useful rating shows Attractive above Balanced above Unattractive." if rated else '')
-            + (" Verdict = the decision words of the answers up to 0.1.35: useful calls show Buy and Add above "
-               "Wait, and Reduce below Hold." if words else '')
-            + f"\n{waiting} answers still waiting for their {final}-week result.")
+            f"{waiting} answers still waiting for their {final}-week result.")
     stops = [row.get('stop_hit') for row in read_guide_journal(path)
              if row.get('method') == '2' and row.get('stop') and row.get('stop_hit')]
     if stops:   # a good end result can hide a plan that ended on the way
@@ -4632,7 +4618,7 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
     if min(e[f'done_{final}w'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per verdict "
                  f"before drawing conclusions.</i>")
-    return text
+    return f'{text}\n{func.GUIDE_JOURNAL_HELP}'
 
 
 def apply_transactions(asset, rows):

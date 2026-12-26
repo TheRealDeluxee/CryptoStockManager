@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.44b2"
+VERSION = "0.1.44b3"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -3145,7 +3145,7 @@ class CryptoStockManager:
                       for part in parts if part.startswith(tuple(prefix for prefix, _ in labels)))]
         head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}", *channel_lines(str(self.version)),
                 '', '<b>Computer</b>', *map(html.escape, computer)]
-        end = ['', f"Last checked: {now:%d %b %Y, %H:%M}"]
+        end = ['', f"Last checked: {now:%d %b %Y, %H:%M}", func.STATUS_HELP]
         figures = '\n'.join(['<b>Log</b>', *map(html.escape, details['Log'])]) if details['Log'] else ''
         text = status_text(checks, head, end, figures)
         # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
@@ -3574,7 +3574,7 @@ class CryptoStockManager:
                            phase_df=item.phase_days(full), asset_name=name)
         days = 'trading days' if asset_type == 'stock' else 'days'
         message = f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart · {len(chart)} {days}"
-        func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
+        func.pushover_image(image_name, message, delete_after_send=True, html_format=True, chart_help=True)
 
     def hour_chart(self, symbol, asset_type):
         """Button "Hourly chart" below /analyse: the last 100 trading hours, built like the daily chart (zones and volume
@@ -3609,7 +3609,7 @@ class CryptoStockManager:
                  "Each candle shows one hour. The body shows open to close, the wick shows low to high. Green means close ≥ open, "
                  "red means close &lt; open. The latest candle may still change." if candles else
                  "A line instead of candles: only one price per hour is available at the moment."]
-        func.pushover_image(image_name, '\n\n'.join(parts), delete_after_send=True, html_format=True)
+        func.pushover_image(image_name, '\n\n'.join(parts), delete_after_send=True, html_format=True, chart_help=True)
 
     def _ai_question(self, symbol, asset_type, extras=None, origin=None):
         """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""
@@ -4451,7 +4451,7 @@ class CryptoStockManager:
             album.append((image_name, note))
             return
         message = data_line(self) + (f'\n{note}' if note else '')
-        func.pushover_image(image_name, message, delete_after_send=True)
+        func.pushover_image(image_name, f'{html.escape(message, quote=False)}\n{func.PNL_HELP}', delete_after_send=True, html_format=True)
 
     def send_trading_result(self):
         """Trading result chart of the last 13 weeks, once a week (config.ini [schedule] trading_result); on,

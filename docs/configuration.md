@@ -1392,7 +1392,7 @@ never sees them. The file is private and not part of the repository.
 - Several answers for one asset with the same rating follow the same price: the report says how many such repeats
   it holds.
 - The column `method` tells the rows apart: `2` is the rating; rows with `1` hold a decision word (Buy, Wait,
-  Hold ...) and the report lists them in a table of their own.
+  Hold ...) and the report lists them in a table of their own. Useful calls show Buy and Add above Wait, and Reduce below Hold.
 - Assets outside the alarm analysis (off in `assets.ini`) are recorded too: CaSa loads their prices for the answer
   and for the results.
 - An answer is not recorded when it has no line `Opportunity: ...` or no prices can be loaded.

@@ -4,6 +4,11 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Animations for My Daily P&L and the trading result, link below every output** (26/12/2026, the user; beta 0.1.44b3): `docs/figures/daily_pnl.gif`, `trading_result.gif`
+  (`KINDS` in `draw_table_help.py`; the invented weeks are `draw_chart.trading_result`).
+  All outputs checked: the link was also missing below `/status`, `/transactions` (caption of the last picture), the yearly and hourly chart, the P&L table alone and both monthly reports
+  (`STATUS_HELP`, `TRANSACTIONS_HELP`, `JOURNAL_HELP`, `GUIDE_JOURNAL_HELP`, `chart_help=True`); the monthly reports lost their explanation of the columns, their results stayed.
+  `test_every_picture_table_and_report_has_its_explanation` fails for a new picture without a link. `trading_result.jpg` stays on features.md. Not seen in the real Telegram and on GitHub.
 - **Below every table only the time of the data** (26/12/2026, the user; beta 0.1.44b2): `style.table_key` draws the key of the dots and the star
   into the picture; `main.data_line` and `screening_text` give the one line for all tables of the daily analysis; `OWN_LINE` and the notes of the daily P&L are gone. A held stock
   without any result is now a row with `–` before the first stock analysis too. Yearly chart: one line. The text of the hourly chart is the user's own wording of 24/12/2026 and stays until they decide.

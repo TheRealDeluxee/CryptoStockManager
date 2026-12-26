@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b3] – 2026-12-26 (beta)
+
+### Added
+
+- **The link to the explanation** is now also below `/strategy`, `/status`, `/transactions`, the yearly and the hourly chart and the monthly report
+
+### Changed
+
+- **Monthly report:** shorter, the columns are explained behind the link
+
+### Documentation
+
+- [Your daily P&L](docs/alerts.md#your-daily-pl) and [Trading result](docs/alerts.md#trading-result-of-the-last-13-weeks): an animation each, with the steps as text below it
+
 ## [0.1.44b2] – 2026-12-26 (beta)
 
 ### Changed
