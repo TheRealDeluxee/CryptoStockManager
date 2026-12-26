@@ -82,7 +82,7 @@ _NOT_NETWORK = {'BadRequest'}   # Telegram: a subclass of NetworkError, but the 
 _NETWORK_TEXT = re.compile(r'timed? ?out|connection (?:aborted|reset|refused)|could not resolve|name resolution|'
                            r'temporary failure in name|network is unreachable|no route to host|remote end closed|'
                            r'failed to establish a new connection|bad gateway|service unavailable|gateway time|'
-                           r'curl: \((?:6|7|28|35|52|55|56)\)', re.IGNORECASE)
+                           r'curl: \((?:6|7|16|18|28|35|52|55|56|92|95|96)\)', re.IGNORECASE)
 YAHOO_HOST = 'query2.finance.yahoo.com'   # the server of yfinance's price requests
 YAHOO_EMPTY_WAITS = (15, 60)   # seconds after the 1st and 2nd empty answer while Yahoo can be reached; then no more tries
 

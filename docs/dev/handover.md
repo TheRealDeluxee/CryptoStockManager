@@ -14,6 +14,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
+- **Broken connection to Yahoo shown as an error in `/status`:** repaired and pushed, goes out with the next version (status.md, first entry).
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
 - **Three small faults found by the review before 0.1.44:** repaired in 0.1.45 (status.md).
 - `pip-audit` 26/12/2026: Pillow 13.0.0, CVE-2026-137940 (ImageMath, crafted TIFF), no newer version yet; CaSa does not use ImageMath and opens no foreign pictures.
@@ -60,7 +61,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,285 tests pass (26/12/2026, twelve processes).
+- 2,292 tests pass (26/12/2026, twelve processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.

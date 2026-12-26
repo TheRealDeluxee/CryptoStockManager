@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **`/status`:** a connection to Yahoo Finance that breaks off (for example "Error in the HTTP2 framing layer") counts as a network problem. Before, it was shown as an issue for 24 hours, although CaSa goes on by itself
+
 ## [0.1.46] – 2026-12-26
 
 There is nothing for you to do.
