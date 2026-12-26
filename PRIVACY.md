@@ -61,6 +61,10 @@ Kept until: you delete them
 File: `situations.csv`<br>
 Kept until: you delete it. The file itself is not sent; the situations of the day also stand in CaSa's messages and in the Guide request
 
+**Only with `pricecheck = yes`: the closing prices of the assets you watch and what stood out in them, no amount of yours**<br>
+File: `price_log.csv`, `price_log.json`<br>
+Kept until: you delete them. CaSa stops writing after 28 days. The files are not sent
+
 **The log: what CaSa did, with the total value of your positions in the evening line**<br>
 File: `logfile.txt`<br>
 Kept until: about 1 MB, then one older file; or the button below `/status`
@@ -95,7 +99,7 @@ Every request goes directly from your computer to the service. So every service 
 time and technical details of the request, as any website does. The list names what CaSa sends on top of that.
 
 **Telegram** (Telegram Messenger Inc., British Virgin Islands)<br>
-Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it. Your commands come back the same way<br>
+Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it and confirm. Your commands come back the same way<br>
 When: Always<br>
 Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
@@ -184,7 +188,7 @@ to you:
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
   [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
 
-It holds no name, no address and no account number.
+CaSa adds no name, no address and no account number. What you wrote yourself, in your rules or notes, goes in word for word.
 
 **The file of the strategy check** (`/strategy` → 🤖 Strategy check) is a file of its own about your whole list. It
 holds:
@@ -198,7 +202,7 @@ into your own rules is in it, because the text goes in word for word. From a pro
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
 The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same kinds of data, only for the assets of the table: those whose alarms are on and
 those you hold. All your targets are in it too.
-The file of **🤖 Develop strategy (File, Beta)** (or **new strategy**) in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time, your reserve in months, your debts with their interest rate and the losses you can
+The file of the **🤖 Strategy Builder (File, Beta)** in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time, your reserve in months, your debts with their interest rate and the losses you can
 bear, but not for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
 It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first
 this is off.
@@ -215,7 +219,8 @@ Guide (API): No. It holds the same data as the file; only a few instructions for
 Guide (File): Depends on the app. ChatGPT and claude.ai may use chats to improve their models unless you switch that off in the app's settings<br>
 Guide (API): Not used for training under Anthropic's commercial terms
 
-Nothing is sent to an AI without your tap. An answer starts nothing either: a plan or a date it proposes is saved
+Nothing is sent to an AI without your tap. Before each one CaSa shows a notice; your "Yes" is not saved. What to keep in mind:
+[What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers). An answer starts nothing either: a plan or a date it proposes is saved
 only when you tap the button below it.
 
 ## How to send less
@@ -233,7 +238,7 @@ only when you tap the button below it.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
 - **Keep `strategy.txt` free of personal details.** Its rules go into every Guide request and into the strategy check.
-- **Use a private chat with your bot**, not a group.
+- **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
   alarms can show amounts.
 
@@ -243,7 +248,7 @@ only when you tap the button below it.
 Delete the folder `data`, or the whole CaSa folder. Also the copies you made and, on the Raspberry Pi, the microSD card
 
 **The messages in Telegram**<br>
-Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes
+Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes. The files for an AI (Guide, strategy check, Strategy Builder) stay in the chat too until you delete them: you can delete a single one after you have used it
 
 **The bot**<br>
 `/deletebot` at @BotFather. With `/revoke` you get a new token and the old one stops working

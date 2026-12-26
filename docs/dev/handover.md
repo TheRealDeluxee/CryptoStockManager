@@ -14,11 +14,19 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.43 (`v0.1.43`, 26/12/2026, the betas b1 to b34).
-- Newest beta: 0.1.44b5 (`beta-0.1.44b5`, 26/12/2026), before it 0.1.44b4, 0.1.44b3, 0.1.44b2 and 0.1.44b1 (`beta-0.1.44b1`, the same day): Loss limit made up for, 1D P&L in the daily tables, alarm journal, animation and phone pictures. To see on the Pi and in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses. Then 0.1.44 (level 3, spring cleaning first).
+- Newest beta: 0.1.44b6 (`beta-0.1.44b6`, 26/12/2026), before it 0.1.44b5, 0.1.44b4, 0.1.44b3, 0.1.44b2 and 0.1.44b1 (`beta-0.1.44b1`, the same day): Loss limit made up for, 1D P&L in the daily tables, alarm journal, animation and phone pictures. To see on the Pi and in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses. Then 0.1.44 (level 3, spring cleaning first).
 - **New in 0.1.44b2:** only the time of the data below every table, the key in the picture, an own animation for `/screening` (status.md, first entries). 2,132 tests. To see in the real Telegram. Open question: shorten the text below the hourly chart.
 - **New in 0.1.44b3:** animations for the daily P&L and the trading result, the link to the explanation below every picture, table and report, shorter monthly reports (status.md, first entry). 2,146 tests. To see in the real Telegram and on GitHub.
 - **After that beta, pages only:** glossary entry and picture for Transactions (status.md, first entry), pushed 26/12/2026 without a new version.
 - **Asked, not answered yet:** EMA cross as situation No. 32 (up) and 33 (down), last in the order before the phase, five days, no alarm. Counted on 203 stocks and funds, 169,635 evenings to 09/2021: it would stand on 8.7 % of all evenings, 90 % of them instead of "Sideways"; about 9 crosses a year per stock, 21 % turned back within 5 days, 33 % within 10. Build only on the user's "Ja".
+- **Notice before every use of an AI, French removed** (status.md, first entry): in beta 0.1.44b6. To see on the phone: all five, also with an old button. Its link stands above the question on the user's wish. Open for a lawyer or BaFin: decisions.md, first entry.
+- **Private chat only, question before the log, Record full sale, liability texts** (status.md, first entry): in beta 0.1.44b6. To see on the phone: `/status` → log, `/record`, `/transactions`, a plan alert.
+- **Five privacy points, two prompt corrections, price check** (status.md, first entry): in beta 0.1.44b6. The price check is off; it needs the update and `pricecheck = yes` on the Pi (each the user's word), then 28 days, then the evaluation of `price_log.csv`.
+- **Data sources named** (status.md, first entry): in beta 0.1.44b6. To see on the phone: a crypto alarm, the evening message, `/screening`, a Guide file. Open: whether data may go into an AI app (decisions.md, first entry).
+- **Price scale of cheap assets repaired** (status.md, first entry): in beta 0.1.44b6. To see on the phone: the hourly chart of a coin below 10 €.
+- **Waits for the user** (26/12/2026, `_archiv/vorschlaege_2026-12-26/`, private): the study on Yahoo (file 4; no change of provider), the larger changes of the AI functions one by one with before and after (file 1; the personal use is to be kept as fully as possible).
+- **The larger changes of the prompts still wait for the user's word (file 1 above).** Known: the Guide asks for "the whole planned position" or "sell everything", while `docs/commands.md` says it never gives an instruction to buy or sell. In the same step: the own rules in `DEVELOP_TASK`
+  (loss budget in euro, up to 2,800 characters; the shorter draft was tested and not recommended, `evals/develop_dialog/plan.md`).
 - **Fault in beta 0.1.44b4, repaired in 0.1.44b5:** the button Strategy in `/portfolio` (status.md, first entry). To see on the phone.
 - **Develop strategy (File): four faults repaired, "Beta" on it and on the Screening Guide (File)** (26/12/2026, status.md, first entry): in beta 0.1.44b4. To see on the phone: both buttons, the page behind them, a pasted `/strategy` block.
 - **The new prompt of Develop strategy (File) is in beta 0.1.44b4** (status.md, first entry; test, limits and weak points in `evals/develop_dialog/plan.md`, only local). Open: a real beginner without help, a real voice conversation, ChatGPT, and
@@ -47,7 +55,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,126 tests pass (26/12/2026, about half a minute as ten processes).
+- 2,277 tests pass (26/12/2026, twelve processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.

@@ -30,8 +30,10 @@ import yfinance as yf #Install
 # Must come after "import yfinance": yfinance switches its own deprecation warnings on when imported.
 warnings.filterwarnings('ignore', message=r'The inplace keyword .* is deprecated')
 
+import data_sources as ds   # the names of the data sources in pictures, messages and files for an AI
 import data_quality as dq   # checks of the loaded prices (stage 2 of the data-quality review)
 import phases   # beta: the phase band above daily charts
+import price_log   # beta: writes down odd and corrected daily prices for four weeks, changes nothing
 import style   # the look of all pictures: colours, sizes, lines (docs/design/style-guide.md)
 import matplotlib #Install
 matplotlib.use("Agg")
@@ -281,6 +283,8 @@ def get_stock(symbol, period):
         metadata = stock.get_history_metadata() or {}
         df_dropped.attrs['provisional'] = running_day(pd.Timestamp(df_dropped['Date'].iloc[-1]), metadata)
         df_dropped.attrs['as_of'] = market_time(metadata) if df_dropped.attrs['provisional'] else None
+        # in the currency of the exchange: an exchange rate that changes is no corrected price
+        price_log.observe('stock', symbol, df_dropped, 'PriceNative', df_dropped.attrs['provisional'])
     return df_dropped
 
 
@@ -646,6 +650,8 @@ def get_crypto(symbol, params_historical):
     last = pd.Timestamp(df['Date'].iloc[-1])
     df.attrs['provisional'] = bool(daily and last != last.normalize())
     df.attrs['as_of'] = last.tz_localize('UTC') if df.attrs['provisional'] else None
+    if daily:
+        price_log.observe('crypto', symbol, df, 'Price', df.attrs['provisional'])
     return df
 
 
@@ -746,6 +752,8 @@ def crypto_day_range(df, coin):
     if not known.any():
         return df
     middle = np.median(factor[known])
+    if 0.6 < middle < 1.4:
+        price_log.observe_factor(coin, df['Date'], factor)
     if not 0.6 < middle < 1.4 or (np.abs(factor[known] / middle - 1) > 0.1).any():
         log_print(f"Binance {pair}: the price does not fit CoinGecko's {coin}, the volume profile uses the closing "
                   f"prices", 'WARN')
@@ -2552,15 +2560,29 @@ def calculate_rsi(df, window=14):
     return rsi.mask((avg_gain == 0) & (avg_loss == 0), 50.0)
 
 
-def human_format(num, pos):
+def human_format(num, pos, step=None):
+    """'55.4K'. step: the distance to the next mark of a scale - as many decimals as it needs, or marks look alike."""
     magnitude = 0
     while abs(num) >= 1000:
         magnitude += 1
         num /= 1000.0
-    return '%.1f%s' % (num, ['', 'K', 'M', 'B', 'T'][magnitude])
+    decimals = 1
+    if step:
+        step /= 1000.0 ** magnitude
+        while decimals < 12 and abs(step - round(step, decimals)) > step * 1e-6:
+            decimals += 1
+    return '%.*f%s' % (decimals, num, ['', 'K', 'M', 'B', 'T'][magnitude])
 
 def human_format_euro(num, pos):
     return human_format(num, pos) + ' €'
+
+
+def legend_euro(value, short=False):
+    """A price in the legend of a chart. Below 10 € three digits that count (1.98 €, 0.0523 €), or zones look alike; from 10 €
+    two decimals, with short=True (zones) as on the scale."""
+    if 0 < value < 10:
+        return f"{value:.{max(2, 2 - math.floor(math.log10(value)))}f} €"
+    return human_format_euro(value, None) if short and value else format_euro(value)
 
 
 def chart_currency(df):
@@ -2994,9 +3016,10 @@ def volume_ticks(highest):
 
 
 def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=None, volume_bars=None,
-                  profile_df=None, phase_df=None, candles=False, asset_name=''):
+                  profile_df=None, phase_df=None, candles=False, asset_name='', sources=()):
     """The chart of the shown values. asset_name: for the line below the chart, as in assets.ini. candles: with candles instead of the price line (needs PriceOpen, PriceHigh, PriceLow). profile_df: the long history the volume profile counts (250 days / 450
-    hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars)."""
+    hours, the values of the zones; None = the shown values); volume_bars: its hourly bars (chart_volume_bars).
+    sources: keys of data_sources.SOURCES for the last line of the picture."""
     if privacy_telegram:   # [privacy] telegram: no average cost in the chart, drawn as for a watched asset
         zero_line = None
     if df is None or df.empty:
@@ -3147,7 +3170,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         else:   # round prices of the exchange (e.g. 100 $, 120 $)
             ticks = MaxNLocator(nbins=5).tick_values(lower * per_unit, upper * per_unit)
             ax1.set_yticks([tick / per_unit for tick in ticks if lower <= tick / per_unit <= upper])
-        ax1.yaxis.set_major_formatter(mticker.FuncFormatter(lambda value, pos: minus(human_format(value * per_unit, pos)) + ' ' + sign))
+
+        def price_mark(value, pos):
+            marks = np.asarray(ax1.yaxis.get_majorticklocs()) * per_unit
+            step = float(np.diff(marks).min()) if len(marks) > 1 else None
+            return minus(human_format(value * per_unit, pos, step)) + ' ' + sign
+        ax1.yaxis.set_major_formatter(mticker.FuncFormatter(price_mark))
 
         # Support/resistance: a light band across the chart (the zone's core), the number (R1/S1) as a tag
         # outside the chart next to the percentage axis, details in the legend at the bottom right; R2/S2 thin lines.
@@ -3159,13 +3187,13 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # asset's own currency on a second line: the legend stays narrow in the space bottom right)
         # legend entries: (tag text, tag colour, price text)
         # a stock quoted outside the euro: first the price of its exchange (as the axis), the euro value below
-        handles = [('A', c.tag, f"{native_now}\n{format_euro(price_now)}" if native_now else format_euro(price_now))]
+        handles = [('A', c.tag, f"{native_now}\n{legend_euro(price_now)}" if native_now else legend_euro(price_now))]
         if zero_line is not None and zero_line != 0:
             # E = your average buy price ("Einstand"), only here (the user 21/12/2026): the chart has no line or tag
             # for it, the price line changes its colour there
             native_cost = native_text(df, zero_line)
-            handles.append(('E', c.muted, f"{native_cost}\n{format_euro(zero_line)}" if native_cost
-                            else format_euro(zero_line)))
+            handles.append(('E', c.muted, f"{native_cost}\n{legend_euro(zero_line)}" if native_cost
+                            else legend_euro(zero_line)))
 
         def pct_label(axis, y, value, color, tag_text):
             # percentage left of a tag on the axis (offset by the width of the tag)
@@ -3183,12 +3211,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 color = c.down if name == 'R1' else c.up
                 alpha = style.ALPHA.zone if zone['touches'] >= 2 else style.ALPHA.weak_zone   # weak zone (1 touch) lighter
                 native = native_text(df, zone['center'])
-                text = native or human_format_euro(zone['center'], None)   # first the currency of the axis
+                text = native or legend_euro(zone['center'], short=True)   # first the currency of the axis
                 if zone['touches']:
                     text += f" · {zone['touches']}×"
                 else:
                     text += " · period high" if name == 'R1' else " · period low"
-                text += f"\n{human_format_euro(zone['center'], None)}" if native else ''
+                text += f"\n{legend_euro(zone['center'], short=True)}" if native else ''
                 tag = style.tag(color)
                 if zone['high'] >= lower and zone['low'] <= upper:
                     # a light band across the chart and the volume profile: the core of the zone (its centre ± half a
@@ -3390,7 +3418,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
             draw_phases(fig, ax1, df, profile_df if phase_df is None else phase_df)
-        style.chart_foot(fig, ax3, asset_name, spans)
+        style.chart_foot(fig, ax3, asset_name, spans, ds.for_picture(sources))
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
@@ -3652,6 +3680,8 @@ def _outbox_entry(path, stem):
         item.update(symbol=name, output_dir=output_dir, delete_after_send=True)
         if entry.get('chart_help') is True:
             item['chart_help'] = True
+            if ds.known(entry.get('sources')):
+                item['sources'] = ds.known(entry['sources'])
     return item
 
 
@@ -3720,8 +3750,9 @@ def pushover_file(file_name: str, content: str, message: str, html_format=False,
         log_message('file', message)
 
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
-                   silent=False, durable=False, chart_help=False):
+                   silent=False, durable=False, chart_help=False, sources=()):
     # chart_help=True: the link CHART_HELP below the chart (an alarm, /analyse; the picture its animation explains)
+    # sources: keys of data_sources.SOURCES; those with a link stand in a line above CHART_HELP (only with chart_help)
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # silent=True: without a sound on the phone (an info)
@@ -3733,6 +3764,8 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
                 'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons, 'silent': silent}
         if chart_help:
             item['chart_help'] = True
+            if ds.known(sources):
+                item['sources'] = ds.known(sources)
         _hand_over(item, durable)
     else:
         log_message('chart', message)
@@ -5378,6 +5411,41 @@ STATUS_HELP = doc_link('How to read this page', 'commands.md', 'status')
 JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
 GUIDE_JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'guide_journalcsv-created-automatically')
 
+# Before every use of an AI (the user, 26/12/2026): the button that chooses the language of the answer is also the "Yes". In the language of the
+# reader's Telegram, English when it is neither. No legal protection: what counts is what CaSa really does (docs/dev/decisions.md).
+AI_NOTICE = {
+    'en': {'text': "<b>⚠️ AI notice</b>\n"
+                   "An AI does not replace professional investment advice. It can be wrong or misleading, and CaSa does not check whether its conclusions are right.\n"
+                   "The same CaSa data can lead to very different answers: it depends on the AI model, {depends}.\n"
+                   "{data}\n"
+                   "The market data can also be wrong, incomplete or out of date.\n"
+                   "You decide, and you can lose money.\n",
+           'file': ('your settings and earlier chats', 'When you upload the file, personal financial data can go to the provider of the AI.'),
+           'api': ('and on what it finds on the web', 'CaSa sends your data to Anthropic, also about your position, and the request costs money.'),
+           'link': '📖 What to know about AI answers',
+           'question': 'Do you understand this and want to continue? The button also sets the language of the answer.',
+           'cancel': '✖ No, cancel', 'back': '⬅ No, back'},
+    'de': {'text': "<b>⚠️ Hinweis zur KI</b>\n"
+                   "Eine KI ersetzt keine professionelle Anlageberatung. Sie kann falsch oder irreführend antworten, und CaSa prüft nicht, ob ihre Schlüsse stimmen.\n"
+                   "Dieselben CaSa-Daten können zu ganz unterschiedlichen Antworten führen: Das hängt vom KI-Modell ab, {depends}.\n"
+                   "{data}\n"
+                   "Auch die Kursdaten können falsch, unvollständig oder veraltet sein.\n"
+                   "Du entscheidest selbst, und du kannst Geld verlieren.\n",
+           'file': ('von deinen Einstellungen und von früheren Chats', 'Wenn du die Datei hochlädst, können persönliche Finanzdaten an den Anbieter der KI gehen.'),
+           'api': ('und davon, was sie im Internet findet', 'CaSa schickt deine Daten an Anthropic, auch zu deiner Position, und die Anfrage kostet Geld.'),
+           'link': '📖 Mehr über KI-Antworten (auf Englisch)',
+           'question': 'Hast du das verstanden und möchtest du weitermachen? Der Knopf legt auch die Sprache der Antwort fest.',
+           'cancel': '✖ Nein, abbrechen', 'back': '⬅ Nein, zurück'}}
+
+
+def ai_notice(reader='en', api=False, question=True):
+    """The notice before an AI is used (Telegram HTML). api: CaSa sends the request itself. question: False below a file that comes by itself."""
+    words = AI_NOTICE.get(reader, AI_NOTICE['en'])
+    depends, data = words['api' if api else 'file']
+    return (words['text'].format(depends=depends, data=data) + doc_link(words['link'], 'commands.md', 'what-to-know-about-ai-answers')
+            + (f"\n\n{words['question']}" if question else ''))
+
+
 # The trigger of a signal leads to its explanation. code: (the linked words, None = all of them; place in the glossary)
 TRIGGER_LINKS = {'121': ('5-day trend line', 'roc5-and-vroc5'), '321': ('5-day trend line', 'roc5-and-vroc5'),
                  '141': (None, 'activity--6'), '151': ('Strong sell-off', 'oversold'),
@@ -6196,7 +6264,7 @@ def own_colour(result):
     return 'green' if result > OWN_BAND else 'red' if result < -OWN_BAND else 'yellow'
 
 
-def create_table_image(df, output_path, title='', subtitle=''):
+def create_table_image(df, output_path, title='', subtitle='', sources=()):
     """Daily screening: by sector (table_groups), in a group sorted by 1d P&L. Column Closes: the last closes as a small line.
     With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position."""
     c, groups, ratings, HEAD = style.colours(), table_groups(df), 'Company' in df, 0.68
@@ -6209,7 +6277,9 @@ def create_table_image(df, output_path, title='', subtitle=''):
         heads.append((sum(at['line']) / 2, 'center', '30 days'))
     heads += [(at['price'], 'right', 'Price'), (at['d1'], 'right', '1D P&L'), (at['d7'], 'right', '7D'), (1, 'right', 'Chart\nActivity')]
     rows = len(df) + HEAD * sum(name is not None for name, _ in groups)
-    fig, ax, top = style.table(rows, title, heads, subtitle)
+    own = set(df['Own'].dropna()) if 'Own' in df else set()
+    weak = ratings and any(isinstance(company, (tuple, list)) and company[2] for company in df['Company'])
+    fig, ax, top = style.table(rows, title, heads, subtitle, sources=ds.for_picture(sources), key=bool(own) or weak)
     renderer, S = fig.canvas.get_renderer(), style.SIZE
 
     def cell(x, y, text, size=S.body, color=c.ink, align='right', weight='normal'):
@@ -6256,9 +6326,7 @@ def create_table_image(df, output_path, title='', subtitle=''):
             color, weight = style.activity(activity)
             cell(1, y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
     # the key of the dots and the star stands in the picture, not in the message below it (the user, 26/12/2026)
-    own = set(df['Own'].dropna()) if 'Own' in df else set()
     known = [(c.up, f'above +{OWN_BAND:g} %'), (c.middle, 'in between'), (c.down, f'below −{OWN_BAND:g} %')]
-    weak = ratings and any(isinstance(company, (tuple, list)) and company[2] for company in df['Company'])
     style.table_key(ax, top + 0.5, 'Your total P&L', known * bool(own) + [(c.muted, 'unknown')] * ('grey' in own),
                     '* Weak balance sheet' if weak else '')
     style.save(fig, output_path)
@@ -6291,7 +6359,7 @@ def day_total(df):
     return total, total / yesterday * 100 if yesterday else 0.0, int((d1.notna() & held).sum()), int(held.sum())
 
 
-def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
+def create_pnl_image(df, output_path, title='', subtitle='', amounts=None, sources=()):
     """Daily P&L of the own positions (crypto and stocks together) in the style of the daily screening:
     sorted by the share of your stocks (then crypto by value), total row at the bottom.
     df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
@@ -6334,7 +6402,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
         col = {'name': (0.0, 'left'), 'value': (0.50, 'right'), 'd1': (0.76, 'right'), 'total': (1.0, 'right')}
     heads = {'share': 'Share', 'target': 'Target', 'name': 'Name', 'value': 'Value' if amounts else 'Of all', 'status': 'Status',
              'd1': '1D P&L', 'total': 'Total P&L'}
-    fig, ax, header_y = style.table(rows + 1.1, title, [(*col[key], heads[key]) for key in col], subtitle)
+    fig, ax, header_y = style.table(rows + 1.1, title, [(*col[key], heads[key]) for key in col], subtitle, sources=ds.for_picture(sources))
     renderer = fig.canvas.get_renderer()
 
     def money_cells(y, euro, pct, weight='bold'):
@@ -6457,7 +6525,7 @@ def trading_statement_text(st):
                       '<blockquote expandable><b>Details</b>\n' + '\n'.join(lines) + '</blockquote>'] + notes)
 
 
-def create_pnl_chart(weekly, output_path, title=''):
+def create_pnl_chart(weekly, output_path, title='', sources=()):
     """Trading result as a picture: on top three figures (realised in these weeks, unrealised if sold today,
     their sum), below them one bar per week for the realised result (sales and dividends, from transactions.csv)
     and, apart from the weeks, the column "Now" in light colour with a dashed outline for the open positions
@@ -6555,16 +6623,30 @@ def create_pnl_chart(weekly, output_path, title=''):
                frameon=False, handlelength=1.2, labelcolor=GREY)
     fig.subplots_adjust(top=0.71, left=0.13, right=0.97, bottom=0.155)
     style.logo(fig, 1 - style.MARGIN / style.WIDTH, 0.035)
+    if sources:   # one more line at the bottom, everything above it keeps its size and place
+        more, high = 0.24, fig.get_figheight()
+        fig.set_figheight(high + more)
+        for part in fig.texts:
+            part.set_y((part.get_position()[1] * high + more) / (high + more))
+        for line in fig.lines:
+            line.set_ydata([(y * high + more) / (high + more) for y in line.get_ydata()])
+        for axes in fig.axes:
+            box = axes.get_position()
+            axes.set_position([box.x0, (box.y0 * high + more) / (high + more), box.width, box.height * high / (high + more)])
+        for legend in fig.legends:
+            legend.set_bbox_to_anchor((0.012, (0.012 * high + more) / (high + more)), transform=fig.transFigure)
+        style.source_line(fig, 0.03, 0.12 / (high + more), ds.for_picture(sources))
     style.save(fig, output_path)
 
 
-def create_strategy_image(rows, output_path, title='', subtitle=''):
+def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
     """The own targets beside the shares of today (/strategy). rows: (name, target % or None, share now % or None), in the order to
     show. No green or red: a share above or below the target is no order to trade."""
     c, S = style.colours(), style.SIZE
     LEFT, RIGHT, TARGET, NOW, DIFF = 0.36, 0.66, 0.77, 0.88, 1.0
     fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (TARGET, 'right', 'Target'),
-                                                  (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle)
+                                                  (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle,
+                              sources=ds.for_picture(sources), key=True)
     style.share_key(ax, LEFT, 1.26)
     ax.text(0, top + len(rows) + 0.55, 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center')
     limit = ax.transData.transform((LEFT - 0.02, 0))[0]
@@ -6649,6 +6731,9 @@ def log_print(message, level='INFO', console=True):
             file.write(entry)
     except OSError:
         pass   # the log must never stop the program
+
+
+price_log.report = log_print
 
 
 def clear_log():

@@ -268,6 +268,8 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 #   (display only, not a signal; the newest stretch can still change with the next days)
 # betaupdates: yes = the update check also offers beta versions: new functions earlier,
 #   they may still change or have errors; no = only stable versions
+# pricecheck: yes = CaSa writes down odd and later corrected daily prices for four weeks (price_log.csv);
+#   nothing else changes, nothing is sent
 patterntraining = no
 phases = no
 betaupdates = no
@@ -306,7 +308,7 @@ The token of your bot from @BotFather. Without it CaSa cannot send anything<br>
 Default: none, required
 
 **`chat_id`**<br>
-The id of your chat with the bot. CaSa answers only this chat; a message from any other chat is ignored<br>
+The id of your private chat with the bot, a number without a minus. With the id of a group or a channel CaSa does not start. CaSa answers only this chat; a message from any other chat is ignored<br>
 Default: none, required
 
 The setup wizard asks for both ([Installation](installation.md)).
@@ -503,9 +505,9 @@ CaSa adds the empty section at the start if it is missing.
 
 #### `[beta]`: features in test
 
-All three are off until you switch them on (CaSa adds the section with `no`). Possible values: `yes` or `no`
+All four are off until you switch them on (CaSa adds the section with `no`). Possible values: `yes` or `no`
 (also `on`/`off`, `true`/`false`, `1`/`0`). Another value for `patterntraining` or `phases` stops the start with a
-message; another value for `betaupdates` counts as `no` and is noted in the log.
+message; another value for `betaupdates` or `pricecheck` counts as `no` and is noted in the log.
 
 **`patterntraining`**<br>
 With `yes`: Buttons below the daily charts ask for your verdict on a chart pattern<br>
@@ -517,6 +519,10 @@ Default: `no`
 
 **`betaupdates`**<br>
 With `yes`: The update check also offers beta versions<br>
+Default: `no`
+
+**`pricecheck`**<br>
+With `yes`: CaSa writes down odd and later corrected daily prices for four weeks<br>
 Default: `no`
 
 **Helping to train patterns (`patterntraining = yes`):** puts buttons below the daily charts: three verdicts below
@@ -542,6 +548,11 @@ shortened: without the change, then the arrow alone. It describes what happened 
 chosen: tests with real charts whose phases a person had judged ([backtesting.md](dev/backtesting.md), "Phase band, version 6").
 
 </details>
+
+**Price check (`pricecheck = yes`):** a measurement, to see how often a price is odd and how often a provider corrects one
+later. CaSa looks at the daily closes it loads anyway and writes what stands out into
+[price_log.csv](#price_logcsv-created-automatically). No figure, no alarm and no message changes, and no service gets a
+request more. It ends by itself after 28 days. If your `[beta]` section does not have the line, add it yourself, then `/restart`.
 
 **Beta versions (`betaupdates = yes`):** CaSa has stable versions and, before them, beta versions with new
 functions to try out. Without this line, with `no` or with a value CaSa cannot read you only get stable versions.
@@ -1067,7 +1078,7 @@ strategy text and, for what you hold, your share and your profit or loss in perc
 Default: `off`
 
 **`strategy_check_language`**<br>
-The language in which the AI answers to that file: `en`, `de` or `fr`<br>
+The language in which the AI answers to that file: `en` or `de`<br>
 Default: `en`
 
 A change applies to the next message, with the buttons and by hand, without `/restart`. A missing line counts as
@@ -1130,7 +1141,7 @@ written):
 - The section `[alerts]`, or single lines of it, with the defaults.
 - The empty section `[anthropic]`.
 - The section `[schedule]`, or its lines `trading_result` and `quality_list`.
-- The section `[beta]` with all three switches on `no`.
+- The section `[beta]` with all four switches on `no`.
 - The section `[privacy]` with both switches on `no`.
 - The section `[reports]` with four messages `on`, `strategy_check = off` and `strategy_check_language = en`.
 - The section `[pictures]` with `mode = light`.
@@ -1172,7 +1183,7 @@ Each message comes once and again only after the price has left the zone, at mos
 moving around the mark does not send a message every hour). Like an alarm it is one message with chart, Chart Activity and
 figures; at the top what happened and "Your plan: …", your note at the end. Buttons: turn up and breakout **🟢 Record buy**,
 target **🔴 Record sell** (the asset is already chosen, the input starts at the amount), plan ended
-**🗑 Delete plan** (when you hold the asset also Record sell and Sell all).
+**🗑 Delete plan** (when you hold the asset also Record sell and Record full sale).
 
 <details>
 <summary>More cases: trading hours, daily closes, date reminders</summary>
@@ -1209,6 +1220,7 @@ meant to be changed, if you want to.
 | `plan_meta.json` | What CaSa remembers next to each plan ([planalert.ini](#planalertini-optional)) |
 | `strategy_fit.json` | The last [strategy fit](glossary.md#strategy-fit) of each company |
 | [situations.csv](#situationscsv-created-automatically) | Every situation CaSa found, with its early stage and its end |
+| [price_log.csv](#price_logcsv-created-automatically) | Odd and later corrected prices, only with `pricecheck = yes`; `price_log.json` holds the closes seen first |
 | [pattern_labels](#pattern_labels-folder-created-automatically) | Your verdicts on chart patterns |
 | [hourly_bars](#hourly_bars-folder-created-automatically) | Hourly prices for the volume profile of the chart |
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
@@ -1399,6 +1411,30 @@ never sees them. The file is private and not part of the repository.
 
 </details>
 
+### price_log.csv (created automatically)
+
+Only with [`pricecheck = yes`](#beta-features-in-test). One line for each thing that stands out in the daily closes of the
+assets you watch, for four weeks. The file stays on your device. Delete it and `price_log.json` whenever you like; with the
+switch on, the four weeks then start again.
+
+**`found`, `type`, `symbol`, `day`**<br>
+When CaSa saw it, stock or crypto, the symbol, and the trading day it is about
+
+**`check`**<br>
+`jump`: 20 % or more from one close to the next (crypto 25 %)<br>
+`jump back`: the next close is back where the price was before the jump<br>
+`same close`: three or more equal closes in a row<br>
+`corrected`: a close is no longer the one CaSa saw first<br>
+`day gone`, `day added`: a day the provider took back or delivered later<br>
+`old`: no new close for 6 calendar days (crypto 2)<br>
+`other source`: CoinGecko and Binance differ by 3 % or more on one day; compared only when CaSa draws a crypto chart
+
+**`before`, `value`, `detail`**<br>
+The two closes and their difference. `near factor 100` can be a wrong unit, `near factor 2` a split. `all days` means that every
+stored day changed by the same factor: a split or a new adjustment, no single wrong price
+
+A line is no proof of a fault: a real jump looks the same. Stocks are in the currency of their exchange, crypto in euro.
+
 ### pattern_labels (folder, created automatically)
 
 With `patterntraining = yes` in `[beta]` there are three buttons below every chart that shows a chart pattern
@@ -1458,8 +1494,8 @@ Written by the program for error analysis and monitoring, one line per event: da
 ```
 
 The keys of `config.ini` (Telegram token, CoinGecko and Claude keys) never appear in the log or the console: CaSa
-writes `<key>` or `<token>` instead, also inside error messages of libraries, so the log can be shared (e.g.
-**📄 Show log file**). Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
+writes `<key>` or `<token>` instead, also inside error messages of libraries, but your assets, holdings
+and amounts can stand in it: read it before you share it, or use the file of `/report`. Above 1 MB the file is renamed to `logfile.old.txt` and a new log starts.
 
 | Level | Meaning |
 |---|---|

@@ -91,7 +91,7 @@ send messages in its name.
   the token is not kept in the browser history.
 - **If the token was shown anywhere**, create a new one: send `/revoke` to @BotFather and enter the new token
   (Windows: `install_casa.bat`, Raspberry Pi: `casa-setup`).
-- **Use a private chat with your bot**, not a group: in a group every member could control CaSa.
+- **Use a private chat with your bot.** With the id of a group CaSa does not start: every member could control it.
 - **On the Raspberry Pi** the network drive shows the whole CaSa folder, the keys included. Choose a password for
   it that you use nowhere else.
 
@@ -153,6 +153,9 @@ asks for your bot and keys.
 
    **`Step 3/3: API keys (optional)`**<br>
    Paste the CoinGecko key and the Claude key, or press Enter for none. With a Claude key the wizard asks which Claude model should answer (1–3; 1 is the recommended one)
+
+   **`Hide your amounts? (y/N)`**<br>
+   Only at the first setup. With `y` CaSa shows percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI; the weekly trading result is not sent. Later: `/settings` → Privacy
 
    **`Summary` and `Install CaSa? (Y/n)`**<br>
    Check the lines (folder, version, bot; keys are shown only as "set" or "none") and press Enter
@@ -327,7 +330,7 @@ CaSa Raspberry Pi!`. It starts by itself. Keys: arrow keys and Tab, Enter to con
 4. **Telegram (3/4)**<br>
    Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. You should now see `Token OK: your bot is @…`. Then send your bot any message and press OK: the chat id is found automatically
 5. **API keys (4/4)**<br>
-   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model
+   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model. At the first setup also: **Hide** or **Show** your amounts (percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI; later: `/settings` → Privacy)
 6. **Summary**<br>
    Check the lines (keys are shown only as "set" or "none"), then **Apply** – downloads the newest stable CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes). A bar shows the progress
 7. **Done**<br>
@@ -472,7 +475,7 @@ and loss (P&L), also in the evening summary, and for the loss limit. CaSa has no
 your transactions yourself.
 
 1. Send `/record` (or `/portfolio` → **Transactions**). CaSa asks `What do you want to record?` with the buttons **🟢 Buy**, **🔴 Sell** and
-   **Sell all**.
+   **Record full sale**.
 2. Tap **🟢 Buy** and follow the questions: the asset, the amount, the quantity, the price per unit, the wallet
    and the date. Confirm at the end. A wrong entry can be taken back with **↩ Undo**.
 3. Send `/portfolio` and tap **Profit and loss**. CaSa answers `Creating your profit and loss table and chart …` and then sends the table of profit and loss

@@ -957,7 +957,7 @@ CaSa sends the Guide request for this asset as a text file (the same as `/ai_pro
 **🤖 Guide (API)**<br>
 Only with a Claude API key (the same as `/ai_api_guide`): the answer arrives in the chat, with the decision and, when there is a sensible level to watch, a plan to save, also while the advice is to wait
 
-Both first ask for the language of the answer (English, Deutsch, Français).
+Both first show a [notice about AI](commands.md#what-to-know-about-ai-answers); its button sets the language of the answer (English or German).
 
 **How to use them.** The message gives you the figures; the Guide puts them into words, with the news of the
 day and your own situation. What the answer contains and what is sent to the AI:
@@ -1190,6 +1190,30 @@ decide."
   useless" ([Do the alerts predict anything?](backtest.md)).
 - **Not in the message.** News, results dates, your whole portfolio and your tax situation are not part of the
   figures. The Guide adds news and your own rules.
+
+## Where the data come from
+
+CaSa names the sources in small print at the bottom of each chart and table with market data. Only sources whose data are really in the picture stand there: without an answer
+from Binance, for example, Binance is not named.
+
+**Stocks, ETFs, commodities: Yahoo Finance**<br>
+In the picture: `Source: Yahoo Finance`
+
+**Cryptocurrencies: CoinGecko**<br>
+In the picture and, with a link, in the message: `Powered by CoinGecko`
+
+**Volume profile and candles of cryptocurrencies: Binance**<br>
+In the picture: `Volume profile: Binance (adapted), CC BY-NC-SA 4.0`; in the message `Binance` with links. "Adapted" means: CaSa converts the values into euro and
+works out the profile from them. CC BY-NC-SA 4.0 is the licence of these data: name the source, no commercial use, share changed versions under the same licence.
+
+**Investment Risk of a cryptocurrency: Yahoo Finance**<br>
+In the message: `Risk: Yahoo Finance`, because the class needs five years of prices
+
+Below a chart or table with stocks only, the message does not repeat the source. The files for an AI app name the sources in the line `Data sources`. Your own entries (transactions, targets, plans) have
+no source. The sample pictures on these pages show invented figures, so no source stands there.
+
+**Before you pass a picture or a file on:** a named source is no permission. The providers' terms decide what you may publish or give to others, an AI provider included; this is not settled for every case. More on what an
+AI app may do with a file: [privacy](../PRIVACY.md).
 
 ## When CaSa sends what
 
@@ -1444,7 +1468,7 @@ comes next. The whole story with the research behind it and the full references:
 ## Evening summary (19:00)
 
 All images of the evening come as **one Telegram message** (an album: one notification, each image opens on its
-own): your daily P&L first, then the daily screening, below them "Data as of …". The values come from the last
+own): your daily P&L first, then the daily screening, below them "Data as of …" and, with a cryptocurrency in a table, its [data source](#where-the-data-come-from). The values come from the last
 daily analysis.
 
 ### Your daily P&L

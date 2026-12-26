@@ -248,6 +248,10 @@ You get these with the next stable version, or now with the test version.
 - Below the tables stands only the time of the data. What the coloured dots mean is written at the bottom of the picture.
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
+- Before every use of an AI a short notice says what can be wrong and where your data go. Choosing the language of the answer is your yes.
+- Charts and tables name where their data come from.
+- CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
+- The price scale of cheap assets shows enough decimals.
 
 </details>
 
@@ -265,7 +269,7 @@ You get these with the next stable version, or now with the test version.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. Before, this menu was called `/alert`.
 - `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
 - On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With **Develop strategy** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
 - Below the chart of an alert, the link **How to read this chart** opens an animation that explains the chart step by step.
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.
@@ -320,12 +324,12 @@ Every change of every version is in the [changelog](CHANGELOG.md).
 
 Copyright (C) 2025-2026 TheRealDeluxee
 
-CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE). It comes without any warranty.
+CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE). Warranty and liability are limited there as far as the law allows.
 
 <details>
 <summary>License, font and name in detail</summary>
 
-CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE): you may use, share and change it. Whoever passes on CaSa or a changed version must pass on its source code under the same license. Whoever lets others use a changed version over a network, for example as a Telegram bot, must offer them its source code too. CaSa comes without any warranty. Versions up to 0.1.42 were published under the GPLv3, the oldest ones under the MIT license. Their author now offers them under the AGPLv3 as well; the rights already given with the earlier license remain.
+CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE): you may use, share and change it. Whoever passes on CaSa or a changed version must pass on its source code under the same license. Whoever lets others use a changed version over a network, for example as a Telegram bot, must offer them its source code too. The license limits warranty and liability as far as the law allows (sections 15 to 17). Versions up to 0.1.42 were published under the GPLv3, the oldest ones under the MIT license. Their author now offers them under the AGPLv3 as well; the rights already given with the earlier license remain.
 
 The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
 
@@ -333,7 +337,17 @@ The name and the logo have their own short rules: [Name and logo](TRADEMARK.md).
 
 </details>
 
-**Disclaimer.** This application generates alerts based on technical indicators and market data analysis. All alerts are purely informational and require independent user evaluation. Users are solely responsible for their own investment decisions. CaSa does not recommend buying or selling any assets, nor does it provide personalized investment advice. Answers of AI tools to the 🤖 Guide (File) (`/ai_prompt`), 🤖 Guide (API) (`/ai_api_guide`, with its plan suggestion) are not investment advice either.
+### Risks, market data and liability
+
+**You decide.** CaSa records your transactions, analyses market data and reports price moves by fixed rules. It does not replace a licensed investment adviser and sends no order to a bank or broker. You can lose all the money you invest. Past results, also those of the backtests, do not predict the future.
+
+**Market data can be wrong.** Prices and company figures come from Yahoo Finance, CoinGecko, Binance and other outside services. Nobody guarantees that they are correct, complete, up to date or available. Prices can be late or missing, differ between exchanges, or be corrected later. Such errors change everything built on them: the value of your portfolio, profit and loss, charts, figures, risk classes, alarms and AI answers. CaSa's checks do not find every error. Before you act, compare price, time, exchange and currency with your broker.
+
+**Alarms can fail.** An alarm can come late, not at all or without reason, for example when a connection breaks or a data service is down. A stop in CaSa sells nothing and does not limit your loss.
+
+**AI answers can hold concrete suggestions:** a possible purchase or sale, single investments, a plan or target weights. They come from the AI you use. No licensed adviser checks them, and CaSa checks only single points. They can be wrong and do not replace professional advice: [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers).
+
+**Warranty and liability** follow the [AGPLv3](LICENSE), as far as the applicable law allows. Rights the law gives you and nobody can exclude stay as they are.
 
 <details>
 <summary>Data sources and tools</summary>

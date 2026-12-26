@@ -79,6 +79,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `_known`; the rules before it are in `backtests/phase_old.py`, those of 0.1.42b8 in `backtests/phases_b8.py`) on `item.phase_days()`: all loaded
   days (two years), `phase_df` of `plot_and_save`; drawn by `func.draw_phases` in an inset above `ax1`; daily charts only, nothing without a daily range
   or when the history ends on another day.
+- Data sources (26/12/2026): `data_sources.py`, pure, the only place with their words and links. The callers work out keys from the data (`of_chart`, `of_table`, `of_kinds`, `of_risk`), `style.source_line` draws them
+  (`chart_foot`, `table`, `func.create_pnl_chart`), `pushover_image(sources=)` carries them through the outbox and `telegram_bot._deliver` puts the line above the chart link. AI files: `main.ai_sources`, `main.review_sources`.
+- Measurement of the daily prices (26/12/2026, `[beta] pricecheck`): `price_log.py`. `observe` is called at the end of `get_stock` (daily, price in the currency of the
+  exchange) and `get_crypto`, `observe_factor` in `crypto_day_range`. Only the analysis process switches it on (`price_log.enabled`). It never changes a frame, asks nothing and catches every error (`_safely`).
 - Data checks, stage 2 (20/12/2026): `data_quality.py` (pure functions, no network). `check_prices(df, kind,
   unit, now)` at the end of `get_stock` / `get_crypto` (so `backtests/common.load_prices` gets the same data):
   sort, rows after now + 1 day out, one row per local day (stocks, daily; else per time stamp), high/low per

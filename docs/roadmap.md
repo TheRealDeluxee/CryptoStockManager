@@ -68,7 +68,7 @@ is published. So far no signal showed a proven advantage over an ordinary day
 **Telegram**
 
 - [ ] **More languages in Telegram:** messages, buttons and menus in other languages, chosen in the settings. Today they
-  are in English. Only the Guide already answers in English, German or French.
+  are in English. Only the AI answers and the notice before them can also be in German.
 
 ## Considered
 
@@ -114,7 +114,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (54 entries)</summary>
+<summary>What is already part of CaSa (56 entries)</summary>
 
 **Usability**
 
@@ -153,7 +153,7 @@ Ideas that are only built when a test or a precondition allows it.
   button that installs the tested ones (CaSa image).
 - [x] **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
   in and gives you the last log lines as a file, with keys and amounts replaced.
-- [x] **Disclaimer in the README:** CaSa provides technical signals only, no investment advice.
+- [x] **Disclaimer in the README:** what CaSa does and does not do, the limits of market data, alarms and AI answers ([readme](../readme.md#risks-market-data-and-liability)).
 
 **Guide**
 
@@ -167,7 +167,7 @@ Ideas that are only built when a test or a precondition allows it.
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
 - [x] **Strategy check (File):** one file about your whole list for an AI app, which checks your strategy and your assets and
-  looks for at most five new ones. When you want a change, or a new strategy with **Develop strategy (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
+  looks for at most five new ones. When you want a change, or a new strategy with the **Strategy Builder (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 
@@ -175,6 +175,7 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **Privacy switches** (`/settings` → Privacy): hide quantities, average cost and euro amounts of your
   positions, separately for CaSa's messages and for the Guide request.
+- [x] **Notice before every use of an AI:** what can be wrong, who does not check it and where your data go; your "Yes" is the choice of the language.
 - [x] **Pages on privacy and security:** what CaSa keeps, what it sends to which service, and where the protection
   ends ([Privacy](../PRIVACY.md), [Security](security.md)).
 
@@ -235,6 +236,7 @@ Ideas that are only built when a test or a precondition allows it.
   the Lynch type of the company. For information: these figures did not tell good alarms from bad ones.
 - [x] **Checks of the loaded prices:** wrong order, doubled days, future dates and old prices are found before CaSa
   calculates; too old a price sends no alarm.
+- [x] **Data sources named** in charts, tables, crypto messages and the files for an AI app ([where the data come from](alerts.md#where-the-data-come-from)).
 - [x] **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
 
 **Portfolio**

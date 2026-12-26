@@ -216,6 +216,8 @@ Both describe the asset, they are no signal. There is no total score.
 Below the picture stand only the time of the last daily analysis and the link to this page. When stocks and
 crypto were analysed at different times, for example at the weekend, both times are named.
 
+The small print at the bottom names [where the data come from](alerts.md#where-the-data-come-from).
+
 `–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or
 when the last price was already several days old. In 1D P&L it also stands when the asset had no price of the day of the analysis, for
 example on a holiday of its exchange.
@@ -559,7 +561,7 @@ Records a buy or a sale. CaSa has no connection to a broker: you enter what you 
 /record
 ```
 
-**What you get back:** "What do you want to record?" with the buttons **🟢 Buy**, **🔴 Sell** and **Sell all**.
+**What you get back:** "What do you want to record?" with the buttons **🟢 Buy**, **🔴 Sell** and **Record full sale**.
 
 Buy and Sell ask step by step:
 
@@ -573,11 +575,11 @@ Buy and Sell ask step by step:
 
 After saving, CaSa confirms the transaction and offers **↩ Undo**, which removes it again.
 
-**Sell all** records your full position of one asset as a sale at the current price. CaSa shows the quantity and
+**Record full sale** notes your full position of one asset as sold at the current price. CaSa sells nothing: you sell at your broker. CaSa shows the quantity and
 the amount and asks for confirmation (**Save sale** or **Cancel**).
 
 Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Record buy** and **🔴 Record sell**
-start the same input for that asset, without the choice of the asset. Some plan alerts also have **Sell all**.
+start the same input for that asset, without the choice of the asset. Some plan alerts also have **Record full sale**.
 
 <details>
 <summary>In one line</summary>
@@ -618,7 +620,7 @@ Shows your recorded transactions as a table image.
 
 **What you get back:** all your transactions as a table in the style of the daily screening, newest first, with
 the number of transactions and the sums bought and sold (and the fees, when recorded). 40 rows fit on one image;
-more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy**, **🔴 Sell** and **Sell all** (the
+more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy**, **🔴 Sell** and **Record full sale** (the
 same as [`/record`](#record)), **One asset** (then one button per asset you have traded) and **⬅ Back** to the
 menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
@@ -663,7 +665,7 @@ free, a link to this explanation, and the buttons:
 
 - **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
 - **Edit manually**: change text, risk profile and targets yourself
-- **🤖 Develop new strategy (File, Beta)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
+- **🤖 Strategy Builder (File, Beta)**: an AI app works out a new one with you ([how it works](#strategy-builder))
 - **⬅ Back**: the menu `/portfolio`
 
 <p align="center">
@@ -675,7 +677,7 @@ free, a link to this explanation, and the buttons:
 
 The shares come from the last daily analysis. A target or share that is not known is `–`.
 
-**No strategy yet?** Then the page has **🤖 Develop strategy (File, Beta)** and **Set manually**, where you enter it yourself. Targets without a text,
+**No strategy yet?** Then the page has the **🤖 Strategy Builder (File, Beta)** and **Set manually**, where you enter it yourself. Targets without a text,
 or a text without targets, are a strategy already: the page says what is missing.
 
 **Targets** (under **Edit manually** or **Set manually**): one button per stock and ETF that has one, with its %, the highest first.
@@ -700,7 +702,7 @@ it. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](
 
 **🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
 
-1. Choose the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
+1. Read the notice and tap **Yes** in the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
    are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets, and CaSa names the time; alarms and commands go on meanwhile.
 2. The file comes into the chat. Share it with your AI app, switch on its web search and send it with the text from
    the message.
@@ -717,11 +719,13 @@ your dates are not in it. After a restart of CaSa in these minutes no file comes
 
 The button is there as soon as you have a target or a strategy text.
 
-#### Develop a strategy with an AI app
+#### Strategy Builder
 
-**🤖 Develop strategy (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
-a strategy already, the button is called **🤖 Develop new strategy (File, Beta)**: the AI then starts afresh and leaves your present one aside while you
+The **🤖 Strategy Builder (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
+a strategy already, the AI starts afresh and leaves your present one aside while you
 talk. At the end it compares the two, and the new one with what you hold. Your present strategy stays until you save the new one.
+
+This is no investment advice. Treat the result as a draft: [What to know about AI answers](#what-to-know-about-ai-answers).
 
 1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks a few short questions, one
    at a time, for example what the money is for, when you need it and how large a fall you can bear. "I don't know" is a good answer. It does not ask
@@ -846,7 +850,7 @@ stop must be below the sell zone and not above the buy zone. Otherwise CaSa name
 **Status of a plan** in the list: sleeps until a day, waiting, in the buy-zone, turned up after the buy-zone, closed above break-above, at the sell-zone, or
 ended (with the reason).
 
-**Buttons below a plan alert.** Depending on the alert: 🟢 Record buy, 🔴 Record sell, Sell all and, when the
+**Buttons below a plan alert.** Depending on the alert: 🟢 Record buy, 🔴 Record sell, Record full sale and, when the
 plan has ended, 🗑 Delete plan.
 
 The file: `planalert.ini` ([Configuration](configuration.md)).
@@ -858,12 +862,54 @@ The file: `planalert.ini` ([Configuration](configuration.md)).
 ## AI Guide
 
 The Guide is a second opinion from an AI on one asset, with your situation in mind. It is started with a button
-below every alarm, info and `/analyse`. It judges the situation; it never gives an instruction to buy or sell.
+below every alarm, info and `/analyse`. It judges the situation and can name what your own strategy foresees, up to a purchase or a sale. That is no order: you decide.
 What it is for and what it costs: [Features](features.md#ai-guide).
 
-Both buttons first ask for the language of the answer: **English**, **Deutsch** or **Français**. The request
-itself stays English. For German or French it asks for the answer in that language; the file says so at its beginning
-and at its end.
+Before every use of an AI, CaSa shows a short notice. **Yes, in English** or **Ja, auf Deutsch** confirms it and sets the language of
+the answer. The request itself stays English; for German the file says so at its beginning and at its end.
+
+### What to know about AI answers
+
+CaSa follows fixed rules. An AI writes an answer that sounds likely. Both can be wrong, but in different ways.
+
+**Where does CaSa end, and where does the AI begin?**<br>
+CaSa calculates figures and alerts: the same data and settings give the same result. CaSa also writes the request, so it decides what the AI is asked.
+The conclusions are the AI's own. CaSa checks the form of a plan or a strategy before it saves one, not whether it is a good idea.
+
+**Why do two AIs answer differently?**<br>
+Two people upload the same file. One AI writes "wait for the results", the other "buy a small part". Neither got other figures. The difference can come from:
+
+- **The model.** Each one learned from different texts and weighs things differently. An update can change its answers.
+- **Chance.** An AI picks its words partly at random. Even the same AI can answer differently the second time.
+- **Your settings.** With an instruction such as "be bold", the answer can turn out bolder.
+- **Memory and earlier chats.** Some apps remember what you wrote. If you often said that you like a stock, the AI may agree too readily.
+- **The web search.** It can find other pages today than tomorrow.
+
+**Guide (API)** knows no earlier chats and no settings of an app. The model, chance and the web search still make a difference.
+
+**Why should you question an answer?**<br>
+An AI can misread a figure, calculate wrongly or invent a source, and still sound sure. An exact target price or "70% likely" is no proof.
+
+1. Compare the important figures with the file or with `/analyse`.
+2. Open the sources. Do they exist, do they say this, and how old are they?
+3. Ask: "What speaks against it?"
+4. Ask once more in a new chat, or ask another AI. If the answers differ a lot, the question is open.
+5. Never decide because of an AI answer alone. When much is at stake, ask a licensed adviser.
+
+**Are the data right?**<br>
+Not always. Prices from Yahoo Finance, CoinGecko and other services can be wrong, incomplete, out of date or missing, and an AI builds on them. More: [Risks, market data and
+liability](../readme.md#risks-market-data-and-liability).
+
+**No investment advice**<br>
+An AI does not replace professional investment advice. You decide, and you can lose money, up to all you invested.
+
+**Where do your data go?**<br>
+CaSa sends a file only to your own chat. When you upload it, the provider of the AI app gets what is in it: depending on the file your holdings, your profit
+or loss and your strategy. With **Guide (API)**, CaSa sends the request to Anthropic. What each one holds: [Privacy](../PRIVACY.md#the-guide-and-ai-services).
+
+**What does "Yes" do?**<br>
+It starts only this one request. CaSa does not save that you agreed and asks again next time. The strategy check that comes once a month brings the notice in its
+message, without a question: nobody taps, and nothing goes to an AI.
 
 ### 🤖 Guide (File)
 
@@ -872,7 +918,7 @@ costs, and you do not have to copy several messages.
 
 How to use it:
 
-1. Tap **🤖 Guide (File)** and choose the language. CaSa answers "Creating the Guide file for … …" and sends the
+1. Tap **🤖 Guide (File)**, read the notice and tap **Yes** in your language. CaSa answers "Creating the Guide file for … …" and sends the
    file.
 2. Share the file with the AI app, or save it and attach it there.
 3. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search.
@@ -950,7 +996,7 @@ the bot.
 **Good to know**
 
 - The file shows what CaSa knew when it was created. Make a new one if prices or circumstances change.
-- AI can make mistakes and may agree too readily. Check the figures and ask for evidence.
+- AI can make mistakes and may agree too readily: [What to know about AI answers](#what-to-know-about-ai-answers).
 - When you use an online AI app, you share the file and your messages with its provider.
 - This is not personal investment advice. You decide what to do.
 
@@ -977,7 +1023,7 @@ the bot.
 The same request is answered directly in Telegram by Claude. This needs your own Claude API key in `config.ini`;
 Anthropic bills each request. Without a key the button is not shown.
 
-How to use it: tap **🤖 Guide (API)** and choose the language. CaSa answers that Claude checks news, market and
+How to use it: tap **🤖 Guide (API)**, read the notice and tap **Yes** in your language. CaSa answers that Claude checks news, market and
 trend (about 1 minute). The question loses its buttons after the tap, so a second tap starts nothing.
 
 **What you get back:**
@@ -1190,7 +1236,7 @@ The check changes none of your files, costs nothing and never shows a key.
 
 Two buttons below the status:
 
-- **📄 Show log file** sends `logfile.txt` for your own look. It can hold your assets, holdings and amounts: to report a problem, take the file of
+- **📄 Show log file** asks first and then sends `logfile.txt` for your own look. It can hold your assets, holdings and amounts: to report a problem, take the file of
   [`/report`](#report).
 - **🗑 Clear log file** asks first and then empties the log (also its older part `logfile.old.txt`), so the error
   counts start again.

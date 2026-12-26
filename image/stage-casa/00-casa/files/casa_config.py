@@ -1,6 +1,6 @@
 """CaSa image: writes the keys from the setup wizard into config.ini.
 
-    printf 'token=...\\nchat_id=...\\ncoingecko=...\\nclaude=...\\nmodel=...\\n' | python3 casa_config.py ~/Python/data/config.ini
+    printf 'token=...\\nchat_id=...\\ncoingecko=...\\nclaude=...\\nmodel=...\\nprivacy=yes\\n' | python3 casa_config.py ~/Python/data/config.ini
 
 The keys come via stdin (never as arguments: not visible in the process list). A new config.ini gets all
 settings with comments; in an existing one only these values change, comments and other lines stay.
@@ -70,6 +70,9 @@ def main(path):
         lines = TEMPLATE.splitlines()
     for section, key, name in FIELDS:
         set_value(lines, section, key, answers.get(name, ''))
+    if answers.get('privacy') == 'yes':   # otherwise nothing: CaSa adds the section with "no", or the user's choice stays
+        for key in ('telegram', 'guide'):
+            set_value(lines, 'privacy', key, 'yes')
     # write a complete new file first, then replace: never a half-written config.ini
     folder = os.path.dirname(os.path.abspath(path))
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=folder, suffix='.tmp', delete=False) as file:

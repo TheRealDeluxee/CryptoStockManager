@@ -4,6 +4,21 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Price scale of cheap assets** (26/12/2026, seen by Claude, the user's "Ja"; beta 0.1.44b6): `func.human_format(step=)` gives the scale as many decimals as the distance of its marks needs, before that several marks read "1.6 €"; also for narrow ranges of dear assets (55.35K). `func.legend_euro`: below 10 €
+  three digits that count for A, E, R1 and S1. Prices from 10 € with a usual range look as before. Tests: `tests/test_price_scale.py`, 16 of its cases failed on the old code (and 7 for the new function). Not seen in the real Telegram.
+
+- **Data sources named** (26/12/2026, the user's word; beta 0.1.44b6): `data_sources.py`; charts, tables, trading result, portfolio balance, crypto messages, alarms without a chart, Guide (API), monthly reports, the Guide file, strategy check, Strategy Builder and Screening Guide. No line for single
+  price notes without a picture (texts of `/status`, questions, confirmations). An older CaSa ignores the new field in the outbox. Prompt templates unchanged. Tests: `tests/test_data_sources.py`. Not seen in the real Telegram. The sample pictures of the docs stay without a source: their figures are invented.
+
+- **Five privacy points, two prompt corrections, price check prepared** (26/12/2026, the user's word; beta 0.1.44b6). Foreign chat id shortened in the log; both setup programs ask once whether to hide the amounts (`ask_privacy`, `config_has_privacy`; not asked when `config.ini` has `[privacy]`);
+  a hint at the strategy text and the plan note; PRIVACY and security pages. `AI_API_TASK`: one order for a failed web search; `REVIEW_TASK`: Strategy Builder. Of the AI requests only Guide and strategy check changed. `price_log.py` with `[beta] pricecheck`, off; an older CaSa ignores the line.
+  It starts only when the user switches it on on the Pi. Tests: `tests/test_price_log.py`, `tests/test_privacy_points.py` (12 failed on the old code). Not seen in the real Telegram; the setup programs were not run as a whole; no real AI answer with the new sentence.
+
+- **Private chat only, question before the log, Record full sale, clearer limits** (26/12/2026, the user's word on five points of a legal check; beta 0.1.44b6). `cl.read_telegram` refuses every chat id that is not a positive number (`NO_PRIVATE_CHAT`), `report_failed_start`
+  tells it once in that chat, both setup programs take only private chats. `logfile|send` asks, `logfile|sendok` sends (an old button asks too). "Record full sale" stands in a row of its own; its data (`rec|sellall`) and `/record sellall` are unchanged. The AI notice names
+  the market data. Readme: "Risks, market data and liability". Prompts unchanged. Tests: `tests/test_private_chat.py`, 8 of 9 failed on the old code. Not seen in the real Telegram; the setup programs were not run.
+- **Notice before every use of an AI, French removed** (26/12/2026, the user's "Ja"; beta 0.1.44b6). `func.ai_notice` for all five; the language button is the "Yes" (`aiy|...`, `strat|+file|yes-de`), the old data (`ail|...`, `strat|+file|de`) show the
+  notice first. **Develop (new) strategy is now called Strategy Builder**. In German when the Telegram of the user is (`_reader`, `language_code`), else English. Monthly strategy check: in its message (`monthly=True`). Nothing is saved. The prompts are unchanged. Tests: `tests/test_ai_notice.py`. Not seen in the real Telegram.
 - **Button Strategy in `/portfolio` said "END is missing"** (26/12/2026, reported by the user in 0.1.44b4; beta 0.1.44b5). `_cmd_strategy` also runs after a tap, its message is then the menu, and "Profit and loss: ..." matched the wider `cl.is_strategy_block`. Now only below a typed `/strategy`.
   The stand-in of a tap had an empty text; `test_no_menu_text_is_read_as_input` taps every button of the three menus with the real text.
 - **Develop strategy (File): four faults repaired, "Beta" on it and on the Screening Guide (File)** (26/12/2026, the user; beta 0.1.44b4). `func.single_reached` (a target of 99 is reached when the asset is everything), `cl.is_strategy_block` (a block is

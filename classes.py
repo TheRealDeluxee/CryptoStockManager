@@ -10,6 +10,7 @@ import tempfile
 import uuid
 
 import data_quality as dq
+import data_sources as ds
 import func
 import numpy as np
 import pandas as pd
@@ -370,7 +371,7 @@ class CryptoStock:
             return
         # The alarms are marked as known already (func.filter): an error in these extras must not cost them (25/12/2026)
         messages = [([key], info) for key, info in alarms_filter.items()]
-        last_line, history, volume_bars, chart = '', df, None, df
+        last_line, history, volume_bars, chart, sources = '', df, None, df, ds.of_kinds([self.type])
         try:
             messages = func.alarm_messages(alarms_filter)   # several signals of this analysis: one message
             last_line = self.target_line()   # stocks and ETFs: share / target weight
@@ -383,6 +384,7 @@ class CryptoStock:
                 history = func.crypto_day_range(history, self.symbol)
             volume_bars = func.chart_volume_bars(history, self.type, self.symbol, data_type)   # hourly bars: finer profile
             chart = func.alarm_candles(df, self.symbol) if data_type == '100h' and self.type == 'crypto' else df
+            sources = ds.of_chart(self.type, chart, history, volume_bars)
         except Exception as error:
             func.log_print(f"Alarm of {self.symbol} ({data_type}) with a simpler chart or text: {type(error).__name__}: {error}", 'ERROR')
         # A separate image per message prevents it from being overwritten later.
@@ -393,7 +395,7 @@ class CryptoStock:
             try:
                 func.plot_and_save(chart, image_name, data_type, self.state.zero_line, self.state.sr_zones,
                                    self.state.pattern, volume_bars, profile_df=history,
-                                   phase_df=getattr(self, 'phase_history', None), candles=chart is not df, asset_name=self.search)
+                                   phase_df=getattr(self, 'phase_history', None), candles=chart is not df, asset_name=self.search, sources=sources)
                 # one tap below the alarm/info: 🤖 Guide (File), with a Claude API key also 🤖 Guide (API) and 🤖 Plan (API)
                 button = func.ai_buttons(self.type, self.symbol)
                 if pattern_row is None:   # helptrainingpattern = yes: the pattern buttons, the chart saved once per run
@@ -407,7 +409,7 @@ class CryptoStock:
                     func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
                                         delete_after_send=True, html_format=True, buttons=button,
                                         silent=info.get('kind') == 'info', durable=True,   # an info without a sound on the phone
-                                        chart_help=True)
+                                        chart_help=True, sources=sources + ds.of_risk(self.type, message))
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
                 # never come again. It goes out as text; if even that fails it is forgotten and decided again next time,
@@ -416,7 +418,7 @@ class CryptoStock:
                 func.log_print(f"Alarm of {self.symbol} ({data_type}) without its chart: {error}", 'ERROR')
                 try:
                     with self._alarm_step(keys, alarms_filter, data_type, noted):
-                        func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE,
+                        func.pushover(with_last_line(info['msg'], last_line) + NO_CHART_NOTE + without_picture(self.type, info['msg']),
                                       info['priority'], html_format=True, buttons=func.ai_buttons(self.type, self.symbol),
                                       durable=True)
                 except Exception as text_error:
@@ -503,6 +505,11 @@ def with_note(message, note):
 # below an alarm that goes out as text because its chart could not be drawn (plot_send); the reason is in the log
 NO_CHART_NOTE = ("\n\n<i>No chart: CaSa could not draw it. What to do: /status shows the disk and the errors of the "
                  "log.</i>")
+
+
+def without_picture(asset_type, message):
+    """The line with the data sources for a message about one asset that comes without its chart."""
+    return '\n\n' + ds.for_message(ds.of_kinds([asset_type]) + ds.of_risk(asset_type, message), picture=False)
 
 
 def with_last_line(message, line):
@@ -3177,8 +3184,10 @@ BETA_COMMENTS = [
     '#   (display only, not a signal; the newest stretch can still change with the next days)',
     '# betaupdates: yes = the update check also offers beta versions (e.g. 0.1.36b1): new functions earlier,',
     '#   they may still change or have errors; no = only stable versions',
+    '# pricecheck: yes = CaSa writes down odd and later corrected daily prices for four weeks (price_log.csv);',
+    '#   nothing else changes, nothing is sent',
 ]
-BETA_KEYS = ('patterntraining', 'phases', 'betaupdates')
+BETA_KEYS = ('patterntraining', 'phases', 'betaupdates', 'pricecheck')
 PRIVACY_COMMENTS = [
     '[privacy]',
     '# Hide the amounts of your positions (also: /settings -> Privacy): yes = on, no = off',
@@ -3277,7 +3286,7 @@ REPORTS = {
 }
 REPORT_STATES = ('on', 'silent', 'off')
 REPORT_DEFAULTS = {'strategy_check': 'off'}   # all others on; this file holds shares and profit in percent: only when wanted
-REVIEW_LANGUAGES = ('en', 'de', 'fr')   # [reports] strategy_check_language: the answer of the AI to the monthly file
+REVIEW_LANGUAGES = ('en', 'de')   # [reports] strategy_check_language: the answer of the AI to the monthly file
 _REPORT_WORDS = {'yes': 'on', 'true': 'on', '1': 'on', 'no': 'off', 'false': 'off', '0': 'off'}
 REPORTS_COMMENTS = [
     '[reports]',
@@ -3320,13 +3329,13 @@ def set_report(key, state, path='config.ini'):
 
 
 def read_review_language(path='config.ini', problems=None):
-    """config.ini [reports] strategy_check_language: 'en', 'de' or 'fr'; anything else or a missing line is 'en'. The former is
+    """config.ini [reports] strategy_check_language: 'en' or 'de'; anything else or a missing line is 'en'. The former is
     named in problems (a list)."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     value = config.get('reports', 'strategy_check_language', fallback='en').strip().lower()
     if value not in REVIEW_LANGUAGES and problems is not None:
-        problems.append('config.ini [reports] strategy_check_language is not en, de or fr')
+        problems.append('config.ini [reports] strategy_check_language is not en or de')
     return value if value in REVIEW_LANGUAGES else 'en'
 
 
@@ -3387,9 +3396,9 @@ def _set_line(section, new_section, key, value, path):
     _write_lines(path, lines)
 
 
-def beta_section(patterntraining='no', phases='no', betaupdates='no'):
+def beta_section(patterntraining='no', phases='no', betaupdates='no', pricecheck='no'):
     return BETA_COMMENTS + [f'patterntraining = {patterntraining}', f'phases = {phases}',
-                            f'betaupdates = {betaupdates}']
+                            f'betaupdates = {betaupdates}', f'pricecheck = {pricecheck}']
 
 
 def _clock(text, key):
@@ -3460,6 +3469,11 @@ def read_alert_limits(path='config.ini', problems=None):
     return limits
 
 
+# In a group every member could control CaSa and read the holdings (the user, 26/12/2026)
+NO_PRIVATE_CHAT = ('config.ini [telegram] chat_id is not the id of a private chat. CaSa works only in a private chat with your bot: in a group '
+                   'every member could read your holdings and control CaSa.')
+
+
 def read_telegram(path='config.ini', problems=None):
     """config.ini [telegram]: {'token', 'chat_id'}. A missing or empty one raises, without its value (problems: see _found)."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
@@ -3470,6 +3484,8 @@ def read_telegram(path='config.ini', problems=None):
         found[key] = config.get('telegram', key, fallback='').strip()
         if not found[key]:
             _found(problems, ValueError(f'config.ini [telegram] {key} is missing or empty.'))
+    if found['chat_id'] and not re.fullmatch(r'[1-9][0-9]*', found['chat_id']):   # the id of a group or a channel is negative or a name
+        _found(problems, ValueError(NO_PRIVATE_CHAT))
     return found
 
 
@@ -3685,7 +3701,7 @@ def check_config(path='config.ini'):
     def language(path, problems):
         read_review_language(path, problems)
     checks = (
-        (settings, 'Telegram', read_telegram, 'Enter it in config.ini. Without it CaSa cannot start again.', True),
+        (settings, 'Telegram', read_telegram, 'Enter token and the id of your private chat in config.ini. Without them CaSa cannot start again.', True),
         (settings, 'Privacy', read_privacy, 'Use yes or no, or tap /settings → Privacy. Until then your amounts are hidden.', False),
         (settings, 'Reports', read_reports, 'Choose it in /notifications → Reports.', False),
         (settings, 'Strategy check', language, 'Use en, de or fr. Until then it is English.', False),
@@ -4136,6 +4152,12 @@ def journal_stats(path=JOURNAL_PATH):
     return stats, first
 
 
+def journal_sources(rows, column):
+    """The line with the data sources below a journal: only rows with a figure in this column count; '' without any."""
+    line = ds.for_message(ds.of_kinds({row.get('type') for row in rows if row.get(column)}), picture=False)
+    return f'\n{line}' if line else ''
+
+
 def journal_report(path=JOURNAL_PATH):
     """Telegram text (HTML) with the journal statistics."""
     stats, first = journal_stats(path)
@@ -4157,7 +4179,7 @@ def journal_report(path=JOURNAL_PATH):
     if min((e[f'done_{final}'] for code, e in stats.items() if code not in NO_DIRECTION), default=JOURNAL_MIN_WEEKS) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
                  f"before drawing conclusions.</i>")
-    return f'{text}\n{func.JOURNAL_HELP}'
+    return f"{text}{journal_sources(read_journal(path), 'return_20')}\n{func.JOURNAL_HELP}"
 
 
 # ── Pattern labels (folder pattern_labels) ────────────────────────────────
@@ -4182,9 +4204,9 @@ PATTERN_LABEL_HEADER = ['judged', 'id', 'type', 'symbol', 'name', 'pattern', 'st
 
 
 def read_beta(path='config.ini', problems=None):
-    """config.ini [beta]: {'patterntraining': bool, 'phases': bool, 'betaupdates': bool} (missing = no). A value
-    other than yes/no (on/off, true/false, 1/0) raises ValueError - except for betaupdates: an unreadable value
-    there means the stable versions (the safe side) and is only logged."""
+    """config.ini [beta]: {'patterntraining': bool, 'phases': bool, 'betaupdates': bool, 'pricecheck': bool} (missing = no).
+    A value other than yes/no (on/off, true/false, 1/0) raises ValueError - except for betaupdates and pricecheck: an
+    unreadable value there means no (the safe side) and is only logged."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
     config.read(path, encoding='utf-8-sig')
     found = {}
@@ -4192,9 +4214,9 @@ def read_beta(path='config.ini', problems=None):
         try:
             found[key] = config.getboolean('beta', key, fallback=False)
         except ValueError:
-            if key == 'betaupdates' and problems is None:
-                func.log_print(f"config.ini [beta] betaupdates must be yes or no, not "
-                               f"'{config.get('beta', key)}': only stable versions are offered", 'WARN')
+            if key in ('betaupdates', 'pricecheck') and problems is None:
+                func.log_print(f"config.ini [beta] {key} must be yes or no, not '{config.get('beta', key)}': "
+                               + ('only stable versions are offered' if key == 'betaupdates' else 'it stays off'), 'WARN')
                 found[key] = False
                 continue
             _found(problems, ValueError(f"config.ini [beta] {key} must be yes or no, not "
@@ -4622,7 +4644,7 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
     if min(e[f'done_{final}w'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per verdict "
                  f"before drawing conclusions.</i>")
-    return f'{text}\n{func.GUIDE_JOURNAL_HELP}'
+    return f"{text}{journal_sources(read_guide_journal(path), 'price')}\n{func.GUIDE_JOURNAL_HELP}"
 
 
 def apply_transactions(asset, rows):

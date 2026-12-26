@@ -28,6 +28,8 @@ Thumbs.db
 /plan_meta.json
 /strategy_fit.json
 /situations.csv
+/price_log.csv
+/price_log.json
 /ai_prompt.txt
 /ai_prompt.old.txt
 /logfile*.txt

@@ -48,7 +48,7 @@ DARK = SimpleNamespace(
 MODES = {'light': LIGHT, 'dark': DARK}
 
 # Points at the width of the picture; a phone shows a picture of WIDTH inches on about 375 pixels.
-SIZE = SimpleNamespace(title=14, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6)
+SIZE = SimpleNamespace(title=14, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6, source=10)   # source: the smallest size CoinGecko allows for its name
 LINE = SimpleNamespace(rule=0.8, grid=0.6, price=1.5, second=1.0, thin=0.7, spark=1.3, pattern=3)
 DASH = SimpleNamespace(level=(0, (2, 2)), further=(0, (4, 3)))
 ALPHA = SimpleNamespace(band=0.17, profile=0.55, zone=0.13, weak_zone=0.08, average=0.7, further=0.7,
@@ -113,11 +113,12 @@ def fit(text, right, least=4):
     return text
 
 
-def table(rows, title, columns, subtitle='', width=WIDTH):
+def table(rows, title, columns, subtitle='', width=WIDTH, sources=(), key=False):
     """An empty table with title, column heads and logo -> (fig, ax, y of the upper edge of the first row). x runs from 0 to 1,
-    y downwards in rows; every row has the same height in every table. columns: (x, alignment, text)."""
+    y downwards in rows; every row has the same height in every table. columns: (x, alignment, text). sources: where the data come
+    from (data_sources.for_picture), at the bottom left beside the logo; key=True: below the key of the table, one line lower."""
     c = colours()
-    height = rows + 2.45   # title, heads, foot
+    height = rows + 2.45 + (0.5 if sources and key else 0)   # title, heads, foot
     fig = plt.figure(figsize=(width, height * ROW + 2 * MARGIN), facecolor=c.canvas)
     ax = fig.add_axes([MARGIN / width, MARGIN / fig.get_figheight(), 1 - 2 * MARGIN / width, 1 - 2 * MARGIN / fig.get_figheight()])
     ax.set(xlim=(0, 1), ylim=(height, 0))
@@ -130,7 +131,19 @@ def table(rows, title, columns, subtitle='', width=WIDTH):
     rule(ax, 1.55)
     rule(ax, rows + 1.6)
     logo(fig, 1 - MARGIN / width, MARGIN / fig.get_figheight())
+    if sources:
+        source_line(fig, 0, height - 0.29, sources, ax.transData)
     return fig, ax, 1.55
+
+
+def source_line(fig, x, y, sources, place=None):
+    """Where the data come from, small and grey in one line from x to the right, y: its baseline. sources: (words, large) as from
+    data_sources.for_picture; place: the coordinates of x and y (None: shares of the picture)."""
+    place, renderer = place or fig.transFigure, fig.canvas.get_renderer()
+    for number, (words, large) in enumerate(sources):
+        for text, size in ((('  ·  ', SIZE.chart),) if number else ()) + ((words, SIZE.source if large else SIZE.chart),):
+            shown = fig.text(x, y, text, transform=place, fontsize=size, color=colours().muted, ha='left', va='baseline')
+            x = place.inverted().transform((shown.get_window_extent(renderer).x1, 0))[0]
 
 
 def rule(ax, y):
@@ -221,9 +234,9 @@ def logo(fig, right, bottom, height=0.17):
     return left - (width + 0.05) / wide
 
 
-def chart_foot(fig, ax, name, words):
+def chart_foot(fig, ax, name, words, sources=()):
     """The line below the alarm chart: the name of the asset and words on the left, the logo on the right, both between the edges of
-    the chart. A long name is shortened with …, never the words. words = the x label of ax."""
+    the chart. A long name is shortened with …, never the words. words = the x label of ax. sources: in a line of their own below it."""
     label, box, renderer = ax.xaxis.label, ax.get_position(), fig.canvas.get_renderer()
     label.set_parse_math(False)   # a $ in a name is a letter
     ax.set_xlabel(words, loc='left')
@@ -231,6 +244,8 @@ def chart_foot(fig, ax, name, words):
     place = label.get_window_extent(renderer)
     wide, high = fig.canvas.get_width_height()
     left = logo(fig, box.x1, (place.y0 + place.y1) / 2 / high - 0.17 * 0.42 / fig.get_figheight())
+    if sources:
+        source_line(fig, box.x0, (place.y0 - 17 * fig.dpi / 72) / high, sources)
     if not name:
         return
     shown = name

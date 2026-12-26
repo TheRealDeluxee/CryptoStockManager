@@ -9,6 +9,36 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b6] – 2026-12-26 (beta)
+
+### Changed
+
+- **Notice before every use of an AI** (both Guides, Screening Guide, Strategy check, Strategy Builder): the button with the language of the answer is also the "Yes", so there is no extra tap. The notice is in German when your Telegram is. Language buttons in older messages show it first, and the strategy check of the month brings it in its message. [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers)
+- **Only private chats:** with the chat id of a group or a channel CaSa no longer starts and says so once in that chat, without private data. Use a private chat with your bot; the setup programs now take only private chats
+- **📄 Show log file** asks before the file is sent
+- **Record full sale** is the new name of the button Sell all: CaSa only notes the sale
+- **AI notice:** says that the market data can be wrong, too
+- **Readme:** new section on risks, market data and liability; too absolute sentences corrected there, in the privacy page and in the commands
+- **Strategy Builder (File, Beta)** in `/strategy` is the new name of Develop strategy and Develop new strategy
+
+### Added
+
+- **Data sources named** in every chart and table with market data, in crypto messages and in the files for an AI app: Yahoo Finance, CoinGecko, and Binance only when its data are really in the picture. [Where the data come from](docs/alerts.md#where-the-data-come-from)
+- **Price check (beta, off):** with `pricecheck = yes` in `[beta]` CaSa writes down odd and later corrected daily prices for four weeks. No figure and no alarm changes. [How it works](docs/configuration.md#price_logcsv-created-automatically)
+- **Setup programs** ask at the first setup whether to hide your amounts
+- **A hint** where you type your strategy text or the note of a plan: no names, account numbers or amounts, because the text goes into AI requests
+
+### Fixed
+
+- **Chart of a cheap asset:** marks of the price scale no longer show the same rounded price several times (1.62 € instead of 1.6 €), and the legend below 10 € shows more decimals
+- **Guide:** the AI got two opposite orders for a failed web search. Now it says when the news could not be checked
+- **Strategy check:** names the button Strategy Builder by its new name
+- **Log:** only the last three digits of a foreign chat id
+
+### Removed
+
+- **French** as the language of an AI answer. `strategy_check_language = fr` in `config.ini` counts as English; choose the language again under `/notifications` → Reports
+
 ## [0.1.44b5] – 2026-12-26 (beta)
 
 ### Fixed

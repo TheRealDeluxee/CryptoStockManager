@@ -293,8 +293,8 @@ For a single company the Guide also says whether it belongs into your portfolio 
 How: your rules or targets in `/strategy`
 
 **Strategy check**<br>
-One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With **Develop strategy (File, Beta)** the AI works one out with you, question by question. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → 🤖 Develop new strategy (File, Beta). The check also once a month by itself: `/notifications` → Reports
+One file about your whole list for an AI app: it checks your strategy and your assets and looks for at most five new ones. With the **Strategy Builder (File, Beta)** the AI works one out with you, question by question. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy check (File). A new strategy: `/strategy` → 🤖 Strategy Builder (File, Beta). The check also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile ([what it means](glossary.md#risk-profile))<br>
@@ -344,7 +344,7 @@ answer is written for beginners: a short verdict first, then why, what speaks ag
 and a view for five years.
 
 **What you get from it:** the figures put into plain words, with the news of the day, in the language you choose
-(English, German or French). The Guide rates the situation (Attractive, Balanced, Unattractive or Insufficient
+(English or German). The Guide rates the situation (Attractive, Balanced, Unattractive or Insufficient
 data). That is a judgement, never an instruction to buy or sell.
 
 ### Two ways to ask an AI

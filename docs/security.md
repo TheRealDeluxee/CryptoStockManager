@@ -20,7 +20,7 @@ security auditor.
 ## What CaSa does
 
 **Only your chat**<br>
-A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log
+A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log, with the last three digits of the other chat id
 
 **Keys in one place**<br>
 The bot token and the optional CoinGecko and Claude keys are only in `config.ini`
@@ -47,6 +47,9 @@ The project's tests run against the published code, and the listed package versi
 
 - **Your files are not encrypted.** `transactions.csv`, your plans and the log are plain text. Encrypt the disk of
   your computer if others can reach it (on Windows: BitLocker or device encryption).
+- **The microSD card of a Raspberry Pi can be read by anyone who holds it,** with your keys and transactions, in any card
+  reader and without a password. Keep the Pi where only you can reach it. Before you give the card away, overwrite it
+  completely; is it lost, renew the bot token and the keys.
 - **The bot token is the key to your bot.** Telegram's interface needs it as part of the web address of every
   request. The connection is encrypted, so it is not readable on the way, but Telegram sees it, and so does
   security software that opens encrypted connections on your computer or in a company network.
@@ -62,8 +65,8 @@ The project's tests run against the published code, and the listed package versi
 <summary>Technical details: keys, connections, files, updates</summary>
 
 - **Authorisation:** one check runs before every handler of the bot and stops an update from any chat other than
-  the one in `config.ini`; the handlers check again. CaSa checks the chat, not the person: in a group every member
-  could control it.
+  the one in `config.ini`; the handlers check again. CaSa starts only with the id of a private
+  chat, because in a group every member could control it.
 - **Keys in requests:** the CoinGecko key and the Claude key travel in the header of the request. The Telegram bot
   token travels in the path of the address (`https://api.telegram.org/bot<token>/…`), as Telegram's Bot API
   requires.
@@ -80,7 +83,7 @@ The project's tests run against the published code, and the listed package versi
   your files it first writes a complete new file (`.tmp`) and then replaces the old one; after a hard stop such a
   file can remain. `hourly_bars` holds public prices only.
 - **Log:** `logfile.txt` starts again at about 1 MB; one older file is kept. The button below `/status` sends the
-  log to your chat or clears it.
+  log to your chat after a question, or clears it.
 - **Update:** `git fetch` from the project's repository, `git checkout` of a version tag whose name is checked
   against a strict pattern, then `pip install` with the versions of `requirements.txt`. No signature of a tag and
   no checksum of a package is verified.
@@ -106,7 +109,6 @@ Do not make the Pi reachable from outside (no port forwarding in your router). C
 
 - **Keep the bot token to yourself.** If it was shown anywhere (a screenshot, a forum, a public issue), create a
   new one with `/revoke` at @BotFather and enter it in `config.ini`.
-- **Use a private chat with your bot**, not a group.
 - **Lock your phone and Telegram.** Alarms and the evening summary show amounts, unless you hide them with
   `/settings` → **Privacy** ([what it covers](../PRIVACY.md#how-to-send-less)).
 - **Keep a copy of the folder `data`** in a place only you can reach. The copy holds your keys and your

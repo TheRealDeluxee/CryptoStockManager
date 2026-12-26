@@ -23,6 +23,12 @@ Beta: the rising, sideways and falling stretches of a daily chart for the band a
 **`data_quality.py`**<br>
 Checks of the loaded prices before any calculation (order, doubled days, future rows, daily high and low, missing volume, the age of the last price) and the line "Data note"
 
+**`data_sources.py`**<br>
+The names, wording and links of the data sources, and which of them a picture, a message or a file for an AI has to name
+
+**`price_log.py`**<br>
+Beta: writes down odd and later corrected daily prices for four weeks (`[beta] pricecheck`); changes nothing else
+
 **`backtests/`**<br>
 Scripts that test ideas before they become signals (not part of the program); method in `docs/dev/backtesting.md`, output only local in `backtests/results/`
 

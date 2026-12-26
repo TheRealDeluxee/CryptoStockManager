@@ -31,13 +31,14 @@ import requests
 import schedule
 import classes as cl
 import data_quality as dq
+import data_sources as ds
 import func
 import phases
 import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.44b5"
+VERSION = "0.1.44b6"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -686,7 +687,7 @@ When there are new candidates, one line in a code block follows, for CaSa:
 with the Yahoo Finance symbols (at most five, no "=" in a symbol, no cryptocurrency). Check for each that symbol, exchange and company belong together, and prefer the listing with the most trading. Below it one sentence: adding them only means that CaSa analyses them; it is no purchase. Without candidates leave the line out.
 
 HOW WE GO ON
-The last thing in your answer is one question, in at most three sentences: do I want to keep the strategy as it is, adjust the weights, or improve the rules with you? Say which of the three you advise and why; keeping it is as good an answer as the others. Only when its foundation no longer fits, say so and name the button "Develop new strategy (File, Beta)" in CaSa, which starts afresh. Then stop and wait. No strategy block yet.
+The last thing in your answer is one question, in at most three sentences: do I want to keep the strategy as it is, adjust the weights, or improve the rules with you? Say which of the three you advise and why; keeping it is as good an answer as the others. Only when its foundation no longer fits, say so and name the button "Strategy Builder (File, Beta)" in CaSa, which starts afresh. Then stop and wait. No strategy block yet.
 When I want a change: first ask what you need to know, one to three questions per message, and never answer for me. Then propose the change with its reason and its drawback, old and new side by side, and ask whether I agree. Only after my yes give me the message for CaSa, in one code block:
 /strategy
 Risk profile: balanced
@@ -797,7 +798,7 @@ Below the blocks one sentence: CaSa shows me the strategy and saves it only afte
 
 CHECK BEFORE YOU SEND THE PROPOSAL AND THE RESULT (silently, without telling me)
 Would a beginner understand it? Is every rule clear, without contradiction? Does the risk fit my time, my reserve, my debts and what I said about a fall? Does each part beyond the simplest have a named benefit? Are the weights right, and is it said what they are a part of? Is the form for CaSa exact? Is only promised what CaSa really does? Is every rule we agreed on in the text? Correct it first."""
-# the same conversation when a strategy is saved already (the button "Develop new strategy", the user, 25/12/2026)
+# the same conversation when a strategy is saved already (the button "Strategy Builder", until 26/12/2026 "Develop new strategy", the user, 25/12/2026)
 DEVELOP_FIRST = 'I have not written one down yet, and I may know nothing about investing.'
 DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to start afresh; I may still know nothing about investing. Leave the old one and my '
                  'targets aside while we talk: do not mention them and do not ask what I want to keep, so that they do not lead my answers. First '
@@ -891,13 +892,32 @@ def review_row(name, symbol, asset_type, alarms, share, item, full, details):
     return '\n'.join(lines)
 
 
-def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False):
+def ai_sources(asset_type, symbol, macro, long_term, stress, investment):
+    """The line with the data sources of part A of a Guide request: only what gave figures this time."""
+    there = [what for what, text in (('long-term trend', long_term), ('rates and dollar', macro)) if 'not available' not in text]
+    mood = [] if 'not available' in stress else ['stress index' if asset_type == 'stock' else 'Fear & Greed']
+    if asset_type == 'stock':
+        return ds.for_ai([('yahoo', ['prices and other market data'] + there), ('ofr', mood)])
+    return ds.for_ai([('coingecko', ['prices and other market data']), ('yahoo', there + (['investment risk'] if investment else [])),
+                      ('alternative', mood if symbol == 'bitcoin' else [])])
+
+
+def review_sources(found):
+    """The same line for the file of the strategy check and the Screening Guide. found: [(asset type, details of the analysis)]."""
+    kinds, risk = {kind for kind, _ in found}, any(kind == 'crypto' and details.get('risk') for kind, details in found)
+    return ds.for_ai([('yahoo', ['stocks, ETFs and commodities'] * ('stock' in kinds) + ['investment risk of the cryptocurrencies'] * risk),
+                      ('coingecko', ['cryptocurrencies'] * ('crypto' in kinds))])
+
+
+def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False, sources=''):
     """The whole text of the file: the task, my strategy, the assets. develop: the AI works out a strategy with me, again: a new one.
     screening: Screening Guide (File, Beta) below /screening."""
     task = SCREENING_TASK if screening else REVIEW_TASK
     parts = [language_head(language) + (develop_task(again) if develop else task.format(evidence=AI_EVIDENCE['stock'])), header, REVIEW_FIGURES,
              f"MY ASSETS ({len(rows)}, figures of {time.strftime('%d/%m/%Y')}; profit or loss with dividends, price changes in the currency of the exchange, "
              f"largest targets and holdings first)", *rows]
+    if sources:   # review_sources
+        parts.append(sources)
     if missing:
         parts.append(f"In my list, but without figures today (too few prices or no data): {', '.join(missing)}.")
     if language in GUIDE_LANGUAGES:
@@ -1057,7 +1077,7 @@ AI_API_TASKS = {
 E. Answer for this request (replaces D): a short guide for a beginner without stock-market knowledge
 
 RESEARCH
-Use the web search before answering (see B), always including a similar earlier event of the company and the price reaction after it; never write that no news check was done. Do the full check in the background; the visible answer stays short. Stop when the main reason, the strongest counter-evidence and the next event are supported. You have at most 20 web searches, failed ones included: combine related topics in one search, the most important first (latest results or news, the cause of the largest move, the dates), and never start more searches at once than you have left - a batch over the limit fails as a whole.
+Use the web search before answering (see B), always including a similar earlier event of the company and the price reaction after it; if the search failed, say in one short sentence that the news could not be checked; otherwise never write that no news check was done. Do the full check in the background; the visible answer stays short. Stop when the main reason, the strongest counter-evidence and the next event are supported. You have at most 20 web searches, failed ones included: combine related topics in one search, the most important first (latest results or news, the cause of the largest move, the dates), and never start more searches at once than you have left - a batch over the limit fails as a whole.
 Also check briefly what the big players did in the last 4 weeks: for crypto large wallet movements, exchange inflows and outflows, ETF flows and purchases or sales of large holders (e.g. Strategy, Tether, BlackRock, Fidelity); for stocks insider purchases and sales (US Form 4, German directors' dealings), large funds or well-known investors building up or selling (e.g. 13F filings, Buffett/Berkshire, ARK), share buybacks; for every asset, statements of central banks (Fed, ECB, Bank of Japan) or politicians that clearly moved the market. Weigh them by what research found: purchases by insiders outside their usual yearly pattern, above all by several insiders, carry the most information, a new Berkshire position a little; routine or planned insider sales, position changes of index funds (e.g. BlackRock, Vanguard), hedge-fund 13F changes (up to 45 days after the quarter end, long positions only) and ARK's daily trades are mostly noise - mention them only when unusually large. Only reported facts with date and source; a filing describes the end of the quarter, not today.
 
 READING THE DATA
@@ -1412,13 +1432,12 @@ def file_task(task, profile=False, fit=False):
 # The answer language of the Guide, asked by the bot before each Guide (the user's wish of 13/12/2026): the request
 # stays English (one template, ai_prompt.txt unchanged), one line at its very end asks for another language. The
 # line "Opportunity: ..." stays English (CaSa reads it), the code blocks as specified (the bot reads them).
-GUIDE_LANGUAGES = {'de': 'German', 'fr': 'French'}   # English: no line
+GUIDE_LANGUAGES = {'de': 'German'}   # English: no line
 # The user reported an answer in English although German was chosen (25/12/2026). The file has 42,000 characters, said "FORM English." in the
 # middle and German only at the end: now the language also stands at the beginning, in FORM and in the text to copy.
 FILE_LANGUAGE_HEAD = ("Language of the answer: {language}. The instructions and data below are in English, your whole answer is in {language}; "
                       "what stays in English is said at the end.\n\n")
-COPY_LINES = {'de': 'Folge den Anweisungen in der angehängten Datei und antworte komplett auf Deutsch.',
-              'fr': 'Suis les instructions du fichier joint et réponds entièrement en français.'}
+COPY_LINES = {'de': 'Folge den Anweisungen in der angehängten Datei und antworte komplett auf Deutsch.'}
 GUIDE_LANGUAGE_FILE = (" below the first headline;", ' in "At a glance";')   # where the lines stand in the file
 # the fixed words of the article in the language of the answer: nothing reads them (CaSa does not see the answer)
 FILE_LANGUAGE_NOTE = {
@@ -1426,9 +1445,7 @@ FILE_LANGUAGE_NOTE = {
            'Position", "die ganze geplante Position", "kein Kauf", "Position behalten", "behalten und einen weiteren Teil '
            'kaufen", "einen Teil verkaufen", "alles verkaufen"), "Dein 3-Monats-Plan", "Noch kein Kauf:", "Kein Plan:", "Plan unverändert:", '
            '"Termine", "Auf einen Blick", "Zielgewichte beibehalten:", "Mögliche Anpassung der Zielgewichte:", "Noch offen:", "Geprüft, nichts Wichtiges:". Write numbers and dates the German '
-           'way outside the code blocks and address me as "du".'),
-    'fr': (' Translate all other fixed words and headlines too, e.g. "Votre stratégie prévoit : attendre", "Pas de plan :", '
-           '"Encore ouvert :".')}
+           'way outside the code blocks and address me as "du".')}
 GUIDE_LANGUAGE_NOTE = ("\n\nLanguage of the answer: write your whole answer in {language} instead of English. Keep in "
                        "English only the line 'Opportunity: ...' (and 'Profile fit: ...' and the words 'Strategy fit: Good', "
                        "'Limited', 'Poor' or 'Insufficient data') below the first headline; inside the "
@@ -1481,7 +1498,7 @@ def guide_request(question, plan_command=None, event_command=None, language='en'
     for an AI app (Claude, ChatGPT ...) get this same text, so both answers rest on the same data, rules and layout.
     plan_command / event_command (file only): the plan block starts with '/plan_alert TT', the dates block with
     '/event_alert TT', to send them to the bot; the API answer has the buttons "Save as plan" and "Save dates".
-    language: 'en', 'de' or 'fr' - another language than English adds GUIDE_LANGUAGE_NOTE at the end (in the file
+    language: 'en' or 'de' - another language than English adds GUIDE_LANGUAGE_NOTE at the end (in the file
     also FILE_LANGUAGE_HEAD at the beginning and the language in FORM).
     details (file only): no limit on web searches, the answer as an article (file_task)."""
     task = AI_API_TASKS['decision']
@@ -2575,6 +2592,7 @@ class CryptoStockManager:
         beta = cl.read_beta(config_file_path)
         func.help_training_pattern, func.beta_phases = beta['patterntraining'], beta['phases']
         func.beta_updates = beta['betaupdates']   # the update check also offers beta versions
+        func.price_log.enabled = beta['pricecheck']   # the measurement of the daily prices, only written down
         self.load_privacy()
         cl.use_picture_mode(self.config_file_path)
         self.stock_update = False
@@ -3510,9 +3528,10 @@ class CryptoStockManager:
         # the volume profile counts the long history of the zones (250 days), cut to the chart; crypto: Binance's
         # daily high/low
         history = func.crypto_day_range(full, symbol) if asset_type == 'crypto' else full
-        func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
-                           func.chart_volume_bars(history, asset_type, symbol, '100d'),   # hourly bars: finer profile
-                           profile_df=history, phase_df=item.phase_history, asset_name=name)
+        volume_bars = func.chart_volume_bars(history, asset_type, symbol, '100d')   # hourly bars: finer profile
+        sources = ds.of_chart(asset_type, df, history, volume_bars)
+        func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern, volume_bars,
+                           profile_df=history, phase_df=item.phase_history, asset_name=name, sources=sources)
         rows = list(buttons or []) + (func.ai_buttons(asset_type, symbol, alert=guide_id) if ask_ai else [])
         if ask_ai and not trigger:   # /analyse: on request the chart of one year and the last hours as candles
             rows += func.chart_buttons(asset_type, symbol)
@@ -3523,7 +3542,8 @@ class CryptoStockManager:
         # a plan or date alert (trigger) must arrive: its step is done already (status of the plan, reminder of the
         # day), so it stays in the outbox until Telegram has it; an analysis on request is not kept
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
-                            buttons=rows or None, durable=bool(trigger), chart_help=True)
+                            buttons=rows or None, durable=bool(trigger), chart_help=True,
+                            sources=sources + ds.of_risk(asset_type, message))
 
     def demo_alarm(self, at=None):
         """/settings -> Demo: a sample alarm to show CaSa or to record it. The real analysis and chart of
@@ -3549,14 +3569,14 @@ class CryptoStockManager:
         image_name = 'demo_' + uuid.uuid4().hex
         func.plot_and_save(df, image_name, '100d', item.state.zero_line, sr_zones, item.state.pattern,
                            func.chart_volume_bars(full, asset_type, symbol, '100d'), profile_df=full,
-                           phase_df=item.phase_history, asset_name=name)
+                           phase_df=item.phase_history, asset_name=name, sources=ds.of_kinds([asset_type]))
         row = [('🤖 Guide (File)', 'demo|file')]
         if func.claude_available():
             row.append(('🤖 Guide (API)', 'demo|api'))
         wait = (at or 0) - time.time()
         if 0 < wait <= DEMO_MAX_WAIT:
             time.sleep(wait)
-        func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row], chart_help=True)
+        func.pushover_image(image_name, message, 0, delete_after_send=True, html_format=True, buttons=[row], chart_help=True, sources=ds.of_kinds([asset_type]))
 
     def year_chart(self, symbol, asset_type):
         """Button "Yearly chart" below /analyse: the chart of the long history the zones R1/S1 come from (250 days,
@@ -3582,12 +3602,13 @@ class CryptoStockManager:
         if asset_type == 'crypto':   # Binance's daily high/low for the volume profile
             chart = func.crypto_day_range(chart, symbol)
         image_name = 'year_' + uuid.uuid4().hex
-        func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, pattern,
-                           func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart,
-                           phase_df=item.phase_days(full), asset_name=name)
+        volume_bars = func.chart_volume_bars(chart, asset_type, symbol, '100d')
+        sources = ds.of_chart(asset_type, chart, chart, volume_bars)
+        func.plot_and_save(chart, image_name, '100d', item.state.zero_line, sr_zones, pattern, volume_bars, profile_df=chart,
+                           phase_df=item.phase_days(full), asset_name=name, sources=sources)
         days = 'trading days' if asset_type == 'stock' else 'days'
         message = f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart · {len(chart)} {days}"
-        func.pushover_image(image_name, message, delete_after_send=True, html_format=True, chart_help=True)
+        func.pushover_image(image_name, message, delete_after_send=True, html_format=True, chart_help=True, sources=sources)
 
     def hour_chart(self, symbol, asset_type):
         """Button "Hourly chart" below /analyse: the last 100 trading hours, built like the daily chart (zones and volume
@@ -3605,6 +3626,9 @@ class CryptoStockManager:
             raise ValueError(f"No hourly prices for {name} ({symbol}).")
         if asset_type == 'crypto':
             eur = func.crypto_candles(eur, symbol)
+        # with candles every value of a coin is Binance's, without them CoinGecko's
+        sources = ['binance'] if asset_type == 'crypto' and 'PriceOpen' in eur else ds.of_kinds([asset_type])
+        if asset_type == 'crypto':
             eur['Date'] = [func.local_time(stamp).tz_localize(None) for stamp in eur['Date']]
         full = func.indicators_long(func.exchange_prices(eur), '100h')
         sr_zones = func.support_resistance(full)
@@ -3614,7 +3638,7 @@ class CryptoStockManager:
         item.state = func.calc_state_fuctions(item.state, chart, item.dividends, eur=eur[eur['Date'].isin(chart['Date'])])
         image_name = 'hours_' + uuid.uuid4().hex
         func.plot_and_save(chart, image_name, '100h', item.state.zero_line, sr_zones, None, None, profile_df=full,
-                           candles=candles, asset_name=name)
+                           candles=candles, asset_name=name, sources=sources)
         hours = 'trading hours' if asset_type == 'stock' else 'hours'
         # the user's wording (24/12/2026)
         parts = [f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Hourly chart",
@@ -3622,7 +3646,7 @@ class CryptoStockManager:
                  "Each candle shows one hour. The body shows open to close, the wick shows low to high. Green means close ≥ open, "
                  "red means close &lt; open. The latest candle may still change." if candles else
                  "A line instead of candles: only one price per hour is available at the moment."]
-        func.pushover_image(image_name, '\n\n'.join(parts), delete_after_send=True, html_format=True, chart_help=True)
+        func.pushover_image(image_name, '\n\n'.join(parts), delete_after_send=True, html_format=True, chart_help=True, sources=sources)
 
     def _ai_question(self, symbol, asset_type, extras=None, origin=None):
         """Fill the prompt template (ai_prompt.txt) with the daily analysis. Returns (name, symbol, prompt text). extras: a dict that gets 'glance', the block "At a glance" with the price levels for the Guide answer (with_glance)."""
@@ -3832,6 +3856,8 @@ class CryptoStockManager:
                                 for code, info in today_alarms.items()) or 'none'
         except Exception as error:   # extra information: an error must not stop /ai
             signals = f'not verifiable ({str(error)[:60]})'
+        macro, long_term_trend = func.macro_text(), func.weekly_averages_text(asset_type, symbol)
+        signals += '\n- ' + ai_sources(asset_type, symbol, macro, long_term_trend, stress, investment)
         # Short forms for the prompt: it has to fit into one Telegram message (4096 characters)
         pattern_short = re.sub(r' \([^)]*\)', '', details['texts']['pattern'], count=1)   # without the explanation
 
@@ -3891,7 +3917,7 @@ class CryptoStockManager:
             'task': task, 'decision': decision, 'action': action, 'plan': plan,
             'market_move': func.market_text(details.get('market'), name) if asset_type == 'stock'
             else 'see the market phase of Bitcoin',
-            'long_term': func.weekly_averages_text(asset_type, symbol),
+            'long_term': long_term_trend,
             'quality': details['quality']['ai'] if details.get('quality') else 'not applicable (crypto, ETF or commodity)',
             'estimates': (func.estimate_trend(symbol) or 'none from Yahoo') if asset_type == 'stock' and not (commodity or etf)
             else 'not applicable (crypto, ETF or commodity)',
@@ -3927,7 +3953,7 @@ class CryptoStockManager:
             'phase': phase, 'market_name': market_name, 'market': market,
             'signals': signals, 'evidence': AI_EVIDENCE[asset_type],
             'closes': closes_text(df, live=item.live), 'atr': atr_text(full, price), 'strategy': strategy or 'none given',
-            'macro': func.macro_text(),
+            'macro': macro,
             'personal_risk': personal_prompt_text(personal), 'investment_risk': func.risk_prompt_text(investment),
             'stress': stress,
         }
@@ -3986,12 +4012,13 @@ class CryptoStockManager:
                            "and send it here to save it",
                            html_format=True)
 
-    def start_strategy_review(self, language='en', silent=False, screening=False, define=False):
+    def start_strategy_review(self, language='en', silent=False, screening=False, define=False, monthly=False):
         """/strategy -> Strategy check (File): collects the figures of all assets, one per turn of the main loop
         (strategy_review_step) - 50 assets take minutes, and alarms and commands must not wait for them.
         silent: the file comes without a sound (the monthly one, monthly_strategy_check). screening: Screening Guide (File, Beta) below /screening,
-        only for the assets of the table (tracked or held). define: Develop new strategy (File), also when there is one already."""
-        title = 'Screening Guide (File, Beta)' if screening else 'Develop new strategy (File, Beta)' if define else 'Strategy check (File)'
+        only for the assets of the table (tracked or held). define: Strategy Builder (File), also when there is one already.
+        monthly: nobody tapped, so the message with the file holds the notice about AI."""
+        title = 'Screening Guide (File, Beta)' if screening else 'Strategy Builder (File, Beta)' if define else 'Strategy check (File)'
         if self.review is not None:
             func.pushover(f"{self.review['title']}: already in work, {len(self.review['open'])} assets to go.")
             return
@@ -4013,7 +4040,7 @@ class CryptoStockManager:
         first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
         # the shares are worked out at the end from the values of this run: after a restart they are not known at the start
-        self.review = {'title': title, 'screening': screening, 'define': define, 'language': language, 'silent': silent, 'targets': targets, 'text': text, 'profile': profile, 'held': held,
+        self.review = {'title': title, 'screening': screening, 'define': define, 'language': language, 'silent': silent, 'monthly': monthly, 'targets': targets, 'text': text, 'profile': profile, 'held': held,
                        'open': first + rest, 'names': names, 'known': known, 'on': set(on), 'values': dict(cl.position_values), 'found': {}, 'missing': []}
 
     def strategy_review_step(self):
@@ -4040,6 +4067,7 @@ class CryptoStockManager:
         by_key = {key: (target, now) for key, target, now in shares}
         order = [key for key in by_key if key in review['found']] + [key for key in review['found'] if key not in by_key]
         rows = [review_row(*review['found'][key][0], by_key.get(key), *review['found'][key][1]) for key in order]
+        sources = review_sources([(info[2], figures[2]) for info, figures in review['found'].values()])
         screening = review['screening']
         # known: a held asset or one with a target that is switched off is in my list, so it is no "not in my list"
         header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'])
@@ -4051,10 +4079,11 @@ class CryptoStockManager:
             return
         missing = (f"\nWithout figures: {html.escape(', '.join(review['missing'][:5]))}"
                    + (f" and {len(review['missing']) - 5} more" if len(review['missing']) > 5 else '')) if review['missing'] else ''
+        notice = f"\n\n{func.ai_notice(review['language'], question=False)}" if review.get('monthly') else ''
         if develop:
             func.pushover_file(time.strftime('CaSa_my_strategy_%Y-%m-%d.txt'),
-                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written),
-                               f"<b>🤖 Develop {'new' if written else 'my'} strategy (File, Beta)</b> – the AI works out {'a new' if written else 'your'} strategy with you, no API costs"
+                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources),
+                               f"<b>🤖 Strategy Builder (File, Beta)</b> – the AI works out {'a new' if written else 'your'} strategy with you, no API costs"
                                f"{missing}\n"
                                "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
                                "2. Choose a strong model and switch on the web search\n"
@@ -4062,12 +4091,12 @@ class CryptoStockManager:
                                f"<code>{html.escape(copy_line(review['language']))}</code>\n"
                                "4. Answer its questions, written or spoken; then it makes a proposal\n"
                                "5. At the end copy the line /new_asset … (if there is one), then the block /strategy … and send them here. CaSa "
-                               "asks before it saves",
+                               f"asks before it saves{notice}",
                                html_format=True, silent=review['silent'])
             return
         if screening:
             func.pushover_file(time.strftime('CaSa_screening_%Y-%m-%d.txt'),
-                               review_request(header, rows, review['missing'], review['language'], screening=True),
+                               review_request(header, rows, review['missing'], review['language'], screening=True, sources=sources),
                                f"<b>🤖 Screening Guide (File, Beta)</b> – the {len(rows)} assets of the table in one file, no API costs"
                                f"{missing}\n"
                                "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
@@ -4078,7 +4107,7 @@ class CryptoStockManager:
                                html_format=True, silent=review['silent'])
             return
         func.pushover_file(time.strftime('CaSa_strategy_check_%Y-%m-%d.txt'),
-                           review_request(header, rows, review['missing'], review['language']),
+                           review_request(header, rows, review['missing'], review['language'], sources=sources),
                            f"<b>🤖 Strategy check (File)</b> – your strategy and {len(rows)} assets in one file, no API costs"
                            f"{missing}\n"
                            "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
@@ -4086,7 +4115,7 @@ class CryptoStockManager:
                            "3. Send it with this text (tap to copy):\n"
                            f"<code>{html.escape(copy_line(review['language']))}</code>\n"
                            "4. New assets in the answer: copy the line /new_asset … and send it here. CaSa checks each one and asks "
-                           "before it saves",
+                           f"before it saves{notice}",
                            html_format=True, silent=review['silent'])
 
     def ai_api(self, symbol, asset_type, mode='decision', language='en', origin=None):
@@ -4114,7 +4143,9 @@ class CryptoStockManager:
             func.pushover(f"Claude API for {name}: {error}")
             return
         footer = (f"{func.claude_notes(usage)}"
-                  f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>")
+                  f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>\n"
+                  + ds.for_message(ds.of_kinds([asset_type]) + (['yahoo-risk'] if asset_type == 'crypto' and extras.get('risk_class') else []),
+                                   picture=False))
         # below the answer: record a buy right away; a sale only when you hold the asset
         asset = {'type': asset_type, 'symbol': symbol.lower()}
         try:
@@ -4336,8 +4367,9 @@ class CryptoStockManager:
                 frame['Closes'] = frame['Name'].map(lines).where(frame['Piece [€]'].notna(), None)   # no price: no line either
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
-            func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-            album.append((image_name, ''))
+            sources = ds.of_table(frame, 'Piece [€]')
+            func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening', sources=sources)
+            album.append((image_name, '', sources))
         self._send_album(album, silent=state == 'silent')
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
             self.send_journal_report(scheduled)
@@ -4355,8 +4387,9 @@ class CryptoStockManager:
                           cl.no_screening())
             return
         image_name = 'screening_' + uuid.uuid4().hex
-        func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-        text = f'{html.escape(screening_text(runs), quote=False)}\n{func.SCREENING_HELP}'
+        sources = ds.of_table(frame, 'Piece [€]')
+        func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening', sources=sources)
+        text = '\n'.join(filter(None, [html.escape(screening_text(runs), quote=False), ds.for_message(sources), func.SCREENING_HELP]))
         func.pushover_image(image_name, text, delete_after_send=True, html_format=True,
                             buttons=[[('🤖 Screening Guide (File, Beta)', 'strat|+screen|new')]])   # the second step: an AI app
 
@@ -4369,18 +4402,19 @@ class CryptoStockManager:
             language = cl.read_review_language(getattr(self, 'config_file_path', 'config.ini'))
         except (OSError, ValueError, configparser.Error):
             language = 'en'
-        self.start_strategy_review(language, silent=state == 'silent')
+        self.start_strategy_review(language, silent=state == 'silent', monthly=True)
 
     def _send_album(self, album, silent=False):
-        """album: [(image name, note or '')] -> one Telegram message with all images; the text: the data
-        time and the notes of the single images. silent: without a sound on the phone."""
+        """album: [(image name, note or '', keys of data_sources)] -> one Telegram message with all images; the text: the data
+        time, the notes of the single images and the sources that need a link. silent: without a sound on the phone."""
         if not album:
             return
-        notes = [note for _, note in album if note]
-        names = [name for name, _ in album]
+        notes = [note for _, note, *_ in album if note]
+        names = [name for name, *_ in album]
+        line = ds.for_message([key for _, _, *sources in album for keys in sources for key in keys])
         screening = any(name.startswith('summary_') for name in names)
         link = func.PNL_HELP if not screening else func.EVENING_HELP if len(names) > 1 else func.DAILY_SCREENING_HELP
-        message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [link])
+        message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [line] * bool(line) + [link])
         func.pushover_album(names, message, silent=silent, html_format=True)
 
     def send_journal_report(self, scheduled=False):
@@ -4450,8 +4484,9 @@ class CryptoStockManager:
         subtitle = 'Amounts hidden (/settings → Privacy)' if hidden else (f"Portfolio {func.format_euro(value)}"
                     + (f" ({valued} of {positions} positions)" if valued < positions else ''))
         image_name = 'pnl_' + uuid.uuid4().hex
+        sources = ds.of_table(frame, 'Value [€]')
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
-                              title='My Daily P&L', subtitle=subtitle)
+                              title='My Daily P&L', subtitle=subtitle, sources=sources)
         # below the picture only the time of the data (the user, 25/12 and 26/12/2026): that of a kept position is another one
         times = {}
         for name in frame.loc[owned, 'Name']:
@@ -4461,10 +4496,11 @@ class CryptoStockManager:
         func.log_print(f"Daily P&L: {len(frame)} positions" +   # the log can be sent to the chat
                        ('' if hidden else f", value {value:.2f} €, 1d " + ('–' if pd.isna(d1) else f'{d1:+.2f} € ({days} of {positions})')))
         if album is not None:
-            album.append((image_name, note))
+            album.append((image_name, note, sources))
             return
-        message = data_line(self) + (f'\n{note}' if note else '')
-        func.pushover_image(image_name, f'{html.escape(message, quote=False)}\n{func.PNL_HELP}', delete_after_send=True, html_format=True)
+        message = html.escape(data_line(self) + (f'\n{note}' if note else ''), quote=False)
+        func.pushover_image(image_name, '\n'.join(filter(None, [message, ds.for_message(sources), func.PNL_HELP])),
+                            delete_after_send=True, html_format=True)
 
     def send_trading_result(self):
         """Trading result chart of the last 13 weeks, once a week (config.ini [schedule] trading_result); on,
@@ -4507,16 +4543,19 @@ class CryptoStockManager:
                 func.log_print(f"P&L chart: prices of {key[1]} could not be loaded: {error}", func.level_of(error))
         weekly, missing = cl.weekly_pnl(rows, self.daily_prices, weeks, today=today, dividends=self.daily_dividends)
         image_name = 'pnl_chart_' + uuid.uuid4().hex
+        # the sales are the user's own entries; prices are used for the open positions, Yahoo's dividends for stocks
+        used = {key[0] for key in cl.held_assets(rows) if key in self.daily_prices}
+        sources = ds.of_kinds(used | ({'stock'} if cl.dividend_payments(cl.split_adjusted(rows), self.daily_dividends) else set()))
         func.create_pnl_chart(weekly, os.path.join(self.output_dir, image_name + '.png'),
-                              title=f'Trading result · last {weeks} weeks')
+                              title=f'Trading result · last {weeks} weeks', sources=sources)
         if album is not None:
             note = f"Unrealised without (no prices in the daily analysis): {', '.join(missing)}" if missing else ''
-            album.append((image_name, note))
+            album.append((image_name, note, sources))
             return True
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
-        message = statement + f'\n{html.escape(data_line(self))}\n{func.TRADING_RESULT_HELP}'
+        message = '\n'.join(filter(None, [statement, html.escape(data_line(self)), ds.for_message(sources), func.TRADING_RESULT_HELP]))
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
         return True
 
@@ -5018,7 +5057,8 @@ class CryptoStockManager:
         except Exception as error:
             func.log_print(f"Analysis for {name} failed: {error}", func.level_of(error))
             func.pushover(f"<b>{html.escape(name)} ({html.escape(symbol.upper() if asset_type == 'stock' else symbol.lower())})</b>\n{trigger}\n\n"
-                          f"<i>No chart: {html.escape(str(error))}</i>" + (f"\n\n{footer}" if footer else ''),
+                          f"<i>No chart: {html.escape(str(error))}</i>" + (f"\n\n{footer}" if footer else '')
+                          + cl.without_picture(asset_type, ''),
                           priority=priority, html_format=True,
                           buttons=buttons, durable=True)
 
@@ -5041,7 +5081,7 @@ class CryptoStockManager:
     @staticmethod
     def _trade_buttons(plan, *actions):
         """Buttons below a plan alert: record the trade for this asset directly (no asset choice)."""
-        labels = {'buy': '🟢 Record buy', 'sell': '🔴 Record sell', 'sellall': 'Sell all'}
+        labels = {'buy': '🟢 Record buy', 'sell': '🔴 Record sell', 'sellall': 'Record full sale'}
         return [[(labels[action], f"rec|{action}|{plan['type']}|{plan['symbol']}") for action in actions]]
 
     def earnings_reminders(self):
@@ -5135,7 +5175,7 @@ class CryptoStockManager:
         elif action == 'ai':
             self.ai_prompt(command['symbol'], command['type'], command.get('language', 'en'),
                            origin=command.get('origin'))
-        elif action == 'strategy_file':   # /strategy -> Strategy check (File), /screening -> Screening Guide (File, Beta), Develop new strategy (File)
+        elif action == 'strategy_file':   # /strategy -> Strategy check (File), /screening -> Screening Guide (File, Beta), Strategy Builder (File, Beta)
             self.start_strategy_review(command.get('language', 'en'), screening=bool(command.get('screening')),
                                        define=bool(command.get('define')))
         elif action in ('ai_decision', 'ai_plan'):
@@ -5264,10 +5304,15 @@ def report_failed_start(error):
             with open(START_ERROR_FILE, encoding='utf-8', errors='replace') as file:
                 if file.read() == text:
                     return
-        bot = telegram_bot._load_config()
+        bot = cl.read_telegram(problems=[])   # a group is told as well, without any private data
         func.telegram_token = bot['token'].strip()   # masked in the text below
+        if not bot['token'] or not bot['chat_id']:
+            func.log_print('The start error could not be sent to Telegram (token or chat_id is missing)', 'WARN')
+            return
         no_assets = isinstance(error, cl.NoAssetsError) or (isinstance(error, FileNotFoundError) and text == 'assets.ini not found.')
         what_to_do = (cl.ASSETS_HOW_TO.format(folder=cl.DATA_DIR) + '\n' if no_assets
+                      else 'open a private chat with your bot, send it a message and enter the id of that chat in config.ini '
+                           '(Windows: install_casa.bat, Raspberry Pi: casa-setup). ' if text == cl.NO_PRIVATE_CHAT
                       else f'correct this file in the folder {cl.DATA_DIR}. ')
         message = func.mask_secrets(
             f"CaSa cannot start\n{text}\nNo prices are checked and no alarms come until this is solved.\n"

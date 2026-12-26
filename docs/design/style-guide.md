@@ -147,6 +147,12 @@ mode. `classes.use_picture_mode` sets it in both processes; a drawing function a
 - One tone for the whole picture here too: no pure white and no second grey behind a chart, a row or a table.
 - The thin lines, the scales and the sideways phase have the same touch of blue. No warm or yellowish white: it does not go with the logo.
 
+## Where the data come from
+
+- `style.source_line` draws the sources as one small grey line at the bottom left: in a chart below its name (`chart_foot`), in a table beside the logo and below the key.
+- Its words and which sources to name come only from `data_sources.py`, never from the drawing function. A picture without market data and a sample picture with invented figures have no such line.
+- CoinGecko's name has at least size 10 (`SIZE.source`), as its terms ask; the others have the size of the line below a chart.
+
 ## Make a new picture
 
 ```python

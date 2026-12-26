@@ -200,7 +200,7 @@ def telegram(token, method):
 
 def last_chat_id(token):
     updates = telegram(token, 'getUpdates').get('result', [])
-    chats = [u['message']['chat']['id'] for u in updates if 'message' in u]
+    chats = [u['message']['chat']['id'] for u in updates if 'message' in u and u['message']['chat'].get('type') == 'private']   # never a group
     return str(chats[-1]) if chats else ''
 
 
@@ -406,9 +406,9 @@ def ask_telegram(config):
     wait_enter(f'Now open Telegram, send @{bot} any message (e.g. hello), then press Enter here ... ')
     chat_id = last_chat_id(token)
     while not chat_id:
-        answer = ask(f'No message to @{bot} found. Send the bot a message and press Enter to try again, '
+        answer = ask(f'No private message to @{bot} found. Send the bot a message and press Enter to try again, '
                      f'or type your chat id')
-        chat_id = answer if re.fullmatch(r'-?\d+', answer) else last_chat_id(token)
+        chat_id = answer if re.fullmatch(r'[1-9]\d*', answer) else last_chat_id(token)
     print(f'Chat id found: {chat_id}')
     return token, chat_id, bot
 
@@ -432,6 +432,16 @@ def ask_keys(config, keep_telegram):
         choice = ask('Model (1-3)', '1')
         model = MODELS[int(choice) - 1][0] if choice in ('1', '2', '3') else model
     return {'coingecko': coingecko, 'claude': claude, 'model': model}
+
+
+def ask_privacy(config):
+    """The two switches of [privacy] when the user wants to hide the amounts, otherwise {}. Not asked once config.ini has the
+    section: chosen before, or CaSa has run already - /settings -> Privacy is the place then."""
+    if config_value(config, 'privacy', 'telegram') or config_value(config, 'privacy', 'guide'):
+        return {}
+    print('\nCaSa can show percentages instead of quantities, costs and euro amounts, in Telegram and in requests')
+    print('to an AI. The weekly trading result (amounts only) is not sent then. Change it: /settings -> Privacy.')
+    return {('privacy', key): 'yes' for key in ('telegram', 'guide')} if yes('Hide your amounts?', default=False) else {}
 
 
 def install_packages(folder):
@@ -490,6 +500,7 @@ def main():
     config = user_file(folder, 'config.ini')
     bot = ask_telegram(config)
     keys = ask_keys(config, bot is None)
+    privacy = ask_privacy(config)
 
     header('Summary')
     print(f'Folder:              {folder}')
@@ -501,6 +512,8 @@ def main():
         print(f'Claude key:          {claude}')
     else:
         print('API keys:            unchanged')
+    if privacy:
+        print('Your amounts:        hidden')
     print()
     if not yes('Install CaSa?'):
         raise Cancel
@@ -520,7 +533,7 @@ def main():
     print('[2/4] Installing the Python packages (2-5 minutes) ...')
     install_packages(folder)
     print('[3/4] Saving your settings ...')
-    values = {}
+    values = dict(privacy)
     if bot:
         values[('telegram', 'token')], values[('telegram', 'chat_id')] = bot[0], bot[1]
     if keys:

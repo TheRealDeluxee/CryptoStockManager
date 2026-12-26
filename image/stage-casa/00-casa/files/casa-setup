@@ -57,6 +57,12 @@ config_has_keys() {
     [ -f "$config" ] && grep -Eq '^token *= *[^ ]' "$config" && grep -Eq '^chat_id *= *[^ ]' "$config"
 }
 
+config_has_privacy() {   # chosen before, or CaSa has run already: /settings -> Privacy is the place then
+    local config
+    config=$(user_file config.ini)
+    [ -f "$config" ] && grep -Eiq '^\[privacy\]' "$config"
+}
+
 echo "CaSa setup $(date)" >"$LOG"
 rm -f "$ERR"
 sudo -v || exit 1
@@ -135,15 +141,16 @@ if [ "$ASK_KEYS" = yes ]; then
         "Token OK: your bot is @$BOT\n\nNow open Telegram and send @$BOT any message (e.g. hello).\n\nThen press OK here." 13 $W
     CHAT_ID=""
     for _ in 1 2 3; do
-        CHAT_ID=$(telegram getUpdates | json_value '[u["message"]["chat"]["id"] for u in d.get("result", []) if "message" in u][-1]')
+        CHAT_ID=$(telegram getUpdates | json_value '[u["message"]["chat"]["id"] for u in d.get("result", []) if "message" in u and u["message"]["chat"].get("type") == "private"][-1]')
         [ -n "$CHAT_ID" ] && break
         sleep 3
     done
     if [ -z "$CHAT_ID" ]; then
         CHAT_ID=$(whiptail --title "$TITLE – Telegram (3/4)" --inputbox \
             "No message to @$BOT found.\n\nSend the bot a message and enter nothing to try again,\nor enter your chat id yourself:" 13 $W 3>&1 1>&2 2>&3) || cancelled
-        [ -z "$CHAT_ID" ] && CHAT_ID=$(telegram getUpdates | json_value '[u["message"]["chat"]["id"] for u in d.get("result", []) if "message" in u][-1]')
-        [ -z "$CHAT_ID" ] && fail "Still no message to @$BOT found. Send the bot a message and start casa-setup again."
+        [ -z "$CHAT_ID" ] && CHAT_ID=$(telegram getUpdates | json_value '[u["message"]["chat"]["id"] for u in d.get("result", []) if "message" in u and u["message"]["chat"].get("type") == "private"][-1]')
+        [ -z "$CHAT_ID" ] && fail "Still no private message to @$BOT found. Send the bot a message and start casa-setup again."
+        [[ "$CHAT_ID" =~ ^[1-9][0-9]*$ ]] || fail "This is not the id of a private chat. In a group every member could control CaSa. Start casa-setup again."
     fi
     COINGECKO=$(whiptail --title "$TITLE – API keys (4/4)" --passwordbox \
         "CoinGecko demo key (optional, coingecko.com/en/developers/dashboard)\n\nWith a key CaSa can watch more cryptos. Leave empty for none." 12 $W 3>&1 1>&2 2>&3) || cancelled
@@ -154,6 +161,11 @@ if [ "$ASK_KEYS" = yes ]; then
         claude-sonnet-5-5 "recommended: good and affordable" \
         claude-opus-5-5 "strongest, about 3-5 times the cost per answer" \
         claude-haiku-5-5 "fastest and cheapest" 3>&1 1>&2 2>&3) || cancelled
+    PRIVACY=""
+    if ! config_has_privacy && whiptail --title "$TITLE – privacy (4/4)" --defaultno --yes-button "Hide" --no-button "Show" --yesno \
+        "Hide your amounts?\n\nCaSa then shows percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI. The weekly trading result (amounts only) is not sent.\n\nYou can change it at any time in Telegram: /settings, Privacy." 15 $W; then
+        PRIVACY=yes
+    fi
 fi
 
 case "$SHARE" in
@@ -163,7 +175,7 @@ case "$SHARE" in
 esac
 SUMMARY="Keyboard:        $KB\nNetwork drive:   $DRIVE_TEXT"
 if [ "$ASK_KEYS" = yes ]; then
-    SUMMARY="$SUMMARY\nTelegram bot:    @$BOT (chat id $CHAT_ID)\nCoinGecko key:   $([ -n "$COINGECKO" ] && echo set || echo none)\nClaude key:      $([ -n "$CLAUDE" ] && echo set || echo none)\nClaude model:    $MODEL"
+    SUMMARY="$SUMMARY\nTelegram bot:    @$BOT (chat id $CHAT_ID)\nCoinGecko key:   $([ -n "$COINGECKO" ] && echo set || echo none)\nClaude key:      $([ -n "$CLAUDE" ] && echo set || echo none)\nClaude model:    $MODEL\nHide amounts:    ${PRIVACY:-unchanged (off at first)}"
 else
     SUMMARY="$SUMMARY\nTelegram, keys:  unchanged"
 fi
@@ -211,7 +223,7 @@ if [ "$ASK_KEYS" = yes ]; then
     CONFIG=$(user_file config.ini)
     step "$CONFIG"
     mkdir -p "$(dirname "$CONFIG")"
-    printf 'token=%s\nchat_id=%s\ncoingecko=%s\nclaude=%s\nmodel=%s\n' "$TOKEN" "$CHAT_ID" "$COINGECKO" "$CLAUDE" "$MODEL" \
+    printf 'token=%s\nchat_id=%s\ncoingecko=%s\nclaude=%s\nmodel=%s\nprivacy=%s\n' "$TOKEN" "$CHAT_ID" "$COINGECKO" "$CLAUDE" "$MODEL" "$PRIVACY" \
         | python3 "$HELPER" "$CONFIG" >>"$LOG" 2>&1
 fi
 ASSETS=$(user_file assets.ini)
