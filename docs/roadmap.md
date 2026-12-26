@@ -101,7 +101,7 @@ Ideas that are only built when a test or a precondition allows it.
   "Everything still fits" is a valid outcome, too.<br>
   Nothing changes without your confirmation.<br>
   Off by default. You decide.<br>
-  Today **Strategy check (File)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
+  Today **Strategy check (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
   You give it to an AI yourself; an automatic answer is not built.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
@@ -166,7 +166,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
-- [x] **Strategy check (File):** one file about your whole list for an AI app, which checks your strategy and your assets and
+- [x] **Strategy check (File, Beta):** one file about your whole list for an AI app, which checks your strategy and your assets and
   looks for at most five new ones. When you want a change, or a new strategy with the **Strategy Builder (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.

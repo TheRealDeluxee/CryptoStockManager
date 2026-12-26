@@ -3280,7 +3280,7 @@ REPORTS = {
     'update_note': ('Update note', 'tells you that a new version of CaSa is out',
                     'update_check', 'CaSa looks for one every day at {time}', 'CaSa looks for one every day',
                     'Off: /update still shows whether there is a newer version.'),
-    'strategy_check': ('Strategy check (File)', 'one file about your whole list for an AI app, the same as in /strategy',
+    'strategy_check': ('Strategy check (File, Beta)', 'one file about your whole list for an AI app, the same as in /strategy',
                        'evening_summary', 'on the first day of a month after {time}', 'on the first day of a month',
                        'Off: the file comes only when you ask for it in /strategy.'),
 }

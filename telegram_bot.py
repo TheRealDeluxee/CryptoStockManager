@@ -1687,7 +1687,7 @@ def _strategy_view(sources=()):
             + f"Risk profile: {cl.read_risk_profile() or 'none'}\n"
             + ('Your rules: saved' if own_text else 'Your rules: none yet. Write them under Edit manually, or work them out with the Strategy Builder.')
             + f'\n{ds.below(func.STRATEGY_HELP, sources)}')
-    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')],
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File, Beta)', callback_data='strat|+file')],
                                        [InlineKeyboardButton('Edit manually', callback_data='strat|+text')],
                                        [InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
                                        [_BACK_PORTFOLIO]])
@@ -1773,7 +1773,7 @@ def _risk_profile_view():
 
 
 def _strategy_file_view(define=False):
-    """The page "Strategy check (File)" of /strategy, or "Strategy Builder (File, Beta)": what the file holds, and the language of the
+    """The page "Strategy check (File, Beta)" of /strategy, or "Strategy Builder (File, Beta)": what the file holds, and the language of the
     answer. Without a strategy both are the second one (an old button)."""
     count = len(cl.read_assets())
     written = cl.strategy_written(*cl.read_strategy())
@@ -1789,7 +1789,7 @@ def _strategy_file_view(define=False):
                 "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
                 "The file takes a few minutes.\n\n"
                 + func.ai_notice()), languages
-    text = ("<b>Strategy check (File)</b>\n"
+    text = ("<b>Strategy check (File, Beta)</b>\n"
             "The AI checks your strategy and your list and looks for at most five new assets. CaSa changes nothing by itself.\n\n"
             f"<b>In the file:</b> your strategy text word for word, your risk profile, your targets, CaSa's figures for your {count} assets, and for what you hold "
             "its share and your profit or loss in percent.\n"
@@ -2009,7 +2009,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         elif language in ('en', 'de', 'fr'):
             await query.edit_message_text(text, reply_markup=keyboard, **_QUESTION_FORM)
         return
-    if choice.startswith(('+file', '+define')):   # the page "Strategy check (File)" or "Strategy Builder (File, Beta)", or its language
+    if choice.startswith(('+file', '+define')):   # the page "Strategy check (File, Beta)" or "Strategy Builder (File, Beta)", or its language
         context.user_data.pop('strategy', None)
         said, _, language = choice.partition('|')[2].rpartition('-')   # "yes-de"; anything else shows the page with the notice
         if said == 'yes' and language in _GUIDE_LANGUAGES:
@@ -2019,7 +2019,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 count = len(cl.read_assets())
             except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
                 count = 0
-            await query.edit_message_text(f"{'Strategy Builder (File, Beta)' if define else 'Strategy check (File)'}, answer in "
+            await query.edit_message_text(f"{'Strategy Builder (File, Beta)' if define else 'Strategy check (File, Beta)'}, answer in "
                                           f'{_GUIDE_LANGUAGES[language]}: the figures of your '
                                           + (f'{count} assets are being collected. The file comes here in {func.review_time(count)}, '
                                              'later when an analysis is running.' if count else 'assets are being collected.'))

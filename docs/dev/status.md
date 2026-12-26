@@ -4,11 +4,14 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
-- **Three small faults found by the review before 0.1.44** (26/12/2026, the user's "Ja"; pushed, no version yet): `main.earlier_day` (1D P&L of a coin when midnight UTC follows the analysis), two places in `cl.check_config` (advice "Use en or de"; a wrong `pricecheck` does not stop the start). Tests in `test_daily_total.py` and `test_system_check.py`, four failed on the old code. Not seen in the real Telegram.
+Nothing.
 
-The entries down to "Released with 0.1.43" are part of the stable version 0.1.44 (26/12/2026, the betas b1 to b8).
+## Released with 0.1.45
 
-## Released with 0.1.44
+- **Strategy check (File, Beta)** (26/12/2026, the user): the word Beta on its button, page, messages, in `/notifications` → Reports and on the pages. Only the name; file, prompt and monthly check unchanged. Not seen in the real Telegram.
+- **Three small faults found by the review before 0.1.44** (26/12/2026, the user's "Ja"): `main.earlier_day` (1D P&L of a coin when midnight UTC follows the analysis), two places in `cl.check_config` (advice "Use en or de"; a wrong `pricecheck` does not stop the start). Tests in `test_daily_total.py` and `test_system_check.py`, four failed on the old code. Not seen in the real Telegram.
+
+## Released with 0.1.44 (26/12/2026, the betas b1 to b8)
 
 - **AI answers marked, AI named on GitHub** (26/12/2026, the user's "Ja"; beta 0.1.44b8): `func.AI_LABEL` below the heading of the Guide (API); readme section "How AI is used in CaSa", a line at the top of glossary, alerts, situations, backtest and comparison. Reasons: decisions.md, first entry. Not seen in the real Telegram (a real answer costs money).
 - **One form below every picture, AI notice only in English, shorter pages** (26/12/2026, the user; beta 0.1.44b7): `ds.below(link, keys)` = link with ℹ️, empty line, one source per line (`for_message`), used by charts, tables, evening message, trading result, `/screening`, `/strategy`, monthly reports. Yahoo now also for

@@ -474,7 +474,7 @@ How the alarms and the ratings of the Guide did afterwards, on the first day of 
 Tells you that a new version of CaSa is out<br>
 Off: `/update` still shows whether there is a newer version
 
-**Strategy check (File)**<br>
+**Strategy check (File, Beta)**<br>
 The file about your whole list for an AI app, the same as in [`/strategy`](#strategy), on the first day of a month. It
 comes into your chat only; you give it to an AI app yourself. A second row of buttons sets the language of the answer<br>
 Off (the setting at first): the file comes only when you ask for it in `/strategy`
@@ -663,7 +663,7 @@ you want it to be.
 difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it how much of the 100 % is assigned and still
 free, a link to this explanation, and the buttons:
 
-- **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
+- **🤖 Strategy check (File, Beta)**: an AI app checks your strategy and your assets
 - **Edit manually**: change text, risk profile and targets yourself
 - **🤖 Strategy Builder (File, Beta)**: an AI app works out a new one with you ([how it works](#strategy-builder))
 - **⬅ Back**: the menu `/portfolio`
@@ -700,7 +700,7 @@ Targets and risk profile stay as they are.
 **Risk profile**, on the same page, opens three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
-**🤖 Strategy check (File)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
+**🤖 Strategy check (File, Beta)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
 
 1. Read the notice and tap **Yes** in the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
    are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets, and CaSa names the time; alarms and commands go on meanwhile.
@@ -745,7 +745,7 @@ END
 ```
 
 The words `Risk profile`, `Targets`, `Rules` and `END` stay in English. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
-ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File)** checks this strategy.
+ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File, Beta)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 

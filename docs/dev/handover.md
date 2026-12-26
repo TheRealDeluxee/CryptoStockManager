@@ -13,8 +13,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.44 (`v0.1.44`, 26/12/2026, the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
-- **Three small faults found by the review before 0.1.44:** repaired and pushed (status.md, first entry), no version yet: they go out with the next beta (the user, 26/12/2026).
+- Newest stable release: 0.1.45 (`v0.1.45`, 26/12/2026: Strategy check marked as beta, three small faults), before it 0.1.44 the same day (the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
+- **Three small faults found by the review before 0.1.44:** repaired in 0.1.45 (status.md).
 - `pip-audit` 26/12/2026: Pillow 13.0.0, CVE-2026-137940 (ImageMath, crafted TIFF), no newer version yet; CaSa does not use ImageMath and opens no foreign pictures.
 - **Pi image outdated:** the image on GitHub (`pi-image-2`, file of 12/12/2026) has the old `casa-setup`: no question about hiding the amounts, takes a group id (CaSa then refuses at its start). A new image needs the user's word; then `docs/installation.md` step API keys and "Still no message".
 - **New in 0.1.44b2:** only the time of the data below every table, the key in the picture, an own animation for `/screening` (status.md, first entries). 2,132 tests. To see in the real Telegram. Open question: shorten the text below the hourly chart.

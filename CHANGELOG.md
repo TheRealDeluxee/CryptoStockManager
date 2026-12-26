@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.45] – 2026-12-26
+
+There is nothing for you to do.
+
+### Changed
+
+- **Strategy check (File)** is marked as beta, like the Strategy Builder and the Screening Guide: it is still being tested
+
 ### Fixed
 
 - **My Daily P&L:** coins keep their 1D value in the evening where midnight UTC falls between the daily analysis and the evening summary, for example in New York in winter. Before, they showed `–`

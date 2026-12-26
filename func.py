@@ -6742,7 +6742,7 @@ REVIEW_SECONDS = 4   # per asset of the strategy check, measured on a Raspberry 
 
 
 def review_time(assets):
-    """'about 4 minutes': how long the strategy check (File) needs for this number of assets."""
+    """'about 4 minutes': how long the strategy check (File, Beta) needs for this number of assets."""
     minutes = max(1, math.ceil(assets * REVIEW_SECONDS / 60))
     return f"about {minutes} minute{'' if minutes == 1 else 's'}"
 

@@ -237,7 +237,7 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.44**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.45**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **New in the stable version, December 2026**
 
@@ -254,6 +254,7 @@ CaSa is updated often. The stable version is **0.1.44**. New functions are tried
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 - Charts and tables name where their data come from, with links to the providers in the message below. What the coloured dots mean is written at the bottom of the picture.
 - The price scale of cheap assets shows enough decimals.
+- In time zones such as New York, coins no longer lose their profit of the day in the evening table.
 - `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
 - `/strategy` shows your target, the share now and the difference for each stock and ETF in one picture. Your own AI app can check your strategy.
 - Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**).
@@ -270,7 +271,7 @@ CaSa is updated often. The stable version is **0.1.44**. New functions are tried
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. Before, this menu was called `/alert`.
 - `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
 - On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**, still being tested). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
 - Below the chart of an alert, the link **ℹ️ How to read this chart** opens an animation that explains the chart step by step.
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.

@@ -190,7 +190,7 @@ to you:
 
 CaSa adds no name, no address and no account number. What you wrote yourself, in your rules or notes, goes in word for word.
 
-**The file of the strategy check** (`/strategy` → 🤖 Strategy check) is a file of its own about your whole list. It
+**The file of the strategy check** (`/strategy` → 🤖 Strategy check (File, Beta)) is a file of its own about your whole list. It
 holds:
 
 - your own rules, your risk profile and all your targets from `strategy.txt`;
