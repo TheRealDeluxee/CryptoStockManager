@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **My Daily P&L:** coins keep their 1D value in the evening where midnight UTC falls between the daily analysis and the evening summary, for example in New York in winter. Before, they showed `–`
+- **`/status`:** a wrong `strategy_check_language` is no longer answered with French, which was removed; a wrong `pricecheck` is no longer said to stop the start
+
 ## [0.1.44] – 2026-12-26
 
 The test versions 0.1.44b1 to 0.1.44b8 as one stable version. There is nothing for you to do, with two exceptions: with the chat id of a group or a channel CaSa no longer starts (see "Changed"), and a position that is already below your Loss limit and was never reported sends one alarm after the update.

@@ -2146,6 +2146,15 @@ def price_of_today(manager, key):
     return None if day is None else day >= today   # later: an exchange where the next day has begun
 
 
+def earlier_day(manager, key):
+    """For the daily P&L: is the 1D value of an earlier day? A coin analysed today, with the price of that UTC day, keeps its value until the
+    local day ends: in New York midnight UTC lies between the analysis and the evening summary."""
+    if price_of_today(manager, key) is not False:
+        return False
+    last = getattr(manager, 'daily_last', {}).get(key) or {}
+    return not (key[0] == 'crypto' and last.get('today') and str(last.get('at') or '')[:10] == f'{datetime.date.today():%d/%m/%Y}')
+
+
 def without_earlier_days(manager, frame):
     """The rows of a screening table without the 1D P&L of an asset whose last price was of an earlier day already when it was
     analysed (a holiday of its exchange, New York in the morning): '–' in the picture. Changes and returns frame."""
@@ -4475,7 +4484,7 @@ class CryptoStockManager:
         if old_stocks:   # values of an earlier day: their 1d P&L is not today's ('–' in the image)
             frame.loc[stocks, ['1d P&L [€]', '1d P&L [%]']] = float('nan')
         # not today's either: a failed analysis, or a last price of an earlier day (a holiday, New York in the morning)
-        earlier = frame['Name'].map(lambda name: name in kept or name in keys and price_of_today(self, keys[name]) is False).astype(bool)
+        earlier = frame['Name'].map(lambda name: name in kept or name in keys and earlier_day(self, keys[name])).astype(bool)
         frame.loc[earlier, ['1d P&L [€]', '1d P&L [%]']] = float('nan')
         value, (d1, _, days, positions) = frame['Value [€]'].sum(), func.day_total(frame)
         valued = int((frame['Value [€]'] > 0).sum())

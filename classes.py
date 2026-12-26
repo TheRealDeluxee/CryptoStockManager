@@ -3704,7 +3704,7 @@ def check_config(path='config.ini'):
         (settings, 'Telegram', read_telegram, 'Enter token and the id of your private chat in config.ini. Without them CaSa cannot start again.', True),
         (settings, 'Privacy', read_privacy, 'Use yes or no, or tap /settings → Privacy. Until then your amounts are hidden.', False),
         (settings, 'Reports', read_reports, 'Choose it in /notifications → Reports.', False),
-        (settings, 'Strategy check', language, 'Use en, de or fr. Until then it is English.', False),
+        (settings, 'Strategy check', language, 'Use en or de. Until then it is English.', False),
         (settings, 'Dark mode', read_picture_mode, 'Tap Dark mode or Light mode in /settings.', False),
         (settings, 'Features in test', read_beta, f'Use yes or no. {_THEN_RESTART}', True),
         (alerts, 'Alarm limits', read_alert_limits, f'Enter a number as in the example. {_THEN_RESTART}', True),
@@ -3717,8 +3717,8 @@ def check_config(path='config.ini'):
         except (OSError, ValueError, configparser.Error) as error:   # e.g. the whole section is missing
             problems.append(file_error_text(error))
         if problems:
-            if title == 'Features in test':   # a wrong betaupdates counts as no, the other two stop the start
-                stops = any('betaupdates' not in text for text in problems)
+            if title == 'Features in test':   # a wrong betaupdates or pricecheck counts as no (read_beta), the other two stop the start
+                stops = any('[beta] betaupdates' not in text and '[beta] pricecheck' not in text for text in problems)
             found.append(FileProblem(title, problems, fix, stops))
     return settings, alerts
 

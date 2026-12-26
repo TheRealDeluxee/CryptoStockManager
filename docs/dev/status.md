@@ -4,7 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
-Nothing. The entries down to "Released with 0.1.43" are part of the stable version 0.1.44 (26/12/2026, the betas b1 to b8).
+- **Three small faults found by the review before 0.1.44** (26/12/2026, the user's "Ja"; pushed, no version yet): `main.earlier_day` (1D P&L of a coin when midnight UTC follows the analysis), two places in `cl.check_config` (advice "Use en or de"; a wrong `pricecheck` does not stop the start). Tests in `test_daily_total.py` and `test_system_check.py`, four failed on the old code. Not seen in the real Telegram.
+
+The entries down to "Released with 0.1.43" are part of the stable version 0.1.44 (26/12/2026, the betas b1 to b8).
 
 ## Released with 0.1.44
 
