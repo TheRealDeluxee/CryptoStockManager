@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b7] – 2026-12-26 (beta)
+
+### Changed
+
+- **One form below every chart, table and report:** first the link ℹ️ How to read …, then an empty line, then one line per data source with links to the provider and the licence. Yahoo Finance now stands there for stocks and ETFs too
+- **The notice before every use of an AI is always in English**, like every other message; before, it was German in a German Telegram and mixed two languages in one message. The answer of the AI can still be in German: button **Yes, in German**
+- **Shorter pages** before Strategy Builder, Strategy check and Screening Guide; what is in the file and what is not still stands there
+
 ## [0.1.44b6] – 2026-12-26 (beta)
 
 ### Changed

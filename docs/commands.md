@@ -865,7 +865,7 @@ The Guide is a second opinion from an AI on one asset, with your situation in mi
 below every alarm, info and `/analyse`. It judges the situation and can name what your own strategy foresees, up to a purchase or a sale. That is no order: you decide.
 What it is for and what it costs: [Features](features.md#ai-guide).
 
-Before every use of an AI, CaSa shows a short notice. **Yes, in English** or **Ja, auf Deutsch** confirms it and sets the language of
+Before every use of an AI, CaSa shows a short notice. **Yes, in English** or **Yes, in German** confirms it and sets the language of
 the answer. The request itself stays English; for German the file says so at its beginning and at its end.
 
 ### What to know about AI answers

@@ -14,17 +14,18 @@ def _link(address, words):
 COINGECKO = _link('https://www.coingecko.com/en/api', 'Powered by CoinGecko')
 BINANCE = 'Binance (adapted), CC BY-NC-SA 4.0'
 BINANCE_LINKS = f"{_link('https://www.binance.com', 'Binance')} ({_link('https://creativecommons.org/licenses/by-nc-sa/4.0/', 'CC BY-NC-SA 4.0')})"
-# key: (words in the picture, large, line of a message). large: CoinGecko's terms (4.3) ask for a font size of at least 10.
-# "Powered by CoinGecko" is the wording of these terms; Binance's data are under a Creative Commons licence, which asks for the
-# source, the licence and a word that the data were changed. The order is the order of the line.
+YAHOO = _link('https://finance.yahoo.com', 'Yahoo Finance')
+# key: (words in the picture, large). large: CoinGecko's terms (4.3) ask for a font size of at least 10. "Powered by CoinGecko" is the
+# wording of these terms; Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that
+# the data were changed. The order is the order in the picture.
 SOURCES = {
-    'yahoo': ('Source: Yahoo Finance', False, 'Source: Yahoo Finance'),
-    'coingecko': ('Powered by CoinGecko', True, COINGECKO),
-    'binance-profile': (f'Volume profile: {BINANCE}', False, BINANCE_LINKS),
-    'binance-candles': (f'Candles: {BINANCE}', False, BINANCE_LINKS),
-    'binance-both': (f'Candles, volume profile: {BINANCE}', False, BINANCE_LINKS),
-    'binance': (f'Source: {BINANCE}', False, f'Source: {BINANCE_LINKS}'),   # the hourly chart on request: every value
-    'yahoo-risk': ('Risk: Yahoo Finance', False, 'Risk: Yahoo Finance'),   # a coin: its class rests on five years, CoinGecko's free data on one
+    'yahoo': ('Source: Yahoo Finance', False),
+    'coingecko': ('Powered by CoinGecko', True),
+    'binance-profile': (f'Volume profile: {BINANCE}', False),
+    'binance-candles': (f'Candles: {BINANCE}', False),
+    'binance-both': (f'Candles, volume profile: {BINANCE}', False),
+    'binance': (f'Source: {BINANCE}', False),   # the hourly chart on request: every value
+    'yahoo-risk': ('Risk: Yahoo Finance', False),   # the Investment Risk rests on five years; for coins CoinGecko's free data have one
 }
 NAMES = {'yahoo': 'Yahoo Finance', 'coingecko': 'Powered by CoinGecko', 'alternative': 'Alternative.me',
          'ofr': 'U.S. Office of Financial Research'}   # in a file for an AI
@@ -52,8 +53,7 @@ def of_table(frame, column):
         return []
     kinds = frame.loc[frame[column].notna() & (frame[column] != 0), 'Type']
     keys = (['yahoo'] if (kinds != 'crypto').any() else []) + (['coingecko'] if (kinds == 'crypto').any() else [])
-    risk = 'Risk' in frame and frame.loc[frame['Type'] == 'crypto', 'Risk'].notna().any()
-    return known(keys + (['yahoo-risk'] if risk and 'yahoo' not in keys else []))
+    return known(keys + (['yahoo-risk'] if keys and 'Risk' in frame and frame['Risk'].notna().any() else []))
 
 
 def of_kinds(kinds):
@@ -61,20 +61,32 @@ def of_kinds(kinds):
     return known((['yahoo'] if 'stock' in kinds else []) + (['coingecko'] if 'crypto' in kinds else []))
 
 
-def of_risk(asset_type, message):
-    """The second source of a message about a coin: its Investment Risk, when the message gives the class."""
-    return ['yahoo-risk'] if asset_type == 'crypto' and re.search(r'Investment Risk(?:</\w+>)*: \d', message or '') else []
+def of_risk(message):
+    """The source of the Investment Risk, when a message gives the class."""
+    return ['yahoo-risk'] if re.search(r'Investment Risk(?:</\w+>)*: \d', message or '') else []
 
 
 def for_picture(keys):
-    """[(words, large)] for style.source_line."""
-    return [SOURCES[key][:2] for key in known(keys)]
+    """[(words, large)] for style.source_line. Yahoo stands there once."""
+    keys = known(keys)
+    return [SOURCES[key] for key in keys if key != 'yahoo-risk' or 'yahoo' not in keys]
 
 
-def for_message(keys, picture=True):
-    """One line of Telegram HTML, '' without a source to name. picture: the message has a picture that names its sources in full;
-    Yahoo is then not repeated, the others are, because a picture cannot hold their link."""
-    return ' · '.join(SOURCES[key][2] for key in known(keys) if not (picture and key == 'yahoo'))
+def for_message(keys):
+    """The sources of a message (Telegram HTML), one a line and with links; '' without any (the user's form, 26/12/2026)."""
+    keys = known(keys)
+    lines = [COINGECKO] if 'coingecko' in keys else []
+    if any(key.startswith('binance') for key in keys):
+        lines.append(f'Market data · {BINANCE_LINKS}')
+    what = {(True, False): 'Market data', (True, True): 'Market &amp; risk data', (False, True): 'Risk data'}.get(('yahoo' in keys, 'yahoo-risk' in keys))
+    if what:
+        lines.append(f'{what} · {YAHOO}')
+    return '\n'.join(lines)
+
+
+def below(link, keys):
+    """The end of every output with a picture, table or chart: the link to its explanation, an empty line, the sources."""
+    return '\n\n'.join(filter(None, [link, for_message(keys)]))
 
 
 def for_ai(uses):

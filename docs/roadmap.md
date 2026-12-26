@@ -68,7 +68,7 @@ is published. So far no signal showed a proven advantage over an ordinary day
 **Telegram**
 
 - [ ] **More languages in Telegram:** messages, buttons and menus in other languages, chosen in the settings. Today they
-  are in English. Only the AI answers and the notice before them can also be in German.
+  are in English. Only the AI answers can also be in German.
 
 ## Considered
 

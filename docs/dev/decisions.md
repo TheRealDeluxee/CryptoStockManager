@@ -2,8 +2,9 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **The AI notice is only in English** (26/12/2026, the user): the first version followed the language of the Telegram app, so one message mixed two languages. The language of the answer stays a choice.
 - **The data sources stand in pictures, messages and AI files** (26/12/2026, the user's word; not legal advice). Wording and size after CoinGecko's API terms (https://www.coingecko.com/en/api_terms, 4.3: "Powered by CoinGecko", at least size 10) and the terms of Binance (entry "Market data").
-  Only sources that really delivered are named. Stock messages do not repeat Yahoo below a picture that names it. **Files for an AI, unsettled:** Yahoo asks for permission before its data are passed on. CoinGecko's API terms say nothing about AI; its support page (https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses,
+  Only sources that really delivered are named. In messages (the user's form, the same day): the link to the explanation, an empty line, one source per line with links, Yahoo for stocks too. The word that Binance's data were changed stands in the picture. **Files for an AI, unsettled:** Yahoo asks for permission before its data are passed on. CoinGecko's API terms say nothing about AI; its support page (https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses,
   read 26/12/2026) excludes training of AI models under the current licences and does not mention handing data to an AI for an analysis. An AI app may use chats for training unless the user switches it off (PRIVACY.md says so). AI files hold no Binance data. A named source is no permission. Public display with attribution is described there for
   the paid licence, so public examples stay invented.
 - **A group id stops the start instead of being ignored** (26/12/2026, the user's word): silence would leave the user without alarms and without a reason. One message goes to that chat, with the way out and without private data. An installation

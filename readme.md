@@ -249,7 +249,7 @@ You get these with the next stable version, or now with the test version.
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 - Before every use of an AI a short notice says what can be wrong and where your data go. Choosing the language of the answer is your yes.
-- Charts and tables name where their data come from.
+- Charts and tables name where their data come from, with links to the providers in the message below.
 - CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
 - The price scale of cheap assets shows enough decimals.
 
@@ -270,7 +270,7 @@ You get these with the next stable version, or now with the test version.
 - `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
 - On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
 - One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
-- Below the chart of an alert, the link **How to read this chart** opens an animation that explains the chart step by step.
+- Below the chart of an alert, the link **ℹ️ How to read this chart** opens an animation that explains the chart step by step.
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.
 - `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. For a newly listed stock CaSa says how many trading days are still missing for an analysis.

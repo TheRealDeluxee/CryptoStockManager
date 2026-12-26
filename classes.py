@@ -409,7 +409,7 @@ class CryptoStock:
                     func.pushover_image(image_name, with_last_line(message, last_line), info['priority'],
                                         delete_after_send=True, html_format=True, buttons=button,
                                         silent=info.get('kind') == 'info', durable=True,   # an info without a sound on the phone
-                                        chart_help=True, sources=sources + ds.of_risk(self.type, message))
+                                        chart_help=True, sources=sources + ds.of_risk(message))
             except Exception as error:
                 # A chart that cannot be drawn must not cost the alarm: func.filter has marked it as known, so it would
                 # never come again. It goes out as text; if even that fails it is forgotten and decided again next time,
@@ -509,7 +509,7 @@ NO_CHART_NOTE = ("\n\n<i>No chart: CaSa could not draw it. What to do: /status s
 
 def without_picture(asset_type, message):
     """The line with the data sources for a message about one asset that comes without its chart."""
-    return '\n\n' + ds.for_message(ds.of_kinds([asset_type]) + ds.of_risk(asset_type, message), picture=False)
+    return '\n\n' + ds.for_message(ds.of_kinds([asset_type]) + ds.of_risk(message))
 
 
 def with_last_line(message, line):
@@ -4153,9 +4153,8 @@ def journal_stats(path=JOURNAL_PATH):
 
 
 def journal_sources(rows, column):
-    """The line with the data sources below a journal: only rows with a figure in this column count; '' without any."""
-    line = ds.for_message(ds.of_kinds({row.get('type') for row in rows if row.get(column)}), picture=False)
-    return f'\n{line}' if line else ''
+    """The data sources of a journal: only rows with a figure in this column count."""
+    return ds.of_kinds({row.get('type') for row in rows if row.get(column)})
 
 
 def journal_report(path=JOURNAL_PATH):
@@ -4179,7 +4178,7 @@ def journal_report(path=JOURNAL_PATH):
     if min((e[f'done_{final}'] for code, e in stats.items() if code not in NO_DIRECTION), default=JOURNAL_MIN_WEEKS) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
                  f"before drawing conclusions.</i>")
-    return f"{text}{journal_sources(read_journal(path), 'return_20')}\n{func.JOURNAL_HELP}"
+    return f"{text}\n{ds.below(func.JOURNAL_HELP, journal_sources(read_journal(path), 'return_20'))}"
 
 
 # ── Pattern labels (folder pattern_labels) ────────────────────────────────
@@ -4644,7 +4643,7 @@ def guide_journal_report(path=GUIDE_JOURNAL_PATH):
     if min(e[f'done_{final}w'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per verdict "
                  f"before drawing conclusions.</i>")
-    return f"{text}{journal_sources(read_guide_journal(path), 'price')}\n{func.GUIDE_JOURNAL_HELP}"
+    return f"{text}\n{ds.below(func.GUIDE_JOURNAL_HELP, journal_sources(read_guide_journal(path), 'price'))}"
 
 
 def apply_transactions(asset, rows):

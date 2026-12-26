@@ -506,15 +506,15 @@ async def _deliver(app, chat_id, item, written=None):
             # a message that must arrive: without its chart (CaSa stopped while it was drawn, the folder emptied)
             # the text still goes out, with its buttons
             func.log_print(f"Chart missing: {path}; the message goes out as text", 'WARN')
-            line = ds.for_message(item.get('sources'), picture=False) if parse_mode == 'HTML' else ''
-            await _send_text(app, chat_id, text + "\n\n(The chart of this message is no longer available.)" + (f'\n{line}' if line else ''),
+            line = ds.for_message(item.get('sources')) if parse_mode == 'HTML' else ''
+            await _send_text(app, chat_id, text + "\n\n(The chart of this message is no longer available.)" + (f'\n\n{line}' if line else ''),
                              parse_mode, markup, silent=bool(item.get('silent')))
             return
         # Telegram allows 1024 visible characters as caption (HTML tags do not count);
         # longer texts follow as a separate message, nothing is cut off.
         # The link to the explanation of the chart stands directly below it: alone, or at the end of a text that fits.
-        # Above it the data sources that need a link; all of them stand in the picture.
-        chart_help = ('\n'.join(filter(None, [ds.for_message(item.get('sources')), func.CHART_HELP]))
+        # Below it the data sources, one a line.
+        chart_help = (ds.below(func.CHART_HELP, item.get('sources'))
                       if item.get('chart_help') and parse_mode == 'HTML' else None)
         whole = f"{text}\n\n{chart_help}" if chart_help else text
         caption_fits = func.telegram_length(whole, parse_mode == 'HTML') <= 1024
@@ -988,20 +988,13 @@ _AI_QUESTIONS = {'ai': 'Guide (File) for which asset?', 'ai_decision': 'Guide fo
 # The answer language, asked before each Guide (the user's wish of 13/12/2026); the request stays English, the
 # main program adds one line at its end (main.guide_request). Button: "aiy|<f: file, a: API>|<language>|<type>|<symbol>".
 # The button is also the "Yes" to the notice about AI (func.ai_notice); "ail|" is the button of older messages, it shows the notice first.
-_GUIDE_LANGUAGES = {'en': 'English', 'de': 'Deutsch'}
-_YES = {'en': 'Yes, in English', 'de': 'Ja, auf Deutsch'}
+_GUIDE_LANGUAGES = {'en': 'English', 'de': 'German'}
+_YES = {'en': 'Yes, in English', 'de': 'Yes, in German'}
 _LANGUAGE_CMDS = {'f': 'ai', 'a': 'ai_decision'}
 
 
-def _reader(update):
-    """The language of the user's Telegram for the notice about AI: 'de' or 'en'."""
-    code = getattr(getattr(update, 'effective_user', None), 'language_code', None)
-    return 'de' if str(code or '').lower().startswith('de') else 'en'
-
-
-def _language_question(cmd, asset_type, symbol, name, origin=None, reader='en'):
+def _language_question(cmd, asset_type, symbol, name, origin=None):
     """The question before a Guide: the notice about AI, with the language of the answer on the buttons. Returns (text as HTML, buttons).
-    reader: the language of the notice.
     origin: the number of the plan alert whose Guide button was tapped (func.ai_buttons) - the Guide then knows
     which alert it belongs to, also when a later alert came. Left out when the button data would get too long."""
     code = 'f' if cmd == 'ai' else 'a'
@@ -1009,8 +1002,8 @@ def _language_question(cmd, asset_type, symbol, name, origin=None, reader='en'):
     if len(f'aiy|{code}|de|{asset_type}|{symbol}{tail}'.encode()) > 64:   # Telegram's limit for button data
         tail = ''
     buttons = [[InlineKeyboardButton(label, callback_data=f'aiy|{code}|{language}|{asset_type}|{symbol}{tail}')
-                for language, label in _YES.items()], [InlineKeyboardButton(func.AI_NOTICE[reader]['cancel'], callback_data='nav|close')]]
-    return (f"🤖 {'Guide (File)' if cmd == 'ai' else 'Guide (API)'} for {html.escape(name)}\n\n{func.ai_notice(reader, api=cmd != 'ai')}",
+                for language, label in _YES.items()], [InlineKeyboardButton('✖ No, cancel', callback_data='nav|close')]]
+    return (f"🤖 {'Guide (File)' if cmd == 'ai' else 'Guide (API)'} for {html.escape(name)}\n\n{func.ai_notice(api=cmd != 'ai')}",
             InlineKeyboardMarkup(buttons))
 
 
@@ -1047,7 +1040,7 @@ async def _cb_assets(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await query.edit_message_text(f'Error: {_safe(error)}')
         return
     if cmd in ('ai', 'ai_decision', 'ai_plan'):   # a Guide: the language of the answer first
-        text, markup = _language_question(cmd, asset_type, symbol, name, reader=_reader(update))
+        text, markup = _language_question(cmd, asset_type, symbol, name)
         await query.edit_message_text(text, reply_markup=markup, **_QUESTION_FORM)
         return
     _cmdq(app).put({'cmd': cmd, 'symbol': symbol, 'type': asset_type})
@@ -1079,7 +1072,7 @@ async def _cb_ai_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     await query.answer()
     text, markup = _language_question(cmd, asset_type, symbol, name,   # the alarm message stays as it is
-                                      int(origin) if origin.isdigit() else None, reader=_reader(update))
+                                      int(origin) if origin.isdigit() else None)
     await query.message.reply_text(text, reply_markup=markup, **_QUESTION_FORM)
 
 
@@ -1116,7 +1109,7 @@ async def _cb_ai_language(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.edit_message_text(f'Error: {_safe(error)}')
         return
     if button == 'ail' or language not in _GUIDE_LANGUAGES:   # a button from before the notice (or for French): the notice first
-        text, markup = _language_question(cmd, asset_type, symbol, name, int(origin) if origin.isdigit() else None, reader=_reader(update))
+        text, markup = _language_question(cmd, asset_type, symbol, name, int(origin) if origin.isdigit() else None)
         await query.edit_message_text(text, reply_markup=markup, **_QUESTION_FORM)
         return
     command = {'cmd': cmd, 'symbol': symbol, 'type': asset_type, 'language': language}
@@ -1159,7 +1152,7 @@ async def _run_ai(update: Update, context: ContextTypes.DEFAULT_TYPE, cmd) -> No
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_asset_buttons(update, cmd, f'{_safe(error)}\n{_AI_QUESTIONS[cmd]}')
         return
-    text, markup = _language_question(cmd, asset_type, symbol, name, reader=_reader(update))   # the notice and the language of the answer first
+    text, markup = _language_question(cmd, asset_type, symbol, name)   # the notice and the language of the answer first
     await update.message.reply_text(text, reply_markup=markup, **_QUESTION_FORM)
 
 
@@ -1681,9 +1674,10 @@ def _strategy_rows():
     return [(names.get(key, key[1].upper()), target, now) for key, target, now in rows], when if any(now is not None for *_, now in rows) else ''
 
 
-def _strategy_view():
+def _strategy_view(sources=()):
     """Text (HTML) and buttons of /strategy (the user, 25/12/2026), below the picture of _strategy_page: the three ways on; everything
-    that changes the strategy by hand is behind "Edit manually". Without a strategy _no_strategy_view."""
+    that changes the strategy by hand is behind "Edit manually". Without a strategy _no_strategy_view.
+    sources: those of the picture above it."""
     targets, own_text = cl.read_strategy()
     if not cl.strategy_written(targets, own_text):
         return _no_strategy_view()
@@ -1692,7 +1686,7 @@ def _strategy_view():
             + (f"Targets together: {assigned:g} % · <b>free: {100 - assigned:g} %</b>\n" if targets else 'Targets: none yet (Edit manually)\n')
             + f"Risk profile: {cl.read_risk_profile() or 'none'}\n"
             + ('Your rules: saved' if own_text else 'Your rules: none yet. Write them under Edit manually, or work them out with the Strategy Builder.')
-            + f'\n{func.STRATEGY_HELP}')
+            + f'\n{ds.below(func.STRATEGY_HELP, sources)}')
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')],
                                        [InlineKeyboardButton('Edit manually', callback_data='strat|+text')],
                                        [InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
@@ -1702,8 +1696,7 @@ def _strategy_view():
 async def _strategy_page(message, user_data):
     """The first page of /strategy as new messages: the picture with targets, shares now and differences, below it the text with the
     buttons (as Transactions). A picture that fails is logged and the page comes without it."""
-    text, keyboard = _strategy_view()
-    targets, own_text = cl.read_strategy()
+    sources, (targets, own_text) = (), cl.read_strategy()
     path = os.path.join(tempfile.gettempdir(), f'casa_strategy_{os.getpid()}.png')
     try:
         rows, when = _strategy_rows() if cl.strategy_written(targets, own_text) else ([], '')
@@ -1715,11 +1708,14 @@ async def _strategy_page(message, user_data):
                                         ['yahoo'] if when else ())
                 with open(path, 'rb') as photo:
                     await message.reply_photo(photo=photo)
+            sources = ['yahoo'] if when else ()
     except Exception as error:
         func.log_print(f'Portfolio balance not drawn: {_safe(error)}', 'WARN')
     finally:
         if os.path.exists(path):
             os.remove(path)
+    text, keyboard = _strategy_view(sources)
+    user_data['strategy_sources'] = sources   # the way back keeps this picture above the text
     user_data['strategy_shown'] = targets   # the way back draws again only when a target has changed since
     await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
 
@@ -1776,7 +1772,7 @@ def _risk_profile_view():
     return text, InlineKeyboardMarkup(rows + [[_STRATEGY_EDIT_BACK]])
 
 
-def _strategy_file_view(define=False, reader='en'):
+def _strategy_file_view(define=False):
     """The page "Strategy check (File)" of /strategy, or "Strategy Builder (File, Beta)": what the file holds, and the language of the
     answer. Without a strategy both are the second one (an old button)."""
     count = len(cl.read_assets())
@@ -1784,45 +1780,39 @@ def _strategy_file_view(define=False, reader='en'):
     define = define or not written
     languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|yes-{language}")
                                        for language, label in _YES.items()],
-                                      [InlineKeyboardButton(func.AI_NOTICE[reader]['back'], callback_data='strat|+back')]])
+                                      [InlineKeyboardButton('⬅ No, back', callback_data='strat|+back')]])
     if define:
-        return (f"<b>Strategy Builder (File, Beta)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
-                "The AI works one out with you: it asks a few short questions, one at a time, and then makes a simple proposal. You need no knowledge. "
-                "Beta: this conversation is still being tested. "
-                + ('It starts afresh and compares the new one with your present one and your assets only at the end. ' if written else '') +
-                "Then it gives you a message for CaSa. You read the strategy here and save it with a tap."
-                + (' Your present strategy stays until then.' if written else '') + "\n"
-                f"In the file: {'your present strategy and ' if written else ''}CaSa's figures for your {count} assets. For what you hold also its share and your profit or loss in percent.\n"
-                "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
-                "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
-                + func.ai_notice(reader)), languages
-    text = ("<b>Strategy check (File)</b> – one file about your whole list for an AI app\n"
-            f"In it: your strategy text word for word, your risk profile, your targets and CaSa's figures for your {count} assets. "
-            "For what you hold also its share and your profit or loss in percent.\n"
-            "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
-            "The AI checks your strategy and your list and looks for at most five new assets. You decide: CaSa changes "
-            "nothing by itself.\n"
-            "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
-            + func.ai_notice(reader))
+        return ("<b>Strategy Builder (File, Beta)</b>\n"
+                "The AI asks a few short questions and then makes a simple proposal. You check it here and save it with a tap."
+                + (' Until then your present strategy stays.' if written else '') + "\n\n"
+                f"<b>In the file:</b> {'your present strategy, ' if written else ''}CaSa's figures for your {count} assets, and for what you hold its share and your profit or loss in percent.\n"
+                "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
+                "The file takes a few minutes.\n\n"
+                + func.ai_notice()), languages
+    text = ("<b>Strategy check (File)</b>\n"
+            "The AI checks your strategy and your list and looks for at most five new assets. CaSa changes nothing by itself.\n\n"
+            f"<b>In the file:</b> your strategy text word for word, your risk profile, your targets, CaSa's figures for your {count} assets, and for what you hold "
+            "its share and your profit or loss in percent.\n"
+            "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
+            "The file takes a few minutes.\n\n"
+            + func.ai_notice())
     return text, languages
 
 
-def _screening_file_view(reader='en'):
+def _screening_file_view():
     """The page "Screening Guide (File, Beta)" below /screening: what the file holds, and the language of the answer."""
     on, held = cl.read_assets(alarm_only=True), cl.held_assets(cl.read_transactions())
     count = len([key for key in cl.read_assets() if key in on or key in held])
-    return ("<b>Screening Guide (File, Beta)</b> – the assets of the table for an AI app\n"
-            "Beta: this file is still being tested.\n"
-            "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look. One point says "
-            "whether this touches your strategy.\n"
-            f"In the file: fresh figures for the {count} assets of the table, your strategy text, your risk profile and your targets. For what you "
-            "hold also its share and your profit or loss in percent.\n"
-            "Not in it: quantities and euro amounts of your positions, your plans and dates.\n\n"
-            "CaSa needs a few minutes for the file. Alarms go on meanwhile.\n\n"
-            + func.ai_notice(reader),
+    return ("<b>Screening Guide (File, Beta)</b>\n"
+            "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look, also with your strategy in mind.\n\n"
+            f"<b>In the file:</b> fresh figures for the {count} assets of the table, your strategy text, your risk profile, your targets, and for what you hold its share "
+            "and your profit or loss in percent.\n"
+            "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
+            "The file takes a few minutes.\n\n"
+            + func.ai_notice(),
             InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+screen|yes-{language}')
                                    for language, label in _YES.items()],
-                                  [InlineKeyboardButton(func.AI_NOTICE[reader]['cancel'], callback_data='nav|close')]])), count
+                                  [InlineKeyboardButton('✖ No, cancel', callback_data='nav|close')]])), count
 
 
 def _strategy_edit_view():
@@ -1957,7 +1947,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 await query.edit_message_reply_markup(reply_markup=None)
                 await _strategy_page(query.message, context.user_data)
                 return
-            text, keyboard = _strategy_add_view() if choice == '+add' else _strategy_view()
+            text, keyboard = _strategy_add_view() if choice == '+add' else _strategy_view(context.user_data.get('strategy_sources', ()))
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
@@ -2006,7 +1996,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if choice.startswith('+screen'):   # Screening Guide (File, Beta) below the picture of /screening: a message of its own, the table stays
         said, _, language = choice.partition('|')[2].rpartition('-')   # "yes-de"; "de" is the button of a message from before the notice
         try:
-            (text, keyboard), count = _screening_file_view(_reader(update))
+            (text, keyboard), count = _screening_file_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.message.reply_text(f'Error: {_safe(error)}')
             return
@@ -2035,7 +2025,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                                              'later when an analysis is running.' if count else 'assets are being collected.'))
             return
         try:
-            text, keyboard = _strategy_file_view(choice.startswith('+define'), _reader(update))
+            text, keyboard = _strategy_file_view(choice.startswith('+define'))
         except (OSError, ValueError, configparser.Error) as error:
             await _show(query, f'Error: {_safe(error)}')
             return

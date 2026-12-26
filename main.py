@@ -38,7 +38,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.44b6"
+VERSION = "0.1.44b7"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -3543,7 +3543,7 @@ class CryptoStockManager:
         # day), so it stays in the outbox until Telegram has it; an analysis on request is not kept
         func.pushover_image(image_name, message, priority, delete_after_send=True, html_format=True,
                             buttons=rows or None, durable=bool(trigger), chart_help=True,
-                            sources=sources + ds.of_risk(asset_type, message))
+                            sources=sources + ds.of_risk(message))
 
     def demo_alarm(self, at=None):
         """/settings -> Demo: a sample alarm to show CaSa or to record it. The real analysis and chart of
@@ -4079,7 +4079,7 @@ class CryptoStockManager:
             return
         missing = (f"\nWithout figures: {html.escape(', '.join(review['missing'][:5]))}"
                    + (f" and {len(review['missing']) - 5} more" if len(review['missing']) > 5 else '')) if review['missing'] else ''
-        notice = f"\n\n{func.ai_notice(review['language'], question=False)}" if review.get('monthly') else ''
+        notice = f"\n\n{func.ai_notice(question=False)}" if review.get('monthly') else ''
         if develop:
             func.pushover_file(time.strftime('CaSa_my_strategy_%Y-%m-%d.txt'),
                                review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources),
@@ -4144,8 +4144,7 @@ class CryptoStockManager:
             return
         footer = (f"{func.claude_notes(usage)}"
                   f"<i>🧾 {html.escape(func.claude_usage_text(usage))} · {time.strftime('%d/%m/%Y %H:%M')}</i>\n"
-                  + ds.for_message(ds.of_kinds([asset_type]) + (['yahoo-risk'] if asset_type == 'crypto' and extras.get('risk_class') else []),
-                                   picture=False))
+                  + ds.for_message(ds.of_kinds([asset_type]) + (['yahoo-risk'] if extras.get('risk_class') else [])))
         # below the answer: record a buy right away; a sale only when you hold the asset
         asset = {'type': asset_type, 'symbol': symbol.lower()}
         try:
@@ -4389,7 +4388,7 @@ class CryptoStockManager:
         image_name = 'screening_' + uuid.uuid4().hex
         sources = ds.of_table(frame, 'Piece [€]')
         func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening', sources=sources)
-        text = '\n'.join(filter(None, [html.escape(screening_text(runs), quote=False), ds.for_message(sources), func.SCREENING_HELP]))
+        text = f'{html.escape(screening_text(runs), quote=False)}\n{ds.below(func.SCREENING_HELP, sources)}'
         func.pushover_image(image_name, text, delete_after_send=True, html_format=True,
                             buttons=[[('🤖 Screening Guide (File, Beta)', 'strat|+screen|new')]])   # the second step: an AI app
 
@@ -4406,15 +4405,15 @@ class CryptoStockManager:
 
     def _send_album(self, album, silent=False):
         """album: [(image name, note or '', keys of data_sources)] -> one Telegram message with all images; the text: the data
-        time, the notes of the single images and the sources that need a link. silent: without a sound on the phone."""
+        time, the notes of the single images, the link to the explanation and the sources. silent: without a sound on the phone."""
         if not album:
             return
         notes = [note for _, note, *_ in album if note]
         names = [name for name, *_ in album]
-        line = ds.for_message([key for _, _, *sources in album for keys in sources for key in keys])
+        used = [key for _, _, *sources in album for keys in sources for key in keys]
         screening = any(name.startswith('summary_') for name in names)
         link = func.PNL_HELP if not screening else func.EVENING_HELP if len(names) > 1 else func.DAILY_SCREENING_HELP
-        message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [line] * bool(line) + [link])
+        message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [ds.below(link, used)])
         func.pushover_album(names, message, silent=silent, html_format=True)
 
     def send_journal_report(self, scheduled=False):
@@ -4499,7 +4498,7 @@ class CryptoStockManager:
             album.append((image_name, note, sources))
             return
         message = html.escape(data_line(self) + (f'\n{note}' if note else ''), quote=False)
-        func.pushover_image(image_name, '\n'.join(filter(None, [message, ds.for_message(sources), func.PNL_HELP])),
+        func.pushover_image(image_name, f'{message}\n{ds.below(func.PNL_HELP, sources)}',
                             delete_after_send=True, html_format=True)
 
     def send_trading_result(self):
@@ -4555,7 +4554,7 @@ class CryptoStockManager:
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
-        message = '\n'.join(filter(None, [statement, html.escape(data_line(self)), ds.for_message(sources), func.TRADING_RESULT_HELP]))
+        message = f'{statement}\n{html.escape(data_line(self))}\n{ds.below(func.TRADING_RESULT_HELP, sources)}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
         return True
 

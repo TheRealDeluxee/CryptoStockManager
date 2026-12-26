@@ -3752,7 +3752,7 @@ def pushover_file(file_name: str, content: str, message: str, html_format=False,
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
                    silent=False, durable=False, chart_help=False, sources=()):
     # chart_help=True: the link CHART_HELP below the chart (an alarm, /analyse; the picture its animation explains)
-    # sources: keys of data_sources.SOURCES; those with a link stand in a line above CHART_HELP (only with chart_help)
+    # sources: keys of data_sources.SOURCES; they stand below CHART_HELP (only with chart_help)
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
     # buttons: optional Telegram buttons below the message, as rows of (label, callback_data)
     # silent=True: without a sound on the phone (an info)
@@ -5393,57 +5393,46 @@ def doc_link(text, page, anchor):
     return f'<a href="{GLOSSARY_URL.replace("glossary.md", page)}#{anchor}">{html.escape(text, quote=False)}</a>'
 
 
+def help_link(text, page, anchor):
+    """The link to the explanation below an output, the same sign everywhere (the user, 26/12/2026)."""
+    return doc_link(f'ℹ️ {text}', page, anchor)
+
+
 def glossary_link(text, anchor):
     """A term of the messages as a link to its part of docs/glossary.md (Telegram HTML)."""
     return f'<a href="{GLOSSARY_URL}#{anchor}">{html.escape(text)}</a>'
 
 
-CHART_HELP = doc_link('How to read this chart', 'alerts.md', 'the-chart-step-by-step')
+CHART_HELP = help_link('How to read this chart', 'alerts.md', 'the-chart-step-by-step')
 # below the tables: the evening message with both, one of them alone, the table of /screening
-EVENING_HELP = doc_link('How to read these tables', 'alerts.md', 'evening-summary-1900')
-PNL_HELP = doc_link('How to read this table', 'alerts.md', 'your-daily-pl')
-DAILY_SCREENING_HELP = doc_link('How to read this table', 'alerts.md', 'daily-screening')
-SCREENING_HELP = doc_link('How to read this table', 'commands.md', 'screening')
-TRADING_RESULT_HELP = doc_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
-STRATEGY_HELP = doc_link('How to read this picture', 'commands.md', 'strategy')
-TRANSACTIONS_HELP = doc_link('How to read this table', 'commands.md', 'transactions')
-STATUS_HELP = doc_link('How to read this page', 'commands.md', 'status')
-JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
-GUIDE_JOURNAL_HELP = doc_link('How to read this table', 'configuration.md', 'guide_journalcsv-created-automatically')
+EVENING_HELP = help_link('How to read these tables', 'alerts.md', 'evening-summary-1900')
+PNL_HELP = help_link('How to read this table', 'alerts.md', 'your-daily-pl')
+DAILY_SCREENING_HELP = help_link('How to read this table', 'alerts.md', 'daily-screening')
+SCREENING_HELP = help_link('How to read this table', 'commands.md', 'screening')
+TRADING_RESULT_HELP = help_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
+STRATEGY_HELP = help_link('How to read this picture', 'commands.md', 'strategy')
+TRANSACTIONS_HELP = help_link('How to read this table', 'commands.md', 'transactions')
+STATUS_HELP = help_link('How to read this page', 'commands.md', 'status')
+JOURNAL_HELP = help_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
+GUIDE_JOURNAL_HELP = help_link('How to read this table', 'configuration.md', 'guide_journalcsv-created-automatically')
 
-# Before every use of an AI (the user, 26/12/2026): the button that chooses the language of the answer is also the "Yes". In the language of the
-# reader's Telegram, English when it is neither. No legal protection: what counts is what CaSa really does (docs/dev/decisions.md).
-AI_NOTICE = {
-    'en': {'text': "<b>⚠️ AI notice</b>\n"
-                   "An AI does not replace professional investment advice. It can be wrong or misleading, and CaSa does not check whether its conclusions are right.\n"
-                   "The same CaSa data can lead to very different answers: it depends on the AI model, {depends}.\n"
-                   "{data}\n"
-                   "The market data can also be wrong, incomplete or out of date.\n"
-                   "You decide, and you can lose money.\n",
-           'file': ('your settings and earlier chats', 'When you upload the file, personal financial data can go to the provider of the AI.'),
-           'api': ('and on what it finds on the web', 'CaSa sends your data to Anthropic, also about your position, and the request costs money.'),
-           'link': '📖 What to know about AI answers',
-           'question': 'Do you understand this and want to continue? The button also sets the language of the answer.',
-           'cancel': '✖ No, cancel', 'back': '⬅ No, back'},
-    'de': {'text': "<b>⚠️ Hinweis zur KI</b>\n"
-                   "Eine KI ersetzt keine professionelle Anlageberatung. Sie kann falsch oder irreführend antworten, und CaSa prüft nicht, ob ihre Schlüsse stimmen.\n"
-                   "Dieselben CaSa-Daten können zu ganz unterschiedlichen Antworten führen: Das hängt vom KI-Modell ab, {depends}.\n"
-                   "{data}\n"
-                   "Auch die Kursdaten können falsch, unvollständig oder veraltet sein.\n"
-                   "Du entscheidest selbst, und du kannst Geld verlieren.\n",
-           'file': ('von deinen Einstellungen und von früheren Chats', 'Wenn du die Datei hochlädst, können persönliche Finanzdaten an den Anbieter der KI gehen.'),
-           'api': ('und davon, was sie im Internet findet', 'CaSa schickt deine Daten an Anthropic, auch zu deiner Position, und die Anfrage kostet Geld.'),
-           'link': '📖 Mehr über KI-Antworten (auf Englisch)',
-           'question': 'Hast du das verstanden und möchtest du weitermachen? Der Knopf legt auch die Sprache der Antwort fest.',
-           'cancel': '✖ Nein, abbrechen', 'back': '⬅ Nein, zurück'}}
+# Before every use of an AI (the user, 26/12/2026): the button that chooses the language of the answer is also the "Yes". In English like every
+# message of CaSa (the user, 26/12/2026). No legal protection: what counts is what CaSa really does (docs/dev/decisions.md).
+AI_NOTICE = ("<b>⚠️ AI notice</b>\n"
+             "An AI does not replace professional investment advice. It can be wrong or misleading, and CaSa does not check whether its conclusions are right.\n"
+             "The same CaSa data can lead to very different answers: it depends on the AI model, {depends}.\n"
+             "{data}\n"
+             "The market data can also be wrong, incomplete or out of date.\n"
+             "You decide, and you can lose money.\n")
+AI_NOTICE_FILE = ('your settings and earlier chats', 'When you upload the file, personal financial data can go to the provider of the AI.')
+AI_NOTICE_API = ('and on what it finds on the web', 'CaSa sends your data to Anthropic, also about your position, and the request costs money.')
 
 
-def ai_notice(reader='en', api=False, question=True):
+def ai_notice(api=False, question=True):
     """The notice before an AI is used (Telegram HTML). api: CaSa sends the request itself. question: False below a file that comes by itself."""
-    words = AI_NOTICE.get(reader, AI_NOTICE['en'])
-    depends, data = words['api' if api else 'file']
-    return (words['text'].format(depends=depends, data=data) + doc_link(words['link'], 'commands.md', 'what-to-know-about-ai-answers')
-            + (f"\n\n{words['question']}" if question else ''))
+    depends, data = AI_NOTICE_API if api else AI_NOTICE_FILE
+    return (AI_NOTICE.format(depends=depends, data=data) + doc_link('📖 What to know about AI answers', 'commands.md', 'what-to-know-about-ai-answers')
+            + ('\n\nDo you understand this and want to continue? The button also sets the language of the answer.' if question else ''))
 
 
 # The trigger of a signal leads to its explanation. code: (the linked words, None = all of them; place in the glossary)

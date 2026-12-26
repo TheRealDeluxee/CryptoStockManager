@@ -789,7 +789,7 @@ Daily charts of stocks, ETFs and commodities only. Crypto and hourly charts are 
 ### The chart
 
 **What it means.** The picture above the text shows the last 100 days (hourly analysis: 100 hours), made for the
-phone. Weekends and nights without trading leave no gaps. The link **How to read this chart** below the picture leads to
+phone. Weekends and nights without trading leave no gaps. The link **ℹ️ How to read this chart** below the picture leads to
 [the animation](#the-chart-step-by-step) that explains it.
 
 Hourly charts show **candles** instead of a line. One candle is one hour: the thick part goes from the opening to the
@@ -1197,19 +1197,19 @@ CaSa names the sources in small print at the bottom of each chart and table with
 from Binance, for example, Binance is not named.
 
 **Stocks, ETFs, commodities: Yahoo Finance**<br>
-In the picture: `Source: Yahoo Finance`
+In the picture: `Source: Yahoo Finance`; in the message: `Market data · Yahoo Finance`
 
 **Cryptocurrencies: CoinGecko**<br>
 In the picture and, with a link, in the message: `Powered by CoinGecko`
 
 **Volume profile and candles of cryptocurrencies: Binance**<br>
-In the picture: `Volume profile: Binance (adapted), CC BY-NC-SA 4.0`; in the message `Binance` with links. "Adapted" means: CaSa converts the values into euro and
+In the picture: `Volume profile: Binance (adapted), CC BY-NC-SA 4.0`; in the message: `Market data · Binance (CC BY-NC-SA 4.0)`. "Adapted" means: CaSa converts the values into euro and
 works out the profile from them. CC BY-NC-SA 4.0 is the licence of these data: name the source, no commercial use, share changed versions under the same licence.
 
-**Investment Risk of a cryptocurrency: Yahoo Finance**<br>
-In the message: `Risk: Yahoo Finance`, because the class needs five years of prices
+**Investment Risk: Yahoo Finance**<br>
+In the message: `Risk data · Yahoo Finance`, also for a cryptocurrency, because the class needs five years of prices. For a stock both stand in one line: `Market & risk data · Yahoo Finance`
 
-Below a chart or table with stocks only, the message does not repeat the source. The files for an AI app name the sources in the line `Data sources`. Your own entries (transactions, targets, plans) have
+Below every chart and table stands first the link to the explanation, then, after an empty line, one source per line. The names lead to the provider, the licence to its text. The files for an AI app name the sources in the line `Data sources`. Your own entries (transactions, targets, plans) have
 no source. The sample pictures on these pages show invented figures, so no source stands there.
 
 **Before you pass a picture or a file on:** a named source is no permission. The providers' terms decide what you may publish or give to others, an AI provider included; this is not settled for every case. More on what an
