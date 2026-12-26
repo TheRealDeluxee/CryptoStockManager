@@ -190,6 +190,12 @@ of the analysis: the last 100 finished trading days (`100h` in the hourly analys
 | `– a warning` | an alarm after a fall signal for an asset you only watch |
 | nothing | an info: the trigger stays neutral |
 
+**Links to learn from.** The term in the trigger leads to its entry in the [glossary](glossary.md). Below the explanations
+some messages hold one question, for example "Why can a crossover be misleading?". It appears when two things in the message
+seem to disagree, and the link leads to the answer. Fixed rules choose it, no AI, and the same question comes
+at most once in 30 days (after a restart of CaSa it can come earlier). It is no signal, and there is none
+below a loss limit or the stop of a plan.
+
 It is never advice to buy or sell. Which signals exist and what each one checks:
 [Alarms and infos](#alarms-and-infos).
 

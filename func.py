@@ -3712,7 +3712,7 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
     # silent=True: without a sound on the phone (an info)
     # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it.
     # Its chart needs a file name of its own (alarm_<uuid>) and is deleted after sending.
-    message = mask_secrets(message)
+    message = question_once(mask_secrets(message))
     if _message_queue:
         item = {'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
                 'delete_after_send': delete_after_send, 'html': html_format, 'buttons': buttons, 'silent': silent}
@@ -3724,18 +3724,18 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
 
 
 
-def pushover_album(images, message: str, silent=False):
+def pushover_album(images, message: str, silent=False, html_format=False):
     """Several images (names of PNG files in the plots folder) as ONE Telegram message (album): one
     notification, each image can still be opened on its own. The text below the first image; the files are
     deleted after sending. One image: a normal image message. silent: without a sound on the phone."""
     images = [name for name in images if name]
     message = mask_secrets(message)
     if len(images) == 1:
-        pushover_image(images[0], message, delete_after_send=True, silent=silent)
+        pushover_image(images[0], message, delete_after_send=True, silent=silent, html_format=html_format)
         return
     if _message_queue:
         item = {'type': 'album', 'symbols': images[:10], 'message': message, 'priority': 0,
-                'output_dir': output_dir, 'delete_after_send': True, 'html': False}
+                'output_dir': output_dir, 'delete_after_send': True, 'html': html_format}
         if silent:
             item['silent'] = True
         _message_queue.put(item)
@@ -5339,12 +5339,87 @@ def lynch_line(quality_info):
 GLOSSARY_URL = 'https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/glossary.md'
 
 
-CHART_HELP = f'<a href="{GLOSSARY_URL.replace("glossary.md", "alerts.md")}#the-chart-step-by-step">How to read this chart</a>'
+def doc_link(text, page, anchor):
+    """A text of the messages as a link to a heading or a named place of a page in docs/ (Telegram HTML). tests/test_links.py
+    checks that every place exists."""
+    return f'<a href="{GLOSSARY_URL.replace("glossary.md", page)}#{anchor}">{html.escape(text, quote=False)}</a>'
 
 
 def glossary_link(text, anchor):
     """A term of the messages as a link to its part of docs/glossary.md (Telegram HTML)."""
     return f'<a href="{GLOSSARY_URL}#{anchor}">{html.escape(text)}</a>'
+
+
+CHART_HELP = doc_link('How to read this chart', 'alerts.md', 'the-chart-step-by-step')
+# below the tables: the evening message with both, one of them alone, the table of /screening
+EVENING_HELP = doc_link('How to read these tables', 'alerts.md', 'evening-summary-1900')
+PNL_HELP = doc_link('How to read this table', 'alerts.md', 'your-daily-pl')
+DAILY_SCREENING_HELP = doc_link('How to read this table', 'alerts.md', 'daily-screening')
+SCREENING_HELP = doc_link('How to read this table', 'commands.md', 'screening')
+
+# The trigger of a signal leads to its explanation. code: (the linked words, None = all of them; place in the glossary)
+TRIGGER_LINKS = {'121': ('5-day trend line', 'roc5-and-vroc5'), '321': ('5-day trend line', 'roc5-and-vroc5'),
+                 '141': (None, 'activity--6'), '151': ('Strong sell-off', 'oversold'),
+                 '201': (None, 'ema-12-and-26'), '301': (None, 'ema-12-and-26'),
+                 '361': ('12-day average', 'ema-12-and-26'), '362': ('12-day average', 'ema-12-and-26'),
+                 '331': (None, 'chart-patterns'), '332': (None, 'chart-patterns'), '211': ('P&L', 'loss-limit')}
+
+
+def trigger_link(code, title):
+    """The words of a trigger with their link (Telegram HTML); a code without an entry: the escaped words."""
+    words, anchor = TRIGGER_LINKS.get(code, (None, None))
+    if anchor is None or (words and words not in title):
+        return html.escape(title)
+    before, words, after = title.partition(words) if words else ('', title, '')
+    return html.escape(before) + glossary_link(words, anchor) + html.escape(after)
+
+
+def plan_trigger_html(trigger):
+    """The trigger of a plan alert as Telegram HTML: the first of the plan's own words leads to its explanation."""
+    return re.sub(r'buy-zone|sell-zone|stop-plan|break-above',
+                  lambda word: glossary_link(word.group(), 'buy-zone-sell-zone-stop'), html.escape(trigger), count=1)
+
+
+# One question below a message, chosen by fixed rules from the figures of the message (no AI): the first that fits, in this
+# order. It explains two things that seem to disagree; it is no signal and changes none.
+LEARN_LINKS = {
+    'oversold': doc_link('Why can an oversold stock keep falling?', 'alerts.md', 'low-rsi-but-a-continuing-downtrend'),
+    'percent': doc_link('Does 80% mean an 80% chance?', 'situations.md', 'percentage'),
+    'crossover': doc_link('Why can a crossover be misleading?', 'glossary.md', 'ema-misleading'),
+    'activity': doc_link('Does high activity mean good news?', 'glossary.md', 'activity-direction'),
+    'company': doc_link('Can a good company be too expensive?', 'alerts.md', 'strong-company-high-valuation'),
+    'volume': doc_link('Why does trading volume matter?', 'alerts.md', 'rising-price-with-falling-volume')}
+
+
+LEARN_PAUSE_DAYS = 30
+_learn_shown = {}   # question -> day it was last sent; only in memory: after a restart it can come again
+
+
+def question_once(message, today=None):
+    """The message without its question when the same one was sent within the last LEARN_PAUSE_DAYS, for any asset: without
+    this 59 % of the signals carried one (26/12/2026). Called when a message is really sent, not when it is built."""
+    today = today or datetime.now().date()
+    for topic, link in LEARN_LINKS.items():
+        if f'</blockquote>\n{link}' in message:
+            if topic in _learn_shown and (today - _learn_shown[topic]).days < LEARN_PAUSE_DAYS:
+                return message.replace(f'</blockquote>\n{link}', '</blockquote>', 1)
+            _learn_shown[topic] = today
+    return message
+
+
+def with_question(message, topics, code=None, on_request=False):
+    """The message with at most one question of LEARN_LINKS below its folded explanation. topics: 'learn' of
+    analysis_details; code: the signal; on_request: /analyse. A crossover needs its own signal, the company (the same for
+    months) comes on request only, and a loss limit gets no question: there only the alarm counts."""
+    if code == LOSS_LIMIT_CODE:
+        return message
+    fits = [topic for topic in LEARN_LINKS if topic in topics and (topic != 'crossover' or code in ('201', '301'))
+            and (topic != 'company' or on_request)]
+    close = '</blockquote>'
+    if not fits or close not in message:
+        return message
+    before, _, after = message.rpartition(close)
+    return f'{before}{close}\n{LEARN_LINKS[fits[0]]}{after}'
 
 
 
@@ -5713,8 +5788,15 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
         message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
         if telegram_length(message) <= DETAILS_MAX:
             break
+    # the questions that fit these figures (with_question)
+    fits = {'oversold': rsi_now <= 30 and trend_known and price < sma200,
+            'percent': bool(named) and named.get('percent') is not None,
+            'crossover': not hourly and bool(phase) and phase.get('label') == 'sideways',
+            'activity': activity is not None and activity > SCORE_LIMIT and price5 < 0,
+            'company': bool(company_line) and company_line['quality_word'] == 'strong' and company_line['valuation_word'] == 'high',
+            'volume': price5 > 0 and push > 0 and flow < 0}
     # score: the number for the alarms, also with a short history; direction: 1 up, -1 down, 0 unclear
-    return {'score': score, 'activity': activity, 'direction': direction,
+    return {'learn': {topic for topic, yes in fits.items() if yes}, 'score': score, 'activity': activity, 'direction': direction,
             'situation': found, 'quantiles': quantiles, 'message': message, 'texts': {'pattern': pattern_text}}
 
 
@@ -5862,15 +5944,16 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         same_way = details['direction'] == (1 if buy_sell == "Buy" else -1)
         priority = 1 if important and score > SCORE_LIMIT and same_way else 0
         # Telegram HTML (bold/italic/monospace), therefore escape texts with html.escape
-        trigger = f"{html.escape(indicator)} – {signal_word(buy_sell, watch_list)}"
-        trigger_line = f"Trigger: {html.escape(indicator)} ({data_type}) – {signal_word(buy_sell, watch_list)}"
+        linked = trigger_link(code, indicator)
+        trigger = f"{linked} – {signal_word(buy_sell, watch_list)}"
+        trigger_line = f"Trigger: {linked} ({data_type}) – {signal_word(buy_sell, watch_list)}"
         message = (
             # signal_word: a signal to look at the asset, not a recommendation (see decision_note);
             # no separate kind line: the direction is part of the trigger line
             # header: the asset, then the kind of alarm, then what triggered it
             heading + lynch_line(quality_info) +
             f"{trigger_line}\n{now_line}\n"
-            + details['message']
+            + with_question(details['message'], details['learn'], code)
         )
         if watch_list:
             message += "\n\n<i>Watched asset – not in your portfolio.</i>"
@@ -5885,13 +5968,15 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     def create_info(code, title, value, note):
         # Info: a notable event (no buy/sell wording, never important, not counted in the alarm journal)
         # header: the asset, then "Info", then what triggered it (as the alarms)
-        trigger_line = f"Trigger: {html.escape(title)} ({data_type})"
-        message = (heading + lynch_line(quality_info) + f"{trigger_line}\n{now_line}\n" + details['message']
+        linked = trigger_link(code, title)
+        trigger_line = f"Trigger: {linked} ({data_type})"
+        message = (heading + lynch_line(quality_info) + f"{trigger_line}\n{now_line}\n"
+                   + with_question(details['message'], details['learn'], code)
                    + f"\n\n<i>{html.escape(note)}</i>")
         if watch_list:
             message += "\n<i>Watched asset – not in your portfolio.</i>"
         alarms[code] = {"value": value, "priority": 0, "msg": message, "kind": "info",
-                        "trigger": html.escape(title), "trigger_line": trigger_line}
+                        "trigger": linked, "trigger_line": trigger_line}
 
     def emit(key, code, buy_sell, title, value, note, important=True):
         # Alarm or info, as chosen in config.ini [alerts] (or nothing when switched off for this asset type).

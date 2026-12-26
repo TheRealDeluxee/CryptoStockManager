@@ -4,6 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **Links to learn from and one question below a message** (26/12/2026, the user's order; beta 0.1.43b34): `func.TRIGGER_LINKS`, `trigger_link`, `plan_trigger_html` (the term in the trigger), `EVENING_HELP`, `PNL_HELP`, `DAILY_SCREENING_HELP`,
+  `SCREENING_HELP` (one link below the tables), `LEARN_LINKS`, `with_question` (at most one, by fixed rules, none for a loss limit and the titles in `main.STOP_TITLES`), `question_once` (the same question once in `LEARN_PAUSE_DAYS`, only in memory).
+  Alarms, figures and priorities are unchanged (compared on prices of 78 assets). `tests/test_links.py` checks every link of the program against the pages: a new link or a renamed heading fails there. New named places work only once the pages are on GitHub.
 - **Damaged `transactions.csv`: plans and stops go on** (26/12/2026, the user's "Ja"; beta 0.1.43b33): `plan_alert_check` takes `known_transactions`, the rows as last read (`load_config_items` at the start, then every good check). `cl.checked_transactions`
   also refuses more sold than bought (readable, but the position was gone: "Ended before buying" without a sell button); `/status` uses the same function. The stop comes as text without the chart, because the analysis reads the file as well.
   Limits: CaSa still does not start with a damaged file; a file that is missing altogether counts as "no positions". `tests/test_plans.py` (24 cases, 23 of them failed before).

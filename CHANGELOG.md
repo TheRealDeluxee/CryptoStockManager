@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b34] – 2026-12-26 (beta)
+
+### Added
+
+- Terms of the trigger line in alarms and plan alerts lead to their entry in the glossary
+- Below the tables of the evening message, of the daily P&L and of `/screening`: a link that explains how to read them
+- Below some messages one question that fits the figures, for example "Why can an oversold stock keep falling?", as a link to its answer. At most one, each question at most once in 30 days, chosen by fixed rules without AI, never below a loss limit or a stop. Calculations and alarms are unchanged
+
 ## [0.1.43b33] – 2026-12-26 (beta)
 
 ### Fixed

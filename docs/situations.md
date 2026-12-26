@@ -10,6 +10,8 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 **Odd or even?** From 1 to 24 an odd number points up and an even one points down. From 25 on this rule does not apply.
 
+<a name="percentage"></a>
+
 <details>
 <summary>What does a percentage mean?</summary>
 

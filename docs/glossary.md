@@ -125,6 +125,8 @@ Example: `Chart Activity: 8/15 (unusual)`.
 
 The days in the picture were counted over ten years and 134 assets, almost all of them stocks.
 
+<a name="activity-direction"></a>
+
 **Does 12/15 mean that the price rises?** No. The number has no direction. A crash and a rally, both on heavy trading, can show the same 12. What happens and in which direction says the line below it: [Situation](#situation).
 
 **Which figures give points?** The lines 3 to 7 of the table, each 0 to 3 points:
@@ -1278,6 +1280,8 @@ the 100 days shown; they are hidden when a chart pattern is drawn.
 
 **Example.** `Trigger: 12 > 26-day average (100d)`: today the fast average closed above the slow one, the day
 before it was below.
+
+<a name="ema-misleading"></a>
 
 **When it can mislead.** An average follows the price with a delay, so a crossover comes after a part of the
 move. In the [backtest](#backtest) neither crossover had a proven [edge](#edge); after

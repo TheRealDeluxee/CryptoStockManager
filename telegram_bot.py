@@ -329,7 +329,7 @@ async def _send_text(app, chat_id, text, parse_mode, markup=None, silent=False):
                 await _with_retry(lambda: app.bot.send_message(text=plain, **options))
 
 
-async def _send_album(app, chat_id, item, text, silent=False):
+async def _send_album(app, chat_id, item, text, silent=False, parse_mode=None):
     """Several images as one Telegram message (media group, at most 10): one notification, each image can
     still be opened on its own. The text is the caption of the first image (longer than 1024 characters: as
     its own message after the album). The files are deleted by _notify_worker (see _message_files)."""
@@ -337,21 +337,28 @@ async def _send_album(app, chat_id, item, text, silent=False):
     existing = [path for path in paths if os.path.exists(path)]
     if not existing:
         raise FileNotFoundError(f"Images missing: {', '.join(paths)}")
-    caption_fits = func.telegram_length(text, False) <= 1024
+    caption_fits = func.telegram_length(text, parse_mode == 'HTML') <= 1024
 
-    async def send():   # the files are opened again for each try
+    async def send(text=text, parse_mode=parse_mode):   # the files are opened again for each try
         files = [open(path, 'rb') for path in existing]
         try:
-            media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None)
+            media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None,
+                                     parse_mode=parse_mode if number == 0 and caption_fits else None)
                      for number, file in enumerate(files)]
             return await app.bot.send_media_group(chat_id=chat_id, media=media, disable_notification=silent)
         finally:
             for file in files:
                 file.close()
-    await _with_retry(send)
+    try:
+        await _with_retry(send)
+    except BadRequest as error:
+        if not (caption_fits and parse_mode == 'HTML'):
+            raise
+        func.log_print(f"Telegram HTML caption rejected ({error}), sent as plain text", 'WARN')
+        await _with_retry(lambda: send(func._strip_telegram_html(text), None))
     if not caption_fits:
         _chart_arrived(item)
-        await _send_text(app, chat_id, text, None, None, silent=silent)
+        await _send_text(app, chat_id, text, parse_mode, None, silent=silent)
 
 
 async def _send_document(app, chat_id, item, text, parse_mode):
@@ -524,7 +531,7 @@ async def _deliver(app, chat_id, item, written=None):
             _chart_arrived(item)
             await _send_text(app, chat_id, text, parse_mode, markup, silent=silent)
     elif item.get('type') == 'album':
-        await _send_album(app, chat_id, item, text, silent=bool(item.get('silent')))
+        await _send_album(app, chat_id, item, text, silent=bool(item.get('silent')), parse_mode=parse_mode)
     elif item.get('type') == 'document':
         await _send_document(app, chat_id, item, text, parse_mode)
     elif item.get('type') == 'text':

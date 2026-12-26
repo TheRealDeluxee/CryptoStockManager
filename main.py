@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b33"
+VERSION = "0.1.43b34"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -3368,12 +3368,15 @@ class CryptoStockManager:
         if trigger:
             title, text = trigger
             # header like the alarms: the asset, below it the trigger (it starts with its title)
+            figures = (details['message'] if title in STOP_TITLES else   # a stop: only the alert counts
+                       func.with_question(details['message'], details.get('learn', ())))
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality'))
-                       + f"{text}\n{now_line}\n" + details['message'])
+                       + f"{text}\n{now_line}\n" + figures)
             ask_ai = True
         else:
             message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality')) +
-                       f"Trigger: Manual request (100d)\n{now_line}\n" + details['message'])
+                       f"Trigger: Manual request (100d)\n{now_line}\n"
+                       + func.with_question(details['message'], details.get('learn', ()), on_request=True))
         if not item.state.watch_list and asset_type == 'crypto':   # tax-free after one year in Germany (crypto only)
             message += "\n\n" + html.escape(func.older_text(item.state.amount_older_than_one_year,
                                                             item.state.amount_older_than_one_year_pct))
@@ -3417,11 +3420,12 @@ class CryptoStockManager:
         now = func.live_text(df, item.live, asset_type)
         now_line = f"<i>{html.escape(now)}</i>\n" if now else ''
         uptrend = 'SMA200' in df and df['Price'].iloc[-1] > df['SMA200'].iloc[-1]
-        trigger = DEMO_TRIGGERS[0 if uptrend else 1]
+        trigger, code = DEMO_TRIGGERS[0 if uptrend else 1], '301' if uptrend else '362'
         message = (f"<b>{html.escape(DEMO_MARK)}</b>\n"
                    f"<b>{html.escape(name)} ({html.escape(symbol)})</b>\n" + func.lynch_line(details.get('quality'))
-                   + f"Trigger: {html.escape(trigger)} (100d) – {func.signal_word('Buy', True)}\n{now_line}\n"
-                   + func.with_folded(details['message'], func.risk_folded(details.get('risk')))   # as an alarm
+                   + f"Trigger: {func.trigger_link(code, trigger)} (100d) – {func.signal_word('Buy', True)}\n{now_line}\n"
+                   + func.with_question(func.with_folded(details['message'], func.risk_folded(details.get('risk'))),
+                                        details.get('learn', ()), code)   # as an alarm
                    + "\n\n<i>Watched asset – not in your portfolio.</i>"
                    + f"\n\n<i>{html.escape(func.decision_note('alarm', 'Buy'))}</i>")
         image_name = 'demo_' + uuid.uuid4().hex
@@ -4238,7 +4242,8 @@ class CryptoStockManager:
             return
         image_name = 'screening_' + uuid.uuid4().hex
         func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-        func.pushover_image(image_name, screening_text(runs, frame), delete_after_send=True,
+        text = f'{html.escape(screening_text(runs, frame), quote=False)}\n\n{func.SCREENING_HELP}'
+        func.pushover_image(image_name, text, delete_after_send=True, html_format=True,
                             buttons=[[('🤖 Screening Guide (File)', 'strat|+screen|new')]])   # the second step: an AI app
 
     def monthly_strategy_check(self):
@@ -4258,8 +4263,11 @@ class CryptoStockManager:
         if not album:
             return
         notes = [note for _, note in album if note]
-        message = '\n'.join([f'Data as of: {self.last_daily_update}'] + notes)
-        func.pushover_album([name for name, _ in album], message, silent=silent)
+        names = [name for name, _ in album]
+        screening = any(name.startswith('summary_') for name in names)
+        link = func.PNL_HELP if not screening else func.EVENING_HELP if len(names) > 1 else func.DAILY_SCREENING_HELP
+        message = '\n'.join([html.escape(line, quote=False) for line in [f'Data as of: {self.last_daily_update}'] + notes] + [link])
+        func.pushover_album(names, message, silent=silent, html_format=True)
 
     def send_journal_report(self, scheduled=False):
         """Monthly: the alarm journal and, once a Guide verdict is recorded, the Guide journal. scheduled: it
@@ -4873,7 +4881,7 @@ class CryptoStockManager:
         except (OSError, ValueError, KeyError, TypeError) as error:
             alert_id = None   # the Guide button then carries no number: nothing is claimed about its alert
             func.log_print(f"Plan {plan.get('name', '')}: alert not saved ({error})", 'WARN')
-        text = (f"Plan: {html.escape(title)}\nTrigger: {html.escape(trigger)}"
+        text = (f"Plan: {html.escape(title)}\nTrigger: {func.plan_trigger_html(trigger)}"
                 + (f"\n{html.escape(action)}" if action else '')
                 + f"\n<i>Your plan: {html.escape(cl.plan_text(plan))}</i>")
         self._alert_with_analysis(plan['symbol'], plan['type'], plan['name'], title, text, buttons, priority,
@@ -4904,7 +4912,7 @@ class CryptoStockManager:
         the plan after mark()."""
         code = plan['symbol'].upper() if plan['type'] == 'stock' else plan['symbol'].lower()
         short = (f"<b>{html.escape(plan['name'])} ({html.escape(code)})</b>\nPlan: {html.escape(title)}\n"
-                 f"Trigger: {html.escape(trigger)}\n" + (f"{html.escape(action)}\n" if action else '')
+                 f"Trigger: {func.plan_trigger_html(trigger)}\n" + (f"{html.escape(action)}\n" if action else '')
                  + "\n<i>Short form: CaSa stopped before the full message with the chart was sent.</i>")
         mark_then_send(short, [plan['key'], name, value], mark,
                        lambda: self._plan_message(shown or plan, title, trigger, buttons, action=action), buttons=buttons)
@@ -5072,6 +5080,7 @@ DEMO_ASSET = ('stock', 'AAPL', 'Apple')
 DEMO_MARK = 'Demo – not a real signal'
 # the trigger shown fits the chart of the day: above the 200-day average, otherwise (titles as in func.alarm)
 DEMO_TRIGGERS = ('12 > 26-day average', '100-day low, the 12-day average turns up')
+STOP_TITLES = ('Exit', 'Ended before buying')   # plan alerts of a stop: no question to learn from below them
 DEMO_MAX_WAIT = 120   # seconds the main loop may wait for the chosen moment
 
 job_failures = {}   # scheduled job -> day of its last Telegram message about a failure (guarded)
