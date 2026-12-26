@@ -1921,13 +1921,13 @@ async def _on_strategy_rules(update, context, strategy):
         await update.message.reply_text(f"{_safe(error)}\nPlease send the whole text again.",
                                         reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
         return
-    strategy['draft'] = text
+    strategy.update(draft=text, number=_new_number(), base=_strategy_now())
     old = cl.read_strategy()[1]
     await update.message.reply_text(
         f"<b>Your new strategy text</b>\n<pre>{html.escape(text, quote=False)}</pre>\n"
         f"{len(text)} characters" + (f", before {len(old)}. It replaces the old text." if old else '.'),
         parse_mode='HTML', reply_markup=InlineKeyboardMarkup(
-            [[InlineKeyboardButton('✅ Save', callback_data='strat|+text|save')], _STRATEGY_CANCEL]))
+            [[InlineKeyboardButton('✅ Save', callback_data=f"strat|+text|save|{strategy['number']}")], _STRATEGY_CANCEL]))
 
 
 def _strategy_free(symbol):
@@ -1936,7 +1936,7 @@ def _strategy_free(symbol):
     return round(100 - sum(weight for key, weight in targets.items() if key != ('stock', symbol)), 2)
 
 
-def _strategy_block_view(block):
+def _strategy_block_view(block, number=''):
     """(text HTML, buttons) of a pasted /strategy block before it is saved. ValueError for a target that is not in the list."""
     assets = cl.read_assets()
     targets, old_text = cl.read_strategy()
@@ -1960,18 +1960,19 @@ def _strategy_block_view(block):
         lines.append(f"It replaces your old text ({len(old_text)} characters).")
     if block.get('below'):
         lines.append('The text below END is left out.')
-    return '\n'.join(lines), InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data='strat|+block|save')], _STRATEGY_CANCEL])
+    return '\n'.join(lines), InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data=f'strat|+block|save|{number}')], _STRATEGY_CANCEL])
 
 
 async def _strategy_block(update, context, pasted):
     """A strategy worked out with an AI app, pasted as /strategy block: shown, and saved only after a tap."""
     try:
         block = cl.parse_strategy_block(pasted)
-        text, keyboard = _strategy_block_view(block)
+        number = _new_number()
+        text, keyboard = _strategy_block_view(block, number)
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'{_safe(error)}\nNothing changed.')
         return
-    context.user_data['strategy'] = {'block': block}
+    context.user_data['strategy'] = {'block': block, 'number': number, 'base': _strategy_now()}
     head = '<b>Your new strategy</b>\n'
     rules = f"<pre>{html.escape(block['text'], quote=False)}</pre>\n"
     if func.telegram_length(head + rules + text) > 4000:   # the text first, the buttons below the rest
@@ -2021,12 +2022,18 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             return
         await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
         return
+    if choice.startswith(('+block|save', '+text|save')):
+        choice, _, number = choice.rpartition('|') if choice.count('|') == 2 else (choice, '', '')
+        if not number or (context.user_data.get('strategy') or {}).get('number') != number:   # an old button, a second tap
+            await query.edit_message_text('This strategy is no longer waiting. Nothing changed. Please send it again.')
+            return
+        if context.user_data['strategy']['base'] != _strategy_now():   # what was shown no longer fits
+            context.user_data.pop('strategy')
+            await query.edit_message_text('Not saved: your strategy was changed in the meantime. Nothing changed. Please send it again.')
+            return
     if choice == '+block|save':   # the strategy of an AI app
         block = (context.user_data.pop('strategy', None) or {}).get('block')
         try:
-            if not block:   # an old button, or another input started since
-                await query.edit_message_text('This strategy is no longer waiting. Nothing changed. Please send the block again.')
-                return
             _strategy_block_view(block)   # an asset removed meanwhile
             cl.save_strategy(block)
         except (OSError, ValueError, configparser.Error) as error:
@@ -2050,9 +2057,6 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         draft = (context.user_data.pop('strategy', None) or {}).get('draft')
         try:
             if choice == '+text|save':
-                if not draft:   # an old button, or another input started since
-                    await query.edit_message_text('This text is no longer waiting. Nothing changed. Please start again: /strategy')
-                    return
                 cl.set_strategy_text(draft)
             text, keyboard = _strategy_edit_view()
         except (OSError, ValueError, configparser.Error) as error:
@@ -2534,9 +2538,30 @@ def _plan_box(plan):
             f"<pre>{html.escape(chr(10).join(lines) or 'no values')}</pre>")
 
 
+def _new_number():
+    """For a Save button: it stands for one content, once. An older button never saves what came after it."""
+    return f'{time.time_ns():x}'
+
+
+def _strategy_now():
+    return cl.read_strategy(), cl.read_risk_profile()
+
+
+async def _ask_plan(message, user_data, text, new, old, yes, no):
+    """Shows a plan and saves it only after a tap (plg|replace, plg|keep). Every question has a number of its own: with several
+    blocks pasted one after the other, a button saves the plan it stands below."""
+    asked, number = user_data.setdefault('plans_asked', {}), _new_number()
+    asked[number] = dict(new, base=cl.plan_signature(old))
+    for key in list(asked)[:-20]:
+        del asked[key]
+    await message.reply_text(text, reply_markup=InlineKeyboardMarkup([[
+        InlineKeyboardButton(yes, callback_data=f'plg|replace|{number}'), InlineKeyboardButton(no[0], callback_data=f'plg|{no[1]}|{number}')]]))
+
+
 async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # /plan_alert: show plans (with 🗑 to delete); /plan_alert <asset> <buy-zone> <sell-zone> <stop-plan> <note>: save one;
-    # also the block of an AI answer to 🤖 Guide (File): "/plan_alert <asset>", then "buy-zone = ..." with the 5-year view
+    # also the block of an AI answer to 🤖 Guide (File): "/plan_alert <asset>", then "buy-zone = ..." with the 5-year view.
+    # A block is shown first and saved with a tap (26/12/2026): nobody typed its prices, a website may have put them there
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -2565,7 +2590,7 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             return
         block = cl.split_plan_command(update.message.text or '')
         if block:
-            asset_type, symbol, _, _ = _find_asset(block[0])
+            asset_type, symbol, asset_name, _ = _find_asset(block[0])
             values = cl.parse_plan_block(block[1])
             new = {'symbol': symbol, 'support': values['support'], 'max_entry': 0.0, 'target': values['target'],
                    'stop': values['stop'], 'note': values['note'], 'thesis': values['thesis'] or None,
@@ -2608,14 +2633,23 @@ async def _cmd_plan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 await update.message.reply_text(f"Plan unchanged: {old['name']} already has exactly this plan. "
                                                 "Nothing saved.")
                 return
-            context.user_data['plan_replace'] = dict(new, base=cl.plan_signature(old))
             starts = (f"it sleeps until {new['active_from']:%d/%m/%Y}" if new['active_from']
                       else 'it starts again today')
-            await update.message.reply_text(
-                f"This replaces your current plan for {old['name']} ({starts}):\n"
-                + '\n'.join(changes),
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('✅ Replace plan', callback_data='plg|replace'),
-                                                    InlineKeyboardButton('Keep the old plan', callback_data='plg|keep')]]))
+            await _ask_plan(update.message, context.user_data, f"This replaces your current plan for {old['name']} ({starts}):\n" + '\n'.join(changes),
+                            new, old, '✅ Replace plan', ('Keep the old plan', 'keep'))
+            return
+        if block:
+            lines = [f'New plan for {asset_name}, not saved yet:', cl.plan_text(new) or 'no 3-month plan',
+                     f"Note: {new['note']}" if new['note'] else '', cl.plan_long_text(new)]
+            try:
+                now = await asyncio.to_thread(func.current_price, symbol.upper() if asset_type == 'stock' else symbol, asset_type)
+                lines.append(f'Current price {func.format_euro(now)}.')
+            except Exception:
+                pass   # only an extra
+            if new['active_from']:
+                lines.append(f"The plan sleeps until {new['active_from']:%d/%m/%Y}.")
+            await _ask_plan(update.message, context.user_data, '\n'.join(filter(None, lines)) + '\n\nCompare the prices with the answer of the AI. Save?',
+                            new, old, '✔ Save', ('✖ Cancel', 'drop'))
             return
         name, _, replaced = cl.add_plan(symbol, new['support'], 0, new['target'], new['stop'], new['note'],
                                         thesis=new['thesis'], breaks=new['breaks'],
@@ -2712,7 +2746,7 @@ def _plan_step_keyboard(step):
     return InlineKeyboardMarkup([skip, _PLAN_CANCEL])
 
 
-async def _plan_ask(message, plan, step):
+async def _plan_ask(message, user_data, plan, step):
     """Next question of the guided plan."""
     plan['step'] = step
     if step == 'confirm':
@@ -2721,17 +2755,17 @@ async def _plan_ask(message, plan, step):
         except ValueError as error:
             plan.update(support=None, max_entry=0.0, target=None, stop=None)
             await message.reply_text(f'{_safe(error)}\nPlease enter the prices again.')
-            await _plan_ask(message, plan, 'support')
+            await _plan_ask(message, user_data, plan, 'support')
             return
-        shown = {'support': plan['support'], 'max_entry': plan['max_entry'], 'target': plan['target'],
-                 'stop': plan['stop'], 'note': plan['note']}
-        text = f"Plan for {plan['name']}:\n{cl.plan_text(shown)}"
+        user_data.pop('plan', None)   # nothing to type any more: the button has it all
+        new = dict({key: plan[key] for key in ('symbol', 'support', 'max_entry', 'target', 'stop', 'note')}, thesis=None, breaks=None)
+        old = next((p for p in cl.read_plans(problems=[]) if p['symbol'] == plan['symbol'].lower()), None)
+        text = f"Plan for {plan['name']}:\n{cl.plan_text(new)}"
         if plan['note']:
             text += f"\nNote: {plan['note']}"
-        if plan.get('replaces'):
+        if old:
             text += '\n\nThis replaces the current plan of this asset.'
-        await message.reply_text(text + '\n\nSave?', reply_markup=InlineKeyboardMarkup(
-            [[InlineKeyboardButton('✔ Save', callback_data='plg|save')], _PLAN_CANCEL]))
+        await _ask_plan(message, user_data, text + '\n\nSave?', new, old, '✔ Save', ('✖ Cancel', 'drop'))
     else:
         await message.reply_text(_PLAN_QUESTIONS[step], reply_markup=_plan_step_keyboard(step))
 
@@ -2775,7 +2809,6 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             name = cl.read_assets().get((asset_type, symbol), symbol)
             plan = {'type': asset_type, 'symbol': symbol, 'name': name, 'support': None, 'max_entry': 0.0,
                     'target': None, 'stop': None, 'note': ''}
-            plan['replaces'] = any(p['symbol'] == symbol for p in cl.read_plans(problems=[]))
             context.user_data['plan'] = plan
             try:
                 now = await asyncio.to_thread(func.current_price, symbol.upper() if asset_type == 'stock' else symbol,
@@ -2784,41 +2817,35 @@ async def _cb_plan_guided(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             except Exception:
                 price = 'Current price not available right now.'
             await query.edit_message_text(f"New plan: {name}\n{price}")
-            await _plan_ask(query.message, plan, 'support')
-        elif action in ('replace', 'keep'):   # the answer to "This replaces your current plan" (/plan_alert)
-            new = context.user_data.pop('plan_replace', None)
+            await _plan_ask(query.message, context.user_data, plan, 'support')
+        elif action in ('replace', 'keep', 'drop'):   # the answer to a question of /plan_alert (_ask_plan)
+            new = context.user_data.get('plans_asked', {}).pop(parts[2] if len(parts) > 2 else '', None)
             if new is None:
                 await query.edit_message_text('This question is no longer active. Send the plan again.')
             elif action == 'keep':
                 await query.edit_message_text('Nothing changed: your plan stays as it is.')
+            elif action == 'drop':
+                await query.edit_message_text('Cancelled. No plan saved.')
             else:
                 saved = next((p for p in cl.read_plans(problems=[]) if p['symbol'] == new['symbol'].lower()), None)
                 if cl.plan_signature(saved) != new['base']:   # changed in between (e.g. by a Guide answer)
                     await query.edit_message_text('Not saved: your plan was changed in the meantime. '
                                                   'Show it with /plan_alert and send the new plan again.')
                     return
-                name, _, _ = cl.add_plan(new['symbol'], new['support'], 0, new['target'], new['stop'], new['note'],
+                name, _, replaced = cl.add_plan(new['symbol'], new['support'], 0, new['target'], new['stop'], new['note'],
                                          thesis=new['thesis'], breaks=new['breaks'],
                                          active_from=new.get('active_from'), break_above=new.get('break_above'))
                 _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
                 saved = next(p for p in cl.read_plans(problems=[]) if p['symbol'] == new['symbol'].lower())
                 sleeps = cl.plan_sleep_text(saved)
-                await query.edit_message_text(f"Plan replaced: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}"
+                await query.edit_message_text(f"Plan {'replaced' if replaced else 'saved'}: {name}\n{cl.plan_text(saved) or 'no 3-month plan'}"
                                               + (f"\nThe plan {sleeps}." if sleeps else ''))
-        elif not plan:
+        elif not plan or action == 'save':   # save: a button from before 26/12/2026
             await query.edit_message_text('This input is no longer active. Start again with /plan_alert.')
         elif action == 'skip':
             await query.edit_message_reply_markup(reply_markup=None)
             step = parts[2]
-            await _plan_ask(query.message, plan, _PLAN_NEXT[step])
-        elif action == 'save':
-            name, _, replaced = cl.add_plan(plan['symbol'], plan['support'], plan['max_entry'], plan['target'],
-                                            plan['stop'], plan['note'])
-            context.user_data.pop('plan', None)
-            _cmdq(context.application).put({'cmd': 'plan_alerts'})   # zone or target may already be reached
-            summary = cl.plan_text({key: plan[key] for key in ('support', 'max_entry', 'target', 'stop')})
-            await query.edit_message_text(f"Plan {'replaced' if replaced else 'saved'}: {name}\n{summary}\n"
-                                          "Checked every hour (stocks Mon–Fri from 08:00), the stop-plan with the daily close.")
+            await _plan_ask(query.message, context.user_data, plan, _PLAN_NEXT[step])
     except (OSError, ValueError, configparser.Error) as error:
         await query.message.reply_text(f'Error: {_safe(error)}')
 
@@ -2837,7 +2864,7 @@ async def _on_plan_text(update, context, plan):
     except ValueError as error:
         await update.message.reply_text(f'{_safe(error)}\nPlease try again.', reply_markup=_plan_step_keyboard(step))
         return
-    await _plan_ask(update.message, plan, _PLAN_NEXT[step])
+    await _plan_ask(update.message, context.user_data, plan, _PLAN_NEXT[step])
 
 
 async def _show(query, text, reply_markup=None):

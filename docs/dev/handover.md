@@ -14,6 +14,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
+- **Four points of the external overall report** (26/12/2026, status.md, first entry): built, tested and committed on the PC, one commit per point, **not pushed, no version, nothing on the Pi**. Changed: `main.py`, `telegram_bot.py`, `casa-update`, `casa-setup`, the docs and, in the private store, the tests. Next: the user decides about a common beta.
+  To see in the real Telegram and on the Pi: an alarm with chart arrives once, the first update (still with the old rules) and the one after it, "Back to stable", an old "Update now" button, a pasted plan and a pasted strategy with Save and Cancel.
 - **Broken connection to Yahoo shown as an error in `/status`:** repaired and pushed, goes out with the next version (status.md).
 - **Public pages checked and corrected (26/12/2026):** pushed. Three open points: status.md, first entry.
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
@@ -62,7 +64,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,292 tests pass (26/12/2026, twelve processes).
+- 2,336 tests pass (26/12/2026, eight processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -84,11 +86,12 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 
 ## 3. Files of the last session
 
-- `main.py` (`AI_API_TASKS`, `FILE_CHANGES`, `_analyse_items`, `save_sent`, `run_program`), `classes.py` (`plot_send`, `save_sent`).
-- Tests (private): `test_outbox.py`, `test_prompt_file.py` and stand-ins in five others.
+- `telegram_bot.py` (`_deliver`, `_deliver_again`, `_send_item`, `_notify_worker`, `_ask_plan`, `_plan_ask`, `_cb_strategy`), `main.py` (`update_casa`, `AI_API_TASKS`, the three file tasks), `casa-update`, `casa-setup`.
+- Tests (private): new `test_picture_fails.py`, `test_update_git.py`, `test_start_check.py`; changed `test_plan_command.py`, `test_plans.py`, `test_strategy_develop.py`, `test_strategy_fit.py`, `test_update.py`, `test_outbox.py`, `test_telegram_retry.py`, `test_prompt_file.py`, `conftest.py`.
 
 ## 4. What changed in the last session
 
+- The four points above. The sessions before it:
 - The second alarm of an asset is no longer lost; the alarms of a run no longer come twice after a stop while they go out (0.1.43b7).
 - An alarm study from outside was checked: its figures hold, its proposals were not taken over.
 - Clean-up review of code, tests and rules; the rules were split, reviewed from outside, compared with the old ones in 28 scenarios (243 against 238 of 263
@@ -154,6 +157,6 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
 9. **Known small gaps, not fixed:** the list "Suspected small faults" in status.md; a US-traded share compared with an Asian index can look strong by the time shift
    alone; an analysis needs 26 finished trading days (`MIN_PRICES`, the user knows it); no GIF for situation No. 14; more than 30 stocks that are on: a
    warning, no block.
-10. **Backlog, only on the user's word:** data-quality stages 3 and 4, checksums for packages, tighter file permissions on Linux, share only `data` on the Pi, the
-   Lynch type "turnaround" for a fast grower with losses, the beta mark for the chart patterns, `--force` in the update, outdated Serena notes, an optional
+10. **Backlog, only on the user's word:** the points put off from the security review and the overall report are in `_archiv/open_private.md`, "Task list" (private); data-quality stages 3 and 4, tighter file permissions on Linux, share only `data` on the Pi, the
+   Lynch type "turnaround" for a fast grower with losses, the beta mark for the chart patterns, outdated Serena notes, an optional
    MCP interface.

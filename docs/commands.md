@@ -796,7 +796,8 @@ use (the second example has no stop). CaSa answers "Plan saved: …" with the va
 
 **The plan block of an AI answer.** An answer to 🤖 Guide (File) can contain a block that starts with
 `/plan_alert <symbol>` and continues with lines such as `buy-zone = …`. Copy the whole block and send it to the
-bot; it is saved with the 5-year view. It also works when Telegram shows the block as code.
+bot. CaSa shows the plan with the current price and saves it, with the 5-year view, only after a tap on **✔ Save**. A line you
+type yourself is saved at once. It also works when Telegram shows the block as code.
 
 **A plan that sleeps until a day.** Results or another date are coming and you want the plan to count only after
 them? Add `active-from = DD/MM/YYYY` to the line or to the block:

@@ -35,7 +35,7 @@ Requests to services use `https` with a checked certificate and a time limit
 Names and figures from the price services are never run as a command or used as a path on your computer. The Guide file you receive carries the name of the asset, reduced to letters, digits and `_`. What a button sends back is checked against your own assets before anything is written
 
 **The AI answer starts nothing**<br>
-A plan or a date from an AI answer is saved only when you tap the button below it
+A plan or a strategy from an AI answer is shown first and saved only when you tap the button below it, also when you paste it from an AI app. An older button saves nothing. Dates are saved with a button too; a block of dates that you paste yourself is saved at once
 
 **Fixed program versions**<br>
 An update takes a version tag from the main line of the project's repository, and the packages in the exact versions the project lists. The button **Update now** never goes back to an older version

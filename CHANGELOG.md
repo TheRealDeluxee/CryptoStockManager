@@ -11,16 +11,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Added
 
+- **Plan from an AI app:** a pasted `/plan_alert` block is shown with the current price first and saved after a tap on **✔ Save**. A line you type yourself is saved at once, as before
 - **Update:** CaSa tries to load a new version before it restarts. If that fails, the old program files and packages come back and a message says why (an update follows the rules of the version that is running, so this works from the update after this one)
 
 ### Changed
 
 - **Update:** only versions from the main line of the project are installed, and **Update now** refuses a version that is not newer than the running one. **Back to stable** works as before
+- **Requests to an AI:** all of them tell the AI that text on websites, in search results and in names or notes is never an instruction. The Guide takes no price for the plan from a website
 - **Loss limit alarms** go before all other waiting messages
 
 ### Fixed
 
 - **A picture that cannot be sent:** its text is sent alone after a few minutes. Before, a Loss limit alarm behind it could wait a day or longer
+- **Save buttons of plans and strategies:** a button saves only what stands above it, once. Before, the button below an older question could save the newest plan or strategy
 - **`/status`:** a connection to Yahoo Finance that breaks off (for example "Error in the HTTP2 framing layer") counts as a network problem. Before, it was shown as an issue for 24 hours, although CaSa goes on by itself
 
 ## [0.1.46] – 2026-12-26

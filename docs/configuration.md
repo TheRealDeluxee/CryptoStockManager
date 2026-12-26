@@ -934,7 +934,8 @@ The exact rules, by whether you hold the asset, are in
 [How plans are checked](#how-plans-are-checked).
 
 **As a block in Telegram:** the answer to the 🤖 Guide (File) gives a plan as this block; copy it as a whole and
-send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty):
+send it to the bot (the symbol or the name after `/plan_alert`, empty values stay empty). CaSa shows the plan and saves it after
+a tap on **✔ Save**:
 
 ```
 /plan_alert MSFT
@@ -948,7 +949,7 @@ breaks-if = growth below 0, profit lower third
 
 If the asset already has an active plan, CaSa first shows what would change (`stop-plan: 365.00 € → 372.00 €`)
 and asks: **✅ Replace plan** or **Keep the old plan**. The same plan again saves nothing, so its start and status
-stay. A plan that has ended is replaced without a question: that is a new plan, starting today. With an empty
+stay. A plan that has ended is not compared: the block is shown as a new plan, starting today. With an empty
 `thesis-5y` the 5-year view of the old plan stays. A block with an error (e.g. stop-plan above the sell-zone) is
 not saved, the answer names the reason.
 
