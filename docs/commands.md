@@ -622,6 +622,15 @@ more are sent as several images. Below the table are a link to this explanation 
 same as [`/record`](#record)), **One asset** (then one button per asset you have traded) and **⬅ Back** to the
 menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/transactions.png">
+    <img src="figures/transactions.png" width="480" alt="Transactions: five invented rows, newest first. Example Software sold once and bought twice, Bitcoin and World ETF bought once each, with date, action, quantity, amount and price per unit">
+  </picture>
+</p>
+
+What each column means, with an example: [Transactions](glossary.md#transactions) in the glossary.
+
 <details>
 <summary>Typed form</summary>
 

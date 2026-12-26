@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Documentation
+
+- [Transactions](docs/glossary.md#transactions): a glossary entry with a picture, also in [`/transactions`](docs/commands.md#transactions)
+
 ## [0.1.44b3] – 2026-12-26 (beta)
 
 ### Added

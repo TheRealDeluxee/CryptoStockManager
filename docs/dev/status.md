@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Glossary entry and picture for Transactions** (26/12/2026, the user; after beta 0.1.44b3, pages only): `docs/figures/transactions.png`, drawn by `draw_transactions.py` through the bot's own function.
 - **Animations for My Daily P&L and the trading result, link below every output** (26/12/2026, the user; beta 0.1.44b3): `docs/figures/daily_pnl.gif`, `trading_result.gif`
   (`KINDS` in `draw_table_help.py`; the invented weeks are `draw_chart.trading_result`).
   All outputs checked: the link was also missing below `/status`, `/transactions` (caption of the last picture), the yearly and hourly chart, the P&L table alone and both monthly reports

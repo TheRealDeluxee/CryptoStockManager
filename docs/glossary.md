@@ -28,7 +28,7 @@ The terms in the order in which a message shows them:
   [EV/EBITDA](#price-evebitda))
 - **In the chart:** [EMA 12 and 26](#ema-12-and-26) · [Bollinger Bands](#bollinger-bands) ·
   [Volume profile](#volume-profile) · [Chart patterns](#chart-patterns) · [Phases (beta)](#phases-beta)
-- **Your own position:** [FIFO](#fifo) · [P&L](#pl) · [Loss limit](#loss-limit) ·
+- **Your own position:** [Transactions](#transactions) · [FIFO](#fifo) · [P&L](#pl) · [Loss limit](#loss-limit) ·
   [Buy zone, sell zone, stop](#buy-zone-sell-zone-stop) · [Share and target](#share-and-target) ·
   [Potential/risk ratio](#potentialrisk-ratio) · [Risk profile](#risk-profile) · [Strategy fit](#strategy-fit)
 - **The tests:** [Backtest](#backtest) · [Edge](#edge)
@@ -1526,13 +1526,38 @@ All of it uses only the prices up to the shown day, in the currency of the excha
 
 ## Your own position
 
+### Transactions
+
+Your buys and sales as you recorded them. The table comes with [`/transactions`](commands.md#transactions), newest first (invented figures):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/transactions.png">
+    <img src="figures/transactions.png" width="480" alt="Transactions: five invented rows, newest first. Example Software sold once and bought twice, Bitcoin and World ETF bought once each, with date, action, quantity, amount and price per unit">
+  </picture>
+</p>
+
+**How to read a row**
+
+- **Action:** `BUY` or `SELL`.
+- **Quantity:** how many shares or coins.
+- **Amount:** the money that was moved. For a buy it is what you paid with the fee, for a sale what you received after the fee.
+- **Price/unit:** the price of one share or coin. Did you record no price? Then it is the amount divided by the quantity, so the fee is in it.
+- **Small line below the name:** the wallet or broker and the fee, when you recorded them.
+
+**An example.** World ETF: 10 shares at €50 are €500. The fee was €1. The amount is €501.
+
+**The line at the top** adds up the amounts of all buys and all sales, and the fees.
+
+**The trap.** Reading "bought" minus "sold" as your loss. What you still hold is missing in it. Your result is in the table [My Daily P&L](alerts.md#your-daily-pl).
+
 ### FIFO
 
 "First in, first out": when you sell a part of a position, CaSa counts the oldest buy as sold first. That decides
 which purchase cost is used to calculate the realised result. CaSa reads your buys and sales from
 `transactions.csv`. More: [Configuration](configuration.md).
 
-**Example without fees.** Buy two shares at €80 and one at €100. Sell one for €110. FIFO assigns €80 to the sale, a realised gain of €30. The two remaining shares cost €180 altogether.
+**Example without fees** (Example Software in the [table above](#transactions)). Buy two shares at €80 and one at €100. Sell one for €110. FIFO assigns €80 to the sale, a realised gain of €30. The two remaining shares cost €180 altogether.
 
 **Read more:** [FIFO and LIFO accounting](https://en.wikipedia.org/wiki/FIFO_and_LIFO_accounting) (Wikipedia). It explains the method with the goods of a company; the counting is the same.
 
