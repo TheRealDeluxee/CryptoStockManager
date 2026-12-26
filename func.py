@@ -6264,6 +6264,12 @@ def create_table_image(df, output_path, title='', subtitle=''):
     style.save(fig, output_path)
 
 TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L
+SINGLE_TARGET = 99   # a target has to be below 100: from here on it means "only this one"
+
+
+def single_reached(share, target):
+    """A strategy of a single ETF: with 100 % in it nothing is above the target of 99 (the user, 26/12/2026)."""
+    return target >= SINGLE_TARGET and share > target
 
 
 def target_status(weight, target):
@@ -6271,7 +6277,7 @@ def target_status(weight, target):
     within TARGET_BAND points of it, '' without a target. It names the difference, not what to do about it (the user, 25/12/2026)."""
     if pd.isna(target) or pd.isna(weight):
         return ''
-    if abs(weight - target) <= TARGET_BAND:
+    if abs(weight - target) <= TARGET_BAND or single_reached(weight, target):
         return 'ON TARGET'
     return 'BELOW' if weight < target else 'ABOVE'
 
@@ -6569,7 +6575,7 @@ def create_strategy_image(rows, output_path, title='', subtitle=''):
             style.rule(ax, y - 0.5)
         style.fit(ax.text(0, y, name, fontsize=S.name, fontweight='bold', color=c.ink, va='center'), limit)
         style.share_bar(ax, LEFT, RIGHT, y, now, target, most)
-        diff = None if None in (target, now) else round(now, 1) - round(target, 1)
+        diff = None if None in (target, now) else 0.0 if single_reached(now, target) else round(now, 1) - round(target, 1)
         for x, text in ((TARGET, '–' if target is None else f'{target:.1f} %'), (NOW, '–' if now is None else f'{now:.1f} %'),
                         (DIFF, '–' if diff is None else '0.0' if abs(diff) < 0.05 else f'{diff:+.1f}'.replace('-', '−'))):
             ax.text(x, y, text, fontsize=S.body, color=c.muted if text == '–' else c.ink, ha='right', va='center')

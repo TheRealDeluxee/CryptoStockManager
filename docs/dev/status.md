@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Develop strategy (File): four faults repaired, "Beta" on it and on the Screening Guide (File)** (26/12/2026, the user; beta 0.1.44b4). `func.single_reached` (a target of 99 is reached when the asset is everything), `cl.is_strategy_block` (a block is
+  recognised by any "word:" line or END), `cl.parse_strategy_block` (text below END is left out and said in the preview), `DEVELOP_TASK` says BELOW. Tests: `tests/test_strategy_develop.py`, 8 failed on the old code. Not seen in the real Telegram.
+  New `DEVELOP_TASK` and `DEVELOP_AGAIN` (the user's "Ja", 26/12/2026): advise first, five to seven questions, a proposal in two messages, rules of about 1,200 characters. In sixteen simulated conversations with five invented users 31 instead of 70 questions and rated
+  better in all six points (teaching only slightly, within the spread of the raters); no proof for real beginners. The way with an old strategy (`DEVELOP_AGAIN`) was not tried in a conversation.
 - **Glossary entry and picture for Transactions** (26/12/2026, the user; after beta 0.1.44b3, pages only): `docs/figures/transactions.png`, drawn by `draw_transactions.py` through the bot's own function.
 - **Animations for My Daily P&L and the trading result, link below every output** (26/12/2026, the user; beta 0.1.44b3): `docs/figures/daily_pnl.gif`, `trading_result.gif`
   (`KINDS` in `draw_table_help.py`; the invented weeks are `draw_chart.trading_result`).

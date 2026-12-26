@@ -1089,17 +1089,19 @@ _STRATEGY_TARGET = re.compile(r'([^\s,;:=%]+(?:=[A-Za-z]+)?)\s*[ =:]\s*(\d+(?:[.
 
 
 def is_strategy_block(text):
-    """Does the text below /strategy hold a strategy? Anything else opens the overview as before."""
-    return any(_STRATEGY_KEY.fullmatch(line) for line in (text or '').splitlines())
+    """Does the text below /strategy hold a strategy, also with translated words ("Ziele: ...", "END")? parse_strategy_block says what is
+    wrong with them. Anything else opens the overview."""
+    return any(re.match(r'\s*[^\W\d_][\w -]{0,30}:|[\s`]*END[\s`]*$', line) for line in (text or '').splitlines())
 
 
 def parse_strategy_block(text):
     """{'profile': key or None, 'targets': {('stock', symbol lower case): %} or None, 'text': own rules}. None: the line is
-    missing, so the old value stays. ValueError with a text for the user."""
+    missing, so the old value stays. below: there was text below END, it is left out. ValueError with a text for the user."""
     lines = [line.rstrip() for line in (text or '').replace('\u00a0', ' ').splitlines() if line.strip().strip('`') or not line.strip()]
-    while lines and not lines[-1].strip():
-        lines.pop()
-    if not lines or lines[-1].strip().strip('`').strip() != STRATEGY_BLOCK_END:
+    ends = [number for number, line in enumerate(lines) if line.strip().strip('`').strip() == STRATEGY_BLOCK_END]
+    below = bool(ends) and any(line.strip() for line in lines[ends[-1] + 1:])   # a sentence of the AI below the block
+    lines = lines[:ends[-1] + 1] if ends else lines
+    if not ends:
         raise ValueError(f"The last line {STRATEGY_BLOCK_END} is missing, so a part of the strategy may be cut off. Copy the whole block and "
                          f"send it as one message (at most 4,096 characters).")
     found, rules, key = {}, None, None
@@ -1113,7 +1115,7 @@ def parse_strategy_block(text):
                 found[key] += f' , {line.strip()}'
             elif line.strip():
                 raise ValueError(f"The line '{line.strip()[:60]}' is not understood. Above the rules only 'Risk profile:' and 'Targets:' "
-                                 f"are possible.")
+                                 f"are possible, then 'Rules:', all in English.")
             continue
         key, value = match.group(1).lower(), match.group(2).strip()
         if key in found:
@@ -1124,7 +1126,7 @@ def parse_strategy_block(text):
     # a profile line among the rules counts as well (set_strategy_text): what is shown before the tap is what is saved
     inside = {profile for profile in map(_risk_profile_of, rules or []) if profile}
     rules = [line for line in rules or [] if _risk_profile_of(line) is None]
-    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules).strip()}
+    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules).strip(), 'below': below}
     error = strategy_text_error(result['text'])
     if error:
         raise ValueError(f"Rules: {error}")
@@ -1246,6 +1248,8 @@ def target_status(key, targets, values, held):
     # buying x € more: (value + x) / (base + x) = target -> x = (target * base - value) / (1 - target);
     # x below 0: selling. Targets are below 100 %.
     share = target / 100
+    if func.single_reached(value / base * 100, target):
+        return target, value / base * 100, 0.0
     return target, value / base * 100, (share * base - value) / (1 - share)
 
 

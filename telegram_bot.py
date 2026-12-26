@@ -1665,7 +1665,7 @@ def _strategy_view():
             + f'\n{func.STRATEGY_HELP}')
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy check (File)', callback_data='strat|+file')],
                                        [InlineKeyboardButton('Edit manually', callback_data='strat|+text')],
-                                       [InlineKeyboardButton('🤖 Develop new strategy (File)', callback_data='strat|+define')],
+                                       [InlineKeyboardButton('🤖 Develop new strategy (File, Beta)', callback_data='strat|+define')],
                                        [_BACK_PORTFOLIO]])
 
 
@@ -1700,7 +1700,7 @@ def _no_strategy_view():
             "<b>Develop strategy:</b> your AI app works one out with you. It asks a few simple questions about your goals, your experience and "
             "the losses you can bear.\n"
             "<b>Set manually:</b> you enter it yourself.")
-    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Develop strategy (File)', callback_data='strat|+define')],
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Develop strategy (File, Beta)', callback_data='strat|+define')],
                                        [InlineKeyboardButton('Set manually', callback_data='strat|+text')], [_BACK_PORTFOLIO]])
 
 
@@ -1754,8 +1754,9 @@ def _strategy_file_view(define=False):
     languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|{language}")
                                        for language, label in _GUIDE_LANGUAGES.items()], [_STRATEGY_BACK]])
     if define:
-        return (f"<b>Develop {'new ' if written else ''}strategy (File)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
-                "The AI works one out with you: it asks one to three questions at a time, also when you are new to investing. "
+        return (f"<b>Develop {'new ' if written else ''}strategy (File, Beta)</b> – " + ('a new one instead of your present one' if written else 'you have no strategy yet') + "\n"
+                "The AI works one out with you: it asks a few short questions, one at a time, and then makes a simple proposal. You need no knowledge. "
+                "Beta: this conversation is still being tested. "
                 + ('It starts afresh and compares the new one with your present one and your assets only at the end. ' if written else '') +
                 "Then it gives you a message for CaSa. You read the strategy here and save it with a tap."
                 + (' Your present strategy stays until then.' if written else '') + "\n"
@@ -1775,10 +1776,11 @@ def _strategy_file_view(define=False):
 
 
 def _screening_file_view():
-    """The page "Screening Guide (File)" below /screening: what the file holds, and the language of the answer."""
+    """The page "Screening Guide (File, Beta)" below /screening: what the file holds, and the language of the answer."""
     on, held = cl.read_assets(alarm_only=True), cl.held_assets(cl.read_transactions())
     count = len([key for key in cl.read_assets() if key in on or key in held])
-    return ("<b>Screening Guide (File)</b> – the assets of the table for an AI app\n"
+    return ("<b>Screening Guide (File, Beta)</b> – the assets of the table for an AI app\n"
+            "Beta: this file is still being tested.\n"
             "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look. One point says "
             "whether this touches your strategy.\n"
             f"In the file: fresh figures for the {count} assets of the table, your strategy text, your risk profile and your targets. For what you "
@@ -1865,6 +1867,8 @@ def _strategy_block_view(block):
         lines.append('No target any more: ' + html.escape(', '.join(assets.get(key, key[1].upper()) for key in gone)))
     if old_text:
         lines.append(f"It replaces your old text ({len(old_text)} characters).")
+    if block.get('below'):
+        lines.append('The text below END is left out.')
     return '\n'.join(lines), InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data='strat|+block|save')], _STRATEGY_CANCEL])
 
 
@@ -1964,7 +1968,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await query.edit_message_text(('✅ Saved.\n\n' if draft and choice != '+text' else '') + text, parse_mode='HTML',
                                       reply_markup=keyboard)
         return
-    if choice.startswith('+screen'):   # Screening Guide (File) below the picture of /screening: a message of its own, the table stays
+    if choice.startswith('+screen'):   # Screening Guide (File, Beta) below the picture of /screening: a message of its own, the table stays
         language = choice.partition('|')[2]
         try:
             (text, keyboard), count = _screening_file_view()
@@ -1973,7 +1977,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             return
         if language in _GUIDE_LANGUAGES:
             _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language, 'screening': True})
-            await query.edit_message_text(f'Screening Guide (File), answer in {_GUIDE_LANGUAGES[language]}: the figures of {count} assets are being '
+            await query.edit_message_text(f'Screening Guide (File, Beta), answer in {_GUIDE_LANGUAGES[language]}: the figures of {count} assets are being '
                                           f'collected. The file comes here in {func.review_time(count)}, later when an analysis is running.')
         elif language == 'new':
             await query.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
@@ -1988,7 +1992,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 count = len(cl.read_assets())
             except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
                 count = 0
-            await query.edit_message_text(f"{'Develop strategy' if define else 'Strategy check'} (File), answer in "
+            await query.edit_message_text(f"{'Develop strategy (File, Beta)' if define else 'Strategy check (File)'}, answer in "
                                           f'{_GUIDE_LANGUAGES[language]}: the figures of your '
                                           + (f'{count} assets are being collected. The file comes here in {func.review_time(count)}, '
                                              'later when an analysis is running.' if count else 'assets are being collected.'))

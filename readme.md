@@ -246,6 +246,8 @@ You get these with the next stable version, or now with the test version.
 - The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it. A position whose analysis failed stays in the table with its last known value.
 - Below every table, chart and report a link leads to its explanation. Animations explain the evening table, the table of `/screening`, your daily profit and loss, and the trading result step by step.
 - Below the tables stands only the time of the data. What the coloured dots mean is written at the bottom of the picture.
+- You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
+- When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 
 </details>
 

@@ -9,6 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b4] – 2026-12-26 (beta)
+
+### Changed
+
+- **Develop strategy (File)** and **Screening Guide (File)** are marked as beta: both are still being tested
+- **Develop strategy (File):** the AI asks fewer questions, one at a time, and makes a simple proposal with reasons, which you can change. No knowledge is needed. The text for CaSa is shorter and written in whole sentences
+
+### Fixed
+
+- **Strategy with a single ETF:** a target of 99 % counts as reached when you hold only this ETF. Before, CaSa showed `ABOVE` and nearly the whole position as too much
+- **`/strategy` with a pasted strategy:** translated words such as "Ziele:" get an answer that says what is wrong. Before, the normal page opened without a word. Text below `END` is left out instead of "END is missing"
+- **Develop strategy (File):** the file names the word CaSa really shows below a target
+
 ### Documentation
 
 - [Transactions](docs/glossary.md#transactions): a glossary entry with a picture, also in [`/transactions`](docs/commands.md#transactions)

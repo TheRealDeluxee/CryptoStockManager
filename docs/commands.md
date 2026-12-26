@@ -220,7 +220,7 @@ crypto were analysed at different times, for example at the weekend, both times 
 when the last price was already several days old. In 1D P&L it also stands when the asset had no price of the day of the analysis, for
 example on a holiday of its exchange.
 
-**The next step:** the button **🤖 Screening Guide (File)** makes one file about the assets of the table for your AI app. You choose
+**The next step:** the button **🤖 Screening Guide (File, Beta)** makes one file about the assets of the table for your AI app. You choose
 the language of the answer. The AI then says:
 
 1. what moves your list today;
@@ -663,7 +663,7 @@ free, a link to this explanation, and the buttons:
 
 - **🤖 Strategy check (File)**: an AI app checks your strategy and your assets
 - **Edit manually**: change text, risk profile and targets yourself
-- **🤖 Develop new strategy (File)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
+- **🤖 Develop new strategy (File, Beta)**: an AI app works out a new one with you ([how it works](#develop-a-strategy-with-an-ai-app))
 - **⬅ Back**: the menu `/portfolio`
 
 <p align="center">
@@ -675,7 +675,7 @@ free, a link to this explanation, and the buttons:
 
 The shares come from the last daily analysis. A target or share that is not known is `–`.
 
-**No strategy yet?** Then the page has **🤖 Develop strategy (File)** and **Set manually**, where you enter it yourself. Targets without a text,
+**No strategy yet?** Then the page has **🤖 Develop strategy (File, Beta)** and **Set manually**, where you enter it yourself. Targets without a text,
 or a text without targets, are a strategy already: the page says what is missing.
 
 **Targets** (under **Edit manually** or **Set manually**): one button per stock and ETF that has one, with its %, the highest first.
@@ -719,15 +719,17 @@ The button is there as soon as you have a target or a strategy text.
 
 #### Develop a strategy with an AI app
 
-**🤖 Develop strategy (File)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
-a strategy already, the button is called **🤖 Develop new strategy (File)**: the AI then starts afresh and leaves your present one aside while you
+**🤖 Develop strategy (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
+a strategy already, the button is called **🤖 Develop new strategy (File, Beta)**: the AI then starts afresh and leaves your present one aside while you
 talk. At the end it compares the two, and the new one with what you hold. Your present strategy stays until you save the new one.
 
-1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks one to three questions at
-   a time (one when you speak), for example what the money is for, when you need it and how large a fall you can bear. It does not ask
+1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks a few short questions, one
+   at a time, for example what the money is for, when you need it and how large a fall you can bear. "I don't know" is a good answer. It does not ask
    for amounts.
-2. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
-3. Then send the block `/strategy …`. CaSa shows risk profile, targets and text; **✅ Save** saves them, **✖ Cancel** changes nothing.
+2. Then it makes a simple proposal in two steps: first how the money is divided, why, and what a bad year would cost; then how you buy, sell and look after it.
+   You can agree, change something or ask for more detail.
+3. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
+4. Then send the block `/strategy …`. CaSa shows risk profile, targets and text; **✅ Save** saves them, **✖ Cancel** changes nothing.
 
 ```
 /strategy
@@ -738,8 +740,8 @@ I save every month for at least fifteen years.
 END
 ```
 
-`END` shows CaSa that nothing was cut off. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
-ones stay. A single target must be below 100 %. From then on **Strategy check (File)** checks this strategy.
+The words `Risk profile`, `Targets`, `Rules` and `END` stay in English. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 
