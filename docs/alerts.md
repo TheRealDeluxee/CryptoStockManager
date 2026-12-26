@@ -1263,7 +1263,7 @@ Alarm: possible<br>
 Info: never
 
 **Alarm journal (monthly report)**<br>
-Alarm: recorded<br>
+Alarm: recorded, except the late note about a loss limit that has already recovered<br>
 Info: not recorded
 
 **Last line**<br>
@@ -1470,7 +1470,7 @@ comes next. The whole story with the research behind it and the full references:
 ## Evening summary (19:00)
 
 All images of the evening come as **one Telegram message** (an album: one notification, each image opens on its
-own): your daily P&L first, then the daily screening, below them "Data as of …" and, with a cryptocurrency in a table, its [data source](#where-the-data-come-from). The values come from the last
+own): your daily P&L first, then the daily screening, below them "Data as of …", the link to the explanation and the [data sources](#where-the-data-come-from). The values come from the last
 daily analysis.
 
 ### Your daily P&L
@@ -1508,7 +1508,7 @@ The share of each stock and ETF in your stocks, orange when the status is `BELOW
 Your target weight for it (`strategy.txt`), `–` without one
 
 **Status**<br>
-Where the share stands against your target: `BELOW`, `ABOVE`, or `ON TARGET` within half a percentage point; `–` without a target. It only names the difference to the target you set yourself. It is not a signal, no order to buy or sell, and says nothing about the price. A share above the target also falls when you buy other assets
+Where the share stands against your target: `BELOW`, `ABOVE`, or `ON TARGET` within half a percentage point; `–` without a target. With a target of 99% (a single ETF), 100% also counts as on target. It only names the difference to the target you set yourself. It is not a signal, no order to buy or sell, and says nothing about the price. A share above the target also falls when you buy other assets
 
 **1d P&L in %**<br>
 The change of the position today (same sign as the €)
@@ -1520,7 +1520,7 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 
 - An asset you sold after the last daily analysis (entered in `transactions.csv`) is left out of the daily P&L
   at once, also with `/portfolio`.
-- Below the image stands only the time of the data.
+- Below the image stand only the time of the data, the link to the explanation and the data sources.
 - The total P&L includes the dividends (estimated from Yahoo: dividend per share × your shares before the ex-date,
   before tax, last two years).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
@@ -1529,7 +1529,7 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 - The total row adds up only the 1d P&L that is there, and its % belongs to these positions alone. `1D: 1 of 3` below "Total" says
   how many they are. When there is none, the total shows `–` too.
 - When the analysis of a position fails, it stays in the table with its last known value; its time stands below the image. A position
-  that never had a result shows `–` as value. Then no share is shown, and the portfolio value names how many positions are in it.
+  that never had a result shows `–` as value. If it is a stock, an ETF or a commodity, no share is shown then, and the portfolio value names how many positions are in it.
 - At the weekend the stocks keep the values of the last stock analysis. The line "Data as of" then names both times; the daily screening of the evening
   then shows only crypto (`/screening` shows the stocks too, with their date).
 
@@ -1555,7 +1555,7 @@ The animation explains the table column by column (one minute, then it starts ag
 <details>
 <summary>The seven steps as text</summary>
 
-1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto.
+1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. (At the weekend only crypto.)
 2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
 3. **Price and 30 days.** The price in euro and its last 30 closes. Every line has its own scale: compare the shape, not the height.
 4. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.

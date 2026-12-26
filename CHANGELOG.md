@@ -9,121 +9,50 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.44b8] – 2026-12-26 (beta)
+## [0.1.44] – 2026-12-26
+
+The test versions 0.1.44b1 to 0.1.44b8 as one stable version. There is nothing for you to do, with two exceptions: with the chat id of a group or a channel CaSa no longer starts (see "Changed"), and a position that is already below your Loss limit and was never reported sends one alarm after the update.
 
 ### Added
 
-- **AI-generated** stands above every answer of the Guide (API)
-- Readme: section "How AI is used in CaSa"; the glossary and the pages on alerts, situations, backtests and the comparison say at the top that they contain AI-generated content
-
-## [0.1.44b7] – 2026-12-26 (beta)
-
-### Changed
-
-- **One form below every chart, table and report:** first the link ℹ️ How to read …, then an empty line, then one line per data source with links to the provider and the licence. Yahoo Finance now stands there for stocks and ETFs too
-- **The notice before every use of an AI is always in English**, like every other message; before, it was German in a German Telegram and mixed two languages in one message. The answer of the AI can still be in German: button **Yes, in German**
-- **Shorter pages** before Strategy Builder, Strategy check and Screening Guide; what is in the file and what is not still stands there
-
-## [0.1.44b6] – 2026-12-26 (beta)
+- **Animations and links:** below every chart, table and report a link leads to its explanation. Animations explain the evening table, `/screening`, your daily P&L and the trading result step by step
+- **Data sources named** in every chart and table with market data, in the message below and in the files for an AI app: Yahoo Finance, CoinGecko, and Binance only when its data are really in the picture. [Where the data come from](docs/alerts.md#where-the-data-come-from)
+- **Notice before every use of an AI** (both Guides, Screening Guide, Strategy check, Strategy Builder): what can be wrong and where your data go. The button with the language of the answer is also the "Yes"
+- **AI-generated** stands above every answer of the Guide (API). The readme has a new section "How AI is used in CaSa"; the glossary and the pages on alerts, situations, backtests and the comparison say at the top that they contain AI-generated content
+- **Price check (beta, off):** with `pricecheck = yes` in `[beta]` CaSa writes down odd and later corrected daily prices for four weeks. No figure and no alarm changes. [How it works](docs/configuration.md#price_logcsv-created-automatically)
+- **The setup on Windows** asks at the first setup whether to hide your amounts (on the Pi with the next image)
+- **A hint** where you type your strategy text or the note of a plan: no names, account numbers or amounts, because the text goes into AI requests
 
 ### Changed
 
-- **Notice before every use of an AI** (both Guides, Screening Guide, Strategy check, Strategy Builder): the button with the language of the answer is also the "Yes", so there is no extra tap. The notice is in German when your Telegram is. Language buttons in older messages show it first, and the strategy check of the month brings it in its message. [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers)
-- **Only private chats:** with the chat id of a group or a channel CaSa no longer starts and says so once in that chat, without private data. Use a private chat with your bot; the setup programs now take only private chats
+- **Only private chats:** with the chat id of a group or a channel CaSa no longer starts and says so once in that chat, without private data. Use a private chat with your bot
+- **Strategy Builder (File, Beta)** in `/strategy` is the new name of Develop strategy and Develop new strategy. The AI asks fewer questions, one at a time, and makes a simple proposal with reasons, which you can change. No knowledge is needed. The text for CaSa is shorter
+- **Screening Guide (File)** is marked as beta, too
+- **Below charts, tables and reports** stand only the time of the data, the link and the data sources. What the dots and the star mean stands at the bottom of the picture. The monthly report is shorter
 - **📄 Show log file** asks before the file is sent
 - **Record full sale** is the new name of the button Sell all: CaSa only notes the sale
-- **AI notice:** says that the market data can be wrong, too
 - **Readme:** new section on risks, market data and liability; too absolute sentences corrected there, in the privacy page and in the commands
-- **Strategy Builder (File, Beta)** in `/strategy` is the new name of Develop strategy and Develop new strategy
-
-### Added
-
-- **Data sources named** in every chart and table with market data, in crypto messages and in the files for an AI app: Yahoo Finance, CoinGecko, and Binance only when its data are really in the picture. [Where the data come from](docs/alerts.md#where-the-data-come-from)
-- **Price check (beta, off):** with `pricecheck = yes` in `[beta]` CaSa writes down odd and later corrected daily prices for four weeks. No figure and no alarm changes. [How it works](docs/configuration.md#price_logcsv-created-automatically)
-- **Setup programs** ask at the first setup whether to hide your amounts
-- **A hint** where you type your strategy text or the note of a plan: no names, account numbers or amounts, because the text goes into AI requests
 
 ### Fixed
 
+- **Loss limit:** the alarm is no longer lost when CaSa was off, had no prices or could not send it. The next daily analysis checks the closes since the last check, up to 7 days back. Still below the limit: the alarm names the day. Recovered: one late note. Longer than 7 days: one message names the unchecked days
+- **My Daily P&L:** a missing value no longer counts as zero. Without any 1D value the total shows `–`; with some of them, € and % count only these positions, and `1D: 1 of 3` says how many
+- **My Daily P&L, Daily Screening and `/screening`:** the change of an earlier trading day is no longer shown as today's, for example on a holiday of the exchange. A position whose analysis failed stays in the daily P&L with its last known value, an asset in the evening table with `–`
+- **Alarm journal:** Activity>6 has no direction and shows no result any more. Before, a rise after it counted as a success. Entries of Activity>6 and Oversold from before 0.1.42 have a line of their own; the file is unchanged
 - **Chart of a cheap asset:** marks of the price scale no longer show the same rounded price several times (1.62 € instead of 1.6 €), and the legend below 10 € shows more decimals
+- **Strategy with a single ETF:** a target of 99 % counts as reached when you hold only this ETF
+- **`/strategy` with a pasted strategy:** translated words such as "Ziele:" get an answer that says what is wrong. Text below `END` is left out instead of "END is missing"
 - **Guide:** the AI got two opposite orders for a failed web search. Now it says when the news could not be checked
-- **Strategy check:** names the button Strategy Builder by its new name
 - **Log:** only the last three digits of a foreign chat id
 
 ### Removed
 
 - **French** as the language of an AI answer. `strategy_check_language = fr` in `config.ini` counts as English; choose the language again under `/notifications` → Reports
 
-## [0.1.44b5] – 2026-12-26 (beta)
-
-### Fixed
-
-- **`/portfolio` → Strategy** opens the page again. In 0.1.44b4 the button answered "The last line END is missing"; the saved strategy was not touched
-
-## [0.1.44b4] – 2026-12-26 (beta)
-
-### Changed
-
-- **Develop strategy (File)** and **Screening Guide (File)** are marked as beta: both are still being tested
-- **Develop strategy (File):** the AI asks fewer questions, one at a time, and makes a simple proposal with reasons, which you can change. No knowledge is needed. The text for CaSa is shorter and written in whole sentences
-
-### Fixed
-
-- **Strategy with a single ETF:** a target of 99 % counts as reached when you hold only this ETF. Before, CaSa showed `ABOVE` and nearly the whole position as too much
-- **`/strategy` with a pasted strategy:** translated words such as "Ziele:" get an answer that says what is wrong. Before, the normal page opened without a word. Text below `END` is left out instead of "END is missing"
-- **Develop strategy (File):** the file names the word CaSa really shows below a target
-
 ### Documentation
 
-- [Transactions](docs/glossary.md#transactions): a glossary entry with a picture, also in [`/transactions`](docs/commands.md#transactions)
-
-## [0.1.44b3] – 2026-12-26 (beta)
-
-### Added
-
-- **The link to the explanation** is now also below `/strategy`, `/status`, `/transactions`, the yearly and the hourly chart and the monthly report
-
-### Changed
-
-- **Monthly report:** shorter, the columns are explained behind the link
-
-### Documentation
-
-- [Your daily P&L](docs/alerts.md#your-daily-pl) and [Trading result](docs/alerts.md#trading-result-of-the-last-13-weeks): an animation each, with the steps as text below it
-
-## [0.1.44b2] – 2026-12-26 (beta)
-
-### Changed
-
-- **Daily Screening and `/screening`:** what the dots and the star mean stands at the bottom of the picture. The message below has only the time of the data and the link
-- **My Daily P&L, evening message, trading result:** below them only the time of the data. When stocks and crypto were analysed at different times, both are named. A position whose analysis failed is named with its own time
-- **Yearly chart:** one short line with the number of days instead of the explanation
-
-### Documentation
-
-- [`/screening`](docs/commands.md#screening): an animation of its own with Risk and Company
-
-## [0.1.44b1] – 2026-12-26 (beta)
-
-### Added
-
-- **Trading result of the last 13 weeks:** the link **How to read this chart** below it leads to the explanation
-
-### Fixed
-
-- **Loss limit:** the alarm is no longer lost when CaSa was off, had no prices or could not send it. The next daily analysis checks the closes since the last check, up to 7 days back. Still below the limit: the alarm names the day. Recovered: one late note. Longer than 7 days: one message names the unchecked days. After this update a position that is already below your limit and was never reported sends one alarm
-- **Loss limit:** the alarm is kept until Telegram has it, also after 7 days without Telegram
-- **Alarm journal:** Activity>6 has no direction and shows no result any more. Before, a rise after it counted as a success. Entries of Activity>6 and Oversold from before 0.1.42 have a line of their own; the file is unchanged
-- **My Daily P&L, total row:** without any 1D value the total shows `–` instead of `0.00 €`. With some of them, € and % count only these positions, and `1D: 1 of 3` says how many. Before, the % was divided by the whole portfolio
-- **My Daily P&L, holidays:** the change of an earlier trading day is no longer shown as today's, for example on a holiday of the exchange or for a US stock in the morning
-- **My Daily P&L, failed analysis:** a position stays with its last known value. Before, it was missing, and the portfolio value, the shares and the total were wrong
-- **Daily Screening and `/screening`:** the same rule for 1D P&L on holidays. An asset whose analysis failed stays in the evening table with `–`
-
-### Documentation
-
-- [Daily screening](docs/alerts.md#daily-screening): an animation explains the table column by column, with the steps as text below it
 - The film at the top of the readme and the picture of a message on [Understanding alerts and charts](docs/alerts.md) show today's message and chart, drawn with an invented stock
-- [Glossary](docs/glossary.md): 16 entries end with **Read more**, a link to the article on Wikipedia, and say where the article differs from CaSa
+- [Glossary](docs/glossary.md): an entry [Transactions](docs/glossary.md#transactions) with a picture; 16 entries end with **Read more**, a link to the article on Wikipedia, and say where the article differs from CaSa
 
 ## [0.1.43] – 2026-12-26
 

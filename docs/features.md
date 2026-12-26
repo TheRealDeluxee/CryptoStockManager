@@ -220,7 +220,7 @@ yours.
 | see today's profit and loss per position | `/portfolio` → **Profit and loss**, and every evening by itself |
 | look through your transactions | `/portfolio` → **Transactions** |
 
-**Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change, and the
+**Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change (at the weekend only crypto), and the
 profit and loss of your positions with a total row. `/screening` shows the first table again at any time; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
 
 <p align="center">
@@ -256,8 +256,8 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
 - **Dividends:** each dividend per share from Yahoo (in euro, before tax) times the shares you held before its
   ex-date, for the last two years. They are part of the total profit and loss, the Loss limit and the weekly
   result.
-- **Trading result:** realised profit or loss per week in full colour, one part per sale. For the current week
-  the gains and losses of your open positions, if sold today, in light colour. Below it a short statement: fees,
+- **Trading result:** realised profit or loss per week in full colour, one part per sale. The separate column "Now"
+  shows in light colour the gains and losses of your open positions since you bought them, if sold today. Below it a short statement: fees,
   dividends, net result, capital tied up, return.
 - **Holding period:** the amount held longer than one year is shown (tax-relevant for crypto in Germany).
 - The results of the last daily analysis are kept over a restart: **Profit and loss** in `/portfolio` works right away.
@@ -499,7 +499,7 @@ one.
   What you have not set up is no issue ([every line](commands.md#status)).
 - **Alarm journal:** every alarm is checked 20 and 60 days later against the market (index or Bitcoin, in euro,
   after costs). **Guide journal:** every rating of the Guide is checked 4 and 13 weeks later. The monthly report
-  shows both.
+  shows both. Activity>6 has no direction, so the report shows only its number, no result.
 - **Errors:** "Scheduled job failed: …" comes once a day per job, the details are in `logfile.txt`. Without a
   network at the start the bot keeps trying to connect.
 - **`/settings`** holds Status, Update, Restart, Pause, Demo, Privacy (hide the amounts of your positions in

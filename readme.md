@@ -237,38 +237,28 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.43**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.44**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **New in the stable version, December 2026**
 
-- `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
-- `/strategy` shows your target, the share now and the difference for each stock and ETF in one picture. Your own AI app can check your strategy or work out a new one with you.
-- Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**).
-- `/status` says whether everything works, and names each issue with what to do.
-- A restart no longer costs you an alert or a reminder: it follows afterwards.
-
-<details>
-<summary><b>In the test version only (beta)</b></summary>
-
-You get these with the next stable version, or now with the test version.
-
 - The Loss limit no longer gets lost when CaSa was off or had no prices: the next daily analysis checks the days in between, up to 7 days back.
-- The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it. A position whose analysis failed stays in the table with its last known value.
-- Below every table, chart and report a link leads to its explanation. Animations explain the evening table, the table of `/screening`, your daily profit and loss, and the trading result step by step.
-- Below the tables stands only the time of the data. What the coloured dots mean is written at the bottom of the picture.
-- You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
-- When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
-- Before every use of an AI a short notice says what can be wrong and where your data go. Choosing the language of the answer is your yes.
-- An answer of the Guide in Telegram is marked as AI-generated, and a new section says where CaSa uses AI and where not.
-- Charts and tables name where their data come from, with links to the providers in the message below.
+- The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it.
+- Below every table, chart and report a link leads to its explanation. Animations explain the most important tables step by step.
+- Before every use of an AI a short notice says what can be wrong and where your data go. An answer of the Guide in Telegram is marked as AI-generated.
 - CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
-- The price scale of cheap assets shows enough decimals.
-
-</details>
 
 <details>
 <summary><b>More updates in December 2026</b></summary>
 
+- You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
+- When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
+- Charts and tables name where their data come from, with links to the providers in the message below. What the coloured dots mean is written at the bottom of the picture.
+- The price scale of cheap assets shows enough decimals.
+- `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
+- `/strategy` shows your target, the share now and the difference for each stock and ETF in one picture. Your own AI app can check your strategy.
+- Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**).
+- `/status` says whether everything works, and names each issue with what to do.
+- A restart no longer costs you an alert or a reminder: it follows afterwards.
 - Each chart names its asset, and the evening table shows a small price line of the last 30 days for each asset.
 - You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
 - With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.

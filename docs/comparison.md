@@ -161,7 +161,7 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 ## Where others are better
 
 - **Proven effect:** Seeking Alpha publishes how its quant ratings did. CaSa's backtests found no signal with a proven
-  edge, and it says so in every message. The method, the figures per signal and the research behind them are
+  edge, and every alarm that points up or down says so. The method, the figures per signal and the research behind them are
   public: [Do the alerts predict anything?](backtest.md)
 - **Data:** analyst estimates and price targets, more markets, faster prices (TradingView, Seeking Alpha). CaSa uses
   free data that can be a day late.

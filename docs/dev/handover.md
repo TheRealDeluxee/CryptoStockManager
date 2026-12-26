@@ -13,8 +13,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.43 (`v0.1.43`, 26/12/2026, the betas b1 to b34).
-- Newest beta: 0.1.44b8 (`beta-0.1.44b8`, 26/12/2026), before it 0.1.44b7, 0.1.44b6, 0.1.44b5, 0.1.44b4, 0.1.44b3, 0.1.44b2 and 0.1.44b1 (`beta-0.1.44b1`, the same day): Loss limit made up for, 1D P&L in the daily tables, alarm journal, animation and phone pictures. To see on the Pi and in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses. Then 0.1.44 (level 3, spring cleaning first).
+- Newest stable release: 0.1.44 (`v0.1.44`, 26/12/2026, the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
+- **Three small faults found by the review before 0.1.44, not repaired yet** (test first, then a beta): (1) `main.py`, `price_of_today`: in time zones where midnight UTC falls between the daily analysis and the evening summary (e.g. New York in winter) every coin shows `–` as 1D P&L in the evening; `daily_last[...]['today']` would be right. (2) `classes.py`, `check_config`: the advice for `strategy_check_language` still says "Use en, de or fr". (3) `check_config` says that a wrong `pricecheck` stops the start; it only stays off.
+- `pip-audit` 26/12/2026: Pillow 13.0.0, CVE-2026-137940 (ImageMath, crafted TIFF), no newer version yet; CaSa does not use ImageMath and opens no foreign pictures.
+- **Pi image outdated:** the image on GitHub (`pi-image-2`, file of 12/12/2026) has the old `casa-setup`: no question about hiding the amounts, takes a group id (CaSa then refuses at its start). A new image needs the user's word; then `docs/installation.md` step API keys and "Still no message".
 - **New in 0.1.44b2:** only the time of the data below every table, the key in the picture, an own animation for `/screening` (status.md, first entries). 2,132 tests. To see in the real Telegram. Open question: shorten the text below the hourly chart.
 - **New in 0.1.44b3:** animations for the daily P&L and the trading result, the link to the explanation below every picture, table and report, shorter monthly reports (status.md, first entry). 2,146 tests. To see in the real Telegram and on GitHub.
 - **After that beta, pages only:** glossary entry and picture for Transactions (status.md, first entry), pushed 26/12/2026 without a new version.
@@ -99,6 +101,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 
 Sizes of 25/12/2026, the first count: program 19,932 lines (six main files), tests 19,404 lines, `readme.md` and `docs/*.md` 95,791 words, `docs/dev/*.md`
 100,027 words, rules 8,400 words. Done: the rules and the tests (19,631 -> 19,432 lines).
+Before 0.1.44 (26/12/2026, only counted): program 22,790 lines (nine files; new are data_quality, data_sources, phases, price_log and style), tests 24,546 lines, pages 104,862
+words, `docs/dev` 114,140 words, rules with CLAUDE.md 10,033 words. Unused in the program: seven small functions, 63 lines (`plan_zone_text`, `pnl_history`, `read_help_training_pattern`, `reset_alarm_duplicates`, `newest_release`, `_parse_floats`, `_cmd_reports`; some only in tests). The clean-up itself is open.
 Not looked at yet: dead code of the program, the pages, `docs/dev`. Before the next round on the tests: status.md, "Tests tidied"; its tools are in
 `backup/Testvergleich_Werkzeuge/` (only on the PC).
 

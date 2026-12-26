@@ -213,7 +213,7 @@ Two columns are not in the evening table:
 
 Both describe the asset, they are no signal. There is no total score.
 
-Below the picture stand only the time of the last daily analysis and the link to this page. When stocks and
+Below the picture stand the time of the last daily analysis, the link to this page and the data sources. When stocks and
 crypto were analysed at different times, for example at the weekend, both times are named.
 
 The small print at the bottom names [where the data come from](alerts.md#where-the-data-come-from).

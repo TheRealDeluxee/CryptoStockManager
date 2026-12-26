@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+Nothing. The entries down to "Released with 0.1.43" are part of the stable version 0.1.44 (26/12/2026, the betas b1 to b8).
+
+## Released with 0.1.44
+
 - **AI answers marked, AI named on GitHub** (26/12/2026, the user's "Ja"; beta 0.1.44b8): `func.AI_LABEL` below the heading of the Guide (API); readme section "How AI is used in CaSa", a line at the top of glossary, alerts, situations, backtest and comparison. Reasons: decisions.md, first entry. Not seen in the real Telegram (a real answer costs money).
 - **One form below every picture, AI notice only in English, shorter pages** (26/12/2026, the user; beta 0.1.44b7): `ds.below(link, keys)` = link with ℹ️, empty line, one source per line (`for_message`), used by charts, tables, evening message, trading result, `/screening`, `/strategy`, monthly reports. Yahoo now also for
   stocks, "Market & risk data" when the message gives the class. The pictures themselves are unchanged. `AI_NOTICE` has one language, `_reader` is gone. The pages before Strategy Builder, Strategy check and Screening Guide are shorter. Tests: `test_data_sources.py`, `test_ai_notice.py`. Not seen in the real Telegram.

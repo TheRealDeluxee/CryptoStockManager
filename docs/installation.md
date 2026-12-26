@@ -330,7 +330,7 @@ CaSa Raspberry Pi!`. It starts by itself. Keys: arrow keys and Tab, Enter to con
 4. **Telegram (3/4)**<br>
    Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. You should now see `Token OK: your bot is @…`. Then send your bot any message and press OK: the chat id is found automatically
 5. **API keys (4/4)**<br>
-   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model. At the first setup also: **Hide** or **Show** your amounts (percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI; later: `/settings` → Privacy)
+   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model. To show percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI: later `/settings` → Privacy
 6. **Summary**<br>
    Check the lines (keys are shown only as "set" or "none"), then **Apply** – downloads the newest stable CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes). A bar shows the progress
 7. **Done**<br>
@@ -552,7 +552,7 @@ Install Python 3.11 or newer from python.org/downloads, tick "Add python.exe to 
 **`Telegram does not accept this token (or there is no internet).`**<br>
 Copy the token from @BotFather again (the whole code) and check the internet connection. The wizard asks again
 
-**`No message to @… found.`**<br>
+**`No private message to @… found.`**<br>
 Send your bot a message in Telegram and press Enter to try again, or type your chat id
 
 **`GitHub cannot be reached.`, `CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).`**<br>

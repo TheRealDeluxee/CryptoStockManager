@@ -273,6 +273,7 @@ quality_list    = 03:00                 # figures of the comparison list (Profit
 patterntraining = no
 phases = no
 betaupdates = no
+pricecheck = no
 
 [privacy]
 # Hide the amounts of your positions (also: /settings -> Privacy): yes = on, no = off
@@ -1130,6 +1131,7 @@ written to `logfile.txt` and the console as a `CRITICAL` line "Program error: â€
 - A time in `[schedule]` is not a time like `09:30`, `daily_analysis` has no time, or `trading_result` is not a
   day and time like `Sunday 12:00`.
 - `patterntraining` or `phases` in `[beta]` is not yes or no.
+- `token` or `chat_id` in `[telegram]` is missing, or `chat_id` is not the id of a private chat.
 - `assets.ini` is missing, has no asset, has a switch other than `on` or `off`, or a symbol with one of the
   characters `/ \ : * ? " < > |`.
 - `transactions.csv` has a wrong header or a line CaSa cannot read.
@@ -1427,10 +1429,10 @@ When CaSa saw it, stock or crypto, the symbol, and the trading day it is about
 `corrected`: a close is no longer the one CaSa saw first<br>
 `day gone`, `day added`: a day the provider took back or delivered later<br>
 `old`: no new close for 6 calendar days (crypto 2)<br>
-`other source`: CoinGecko and Binance differ by 3 % or more on one day; compared only when CaSa draws a crypto chart
+`other source`: on one day the ratio of CoinGecko to Binance is 3 % or more away from the days around it; compared only when CaSa draws a crypto chart
 
 **`before`, `value`, `detail`**<br>
-The two closes and their difference. `near factor 100` can be a wrong unit, `near factor 2` a split. `all days` means that every
+The two closes, as far as there are two (`other source`: none), and their difference. `near factor 100` can be a wrong unit, `near factor 2` a split. `all days` means that every
 stored day changed by the same factor: a split or a new adjustment, no single wrong price
 
 A line is no proof of a fault: a real jump looks the same. Stocks are in the currency of their exchange, crypto in euro.

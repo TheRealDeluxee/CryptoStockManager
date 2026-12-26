@@ -1597,7 +1597,7 @@ those of these units:
 A percentage you set in `config.ini` (`total_loss_limit`, e.g. −5). When the loss ([P&L](#pl)) of a position you
 hold crosses it, CaSa sends an alarm: on the day it crosses the limit, and again after a recovery above it. The
 alarm uses the current price and says "Intraday" while the trading day runs. Was CaSa off on that day, the alarm comes later
-and [names the day](alerts.md#the-signals). It is a risk alarm for your own limit, not a forecast. It is a message; nothing is sold.
+and [names the day](alerts.md#the-signals) if it lies within the last seven days. It is a risk alarm for your own limit, not a forecast. It is a message; nothing is sold.
 
 **Example.** At a −5% limit, a move from −4% to −7% crosses the threshold. On a €1,000 cost basis the loss is already €70. A notification cannot cap it at €50.
 
@@ -1653,7 +1653,7 @@ grows too.
 - **0.0:** share and target are the same.
 
 The daily profit and loss says it in one word (column **Status**): `ABOVE`, `BELOW`, or `ON TARGET` when the difference is at most half a
-percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is above. The word is no order to buy or sell.
+percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is above. With a target of 99% (a single ETF), 100% is on target too. The word is no order to buy or sell.
 - **`–`:** something is missing, for example you never set a target.
 
 **The trap.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
