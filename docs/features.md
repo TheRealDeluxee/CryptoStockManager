@@ -324,7 +324,7 @@ When the hourly check finds the price at or above your sell zone (for an asset y
 After a daily close below your stop; the plan ends
 
 **Loss limit**<br>
-When the loss of a position you hold crosses the percentage you set (`total_loss_limit`), in the daily analysis
+When the loss of a position you hold crosses the percentage you set (`total_loss_limit`), in the daily analysis; also later when CaSa was off on that day
 
 With a plan, `/analyse` and plan alerts also show **Price levels**: sell zone, price now, buy zone and stop, each
 with its distance in % and in euro for your position, and **Your position** with the loss to your stop in euro.
@@ -539,7 +539,8 @@ edge. CaSa says so in every alarm that points up or down, apart from your own Lo
 - **Some dates are missing.** Yahoo does not have a results date for every stock.
 - If the file of sent alarms (`data/sent_alarms.json`) is missing or damaged, an alarm of the day can come once
   more.
-- **The loss limit reports on the day it is crossed.** If CaSa does not run at all on that day, this alarm does not
-  come later. An alarm that was decided but could not be sent is kept and follows after the restart.
+- **The loss limit is made up for, other signals are not.** After a time without a check CaSa looks at the daily closes of the last
+  7 days again. A fall within one day that recovered before the close stays unseen. A signal such as Oversold or a crossing
+  is not sent later when CaSa did not run on its day.
 
 **Next:** [Installation](installation.md)

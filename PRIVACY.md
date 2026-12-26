@@ -65,14 +65,14 @@ Kept until: you delete it. The file itself is not sent; the situations of the da
 File: `logfile.txt`<br>
 Kept until: about 1 MB, then one older file; or the button below `/status`
 
-**What CaSa remembers between two runs: the plan before the current one and its alerts, alarms already sent, the last daily results, the risk classes, the last start error, your verdicts on chart patterns**<br>
+**What CaSa remembers between two runs: the plan before the current one and its alerts, alarms already sent, the last check of your loss limit per position, the last daily results, the risk classes, the last start error, your verdicts on chart patterns**<br>
 File: `plan_meta.json`, `sent_alarms.json`, `daily_results.pkl`, `risk_cache.json`, `start_error.txt`, `pattern_labels`<br>
 Kept until: replaced by newer ones, or you delete them
 
 **Alarms and plan alerts on their way to your chat: the full text of the message, with your figures in it, and its chart**<br>
 File: the folder `outbox` (the chart in `plots`)<br>
 Kept until: Telegram has confirmed the message, usually seconds. Without a connection CaSa tries for 7 days and
-then deletes it; while CaSa is not running the file stays. A file CaSa cannot read stays, with the ending
+then deletes it, a loss limit alarm only once it has arrived; while CaSa is not running the file stays. A file CaSa cannot read stays, with the ending
 `.unreadable`, until you delete it. The messages go only to your own chat
 
 **The versions of CaSa that ran here: date, time and version number**<br>

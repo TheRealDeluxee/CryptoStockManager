@@ -638,7 +638,10 @@ def _drop(kept, reason, index=0):
 
 
 def _keep_seconds(item):
-    """How long a kept message is tried: a day; a message of the outbox (an alarm, a plan alert) OUTBOX_DAYS days."""
+    """How long a kept message is tried: a day; a message of the outbox (an alarm, a plan alert) OUTBOX_DAYS days; a loss
+    limit alarm until Telegram has it (it must not count as sent before, and it does not come a second time)."""
+    if item.get('outbox') and func.about_loss(item.get('about')):
+        return float('inf')
     return func.OUTBOX_DAYS * 86400 if item.get('outbox') else TELEGRAM_KEEP_HOURS * 3600
 
 

@@ -37,7 +37,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` rearranged: in beta 0.1.43b30 (status.md).
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
-- 2,059 tests pass (26/12/2026, about half a minute as ten processes).
+- 2,099 tests pass (26/12/2026, about half a minute as ten processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -52,7 +52,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - **Delivery of alarms, known limits** (read in the code 25/12/2026):
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
-  - A CaSa that does not run on the day the loss limit is crossed never reports it (closing that changes the alarm: the user's decision).
+  - The loss limit is made up for since 26/12/2026 (status.md, "Not released yet"; on `main`, in no version yet). The other alarms are not: overview given to the user, they decide.
+- **Animated help for the tables** (26/12/2026, only judged, nothing built): twelve GIFs from outside are redrawn tables that differ from CaSa. Proposal: animate the pictures of CaSa's own functions, first the Daily Screening. Waits for the user's word.
 - GitHub (22/12/2026): secret scanning, push protection, Dependabot alerts, private vulnerability reporting and the rule sets for `main` and the tags
   are on. Text of the sponsor page: `docs/dev/sponsors-profile.md`.
 

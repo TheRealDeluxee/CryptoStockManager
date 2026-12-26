@@ -57,6 +57,7 @@ seven_day_price_change = 0.0
 output_dir = 'plots'
 previous_alarm_change = 0.0
 total_loss_limit = -5.0   # loss limit alarm: total P&L of a position in % (config.ini [alertsconfig])
+LOSS_LOOKBACK_DAYS = 7    # calendar days the loss limit is checked again after a time without a check (cl.CryptoStock.loss_since)
 coingecko_api_key = ''   # optional, from config.ini [coingecko] api_key
 anthropic_api_key = ''   # optional, from config.ini [anthropic] api_key (empty = Claude API not used)
 anthropic_model = 'claude-opus-5-5'   # from config.ini [anthropic] model
@@ -2404,6 +2405,12 @@ def position_balances(state, df, dividends=None):
     return state
 
 
+def loss_crossed(before, now, limit):
+    """The condition of the loss limit alarm, for a running day as for a day checked later: total P&L in % at the price
+    before and now, both with the units held now (position_balances), so a buy or a sale alone never crosses the limit."""
+    return now < limit <= before
+
+
 def calc_state_fuctions(state, df, dividends=None, eur=None):
     # update balances and indicators into grouped state
     # dividends: dividend per share in EUR by ex-date (dividends_per_share), stocks only
@@ -3605,6 +3612,12 @@ def outbox_recover(step_done=None):
     return count
 
 
+def about_loss(about):
+    """Whether a message of the outbox (its field about) is a loss limit alarm: kept until Telegram has it, never given up by age."""
+    return isinstance(about, list) and len(about) == 5 and about[0] == 'alarm' and isinstance(about[4], dict) \
+        and LOSS_LIMIT_CODE in about[4]
+
+
 def _outbox_entry(path, stem):
     """One file of the outbox as a message for the Telegram process. Raises ValueError when it is not one: the
     content of a file is data, also in CaSa's own folder (no path, no other kind of message, no other field)."""
@@ -3621,6 +3634,8 @@ def _outbox_entry(path, stem):
     item = {'type': kind, 'message': message, 'outbox': stem, 'written': float(written),
             'priority': priority if isinstance(priority, int) and not isinstance(priority, bool) else 0,
             'html': entry.get('html') is True, 'silent': entry.get('silent') is True, 'buttons': None}
+    if about_loss(entry.get('about')):
+        item['about'] = entry['about']
     buttons = entry.get('buttons')
     if buttons is not None:
         if not (isinstance(buttons, list) and all(
@@ -5914,10 +5929,10 @@ alert_scopes = {}     # set by main.py from config.ini: {key: 'all' or 'portfoli
 
 def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year, amount_older_than_one_year_pct, data_type, pattern=None, sr_zones=None, asset_type=None,
           yesterday_profit_pct=None, market=None, quality_info=None, ticker=None, live=None, risk=None,
-          risk_note=None, found_situation=None, phase=None, situations=None):
+          risk_note=None, found_situation=None, phase=None, situations=None, late_loss=None):
     """Alarms and infos of one asset. df: the finished days only (finished_days); live: the running day (current
     price) or None. All signals stand on daily closes, except the loss limit: a price alarm with the current price,
-    marked "Intraday" while the day runs."""
+    marked "Intraday" while the day runs. late_loss: a loss limit crossed since the last check (cl.CryptoStock.loss_since)."""
 
     alarms = {}
     tech_indicators = None  
@@ -6036,13 +6051,35 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     # Loss limit: the total P&L of an own position (value vs. FIFO buy price) falls below your limit
     # (config.ini [alertsconfig] total_loss_limit) - on the day it crosses the limit, again after a recovery above it
     # A price alarm: while the day runs with the current price (live_state), marked "Intraday", value = that day
-    if daily and not watch_list and yesterday_profit_pct is not None \
-            and current_profit_pct < total_loss_limit <= yesterday_profit_pct:
-        emit('loss_limit', "211", "Sell",
-             f"{'Intraday: total' if live is not None else 'Total'} P&L {current_profit_pct:+.1f} % < {total_loss_limit:g} %",
-             int(pd.Timestamp(live['date']).normalize().timestamp()) if live is not None else value_ts,
-             f"Your position is now more than {abs(total_loss_limit):g} % below your buy price (FIFO). "
-             "Check your plan: stop loss, hold or buy more? Risk alarm for your own limit, not a forecast.")
+    crossed = yesterday_profit_pct is not None and loss_crossed(yesterday_profit_pct, current_profit_pct, total_loss_limit)
+    if daily and not watch_list and (crossed or late_loss):
+        loss_ts = int(pd.Timestamp(live['date']).normalize().timestamp()) if live is not None else value_ts
+        pnl = f"{'Intraday: total' if live is not None else 'Total'} P&L {current_profit_pct:+.1f} % < {total_loss_limit:g} %"
+        note = (f"Your position is now more than {abs(total_loss_limit):g} % below your buy price (FIFO). "
+                "Check your plan: stop loss, hold or buy more? Risk alarm for your own limit, not a forecast.")
+        if not crossed and late_loss['recovered']:
+            days = late_loss['days']
+            shown = ', '.join(f'{day:%d/%m/%Y}' for day in days[-3:]) + (f' and {len(days) - 3} times before' if len(days) > 3 else '')
+            pnl = (f"Total P&L fell below {late_loss['limit']:g} % on {shown} (lowest {late_loss['lowest']:+.1f} %), "
+                   f"now {current_profit_pct:+.1f} %")
+            loss_ts = late_loss['value']
+            note = ("CaSa sees this only now: it did not check at that time. The loss is back above your limit. "
+                    "Risk alarm for your own limit, not a forecast.")
+        elif not crossed and late_loss['days']:
+            pnl += f" since {late_loss['days'][-1]:%d/%m/%Y}"
+            loss_ts = late_loss['value']
+            note = "CaSa sees this only now: it did not check at that time. " + note
+        elif not crossed:
+            note = "CaSa does not know the day your position fell below the limit. " + note
+        if late_loss and not late_loss['recovered']:   # several crossings: one message
+            reported = pd.Timestamp(live['date'] if live is not None else df['Date'].iloc[-1]).date() if crossed else late_loss['days'][-1:]
+            before = [day for day in late_loss['days'] if day != reported and [day] != reported]
+            if before:
+                note += (' It had also fallen below the limit on ' + ', '.join(f'{day:%d/%m/%Y}' for day in before[-3:])
+                         + (' and before' if len(before) > 3 else '') + '.')
+        emit('loss_limit', "211", "Sell", pnl, loss_ts, note)
+        if '211' in alarms and not crossed and late_loss['recovered']:
+            alarms['211']['recovered'] = True   # not in the alarm journal: its price of today is not that of the crossing
 
     if daily and yesterday_EMA_diff_pct < 0 and current_EMA_diff_pct > 0:
         emit('cross_ema_buy', "301", "Buy", "12 > 26-day average", value_ts,

@@ -69,6 +69,11 @@ class GroupedState:
 
 class CryptoStock:
     phase_history = None   # phase_days() of the last daily analysis
+    trades = ()            # its lines of transactions.csv in today's shares, by date (apply_transactions)
+    # the loss limit, daily analysis: the last successful check {'day': last finished day, 'checked': day of the check, 'limit'}
+    loss_check = None      # as saved in sent_alarms.json; None or {}: never checked
+    loss_next = None       # that of the running analysis: counts when its alarm is handed over (main._loss_checked)
+    loss_unchecked = ()    # texts for the note about days that could not be checked
 
 
     def __init__(self, symbol, search, crypto_or_stock):
@@ -205,6 +210,75 @@ class CryptoStock:
             df = df.drop(columns='Dividend', errors='ignore').tail(history[data_type]).reset_index(drop=True)
         return df
 
+    def loss_since(self, eur):
+        """The loss limit since the last successful check (loss_check, or the last alarm): the daily closes in between are checked
+        like a running day, each with the units held that day, at most func.LOSS_LOOKBACK_DAYS back. A loss that is over the
+        limit now is found however long ago the last check was. eur: all finished days in euro; the state holds the position
+        now. Sets loss_next and loss_unchecked; returns None or what func.alarm tells:
+        {'recovered', 'days' (of the crossings), 'lowest', 'limit', 'value' (time stamp of the last crossing)}."""
+        state, limit, today = self.state, func.total_loss_limit, loss_today()
+        self.loss_next, self.loss_unchecked = {}, ()
+        if state.watch_list:
+            return None   # not held: nothing to check, nothing to remember
+        saved, days = self.loss_check or {}, [day.date() for day in func.local_days(eur['Date'])]
+        stamps = [int(pd.Timestamp(day).normalize().timestamp()) for day in eur['Date']]
+        told = float(state.alarm_prev.get(func.LOSS_LIMIT_CODE, {}).get('value', -math.inf))
+        saved_day = pd.Timestamp(saved['day']).date() if saved else None
+        # the last close that is dealt with: checked, or told by the alarm of its day (an intraday alarm)
+        base = max((i for i, day in enumerate(days) if stamps[i] <= told or (saved_day and day <= saved_day)), default=None)
+        self.loss_next = {'day': days[-1].isoformat(), 'checked': today.isoformat(), 'limit': limit}
+        now, first = state.current_profit_pct, today - timedelta(days=func.LOSS_LOOKBACK_DAYS)
+        if saved and func.alert_active(func.alert_settings, 'loss_limit', self.type):
+            self.loss_unchecked = self._loss_gaps(days, saved_day, pd.Timestamp(saved['checked']).date(), first)
+        if base is None:   # the first check of this position: no look back, only the loss of today
+            return {'recovered': False, 'days': []} if now < limit else None
+        steps = []   # (index, total P&L before, total P&L) of each day since then
+        for i in range(max(base + 1, 1), len(days)):
+            if days[i] >= first:
+                held = self._held_on(days[i])
+                if held is not None:
+                    func.position_balances(held, eur.iloc[i - 1:i + 1], self.dividends)
+                    steps.append((i, held.yesterday_profit_pct, held.current_profit_pct))
+        # Over the limit now: the day it was crossed. Recovered: only what crossed the limit of then and that of today -
+        # when the limit was changed is not known, and a changed setting is no reason for an alarm
+        level = limit if now < limit else min(limit, float(saved.get('limit', limit)))
+        crossings = [i for i, before, after in steps if func.loss_crossed(before, after, level)]
+        found = {'recovered': now >= limit, 'days': [days[i] for i in crossings], 'limit': level,
+                 'lowest': min((after for _, _, after in steps), default=now),
+                 'value': stamps[crossings[-1]] if crossings else None}
+        if crossings:
+            return found
+        if now < limit:   # crossed before the days that are checked again: from the last close dealt with to now
+            last = {'Date': self.live['date'], 'Price': self.live['price']} if self.live else eur.iloc[-1][['Date', 'Price']]
+            held = self._held_on(today)
+            func.position_balances(held, pd.DataFrame([dict(eur.iloc[base][['Date', 'Price']]), dict(last)]), self.dividends)
+            if func.loss_crossed(held.yesterday_profit_pct, now, limit):
+                return found
+        return None
+
+    def _held_on(self, day):
+        """The state of the position with the trades up to this day, None when nothing was held."""
+        asset = book_trades(CryptoStock(self.symbol, self.search, self.type),
+                            [row for row in self.trades if datetime.strptime(row['date'], '%d/%m/%Y').date() <= day])
+        return None if asset.state.watch_list else asset.state
+
+    def _loss_gaps(self, days, saved_day, checked, first):
+        """[(first day, last day)] that stay unchecked: longer ago than the look back, or without prices."""
+        gaps = []
+        if checked < first and any(saved_day < day < first for day in days):
+            gaps.append((checked, first - timedelta(days=1)))
+        known, day, missing = set(days), max(saved_day + timedelta(days=1), first), []
+        while day <= days[-1]:
+            if self.type == 'crypto' or day.weekday() < 5:
+                if day not in known:
+                    missing.append(day)
+                else:   # crypto trades every day; a stock: up to LOSS_HOLIDAYS working days in a row can be a holiday
+                    if len(missing) > (0 if self.type == 'crypto' else LOSS_HOLIDAYS):
+                        gaps.append((missing[0], missing[-1]))
+                    missing = []
+            day += timedelta(days=1)
+        return gaps
+
     def phase_days(self, df):
         """Date, close, high and low of all loaded finished days (two years) for the phases; df (the analysed days) when it is
         all there is. In the currency of the exchange: the rate of a new day must not move the phases of the old ones. The
@@ -255,10 +329,17 @@ class CryptoStock:
         quality_info = (func.quality(self.symbol, self.search, func.quality_peers, prices=df)
                         if self.type == 'stock' and data_type == '100d' else None)
         df = func.cut_to_window(df)
-        eur = eur[eur['Date'].isin(df['Date'])]
+        all_eur, eur = eur, eur[eur['Date'].isin(df['Date'])]
         self.state = func.calc_state_fuctions(self.state, df, self.dividends if data_type == '100d' else None, eur=eur)
         self.state = func.live_state(self.state, eur, self.live, self.dividends)   # the current price of a running day
         position_values[(self.type, self.symbol.lower())] = self.state.current_balance_eur   # for target weights
+        late_loss, told_loss = None, self.state.alarm_prev.get(func.LOSS_LIMIT_CODE)
+        if data_type == '100d':
+            try:
+                late_loss = self.loss_since(all_eur)
+            except Exception as error:   # the alarm of today works without it; the days are checked again next time
+                self.loss_next, self.loss_unchecked = None, ()
+                func.log_print(f"{self.symbol}: loss limit since the last check not checked: {type(error).__name__}: {error}", 'ERROR')
         risk, risk_note = func.stored_risk(self.type, self.symbol)   # from the file of the night job
         if data_type == '100d':
             self.ratings = {'risk': risk['class'] if risk else None, 'company': func.company_short(quality_info),
@@ -267,12 +348,17 @@ class CryptoStock:
                                                                             ticker=self.symbol.upper() if self.type == 'stock' else self.symbol.lower(),
                                                                             live=self.live, risk=risk, risk_note=risk_note,
                                                                             found_situation=self.state.situation, phase=self.state.phase,
-                                                                            situations=self.state.situations)
+                                                                            situations=self.state.situations, late_loss=late_loss)
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "
                            f"{self.quality.note()}", 'WARN')
             alarms_filter = {}
+        if self.quality.blocks('today'):   # the loss limit counts as not checked: it comes with the next usable price
+            self.loss_next, self.loss_unchecked = None, ()
+            self.state.alarm_prev.pop(func.LOSS_LIMIT_CODE, None)
+            if told_loss is not None:
+                self.state.alarm_prev[func.LOSS_LIMIT_CODE] = told_loss
 
         # Return the cut data so that chart and summary use the same 100 values.
         return df, alarms_filter
@@ -3662,6 +3748,47 @@ def check_strategy(assets=None):
 SENT_PATH = 'sent_alarms.json'   # what was sent, so that a restart (update, power cut) sends nothing twice
 
 
+LOSS_HOLIDAYS = 2   # working days in a row without a price of a stock that count as holidays (Christmas, Easter)
+
+
+def loss_today():
+    """The day of a check of the loss limit."""
+    return datetime.now().date()
+
+
+def loss_gap_text(items):
+    """One message about the days on which the loss limit could not be checked (loss_unchecked), '' without any."""
+    lines = {}
+    for item in items:
+        for first, last in item.loss_unchecked:
+            lines.setdefault((first, last), []).append(item.search)
+    if not lines:
+        return ''
+    period = lambda first, last: f'{first:%d/%m/%Y}' + (f' to {last:%d/%m/%Y}' if last != first else '')
+    return ('<b>Loss limit: days without a check</b>\n'
+            + '\n'.join(f"• {period(*days)}: {html.escape(', '.join(names))}" for days, names in sorted(lines.items()))
+            + f'\n\nCaSa was off or had no prices, and it looks back {func.LOSS_LOOKBACK_DAYS} days at most. A loss that is over your '
+              'limit today is reported all the same. What to do: nothing, or look at the chart with /analyse.')
+
+
+def read_loss_checks(path=SENT_PATH):
+    """{(type, symbol lower): loss_check} of sent_alarms.json. A missing or damaged entry: a first check, without a look back."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            saved = json.load(file).get('loss', {}).items()
+    except (OSError, ValueError, AttributeError):   # read_sent logs a damaged file
+        return {}
+    checks = {}
+    for key, entry in saved:
+        try:
+            pd.Timestamp(entry['day']).date(), pd.Timestamp(entry['checked']).date()
+            if key.count('|') >= 1 and math.isfinite(float(entry['limit'])):
+                checks[tuple(key.split('|', 1))] = {'day': str(entry['day']), 'checked': str(entry['checked']), 'limit': float(entry['limit'])}
+        except (KeyError, TypeError, ValueError, AttributeError) as error:
+            func.log_print(f"{path}: the last check of the loss limit is not readable for {key}: {error}", 'WARN')
+    return checks
+
+
 def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told_new=()):
     """items: [(period 'hh'/'hd', CryptoStock)] - the value of each alarm last sent per asset and period
     (state.alarm_prev, the day of the alarm) and the reminders of today (events_done). pending: {id(item): codes}
@@ -3676,7 +3803,9 @@ def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told
         if values:
             alarms[f"{period}|{item.type}|{item.symbol.lower()}"] = values
     day = (today or datetime.now().date()).isoformat()
-    _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms,
+    loss = {f'{item.type}|{item.symbol.lower()}': item.loss_check for period, item in items
+            if period == 'hd' and getattr(item, 'loss_check', None)}
+    _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms, 'loss': loss,
                                    'new': sorted('|'.join(key) for key in told_new)}, indent=1)])
 
 
@@ -3846,7 +3975,8 @@ ALARM_NAMES = {'121': 'Positive-5', '141': 'Activity>6', '151': 'Oversold', '201
                # infos can also be set to 'alarm' in config.ini [alerts]
                '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
-NO_DIRECTION = {'141'}   # Activity>6 comes on days up and down (since 0.1.42b4): counted as "better than the market"
+NO_DIRECTION = {'141'}   # Activity>6 comes on days up and down (since 0.1.42b4): no result, neither up nor down is right
+OLD_RULE = ' (old)'      # Activity>6 and Oversold had other rules before 0.1.42: a line of their own (_journal_line)
 
 
 def read_journal(path=JOURNAL_PATH):
@@ -3964,6 +4094,14 @@ def journal_update(prices, path=JOURNAL_PATH, benchmark=None, index_of=None, div
     return done
 
 
+def _journal_line(row):
+    """(key, name) of the line of the report. The rules of Activity>6 and Oversold changed with 0.1.38 and 0.1.42; the rows
+    before 0.1.42 have a score without "/15" (Activity>6: also a direction) and do not mix with those of today."""
+    code, name = row['code'], ALARM_NAMES.get(row['code'], row['alarm'])
+    old = (code in NO_DIRECTION and row['direction'] != 'none') or (code == '151' and '/' not in row['score'])
+    return (code + OLD_RULE, name.partition('>')[0] + OLD_RULE) if old else (code, name)
+
+
 def journal_stats(path=JOURNAL_PATH):
     """Per alarm: count, weeks with alarms, and per horizon the weeks with a result and the average excess
     over the market in the alarm direction after costs. Alarms of one calendar week count once (mean of the
@@ -3971,7 +4109,8 @@ def journal_stats(path=JOURNAL_PATH):
     rows = read_journal(path)
     stats = {}
     for row in rows:
-        entry = stats.setdefault(row['code'], {'alarm': ALARM_NAMES.get(row['code'], row['alarm']), 'count': 0, 'weeks': set(), 'waiting': 0,
+        key, name = _journal_line(row)
+        entry = stats.setdefault(key, {'alarm': name, 'count': 0, 'weeks': set(), 'waiting': 0,
                                                'cases': {h: {} for h in JOURNAL_HORIZONS}})
         entry['count'] += 1
         week = pd.to_datetime(row['date'], format='%d/%m/%Y').isocalendar()[:2]
@@ -3987,7 +4126,7 @@ def journal_stats(path=JOURNAL_PATH):
         for horizon in JOURNAL_HORIZONS:
             weekly = [sum(values) / len(values) for values in entry['cases'][horizon].values()]
             entry[f'done_{horizon}'] = len(weekly)
-            entry[f'excess_{horizon}'] = sum(weekly) / len(weekly) if weekly else None
+            entry[f'excess_{horizon}'] = sum(weekly) / len(weekly) if weekly and code not in NO_DIRECTION else None
         del entry['cases']
     first = min((pd.to_datetime(row['date'], format='%d/%m/%Y') for row in rows), default=None)
     return stats, first
@@ -3999,7 +4138,8 @@ def journal_report(path=JOURNAL_PATH):
     if not stats:
         return '<b>Alarm journal</b>\nNo alarms recorded yet.'
     final = max(JOURNAL_HORIZONS)
-    order = [code for code in ALARM_NAMES if code in stats] + sorted(set(stats) - set(ALARM_NAMES))
+    order = [key for code in ALARM_NAMES for key in (code, code + OLD_RULE) if key in stats]
+    order += sorted(set(stats) - set(order))
     number = lambda value: f"{value:+.1f}" if value is not None else '–'
     lines = [f"{'Alarm':<14}{'n':>4} {'weeks':>5}{'20d':>6}{'60d':>6}"]   # at most 36 characters: a phone breaks longer lines
     for code in order:
@@ -4013,9 +4153,10 @@ def journal_report(path=JOURNAL_PATH):
             f"once: they often come from the same market move). 20d / 60d = average change after 20 and 60 "
             f"trading days (crypto: days) compared with the market (stocks: their index, crypto: Bitcoin, both "
             f"in euro), after {JOURNAL_COSTS:g} % costs, in percentage points: + = better than the market (sell "
-            f"alarms: + = fell more than the market). Activity>6 comes on days up and down.\n"
+            f"alarms: + = fell more than the market). Activity>6 has no direction, so no result."
+            + (" (old) = the rule before 0.1.42." if any(key.endswith(OLD_RULE) for key in stats) else '') + "\n"
             f"{waiting} alarms still waiting for their {final}-day result.")
-    if min(e[f'done_{final}'] for e in stats.values()) < JOURNAL_MIN_WEEKS:
+    if min((e[f'done_{final}'] for code, e in stats.items() if code not in NO_DIRECTION), default=JOURNAL_MIN_WEEKS) < JOURNAL_MIN_WEEKS:
         text += (f"\n<i>Still few results: wait for about {JOURNAL_MIN_WEEKS} weeks with a result per alarm "
                  f"before drawing conclusions.</i>")
     return text
@@ -4500,7 +4641,13 @@ def apply_transactions(asset, rows):
                                and row['action'] != 'watchlist'])
     # Sort late-entered buys by date; for the same date the CSV order applies.
     matching.sort(key=lambda row: datetime.strptime(row['date'], '%d/%m/%Y'))
-    for row in matching:
+    asset.trades = matching   # for the position on an earlier day (loss_since)
+    return book_trades(asset, matching)
+
+
+def book_trades(asset, rows):
+    """Books these buys and sales (split-adjusted, sorted by date) into the asset."""
+    for row in rows:
         amount, qty = valid_numbers(row['amount'], row['qty'])
         if row['action'] == 'buy':
             asset.buy(amount, qty, row['date'])

@@ -1316,6 +1316,12 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
   first (FIFO), dividends included. `total_loss_limit` is in `[alertsconfig]` of `config.ini`. The alarm uses
   the current price and comes on the day the P&L crosses the limit, and again after a recovery above it. Daily
   only.
+  - **CaSa was off or had no prices?** The next daily analysis checks the closes since the last check, up to 7 days back, with
+    the units you held on each day. Still below the limit: the alarm names the day it was crossed. Recovered: one late note
+    with the lowest and the current P&L. Nothing crossed: no message.
+  - **Off for longer?** One message names the days that stay unchecked. A loss that is over the limit today is reported all
+    the same.
+  - **First check of a position:** only the loss of today counts, never the past.
 - **100-day high / low:** the extreme must be within the last 10 days.
 - **Pattern breakout:** the patterns are Double and Triple Bottom and Top and (Inverse) Head and Shoulders. The
   neckline is the line the price must break to complete the pattern. A breakout counts with a close at least

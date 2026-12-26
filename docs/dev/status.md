@@ -4,6 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **The loss limit is made up for after a time without a check** (26/12/2026, the user's order; on `main`, in no version yet): `func.LOSS_LOOKBACK_DAYS`, `func.loss_crossed` (one condition for today and for later), `cl.CryptoStock.loss_since`, `_held_on`, `_loss_gaps`,
+  `main._loss_checked`; memory: key `loss` of `sent_alarms.json` (an older CaSa ignores and drops it). A loss alarm in the outbox is never given up by age (`func.about_loss`). `tests/test_loss_catch_up.py`: 39 cases, 26 failed on the old code. Why: decisions.md.
+- **Alarm journal: Activity>6 without a result, old rules in lines of their own** (26/12/2026, the user's "Ja"; on `main`, in no version yet): `cl._journal_line`, `cl.OLD_RULE`. The file is unchanged.
 - **Glossary: Read more at Wikipedia** (26/12/2026, the user's "Ja"): 16 entries, 18 links, only on the page, none in Telegram. The articles were compared with the entries (as of 26/12/2026; long mathematical parts, mainly of Moving average, not in full). Left out on purpose: Double top and Head and
   shoulders (call a further move "highly likely"), Market profile (time, not volume), Average true range (another average), Risk-return ratio (another figure), Percentile rank (counts equal values by half), Risk appetite
   (about organisations), Income statement (the accounts of a company), Gap and Candlestick chart (no entry of their own here).

@@ -2533,6 +2533,7 @@ class CryptoStockManager:
         self.daily_dividends = {}   # (type, symbol lower) -> dividend per share in EUR by ex-date (stocks)
         # alarms and reminders already sent (sent_alarms.json): a restart sends nothing twice
         self.sent_saved, self.events_done = cl.read_sent()
+        self.loss_saved = cl.read_loss_checks()   # the last check of the loss limit per position (cl.CryptoStock.loss_since)
         self.told_new = cl.read_told_new()   # assets named as too new for an analysis, also before the start
         self.update_notified = None   # newest GitHub version already announced
         self.exit_for_update = False   # after "Update now": end, the service starts the new version
@@ -2639,6 +2640,7 @@ class CryptoStockManager:
                                                      else saved.get(('hh',) + key, {}))
             item_hd.state.alarm_prev = copy.deepcopy(old_hd[key].state.alarm_prev if key in old_hd
                                                      else saved.get(('hd',) + key, {}))
+            item_hd.loss_check = (old_hd[key].loss_check if key in old_hd else getattr(self, 'loss_saved', {}).get(key))
             if asset_type == 'crypto':
                 crypto_hh.append(item_hh)
                 crypto_hd.append(item_hd)
@@ -2770,9 +2772,11 @@ class CryptoStockManager:
                 pending.get(id(item), set()).difference_update(codes)
                 self.save_sent(pending)
             return note
+        handed = []   # their alarms are on the way: only then the loss limit counts as checked
         for item, df, alarms in analysed:
             try:
                 item.plot_send(df, data_type, alarms, noted(item))
+                handed.append(item)
                 alarm_count += len(alarms)
                 message_count += len(func.alarm_messages(alarms))
                 self._journal_alarms(item, df, data_type, alarms)
@@ -2785,6 +2789,7 @@ class CryptoStockManager:
                 self.save_sent(pending)
         if data_type == '100d':
             store_situations(analysed)
+            self._loss_checked(handed)
         if analysed:
             self.save_sent()
         # Status line for monitoring: one per run
@@ -2820,6 +2825,21 @@ class CryptoStockManager:
                 func.pushover(f"{error}\nUntil then it sends no signals of the daily analysis.")
                 self.save_sent()
         return results
+
+    def _loss_checked(self, items):
+        """The loss limit of these positions counts as checked (sent_alarms.json); days that could not be checked are named once."""
+        checks = [(item, item.loss_next) for item in items if getattr(item, 'loss_next', None) is not None]
+
+        def done():
+            for item, check in checks:
+                item.loss_check, item.loss_next, item.loss_unchecked = check, None, ()
+            self.save_sent()
+        text = cl.loss_gap_text([item for item, _check in checks])
+        if text:
+            with func.outbox_step(done=done):   # first the file of the note, then the mark: it comes once
+                func.pushover(text, html_format=True, durable=True)
+        if checks:
+            done()
 
     def check_for_update(self, manual=False):
         """Daily (and with /update): is there a newer CaSa release on GitHub? The daily check sends one message
@@ -3154,8 +3174,8 @@ class CryptoStockManager:
         if not alarms:
             return
         for code, info in alarms.items():
-            if info.get('kind') == 'info':
-                continue   # infos are not alarms: not part of the hit-rate statistics
+            if info.get('kind') == 'info' or info.get('recovered'):
+                continue   # infos are not alarms: not part of the hit-rate statistics; a late note has no price of its day
             # the loss limit is a price alarm: the day and price of a running day (the others: the last close)
             live = getattr(item, 'live', None) if code == '211' else None
             try:

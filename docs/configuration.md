@@ -1214,7 +1214,7 @@ meant to be changed, if you want to.
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
 | `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
 | `daily_results.pkl` | The last daily analysis, so that `/overview` and `/screening` work right after a restart |
-| `sent_alarms.json` | The alarms, today's date reminders and the notes about newly listed assets already sent, so that a restart sends nothing twice |
+| `sent_alarms.json` | The alarms, today's date reminders and the notes about newly listed assets already sent, so that a restart sends nothing twice; for each position the last check of the loss limit |
 | `outbox` | Alarms and plan alerts that Telegram has not confirmed yet; they are sent after a restart |
 | `version_history.csv` | One line each time CaSa starts with another version; never cut |
 | `risk_cache.json` | The investment risk of your assets, computed at night |
@@ -1289,7 +1289,10 @@ Number of alarms
 Weeks with a 60-day result / weeks with alarms. Alarms of one calendar week count once, as their mean: they often come from the same market move
 
 **`20d` / `60d`**<br>
-Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market. Activity>6 has no direction: + = better than the market
+Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market. Activity>6 has no direction, so a rise or a fall after it is neither right nor wrong: `–`
+
+**`(old)`**<br>
+Activity>6 and Oversold recorded by a version before 0.1.42. Their rules were different, so they have a line of their own
 
 Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
 
@@ -1484,7 +1487,7 @@ writes `<key>` or `<token>` instead, also inside error messages of libraries, so
   message says when it was written, and one older than 24 hours is dropped with an `ERROR` line. Kept messages
   are lost when CaSa stops, with one exception: alarms, infos, plan alerts and date reminders stand in the folder
   `outbox` until Telegram has confirmed them. They are sent first after the next start ("Sent late: written at …,
-  CaSa was restarted before it could be sent") and tried for 7 days; then one message names what was given up.
+  CaSa was restarted before it could be sent") and tried for 7 days; then one message names what was given up. A loss limit alarm is never given up.
 - If CaSa stops at the very moment a message is being sent, nobody can say whether it arrived: Telegram cannot be asked. The
   message then comes again with the note "Sent again: … CaSa stopped while it was being sent, so you may have it already".
 - Two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line.
@@ -1532,7 +1535,7 @@ the name of the file and send `/restart`.
 **Files CaSa builds again.** `strategy.txt` and `ai_prompt.txt` are created again when they are missing. A
 deleted file in `hourly_bars` is loaded again at the next chart. Without `plan_meta.json` only the Guide's
 comparison with the saved plan is missing. If `sent_alarms.json` is missing or damaged, an alarm of the day can
-come once more. Without the folder `outbox` an alarm that still waited for Telegram when CaSa stopped is not sent; a
+come once more, and the loss limit is checked for today only, not for the days before. Without the folder `outbox` an alarm that still waited for Telegram when CaSa stopped is not sent; a
 damaged file in it is named once in Telegram and kept with the ending `.unreadable`. A deleted
 `version_history.csv` begins again with the version that runs.
 

@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Loss limit:** the alarm is no longer lost when CaSa was off, had no prices or could not send it. The next daily analysis checks the closes since the last check, up to 7 days back. Still below the limit: the alarm names the day. Recovered: one late note. Longer than 7 days: one message names the unchecked days. After this update a position that is already below your limit and was never reported sends one alarm
+- **Loss limit:** the alarm is kept until Telegram has it, also after 7 days without Telegram
+- **Alarm journal:** Activity>6 has no direction and shows no result any more. Before, a rise after it counted as a success. Entries of Activity>6 and Oversold from before 0.1.42 have a line of their own; the file is unchanged
+
 ### Documentation
 
 - [Glossary](docs/glossary.md): 16 entries end with **Read more**, a link to the article on Wikipedia, and say where the article differs from CaSa
