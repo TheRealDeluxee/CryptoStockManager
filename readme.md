@@ -132,6 +132,16 @@ What a signal does give you: you learn that something happened, with the context
 
 The method and the result per alert: [Do the alerts predict anything?](docs/backtest.md)
 
+## How AI is used in CaSa
+
+**CaSa works completely without AI.** Figures, charts, situations and alarms are calculated by fixed rules. You need no AI account and no AI key, and no alarm depends on an AI.
+
+**Optional, only when you start it**<br>
+The Guide, the Strategy check, the Strategy Builder and the Screening Guide use an AI. With **Guide (API)** the answer comes to Telegram, marked "AI-generated". With a file, the AI app you give it to answers. A plan you save from an answer is watched by the same fixed rules; its note is still the AI's wording. [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers)
+
+**How CaSa is made**<br>
+The author develops CaSa with the help of AI. The program code and the text on these pages contain AI-generated content, and both can contain mistakes. Found one? [Report it](https://github.com/TheRealDeluxee/CryptoStockManager/issues).
+
 ## Privacy and costs
 
 **Your data**<br>
@@ -249,6 +259,7 @@ You get these with the next stable version, or now with the test version.
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 - Before every use of an AI a short notice says what can be wrong and where your data go. Choosing the language of the answer is your yes.
+- An answer of the Guide in Telegram is marked as AI-generated, and a new section says where CaSa uses AI and where not.
 - Charts and tables name where their data come from, with links to the providers in the message below.
 - CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
 - The price scale of cheap assets shows enough decimals.

@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b8] – 2026-12-26 (beta)
+
+### Added
+
+- **AI-generated** stands above every answer of the Guide (API)
+- Readme: section "How AI is used in CaSa"; the glossary and the pages on alerts, situations, backtests and the comparison say at the top that they contain AI-generated content
+
 ## [0.1.44b7] – 2026-12-26 (beta)
 
 ### Changed

@@ -1051,6 +1051,7 @@ The two Record buttons stay after saving.
 <details>
 <summary>The answer in detail</summary>
 
+- **AI-generated** stands above the answer: the text comes from an AI and can be wrong. Check important figures.
 - **At a glance** starts with `Opportunity:` Attractive, Balanced, Unattractive or Insufficient data. That is the
   Guide's rating for the next three months. With a [risk profile](configuration.md#risk-profile) a second line says whether a
   purchase fits it (with Guide (File) it reads `Profile fit:` and CaSa cannot check it). For a single company

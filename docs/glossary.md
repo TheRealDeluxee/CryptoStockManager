@@ -2,6 +2,8 @@
 
 [← Back to the README](../readme.md)
 
+*This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
+
 Tap an underlined term in Telegram to jump straight to its explanation. Open the calculation at the end of an entry if you want to check the maths. You do not have to read this page from top to bottom: look up one term when it appears in a message, and you learn them along the way.
 
 **Why is my RSI green at 45?** The number measures recent gains against losses. The bar rates it: 45 is low for this asset, and a low RSI is rated positive. So the bar is long and green. [See the example](#rsi14).

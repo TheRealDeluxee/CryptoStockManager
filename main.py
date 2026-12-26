@@ -38,7 +38,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.44b7"
+VERSION = "0.1.44b8"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -4174,7 +4174,7 @@ class CryptoStockManager:
         text = re.sub(r'(?im)^[\s*_>#-]*Profile fit[*_]*\s*:.*\n?', '', text)   # it stands in "At a glance"
         text = re.sub(r'(?im)^[\s*_>#-]*Strategy fit[*_]*[ \t]*:.*\n?', '', text)
         text = with_glance(text, glance)   # CaSa's own figures below the short verdict
-        head = f"<b>🤖 Guide: {html.escape(name)}</b>\n"
+        head = f"<b>🤖 Guide: {html.escape(name)}</b>\n{func.AI_LABEL}\n\n"
         if not block.strip():   # no plan suggested (e.g. "No plan: the chance is poor")
             kept = cl.guide_plan_reason(answer, 'Plan unchanged')
             journal('unchanged' if kept else 'none', kept or cl.guide_plan_reason(answer, 'No plan'))

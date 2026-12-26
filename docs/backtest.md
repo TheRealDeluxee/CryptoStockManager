@@ -2,6 +2,8 @@
 
 [← Back to the README](../readme.md)
 
+*This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
+
 This page answers one question: how reliable are CaSa's signals? The first two sections give the answer and the
 few statistical words in plain language; they are enough for most readers. The sections after them show the
 method, every result, the limits and the research, for readers who want to check it.

@@ -2,6 +2,8 @@
 
 [← Back to the README](../readme.md)
 
+*This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
+
 This page shows how to read a message from CaSa and what you can conclude from it. It takes one complete alarm
 and explains it line by line, then shows how to read several figures together. If you are new, read up to
 [Reading figures together](#reading-figures-together); the folded parts hold the rules and special cases for

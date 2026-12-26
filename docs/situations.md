@@ -1,5 +1,7 @@
 # Situations from 1 to 31
 
+*This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
+
 Every daily message names the situation of the price, with a fixed number. Look up your number here: what has happened, what could follow from it, and what to watch next.
 
 **An example.** `Situation (beta): No. 9 Breakout`. Number 9 always means the same, today and in a year. The figures, the first day and the phase of the price stand in the folded part of the message, in the block **Situation**. When nothing special has happened, the line names the phase: `No. 25 Sideways phase`.

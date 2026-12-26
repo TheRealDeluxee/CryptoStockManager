@@ -2,6 +2,8 @@
 
 [← Back to the README](../readme.md)
 
+*This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
+
 This page shows what CaSa does differently from other tools, and where other tools are better. In a hurry? Read
 [Which tool fits you?](#which-tool-fits-you). The two large tables and the method behind the grades follow for
 readers who want to check each grade.
@@ -9,7 +11,7 @@ readers who want to check each grade.
 **CaSa next to seven open-source projects from GitHub and eight commercial apps, graded by seven criteria. CaSa itself is
 not ranked, because its own author gave the grades.**
 
-> **About this comparison.** This is CaSa's own comparison, written by CaSa's author in the style of a consumer
+> **About this comparison.** This is CaSa's own comparison, made by CaSa's author with the help of AI, in the style of a consumer
 > product test. It is not a test by an independent testing organisation. The criteria and their weights follow what
 > CaSa is made for: a private investor with stocks, ETFs and crypto who wants to be alerted, understand why, keep to
 > a plan and check the results. Tools made for another job score lower here without being bad tools; their

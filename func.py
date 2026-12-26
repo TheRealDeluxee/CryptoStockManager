@@ -5427,6 +5427,9 @@ AI_NOTICE = ("<b>⚠️ AI notice</b>\n"
 AI_NOTICE_FILE = ('your settings and earlier chats', 'When you upload the file, personal financial data can go to the provider of the AI.')
 AI_NOTICE_API = ('and on what it finds on the web', 'CaSa sends your data to Anthropic, also about your position, and the request costs money.')
 
+# Above every answer of an AI that CaSa shows itself (the user, 26/12/2026; EU AI Act, Article 50: docs/dev/decisions.md).
+AI_LABEL = '<i>AI-generated · May contain errors. Verify important figures.</i>'
+
 
 def ai_notice(api=False, question=True):
     """The notice before an AI is used (Telegram HTML). api: CaSa sends the request itself. question: False below a file that comes by itself."""
