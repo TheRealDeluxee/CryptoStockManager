@@ -148,7 +148,7 @@ Ideas that are only built when a test or a precondition allows it.
   version can each come with sound, without sound or not at all: `/notifications` → **Reports**. There the strategy check can also be
   switched on as a monthly file.
 - [x] **Updates in Telegram:** a daily check for a new version and `/update`. On the CaSa image one tap installs it, and while a test version
-  runs, one button goes back to the stable version.
+  runs, one button goes back to the stable version. A new version that cannot be loaded is taken back by itself.
 - [x] **Tested package versions:** when a Python package is not the tested version, `/status` says so and offers a
   button that installs the tested ones (CaSa image).
 - [x] **Report a problem:** the command `/report` opens the bug report form on GitHub with your version filled
@@ -159,7 +159,7 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **The Guide:** a button below a message asks Claude for an assessment in plain language. It rates the
   situation for the next three months (Attractive, Balanced, Unattractive or Insufficient data), looks back at
-  its earlier answer and your plan, and its plan can be saved with one tap. Without a Claude key the request
+  its earlier answer and your plan, and its plan can be saved with one tap. A plan pasted from an AI app is shown first, too. Without a Claude key the request
   comes as a file for any AI chat, which then answers like a magazine article.
 - [x] **Risk profile:** cautious, balanced or risk-taking. The Guide's answer says in a line of its own whether a purchase fits it.
   CaSa works out the potential/risk ratio of a purchase today and after a breakout for it.
@@ -255,8 +255,8 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
 - [x] **No alarm lost in a restart:** an alarm, plan alert or date reminder stays in the folder `outbox` until Telegram
-  has confirmed it, for up to 7 days (a Loss limit alarm without this limit). If CaSa restarts while Telegram cannot be reached, the message follows afterwards. Only when CaSa stops
-  while a message is being sent can it come twice; it then says so. The Loss limit is also made up for after up to 7 days without an
+  has confirmed it, for up to 7 days (a Loss limit alarm without this limit). If CaSa restarts while Telegram cannot be reached, the message follows afterwards. It can come twice when CaSa stops
+  while it is being sent or Telegram does not confirm its chart; it then says so. A chart that cannot be sent holds no other message back. The Loss limit is also made up for after up to 7 days without an
   analysis.
 - [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or
   failing, and `/status` as a system check that names each issue with what to do.

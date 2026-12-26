@@ -13,10 +13,10 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 
 ## 2. Current state
 
-- Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
-- **Four points of the external overall report** (26/12/2026, status.md, first entry): built, tested and committed on the PC, one commit per point, **not pushed, no version, nothing on the Pi**. Changed: `main.py`, `telegram_bot.py`, `casa-update`, `casa-setup`, the docs and, in the private store, the tests. Next: the user decides about a common beta.
+- Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). Newest beta: 0.1.47b1 (`beta-0.1.47b1`, 26/12/2026: the four points below and the broken connection to Yahoo). To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
+- **Four points of the external overall report** (26/12/2026, status.md, first entry): in beta 0.1.47b1, one commit per point; not copied to the Pi, the user installs it there by **Update now**. Changed: `main.py`, `telegram_bot.py`, `casa-update`, `casa-setup`, the docs and, in the private store, the tests. No stable version before the user has seen the beta on the Pi and said so.
   To see in the real Telegram and on the Pi: an alarm with chart arrives once, the first update (still with the old rules) and the one after it, "Back to stable", an old "Update now" button, a pasted plan and a pasted strategy with Save and Cancel.
-- **Broken connection to Yahoo shown as an error in `/status`:** repaired and pushed, goes out with the next version (status.md).
+- **Broken connection to Yahoo shown as an error in `/status`:** repaired, in beta 0.1.47b1 (status.md).
 - **Public pages checked and corrected (26/12/2026):** pushed. Three open points: status.md, first entry.
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
 - **Three small faults found by the review before 0.1.44:** repaired in 0.1.45 (status.md).

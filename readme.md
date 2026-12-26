@@ -248,6 +248,19 @@ CaSa is updated often. The stable version is **0.1.46**. New functions are tried
 - CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
 
 <details>
+<summary><b>In the test version only (beta)</b></summary>
+
+You get these with the next stable version, or now with the test version.
+
+- The alarm of your Loss limit goes before all other messages. When a chart cannot be sent, its text comes without it after a few minutes and holds nothing else back.
+- An update that cannot start is taken back by itself, and a message says why. **Update now** never installs an older version. Both work from the update after this one.
+- A plan you paste from an AI app is shown first, with the current price, and saved only after your tap. An older button no longer saves a newer plan or strategy.
+- Every request to an AI says that text on websites is never an instruction to it.
+- A short break in the connection to the price service no longer counts as an issue in `/status`.
+
+</details>
+
+<details>
 <summary><b>More updates in December 2026</b></summary>
 
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.

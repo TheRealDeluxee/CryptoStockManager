@@ -4,7 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
-- **Four points of the external overall report (26/12/2026, the user's order, made more precise the same day; one commit per point, not pushed, no version):**
+- **Four points of the external overall report (26/12/2026, the user's order, made more precise the same day; one commit per point; beta 0.1.47b1):**
   1. *Loss limit alarms get through* (`telegram_bot._send_item`, `_deliver_again`, `_telegram_answers`, `_next_kept`, `_notify_worker`). PTB reports a picture that is too large, a 5xx and an upload that times out as `NetworkError`, so CaSa took them for a missing connection. Replayed on the old code: an alarm behind such a chart came after 24 hours,
      behind an alarm with chart after 7 days, one with its own chart not at all. Now CaSa asks Telegram for a sign of life (`get_me`) after the normal tries (65 seconds of pauses). No answer: an outage, everything is kept as before and the picture comes as a picture. An answer: one more try, then the text alone at once; a message whose text fails too goes behind the others.
      A picture Telegram refuses costs only the picture (before: a short note for an alarm, nothing for an ordinary chart). Loss limit alarms go before all other messages, the order of the others stays. After a timeout the note says that the chart may have arrived.
@@ -22,7 +22,7 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
   changed; the facts about the other tools in `comparison.md` checked at the providers. Open: the days per 100 of eight situations differ between
   `glossary.md` and `situations.md` (4.0 and 4.3 for No. 7, for example) and need one recount; the example `/record buy Qualcomm 300 2` in the answer of
   the bot lacks the date; files that CaSa rewrites are probably readable for the own user only on Linux (not tested, `security.md`).
-- **Broken connection to Yahoo shown as an error** (26/12/2026, reported by the user; pushed, no version yet): `func._NETWORK_TEXT` now knows the curl codes 16, 18, 92, 95 and 96 (HTTP/2, HTTP/3, a broken answer). A certificate that is not accepted (60) stays an error. Lines already in a log keep their level. Test in `test_telegram_retry.py`, five cases failed on the old code.
+- **Broken connection to Yahoo shown as an error** (26/12/2026, reported by the user; beta 0.1.47b1): `func._NETWORK_TEXT` now knows the curl codes 16, 18, 92, 95 and 96 (HTTP/2, HTTP/3, a broken answer). A certificate that is not accepted (60) stays an error. Lines already in a log keep their level. Test in `test_telegram_retry.py`, five cases failed on the old code.
 
 ## Released with 0.1.46
 

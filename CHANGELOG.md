@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b1] – 2026-12-26 (beta)
+
 ### Added
 
 - **Plan from an AI app:** a pasted `/plan_alert` block is shown with the current price first and saved after a tap on **✔ Save**. A line you type yourself is saved at once, as before
