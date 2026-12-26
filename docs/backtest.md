@@ -135,7 +135,7 @@ list is at the end.
   week with one. A market crash is one event, not fifty. Results over 60 days of neighbouring weeks still share
   most of their days; the uncertainty is therefore widened with the standard correction for such series
   (Newey & West 1987).
-- **A hurdle that grows with every attempt.** About 220 variants have been tried so far, and each is in a public
+- **A hurdle that grows with every attempt.** About 320 variants have been tried so far, and each is in a public
   list. The more you try, the better the winner must be to count as more than luck. Three checks have to agree:
   the deflated Sharpe ratio (Bailey & López de Prado 2014), the probability of backtest overfitting (Bailey et
   al. 2017) and a comparison with randomly chosen days (the permutation test in Aronson 2006).
@@ -217,9 +217,9 @@ the same day. No reliable improvement of the alerts from the phase
 
 **An order of events before a fall: a new high, then unusual activity, then lost momentum, then a fall alert, then the end of the rising phase, all within 30 trading days (the same 209 stocks and ETFs; one order, fixed before anything was counted)**<br>
 The order is common and comes by itself: about one in five rising phases ended this way, in real prices (18 to 22 %)
-as in coin-flip prices (about 20 to 27 %). Afterwards the price did 0.3 to 0.7 points worse in 20 days than other
-stocks in the same phase on the same day, and 0.5 to 2.1 points worse in 60 days: below the hurdle of 1 and 1.5
-points in every part of the data. On average it stood higher than before. The order added nothing to a fall alert
+as in coin-flip prices (about 21 to 27 %). Afterwards the price did 0.3 to 0.7 points worse in 20 days than other
+stocks in the same phase on the same day, and 0.5 to 2.1 points worse in 60 days. The hurdle was 1 and 1.5
+points in every part of the data; only one part passed it, and only for 60 days. On average it stood higher than before. The order added nothing to a fall alert
 alone, and it comes late: when the phase ends, the price is already 5 to 6 % below its high. No early warning
 
 ## What this result can and cannot say
@@ -269,7 +269,7 @@ The result is not a surprise. It is what the literature predicts for signals of 
 ## Conclusion: what CaSa is for
 
 **An alert is not a recommendation.** It is a notice that something changed in an asset you care about. That is
-why every alert that points up or down ends with the same sentence: *"Not a buy decision: no proven edge in the backtest. More
+why every alert that points up or down ends with a reminder, for example: *"Not a buy decision: no proven edge in the backtest. More
 information: 🤖 Guide. You decide."*
 
 **The Guide is the next step, not the answer.** One tap gives you the research an alert cannot: the company's
@@ -283,7 +283,7 @@ you, and CaSa says so instead of pretending otherwise.
 day to know whether something happened. If nothing arrives, nothing needs you. If something arrives, you know
 what, you can read up on it in a minute, and you decide with a clear head. Looking less often is itself a good
 habit (Larson et al. 2016), and because alerts can push investors towards more risk (Arnold et al. 2022), CaSa
-sends few of them and ends each one with the reminder above. CaSa cannot tell you the future. It can take away the stress of watching and of
+sends few of them and ends each signal that points up or down with such a reminder. CaSa cannot tell you the future. It can take away the stress of watching and of
 not knowing what is going on.
 
 ## Sources

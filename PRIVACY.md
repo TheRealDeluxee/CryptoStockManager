@@ -23,7 +23,7 @@ This page describes how the program works. It is not legal advice.
 You run CaSa, you choose the services and the keys, and you decide what you record. Your data is under your control
 
 **The CaSa project**<br>
-Publishes the program. It never receives, stores or sees the data of your installation
+Publishes the program. CaSa sends it no data of your installation. It sees only what you send yourself, for example a report on GitHub
 
 **Telegram, Yahoo, CoinGecko and the others**<br>
 Each receives what the list below names and handles it under its own privacy policy
@@ -105,12 +105,12 @@ Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
 **Yahoo Finance** (Yahoo International Limited, Ireland)<br>
 The symbols of your stocks, ETFs, commodities and indices; for some cryptocurrencies (e.g. Bitcoin and Ethereum) their symbols too<br>
-When: Every analysis, at night for the risk class, for a Guide request, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, at night for the risk class and the comparison list, for a Guide request, and at `/status` and `/report`<br>
 Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
 
 **CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
 The names of your cryptocurrencies; your CoinGecko key if you entered one<br>
-When: Every analysis, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, and at `/status` and `/report`<br>
 Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
 
 **Binance** (public market data, no account)<br>

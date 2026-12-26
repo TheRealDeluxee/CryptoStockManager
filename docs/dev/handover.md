@@ -14,7 +14,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). No newer beta. To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
-- **Broken connection to Yahoo shown as an error in `/status`:** repaired and pushed, goes out with the next version (status.md, first entry).
+- **Broken connection to Yahoo shown as an error in `/status`:** repaired and pushed, goes out with the next version (status.md).
+- **Public pages checked and corrected (26/12/2026):** pushed. Three open points: status.md, first entry.
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
 - **Three small faults found by the review before 0.1.44:** repaired in 0.1.45 (status.md).
 - `pip-audit` 26/12/2026: Pillow 13.0.0, CVE-2026-137940 (ImageMath, crafted TIFF), no newer version yet; CaSa does not use ImageMath and opens no foreign pictures.

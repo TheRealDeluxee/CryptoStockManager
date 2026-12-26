@@ -48,7 +48,7 @@ If the text fits several assets, CaSa names them and asks for the symbol. If a s
 same symbol or name, add the word `stock` or `crypto` after the asset in `/analyse`, `/smart_alert`,
 `/record buy`, `/record sell`, `/ai_prompt` and `/ai_api_guide`.
 
-If CaSa does not find the asset, it says so and shows your assets as buttons instead.
+If CaSa does not find the asset, it says so. Most commands then show your assets as buttons.
 
 Numbers can be written with a point or a comma (`312.15` or `312,15`). Dates are written `DD/MM/YYYY`.
 
@@ -135,7 +135,7 @@ the asset in the same line it starts at once:
 chart of the last 100 days, the line "In short", Chart Activity, the Situation, for stocks the Company line, the
 Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
-Below the chart are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
+A long text follows the chart as its own message. Below it are the same buttons as below an alarm: **🤖 Guide (File)**, with a Claude API key also
 **🤖 Guide (API)** (see [AI Guide](#ai-guide)). Only here there are also **Yearly chart** and **Hourly chart**.
 
 <details>
@@ -447,7 +447,8 @@ Several dates at once: the asset, then one date per line.
 
 - The dates block of a Guide answer can be pasted as it is, also when Telegram shows it as code. It starts with
   `/event_alert <symbol>`.
-- A day on which the asset already has an event is skipped. CaSa lists each date with its result.
+- When you send several dates at once, a day on which the asset already has an event is skipped, and CaSa lists each date
+  with its result. A single date is saved in addition.
 - A date in the past is rejected. For a date today there is no reminder (reminders come one day before). For a
   date tomorrow the reminder and the daily analysis follow right away.
 - The dates are saved in `events.ini` ([Configuration](configuration.md)).
@@ -602,7 +603,8 @@ The full position as a sale today, after confirmation. Without an amount the cur
 
 - The one-line forms save no price per unit and no wallet. Use the buttons when you want the fee and the wallet
   recorded.
-- If values are missing, CaSa starts the step-by-step input instead.
+- If values are missing, CaSa starts the step-by-step input instead. With a name of several words a missing date gives an
+  error, and nothing is saved.
 - A date in the future is rejected.
 - `/record` followed by another word answers "Unknown: …" and shows the three buttons.
 - `/buy`, `/sell` and `/sellall` do the same as `/record buy`, `/record sell` and `/record sellall`.
@@ -764,7 +766,7 @@ To get the file once a month by itself, switch it on under `/notifications` → 
 ### `/plan_alert`
 
 A trading plan for one asset: a buy zone, a sell zone and a stop. CaSa watches the prices and tells you when the
-price turns up again after your buy zone, reaches your sell zone or closes below your stop. A stop in CaSa is a message after the daily close, not an order at your broker. When exactly a plan
+price turns up again after your buy zone, reaches your sell zone (only for an asset you hold) or closes below your stop. A stop in CaSa is a message after the daily close, not an order at your broker. When exactly a plan
 sends a message: [Features](features.md#investment-planning).
 
 ```
@@ -1278,7 +1280,7 @@ Tested with free requests that use no tokens, for Claude also the name of the mo
 **Analyses**<br>
 One line for each: the last run and how many assets were analysed, for example `Stocks daily · 21:05 · 3/3`, with the date when it was not today. Before the first run since the start: `next run` and its time. ⚠ when an asset failed or a run is overdue. Stocks are analysed Monday to Friday, so a weekend is no delay
 
-**Watchlist**<br>
+**Watchlist**, **Too many assets**<br>
 Only as an issue: when no asset is watched, because CaSa then analyses nothing and sends no signals, or when there are more than the free data services allow
 
 **Prices**<br>
@@ -1291,7 +1293,7 @@ Every night CaSa loads the risk classes of your assets, for example `Night data 
 Whether the last run of every job worked since CaSa started, for example the evening summary, the date reminders, the hourly check of your plans and the update check. An issue names the job and its time
 
 **Computer**<br>
-⚠ with less than 1 GB of free disk space, from 1 GB of memory used by CaSa, from 90 % CPU load, from 80 °C (Raspberry Pi), or when CaSa cannot write to its folder
+⚠ with less than 1 GB of free disk space, from 1 GB of memory used by CaSa, from 90 % CPU load, from 80 °C (Raspberry Pi). When CaSa cannot write to its folder, the issue is called **Files**
 
 **Journals**<br>
 Only when one cannot be read: `alarm_journal.csv` or `guide_journal.csv`
@@ -1358,7 +1360,7 @@ While a beta version runs there, the answer also has the button **↩ Back to st
 switches beta versions off, installs the newest stable version and restarts
 ([Configuration](configuration.md)).
 
-The answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions
+When there is nothing newer, the answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions
 ([Configuration](configuration.md)). Where CaSa cannot update itself, the message names the way instead:
 `casa-update` on the Pi, otherwise the new files from GitHub (on Windows start `install_casa.bat` again, see
 [Installation](installation.md)).

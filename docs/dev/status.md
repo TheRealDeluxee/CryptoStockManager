@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **All public pages checked against the program (26/12/2026, asked for by the user; pushed):** about 45 statements corrected in 13 pages, no code
+  changed; the facts about the other tools in `comparison.md` checked at the providers. Open: the days per 100 of eight situations differ between
+  `glossary.md` and `situations.md` (4.0 and 4.3 for No. 7, for example) and need one recount; the example `/record buy Qualcomm 300 2` in the answer of
+  the bot lacks the date; files that CaSa rewrites are probably readable for the own user only on Linux (not tested, `security.md`).
 - **Broken connection to Yahoo shown as an error** (26/12/2026, reported by the user; pushed, no version yet): `func._NETWORK_TEXT` now knows the curl codes 16, 18, 92, 95 and 96 (HTTP/2, HTTP/3, a broken answer). A certificate that is not accepted (60) stays an error. Lines already in a log keep their level. Test in `test_telegram_retry.py`, five cases failed on the old code.
 
 ## Released with 0.1.46

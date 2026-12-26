@@ -143,8 +143,8 @@ compare them.
 
 Each of these exists somewhere else. No other tool in this comparison has all six:
 
-1. **One message says it all.** The alert, the chart, the reason in plain words and buttons to act (record a buy,
-   ask the AI) arrive together in one Telegram chat. The same chat controls CaSa.
+1. **One message says it all.** The alert, the chart, the reason in plain words and a button to ask the AI (below a plan alert also
+   one to record the trade) arrive together in one Telegram chat. The same chat controls CaSa.
 2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
    ([method, results and references](backtest.md)), and every alarm that points up or down says that none had a proven edge. The loss limit
    and your plan are your own marks, not signals.
@@ -248,7 +248,7 @@ TradingAgents: a session in the terminal is kept and can be continued; needs a m
 TrendSpider: the chat of its assistant Sidekick; 25 free messages a month with every plan
 
 **Yes, in an AI app of your choice**<br>
-CaSa, Guide (File): you upload a file and [ask on in the same chat](commands.md#ask-follow-up-questions)<br>
+CaSa, Guide (File), Strategy check, Strategy Builder and Screening Guide: you upload a file and [ask on in the same chat](commands.md#ask-follow-up-questions)<br>
 getquin: ChatGPT or Claude reads your holdings; its page names follow-up questions. Transactions and allocation need a paid plan
 
 **An AI app can read the data, follow-up questions: not verified**<br>
@@ -398,7 +398,7 @@ provider.
   alerts.
 - **Ghostfolio** – a portfolio tracker as a web app. Transactions on several accounts, total return with dividends,
   checks for risks in the portfolio, import and export. No price alerts or signals in its feature list; an
-  experimental server lets an AI client read the portfolio.
+  experimental server lets an AI client read the portfolio, import activities and update cash balances.
 - **intelligent-trading-bot** – machine-learning signals, mainly crypto. Short Telegram texts with a score; scripts
   for backtests with walk-forward prediction. No portfolio. A framework: models must be trained, set up in
   configuration files and Python.
@@ -411,8 +411,8 @@ provider.
 - **Telegram Crypto Alerts** – crypto price and indicator alerts in Telegram (RSI, MACD, Bollinger Bands, averages;
   prices from Binance). Its README says nothing about what the indicator alerts are worth. No portfolio, no AI.
 - **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
-  ring, infos arrive silently. Every price signal backtested and each message says whether it had an edge (none had a
-  proven one); journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
+  ring, infos arrive silently. Every price signal backtested, and every alarm that points up or down says that none had a
+  proven edge; journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
   dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
   installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 
@@ -559,8 +559,8 @@ free with an account; the page names no price for Agentic Investing, and the AI 
 - **TrendSpider** – automatic chart patterns and trend lines, mainly US stocks. 10 to 400 alerts that expire after
   30 to 365 days; backtests of your own rules built in. We found no tracking of your own buys on its plan page.
   An AI assistant with 25 messages a month.
-- **getquin** – a portfolio app with broker sync for many providers. AI agents explain return, risk, dividends and
-  costs of your holdings (Premium and Wealth), and ChatGPT or Claude can read them. No price alerts you set yourself, only automatic push messages on
+- **getquin** – a portfolio app with broker sync for many providers. An AI analysis of your
+  portfolio comes with Premium, unlimited use of its AI agents with Wealth, and ChatGPT or Claude can read them. No price alerts you set yourself, only automatic push messages on
   large moves (its help page).
 - **Parqet** – a portfolio tracker in German. Split by sector, region and currency, an X-ray, a dividend
   calendar, automatic sync with your broker; your portfolio can be connected to Claude or ChatGPT. No price alerts
@@ -618,7 +618,8 @@ offer, or that we found nowhere on its pages, counts as poor (5.0), because the 
 devaluations were used. The price is listed but not part of the quality rating.
 
 **Limits.** Graded from documentation, plan and help pages, press releases and source code, not from weeks of use.
-Prices as shown on 20/12/2026, rounded. CaSa is graded by its own author, so it has no quality rating and no rank. Every release of any
+Prices as shown on 20/12/2026, rounded. Checked again on 26/12/2026: the prices of TradingView, TrendSpider, Parqet, getquin and
+Finanzfluss Copilot; Simply Wall St and Seeking Alpha show no prices on their pages. CaSa is graded by its own author, so it has no quality rating and no rank. Every release of any
 tool can change the facts.
 
 **Next:** [Do the alerts predict anything? What the backtest says](backtest.md)

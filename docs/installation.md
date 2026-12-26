@@ -363,9 +363,9 @@ Open `data\assets.ini` on the drive (an example with Bitcoin, Ethereum and Rhein
 (the format: [Configuration](configuration.md)), save and send `/restart` to the bot. Later `/new_asset` in
 Telegram adds an asset without opening the file.
 
-**Moving from an earlier installation:** copy your `config.ini`, `assets.ini`, `transactions.csv`, `events.ini`,
-`planalert.ini` and `alarm_journal.csv` into the folder `data` on the drive and send `/restart` – stop CaSa on the
-old device first (only one CaSa per Telegram bot).
+**Moving from an earlier installation:** stop CaSa on the old device first (only one CaSa per Telegram bot). Then copy
+everything from its folder `data` into the folder `data` on the drive and send `/restart`. A very old CaSa has these files
+next to `main.py`.
 
 ### Daily use on the Pi
 
@@ -435,7 +435,7 @@ Send `/demo`. CaSa asks after how many seconds the sample should come: tap **10 
 
 You should now see the answer `Demo alarm in about 30 seconds. …`, and after that time an alarm for Apple with its
 real chart and figures of the day. Its first line says **Demo – not a real signal**: the trigger shown did not
-happen. Nothing of yours appears in it, and the two Guide buttons below it only explain what they would do (no
+happen. Nothing of yours appears in it, and the Guide buttons below it (one, or two with a Claude API key) only explain what they would do (no
 file, no paid request).
 
 This is what a real alarm looks like. How to read it: [Understanding alerts and charts](alerts.md).
@@ -562,7 +562,7 @@ Check the internet connection and start `install_casa.bat` again. The window add
 Close the CaSa window and start `install_casa.bat` again
 
 **`Setup cancelled.`**<br>
-You closed a question. Start `install_casa.bat` again at any time
+You answered `n` to `Install CaSa?` or pressed Ctrl+C. Start `install_casa.bat` again at any time
 
 **`The setup could not be started.`**<br>
 The setup program could not be prepared; the window names no reason. Start `install_casa.bat` again. A freshly downloaded file rules out a damaged one

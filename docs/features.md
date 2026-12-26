@@ -216,12 +216,12 @@ yours.
 
 | You can | How |
 |---|---|
-| record a buy or a sale | `/portfolio` → **Transactions**, `/record`, or the buttons below an alert |
+| record a buy or a sale | `/portfolio` → **Transactions**, `/record`, or the buttons below a plan alert |
 | see today's profit and loss per position | `/portfolio` → **Profit and loss**, and every evening by itself |
 | look through your transactions | `/portfolio` → **Transactions** |
 
-**Every evening (19:00)** one message with two images arrives: all your assets by sector with today's change (at the weekend only crypto), and the
-profit and loss of your positions with a total row. `/screening` shows the first table again at any time; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
+**Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and all your assets by sector with
+today's change (at the weekend only crypto). `/screening` shows the table of all assets again at any time; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>
@@ -259,7 +259,7 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
 - **Trading result:** realised profit or loss per week in full colour, one part per sale. The separate column "Now"
   shows in light colour the gains and losses of your open positions since you bought them, if sold today. Below it a short statement: fees,
   dividends, net result, capital tied up, return.
-- **Holding period:** the amount held longer than one year is shown (tax-relevant for crypto in Germany).
+- **Holding period:** for crypto, the amount held longer than one year is shown (tax-relevant in Germany).
 - The results of the last daily analysis are kept over a restart: **Profit and loss** in `/portfolio` works right away.
 
 </details>
@@ -311,7 +311,7 @@ More: [strategy.txt](configuration.md#strategytxt), [planalert.ini](configuratio
 <details>
 <summary>When exactly does a plan send a message?</summary>
 
-CaSa checks your buy and sell zones every hour. Each message comes with the chart and figures of the daily
+CaSa checks your buy and sell zones every hour (stocks Monday to Friday from 08:00 until midnight). Each message comes with the chart and figures of the daily
 analysis and depends on whether you hold the asset.
 
 **Buy zone**<br>
@@ -460,7 +460,7 @@ and no tests, and knowing the terms is no promise of better returns.
 
 | What | How |
 |---|---|
-| **Quarterly results** of your stocks | Automatic: a reminder one day before, with the analysis of the day. Nothing to set up |
+| **Quarterly results** of your stocks with `on` in `assets.ini` | Automatic: a reminder one day before, with the analysis of the day. Nothing to set up |
 | **Your own dates**, such as a central bank meeting | `/event_alert`, or the button 📅 Save dates below a Guide answer |
 
 Reminders arrive on the day before, at 08:00 unless you set another time. More: [events.ini](configuration.md#eventsini-optional).
@@ -468,7 +468,7 @@ Reminders arrive on the day before, at 08:00 unless you set another time. More: 
 <details>
 <summary>Limits of the dates</summary>
 
-Results dates come from Yahoo, for all stocks in the alarm analysis; ETFs have none. Right after a report Yahoo
+Results dates come from Yahoo, for all stocks with `on` in `assets.ini`; ETFs have none. Right after a report Yahoo
 often does not know the next date yet; CaSa picks it up as soon as it is announced. Some stocks have no date on
 Yahoo. Dates from a Guide (File) answer are saved by pasting its dates block into the chat.
 

@@ -8,7 +8,7 @@ part. Which data goes to which service is on its own page: [Privacy](../PRIVACY.
 **In short**
 
 - CaSa answers only your own Telegram chat.
-- Your keys are in one file on your computer and are replaced in the log and in messages.
+- Your keys are in one file on your computer and are replaced in the log, in alarms and in error texts.
 - Every connection to a service on the internet is encrypted.
 - Your files are plain text and **not encrypted**. Whoever can open your computer, your Raspberry Pi or its network
   share can read them.
@@ -23,10 +23,10 @@ security auditor.
 A command, a button or a text is answered only when it comes from the chat in `config.ini`. Anything else is ignored and noted once in the log, with the last three digits of the other chat id
 
 **Keys in one place**<br>
-The bot token and the optional CoinGecko and Claude keys are only in `config.ini`
+The bot token and the optional CoinGecko and Claude keys are in `config.ini`, and in its copy `config.ini.bak` if CaSa has converted the file
 
 **Keys replaced**<br>
-In the log, on the console and in every message to Telegram a key or token is replaced by `<key>` or `<token>`, also inside an error text
+In the log, on the console, in alarms and in error texts a key or token is replaced by `<key>` or `<token>`. A text you wrote yourself, for example your strategy, is shown as it is: never put a key there
 
 **Encrypted connections**<br>
 Requests to services use `https` with a checked certificate and a time limit

@@ -50,7 +50,7 @@ Runs on your own computer or a Raspberry Pi, which has to be on to watch the mar
 
 The stock is up 4% today. Is now a good time to sell? [See how to ask a follow-up question.](docs/commands.md#ask-follow-up-questions)
 
-A simplified example with made-up prices: €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold. CaSa checks after the close in Asia (09:30), Europe (17:45) and the USA (22:30) and writes only when a signal you chose appears. You can [change the times](docs/configuration.md) and read the messages when it suits you.
+A simplified example with made-up prices: €78 is the sell zone of a [plan](docs/commands.md#plan_alert) for a stock you hold. CaSa checks the zones of a plan every hour (stocks Monday to Friday from 08:00) and looks for signals after the close in Asia (09:30), Europe (17:45) and the USA (22:30). Regular reports come too, until you switch them off. You can [change the times](docs/configuration.md) and read the messages when it suits you.
 
 ## What CaSa does for you
 
@@ -127,7 +127,7 @@ Use them as a reason to look, not as advice. CaSa's signals were tested on ten y
 
 What a signal does give you: you learn that something happened, with the context to judge it. An alarm journal records every alarm and reports each month how the price moved afterwards compared with the market.
 
-- Prices come from free sources and can be a day late. Signals use the closing prices of finished trading days, for cryptocurrencies also hourly prices.
+- Prices come from free sources and can be a day late. Signals use the closing prices of finished trading days, for cryptocurrencies also hourly prices. Your Loss limit and the zones of a plan use the current price.
 - Stocks are analysed three times a day, cryptocurrencies also every hour.
 
 The method and the result per alert: [Do the alerts predict anything?](docs/backtest.md)

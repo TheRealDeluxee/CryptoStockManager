@@ -189,6 +189,7 @@ of the analysis: the last 100 finished trading days (`100h` in the hourly analys
 | `– worth a look` | an alarm after a rise signal |
 | `– review your position` | an alarm after a fall signal for an asset you hold |
 | `– a warning` | an alarm after a fall signal for an asset you only watch |
+| `– look at the Situation` | an alarm after unusual activity: it has no direction |
 | nothing | an info: the trigger stays neutral |
 
 **Links to learn from.** The term in the trigger leads to its entry in the [glossary](glossary.md). Below the explanations
@@ -486,7 +487,7 @@ The 5-day trend lines of price and trading volume<br>
 Counts for Chart Activity: yes
 
 **8 · [vsIndex](glossary.md#vsindex)**<br>
-Five days of the stock minus five days of its index (stocks)<br>
+Five days of the stock minus five days of its index (stocks, ETFs and commodities)<br>
 Counts for Chart Activity: no
 
 **9–12 · [Profit, Safety, Growth, Price](glossary.md#profit-safety-price-growth)**<br>
@@ -685,8 +686,8 @@ single line.
 <details>
 <summary>Market comparison: which index, a missing index value, dividends</summary>
 
-Stocks only, information only. The index is the leading index of the home country (e.g. S&P 500, FTSE 100;
-German companies the index they belong to: DAX, MDAX or SDAX, e.g. Lufthansa MDAX; ETFs the MSCI World; or the
+Stocks, ETFs and commodities, information only. The index is the leading index of the home country (e.g. S&P 500, FTSE 100;
+German companies the index they belong to: DAX, MDAX or SDAX, e.g. Lufthansa MDAX; ETFs and commodities the MSCI World; or the
 comparison index you set in `assets.ini`). The sector is the US sector ETF of the company (e.g. Industrials XLI,
 Semiconductors SOXX).
 
@@ -1220,13 +1221,13 @@ AI app may do with a file: [privacy](../PRIVACY.md).
 ## When CaSa sends what
 
 **Every hour**<br>
-Crypto: 100-hour analysis (alarms and infos) and the plans of your cryptos; plans of stocks during trading hours
+Crypto: 100-hour analysis (alarms and infos) and the plans of your cryptos; plans of stocks Monday to Friday from 08:00 until midnight
 
 **08:00**<br>
 Reminder for tomorrow's dates (`events.ini`) and quarterly results, with chart
 
 **09:30, 17:45 and 22:30**<br>
-Daily analysis of all assets with `on` in `assets.ini` (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York
+Daily analysis of all assets with `on` in `assets.ini` and of every asset you hold (stocks Monday to Friday). 09:30: Asian stocks with the current day; 17:45: European stocks after the close of their exchanges; 22:30: US stocks after the close in New York
 
 **19:00**<br>
 Evening summary: ranking and daily profit and loss (P&L)
@@ -1398,7 +1399,7 @@ trades; the last value counts), no rows from the future, a daily high and low ar
 (a missing or implausible one, e.g. a high of three times the close, is replaced by open and close for that day
 only, so the zones and the average daily range keep all other days), the volume (a missing volume stays
 unknown; with more than 4 of the last 20 values missing or 0 the volume signals are off and rated neutral in
-Chart Activity) and the age of the last price. Each finding is one italic line, e.g.
+Chart Activity) and the age of the last price. All findings stand in one italic line, e.g.
 `Data note: 1 doubled day merged (the last value counts).` – at the end of an alarm, below the trigger of
 `/analyse` and plan alerts, in the Guide request and in `/status`. A last price more than 5 working days old is
 named; more than 10 working days (crypto: 2 days) sends no alarms and no Guide request for it, while the chart,
@@ -1578,7 +1579,7 @@ The animation explains the table column by column (one minute, then it starts ag
 - **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
   direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
 - **1D P&L**: today's change in %; `–` when there is no price of today yet, for example on a holiday of the exchange
-- **7D**: change over the last 7 days in %
+- **7D**: change of the straight line that fits the last 7 closing prices best, in %; the price itself can have changed by more or less
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:

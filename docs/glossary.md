@@ -91,7 +91,7 @@ More: [Understanding alerts and charts](alerts.md).
 
 Example: `Trigger: 12 > 26-day average (100d) – worth a look`
 
-The trigger says what happened in the chart and caused the message. The words at the end say what the signal asks
+The trigger says what happened in the chart and caused the message. The words at the end of an alarm say what the signal asks
 of you: "worth a look" after a rise signal, "review your position" after a fall signal for an asset you hold, "a
 warning" for one you only watch. [Activity > 6](#activity--6) has no direction: it says "look at the Situation". It is
 never advice to buy or sell. Several signals of one analysis stand below each other in one message, a silent one with
@@ -168,7 +168,7 @@ Together **10/15 (very unusual)**. If low counted as minus and high as plus, the
 
 - The signal [Activity > 6](#activity--6) comes when the number rises above 6, on days up and down. It asks for nothing else.
 - The signal [Oversold](#oversold) needs a day above 6 with figures that point down, and within ten days a turn upwards.
-- An alarm is marked as important when the number is above 6 and the figures point the same way as the signal.
+- Positive-5, Cross-EMA Sell and the Loss limit are marked as important when the number is above 6 and the figures point the same way as the signal.
 
 **The trap.** Reading 12 as "80% chance" or as a grade. It is neither: CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number. Look closer instead: read the line [Situation](#situation) first, then the lines 3 to 7.
 
@@ -269,8 +269,6 @@ On about 61 of 100 days no event has happened. The line then names only the newe
 
 When the phase is not known either, the line says `no situation detected`, for example for crypto, which CaSa analyses by closing prices only.
 
-**Is "no clear new low" a bottom?** It can become one. Nobody knows it on that day: in CaSa's test about half of these falls and rises went on later. It is a reason to look closer, not a reason to buy.
-
 **The six main names as pictures.** The left column points up, the right one down.
 
 <p align="center">
@@ -298,7 +296,7 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 **The price made a new high a week ago. Why is that no resistance?** Because nothing has happened there yet. A price counts as an area here once the price has turned at it, or as the highest price of the whole period after 20 days. Otherwise every small dip below a fresh high would be a "failed breakout".
 
-**How long does a name stay?** A breakout, a turn, a strong move, a completed pattern, a failed, lost or held breakout and a higher low stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one stands at the top, and the folded part explains each of them in a line of its own. CaSa keeps them all: [situations.csv](configuration.md#situationscsv-created-automatically).
+**How long does a name stay?** A breakout or a fall below support (also held, confirmed, failed, lost or regained), a turn, a strong move, a completed pattern, a higher low and a lower high stay up to five days, as long as the price still confirms them. All others are named only on days they fit. When several fit, the newest one stands at the top, and the folded part explains each of them in a line of its own. CaSa keeps them all: [situations.csv](configuration.md#situationscsv-created-automatically).
 
 **Read two lines together.** `Chart Activity: 11/15 (very unusual)` and `Situation (beta): No. 7 Turn at support`: a rare day for this asset. The price fell to its support and has left it upwards. The folded part adds how far: `4.2% above support`, and `Phase: No. 24 Falling phase`. The last weeks went down, so this is a move against them. Whether the turn holds is open.
 
@@ -423,7 +421,7 @@ The distance between the Bollinger Bands (20 days) in % of their middle is the s
 ### Activity > 6
 
 The name of a signal in the settings and in the tables (written `Activity>6`). In a message its trigger line reads
-"Unusual chart activity" or, from 10 on, "Very unusual chart activity", and ends with "look at the Situation".
+"Unusual chart activity" or, from 10 on, "Very unusual chart activity". As an alarm it ends with "look at the Situation", as an info (the default for stocks) with nothing.
 
 **What it means.** [Chart Activity](#chart-activity) is above 6 today and was not the day before. 7 is the first value
 called "unusual". Nothing else is asked for: the message comes on days up and down, in an uptrend and in a downtrend. The
@@ -831,8 +829,8 @@ R1 (100 %) and ends with `↑`.
 is yellow.
 
 **When it can mislead.** It is information only: in the backtest a "good" ratio did not lead to better results.
-A price near its resistance is usually a strong one, and a resistance can break. A price near its high has no
-resistance above it: the line then shows `no R1` (near its low: `no S1`) and has no ratio.
+A price near its resistance is usually a strong one, and a resistance can break. At the highest price of the loaded period there is no
+resistance above: the line then shows `no R1` (at the lowest: `no S1`) and has no ratio.
 
 **What happens at a breakout?** Suppose the price is €100, resistance is €106 and support is €97. The ratio is €6 ÷ €3 = **2:1**. It measures distance. It cannot tell you which level will be reached first.
 

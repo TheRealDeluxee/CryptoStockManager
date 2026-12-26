@@ -255,7 +255,7 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **Keep known alarms after a full restart:** sent alarms and today's reminders are kept in `sent_alarms.json`.
 - [x] **No alarm lost in a restart:** an alarm, plan alert or date reminder stays in the folder `outbox` until Telegram
-  has confirmed it. If CaSa restarts while Telegram cannot be reached, the message follows afterwards. Only when CaSa stops
+  has confirmed it, for up to 7 days (a Loss limit alarm without this limit). If CaSa restarts while Telegram cannot be reached, the message follows afterwards. Only when CaSa stops
   while a message is being sent can it come twice; it then says so. The Loss limit is also made up for after up to 7 days without an
   analysis.
 - [x] **Health check:** a status line in the log every 6 hours, with a warning when an analysis is overdue or

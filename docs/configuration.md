@@ -211,7 +211,7 @@ Each file has its own chapter: what a setting does, its default, the possible va
 ### config.ini
 
 The settings of the program. The setup wizard writes the file; a section that is missing is added by CaSa at the
-start. A comment after a value (`#` or `;`) is not part of the value. Changes apply after `/restart`, except
+start. A comment after a value (`#` or `;`) is not part of the value; in `[alerts]` only `#`, because `;` separates the values there. Changes apply after `/restart`, except
 `[alerts]`, `[privacy]` and `[pictures]`, which apply from the next analysis on, and `[reports]`, which applies to the next
 message.
 
@@ -1136,8 +1136,8 @@ written to `logfile.txt` and the console as a `CRITICAL` line "Program error: â€
   characters `/ \ : * ? " < > |`.
 - `transactions.csv` has a wrong header or a line CaSa cannot read.
 
-**Completed by CaSa at the start** (your token, your keys and your comments stay; only the missing lines are
-written):
+**Completed by CaSa at the start** (your token, your keys and your comments stay, except comments behind a value in
+`[alerts]`; only the missing lines are written):
 
 - `total_loss_limit = -5` in `[alertsconfig]`.
 - The section `[alerts]`, or single lines of it, with the defaults.
@@ -1240,8 +1240,8 @@ Company figures already loaded are in `fundamentals_cache.json`.
 
 ### ai_prompt.txt (created automatically)
 
-Template with the data and rules for the AI, used by the `/ai_prompt` file and by `/ai_api_guide`. Both send the
-same text: the Guide's task and answer format replace the part "D. Output" of the template (changes there have no
+Template with the data and rules for the AI, used by the `/ai_prompt` file and by `/ai_api_guide`. Both use the
+same data and rules, the file asks for a longer answer: the Guide's task and answer format replace the part "D. Output" of the template (changes there have no
 effect), an own template without this part is sent in full with the Guide's task at the end. CaSa creates the file
 at the start if it is missing; it can be edited freely:
 
@@ -1554,8 +1554,8 @@ question (it cannot be undone; tap **ðŸ“„ Show log file** first to keep a copy).
 **One folder holds everything.** All your files are in `data`. For a backup, copy this one folder to another
 place. An update never touches it.
 
-**CaSa keeps one copy, not a history.** Before CaSa changes one of your files by itself, it keeps the file from
-before next to it with `.bak` at the end:
+**CaSa keeps one copy, not a history.** In the cases of this table CaSa keeps the file from
+before next to it with `.bak` at the end. Other changes, such as a new section or the status of a plan, make no copy:
 
 | Copy | Written when |
 |---|---|
@@ -1577,7 +1577,7 @@ come once more, and the loss limit is checked for today only, not for the days b
 damaged file in it is named once in Telegram and kept with the ending `.unreadable`. A deleted
 `version_history.csv` begins again with the version that runs.
 
-**Private data.** `config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, the log files,
+**Private data.** `config.ini`, `assets.ini`, `events.ini`, `planalert.ini`, `transactions.csv`, `strategy.txt`, `guide_journal.csv`, `plan_meta.json`, the log files,
 `daily_results.pkl`, `sent_alarms.json` and the folder `outbox` contain personal data. The folder `data` is excluded from Git via
 `.gitignore`. A copy of the folder holds your keys: keep it as safe as the original
 ([Security and your data](security.md)).

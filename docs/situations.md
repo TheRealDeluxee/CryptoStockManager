@@ -394,7 +394,7 @@ Above €100 the view gets weaker, above the last shoulder at €105 clearly wea
 <details>
 <summary>What do the historical tests show?</summary>
 
-**Tested for gains?** Yes, but only together with double bottoms and both head and shoulders patterns (126 stocks and ETFs, 776 completed patterns). After 60 days they were 1.5 percentage points worse than an ordinary day in the first half of the years and 1.2 worse in the second, each in the direction of the pattern. With an earlier version of the rules (1,234 patterns) it was 0.2 better and 2.1 worse. No proven advantage.
+**Tested for gains?** Yes, but only together with double tops, double bottoms and inverse head and shoulders (126 stocks and ETFs, 776 completed patterns). After 60 days they were 1.5 percentage points worse than an ordinary day in the first half of the years and 1.2 worse in the second, each in the direction of the pattern. With an earlier version of the rules (1,234 patterns) it was 0.2 better and 2.1 worse. No proven advantage.
 
 **Early stages:** only 1 to 7 cases in the test, too few to say how many were completed.
 
