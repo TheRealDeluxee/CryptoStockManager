@@ -107,6 +107,8 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   at almost every cross (a cross comes when the price turns), so it drops 70-90 % of the signals; the kept sell
   crosses of stocks were worse (42 % vs. 45 % normal), the dropped ones as good as all. The counter alone
   changed nothing (stock sell 44.9 % kept and dropped). Choppy crosses are not worse on average - no filter.
+  Looked at again on 26/12/2026 (backtesting.md, two rows): still no better signals. A quieter Cross-EMA Buy message (from a distance of 12 % of the average daily
+  range on) missed the goal written before the count for stocks and saves only 8.4 % of all Cross-EMA messages: Cross-EMA stays as it is (the user, 26/12/2026).
 - **No signal for a pull-back to the 200-day / 200-week average** (backtest 28/11/2026, 48 stocks + 6 cryptos,
   whole Yahoo history in the exchange currency): rising 200-day average, price was 10 % above, now -3 %..+2 %:
   stocks 56.6 % up after 20 days vs. 55.5 % on an average day, 58.7 % vs. 59.3 % after 60 days, average
