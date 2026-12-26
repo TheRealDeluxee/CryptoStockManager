@@ -12,6 +12,9 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
      Limits: a message on its way is finished first (up to about four minutes, estimated from the pauses and time limits); a picture that arrived without a confirmation can come up to five times, then its text once (as before, but no longer for days); Telegram offers no way to ask whether a message arrived.
   2. *Trial load before the restart* (`update_casa`, `START_CHECK_SECONDS`): `python -c "import main"` in a process of its own, 180 seconds at most; a fault brings the old program files **and** packages back, and the message names the fault and whether the way back worked. `test_start_check.py` runs it with the real program and made-up user files: no file changed, no connection, no process.
      It does not find: a fault that shows only with the user's files or while the start runs (these are reported by `report_failed_start`), packages loaded later (`anthropic`, `psutil`), a fault only in the running bot, wrong results, a power cut between the new files and the packages. "Install tested versions" has no such check.
+  3. *Only versions of the main line*: the commit of the tag must be in a freshly fetched `origin/main`; "Update now" refuses a version that is not newer; "Back to stable" sends `back`. The same check in `casa-update` and, for the first installation, in `casa-setup`. `install_casa.bat` downloads a zip without Git and cannot check it; the package preview (`func.packages_to_install`) only reads a list and installs nothing.
+     **Transition, played through with the real 0.1.46, real Git, a real venv and pip in a scratch folder:** 0.1.46 installs the first new version normally, with its old rules; from the update after it the new rules hold (a broken version was taken back with its packages, an old button refused); "Back to stable" to 0.1.46 works and brings the old rules back. For comparison: 0.1.46 installed the broken version without a word.
+     `casa-update` and `casa-setup` come only with a new image. Tests: `test_update_git.py` (19, real Git).
 - **All public pages checked against the program (26/12/2026, asked for by the user; pushed):** about 45 statements corrected in 13 pages, no code
   changed; the facts about the other tools in `comparison.md` checked at the providers. Open: the days per 100 of eight situations differ between
   `glossary.md` and `situations.md` (4.0 and 4.3 for No. 7, for example) and need one recount; the example `/record buy Qualcomm 300 2` in the answer of
@@ -453,7 +456,7 @@ Beta 0.1.43b5 (25/12/2026) holds the next four points (Strategy check, Guide tex
   `cl.read_beta` with `betaupdates`; a beta tag is `beta-0.1.37b1`, never `v…b1`). Tested with replaced GitHub
   answers; no real beta tag exists yet, the update button with such a tag was not run on a Pi.
 - Newest tag: `v0.1.35` (20/12/2026; the version tags before 0.1.29 are no longer on GitHub, see "History rewritten" below). `/update`, `casa-update` and the installers take the newest tag;
-  `casa-update origin/main` takes the newest commit (read from the script, not tried). The changes of each version
+  the newest commit can no longer be taken with `casa-update origin/main` (26/12/2026). The changes of each version
   are in `CHANGELOG.md`, the reasons in `decisions.md`, the details in the commits.
 - The user's Pi runs the CaSa image since 20/12/2026 (a Git copy, Python 3.13, service `casa`; set up with 0.1.22;
   checked over `Z:`: `.git` there, every program file equal to the tag). So it updates itself: the daily check

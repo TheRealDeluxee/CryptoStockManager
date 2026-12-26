@@ -29,14 +29,18 @@ if [ "$OLD" = "$TARGET" ]; then
     exit 0
 fi
 echo "CaSa $OLD -> $TARGET"
-git fetch -q --tags --force origin
+git fetch -q --tags --force origin +refs/heads/main:refs/remotes/origin/main
+COMMIT=$(git rev-parse -q --verify "refs/tags/$TARGET^{commit}") || { echo "There is no version $TARGET on GitHub."; exit 1; }
+# a tag can stand on any commit: only the main line of the project is installed
+git merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main || {
+    echo "$TARGET does not belong to the main line of the project on GitHub: nothing was installed."; exit 1; }
 
 # the packages of the program files that lie there now, then a look whether these can be loaded
 install() {
     .venv/bin/python -m pip install -q --upgrade -r requirements.txt && .venv/bin/python -c 'import main'
 }
 BEFORE=$(git rev-parse HEAD)
-git checkout -q "$TARGET"
+git checkout -q "$COMMIT"
 if ! install; then
     echo "CaSa $TARGET does not start (see above). Going back to $OLD ..."
     git checkout -q "$BEFORE"

@@ -1354,7 +1354,8 @@ Looks for a new CaSa release on GitHub now. Without the command CaSa looks once 
 **What you get back:** "Looking for a new CaSa version on GitHub …", then either that CaSa is up to date or the
 new version with a link to its changes. On the CaSa image for the Raspberry Pi the message has the buttons
 **⬆ Update now** and **Later**. After **Update now** CaSa installs the version and restarts; the start message
-follows in 1 to 3 minutes. Your files stay. A version that cannot be loaded is taken back before the restart.
+follows in 1 to 3 minutes. Your files stay. A version that cannot be loaded is taken back before the restart, and
+**⬆ Update now** never installs a version older than the running one.
 
 While a beta version runs there, the answer also has the button **↩ Back to stable**. After one question CaSa
 switches beta versions off, installs the newest stable version and restarts

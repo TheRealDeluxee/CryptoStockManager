@@ -527,7 +527,8 @@ the program files unless you answer `y` to going back.
   version can be older than your beta. It tells you to update with `/update` in Telegram or to name a version, e.g.
   `casa-update v0.1.12`.
 - `casa-update` says `CaSa … is up to date.` when the version it would take is already running.
-- An update loads a version tag from CaSa's own repository on GitHub and installs the packages in the exact
+- An update loads a version tag from CaSa's own repository on GitHub, checks that it belongs to the main line of the project
+  (the branch `main`) and installs the packages in the exact
   versions the project lists ([Security and your data](security.md)).
 - `install_casa.bat` keeps the program files as they are when the folder is a Git copy of CaSa ("This is a Git
   copy of CaSa: the program files are kept as they are.").

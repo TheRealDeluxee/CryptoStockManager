@@ -3030,10 +3030,11 @@ class CryptoStockManager:
         return (f"⚠ Update to {html.escape(wanted)} did not take effect: CaSa {html.escape(VERSION)} is running. "
                 "On the Pi: casa-update")
 
-    def update_casa(self, version):
+    def update_casa(self, version, back=False):
         """Button "Update now": the given release from GitHub, the Python packages, a look whether the new version can be
-        loaded, then CaSa ends and the service starts it. Returns True when CaSa should end.
-        When a later step fails, the program files and the packages of the running version come back."""
+        loaded, then CaSa ends and the service starts it. Returns True when CaSa should end. Only a version tag of the main
+        line is installed; when a later step fails, the program files and the packages of the running version come back.
+        back: the button "Back to stable", the only way to an older version from here."""
         if not can_update_itself():
             func.pushover('Update by button only works in the CaSa image (Git copy, running as service). '
                           'On the Pi: casa-update')
@@ -3050,6 +3051,11 @@ class CryptoStockManager:
         if not re.fullmatch(r'v\d+\.\d+\.\d+|' + BETA_TAG + r'\d+\.\d+\.\d+b\d+', str(version)):
             func.log_print(f"Update not started: {version!r} is not a version such as v0.1.20", 'WARN')
             func.pushover(f"Update not started: '{version}' is not a version such as v0.1.20 or beta-0.1.37b1.")
+            return False
+        if not back and version_key(version) <= version_key(VERSION):   # an old message with its button
+            func.log_print(f"Update not started: {version} is not newer than {VERSION}", 'WARN')
+            func.pushover(f"Update not started: {version_name(version)} is not newer than the running CaSa {VERSION}. "
+                          f"/update looks for the newest version.")
             return False
         folder = os.path.dirname(os.path.abspath(__file__))
 
@@ -3078,11 +3084,20 @@ class CryptoStockManager:
         old = run('git', 'rev-parse', 'HEAD')   # the program files of this version: the way back
         if old.returncode != 0:
             return not_installed(said(old))
-        # --force takes a tag as GitHub has it now: that a tag is never moved is held by the rule "Protect tags" there.
-        fetched = run('git', 'fetch', '-q', '--tags', '--force', 'origin')
+        # --force takes a tag as GitHub has it now: that a tag is never moved is held by the rule "Protect tags" there. A tag can
+        # stand on any commit, also on one of a branch nobody checked: only the main line is installed
+        fetched = run('git', 'fetch', '-q', '--tags', '--force', 'origin', '+refs/heads/main:refs/remotes/origin/main')
         if fetched.returncode != 0:
             return not_installed(said(fetched))
-        changed = run('git', 'checkout', '-q', version)
+        found = run('git', 'rev-parse', '-q', '--verify', f'refs/tags/{version}^{{commit}}')
+        commit = found.stdout.strip()
+        if found.returncode != 0 or not commit:
+            return not_installed('GitHub has no such version.')
+        inside = run('git', 'merge-base', '--is-ancestor', commit, 'refs/remotes/origin/main')
+        if inside.returncode != 0:   # 1: not in it; anything else: it could not be checked
+            return not_installed(said(inside) or "this version does not belong to the main line of CaSa's project on GitHub. Please do not "
+                                 "install it by hand either; /report helps to report it.")
+        changed = run('git', 'checkout', '-q', commit)
         detail = said(changed) or 'git checkout failed' if changed.returncode != 0 else install()
         if detail:
             func.log_print(f"Update to {version} failed: {detail}", 'CRITICAL')
@@ -5259,7 +5274,7 @@ class CryptoStockManager:
         elif action == 'restart_main':
             return True
         elif action == 'update':
-            return self.update_casa(command['version'])
+            return self.update_casa(command['version'], back=command.get('back', False))
         elif action == 'check_update':
             self.check_for_update(manual=True)
         else:

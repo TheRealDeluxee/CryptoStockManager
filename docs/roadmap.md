@@ -91,7 +91,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
   `pytrends`, which CaSa does not install; nothing of it is in the code today.
 - [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
-  before it is installed. Today an update comes from CaSa's own repository over an encrypted connection, but
+  before it is installed. Today an update comes from the main line of CaSa's own repository over an encrypted connection, but
   it is not signed ([Security](security.md)).
 - [ ] **Regular AI reviews (optional)**<br>
   An AI assistant could periodically review your strategy, check whether your watchlist still fits it and reassess your

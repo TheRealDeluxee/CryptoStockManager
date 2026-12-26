@@ -38,7 +38,7 @@ Names and figures from the price services are never run as a command or used as 
 A plan or a date from an AI answer is saved only when you tap the button below it
 
 **Fixed program versions**<br>
-An update takes a version tag from the project's repository, and the packages in the exact versions the project lists
+An update takes a version tag from the main line of the project's repository, and the packages in the exact versions the project lists. The button **Update now** never goes back to an older version
 
 **Checked at night**<br>
 The project's tests run against the published code, and the listed package versions are compared with a public database of known vulnerabilities
@@ -85,10 +85,13 @@ The project's tests run against the published code, and the listed package versi
 - **Log:** `logfile.txt` starts again at about 1 MB; one older file is kept. The button below `/status` sends the
   log to your chat after a question, or clears it.
 - **Update:** `git fetch` from the project's repository, `git checkout` of a version tag whose name is checked
-  against a strict pattern, then `pip install` with the versions of
+  against a strict pattern and whose commit must be part of the branch `main`, then `pip install` with the versions of
   `requirements.txt` and a trial load of the new version. If one of the last two steps fails, the old program files and
-  packages come back. No signature of a tag and no checksum of a package is verified. A
-  `casa-update` from an older CaSa image does not try to load the version. An update follows the rules of the version that is running.
+  packages come back. The fetch takes a tag as GitHub has it now (`--force`); that a published tag is not moved is
+  held by a rule of the repository on GitHub, not by CaSa. The check of `main` stops a tag on other code; it does not
+  help against somebody who may write to `main`. No signature of a tag and no checksum of a package is verified. A
+  `casa-update` from an older CaSa image does not check `main` and does not try to load the version, and `install_casa.bat`
+  downloads the version without the check of `main`. An update follows the rules of the version that is running.
 - **What the trial load does not find:** a fault that shows only with your own files or later while CaSa runs. If CaSa cannot start
   then, it says so in Telegram when it still can; the way back is `casa-update` with the older version. The button
   **Install tested versions** has no trial load.

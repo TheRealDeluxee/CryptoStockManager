@@ -15,6 +15,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- **Update:** only versions from the main line of the project are installed, and **Update now** refuses a version that is not newer than the running one. **Back to stable** works as before
 - **Loss limit alarms** go before all other waiting messages
 
 ### Fixed

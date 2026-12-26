@@ -2675,7 +2675,7 @@ async def _cb_update(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         except (OSError, ValueError) as error:
             note = f'betaupdates could not be switched off ({_safe(error)}): set it to no in config.ini yourself.'
         takes = func.update_time(version)   # before the update starts: it changes the packages
-        _cmdq(context.application).put({'cmd': 'update', 'version': version})
+        _cmdq(context.application).put({'cmd': 'update', 'version': version, 'back': True})
         status = (f"⏳ Going back to {html.escape(version.lstrip('v'))} … usually {takes}. "
                   f"Please do not switch the device off. The start message follows. {html.escape(note)}")
     else:

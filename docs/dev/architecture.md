@@ -35,8 +35,9 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   request replaces the part FORM by `FILE_FORM` (`file_task`): the lists `FILE_CHANGES`, `FILE_POINTS` and `FILE_STYLE` name each passage that differs; one that is gone from `AI_API_TASKS` stops the start and the tests.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
 - Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
-- Updates: `check_for_update`, `update_casa` (git checkout of the newest tag on the Pi; only a tag `v<n>.<n>.<n>`;
-  `git rev-parse HEAD` first, and when `git checkout` or pip fails, `git checkout` of that commit again).
+- Updates: `check_for_update`, `update_casa` (on the Pi; only a version tag whose commit is in `origin/main`, older ones only with
+  `back`; then checkout, pip and `python -c "import main"`; a fault brings the old commit and its packages back).
+  `casa-update` of the image has the same steps in Bash. Both are tested with real Git in `test_update_git.py`.
 - Guide (API) double tap: `handle_command` skips an `ai_decision` whose `asked` (time of the tap, set by
   `telegram_bot._cb_ai_language`) is older than `guide_answered[(type, symbol)]` (end of the last request).
 

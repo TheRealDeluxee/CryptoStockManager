@@ -200,8 +200,9 @@ if [ ! -d "$PROG/.git" ]; then
     step "download $TAG to $PROG"
     # also works when ~/Python already exists (e.g. your files copied there): they stay
     { [ -n "$TAG" ] && mkdir -p "$PROG" && cd "$PROG" && git init -q && git remote add origin "$REPO" \
-        && git fetch -q --tags origin && git checkout -q -f "$TAG"; } >>"$LOG" 2>&1 \
-        || { echo "CaSa could not be downloaded from GitHub (internet?)." > "$ERR"; exit 1; }
+        && git fetch -q --tags origin && git merge-base --is-ancestor "refs/tags/$TAG" refs/remotes/origin/main \
+        && git checkout -q -f "refs/tags/$TAG"; } >>"$LOG" 2>&1 \
+        || { echo "CaSa could not be downloaded from GitHub (internet?), or $TAG is not on its main line." > "$ERR"; exit 1; }
     cd "$HOME"
 fi
 
