@@ -37,7 +37,7 @@ from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardBut
                       InputMediaPhoto, LinkPreviewOptions)
 from telegram.ext import (Application, ApplicationHandlerStop, CommandHandler, CallbackQueryHandler, ContextTypes,
                           MessageHandler, TypeHandler, filters)
-from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter, TelegramError
+from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter, TelegramError, TimedOut
 from telegram.request import HTTPXRequest
 
 # console lines like those of logfile.txt (time, INFO/WARN/ERROR, a library's name); main program and bot
@@ -483,6 +483,13 @@ def _chart_arrived(item):
     func.outbox_sending(item.get('outbox'), 'chart')
 
 
+async def _send_without(app, chat_id, item, text, reason, parse_mode, markup):
+    """The text of a message whose chart (file, album) cannot be sent: with its buttons, the reason and the data sources."""
+    line = ds.for_message(item.get('sources')) if parse_mode == 'HTML' else ''
+    await _send_text(app, chat_id, f"{text}\n\n({reason})" + (f'\n\n{line}' if line else ''), parse_mode, markup,
+                     silent=bool(item.get('silent')))
+
+
 async def _deliver(app, chat_id, item, written=None):
     """Sends one message of the queue; an error is raised to _send_item. written: the time a kept message was
     written (a line below it says so)."""
@@ -497,6 +504,11 @@ async def _deliver(app, chat_id, item, written=None):
                                        for row in item['buttons']])
     if item.get('chart_sent'):   # an earlier try brought the chart, file or album
         await _send_text(app, chat_id, text, parse_mode, markup, silent=bool(item.get('silent')))
+    elif item.get('text_only'):   # the error of its chart (see _deliver_again)
+        what = {'album': 'pictures', 'document': 'file'}.get(item['type'], 'chart')
+        await _send_without(app, chat_id, item, text, f'Telegram did not confirm the {what} of this message. You may have received it already.'
+                            if isinstance(item['text_only'], TimedOut) else f'The {what} of this message could not be sent. The reason '
+                            f'is in {func.LOG_FILE}.', parse_mode, markup)
     elif item.get('type') == 'image':
         # fixed file (e.g. logo in the start message) or a chart from the plots folder
         path = item.get('path') or os.path.join(item.get('output_dir', 'plots'), item.get('symbol', 'plot') + '.png')
@@ -506,9 +518,7 @@ async def _deliver(app, chat_id, item, written=None):
             # a message that must arrive: without its chart (CaSa stopped while it was drawn, the folder emptied)
             # the text still goes out, with its buttons
             func.log_print(f"Chart missing: {path}; the message goes out as text", 'WARN')
-            line = ds.for_message(item.get('sources')) if parse_mode == 'HTML' else ''
-            await _send_text(app, chat_id, text + "\n\n(The chart of this message is no longer available.)" + (f'\n\n{line}' if line else ''),
-                             parse_mode, markup, silent=bool(item.get('silent')))
+            await _send_without(app, chat_id, item, text, 'The chart of this message is no longer available.', parse_mode, markup)
             return
         # Telegram allows 1024 visible characters as caption (HTML tags do not count);
         # longer texts follow as a separate message, nothing is cut off.
@@ -551,6 +561,39 @@ def _passes(error):
     return isinstance(error, TelegramError) and not isinstance(error, BadRequest)
 
 
+async def _telegram_answers(app):
+    """After a failure: tells a message that does not get through from a missing connection."""
+    try:
+        await app.bot.get_me()
+        return True
+    except Exception:
+        return False
+
+
+async def _deliver_again(app, chat_id, item, written, error):
+    """Telegram answers, but this message did not get through: PTB reports a picture that is too large, a server error or an
+    upload that times out like a missing connection, and everything behind it would wait. One more try (not when Telegram
+    refused it), then the text goes out without its picture or file. Returns the error of the picture, None when it arrived.
+    When nothing helps, the message counts one more failure and goes behind the other waiting ones."""
+    pauses = _network_pauses.set(())
+    try:
+        if not isinstance(error, BadRequest):
+            try:
+                await _deliver(app, chat_id, item, written)
+                return None
+            except Exception as again:
+                error = again
+        if item.get('chart_sent') or item.get('type') not in ('image', 'album', 'document'):
+            raise error
+        await _deliver(app, chat_id, dict(item, text_only=error), written)
+        return error
+    except Exception:
+        item['failed'] = item.get('failed', 0) + 1
+        raise
+    finally:
+        _network_pauses.reset(pauses)
+
+
 async def _send_item(app, chat_id, item, written=None):
     """Sends one message and writes the result to the log: 'sent', 'failed' (rejected or a file missing: ERROR,
     not tried again) or 'no connection' (Telegram could not be reached: the caller keeps it, its charts stay).
@@ -564,8 +607,14 @@ async def _send_item(app, chat_id, item, written=None):
         return 'no connection'
     if not item.get('chart_sent'):
         func.outbox_sending(item.get('outbox'))
+    picture_error = None
     try:
-        await _deliver(app, chat_id, item, written)
+        try:
+            await _deliver(app, chat_id, item, written)
+        except Exception as error:
+            if not isinstance(error, BadRequest) and not (func.is_network_error(error) and await _telegram_answers(app)):
+                raise
+            picture_error = await _deliver_again(app, chat_id, item, written, error)
     except Exception as error:
         if func.is_network_error(error):
             return not_arrived()
@@ -590,7 +639,11 @@ async def _send_item(app, chat_id, item, written=None):
         return 'failed'
     late = f" late (written {datetime.fromtimestamp(written):%d/%m %H:%M})" if written else ''
     func.outbox_remove(item.get('outbox'))   # Telegram has it: only now it leaves the outbox (first the file, then the chart)
-    func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
+    if picture_error:
+        func.log_print(f"Telegram {kind} given up, although Telegram answers ({type(picture_error).__name__}: {picture_error}); its "
+                       f"text was sent alone{late}: {_first_line(item)}", 'WARN')
+    else:
+        func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
     _delete_files(item)
     return 'sent'
 
@@ -676,9 +729,19 @@ def _outbox_waiting(kept, before=None):
     return {item['outbox'] for item in waiting}
 
 
+def _is_loss(item):
+    return isinstance(item, dict) and func.about_loss(item.get('about'))
+
+
+def _next_kept(kept):
+    """Place of the kept message to try next: one that failed although Telegram answers goes behind the others; then the loss
+    limit alarms, then the oldest."""
+    return min(range(len(kept)), key=lambda place: (kept[place][1].get('failed', 0), not _is_loss(kept[place][1]), place))
+
+
 async def _notify_worker(app: Application) -> None:
-    """Sends the messages of the main program in their order. When Telegram cannot be reached (after the pauses
-    of _with_retry) a message is kept and tried again every TELEGRAM_KEEP_PAUSE seconds; newer messages wait
+    """Sends the messages of the main program in their order, a loss limit alarm before all others (26/12/2026). When Telegram
+    cannot be reached (after the pauses of _with_retry) a message is kept and tried again every TELEGRAM_KEEP_PAUSE seconds; newer messages wait
     behind it, so the order stays. Kept messages are held in memory: a stop or restart of CaSa drops them -
     except the messages that must arrive (alarms, plan and date alerts: func.outbox_add). Those stand in the folder
     outbox until Telegram has confirmed them, are tried for OUTBOX_DAYS days and go out first after a restart.
@@ -687,6 +750,7 @@ async def _notify_worker(app: Application) -> None:
     chat_id = app.bot_data['chat_id']
     kept, next_try, paused = [], 0.0, False   # kept: (time written, item), the oldest first
     known = _outbox_waiting(kept, app.bot_data.get('outbox_before'))   # their ids: never a second time from the queue
+    fresh = []   # taken from the queue, not tried yet
     while True:
         was_paused, paused = paused, _paused(app)
         if was_paused and not paused:
@@ -695,7 +759,19 @@ async def _notify_worker(app: Application) -> None:
             note = {'type': 'text', 'message': _pause_over_text(len(kept)), 'silent': True}
             if await _send_item(app, chat_id, note) == 'no connection':
                 func.log_print('Telegram pause over: its note not sent, no connection', 'NETWORK')
-        if kept and not paused and time.monotonic() >= next_try:
+        try:
+            while None not in fresh:   # None: CaSa stops, nothing comes behind it
+                item = notify_q.get_nowait()
+                if item is None or isinstance(item, dict) and item.get('outbox') not in known:   # known: read from the outbox at the start
+                    fresh.append(item)
+        except Empty:
+            pass
+        loss = not paused and any(map(_is_loss, fresh))   # a new loss limit alarm does not wait behind what is kept
+        if paused or (kept and time.monotonic() < next_try):   # held, or older messages first: these wait behind them
+            for item in [item for item in fresh if item is not None and not (loss and _is_loss(item))]:
+                fresh.remove(item)
+                _keep(kept, item, pause=paused)
+        if kept and not paused and not loss and time.monotonic() >= next_try:
             lost = []   # messages of the outbox that are given up: one note names them, itself kept in the outbox
             while kept and time.time() - kept[0][0] > _keep_seconds(kept[0][1]):
                 if kept[0][1].get('outbox'):
@@ -707,7 +783,8 @@ async def _notify_worker(app: Application) -> None:
                                         'buttons': None})
                 kept.insert(0, (time.time(), dict(note, held='note')))
             if kept:
-                written, item = kept[0]
+                place = _next_kept(kept)
+                written, item = kept[place]
                 pauses = _network_pauses.set(())   # one try: a kept message is tried again later anyway
                 try:   # a note of this worker is new, not late
                     result = await _send_item(app, chat_id, item, None if item.get('held') == 'note' else written)
@@ -716,18 +793,17 @@ async def _notify_worker(app: Application) -> None:
                 if result == 'no connection':
                     next_try = time.monotonic() + TELEGRAM_KEEP_PAUSE
                 else:
-                    kept.pop(0)
+                    kept.pop(place)
                     if not kept and item.get('held') != 'note':
                         func.log_print({'pause': 'Telegram pause over: all held messages sent',
                                         'restart': 'All messages of the last run sent',
                                         'unsure': 'All messages of the last run sent'}.get(
                                             item.get('held'), 'Telegram can be reached again: all kept messages sent'))
             continue
-        try:
-            item = notify_q.get_nowait()
-        except Empty:
+        if not fresh:
             await asyncio.sleep(0.2)
             continue
+        item = fresh.pop(next((place for place, item in enumerate(fresh) if _is_loss(item)), 0))
         if item is None:
             index = 0
             while index < len(kept):   # what is in the outbox stays there and goes out after the next start
@@ -743,15 +819,7 @@ async def _notify_worker(app: Application) -> None:
                 await asyncio.sleep(0.1)
             app.stop_running()
             return
-        if not isinstance(item, dict):
-            continue
-        if item.get('outbox') in known:
-            continue   # read from the outbox at the start already: not a second time
-        if paused:
-            _keep(kept, item, pause=True)
-        elif kept:   # older messages first: this one waits behind them
-            _keep(kept, item)
-        elif await _send_item(app, chat_id, item) == 'no connection':
+        if await _send_item(app, chat_id, item) == 'no connection':
             _keep(kept, item)
             next_try = time.monotonic() + TELEGRAM_KEEP_PAUSE
         await asyncio.sleep(0)

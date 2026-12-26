@@ -1526,6 +1526,10 @@ and amounts can stand in it: read it before you share it, or use the file of `/r
   are lost when CaSa stops, with one exception: alarms, infos, plan alerts and date reminders stand in the folder
   `outbox` until Telegram has confirmed them. They are sent first after the next start ("Sent late: written at …,
   CaSa was restarted before it could be sent") and tried for 7 days; then one message names what was given up. A loss limit alarm is never given up.
+- A loss limit alarm goes before all other waiting messages.
+- When Telegram answers but a picture or file does not get through (too large, an upload that breaks off), the text is sent alone
+  after a few minutes, with a line that says so and a `WARNING` in the log. If Telegram did not confirm the picture, it can be
+  there already: the line then says that too.
 - If CaSa stops at the very moment a message is being sent, nobody can say whether it arrived: Telegram cannot be asked. The
   message then comes again with the note "Sent again: … CaSa stopped while it was being sent, so you may have it already".
 - Two instances with the same bot (e.g. PC and Raspberry Pi) are reported as one clear `CRITICAL` line.

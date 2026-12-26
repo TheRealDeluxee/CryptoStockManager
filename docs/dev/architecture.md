@@ -163,6 +163,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Sending: `_notify_worker` takes the queue in order; `_send_item` logs "sent" or "not sent". A network error
   (`func.is_network_error`) after the pauses of `_with_retry` keeps the message in memory (`_keep`, charts renamed
   to `kept_<n>_<name>.png`), tried again every `TELEGRAM_KEEP_PAUSE` s with one try; newer messages queue behind it.
+- Sending (26/12/2026): `_notify_worker` takes loss limit alarms first (`_is_loss`, `_next_kept`). After a network error `_send_item` asks `get_me`: no answer keeps the message, an answer means that this
+  message is the problem (`_deliver_again`: one more try, then the text without its picture).
 - Outbox (`data/outbox/`, 25/12/2026): a message that must arrive is sent with `durable=True` (`func.pushover`,
   `func.pushover_image`: the alarms and infos of `classes.plot_send`, plan and date alerts of
   `main._alert_with_analysis` / `single_daily_analysis` with a trigger, the 5-year view). `func.outbox_add` writes
