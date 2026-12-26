@@ -9,393 +9,57 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.43b34] – 2026-12-26 (beta)
+## [0.1.43] – 2026-12-26
+
+The test versions 0.1.43b1 to 0.1.43b34 as one stable version. Your files are converted at the start; there is nothing for you to do.
 
 ### Added
 
-- Terms of the trigger line in alarms and plan alerts lead to their entry in the glossary
-- Below the tables of the evening message, of the daily P&L and of `/screening`: a link that explains how to read them
-- Below some messages one question that fits the figures, for example "Why can an oversold stock keep falling?", as a link to its answer. At most one, each question at most once in 30 days, chosen by fixed rules without AI, never below a loss limit or a stop. Calculations and alarms are unchanged
-
-## [0.1.43b33] – 2026-12-26 (beta)
-
-### Fixed
-
-- A damaged `transactions.csv` no longer stops the check of your plans and stops: CaSa goes on with your last known positions and names the line once. This also holds when a typing error sells more than you bought: before, a stop could then say that you do not hold the asset
-
-## [0.1.43b32] – 2026-12-26 (beta)
-
-### Changed
-
-- `/status`: the computer with its figures stands on top, the counts of the log are open below the checklist; nothing is folded any more
-
-## [0.1.43b31] – 2026-12-25 (beta)
-
-### Added
-
-- `/report`: the file `casa_report.txt` names the parts of the system check with an issue and the optional features that work, without the texts of the issues
-
-## [0.1.43b30] – 2026-12-25 (beta)
+- `/screening`: the table Daily Screening of the last daily analysis whenever you want, grouped by sector, with a coloured dot before each asset you hold. The button **Screening Guide (File)** makes a file with which your AI app says what stands out and why
+- **Strategy check (File)** (`/strategy`): one file about your whole list for an AI app. It checks your strategy and your assets and looks for at most five new ones; your holdings are in it in percent only. It can also come by itself on the first day of a month
+- **Develop new strategy (File)**: your AI app works out a strategy with you, question by question. The result comes back as one `/strategy` message that CaSa shows before it saves it
+- **Dark charts and tables**, switched with one tap in `/settings`
+- **Reports** (`/notifications` → **Reports**): the evening summary, the weekly trading result, the monthly report and the note about a new version can each come with sound, silent or not at all
+- `/new_asset` takes up to ten symbols in one line, and **Remove asset** takes an asset out of the list in the chat. An asset you still hold is not removed
+- With a risk profile the Guide request holds an **entry check** by CaSa: the potential/risk ratio of a purchase today and after a breakout, against the limit of your profile
+- **Links to learn from:** a term in the trigger, a link below each table and "How to read this chart" lead to the explanation. Below some messages stands one fitting question with a link to its answer, each at most once in 30 days, never below a loss limit or a stop
+- Daily Screening: a small price line of the last 30 days for each asset
+- `version_history.csv` in the folder `data`: one line each time CaSa starts with another version
 
 ### Changed
 
-- `/status`: the last runs of the analyses are lines of the checklist, with the date when a run was not today; before the first run the next one is named. Only the computer and the log are still folded; the next runs and the number of watched assets are gone
-- The messages "No daily results yet" and "No screening yet" name the time of the next daily analysis themselves
-
-### Fixed
-
-- `/status` said that all checks passed when no asset was watched. This is now an issue
-
-## [0.1.43b29] – 2026-12-25 (beta)
-
-### Changed
-
-- `/status` is a system check: issues first, each with its cause and what to do; then Configuration, Services, Operation and Optional features; the figures are folded. It shows the time of the check
-- `/status` checks all of `config.ini` with the rules of the start and names every wrong value at once, and looks into `assets.ini`, `transactions.csv`, `strategy.txt`, plans, events and `ai_prompt.txt` instead of saying "All 5 files readable"
-- A function that is not set up (key, strategy, plans, events) is marked ➖ and no issue; one that is set up but faulty is named
-- `/status` tells a refused key or an unknown symbol from a service that does not answer right now
-- An empty `token` or `chat_id` in `config.ini` is named at the start
-
-## [0.1.43b28] – 2026-12-25 (beta)
-
-### Changed
-
-- Daily profit and loss: the name stands first, then share, target and the new column **Status** (`BELOW`, `ABOVE`, `ON TARGET`). It replaces **Action** with `INCREASE` / `DECREASE`, which read like advice to buy or sell; the limit of half a percentage point is the same
-- Below the table of the daily profit and loss stands only the time of the data: the lines with the dividends and the split by sector and currency are gone. The dividends still count in the total profit and loss
-
-### Fixed
-
-- **Profit and loss** without a transaction gave no answer after "Creating …". CaSa now leads to the first purchase, and says "Creating …" only when there is a daily analysis to show
-- A damaged `transactions.csv`: **Profit and loss** names the line and what to do; the regular checks name the right file (before: `planalert.ini`), once. CaSa does not change the file
-- A new installation: selling without a position, `/screening` before the first analysis, the Guide (API) without a key and targets with only cryptos in the list now say what is missing and offer the next step as a button. Without any asset in `assets.ini` the start message shows an example
-- With target weights but no position the evening summary no longer holds a profit and loss table of dashes
-
-## [0.1.43b27] – 2026-12-25 (beta)
-
-### Changed
-
-- `/portfolio`: the button **Overview** is now called **Profit and loss** and has a row of its own; its description names the 13 weeks of the trading results. The command `/overview` stays
-
-## [0.1.43b26] – 2026-12-25 (beta)
-
-### Fixed
-
-- An alarm still comes when an extra of its chart or text cannot be worked out. Before, it could be lost.
-- The plan messages "Turn up" and "Breakout" are tried again an hour later when the file of the plans could not be written. Before, "Turn up" could be lost.
-- A quick second tap on a menu button no longer brings "The command failed", and one on "Yes, delete" no longer says "Not deleted".
-- A message written right at the start of CaSa is no longer called late.
-- A pasted `/strategy` message with two different risk profiles is refused. Before, CaSa showed one of them above the Save button and saved the other.
-
-### Documentation
-
-- [Privacy](PRIVACY.md): the program files of a new version may be loaded already with the note about it; they are installed only after your tap
-- [Telegram commands](docs/commands.md#strategy): the limit of a target stands where targets are explained
-- Telegram commands, Configuration, FAQ and Installation: eleven outdated places corrected after a comparison with the program, for example names of buttons and how to remove an asset
-- Readme, Alerts, Features, Glossary, Situations, Roadmap, Privacy and Security: twelve statements made exact, for example which signals of cryptocurrencies use hourly prices and when the two mood indexes are loaded
-
-## [0.1.43b25] – 2026-12-25 (beta)
-
-### Added
-
-- Below the chart of an alarm, a plan alert and `/analyse`: the link "How to read this chart" to the animation that explains it step by step.
-
-### Fixed
-
-- A stop or restart of CaSa at an unlucky moment no longer sends an alarm, the end of a plan or a 5-year review twice, and no longer loses a date reminder, a results reminder or a plan alert.
-- A message that was being sent when CaSa stopped comes again with the note that you may have it already. Before, it said it could not be sent.
-- A chart with a long text no longer comes twice when the connection breaks between the two.
-
-### Documentation
-
-- [Comparison](docs/comparison.md): CaSa is no longer ranked and has no overall grade, because its own author gave the grades. Its grades per criterion are still there, last in each table
-- [Readme](readme.md): shorter, and it begins with what you get from CaSa. The typical day stands before the functions. Clearer: how long the setup takes, that the computer has to be on, and that you can start with a single stock
-
-## [0.1.43b24] – 2026-12-25 (beta)
-
-Only pages and notes, the program is the same as in 0.1.43b23.
-
-### Documentation
-
-- [Readme](readme.md): a new opening. CaSa needs only a Telegram chat; if you like, you talk about your investments with an AI app of your choice, by voice or text. It also says that CaSa sends no usage statistics
-- [Glossary](docs/glossary.md): three new entries for beginners, each with an example to recalculate: Share and target, Potential/risk ratio, Risk profile
-- [Telegram commands](docs/commands.md#strategy): a picture of **Portfolio balance** with sample figures, light and dark
-
-## [0.1.43b23] – 2026-12-25 (beta)
-
-### Changed
-
-- `/strategy`: the picture is called **Portfolio balance** (before: Strategy overview). A legend explains the bar and the line, a short line below what plus and minus mean
-- `/strategy`: the button for changes by hand is called **Edit manually** (before: Edit strategy), without a strategy **Set manually**
-- **Develop new strategy (File)**: the AI app shows the new strategy complete before it compares it with your present one
-
-## [0.1.43b22] – 2026-12-25 (beta)
-
-### Changed
-
-- `/strategy` opens with a picture: target, share now and difference for each stock and ETF. Below it Strategy check, Edit strategy and **Develop new strategy (File)**, which is no longer hidden behind Edit strategy
-- `/strategy`: targets, text and risk profile are changed on one page, **Edit strategy**. Without a strategy it is called **Set strategy**
-- **Develop new strategy (File)**: the AI app starts afresh and compares the new strategy with your present one and your assets only at the end
-- **Screening Guide (File)**: the AI app names first what matters to you, critical developments in your own positions before everything else, and says whether something is new or has gone on for some time
-- **Strategy check (File)**: at the end the AI app asks whether you want to keep the strategy, adjust the weights or improve the rules together, and gives you the finished `/strategy` message after your yes
-- `/screening` and `/overview`: the first answer says how long the pictures take
-
-## [0.1.43b21] – 2026-12-25 (beta)
-
-### Changed
-
-- `/screening`: the button below the table is now called **Screening Guide (File)**, so that it is not mixed up with the Guide of a single asset
-- `/strategy` without a strategy: a page of its own with **Develop my strategy (File)** first, and the ways to enter one yourself
-- `/strategy` with a strategy: **Edit strategy** holds your text and **Develop new strategy (File)** (before: Define new strategy); the strategy check stays on the first page
-- The logo in the start message has the night blue of the pictures
-- `/strategy`: the button Done is gone. Every change was saved at once already
-
-## [0.1.43b20] – 2026-12-25 (beta)
-
-### Changed
-
-- `/screening`: the button below the table is called **Guide (File)** and makes a file of its own. The AI app says what stands out in the table and why, whether it touches your strategy, and what deserves a closer look with `/analyse`. The strategy check stays under `/strategy`
-- `/strategy`: the new button **Define new strategy (File)** works out a strategy with you in your AI app, also when you have one already. **Strategy check (File)** is shown once there is a strategy to check
-
-## [0.1.43b19] – 2026-12-25 (beta)
-
-### Changed
-
-- Light charts and tables have one brilliant white background, almost white with a touch of blue. The price area of a watched asset is no longer grey
-- The charts name the asset in the line below and show the small logo on the right, so a chart can be told apart when it is passed on or saved
-- The messages about an update name one time that fits this update: about 1 minute, or 1–3 minutes with the number of new Python packages. CaSa compares the packages of the new version with the installed ones first
-
-## [0.1.43b18] – 2026-12-25 (beta)
-
-### Changed
-
-- Strategy check (File) without a strategy: the AI app first asks whether you want to write or to speak. When you speak, it asks one short question at a time
-- `/settings`: the button **Dark mode** or **Light mode** switches charts and tables with one tap; it replaces the page **Pictures**
-- Dark charts and tables have one night blue background; the chart of a watched asset had two dark tones
-
-### Fixed
-
-- The message that a newly listed asset is too new for an analysis came again after every start of CaSa. It now comes once for each asset
-
-## [0.1.43b17] – 2026-12-25 (beta)
-
-### Added
-
-- Strategy check (File) without a strategy: the file asks your AI app to work out a strategy with you, one to three questions at a time. The result comes back as one `/strategy` message with risk profile, targets and rules; CaSa shows it and saves it only after a tap
-- Dark charts and tables: `/settings` → **Pictures** switches between light and dark (`config.ini`, new section `[pictures]`; an older version ignores it)
-- Daily Screening in the evening: a small price line of the last 30 days for each asset instead of the bar of the day; the figure of the day stays. After the update the lines come with the next daily analysis
-
-### Changed
-
-- One look for all pictures: the same colours, sizes and thin lines in every table, the CaSa logo at the bottom right, words in colour instead of filled boxes. The alarm chart keeps its arrangement and its texts, only the colours are new
-
-## [0.1.43b16] – 2026-12-25 (beta)
-
-### Fixed
-
-- Strategy check (File): right after a restart the file did not know the share of any asset. It now works the shares out from its own run
-- Strategy check (File): it says what the company figures are, and names an asset whose price has not moved for ten days or more
-- Company: an insurer or asset manager was called a bank. It now says `not rated (financial)`, and the figures that do not fit show `n/a`
-
-## [0.1.43b15] – 2026-12-25 (beta)
-
-### Added
-
-- Daily Screening and `/screening`: a dot before each asset you hold, green in profit, red in loss, yellow within 2 % of it
-
-## [0.1.43b14] – 2026-12-25 (beta)
-
-### Changed
-
-- Daily Screening, in the evening and with `/screening`: the assets are grouped by sector, then ETFs, commodities and crypto. Inside a group the change of the day sorts as before
-- `/screening`: an asset without a result, or with an old price, stands in the table with `–`. Below the table are only the time and one line each for Risk, Company and Chart Activity
-- Strategy check (File): the message at the start says how long it takes for your number of assets, for example about 4 minutes for 57
-
-### Removed
-
-- The button **Strategy overview** below `/screening` and its picture (only in 0.1.43b13)
-
-## [0.1.43b13] – 2026-12-25 (beta)
-
-### Added
-
-- `/screening` in the command menu, below `/analyse`: the table Daily Screening of the last daily analysis with one tap, without new prices, with Investment Risk and Company instead of the bar. It says from when stocks and crypto are, what is outdated and which assets have no result. A button below it opens the Strategy check (File)
-- **Strategy overview**, a button below that table: your stocks, ETFs and commodities by sector with your share, your target and the difference in percentage points, the combined target of a sector and at most three plain observations. No prices of the day, no request to buy or sell
-- The file of the strategy check also holds Chart Activity and the line through the last 7 prices of each asset
-
-### Changed
-
-- Daily Screening, also in the evening: no rank and no green first row any more, they looked like a list of the best
-- The messages about an update say how long it takes: usually about 1 minute, with new Python packages 2–5 minutes. Before, one said 1 minute, the next 1–3, and none named the packages
-
-## [0.1.43b12] – 2026-12-25 (beta)
-
-### Changed
-
-- Eleven Python packages are newer (small steps, among them `anthropic` and `urllib3`). **Update now** installs them together with the new version
-
-## [0.1.43b11] – 2026-12-25 (beta)
-
-### Added
-
-- With a risk profile the Guide request holds an **entry check** by CaSa: the potential/risk ratio of a purchase today and after a breakout, both against the limit of your profile. The Guide says in one sentence when a breakout and the ratio exclude each other, and from which price a purchase would fit
-
-### Changed
-
-- A breakout that your own strategy text only prefers no longer counts as a condition of the risk profile, and its absence is no reason to wait. The rating of the opportunity stays independent of the profile
-- The exact potential/risk ratio decides whether your profile's limit is reached. Before, 1.96:1 was rounded and counted as 2:1; now it is shown as 1.96:1 and is too small
-- "For your profile: no purchase yet" names the potential/risk ratio of the suggested plan when it is below your limit
-
-### Fixed
-
-- "For your profile" judged a purchase of today by the price the plan waits for. An allowed purchase could become "no purchase yet" because of a later breakout, and a price above the buy-zone looked better than it was. Now today's price counts
-- **Guide (File)** and **Strategy check (File)** in German or French: the file now names the language at its beginning too, no longer says "English" in the middle, and the text to copy is written in the chosen language. Before, the AI could answer in English
-
-## [0.1.43b10] – 2026-12-25 (beta)
-
-### Changed
-
-- Several signals of one asset from the same analysis come as **one message** instead of one each: "Triggers (100d):" with one line per signal, then the chart, the figures and the buttons once. It rings when an alarm is among them. The Loss limit stays a message of its own and comes first. Which signals come, your settings and the alarm journal do not change
-
-## [0.1.43b9] – 2026-12-25 (beta)
-
-### Added
-
-- `/status` checks more: the **night data** (the risk classes CaSa loads every night, and the figures of the comparison list when many are missing) and the **daily jobs**, such as the evening summary, the date reminders and the update check. A job whose last run failed is named with its time
-
-### Changed
-
-- `/status` starts with the result and the points to check, then the next runs and what CaSa watches; the technical part comes last. The counts of the log say "since", because they are a look back and not what is wrong now
-- `/help` is a short start with links to all commands, the alerts and the glossary, instead of a list of everything
-- After a recorded transaction or a changed watchlist no second, technical message follows. When CaSa cannot take over a change, it says so and names what to do
-- The file from **Show log file** comes with a word on the personal data in it, and names the file of `/report` for a problem report
-- After deleting a plan or a date in its list, or after Cancel, the list is shown again, so you can delete the next one at once. Below an alert nothing changes
-
-### Fixed
-
-- A tap or a command ended with "The command failed: httpx.ConnectError" when Telegram could not be reached for a moment. CaSa now tries again after 1 and 3 seconds, but never when a message could come twice. If it still fails, a plain sentence says what to do
-- Texts that did not match what CaSa does: the page of the plans promised a message at the buy zone (it comes when the price turns up after it), the Guide said it suggests a plan only with a real chance, and saved dates always named 08:00, also with another time in `config.ini`
-- `/status` never said that the daily analysis of the stocks was overdue. It does now, and a weekend does not count as a delay
-- `/status` showed ✅ for errors in the log, however many there were. New errors of the last 24 hours are now marked with ⚠
-
-## [0.1.43b8] – 2026-12-25 (beta)
-
-### Changed
-
-- **`/notifications` shows the state at a glance:** each button says how it is set ("Watchlist: 24 of 32 on", "Dates: 3 upcoming"), and the pages open in the same message. **Buy and sell plans** and **Dates** are short lists now: a tap shows the whole entry, with a button to delete it. An entry CaSa cannot use stands on the button
-- The buttons **Assets** and **Plans** are now called **Watchlist** and **Buy and sell plans**. The typed commands `/smart_alert`, `/smart_alert_config`, `/plan_alert` and `/event_alert` answer as before
-- **Guide (API)** now gives a plan to save whenever there is a price worth watching, as Guide (File) already does. While your rules do not allow a purchase, a line "No purchase yet:" says why; a weak ratio or a high risk class no longer removes the plan, and the answer no longer asks you to watch a price yourself. A day to check again comes as a date to save
-
-### Fixed
-
-- After `/restart` a note that is meant to come once could come again: a new listing, a failed asset, the breakout of a plan and the yearly check of the 5-year plans
-
-## [0.1.43b7] – 2026-12-25 (beta)
-
-### Fixed
-
-- An asset without data was reported after every analysis, a coin up to 24 times a day. CaSa now names it once a day, and again when it had worked in between; the message says what is missing meanwhile and what to do
-- A fault in the program itself reached the chat as a Python error such as `KeyError`. The message is now in plain words and names `/report`; the details stay in the log
-- Two alarms of one asset in the same run: when the first could be sent neither with its chart nor as text, the second was never sent. It goes out now, and the first is decided again with the next analysis
-- A stop of CaSa while the alarms of a run went out (an update, a power cut) could bring the first of them a second time after the restart. CaSa now notes an alarm as sent when it is handed over, asset by asset
-
-## [0.1.43b6] – 2026-12-25 (beta)
-
-### Added
-
-- The **Strategy check (File)** can come by itself on the first day of a month: `/notifications` → **Reports** → **Strategy check (File)**, on, silent or off, with the language of the answer. It is off at first, and the file comes into your own chat only
-
-### Changed
-
-- The menu command `/alert` is now called `/notifications`, like the page it opens. `/alert` and `/alerts` still work when typed
-
-### Fixed
-
-- `/help` still said that this menu has four buttons, and did not name Reports, Remove asset, several assets in one line and the Strategy check
-- A newly listed asset with fewer than 26 trading days was reported as a failed analysis after every run, and `/analyse` answered "Command failed". CaSa now says once how many days are missing and that it works by itself afterwards
-
-## [0.1.43b5] – 2026-12-25 (beta)
-
-### Added
-
-- **Reports** (`/alert` → **Reports**): the regular messages of CaSa can each come with sound (**On**), without sound (**Silent**) or not at all (**Off**): the evening summary, the weekly trading result, the monthly report and the note about a new version. All four are on, as before. A choice is saved in the new section `[reports]` of `config.ini` and applies to the next message, without `/restart`. `/overview` and `/update` still answer when you ask. Alarms, plan alerts, date reminders and messages about a problem are not part of it. An older version of CaSa ignores the section
-- `/new_asset` takes several symbols in one line, for example `/new_asset SAP.DE TSM EUNL.DE` (at most 10): CaSa checks each one, shows what it found and what it leaves out, says how many assets would be on, and saves all of them with one tap. Without the kind in front, Yahoo Finance says whether a symbol is a stock or an ETF; with the kind, a comma separates the symbols (`/new_asset crypto cardano, polkadot`)
-- **Strategy check (File)** (`/strategy`): one file about your whole list for an AI app, with your strategy text, your risk profile, your targets and CaSa's figures for every asset. The AI checks the strategy and the list and looks for at most five new assets, which you can add with `/new_asset`. Shares, profit and loss are in percent only; no quantities and no euro amounts of your positions are in it. CaSa collects the figures one asset at a time, so alarms and commands go on meanwhile
-- **Remove asset** (`/alert` → **Assets**): takes an asset out of `assets.ini` after a question, with the file from before kept as `assets.ini.bak`. An asset you still hold is not removed, because its loss limit would no longer be checked; a plan, a date or a target weight of the asset is named and stays
-
-### Fixed
-
-- `/new_asset` accepted symbols with `=` (futures such as `GC=F`), but `assets.ini` read them as another symbol. They are now refused with a hint at an exchange-traded commodity
-- The Guide request said that the company figures are compared with "about 100 large US and European companies". It now names the real group: the companies of the same sector in CaSa's list of about 330, about 30 per sector. An unchanged `ai_prompt.txt` is updated by itself
-
-### Changed
-
-- The menu `/alert` is headed "Notifications" and has a fifth button, **Reports**. The buttons Assets, Signals, Dates and Plans are unchanged
-- The monthly report has its own switch: it comes on the first day of a month also when the evening summary is switched off
-- `/status` names a regular message that is switched off instead of its next run
-
-## [0.1.43b4] – 2026-12-25 (beta)
-
-### Added
-
-- A small file `version_history.csv` in the folder `data`: one line each time CaSa starts with another version (date, time, the version and the one before). It is never cut, so a later look at the alarm journal can tell which version was running on a day
-
-### Fixed
-
-- **An alarm can no longer get lost in a restart.** While Telegram could not be reached, an alarm waited only in memory. An update or a power cut in that time dropped it, and because CaSa had already noted it as sent it did not come again (the loss limit reports only on the day it is crossed). Alarms, infos, plan alerts and date reminders now stand in the folder `data/outbox` until Telegram has confirmed them. After a restart they go out first, with the line "Sent late". After 7 days without a connection CaSa gives them up and names them in one message
-- An alarm whose chart cannot be drawn (a full disk, for example) now comes as text instead of not at all
-- Plan alert: when a plan ends at its stop, a short form of the message is saved before the plan is marked as ended, so the exit is reported even if CaSa stops in that moment. If `planalert.ini` cannot be written just then, the stop is checked again at the next hourly check instead of a day later
-- An alarm that Telegram refuses is now named in a short note with its first lines instead of only in the log; an alarm that could not be sent for a reason that passes (too many messages at once, a fault at Telegram, the bot blocked) is tried again instead of being dropped
-
-### Documentation
-
-- [Backtest](docs/backtest.md): the box at the top now says in the author's own words what CaSa is used for, and that the ratings of the AI are not part of these tests (the Guide journal checks each one 4 and 13 weeks later)
-- [Backtest](docs/backtest.md#what-else-was-tried): one more idea tested without a result: an order of events before a fall (a new high, unusual activity, lost momentum, a fall alert, the end of the rising phase). It comes about as often in coin-flip prices, and the price did not fall afterwards
-- [Glossary](docs/glossary.md#phases-beta): two new answers on the phases band: how to read it (it describes the past weeks and names a new phase late) and why an alert and the phase can disagree. The figures come from a new test on past prices. It found no reliable improvement of the alerts from the phase ([What else was tried](docs/backtest.md#what-else-was-tried)), so nothing changes in the alerts
-
-## [0.1.43b3] – 2026-12-25 (beta)
-
-### Changed
-
-- **Guide (File)**: the plan alert watches the price for you again. Whenever there is a sensible level to watch, the answer has the block to copy, also when your strategy still says "wait". A line "No purchase yet:" above it names what is missing. This replaces the rule of 0.1.43b2 that left the block out
-- Guide (File): the day to check again is now a line of the dates block, so CaSa reminds you
-- Guide (File): the summary says at once what is attractive and which rule does not allow a purchase yet. At most three tables, the phase of the price with its first day, and alternatives only from companies that are not in your list yet
-- Guide (File): shorter, about 2,000 words in all. The AI still checks everything, but the article only takes what matters for the chance, the risk, your plan or your portfolio
-- Guide (File), for an asset you hold: keeping, buying more, selling a part and selling everything are kept apart, each with its own condition. When the note of your plan is unclear, the answer brings the same prices with a corrected note
-- Guide (API and File): the growth of the revenue names its fiscal year
-
-## [0.1.43b2] – 2026-12-25 (beta)
-
-### Changed
-
-- **Guide (File)**: the part "Does it fit your strategy?" is now a short review of your portfolio. It keeps your shares today and your targets apart, says whether the company adds something or doubles what you have, and ends with "Keep the targets" or a possible change that adds up to 100% again
-- Guide (File): no plan block "only to watch" any more when the possible loss is larger than the room up; then the answer says "No plan" with the reason
-
-### Fixed
-
-- Guide: after the yearly results of a company the profit estimate of the finished year could stand under the new year. CaSa now compares Yahoo's two tables and takes the right figure
-
-### Documentation
-
-- [Situations from 1 to 31](docs/situations.md): every entry is written anew for beginners. It says in plain words what has happened, which opportunity or risk could follow, what would strengthen this view and what speaks against it. Two folded blocks hold the exact rules and what the tests on past prices showed, also when there was no test
-
-## [0.1.43b1] – 2026-12-24 (beta)
-
-### Changed
-
-- **Guide (File)** now asks for an answer that reads like a magazine article: at the top what your own strategy foresees, a short summary, your plan, the dates and the most important figures; below it an article that explains everything step by step ([how the answer is built](docs/commands.md#how-the-answer-is-built)). Data, checks and rules are the same as before. Guide (API) is unchanged
-- The line Situation at the top of a message: a tap on the number and name, for example `No. 9 Breakout`, opens their entry with picture and example, as in the folded part
-- Guide: an investment risk class above your limit no longer stops a plan alert. The Guide suggests the plan as usual when levels and stop are clear, and adds a hint that the risk is above your limit. Whether a purchase fits your risk profile still stands in its own line
+- The menu `/alert` is now called `/notifications` and shows at a glance how everything is set; plans and dates are short lists you tap through. `/alert` still works when typed
+- `/status` is a system check: issues first, each with its cause and what to do, then settings and files, services, operation and optional features. A function that is not set up is no issue
+- `/strategy` opens with the picture **Portfolio balance**: target, share now and difference for each stock and ETF
+- `/portfolio`: the button Overview is called **Profit and loss**. Its table has the name first and the new column **Status** (`BELOW`, `ABOVE`, `ON TARGET`) instead of `INCREASE` / `DECREASE`, which read like advice; below it stands only the time of the data
+- Several signals of one asset from the same analysis come as **one message**. The Loss limit stays a message of its own
+- **Guide (File)** asks for an answer that reads like a magazine article: first what your own strategy foresees, a short summary, your plan and the dates, then the explanation step by step. The plan alert in it watches the price for you, also while your rules do not allow a purchase yet; the Guide (API) does the same
+- The exact potential/risk ratio decides whether the limit of your profile is reached: 1.96:1 no longer counts as 2:1
+- One look for all pictures, with the name of the asset and the logo in each chart. The alarm chart keeps its arrangement and its texts
+- `/help` is a short start with links; the messages about an update name one time that fits this update
+- `/report`: the file names the parts of the system check with an issue, without keys and amounts
+- Eleven Python packages are newer; **Update now** installs them together with the new version
 - License: GNU Affero General Public License version 3 (AGPLv3) instead of GPLv3. New: whoever lets others use a changed version over a network must offer them its source code. Nothing changes for using CaSa yourself. Versions up to 0.1.42 are now offered under the AGPLv3 as well; the rights given with their earlier license (GPLv3, the oldest MIT) remain
 
+### Fixed
+
+- **An alarm can no longer get lost in a restart.** It waits in the folder `outbox` until Telegram has confirmed it, and follows afterwards with a note that it is late. A stop at an unlucky moment no longer sends it twice, apart from rare moments in which CaSa cannot know whether it arrived; it then says so
+- An alarm still comes when its chart or an extra of its text cannot be made, and the second alarm of an asset is no longer lost with the first
+- A damaged `transactions.csv` no longer stops the check of your plans and stops: CaSa goes on with your last known positions and names the line once
+- "For your profile" in the Guide judged a purchase of today by the price the plan waits for. Now today's price counts
+- Guide: after the yearly results the profit estimate of the finished year could stand under the new year
+- An insurer or asset manager was called a bank in the line Company
+- Guide (File) in German or French could be answered in English
+- A tap ended with an error when Telegram could not be reached for a moment. CaSa now tries again
+- An asset without data was reported up to 24 times a day, now once; an asset that is too new for an analysis is named once with the days still missing
+- `/status` never said that the daily analysis of the stocks was overdue, and showed ✅ for errors in the log
+- The first day: without a purchase, an analysis or a key each menu says what is missing and offers the next step
+
 ### Documentation
 
-- New page [Name and logo](TRADEMARK.md): which versions are official, and when a changed version needs a name of its own
-- Guide (File): the pages now show that you can ask follow-up questions in your AI app, with an [example](docs/commands.md#ask-follow-up-questions)
-- The readme, the features and the FAQ now show how you learn the terms and how to read price moves while you use CaSa
-- Situations from 1 to 31: each entry now also says how to read it, what may be behind it, what would support this and what would speak against it
-- Situations from 1 to 31: "What 60% means" stands only where a situation has an early stage
-- All pictures and animations of the pages have a light and a dark version and follow the light or dark mode of GitHub. The logo stays as it is
-- New animation "A typical day with CaSa"; the comparison names which tools allow follow-up questions to an AI (not graded)
+- [Readme](readme.md) shorter and with a new opening; [Situations from 1 to 31](docs/situations.md) written anew for beginners; new page [Name and logo](TRADEMARK.md); all pictures in a light and a dark version
+- [Comparison](docs/comparison.md): CaSa is no longer ranked and has no overall grade, because its own author gave the grades
+- [Backtest](docs/backtest.md): more ideas tested, none with an edge
 
 ## [0.1.42] – 2026-12-24
 

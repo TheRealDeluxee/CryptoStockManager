@@ -114,7 +114,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (53 entries)</summary>
+<summary>What is already part of CaSa (54 entries)</summary>
 
 **Usability**
 
@@ -128,6 +128,8 @@ Ideas that are only built when a test or a precondition allows it.
   (`1×`, `2×`, `3×`).
 - [x] **Simpler figures:** one compact numbered table of the figures with bars that rate them: full and green is good,
   almost empty and red is bad.
+- [x] **Links to learn from:** a term in the trigger, a link below each table and one below the chart lead to the explanation; now and then a
+  message holds one fitting question with a link to its answer.
 
 **Setup**
 

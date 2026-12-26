@@ -223,47 +223,36 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.42**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.43**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **New in the stable version, December 2026**
 
-- **Chart Activity** in every message: one number from 0 to 15 that says how unusual today's chart is for this asset.
-- **Situation** says in plain words what is happening, for example "No. 9 Breakout". The page [Situations](docs/situations.md) explains each one.
-- `/new_asset` adds a stock, ETF, commodity or coin in the chat, without opening a file.
-- `/portfolio` shows your profit and loss, your transactions and your strategy in one menu.
-- `/report` helps you to report a problem.
-
-<details>
-<summary><b>In the test version only (beta)</b></summary>
-
-You get these with the next stable version, or now with the test version.
-
-- Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**). Each chart names its asset. The evening table shows a small price line of the last 30 days for each asset.
-- `/screening` shows all your assets in one table whenever you want, not only in the evening. The assets are grouped by sector, and a coloured dot marks what you hold. The button **Screening Guide (File)** makes a file with which your own AI app says what stands out and why, your own positions first.
-- With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
-- When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.
-- `/status` is now a system check (the file of `/report` names its result as well): it says whether everything works, and names each issue with what to do. It checks your settings and files, the services and keys, the analyses, the data CaSa loads at night and the daily jobs. What you have not set up is no issue.
-- When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
-- After deleting a plan or a date you are back in the list and can delete the next one.
-- When the file with your purchases is damaged, CaSa still checks your plans and stops and tells you which line to correct.
-- Messages help you learn: a term in the trigger and a link below each table lead to the explanation, and now and then a fitting question leads to its answer, for example "Why can an oversold stock keep falling?".
-- The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. In the stable version this menu is still called `/alert`.
-- You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
-- `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
-- On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
-- `/strategy` opens with a picture: your target, the share now and the difference for each stock and ETF. Everything about your strategy is on this page: check it, change it or develop a new one.
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With **Develop strategy** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
-- A restart (an update, a power cut) no longer costs you an alert or a reminder: it follows afterwards, with a note that it comes late. It also no longer comes twice, apart from rare moments in which CaSa cannot know whether it arrived.
-- Below the chart of an alert, the link **How to read this chart** opens an animation that explains the chart step by step.
-- The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
-- A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.
-- `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. For a newly listed stock CaSa says how many trading days are still missing for an analysis.
-
-</details>
+- `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
+- `/strategy` shows your target, the share now and the difference for each stock and ETF in one picture. Your own AI app can check your strategy or work out a new one with you.
+- Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**).
+- `/status` says whether everything works, and names each issue with what to do.
+- A restart no longer costs you an alert or a reminder: it follows afterwards.
 
 <details>
 <summary><b>More updates in December 2026</b></summary>
 
+- Each chart names its asset, and the evening table shows a small price line of the last 30 days for each asset.
+- You decide which regular messages come: the evening summary, the weekly result, the monthly report and the note about updates can each be on, silent or off (`/notifications` → **Reports**).
+- With a risk profile the AI assessment knows whether a purchase today offers enough room up for its risk, and what waiting for a breakout would change. When your own rules get in each other's way, it says so.
+- When one analysis finds several signals for the same asset, they come in one message instead of several almost equal ones. The Loss limit still comes alone and first.
+- When Telegram cannot be reached for a moment, CaSa repeats your tap by itself.
+- After deleting a plan or a date you are back in the list and can delete the next one.
+- When the file with your purchases is damaged, CaSa still checks your plans and stops and tells you which line to correct.
+- Messages help you learn: a term in the trigger and a link below each table lead to the explanation, and now and then a fitting question leads to its answer, for example "Why can an oversold stock keep falling?".
+- The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. Before, this menu was called `/alert`.
+- `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
+- On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
+- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With **Develop strategy** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
+- Below the chart of an alert, the link **How to read this chart** opens an animation that explains the chart step by step.
+- The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
+- A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.
+- `/new_asset` also takes several assets in one line, and an asset you no longer want can be removed in the chat. For a newly listed stock CaSa says how many trading days are still missing for an analysis.
+- `/report` helps you to report a problem.
 - Every message shows **Chart Activity**: one number from 0 to 15 that says how unusual today's chart is for this asset. 0 is a normal day, 15 a very unusual one. When it rises above 6, CaSa tells you, on days up and down; the line Situation helps you to judge the day.
 - A second line, **Situation**, says what is happening, with a fixed number you can look up: for example "No. 9 Breakout" or "No. 19 Gap up". The folded part of the message explains it in plain words and says whether the price is in a rising, falling or sideways phase. Some announce themselves: "No. 1 Potential double bottom (60%)" means that 60% of the way is done, not a chance of 60%. It describes the day and is no forecast.
 - **Rising, falling and sideways phases** of the price are named in the message. The newest phase can still change with the next days.

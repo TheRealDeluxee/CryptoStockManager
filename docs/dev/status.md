@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+Nothing. The entries down to 24/12/2026 are part of the stable version 0.1.43 (26/12/2026, the betas b1 to b34).
+
+## Released with 0.1.43
+
 - **Links to learn from and one question below a message** (26/12/2026, the user's order; beta 0.1.43b34): `func.TRIGGER_LINKS`, `trigger_link`, `plan_trigger_html` (the term in the trigger), `EVENING_HELP`, `PNL_HELP`, `DAILY_SCREENING_HELP`,
   `SCREENING_HELP` (one link below the tables), `LEARN_LINKS`, `with_question` (at most one, by fixed rules, none for a loss limit and the titles in `main.STOP_TITLES`), `question_once` (the same question once in `LEARN_PAUSE_DAYS`, only in memory).
   Alarms, figures and priorities are unchanged (compared on prices of 78 assets). `tests/test_links.py` checks every link of the program against the pages: a new link or a renamed heading fails there. New named places work only once the pages are on GitHub.
