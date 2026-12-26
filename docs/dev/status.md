@@ -4,6 +4,11 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Below every table only the time of the data** (26/12/2026, the user; beta 0.1.44b2): `style.table_key` draws the key of the dots and the star
+  into the picture; `main.data_line` and `screening_text` give the one line for all tables of the daily analysis; `OWN_LINE` and the notes of the daily P&L are gone. A held stock
+  without any result is now a row with `–` before the first stock analysis too. Yearly chart: one line. The text of the hourly chart is the user's own wording of 24/12/2026 and stays until they decide.
+- **`/screening` has its own animation** (26/12/2026, beta 0.1.44b2; the user showed that the old one is of the evening table): `docs/figures/screening.gif` and `.png`, drawn by `draw_table_help.py`
+  (`KINDS`); the evening one and `daily_summary.jpg` drawn anew with the key. `tests/test_table_help.py` compares both. Not seen in the real Telegram and on GitHub.
 - **Trading result with a link to its explanation** (26/12/2026, the user's wish; beta 0.1.44b1): `func.TRADING_RESULT_HELP` as the last line in `send_pnl_chart`. Not seen in the real Telegram.
 - **My Daily P&L: a missing 1D value is no zero** (26/12/2026, reported by the user; beta 0.1.44b1). `func.day_total` (total row and log line), `main.price_of_today` (last price of an earlier day: no 1D; coins by the UTC day),
   `main.pnl_rows` (an asset without a result keeps its last row). New `daily_last` in `daily_results.pkl` (an older CaSa ignores it, an older file is read). `/strategy` is unchanged: it shows no share while a stock has no result.

@@ -176,7 +176,33 @@ summary, whenever you want it, with Investment Risk and Company instead of the b
 **What you get back:** one picture with all assets, grouped by sector and inside a group sorted by the change of the
 day. It comes from the last daily analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
 
-A coloured dot before a name marks what you hold ([what the colours mean](alerts.md#daily-screening)).
+The animation explains the table column by column (one minute, then it starts again):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/screening.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/screening.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/screening.gif">
+    <img src="figures/screening.gif" width="480" alt="Animation How to read the table of /screening, eight steps with invented figures: one row per asset, the dot for what you own, price with today and seven days, Risk, Company, Chart Activity, Situation, putting it together">
+  </picture>
+</p>
+
+<details>
+<summary>The eight steps as text</summary>
+
+1. **One row per asset.** All assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. The figures come from the last daily analysis.
+2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
+3. **Price, today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
+4. **Risk.** How much the price moved in the last five years: 1 is the calmest class, 7 the highest. It is no forecast.
+5. **Company.** Quality and valuation, compared with large companies of its sector. The star means a weak balance sheet. Stocks only.
+6. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
+7. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
+8. **Putting it together.** Strong quality, up today, still a loss for you: each column answers another question. None says buy or sell.
+
+</details>
+
+A coloured dot before a name marks what you hold. The key stands at the bottom of the picture
+([more on the colours](alerts.md#daily-screening)).
 
 Two columns are not in the evening table:
 
@@ -187,7 +213,7 @@ Two columns are not in the evening table:
 
 Both describe the asset, they are no signal. There is no total score.
 
-Below the picture stand the time of the last daily analysis and one line for each of these figures. When stocks and
+Below the picture stand only the time of the last daily analysis and the link to this page. When stocks and
 crypto were analysed at different times, for example at the weekend, both times are named.
 
 `–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or

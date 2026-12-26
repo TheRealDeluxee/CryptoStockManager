@@ -6250,6 +6250,12 @@ def create_table_image(df, output_path, title='', subtitle=''):
             activity = 0 if pd.isna(row['Chart Activity']) else int(row['Chart Activity'])
             color, weight = style.activity(activity)
             cell(1, y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
+    # the key of the dots and the star stands in the picture, not in the message below it (the user, 26/12/2026)
+    own = set(df['Own'].dropna()) if 'Own' in df else set()
+    known = [(c.up, f'above +{OWN_BAND:g} %'), (c.middle, 'in between'), (c.down, f'below −{OWN_BAND:g} %')]
+    weak = ratings and any(isinstance(company, (tuple, list)) and company[2] for company in df['Company'])
+    style.table_key(ax, top + 0.5, 'Your total P&L', known * bool(own) + [(c.muted, 'unknown')] * ('grey' in own),
+                    '* Weak balance sheet' if weak else '')
     style.save(fig, output_path)
 
 TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L

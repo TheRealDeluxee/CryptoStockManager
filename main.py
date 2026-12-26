@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.44b1"
+VERSION = "0.1.44b2"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -2087,7 +2087,6 @@ def pnl_rows(manager):
     frames = [frame for frame in (manager.df_crypto_hd, manager.df_stock_hd) if not frame.empty]
     table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=manager.df_crypto_hd.columns)
     last, there = getattr(manager, 'daily_last', {}), set(table['Name']) if 'Name' in table else set()
-    ran = {'crypto': getattr(manager, 'daily_runs', {}).get('crypto'), 'stock': getattr(manager, 'stocks_date', None)}
     kept, more = {}, []
     for item in manager.crypto_items_hd + manager.stock_items_hd:
         old = last.get((item.type, item.symbol.lower()))
@@ -2096,7 +2095,7 @@ def pnl_rows(manager):
         if old:
             more.append({**old['row'], 'Name': item.search})
             kept[item.search] = str(old['at'] or '')[:16]
-        elif ran[item.type]:
+        else:
             more.append({'Name': item.search, 'Type': 'crypto' if item.type == 'crypto' else func.stored_kind(item.symbol)})
     if more:
         rows = pd.DataFrame(more, columns=table.columns)
@@ -2147,10 +2146,6 @@ def evening_rows(manager):
     return without_earlier_days(manager, table).sort_values('1d P&L [%]', ascending=False)
 
 
-OWN_LINE = (f'Dot – Your position, total profit or loss with dividends: green above +{func.OWN_BAND:g} %, red below '
-            f'−{func.OWN_BAND:g} %, yellow in between.')
-
-
 def own_dots(manager, table):
     """The colour of the dot of each own position (func.own_colour) with the transactions as they are now, None without one."""
     keys = {item.search: (kind, item.symbol.lower()) for kind, items in (('crypto', manager.crypto_items_hd), ('stock', manager.stock_items_hd))
@@ -2174,20 +2169,22 @@ def day_text(run):
     return datetime.datetime.strptime(day, '%d/%m/%Y').strftime('%d %b %Y') + (f', {clock[:5]}' if clock else '')
 
 
-def screening_text(runs, frame):
-    """The text below the table of /screening: the time of the figures and one line for each column that needs one. Nothing
-    else (the user, 25/12/2026): a gap in the table says by itself that a figure is missing."""
+def data_line(manager):
+    """'Data as of ...' below the tables of the daily analysis: one time, or one each for stocks and crypto (weekend)."""
+    runs = getattr(manager, 'daily_runs', {})
+    kinds = [(kind, runs.get(kind)) for kind, items in (('stocks', manager.stock_items_hd), ('crypto', manager.crypto_items_hd)) if items]
+    if any(run for _, run in kinds):
+        return screening_text(kinds)
+    return f'Data as of {day_text(manager.last_daily_update)}' if manager.last_daily_update else 'No daily analysis yet'
+
+
+def screening_text(runs):
+    """The text below a table of the daily analysis: only the time of the figures (the user, 26/12/2026). The key of the dots stands in the
+    picture, the columns are explained behind the link."""
     known = [(kind, day_text(run)) for kind, run in runs if run]
     if len({at for _, at in known}) == 1 and len(known) == len(runs):
-        when = known[0][1]
-    else:
-        when = ' · '.join(f'{at} ({kind})' for kind, at in known)
-    weak = any(isinstance(company, (tuple, list)) and company[2] for company in frame['Company'])
-    return (f'Data as of {when}\n\n' + (f'{OWN_LINE}\n' if frame['Own'].notna().any() else '') +
-            'Risk (1–7) – Historical price volatility over five years, 7 is the highest.\n'
-            'Company – Quality (profit, safety, growth) and valuation (EV/EBITDA), compared with large companies of its sector.'
-            f"{' * Weak balance sheet.' if weak else ''}\n"
-            f'Chart Activity (0–{func.ACTIVITY_MAX}) – How unusual the price, up or down, and the volume are compared with the last 100 days.')
+        return f'Data as of {known[0][1]}'
+    return 'Data as of ' + ' · '.join(f'{at} ({kind})' for kind, at in known)
 
 
 def store_situations(analysed):
@@ -3576,9 +3573,7 @@ class CryptoStockManager:
                            func.chart_volume_bars(chart, asset_type, symbol, '100d'), profile_df=chart,
                            phase_df=item.phase_days(full), asset_name=name)
         days = 'trading days' if asset_type == 'stock' else 'days'
-        message = (f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart\n"
-                   f"The last {len(chart)} {days}, the time the zones R1/S1 come from, with the volume profile of the "
-                   f"whole time")
+        message = f"<b>{html.escape(name)} ({html.escape(symbol)})</b> · Yearly chart · {len(chart)} {days}"
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True)
 
     def hour_chart(self, symbol, asset_type):
@@ -4329,7 +4324,7 @@ class CryptoStockManager:
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-            album.append((image_name, OWN_LINE if frame['Own'].notna().any() else ''))
+            album.append((image_name, ''))
         self._send_album(album, silent=state == 'silent')
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
             self.send_journal_report(scheduled)
@@ -4348,7 +4343,7 @@ class CryptoStockManager:
             return
         image_name = 'screening_' + uuid.uuid4().hex
         func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
-        text = f'{html.escape(screening_text(runs, frame), quote=False)}\n\n{func.SCREENING_HELP}'
+        text = f'{html.escape(screening_text(runs), quote=False)}\n{func.SCREENING_HELP}'
         func.pushover_image(image_name, text, delete_after_send=True, html_format=True,
                             buttons=[[('🤖 Screening Guide (File)', 'strat|+screen|new')]])   # the second step: an AI app
 
@@ -4372,7 +4367,7 @@ class CryptoStockManager:
         names = [name for name, _ in album]
         screening = any(name.startswith('summary_') for name in names)
         link = func.PNL_HELP if not screening else func.EVENING_HELP if len(names) > 1 else func.DAILY_SCREENING_HELP
-        message = '\n'.join([html.escape(line, quote=False) for line in [f'Data as of: {self.last_daily_update}'] + notes] + [link])
+        message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [link])
         func.pushover_album(names, message, silent=silent, html_format=True)
 
     def send_journal_report(self, scheduled=False):
@@ -4444,25 +4439,18 @@ class CryptoStockManager:
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
-        notes = []   # below the picture only the time of the data (the user, 25/12/2026), also when the stocks have another one
-        if self.df_stock_hd.empty and not (frame['Type'] != 'crypto').any():
-            notes.append('Stocks not included (no stock analysis yet).')
-        elif old_stocks:
-            day = getattr(self, 'stocks_date', None)
-            notes.append(f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
-                         f"since, e.g. weekend), without 1d P&L.")
+        # below the picture only the time of the data (the user, 25/12 and 26/12/2026): that of a kept position is another one
         times = {}
         for name in frame.loc[owned, 'Name']:
             if kept.get(name):
                 times.setdefault(kept[name], []).append(name)
-        notes += [f"{', '.join(names)}: value{'s' if len(names) > 1 else ''} of {at}." for at, names in times.items()]
-        note = '\n'.join(notes)
+        note = '\n'.join(f"{', '.join(names)}: {day_text(at)}" for at, names in times.items())
         func.log_print(f"Daily P&L: {len(frame)} positions" +   # the log can be sent to the chat
                        ('' if hidden else f", value {value:.2f} €, 1d " + ('–' if pd.isna(d1) else f'{d1:+.2f} € ({days} of {positions})')))
         if album is not None:
             album.append((image_name, note))
             return
-        message = f'Data as of: {self.last_daily_update}' + (f'\n{note}' if note else '')
+        message = data_line(self) + (f'\n{note}' if note else '')
         func.pushover_image(image_name, message, delete_after_send=True)
 
     def send_trading_result(self):
@@ -4515,7 +4503,7 @@ class CryptoStockManager:
         # below the chart the figures as a short P&L statement: realised, unrealised, fees, return
         statement = func.trading_statement_text(cl.trading_statement(rows, self.daily_prices, weeks, today=today,
                                                                      dividends=self.daily_dividends))
-        message = statement + f'\nData as of: {html.escape(str(self.last_daily_update))}\n{func.TRADING_RESULT_HELP}'
+        message = statement + f'\n{html.escape(data_line(self))}\n{func.TRADING_RESULT_HELP}'
         func.pushover_image(image_name, message, delete_after_send=True, html_format=True, silent=silent)
         return True
 

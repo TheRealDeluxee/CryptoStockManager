@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.44b2] – 2026-12-26 (beta)
+
+### Changed
+
+- **Daily Screening and `/screening`:** what the dots and the star mean stands at the bottom of the picture. The message below has only the time of the data and the link
+- **My Daily P&L, evening message, trading result:** below them only the time of the data. When stocks and crypto were analysed at different times, both are named. A position whose analysis failed is named with its own time
+- **Yearly chart:** one short line with the number of days instead of the explanation
+
+### Documentation
+
+- [`/screening`](docs/commands.md#screening): an animation of its own with Risk and Company
+
 ## [0.1.44b1] – 2026-12-26 (beta)
 
 ### Added

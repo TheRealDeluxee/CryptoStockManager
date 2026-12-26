@@ -182,6 +182,24 @@ def share_key(ax, x, y, height=0.3):
     ax.text(x + 0.12, y, 'Target', **words)
 
 
+def table_key(ax, y, title, dots, more=''):
+    """The key at the bottom left of a table, beside the logo: what its coloured dots mean, then `more`. dots: (colour, words)."""
+    c, renderer, x = colours(), ax.figure.canvas.get_renderer(), 0.0
+
+    def words(text, gap, weight='normal'):
+        nonlocal x
+        end = ax.text(x, y, text, fontsize=SIZE.small, fontweight=weight, color=c.muted, va='center').get_window_extent(renderer).x1
+        x = ax.transData.inverted().transform((end, 0))[0] + gap
+    if dots:
+        words(title, 0.02, 'bold')
+    for colour, text in dots:
+        ax.plot(x, y, 'o', markersize=MARK.dot, markeredgewidth=0, color=colour)
+        x += 0.013
+        words(text, 0.02)
+    if more:
+        words(more, 0)
+
+
 def logo(fig, right, bottom, height=0.17):
     """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches.
     Returns its left edge, also as a share."""

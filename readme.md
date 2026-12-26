@@ -244,7 +244,8 @@ You get these with the next stable version, or now with the test version.
 
 - The Loss limit no longer gets lost when CaSa was off or had no prices: the next daily analysis checks the days in between, up to 7 days back.
 - The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it. A position whose analysis failed stays in the table with its last known value.
-- An animation explains the evening table column by column. The link below the table leads to it. The trading result of the last 13 weeks now has such a link, too.
+- An animation explains the evening table column by column. The link below the table leads to it. The table of `/screening` has an animation of its own, and the trading result of the last 13 weeks now has such a link, too.
+- Below the tables stands only the time of the data. What the coloured dots mean is written at the bottom of the picture.
 
 </details>
 

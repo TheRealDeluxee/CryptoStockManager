@@ -14,7 +14,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.43 (`v0.1.43`, 26/12/2026, the betas b1 to b34).
-- Newest beta: 0.1.44b1 (`beta-0.1.44b1`, 26/12/2026): Loss limit made up for, 1D P&L in the daily tables, alarm journal, animation and phone pictures. To see on the Pi and in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses. Then 0.1.44 (level 3, spring cleaning first).
+- Newest beta: 0.1.44b2 (`beta-0.1.44b2`, 26/12/2026), before it 0.1.44b1 (`beta-0.1.44b1`, the same day): Loss limit made up for, 1D P&L in the daily tables, alarm journal, animation and phone pictures. To see on the Pi and in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses. Then 0.1.44 (level 3, spring cleaning first).
+- **New in 0.1.44b2:** only the time of the data below every table, the key in the picture, an own animation for `/screening` (status.md, first entries). 2,132 tests. To see in the real Telegram. Open question: shorten the text below the hourly chart.
 - New in 0.1.43b13: `/screening` and the Daily Screening without rank and green first row (status.md, first entry). To see in the real Telegram: the menu entry and both pictures on the phone.
 - New in 0.1.43b15: a dot before own positions in both tables (status.md). To see in the real Telegram on the phone.
 - New in 0.1.43b14: Daily Screening by sector, the button Strategy overview removed, the time of the strategy check, dashes and a short text in `/screening` (status.md, first entries).

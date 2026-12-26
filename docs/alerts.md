@@ -1480,7 +1480,7 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
   how many they are. When there is none, the total shows `–` too.
 - When the analysis of a position fails, it stays in the table with its last known value; its time stands below the image. A position
   that never had a result shows `–` as value. Then no share is shown, and the portfolio value names how many positions are in it.
-- At the weekend the stocks keep the values of the last stock analysis (note below the image); the daily screening of the evening
+- At the weekend the stocks keep the values of the last stock analysis. The line "Data as of" then names both times; the daily screening of the evening
   then shows only crypto (`/screening` shows the stocks too, with their date).
 
 </details>
@@ -1519,7 +1519,8 @@ The animation explains the table column by column (one minute, then it starts ag
 
 - **Dot before the name**: you hold this asset. Its colour shows your total profit or loss with dividends: green above
   +2 %, red below −2 %, yellow in between, grey when the profit is not known at the moment. A red dot next to a green
-  change of the day means: up today, but still a loss since you bought. A buy or sale counts at once
+  change of the day means: up today, but still a loss since you bought. A buy or sale counts at once. The key stands at
+  the bottom of the picture
 - **Groups**: the sectors of the stocks by name, then ETFs, commodities and crypto. `Sector unknown` holds stocks without
   a sector at Yahoo. With one group only there is no heading
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
