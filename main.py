@@ -1678,6 +1678,9 @@ def version_text(version=None):
     return f"{version} (beta)" if is_beta(version) else str(version)
 
 
+START_CHECK_SECONDS = 180   # so long a new version may take to load after an update (about 2 s on a PC, longer on a Pi)
+
+
 def can_update_itself():
     """The update button works when CaSa is a Git copy of GitHub (CaSa image, casa-setup) and runs as
     service: then CaSa ends after the update and the service starts the new version."""
@@ -3028,8 +3031,9 @@ class CryptoStockManager:
                 "On the Pi: casa-update")
 
     def update_casa(self, version):
-        """Button "Update now": the given release from GitHub, the Python packages, then CaSa ends and the
-        service starts the new version. Returns True when CaSa should end."""
+        """Button "Update now": the given release from GitHub, the Python packages, a look whether the new version can be
+        loaded, then CaSa ends and the service starts it. Returns True when CaSa should end.
+        When a later step fails, the program files and the packages of the running version come back."""
         if not can_update_itself():
             func.pushover('Update by button only works in the CaSa image (Git copy, running as service). '
                           'On the Pi: casa-update')
@@ -3049,31 +3053,50 @@ class CryptoStockManager:
             return False
         folder = os.path.dirname(os.path.abspath(__file__))
 
-        def run(step):
+        def run(*step, seconds=900):
             try:
-                return subprocess.run(step, cwd=folder, capture_output=True, text=True, timeout=900)
+                return subprocess.run(list(step), cwd=folder, capture_output=True, text=True, timeout=seconds)
             except (OSError, subprocess.TimeoutExpired) as error:
                 return types.SimpleNamespace(returncode=1, stderr=str(error), stdout='')
-        head = run(['git', 'rev-parse', 'HEAD'])   # the program files of this version: the way back
-        old = (getattr(head, 'stdout', '') or '').strip() if head.returncode == 0 else ''
-        steps = (['git', 'fetch', '-q', '--tags', '--force', 'origin'], ['git', 'checkout', '-q', version],
-                 [sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt'])
-        for number, step in enumerate(steps):
-            result = run(step)
+
+        def said(result):
+            return (result.stderr or result.stdout).strip()[-300:]
+
+        def install():
+            """The packages of the program files that lie there now, then a look whether these can be loaded in a process of
+            their own: a missing package or a broken file would end CaSa at every start, without a message. '' or the fault."""
+            result = run(sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt')
             if result.returncode != 0:
-                detail = (result.stderr or result.stdout).strip()[-300:]
-                func.log_print(f"Update to {version} failed at {' '.join(step[:3])}: {detail}", 'CRITICAL')
-                note = f"CaSa keeps running with {VERSION}."
-                if number and old:   # after "git checkout": the program files go back, so a restart runs this version
-                    if run(['git', 'checkout', '-q', old]).returncode == 0:
-                        func.log_print(f"Update: program files back at {VERSION}", 'WARN')
-                        note = f"The program files are back at {VERSION}; CaSa keeps running."
-                    else:
-                        func.log_print(f"Update: going back to {VERSION} failed", 'CRITICAL')
-                        note = (f"Going back to {VERSION} failed too: CaSa keeps running, but a restart may start "
-                                f"other program files. On the Pi: casa-update {version_tag(VERSION)}")
-                func.pushover(f"Update to {version} failed: {detail}\n{note}")
-                return False
+                return said(result) or 'pip failed'
+            result = run(sys.executable, '-c', 'import main', seconds=START_CHECK_SECONDS)
+            return '' if result.returncode == 0 else f"this version does not start ({(said(result) or 'no reason given').splitlines()[-1]})"
+
+        def not_installed(detail):
+            func.log_print(f"Update to {version} failed: {detail}", 'CRITICAL')
+            func.pushover(f"Update to {version} failed: {detail}\nNothing was installed; CaSa keeps running with {VERSION}.")
+            return False
+        old = run('git', 'rev-parse', 'HEAD')   # the program files of this version: the way back
+        if old.returncode != 0:
+            return not_installed(said(old))
+        # --force takes a tag as GitHub has it now: that a tag is never moved is held by the rule "Protect tags" there.
+        fetched = run('git', 'fetch', '-q', '--tags', '--force', 'origin')
+        if fetched.returncode != 0:
+            return not_installed(said(fetched))
+        changed = run('git', 'checkout', '-q', version)
+        detail = said(changed) or 'git checkout failed' if changed.returncode != 0 else install()
+        if detail:
+            func.log_print(f"Update to {version} failed: {detail}", 'CRITICAL')
+            returned = run('git', 'checkout', '-q', old.stdout.strip())
+            fault = said(returned) or 'git checkout failed' if returned.returncode != 0 else install()
+            if not fault:
+                func.log_print(f"Update: program files and packages back at {VERSION}", 'WARN')
+                note = f"The program files and packages are back at {VERSION}; CaSa keeps running."
+            else:
+                func.log_print(f"Update: going back to {VERSION} failed: {fault}", 'CRITICAL')
+                note = (f"Going back to {VERSION} failed too: CaSa keeps running, but it may not start again after a restart. "
+                        f"On the Pi: casa-update {version_tag(VERSION)}")
+            func.pushover(f"Update to {version} failed: {detail}\n{note}")
+            return False
         try:   # the new version reports "Update complete" after its start
             with open(UPDATE_DONE_FILE, 'w', encoding='utf-8') as file:
                 file.write(f"{VERSION}|{version}\n")

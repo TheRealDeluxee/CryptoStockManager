@@ -394,9 +394,11 @@ Settings → **Pause** (or `/pause 60`) in Telegram: the Pi reads no commands an
 **⬆ Update now**: CaSa updates itself, your files stay. The message says how long it usually takes: about
 1 minute, or 1–3 minutes when the new version needs other Python packages. Please do not switch the device off meanwhile. The message itself then says
 "⏳ Updating …", and the start message of the new version begins with "✅ Update complete" and a link "What's new in
-0.1.x" – two messages in all. If something goes wrong, the old version keeps running (when the new packages cannot
-be installed, its program files go back too, so the next start runs the old version). This works with the CaSa
-image; elsewhere the message shows how to update by hand.
+0.1.x" – two messages in all. If something goes wrong, the old version keeps running: before the restart CaSa tries to load
+the new version, and when that fails or a package cannot be installed, the program files and packages of the old
+version come back. This works with the CaSa image; elsewhere the message shows how to update by hand.
+An update always follows the rules of the version that is running: the first update to a version with this check is
+installed without it.
 
 CaSa starts at every boot and again 30 seconds after an error. `casa-update` gets the newest stable release from
 GitHub, updates the Python packages and restarts CaSa; your files (`config.ini`, `assets.ini`, `transactions.csv`

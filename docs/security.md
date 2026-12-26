@@ -85,8 +85,13 @@ The project's tests run against the published code, and the listed package versi
 - **Log:** `logfile.txt` starts again at about 1 MB; one older file is kept. The button below `/status` sends the
   log to your chat after a question, or clears it.
 - **Update:** `git fetch` from the project's repository, `git checkout` of a version tag whose name is checked
-  against a strict pattern, then `pip install` with the versions of `requirements.txt`. No signature of a tag and
-  no checksum of a package is verified.
+  against a strict pattern, then `pip install` with the versions of
+  `requirements.txt` and a trial load of the new version. If one of the last two steps fails, the old program files and
+  packages come back. No signature of a tag and no checksum of a package is verified. A
+  `casa-update` from an older CaSa image does not try to load the version. An update follows the rules of the version that is running.
+- **What the trial load does not find:** a fault that shows only with your own files or later while CaSa runs. If CaSa cannot start
+  then, it says so in Telegram when it still can; the way back is `casa-update` with the older version. The button
+  **Install tested versions** has no trial load.
 - **Stored objects:** CaSa reads one file in Python's own storage format, `daily_results.pkl`, which it wrote
   itself. Such a file from someone else could run code: never copy one into `data`.
 

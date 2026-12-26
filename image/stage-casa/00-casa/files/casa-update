@@ -30,7 +30,19 @@ if [ "$OLD" = "$TARGET" ]; then
 fi
 echo "CaSa $OLD -> $TARGET"
 git fetch -q --tags --force origin
+
+# the packages of the program files that lie there now, then a look whether these can be loaded
+install() {
+    .venv/bin/python -m pip install -q --upgrade -r requirements.txt && .venv/bin/python -c 'import main'
+}
+BEFORE=$(git rev-parse HEAD)
 git checkout -q "$TARGET"
-.venv/bin/python -m pip install -q --upgrade -r requirements.txt
+if ! install; then
+    echo "CaSa $TARGET does not start (see above). Going back to $OLD ..."
+    git checkout -q "$BEFORE"
+    install || { echo "Going back failed too: do not restart the Pi, try casa-update again later."; exit 1; }
+    echo "CaSa $OLD stays."
+    exit 1
+fi
 sudo systemctl restart casa
 echo "Done: CaSa $TARGET is running. Changes: $PROG/CHANGELOG.md"

@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Update:** CaSa tries to load a new version before it restarts. If that fails, the old program files and packages come back and a message says why (an update follows the rules of the version that is running, so this works from the update after this one)
+
 ### Changed
 
 - **Loss limit alarms** go before all other waiting messages
