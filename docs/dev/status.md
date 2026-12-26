@@ -4,7 +4,11 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
-Nothing. The entries down to 24/12/2026 are part of the stable version 0.1.43 (26/12/2026, the betas b1 to b34).
+- **Glossary: Read more at Wikipedia** (26/12/2026, the user's "Ja"): 16 entries, 18 links, only on the page, none in Telegram. The articles were compared with the entries (as of 26/12/2026; long mathematical parts, mainly of Moving average, not in full). Left out on purpose: Double top and Head and
+  shoulders (call a further move "highly likely"), Market profile (time, not volume), Average true range (another average), Risk-return ratio (another figure), Percentile rank (counts equal values by half), Risk appetite
+  (about organisations), Income statement (the accounts of a company), Gap and Candlestick chart (no entry of their own here).
+
+Everything else is released. The entries down to 24/12/2026 are part of the stable version 0.1.43 (26/12/2026, the betas b1 to b34).
 
 ## Released with 0.1.43
 

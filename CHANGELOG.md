@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Documentation
+
+- [Glossary](docs/glossary.md): 16 entries end with **Read more**, a link to the article on Wikipedia, and say where the article differs from CaSa
+
 ## [0.1.43] – 2026-12-26
 
 The test versions 0.1.43b1 to 0.1.43b34 as one stable version. Your files are converted at the start; there is nothing for you to do.

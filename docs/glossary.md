@@ -589,6 +589,8 @@ The classes are computed once a night.
 
 </details>
 
+**Read more:** [Volatility](https://en.wikipedia.org/wiki/Volatility_%28finance%29) and [Drawdown](https://en.wikipedia.org/wiki/Drawdown_%28economics%29) (Wikipedia). The largest fall in CaSa is the maximum drawdown there. The seven classes are not in these articles.
+
 ## How CaSa compares
 
 ### Compared with its own history
@@ -860,6 +862,8 @@ The number behind the bar: room up divided by the sum of room up and room down, 
 
 </details>
 
+**Read more:** [Support and resistance](https://en.wikipedia.org/wiki/Support_and_resistance) (Wikipedia). It says that prices tend to turn at such levels. That is a common view of chart readers, not a proof.
+
 ### RSI14
 
 Line 3. RSI is the Relative Strength Index, here over 14 days: a number from 0 to 100. J. Welles Wilder published it in 1978.
@@ -923,6 +927,8 @@ The points for Chart Activity: today's place among the last 100 RSI values, from
 
 </details>
 
+**Read more:** [Relative strength index](https://en.wikipedia.org/wiki/Relative_strength_index) (Wikipedia). The same calculation. The article speaks of signals to buy and sell; in CaSa the figure alone is none.
+
 ### SMA7 and VMA7
 
 Lines 4 and 5. SMA7 is the 7-day average of the price ("simple moving average"), VMA7 the 7-day average of the
@@ -968,6 +974,8 @@ If too many of the last 20 volume readings are missing, the volume rows show `no
 How a rank becomes points for Chart Activity: [How is it calculated?](#internal-score)
 
 </details>
+
+**Read more:** [Moving average](https://en.wikipedia.org/wiki/Moving_average) and [Volume](https://en.wikipedia.org/wiki/Volume_%28finance%29) (Wikipedia). The first article is mathematical.
 
 ### ROC5 and VROC5
 
@@ -1026,6 +1034,8 @@ level within the five days), ROC5 is measured against the mean as well.
 How a rank becomes points for Chart Activity: [How is it calculated?](#internal-score)
 
 </details>
+
+**Read more:** [Momentum and rate of change](https://en.wikipedia.org/wiki/Momentum_%28technical_analysis%29) (Wikipedia). It compares two closes, CaSa uses a line through five: the figures differ. The article speaks of signals to buy and sell; in CaSa the figure alone is none.
 
 ### vsIndex
 
@@ -1182,6 +1192,8 @@ Where it misleads: it is the estimate of a model, no forecast. Losses weigh heav
 company with much cash: a high insolvency risk next to an operating loss gets this note in the message. The zone
 decides the colour, the length of the bar and the word. In the line [Company](#company) the zone "risk" adds `(weak balance sheet)`.
 
+**Read more:** [Altman Z-score](https://en.wikipedia.org/wiki/Altman_Z-score) (Wikipedia). It has several formulas. CaSa uses the one for non-manufacturers; the article also names the criticism of the model.
+
 #### Price (EV/EBITDA)
 
 *In general:* EV/EBITDA is a common valuation figure. EV (enterprise value) is the company value: the market
@@ -1244,6 +1256,8 @@ yearly accounts are about one year apart. More: [Understanding alerts and charts
 [Configuration](configuration.md).
 
 </details>
+
+**Read more:** [EV/EBITDA](https://en.wikipedia.org/wiki/EV/EBITDA) (Wikipedia).
 
 ## In the chart
 
@@ -1315,6 +1329,8 @@ than two days before. "Turns down" is the mirror of it.
 
 </details>
 
+**Read more:** [Exponential moving average](https://en.wikipedia.org/wiki/Moving_average#Exponential_moving_average) (Wikipedia). Mathematical, for readers who want the background of the formula.
+
 ### Bollinger Bands
 
 Two thin grey lines in the chart with a shaded area between them.
@@ -1371,6 +1387,8 @@ range or at its edge, and whether the asset is calm (narrow bands) or restless (
 The standard deviation says how far the 20 closes scatter around their mean.
 
 </details>
+
+**Read more:** [Bollinger Bands](https://en.wikipedia.org/wiki/Bollinger_Bands) (Wikipedia). It also describes how traders buy and sell with the bands. CaSa only draws them.
 
 ### Volume profile
 
@@ -1459,6 +1477,8 @@ borderline or wrong. More: [Understanding alerts and charts](alerts.md) and [Con
 
 </details>
 
+**Read more:** [Chart pattern](https://en.wikipedia.org/wiki/Chart_pattern) (Wikipedia). It names many more patterns than CaSa searches, and the criticism of them.
+
 ### Phases (beta)
 
 A flat band above the daily chart. Beta: it only appears with `phases = yes` in `[beta]` of `config.ini`. The newest phase always stands in the block [Situation](#situation) of the folded part, with or without the band.
@@ -1502,6 +1522,8 @@ All of it uses only the prices up to the shown day, in the currency of the excha
 
 </details>
 
+**Read more:** [Market trend](https://en.wikipedia.org/wiki/Market_trend) (Wikipedia). It explains bull and bear markets, and why a trend is only certain afterwards. CaSa's phases follow their own rules.
+
 ## Your own position
 
 ### FIFO
@@ -1511,6 +1533,8 @@ which purchase cost is used to calculate the realised result. CaSa reads your bu
 `transactions.csv`. More: [Configuration](configuration.md).
 
 **Example without fees.** Buy two shares at €80 and one at €100. Sell one for €110. FIFO assigns €80 to the sale, a realised gain of €30. The two remaining shares cost €180 altogether.
+
+**Read more:** [FIFO and LIFO accounting](https://en.wikipedia.org/wiki/FIFO_and_LIFO_accounting) (Wikipedia). It explains the method with the goods of a company; the counting is the same.
 
 ### P&L
 
@@ -1575,6 +1599,8 @@ broker. More: [Configuration](configuration.md) and [Features](features.md#inves
 
 **Why did I get no stop alert at noon?** Suppose the plan stop is €90. The price dips to €88 and closes at €92. The daily close did not trigger that stop. A separate [loss limit](#loss-limit) may still have been crossed during the day.
 
+**Read more:** [Stop order](https://en.wikipedia.org/wiki/Order_%28exchange%29#Stop_orders) (Wikipedia). That is an order at the exchange, which sells. The stop of a plan in CaSa is only a message.
+
 ### Share and target
 
 Example: `Share / Target: 13.0 % / 10 %`. The line stands in messages about a stock or ETF with a target; the picture
@@ -1606,6 +1632,8 @@ percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is abo
 **The trap.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
 the company is good or the price is fair. You also do not have to sell to get closer to a target: new money for the other assets lowers
 the share as well. In the first example €3,000 more in the others makes it €1,300 of €13,000: 10%.
+
+**Read more:** [Rebalancing investments](https://en.wikipedia.org/wiki/Rebalancing_investments) (Wikipedia): ways to bring shares back to their targets, and why that does not always pay.
 
 ### Potential/risk ratio
 
@@ -1703,6 +1731,8 @@ and gives it to the next request. A change needs a reason, and the line then als
 **The trap.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is
 has not been tested. The line comes only when you have written down rules or targets (`/strategy`).
 
+**Read more:** [Diversification](https://en.wikipedia.org/wiki/Diversification_%28finance%29) (Wikipedia): why several different assets can lower the risk, and where that ends.
+
 ## The tests
 
 ### Backtest
@@ -1711,6 +1741,8 @@ A test of a signal on past prices: what happened after every day on which the si
 signals were tested on ten years of prices. More: [Do the alerts predict anything?](backtest.md)
 
 **Why compare with ordinary days?** Imagine the price rose after 60 of 100 alerts. If it also rose after 65 of 100 comparable ordinary days, the 60% figure alone makes the alerts look more useful than they were. Use the same horizon and a comparable market period. These numbers illustrate the question, not CaSa's results.
+
+**Read more:** [Backtesting](https://en.wikipedia.org/wiki/Backtesting) (Wikipedia). It also says why a rule that worked in the past can fail later.
 
 ### Edge
 
@@ -1752,6 +1784,7 @@ More: [Understanding alerts and charts](alerts.md)
 
 ## Further reading
 
+- The lines **Read more** in the entries lead to Wikipedia. Others write these articles and can change them; the notes next to the links describe them as of 26/12/2026. Where they differ from this page, CaSa works as described here.
 - J. Welles Wilder Jr., *New Concepts in Technical Trading Systems* (1978). Original RSI method.
 - [StockCharts · RSI and divergences](https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/relative-strength-index-rsi)
 - [John Bollinger · Rules for reading the bands](https://www.bollingerbands.com/bollinger-band-rules)

@@ -3,7 +3,7 @@
 Read this first; overwrite it at the end of a session. About 80 lines are the aim; an open point leaves only when it is proven done, dropped by the
 user, or in another file that stays (name file and heading). History: `CHANGELOG.md`. Details: [status.md](status.md) (state),
 [decisions.md](decisions.md) (why), [backtesting.md](backtesting.md) (tests), [architecture.md](architecture.md) (where things are). Nothing
-personal here (holdings, names, amounts): the repo is public. Last update: 25/12/2026.
+personal here (holdings, names, amounts): the repo is public. Last update: 26/12/2026.
 
 ## 1. Goal
 
@@ -107,7 +107,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    - On GitHub, in both designs and with a GitHub theme that differs from the system: pictures, formulas, checkboxes of the roadmap, animations.
 7. **Waiting for the user's decision:**
    - **Links to learn from, stage 1** (26/12/2026, status.md, first entry): in beta 0.1.43b34 on the user's word,
-     so part of 0.1.43 (before: planned for the first beta after it). The copy `.claude/worktrees/learn-links` is no longer needed. To see on the phone. Stage 2 (basics) and 3 (Wikipedia) not begun.
+     so part of 0.1.43 (before: planned for the first beta after it). The copy `.claude/worktrees/learn-links` is no longer needed. To see on the phone. Stage 2 (basics) not begun. Stage 3: the links to Wikipedia are in the glossary (26/12/2026, status.md "Not released yet").
    - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step, the pictures of
      the docs (blue price line, status.md): done, on GitHub. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
