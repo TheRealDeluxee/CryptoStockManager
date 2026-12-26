@@ -6264,12 +6264,22 @@ def target_status(weight, target):
     return 'BELOW' if weight < target else 'ABOVE'
 
 
+def day_total(df):
+    """(€, %, positions with a 1d P&L, all positions) of the total row of the daily P&L. A missing value is no zero: € and %
+    count only the positions that have one (the % of their value yesterday), NaN without any."""
+    d1, held = df['1d P&L [€]'], df['Value [€]'].isna() | (df['Value [€]'] > 0)
+    total = d1.sum(min_count=1)
+    yesterday = (df['Value [€]'] - d1).sum()   # without the rows that have no 1d P&L
+    return total, total / yesterday * 100 if yesterday else 0.0, int((d1.notna() & held).sum()), int(held.sum())
+
+
 def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     """Daily P&L of the own positions (crypto and stocks together) in the style of the daily screening:
     sorted by the share of your stocks (then crypto by value), total row at the bottom.
     df columns: Name, Type, Value [€], 1d P&L [€], 1d P&L [%], Total P&L [€], Total P&L [%]; optional
     Weight [%] (share of your stocks) and Target [%] (target weight), each in its own column, and with them the
     column Status (target_status). The name stands first, then what belongs to the target, then the money (the user, 25/12/2026).
+    An empty Value [€] is a position nobody knows the price of: '–', no share and no part of the total row.
     amounts=False (default with [privacy] telegram): no euro amount - the value column is the share of all
     positions in %, 1d and total P&L in % only."""
     c, S = style.colours(), style.SIZE
@@ -6279,9 +6289,11 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     all_value = df['Value [€]'].sum()
 
     def value_cell(value):
+        if pd.isna(value):
+            return '–'
         if amounts:
             return format_euro(value)
-        return f"{value / all_value * 100:.1f} %" if all_value > 0 else '–'
+        return f"{value / all_value * 100:.1f} %" if all_value > 0 and df['Value [€]'].notna().all() else '–'
 
     def pct_color(value):
         return GREEN if value > 0 else RED if value < 0 else GREY
@@ -6290,10 +6302,10 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
         return ('+' if value > 0 else '−' if value < 0 else '') + format_euro(abs(value))
 
     # own columns "share", "target" and "status" after the name when the stocks have a share
-    shares = 'Weight [%]' in df and df['Weight [%]'].notna().any()
+    shares = 'Weight [%]' in df and (df['Weight [%]'].notna().any() or df.loc[df['Type'] != 'crypto', 'Value [€]'].isna().any())
     # largest share first, then the rest (crypto) by value; 1d P&L empty (NaN): stocks with values of an
     # earlier day (weekend), shown as '–'
-    order = df['Weight [%]'].fillna(-1) if shares else pd.Series(0, index=df.index)
+    order = df['Weight [%]'].fillna((df['Type'] != 'crypto') - 1.0) if shares else pd.Series(0, index=df.index)
     df = (df.assign(_order=order).sort_values(['_order', 'Value [€]'], ascending=False)
           .drop(columns='_order').reset_index(drop=True))
     rows = len(df)
@@ -6338,7 +6350,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
         right = value_text
         if shares:   # share of your stocks, target weight and status, '–' if none (orange: below the target)
             weight, target = row.get('Weight [%]', float('nan')), row.get('Target [%]', float('nan'))
-            weight = 0.0 if pd.isna(weight) and pd.notna(target) else weight
+            weight = 0.0 if pd.isna(weight) and pd.notna(target) and row['Value [€]'] == 0 else weight
             status = target_status(weight, target)
             colour = c.caution if status == 'BELOW' else DARK if status else GREY
             right = ax.text(col['share'][0], y, '–' if pd.isna(weight) else f'{weight:.1f} %', fontsize=S.body, color=colour,
@@ -6358,12 +6370,15 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None):
     y = header_y + rows + 0.55
     ax.plot([0, 1], [y - 0.55, y - 0.55], color=c.muted, linewidth=style.LINE.rule)
     value = df['Value [€]'].sum()
-    d1 = df['1d P&L [€]'].sum()
+    d1, d1_percent, days, positions = day_total(df)
     total = df['Total P&L [€]'].sum()
-    yesterday, cost = value - d1, value - total
-    ax.text(col['name'][0], y, 'Total', fontsize=S.name, color=DARK, fontweight='bold', ha='left', va='center')
+    cost = value - total
+    part = 0 < days < positions   # the 1D total counts only some positions: said below the word
+    ax.text(col['name'][0], y - 0.17 * part, 'Total', fontsize=S.name, color=DARK, fontweight='bold', ha='left', va='center')
+    if part:
+        ax.text(col['name'][0], y + 0.2, f'1D: {days} of {positions}', fontsize=S.small, color=GREY, ha='left', va='center')
     ax.text(col['value'][0], y, value_cell(value), fontsize=S.body, color=DARK, fontweight='bold', ha='right', va='center')
-    money_cells(y, (d1, total), (d1 / yesterday * 100 if yesterday else 0.0, total / cost * 100 if cost else 0.0))
+    money_cells(y, (d1, total), (d1_percent, total / cost * 100 if cost else 0.0))
 
     style.save(fig, output_path)
 

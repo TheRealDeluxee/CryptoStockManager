@@ -14,9 +14,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **Loss limit:** the alarm is no longer lost when CaSa was off, had no prices or could not send it. The next daily analysis checks the closes since the last check, up to 7 days back. Still below the limit: the alarm names the day. Recovered: one late note. Longer than 7 days: one message names the unchecked days. After this update a position that is already below your limit and was never reported sends one alarm
 - **Loss limit:** the alarm is kept until Telegram has it, also after 7 days without Telegram
 - **Alarm journal:** Activity>6 has no direction and shows no result any more. Before, a rise after it counted as a success. Entries of Activity>6 and Oversold from before 0.1.42 have a line of their own; the file is unchanged
+- **My Daily P&L, total row:** without any 1D value the total shows `–` instead of `0.00 €`. With some of them, € and % count only these positions, and `1D: 1 of 3` says how many. Before, the % was divided by the whole portfolio
+- **My Daily P&L, holidays:** the change of an earlier trading day is no longer shown as today's, for example on a holiday of the exchange or for a US stock in the morning
+- **My Daily P&L, failed analysis:** a position stays with its last known value. Before, it was missing, and the portfolio value, the shares and the total were wrong
+- **Daily Screening and `/screening`:** the same rule for 1D P&L on holidays. An asset whose analysis failed stays in the evening table with `–`
 
 ### Documentation
 
+- [Daily screening](docs/alerts.md#daily-screening): an animation explains the table column by column, with the steps as text below it
+- The film at the top of the readme and the picture of a message on [Understanding alerts and charts](docs/alerts.md) show today's message and chart, drawn with an invented stock
 - [Glossary](docs/glossary.md): 16 entries end with **Read more**, a link to the article on Wikipedia, and say where the article differs from CaSa
 
 ## [0.1.43] – 2026-12-26

@@ -28,10 +28,14 @@ Runs on your own computer or a Raspberry Pi, which has to be on to watch the mar
 
 [See a sample alert](docs/alerts.md) · [Get started](#getting-started) · [All features](docs/features.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/casa_demo.gif">
-  <img src="docs/light/casa_demo.gif" alt="A CaSa alert arrives on iPhone and Apple Watch and is opened in Telegram: chart, figures and the Guide buttons (demo alarm)">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="docs/casa_demo.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/light/casa_demo.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/casa_demo.gif">
+    <img src="docs/light/casa_demo.gif" width="720" alt="An alarm of CaSa arrives on phone and watch and is read in Telegram: the chart, the ratings, the table of figures and the Guide button (drawn example with an invented stock)">
+  </picture>
+</p>
 
 ## A typical day with CaSa
 

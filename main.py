@@ -2055,6 +2055,7 @@ def screening_table(manager):
     if not table.empty:
         numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk']
         table[numbers] = table[numbers].astype(float)
+        table = without_earlier_days(manager, table)
         table['Sector'] = sectors_of(manager, table)
         table['Own'] = own_dots(manager, table)
     return table, runs
@@ -2077,6 +2078,73 @@ def positions_now(manager, frame, keys):
     frame.loc[sold, [column for column in ('Value [€]', '1d P&L [€]', 'Total P&L [€]', 'Total P&L [%]',
                                            'Dividends [€]') if column in frame]] = 0.0
     return held
+
+
+def pnl_rows(manager):
+    """(table, kept) for the daily P&L: the rows of the last daily analysis, and one more for every asset it brought no result
+    for, so that a position never drops out of the value and the shares (26/12/2026). It has the last known values
+    (daily_last; kept: {name: time of that analysis}) or, without any, gaps."""
+    frames = [frame for frame in (manager.df_crypto_hd, manager.df_stock_hd) if not frame.empty]
+    table = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=manager.df_crypto_hd.columns)
+    last, there = getattr(manager, 'daily_last', {}), set(table['Name']) if 'Name' in table else set()
+    ran = {'crypto': getattr(manager, 'daily_runs', {}).get('crypto'), 'stock': getattr(manager, 'stocks_date', None)}
+    kept, more = {}, []
+    for item in manager.crypto_items_hd + manager.stock_items_hd:
+        old = last.get((item.type, item.symbol.lower()))
+        if item.search in there:
+            continue
+        if old:
+            more.append({**old['row'], 'Name': item.search})
+            kept[item.search] = str(old['at'] or '')[:16]
+        elif ran[item.type]:
+            more.append({'Name': item.search, 'Type': 'crypto' if item.type == 'crypto' else func.stored_kind(item.symbol)})
+    if more:
+        rows = pd.DataFrame(more, columns=table.columns)
+        table = pd.concat([table, rows], ignore_index=True) if len(table) else rows
+        money = [column for column in table.columns if '[€]' in column or '[%]' in column]
+        table[money] = table[money].astype(float)
+    return table, kept
+
+
+def price_of_today(manager, key):
+    """Is the last price of this asset of today? None when its day is not known. A coin's day is the one of CoinGecko (UTC)."""
+    prices = getattr(manager, 'daily_prices', {}).get(key)
+    if prices is not None and len(prices):
+        day = pd.Timestamp(prices.index[-1]).date()
+    else:
+        day = (getattr(manager, 'daily_last', {}).get(key) or {}).get('day')
+    today = datetime.datetime.now(datetime.timezone.utc).date() if key[0] == 'crypto' else datetime.date.today()
+    return None if day is None else day >= today   # later: an exchange where the next day has begun
+
+
+def without_earlier_days(manager, frame):
+    """The rows of a screening table without the 1D P&L of an asset whose last price was of an earlier day already when it was
+    analysed (a holiday of its exchange, New York in the morning): '–' in the picture. Changes and returns frame."""
+    last = getattr(manager, 'daily_last', {})
+    earlier = {item.search for item in manager.crypto_items_hd + manager.stock_items_hd
+               if (last.get((item.type, item.symbol.lower())) or {}).get('today') is False}
+    frame.loc[frame['Name'].isin(earlier), '1d P&L [%]'] = float('nan')
+    return frame
+
+
+def evening_rows(manager):
+    """The rows of the Daily Screening in the evening: crypto and, after a stock analysis today, stocks. An asset whose analysis
+    failed has gaps, as in /screening (screening_table)."""
+    kinds = [('crypto', manager.df_crypto_hd, manager.crypto_items_hd)]
+    if getattr(manager, 'stocks_date', None) == datetime.date.today():
+        kinds.append(('stocks', manager.df_stock_hd, manager.stock_items_hd))
+    frames = []
+    for kind, frame, items in kinds:
+        there = set(frame['Name']) if 'Name' in frame else set()
+        gaps = [{'Name': item.search, 'Type': 'crypto' if kind == 'crypto' else func.stored_kind(item.symbol)}
+                for item in items if item.search not in there] if getattr(manager, 'daily_runs', {}).get(kind) else []
+        frames += [part for part in (frame, pd.DataFrame(gaps, columns=manager.df_crypto_hd.columns)) if not part.empty]
+    if not frames:
+        return pd.DataFrame()
+    table = pd.concat(frames, ignore_index=True)
+    numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity']
+    table[numbers] = table[numbers].astype(float)
+    return without_earlier_days(manager, table).sort_values('1d P&L [%]', ascending=False)
 
 
 OWN_LINE = (f'Dot – Your position, total profit or loss with dividends: green above +{func.OWN_BAND:g} %, red below '
@@ -2520,6 +2588,7 @@ class CryptoStockManager:
         self.df_stock_hh = pd.DataFrame(columns=cols)
         self.last_daily_update = None
         self.stocks_date = None   # day of the last daily stock analysis (df_stock_hd is kept until the next one)
+        self.daily_last = {}   # (type, symbol lower) -> its last row in the daily tables: {'row', 'at', 'day' of the price, 'today': was it that day's}
         self.daily_runs = {}   # 'crypto', 'stocks' -> time of the analysis their table comes from (/screening)
         self.daily_stale = {}   # 'crypto', 'stocks' -> {name: 'last price of ...'} of that analysis
         self.daily_lines = {}   # 'crypto', 'stocks' -> {name: closes of the last 30 days} (cl.price_line, Daily Screening)
@@ -2584,7 +2653,7 @@ class CryptoStockManager:
             pd.to_pickle({'crypto': self.df_crypto_hd, 'stocks': self.df_stock_hd, 'stocks_date': self.stocks_date,
                           'updated': self.last_daily_update, 'runs': getattr(self, 'daily_runs', {}),
                           'stale': getattr(self, 'daily_stale', {}), 'ratings': getattr(self, 'daily_ratings', {}),
-                          'lines': getattr(self, 'daily_lines', {})},
+                          'lines': getattr(self, 'daily_lines', {}), 'last': getattr(self, 'daily_last', {})},
                          DAILY_RESULTS_FILE)
         except Exception as error:   # never stops the analysis
             func.log_print(f"Daily results not saved: {error}", 'WARN')
@@ -2610,6 +2679,7 @@ class CryptoStockManager:
             self.daily_stale = saved.get('stale') or {}
             self.daily_ratings = saved.get('ratings') or {}
             self.daily_lines = saved.get('lines') or {}   # none in a file of CaSa up to 0.1.43b16
+            self.daily_last = saved.get('last') or {}   # none in a file of CaSa up to 0.1.43
             func.log_print(f"Daily results of {self.last_daily_update} loaded (until the next daily analysis)")
         except Exception as error:   # damaged file: wait for the next daily analysis
             func.log_print(f"Daily results not loaded: {error}", 'WARN')
@@ -3108,7 +3178,7 @@ class CryptoStockManager:
         if not cl.has_trades(rows):
             func.pushover(cl.NO_TRANSACTIONS, buttons=cl.NO_TRANSACTIONS_BUTTONS)
             return
-        if self.df_crypto_hd.empty and self.df_stock_hd.empty:
+        if self.df_crypto_hd.empty and self.df_stock_hd.empty and not getattr(self, 'daily_last', None):
             func.pushover(cl.no_daily_results())
             return
         album = []
@@ -3251,8 +3321,25 @@ class CryptoStockManager:
         except (OSError, ValueError) as error:
             func.log_print(f"Guide journal: {symbol} not recorded: {error}", 'WARN')
 
+    def _keep_rows(self, kinds):
+        """Each asset's row of the last daily analysis to daily_last, for the time its analysis fails (pnl_rows)."""
+        last = self.__dict__.setdefault('daily_last', {})
+        for kind, frame, items in (('crypto', self.df_crypto_hd, self.crypto_items_hd), ('stocks', self.df_stock_hd, self.stock_items_hd)):
+            rows = {row['Name']: row for row in frame.to_dict('records')} if kind in kinds else {}
+            for item in items:
+                key = (item.type, item.symbol.lower())
+                prices = getattr(self, 'daily_prices', {}).get(key)
+                if item.search in rows:
+                    last[key] = {'row': rows[item.search], 'at': self.daily_runs.get(kind), 'today': price_of_today(self, key),
+                                 'day': pd.Timestamp(prices.index[-1]).date() if prices is not None and len(prices) else None}
+        watched = {(item.type, item.symbol.lower()) for item in self.crypto_items_hd + self.stock_items_hd}
+        for key in set(last) - watched:
+            del last[key]
+
     def hundred_day_analysis(self):
         self._is_stock_trading_hours()
+        if not getattr(self, 'daily_last', None):   # the results of a CaSa up to 0.1.43
+            self._keep_rows(('crypto', 'stocks'))
         cols = list(self.df_crypto_hd.columns)
         self.df_crypto_hd = pd.DataFrame(self._analyse_items(self.crypto_items_hd, '100d', 'crypto'), columns=cols)
         if self.stock_update:
@@ -3269,6 +3356,7 @@ class CryptoStockManager:
                 for issue in getattr(getattr(item, 'quality', None), 'issues', []) if issue.code == 'stale'}
             self.daily_ratings[kind] = {item.search: getattr(item, 'ratings', {}) for item in items}
             self.__dict__.setdefault('daily_lines', {})[kind] = {item.search: cl.price_line(getattr(self, 'daily_prices', {}).get((item.type, item.symbol.lower()))) for item in items}
+        self._keep_rows(('crypto', 'stocks') if self.stock_update else ('crypto',))
         self.save_daily_results()
         self.update_journal()
 
@@ -4223,7 +4311,7 @@ class CryptoStockManager:
             if datetime.date.today().day == 1:   # the monthly report has its own switch
                 self.send_journal_report(scheduled)
             return
-        if self.df_crypto_hd.empty and self.df_stock_hd.empty:
+        if self.df_crypto_hd.empty and self.df_stock_hd.empty and not getattr(self, 'daily_last', None):
             func.pushover(cl.no_daily_results(),
                           silent=state == 'silent')
             return
@@ -4231,15 +4319,13 @@ class CryptoStockManager:
         # your daily P&L first: the first image of the album is shown large in Telegram
         self.send_pnl(album)   # the trading result chart comes once a week (send_trading_result)
         # one screening table for crypto and stocks (type below the name); stocks only from today's analysis
-        frames = [self.df_crypto_hd] + ([] if stocks_old(self) else [self.df_stock_hd])
-        frames = [frame for frame in frames if not frame.empty]
-        if frames:
-            frame = pd.concat(frames, ignore_index=True).sort_values('1d P&L [%]', ascending=False)
+        frame = evening_rows(self)
+        if not frame.empty:
             frame['Sector'] = sectors_of(self, frame)
             frame['Own'] = own_dots(self, frame)
             lines = {name: closes for part in getattr(self, 'daily_lines', {}).values() for name, closes in part.items()}
             if any(lines.values()):   # right after an update from 0.1.43b16 or older there are none until the next analysis
-                frame['Closes'] = frame['Name'].map(lines)
+                frame['Closes'] = frame['Name'].map(lines).where(frame['Piece [€]'].notna(), None)   # no price: no line either
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening')
@@ -4308,10 +4394,9 @@ class CryptoStockManager:
     def send_pnl(self, album=None):
         """Own positions (crypto and stocks together): value, 1d P&L and total P&L as a table image.
         album: a list – the image is added to it (sent later together with others) instead of sent now."""
-        frames = [frame for frame in (self.df_crypto_hd, self.df_stock_hd) if not frame.empty]
-        if not frames:
+        frame, kept = pnl_rows(self)
+        if frame.empty:
             return
-        frame = pd.concat(frames, ignore_index=True)
         keys = {item.search: (item.type, item.symbol.lower()) for item in self.crypto_items_hd + self.stock_items_hd}
         try:
             targets = cl.read_targets()
@@ -4320,17 +4405,22 @@ class CryptoStockManager:
             targets = {}
         frame['Target [%]'] = [targets.get(keys.get(name), float('nan')) for name in frame['Name']]
         try:   # the transactions as they are now: a buy or a (partial) sale after the last analysis counts at once
-            positions_now(self, frame, keys)
+            held = positions_now(self, frame, keys)
+            # held, but neither prices nor a value (bought since the analysis, or never analysed): not known, no zero
+            prices = getattr(self, 'daily_prices', {})
+            unknown = frame['Name'].map(lambda name: keys.get(name) in held and keys[name] not in prices) & ~(frame['Value [€]'] > 0)
+            frame.loc[unknown, 'Value [€]'] = float('nan')
         except (OSError, ValueError) as error:
             self._transactions_problem(error)
+            frame = frame[frame['Value [€]'].notna()]
         # assets you own, and with them those with a target weight (strategy.txt) you have not bought yet; without a
         # position there is no profit or loss: target weights alone belong to /strategy
         if not (frame['Value [€]'] > 0).any():
             return
-        frame = frame[(frame['Value [€]'] > 0) | frame['Target [%]'].notna()].copy()
+        frame = frame[(frame['Value [€]'] > 0) | frame['Value [€]'].isna() | frame['Target [%]'].notna()].copy()
         # share of each stock or ETF in the value of all your stocks and ETFs (crypto not counted)
         stocks = frame['Type'] != 'crypto'
-        base = frame.loc[stocks, 'Value [€]'].sum()
+        base = frame.loc[stocks, 'Value [€]'].sum(skipna=False)   # one value not known: no share is known (as cl.stock_shares)
         frame['Weight [%]'] = float('nan')
         if base > 0:
             frame.loc[stocks, 'Weight [%]'] = frame.loc[stocks, 'Value [€]'] / base * 100
@@ -4343,22 +4433,32 @@ class CryptoStockManager:
         old_stocks = stocks_old(self)
         if old_stocks:   # values of an earlier day: their 1d P&L is not today's ('–' in the image)
             frame.loc[stocks, ['1d P&L [€]', '1d P&L [%]']] = float('nan')
-        value, d1 = frame['Value [€]'].sum(), frame['1d P&L [€]'].sum()
+        # not today's either: a failed analysis, or a last price of an earlier day (a holiday, New York in the morning)
+        earlier = frame['Name'].map(lambda name: name in kept or name in keys and price_of_today(self, keys[name]) is False).astype(bool)
+        frame.loc[earlier, ['1d P&L [€]', '1d P&L [%]']] = float('nan')
+        value, (d1, _, days, positions) = frame['Value [€]'].sum(), func.day_total(frame)
+        valued = int((frame['Value [€]'] > 0).sum())
         hidden = func.privacy_telegram   # [privacy] telegram: the table in % only, no euro amount below it
-        subtitle = 'Amounts hidden (/settings → Privacy)' if hidden else f"Portfolio {func.format_euro(value)}"
+        subtitle = 'Amounts hidden (/settings → Privacy)' if hidden else (f"Portfolio {func.format_euro(value)}"
+                    + (f" ({valued} of {positions} positions)" if valued < positions else ''))
         image_name = 'pnl_' + uuid.uuid4().hex
         func.create_pnl_image(frame, os.path.join(self.output_dir, image_name + '.png'),
                               title='My Daily P&L', subtitle=subtitle)
         notes = []   # below the picture only the time of the data (the user, 25/12/2026), also when the stocks have another one
-        if self.df_stock_hd.empty:
+        if self.df_stock_hd.empty and not (frame['Type'] != 'crypto').any():
             notes.append('Stocks not included (no stock analysis yet).')
         elif old_stocks:
             day = getattr(self, 'stocks_date', None)
             notes.append(f"Stocks: values of {f'{day:%d/%m/%Y}' if day else 'an earlier day'} (no stock analysis "
                          f"since, e.g. weekend), without 1d P&L.")
+        times = {}
+        for name in frame.loc[owned, 'Name']:
+            if kept.get(name):
+                times.setdefault(kept[name], []).append(name)
+        notes += [f"{', '.join(names)}: value{'s' if len(names) > 1 else ''} of {at}." for at, names in times.items()]
         note = '\n'.join(notes)
         func.log_print(f"Daily P&L: {len(frame)} positions" +   # the log can be sent to the chat
-                       ('' if hidden else f", value {value:.2f} €, 1d {d1:+.2f} €"))
+                       ('' if hidden else f", value {value:.2f} €, 1d " + ('–' if pd.isna(d1) else f'{d1:+.2f} € ({days} of {positions})')))
         if album is not None:
             album.append((image_name, note))
             return
@@ -5231,6 +5331,7 @@ def run_program():
                 manager.daily_stale = getattr(old_manager, 'daily_stale', {})
                 manager.daily_ratings = getattr(old_manager, 'daily_ratings', {})
                 manager.daily_lines = getattr(old_manager, 'daily_lines', {})
+                manager.daily_last = getattr(old_manager, 'daily_last', {})
                 manager.missing_held_notified = old_manager.missing_held_notified   # no second notice
                 manager.file_problems = getattr(old_manager, 'file_problems', {})
                 manager.plan_stop_checked = old_manager.plan_stop_checked

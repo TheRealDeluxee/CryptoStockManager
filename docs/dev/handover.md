@@ -37,7 +37,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` rearranged: in beta 0.1.43b30 (status.md).
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
-- 2,099 tests pass (26/12/2026, about half a minute as ten processes).
+- **My Daily P&L corrected** (26/12/2026, on GitHub, in no version yet): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
+- 2,126 tests pass (26/12/2026, about half a minute as ten processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -53,7 +54,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
   - After "Back to stable" to a version without the outbox, waiting messages stay until a newer version runs; older than 7 days they are given
     up with a note.
   - The loss limit is made up for since 26/12/2026 (status.md, "Not released yet"; on `main`, in no version yet). The other alarms are not: overview given to the user, they decide.
-- **Animated help for the tables** (26/12/2026, only judged, nothing built): twelve GIFs from outside are redrawn tables that differ from CaSa. Proposal: animate the pictures of CaSa's own functions, first the Daily Screening. Waits for the user's word.
+- **Animated help for the tables** (26/12/2026): twelve GIFs from outside are redrawn tables that differ from CaSa. Instead CaSa's own table is animated: the Daily Screening is built into alerts.md on GitHub, in no version yet (status.md, first entry). Next in the order, each on the user's word: Profit and loss, the list of figures of `/analyse`, Portfolio balance, trading result, FIFO.
 - GitHub (22/12/2026): secret scanning, push protection, Dependabot alerts, private vulnerability reporting and the rule sets for `main` and the tags
   are on. Text of the sponsor page: `docs/dev/sponsors-profile.md`.
 
@@ -110,7 +111,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
    - **Links to learn from, stage 1** (26/12/2026, status.md, first entry): in beta 0.1.43b34 on the user's word,
      so part of 0.1.43 (before: planned for the first beta after it). The copy `.claude/worktrees/learn-links` is no longer needed. To see on the phone. Stage 2 (basics) not begun. Stage 3: the links to Wikipedia are in the glossary (26/12/2026, status.md "Not released yet").
    - **The look of the pictures** (status.md, first entry): in 0.1.43b17 (night blue as the dark page in 0.1.43b18), waits for the user's look on the phone (light, dark, `/transactions`, evening table with the small lines). Second step, the pictures of
-     the docs (blue price line, status.md): done, on GitHub. Only the user can record `telegram_message.jpg` and the phone in `casa_demo.gif` anew; both show old charts. Scripts and comparison pictures: `_archiv/design/` (only local).
+     the docs (blue price line, status.md): done, on GitHub. `telegram_message.jpg` and `casa_demo.gif` are drawn since 26/12/2026 (status.md, first entry; on GitHub, in no version yet). Scripts and comparison pictures: `_archiv/design/` (only local).
    - **The strategy conversation** (status.md): in 0.1.43b17; a real conversation with an AI app was not seen yet. The first question "write or speak" is in 0.1.43b18; the user tries it in ChatGPT, what they find comes next.
    - A reminder before the known results date of a held stock ("Was denkst du?" first).
    - Large falls: one descriptive count (what stood before them, how many of 100 warnings were followed by one). The chain of events was a different
@@ -122,7 +123,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
      situations of a day to the Guide, about 200 charts judged by the user before any model.
    - `>77%` where ties count (reads as "more than"); the split planned / considered in the roadmap; "Why I built CaSa" further up in the readme; the asset names
      in `casa_report.txt`.
-8. **Only the user can do it:** new recordings of `telegram_message.jpg`, `telegram_message_diag.jpg`, its animation and `casa_demo.gif` (they show an old line).
+8. New recordings of the phone pictures: not needed any more, they are drawn (`draw_message.py`, 26/12/2026).
    Personal open points: `_archiv/open_private.md` (private).
 9. **Known small gaps, not fixed:** the list "Suspected small faults" in status.md; a US-traded share compared with an Asian index can look strong by the time shift
    alone; an analysis needs 26 finished trading days (`MIN_PRICES`, the user knows it); no GIF for situation No. 14; more than 30 stocks that are on: a

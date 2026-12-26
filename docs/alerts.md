@@ -125,15 +125,14 @@ On an unusual day the first two lines look like this, for example:
 > **[Situation](glossary.md#situation) (beta): No. 9 Breakout**
 
 In Telegram the chart is the picture on top, the text stands below it and the buttons below the text. This is
-the text of a real message on a phone, the answer to `/analyse` for another stock:
+the text of an alarm as a phone shows it, drawn with an invented stock:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/telegram_message.jpg">
   <img src="telegram_message.jpg" alt="The text of a message in Telegram on a phone: name and Lynch type, trigger, the sentence In short, the chart figures in one number, the situation, company and investment risk, the table of twelve figures with their bars, and the folded explanation">
 </picture>
 
-The chart above the text and the buttons below it are not in the picture. The line Situation and the bars are drawn in
-their current form.
+The chart above the text and the buttons below it are not in the picture. Fonts and colours differ a little from Telegram.
 The pictures on this page follow the light or dark mode of GitHub. In Telegram the colours of the text follow your app;
 the charts and tables CaSa sends are light or dark as chosen in [`/settings`](commands.md#settings-1).
 
@@ -1475,22 +1474,48 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 - The total P&L includes the dividends (estimated from Yahoo: dividend per share × your shares before the ex-date,
   before tax, last two years).
 - A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
-- On days without stock analysis (weekend, holiday) the stocks stay in the daily P&L with the values of the last
-  stock analysis and `–` as 1d P&L (note below the image); the daily screening of the evening then shows only crypto
-  (`/screening` shows the stocks too, with their date).
+- `–` as 1d P&L means: there is no price of today yet. `0.00 €` means: the price has not moved. You see `–` at the weekend, on a
+  holiday of the exchange, for a US stock before New York opens and after a failed analysis. A coin counts from midnight UTC.
+- The total row adds up only the 1d P&L that is there, and its % belongs to these positions alone. `1D: 1 of 3` below "Total" says
+  how many they are. When there is none, the total shows `–` too.
+- When the analysis of a position fails, it stays in the table with its last known value; its time stands below the image. A position
+  that never had a result shows `–` as value. Then no share is shown, and the portfolio value names how many positions are in it.
+- At the weekend the stocks keep the values of the last stock analysis (note below the image); the daily screening of the evening
+  then shows only crypto (`/screening` shows the stocks too, with their date).
 
 </details>
 
 ### Daily screening
 
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
-name; on days without stock analysis only crypto. `/screening` shows the last table again at any time with Risk and
-Company instead of the small price line ([Telegram commands](commands.md#screening)):
+name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows the last table again at any time with Risk and
+Company instead of the small price line ([Telegram commands](commands.md#screening)).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-  <img src="daily_summary.jpg" alt="Daily Screening of crypto, a stock and an ETF in one table: grouped by sector, with a dot before own positions, a small price line of 30 days, today's change, 7-day change and Chart Activity (sample figures)">
-</picture>
+The animation explains the table column by column (one minute, then it starts again):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_screening.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_screening.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_screening.gif">
+    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Screening, seven steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, Situation, putting it together">
+  </picture>
+</p>
+
+<details>
+<summary>The seven steps as text</summary>
+
+1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto.
+2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
+3. **Price and 30 days.** The price in euro and its last 30 closes. Every line has its own scale: compare the shape, not the height.
+4. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
+5. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
+6. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
+7. **Putting it together.** Up today, down for the week, still a loss for you: each column answers another question. None says buy or sell.
+
+</details>
+
+**Every column in detail**
 
 - **Dot before the name**: you hold this asset. Its colour shows your total profit or loss with dividends: green above
   +2 %, red below −2 %, yellow in between, grey when the profit is not known at the moment. A red dot next to a green
@@ -1501,7 +1526,7 @@ Company instead of the small price line ([Telegram commands](commands.md#screeni
 - **Price**: current price in €
 - **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
   direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
-- **1D P&L**: today's change in %
+- **1D P&L**: today's change in %; `–` when there is no price of today yet, for example on a holiday of the exchange
 - **7D**: change over the last 7 days in %
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets

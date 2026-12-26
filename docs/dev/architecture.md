@@ -44,6 +44,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Colours by meaning, sizes, lines and shared parts (table, small price line, logo) for light and dark; guide: `docs/design/style-guide.md`. The drawing functions stay in
   `func.py` and hold no colour or text size of their own (`tests/test_pictures.py`). The mode is a variable of the process: `cl.use_picture_mode` sets it at the start,
   before every analysis, after `reload_pictures`, and in the bot process before the picture of `/transactions`.
+- `daily_last` in `daily_results.pkl` holds the last row of each asset with its time and the day of its price: the daily P&L keeps a position whose analysis failed (`main.pnl_rows`)
 - The closes of the small lines are not a column of the daily tables but `daily_lines` in `daily_results.pkl`: other columns would make CaSa throw away the stored results
   after an update or a way back.
 

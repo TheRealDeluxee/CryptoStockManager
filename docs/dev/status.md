@@ -4,6 +4,16 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **My Daily P&L: a missing 1D value is no zero** (26/12/2026, reported by the user; on GitHub, in no version yet). `func.day_total` (total row and log line), `main.price_of_today` (last price of an earlier day: no 1D; coins by the UTC day),
+  `main.pnl_rows` (an asset without a result keeps its last row). New `daily_last` in `daily_results.pkl` (an older CaSa ignores it, an older file is read). `/strategy` is unchanged: it shows no share while a stock has no result.
+  Tests: `tests/test_daily_total.py` (13 of 19 failed on the old code). Not seen in the real Telegram. The Daily Screening and `/screening` follow the same rule
+  (`main.without_earlier_days`, `evening_rows`: the day of the price against the day of the analysis, so `/screening` at the weekend keeps the values of Friday; `tests/test_screening_days.py`, 3 of 4 failed on the old code).
+- **`telegram_message.jpg` and `casa_demo.gif` drawn instead of recorded** (26/12/2026, the user's "Ja"; on GitHub, in no version yet): both showed old charts and texts. `draw_message.py` (private tools) takes text, chart and button from the program
+  (`sample_alarm.py`: an invented stock whose averages really cross), draws phone and watch, light and dark; the film has a still picture for less motion and is about 1.3 MB instead of 8. `tests/test_message_picture.py` fails when the
+  text of the message changes. Needs Microsoft Edge.
+- **Animated help for the Daily Screening** (26/12/2026, the user's "Ja" to the trial; on GitHub, in no version yet): `docs/figures/daily_screening.gif` and `.png` (light and dark) on alerts.md "Daily screening", in place of the still table there (features.md keeps it).
+  Drawn by `draw_table_help.py` (private tools) from the picture of `func.create_table_image`; the columns are found in the drawing. `tests/test_table_help.py` fails when the table or a text changes without a new animation. No change to the program or its messages:
+  the link below the table already leads there. More tables only after the user has seen this page.
 - **The loss limit is made up for after a time without a check** (26/12/2026, the user's order; on `main`, in no version yet): `func.LOSS_LOOKBACK_DAYS`, `func.loss_crossed` (one condition for today and for later), `cl.CryptoStock.loss_since`, `_held_on`, `_loss_gaps`,
   `main._loss_checked`; memory: key `loss` of `sent_alarms.json` (an older CaSa ignores and drops it). A loss alarm in the outbox is never given up by age (`func.about_loss`). `tests/test_loss_catch_up.py`: 39 cases, 26 failed on the old code. Why: decisions.md.
 - **Alarm journal: Activity>6 without a result, old rules in lines of their own** (26/12/2026, the user's "Ja"; on `main`, in no version yet): `cl._journal_line`, `cl.OLD_RULE`. The file is unchanged.
@@ -62,8 +72,8 @@ Everything else is released. The entries down to 24/12/2026 are part of the stab
   and rules; page **Edit strategy** (`strat|+text`) with the text and `strat|+define`; no button Done (`strat|done` of older messages still answers). Tasks for the AI unchanged. Not taken over, decisions.md. Not seen on a phone.
 - **Logo of the readme on night blue and brilliant white** (25/12/2026, found by the user; beta 0.1.43b21): `docs/logo.png`, `docs/light/logo.png` and `logo.png` of the start message in Telegram (night blue in both modes), only the background changed.
 - **Pictures and animations of the docs in the new look** (25/12/2026, the user's order; beta 0.1.43b20): all explanations take their colours from `style.py`, the price line is blue. New scripts for the glossary
-  figures, the situation GIFs, the explained chart and its twelve steps; the chart now shows invented prices. The two films of the readme only got the new page colours. Open: `telegram_message.jpg` and the recording in
-  `casa_demo.gif` still show old charts; only a new recording of a phone can change that.
+  figures, the situation GIFs, the explained chart and its twelve steps; the chart now shows invented prices. The two films of the readme only got the new page colours. `telegram_message.jpg` and
+  `casa_demo.gif`: drawn anew on 26/12/2026.
 - **Define new strategy (File)** (25/12/2026, the user's order; beta 0.1.43b20): button `strat|+define` in `/strategy`, `start_strategy_review(define=True)`, `develop_task(again=True)` when there is a strategy already. Not tried with a real AI answer.
 - **Guide (File) below `/screening`** (25/12/2026, the user's order: a screening with one point on the strategy, no strategy check; beta 0.1.43b20): `main.SCREENING_TASK`, `start_strategy_review(screening=True)` for the assets that are on or held, page `telegram_bot._screening_file_view`, buttons `strat|+screen|…`. Buttons of older tables (`strat|+file|new`) still open the strategy check. Not tried with a real AI answer.
 - **Brilliant white in light mode** (25/12/2026, chosen by the user from pictures in white, mineral white and brilliant white; beta 0.1.43b19): `canvas` and `surface` of `style.LIGHT` are both `#F9FAFB`, `rule`, `track` and `sideways` a little bluer.
