@@ -1119,13 +1119,14 @@ The system check of CaSa: does everything work, and what needs you?
 ```
 
 **What you get back:** at once "Bot running (…). Status of the main program follows (after a running analysis)."
-Then one message, the most important first:
+Then one message:
 
-1. **The result:** "All required checks passed", or the number of issues. Each issue names what is wrong and, after →, what to do. What stops
+1. **Computer:** name, operating system, disk, memory, CPU load, running time and the alarms since the start.
+2. **The result:** "All required checks passed", or the number of issues. Each issue names what is wrong and, after →, what to do. What stops
    your alarms or the next start comes first, what passes by itself last.
-2. **The checklist** in four groups: Configuration, Services, Operation and Optional features.
-3. **Computer** and **Log**, folded, one tap opens them: figures for the search for a fault.
-4. **Last checked:** the time of the check.
+3. **The checklist** in four groups: Configuration, Services, Operation and Optional features.
+4. **Log:** how many errors, warnings and network problems it holds.
+5. **Last checked:** the time of the check.
 
 | Mark | Meaning |
 |---|---|
@@ -1211,7 +1212,7 @@ Whether the last run of every job worked since CaSa started, for example the eve
 Only when one cannot be read: `alarm_journal.csv` or `guide_journal.csv`
 
 **Log**<br>
-⚠ with critical errors, or errors in the last 24 hours. All counts are in the folded part
+⚠ with critical errors, or errors in the last 24 hours. All counts stand at the end under **Log**
 
 **Python and packages**<br>
 Python 3.11 or newer, and every package in the version CaSa was tested with (`requirements.txt`)

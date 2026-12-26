@@ -37,7 +37,7 @@ import telegram_bot
 
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
-VERSION = "0.1.43b31"
+VERSION = "0.1.43b32"
 GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
@@ -2169,8 +2169,8 @@ def count_word(number, word):
     return f"{number} {word}{'' if number == 1 else 's'}"
 
 
-def status_text(checks, head, end, folded):
-    """The message of /status in Telegram HTML. Too long for one message: without the folded part, then with fewer problems -
+def status_text(checks, head, end, figures):
+    """The message of /status in Telegram HTML. Too long for one message: without the log, then with fewer problems -
     how many are missing is said."""
     problems = sorted((check for check in checks if check.state == 'warn'), key=lambda check: check.rank)
 
@@ -2184,7 +2184,7 @@ def status_text(checks, head, end, folded):
         lines = [f"{'✅' if check.state == 'ok' else '➖'} {html.escape(check.text)}" for check in checks
                  if check.group == group and check.state != 'warn']
         groups += ['', f'<b>{group}</b>', *lines] if lines else []
-    details = ['', f'<blockquote expandable>{folded}</blockquote>'] if folded else []
+    details = ['', figures] if figures else []
 
     def message(shown, details):
         if problems:
@@ -3043,8 +3043,8 @@ class CryptoStockManager:
         func.log_print('Report for a bug report sent to the chat')
 
     def send_status(self):
-        """/status: the problems first, each with its reason and what to do, then the checklist in groups; the
-        figures of the computer and the log are folded below it."""
+        """/status: the computer in the head, then the problems, each with its reason and what to do, then the checklist in
+        groups and the counts of the log (the user, 26/12/2026)."""
         checks, details = self._status_checks()
         now = datetime.datetime.now()
         parts, _problems = self._health()
@@ -3052,14 +3052,14 @@ class CryptoStockManager:
         labels = (('up 0 d ', 'Running '), ('up ', 'Running '), ('alarms since start ', 'Alarms since start: '),
                   ('power ', 'Power about '), ('mean power since start ', 'Avg power since start about '),
                   ('energy ', 'Energy about '))
-        details['Computer'] = [f"🖥 {system_name()[0]}", f"💿 {system_name()[1]}", *details['Computer'],
-                               *(next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
-                                 for part in parts if part.startswith(tuple(prefix for prefix, _ in labels)))]
-        head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}", *channel_lines(str(self.version))]
+        computer = [f"🖥 {system_name()[0]}", f"💿 {system_name()[1]}", *details['Computer'],
+                    *(next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
+                      for part in parts if part.startswith(tuple(prefix for prefix, _ in labels)))]
+        head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}", *channel_lines(str(self.version)),
+                '', '<b>Computer</b>', *map(html.escape, computer)]
         end = ['', f"Last checked: {now:%d %b %Y, %H:%M}"]
-        folded = '\n\n'.join('\n'.join([f'<b>{title}</b>'] + [html.escape(line) for line in lines])
-                             for title, lines in details.items() if lines)
-        text = status_text(checks, head, end, folded)
+        figures = '\n'.join(['<b>Log</b>', *map(html.escape, details['Log'])]) if details['Log'] else ''
+        text = status_text(checks, head, end, figures)
         # the log file only on request: one tap sends it (e.g. to pass it on for an error analysis) or clears it
         buttons = [[('📄 Show log file', 'logfile|send'), ('🗑 Clear log file', 'logfile|clear')]]
         # a package that is older or newer than the tested version (version_checks): one tap installs the tested ones

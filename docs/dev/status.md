@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 25/12/2026.
 
 ## Not released yet
 
+- **`/status`: computer on top, log open at the end** (26/12/2026, the user's word; beta 0.1.43b32): replaces the folded part of b30. Too long for one message: the log goes first, then issues.
 - **`/report` with the system check** (25/12/2026, the user's "Ja"; beta 0.1.43b31): `main.report_checks` writes only names (titles of issues, `REPORT_FEATURES`), never the text of an issue; it asks the services as `/status` does (PRIVACY.md). A check that
   fails itself does not stop the report. A new optional feature of `/status` gets a line in `REPORT_FEATURES`.
 - **`/status`: last runs as checks, only computer and log folded** (25/12/2026, the user's order after a review by ChatGPT; beta 0.1.43b30): `operation_checks`, `next_run`, `cl.next_analysis` (stocks Monday to Friday from 08:00), `cl.moment_text`;

@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.43b32] – 2026-12-26 (beta)
+
+### Changed
+
+- `/status`: the computer with its figures stands on top, the counts of the log are open below the checklist; nothing is folded any more
+
 ## [0.1.43b31] – 2026-12-25 (beta)
 
 ### Added
