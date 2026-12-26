@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.46] – 2026-12-26
+
+There is nothing for you to do.
+
+### Changed
+
+- **`/settings` and `/portfolio`:** shorter lines, one per button
+
 ## [0.1.45] – 2026-12-26
 
 There is nothing for you to do.

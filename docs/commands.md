@@ -505,15 +505,15 @@ One menu for everything about your own positions, each button explained in one s
 ```
 
 **Profit and loss**<br>
-See today's profit and loss for each position and your trading results over the past 13 weeks<br>
+Today's profit and loss for each position, and your trading results over the last 13 weeks<br>
 Same as typing: `/overview`
 
 **Transactions**<br>
-Your buys and sales: see them or record a new one<br>
+Your buys and sales: view them or record a new one<br>
 Same as typing: `/transactions`
 
 **Strategy**<br>
-How much of each stock or ETF do you want to own?<br>
+Set your target weights: how much of each stock or ETF do you want to own?<br>
 Same as typing: `/strategy`
 
 A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Profit and loss
@@ -1110,11 +1110,11 @@ One menu for seven buttons, each explained in one short line.
 ```
 
 **Status**<br>
-Does everything work, and what needs you?<br>
+Checks for issues: does everything work, and what needs you?<br>
 Same as typing: `/status`
 
 **Update**<br>
-Looks for a new CaSa version and installs it<br>
+Finds and installs updates<br>
 Same as typing: `/update`
 
 **Restart**<br>
@@ -1126,7 +1126,7 @@ Telegram stops here for some minutes (to test CaSa on a PC)<br>
 Same as typing: `/pause`
 
 **Demo**<br>
-A sample alarm after some seconds (to show or record CaSa)<br>
+Sends you a sample alert after some seconds (to show or record CaSa)<br>
 Same as typing: `/demo`
 
 **Privacy**<br>

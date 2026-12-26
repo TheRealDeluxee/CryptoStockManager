@@ -2920,36 +2920,36 @@ async def _cb_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 # /notifications: everything that makes CaSa write to you, behind one menu item. One button per row with its state, the
 # explanation is on the page behind it; the pages open in the same message (the user, 25/12/2026: _alerts_view)
 ALERT_MENU_TITLE = 'Notifications – what should CaSa tell you about?'
-SETTINGS_MENU_TITLE = 'Settings – what do you want to do?'
+SETTINGS_MENU_TITLE = '⚙️ Settings'
 # the way back from a page of a menu, and out of a choice (_cb_nav)
 _BACK_ALERTS = InlineKeyboardButton('⬅ Back', callback_data='nav|alrt')
 _BACK_SETTINGS = InlineKeyboardButton('⬅ Back', callback_data='nav|set')
 _BACK_PORTFOLIO = InlineKeyboardButton('⬅ Back', callback_data='nav|pf')
-PORTFOLIO_MENU_TITLE = 'Portfolio – what do you want to do?'
-_PORTFOLIO_MENU = {'overview': ('Profit and loss', "See today's profit and loss for each position and your trading results over the past 13 weeks",
-                                '_cmd_overview'),
-                   'transactions': ('Transactions', 'Your buys and sales: see them or record a new one',
-                                    '_cmd_transactions'),
-                   'strategy': ('Strategy', 'How much of each stock or ETF do you want to own?', '_cmd_strategy')}
+PORTFOLIO_MENU_TITLE = '💼 Portfolio'
+_PORTFOLIO_MENU = {'overview': ('Profit and loss', 'Today & last 13 weeks', '_cmd_overview'),
+                   'transactions': ('Transactions', 'View or record trades', '_cmd_transactions'),
+                   'strategy': ('Strategy', 'Set your target weights', '_cmd_strategy')}
 _CLOSE_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]
 # the keys are the button data: the buttons of older messages keep working
 _ALERT_MENU = {'assets': 'Watchlist', 'signals': 'Signals', 'plans': 'Buy and sell plans', 'dates': 'Dates', 'reports': 'Reports'}
 
 
 # /settings: status, update, restart and the Telegram pause behind one menu item, as /notifications
-_SETTINGS_MENU = {'status': ('Status', 'Does everything work, and what needs you?', '_cmd_status'),
-                  'update': ('Update', 'Look for a new CaSa version and install it', '_cmd_update'),
+_SETTINGS_MENU = {'status': ('Status', 'Check for issues', '_cmd_status'),
+                  'update': ('Update', 'Find and install updates', '_cmd_update'),
                   'restart': ('Restart', 'Restart CaSa', '_cmd_restart'),
-                  'pause': ('Pause', 'Telegram stops here for some minutes (to test CaSa on a PC)', '_cmd_pause'),
-                  'demo': ('Demo', 'A sample alarm after some seconds (to show or record CaSa)', '_cmd_demo'),
-                  'privacy': ('Privacy', 'Hide the amounts of your positions in messages or the Guide request',
-                              '_cmd_privacy')}   # and the button for light or dark pictures (_settings_view)
+                  'pause': ('Pause', 'Pause Telegram for PC testing', '_cmd_pause'),
+                  'demo': ('Demo', 'Get a sample alert', '_cmd_demo'),
+                  'privacy': ('Privacy', 'Hide position values', '_cmd_privacy')}   # and the button for light or dark pictures (_settings_view)
+
+
+_MENU_LINE = '\n{} · {}'   # a button and its few words; the user's texts and form, 26/12/2026
 
 
 def _menu_view(title, menu, prefix):
     """Text and buttons of a menu (/portfolio, /settings): the commands as buttons, each with the line that explains it."""
     buttons = [InlineKeyboardButton(label, callback_data=f'{prefix}|{key}') for key, (label, _, _) in menu.items()]
-    text = '\n'.join([title] + [f'{label}: {line}' for label, line, _ in menu.values()])
+    text = title + ''.join(_MENU_LINE.format(label, line) for label, line, _ in menu.values())
     if len(buttons) <= 3:   # /portfolio: "Profit and loss" is too long for three in a row on a phone
         rows = [buttons[:1], buttons[1:]]
     else:   # at most three buttons in a row
@@ -3330,7 +3330,7 @@ def _settings_view():
     other = 'light' if mode == 'dark' else 'dark'
     label = f'{other.capitalize()} mode'
     text, keyboard = _menu_view(SETTINGS_MENU_TITLE, _SETTINGS_MENU, 'set')
-    text += f'\n{label}: Charts and tables {other} from the next one on (now {mode})' + ''.join(f'\n\n⚠ {problem}' for problem in problems)
+    text += _MENU_LINE.format(label, f'Charts & tables (now {mode})') + ''.join(f'\n\n⚠ {problem}' for problem in problems)
     rows = [list(row) for row in keyboard.inline_keyboard] + [[InlineKeyboardButton(label, callback_data=f'pics|{other}')]]
     return text, InlineKeyboardMarkup(rows)
 

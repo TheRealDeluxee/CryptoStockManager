@@ -6,6 +6,10 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 Nothing.
 
+## Released with 0.1.46
+
+- **Shorter texts of `/settings` and `/portfolio`** (26/12/2026, the user's own words): one form, `_MENU_LINE`. Not seen in the real Telegram.
+
 ## Released with 0.1.45
 
 - **Strategy check (File, Beta)** (26/12/2026, the user): the word Beta on its button, page, messages, in `/notifications` → Reports and on the pages. Only the name; file, prompt and monthly check unchanged. Not seen in the real Telegram.

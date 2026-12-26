@@ -237,7 +237,7 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.45**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.46**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **New in the stable version, December 2026**
 
@@ -253,6 +253,7 @@ CaSa is updated often. The stable version is **0.1.45**. New functions are tried
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 - Charts and tables name where their data come from, with links to the providers in the message below. What the coloured dots mean is written at the bottom of the picture.
+- The menus `/settings` and `/portfolio` say in a few words what each button does.
 - The price scale of cheap assets shows enough decimals.
 - In time zones such as New York, coins no longer lose their profit of the day in the evening table.
 - `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
