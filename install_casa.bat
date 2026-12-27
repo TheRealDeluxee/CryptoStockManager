@@ -72,7 +72,7 @@ import tempfile
 import urllib.request
 import zipfile
 
-REPO = 'TheRealDeluxee/CryptoStockManager'
+REPO = 'GreenKnobit/CryptoStockManager'
 # your own files: never overwritten by a download
 PRIVATE = {'config.ini', 'assets.ini', 'events.ini', 'planalert.ini', 'valuealert.ini', 'transactions.csv',
            'alarm_journal.csv', 'guide_journal.csv', 'logfile.txt', 'strategy.txt', 'ai_prompt.txt'}

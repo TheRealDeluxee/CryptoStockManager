@@ -2,6 +2,11 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **New address of the project on GitHub (27/12/2026, the user renamed the account to GreenKnobit).** GitHub forwards the old address, but the old account name can be taken by anybody, and a repository of the same name there ends
+  the forwarding (docs.github.com, "Username changes"). A Git copy keeps its address for ever, so a new version alone does not help: the rehearsal showed that an old CaSa installs from whoever owns the old address. Therefore CaSa replaces exactly
+  this one address at its start and before every update, and does not update when that fails; forks and other addresses stay. GitHub retires the old pair of owner and name for good when a public repository had more than 100 clones in the week
+  before the renaming ("Username reference"); CaSa had far more by GitHub's own count, but this cannot be tested without taking the name, so nothing relies on it. Holding the old name with an empty account is no way: GitHub forbids name
+  squatting. The releases and the history are not changed.
 - **What was taken from the external overall report and what not** (26/12/2026, the user's "Ja" to four points). A failing picture is told from an outage by asking Telegram for a sign of life, not by a list of error codes: the error does not say whether the upload or the connection failed. A loss limit alarm goes before other messages; a picture that may come twice was preferred to an alarm that comes late. The trial load runs in the old version before the restart instead of
   a starter program of its own that rolls back: no second program that can fail, and the way back is the same as for a failed pip. The check of `main` is cheap and stops a tag on foreign code, but not a stolen account; that needs two-factor sign-in, the rules on GitHub or signed tags (a separate decision of the user). A pasted block gets
   a preview because nobody typed its prices; a typed line is the user's own word and stays direct. A Save button has a number instead of a time limit: it is right or worthless, without a clock. Later, each on its own: checksums of the packages, a new Pi image.

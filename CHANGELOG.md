@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **New address of the project:** CaSa is now at [github.com/GreenKnobit/CryptoStockManager](https://github.com/GreenKnobit/CryptoStockManager), before it was `TheRealDeluxee/CryptoStockManager`. It is the same project of the same author (Knobit) under a new name. An installation that updates itself takes over the new address at its next start. On Windows, use the new `install_casa.bat` for the next update and delete older copies of it
+
 ## [0.1.47b2] – 2026-12-27 (beta)
 
 ### Changed

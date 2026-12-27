@@ -1,6 +1,6 @@
 # Text for the GitHub Sponsors page
 
-The text of the sponsor page (github.com/sponsors/TheRealDeluxee) is kept here, because GitHub stores it outside the
+The text of the sponsor page (github.com/sponsors/GreenKnobit) is kept here, because GitHub stores it outside the
 repository. Change it here first, then copy it to GitHub (Sponsors dashboard → Profile details and Sponsor tiers).
 
 Rules that apply to it (`CLAUDE.md`, "Privacy rules"): donations stay donations - no function, update, support or

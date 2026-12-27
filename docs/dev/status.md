@@ -4,6 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 27/12/2026.
 
 ## Not released yet
 
+- **New address of the project** (27/12/2026, the user renamed the GitHub account; only on the PC, not committed): `TheRealDeluxee` is replaced by `GreenKnobit` in
+  the program, installers, forms, pages and tests; display name and copyright line: Knobit. `main.move_git_address` puts the new address into a Git copy at the start and before an
+  update; `casa-update` fetches from its own `REPO`. The old name stays in `main.py` (to recognise it), its tests, the changelog and these notes. Reasons: decisions.md, first entry.
+  Rehearsed with real Git and the program files of 0.1.40, 0.1.46 and 0.1.47b2 (pip replaced). `/usr/local/bin/casa-update` on an installed Pi keeps the old address until it is changed by hand.
 - **What an alert is for** (27/12/2026, the user's text and word; beta 0.1.47b2): readme section "What are CaSa's alerts for?" instead of "Can I trust the signals?"; all pages checked for the same statement. Corrected: cryptocurrencies had too few cases (features, faq, alerts), plan zones use the latest price (faq), no value "recommended by the backtest" (configuration, comment in `casa_config.py`), Guide not always one tap (backtest).
 - **Start message and `/status` without the update channel** (27/12/2026, the user's wish; beta 0.1.47b2): `main.channel_lines` removed; `(beta)` stays behind the version, `/update` names the channel.
 - **Two wrong sentences in the request of Guide (API)** (27/12/2026, the user's "Ja"; beta 0.1.47b2): the size of a first buy was called euro instead of shares, and dates were asked for with the year first, which `cl.split_event_lines` refuses. The wording of the file request now stands in `AI_API_TASKS`, its two replacements in `FILE_CHANGES` are gone; the file request is identical to before (hash). Not tried with a real AI answer.

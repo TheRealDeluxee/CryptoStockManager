@@ -6,7 +6,7 @@
 #   casa-update v0.1.12           a certain version (also back to an older one)
 #   casa-update beta-0.1.36b1     a beta version (beta versions are never chosen by themselves here)
 PROG="$HOME/Python"
-REPO="https://github.com/TheRealDeluxee/CryptoStockManager.git"
+REPO="https://github.com/GreenKnobit/CryptoStockManager.git"
 set -e
 
 newest_release() {
@@ -29,7 +29,8 @@ if [ "$OLD" = "$TARGET" ]; then
     exit 0
 fi
 echo "CaSa $OLD -> $TARGET"
-git fetch -q --tags --force origin +refs/heads/main:refs/remotes/origin/main
+# from $REPO, not from "origin": an older installation can still have the former address of the project there
+git fetch -q --tags --force "$REPO" +refs/heads/main:refs/remotes/origin/main
 COMMIT=$(git rev-parse -q --verify "refs/tags/$TARGET^{commit}") || { echo "There is no version $TARGET on GitHub."; exit 1; }
 # a tag can stand on any commit: only the main line of the project is installed
 git merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main || {

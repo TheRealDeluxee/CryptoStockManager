@@ -39,10 +39,10 @@ import telegram_bot
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
 VERSION = "0.1.47b2"
-GITHUB_URL = "https://github.com/TheRealDeluxee/CryptoStockManager"
+GITHUB_URL = "https://github.com/GreenKnobit/CryptoStockManager"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
-SPONSOR_URL = "https://github.com/sponsors/TheRealDeluxee"   # the same target as .github/FUNDING.yml
+SPONSOR_URL = "https://github.com/sponsors/GreenKnobit"   # the same target as .github/FUNDING.yml
 LOGO_FILE = "logo.png"   # shown in the start message (in Git as logo.png)
 # Recommended number of assets that are on, for the free APIs
 MAX_CRYPTO, MAX_CRYPTO_WITH_KEY, MAX_STOCKS = cl.MAX_CRYPTO, cl.MAX_CRYPTO_WITH_KEY, cl.MAX_STOCKS
@@ -1579,7 +1579,10 @@ def split_event_answer(answer):
     return answer[:match.start()] + line + answer[match.end():], items
 
 
-GITHUB_REPO = "TheRealDeluxee/CryptoStockManager"
+GITHUB_REPO = "GreenKnobit/CryptoStockManager"
+# The project's address until 27/12/2026. GitHub forwards it only as long as nobody else takes it: an installation must not ask there
+# for updates. The old name stays here so that CaSa recognises it.
+OLD_REPO = re.compile(r'(?<=github\.com[/:])TheRealDeluxee/CryptoStockManager(?=(?:\.git)?/?$)', re.IGNORECASE)
 UPDATE_DONE_FILE = "update_done.txt"   # written before the restart of an update, read and removed at the start
 
 
@@ -1661,6 +1664,30 @@ def version_text(version=None):
 
 
 START_CHECK_SECONDS = 180   # so long a new version may take to load after an update (about 2 s on a PC, longer on a Pi)
+
+
+def move_git_address(folder):
+    """A Git copy that still asks the old address of the project for updates gets the new one; any other address (a fork, a folder)
+    stays. Returns '' or, when the old address could not be replaced, the fault."""
+    if not os.path.isdir(os.path.join(folder, '.git')):
+        return ''
+
+    def git(*step):
+        return subprocess.run(['git', *step], cwd=folder, capture_output=True, text=True, timeout=30)
+    try:
+        address = git('config', '--get', 'remote.origin.url').stdout.strip()
+        new = OLD_REPO.sub(GITHUB_REPO, address)
+        if new == address:
+            return ''
+        done = git('config', 'remote.origin.url', new)
+        fault = done.stderr.strip()[-300:] or 'git config failed' if done.returncode != 0 else ''
+    except (OSError, subprocess.SubprocessError) as error:
+        fault = str(error)
+    if fault:
+        func.log_print(f"The new address of CaSa's project could not be written: {fault}", 'WARN')
+    else:
+        func.log_print(f"Updates now come from the new address of CaSa's project: github.com/{GITHUB_REPO}")
+    return fault
 
 
 def can_update_itself():
@@ -3066,6 +3093,9 @@ class CryptoStockManager:
         old = run('git', 'rev-parse', 'HEAD')   # the program files of this version: the way back
         if old.returncode != 0:
             return not_installed(said(old))
+        fault = move_git_address(folder)
+        if fault:   # never from the old address: somebody else may own it one day
+            return not_installed(f"the new address of the project could not be written ({fault}).")
         # --force takes a tag as GitHub has it now: that a tag is never moved is held by the rule "Protect tags" there. A tag can
         # stand on any commit, also on one of a branch nobody checked: only the main line is installed
         fetched = run('git', 'fetch', '-q', '--tags', '--force', 'origin', '+refs/heads/main:refs/remotes/origin/main')
@@ -5364,6 +5394,7 @@ def run_program():
     func.log_library_errors()   # errors of yfinance, requests ... also in logfile.txt, not only in the console
     if moved:
         func.log_print(f"Your files moved to the folder {cl.DATA_DIR}: {', '.join(moved)}")
+    move_git_address(func.PROGRAM_DIR)
     old_manager = None
     while True:
         bot_process = None

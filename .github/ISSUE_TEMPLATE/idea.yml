@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        An idea is welcome and not a promise: CaSa is a private project. What is planned or decided against is in the [roadmap](https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/roadmap.md).
+        An idea is welcome and not a promise: CaSa is a private project. What is planned or decided against is in the [roadmap](https://github.com/GreenKnobit/CryptoStockManager/blob/main/docs/roadmap.md).
   - type: textarea
     id: idea
     attributes:

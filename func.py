@@ -5384,7 +5384,7 @@ def lynch_line(quality_info):
     return f"<i>{glossary_link('Lynch type', 'lynch-type')}: {html.escape(kind)}</i>\n"
 
 
-GLOSSARY_URL = 'https://github.com/TheRealDeluxee/CryptoStockManager/blob/main/docs/glossary.md'
+GLOSSARY_URL = 'https://github.com/GreenKnobit/CryptoStockManager/blob/main/docs/glossary.md'
 
 
 def doc_link(text, page, anchor):

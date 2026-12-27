@@ -5,7 +5,7 @@
 This page shows how CaSa is developed further: what is partly built, what is planned, what is only an idea, what
 is done and what will not come. CaSa is a private open-source project. The entries have no order and no date,
 and an entry here is not a promise. Ideas and feedback are welcome:
-[suggest an idea or report a problem](https://github.com/TheRealDeluxee/CryptoStockManager/issues/new/choose).
+[suggest an idea or report a problem](https://github.com/GreenKnobit/CryptoStockManager/issues/new/choose).
 
 ## On this page
 

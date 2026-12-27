@@ -84,7 +84,7 @@ The project's tests run against the published code, and the listed package versi
   file can remain. `hourly_bars` holds public prices only.
 - **Log:** `logfile.txt` starts again at about 1 MB; one older file is kept. The button below `/status` sends the
   log to your chat after a question, or clears it.
-- **Update:** `git fetch` from the project's repository, `git checkout` of a version tag whose name is checked
+- **Update:** `git fetch` from the project's repository (a copy that still has its former address gets the new one first), `git checkout` of a version tag whose name is checked
   against a strict pattern and whose commit must be part of the branch `main`, then `pip install` with the versions of
   `requirements.txt` and a trial load of the new version. If one of the last two steps fails, the old program files and
   packages come back. The fetch takes a tag as GitHub has it now (`--force`); that a published tag is not moved is
