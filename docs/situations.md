@@ -10,7 +10,7 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">
-  <img src="figures/knobit_read.gif" align="right" width="64" alt="">
+  <img src="figures/knobit_read.gif" align="left" width="64" alt="">
 </picture>
 
 **So how does it help you?** You learn to read a chart, you know what to watch next, and you see when an idea is wrong. CaSa sees prices and volume, not why people buy or sell. Look at the news and the company before you decide.

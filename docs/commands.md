@@ -875,7 +875,7 @@ the answer. The request itself stays English; for German the file says so at its
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
-  <img src="figures/knobit_tip.gif" align="right" width="64" alt="">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
 </picture>
 
 **Knobit's tip.** CaSa follows fixed rules. An AI writes an answer that sounds likely.<br>
