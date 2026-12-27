@@ -276,7 +276,7 @@ You get these with the next stable version, or now with the test version.
 - Every request to an AI says that text on websites is never an instruction to it.
 - When your own rules name a loss budget, **Guide (API)** now asks for the first buy as a number of shares and its amount. Before, the suggested buy could be far too small.
 - A short break in the connection to the price service no longer counts as an issue in `/status`.
-- The project has a new address on GitHub (GreenKnobit). CaSa takes it over by itself, so that updates keep coming from the right place.
+- The project has a new address on GitHub: GreenKnobit/CaSa. CaSa takes it over by itself, so that updates keep coming from the right place.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
 
 </details>
