@@ -48,7 +48,7 @@ Range: 1 to 7
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
-  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_tip.gif" align="right" width="64" alt="">
 </picture>
 
 **Knobit's tip.** The two numbers answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, and [Company](#company) is made of words.
@@ -136,7 +136,7 @@ The days in the picture were counted over ten years and 134 assets, almost all o
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
-  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_tip.gif" align="right" width="64" alt="">
 </picture>
 
 **Does 12/15 mean that the price rises?** No. The number has no direction. A crash and a rally, both on heavy trading, can show the same 12. What happens and in which direction says the line below it: [Situation](#situation).
@@ -182,7 +182,7 @@ Together **10/15 (very unusual)**. If low counted as minus and high as plus, the
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading 12 as "80% chance" or as a grade. It is neither: CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number. Look closer instead: read the line [Situation](#situation) first, then the lines 3 to 7.
@@ -319,7 +319,7 @@ An hourly analysis is not searched: its line says `only in the daily analysis`.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Taking a name for a forecast. A breakout often falls back, and on made-up prices, where a coin decides whether a day goes up or down, the names come about as often as on real ones. An earlier version of the six main names had no proven [edge](#edge) in CaSa's [backtest](#backtest); today's rules were only counted, not tested for gains. Look closer instead: where does the area lie in the chart, was much traded, and is there news?
@@ -397,7 +397,7 @@ Example: `Situation (beta): No. 19 Gap up`, in the folded part with its figures:
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading a name as a forecast. On made-up prices, where a coin decides whether a day goes up or down, these situations come about as often as on real ones. Chart patterns, breakouts and the return to an old level had no [edge](#edge) in CaSa's tests; the other names were only counted, not tested for gains. Look closer instead: is there news, and where is the next area of [R1/S1](#r1s1)?
@@ -465,7 +465,7 @@ signal exists only in the daily analysis.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading the alert as a rise signal. The word "alert" and a high number feel like good news, but in
@@ -810,7 +810,7 @@ the distance is unusual for the asset, the folded part says so: "It is unusually
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_example.png">
-  <img src="figures/knobit_example.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_example.gif" align="right" width="64" alt="">
 </picture>
 
 **Why does the average lag?** When a €90 close leaves the 200-day window and a €110 close enters, the average rises by just €0.10. Compare today's close with the one that dropped out to understand the slope. A daily gain can coincide with a falling average.
@@ -1586,7 +1586,7 @@ Your buys and sales as you recorded them. The table comes with [`/transactions`]
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading "bought" minus "sold" as your loss. What you still hold is missing in it. Your result is in the table [My Daily P&L](alerts.md#your-daily-pl).
@@ -1614,7 +1614,7 @@ known yet and not included.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_example.png">
-  <img src="figures/knobit_example.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_example.gif" align="right" width="64" alt="">
 </picture>
 
 **Example.** Two remaining shares worth €95 each, with a combined cost of €180 and €4 in estimated dividends, show €190 − €180 + €4 = **€14**, or **7.78%**. The gain on a share already sold is separate.
@@ -1701,7 +1701,7 @@ percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is abo
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
@@ -1738,7 +1738,7 @@ its entry, its sell zone and its stop. Without a sell zone the next resistance t
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Taking 5:1 for a good chance. The ratio measures distances, not how likely they are. A sell zone far away makes the
@@ -1776,7 +1776,7 @@ profile.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? The
@@ -1815,7 +1815,7 @@ and gives it to the next request. A change needs a reason, and the line then als
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is

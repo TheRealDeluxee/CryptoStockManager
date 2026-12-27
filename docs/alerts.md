@@ -1069,7 +1069,7 @@ plan and date alerts of stocks ([features](features.md#stock-and-crypto-analysis
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">
-  <img src="figures/knobit_read.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_read.gif" align="right" width="64" alt="">
 </picture>
 
 A message holds figures that measure different things over different time spans. They often point in different
@@ -1136,7 +1136,7 @@ they do not cancel each other.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
-  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+  <img src="figures/knobit_mistake.gif" align="right" width="64" alt="">
 </picture>
 
 **Typical mistake.** Taking the green bar for a turn. At an RSI of 30 or lower the message says so itself: "A rebound is

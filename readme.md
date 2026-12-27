@@ -190,12 +190,12 @@ I am Christoph, a mechanical engineer from Germany. Programming is my hobby: I b
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/knobit.png">
-  <img src="docs/knobit.gif" align="left" width="64" alt="Knobit, a smiling green garlic, peels off its skin">
+  <img src="docs/knobit.gif" align="right" width="64" alt="Knobit, a smiling green garlic, peels off its skin">
 </picture>
 
 Meet **Knobit**, the little green garlic behind the code. His name combines *Knoblauch*, the German word for garlic, with a bit of computer science. Garlic is known for fighting bacteria. Knobit is still working on the bugs.
 
-<br clear="left">
+<br clear="right">
 
 CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
 
