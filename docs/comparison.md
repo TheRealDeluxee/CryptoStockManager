@@ -131,8 +131,8 @@ overview of a portfolio, but have no price alerts you set yourself, and no signa
 CaSa alerts you in Telegram with chart and reason, keeps your plan, says openly how good its signals are and checks its own
 calls. It runs at home, without a subscription. Its weak points:
 
-- **No proven effect:** its own tests on past prices (backtests) found no signal with a proven advantage over an ordinary day
-  (edge).
+- **No proven effect:** its own tests on past prices (backtests) found no signal for stocks and ETFs with a proven advantage over an ordinary day
+  (edge). For cryptocurrencies there were too few cases to tell.
 - **Data:** free prices that can be a day late.
 - **Handling:** a setup with your own computer and Telegram bot.
 
@@ -145,7 +145,7 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 1. **One message says it all.** The alert, the chart, the reason in plain words and a button to ask the AI (below a plan alert also
    one to record the trade) arrive together in one Telegram chat. The same chat controls CaSa.
-2. **Signals that admit their limits.** Every price signal was backtested, chart patterns in a test of their own
+2. **Signals that admit their limits.** The price signals were backtested, Activity>6 in an earlier form and chart patterns in a test of their own
    ([method, results and references](backtest.md)), and every alarm that points up or down says that none had a proven edge. The loss limit
    and your plan are your own marks, not signals.
    Journals grade CaSa's own alarms and AI verdicts against the market, after costs.
@@ -160,11 +160,11 @@ Each of these exists somewhere else. No other tool in this comparison has all si
 
 ## Where others are better
 
-- **Proven effect:** Seeking Alpha publishes how its quant ratings did. CaSa's backtests found no signal with a proven
+- **Proven effect:** Seeking Alpha publishes how its quant ratings did. These are the provider's own figures, not an independent proof. CaSa's backtests found no signal with a proven
   edge, and every alarm that points up or down says so. The method, the figures per signal and the research behind them are
   public: [Do the alerts predict anything?](backtest.md)
-- **Data:** analyst estimates and price targets, more markets, faster prices (TradingView, Seeking Alpha). CaSa uses
-  free data that can be a day late.
+- **Data:** more complete analyst estimates and price targets, more markets, faster prices (TradingView, Seeking Alpha). CaSa uses
+  free data that can be a day late. Current analyst estimates from Yahoo and their change in 90 days go into its Guide for stocks.
 - **Charts and search:** charts you can draw on, screeners over thousands of stocks (TradingView, TrendSpider). CaSa
   sends a finished chart as an image and analyses the assets you choose (about 30 stocks are recommended).
 - **Portfolio:** automatic sync with your broker or bank (Parqet, getquin, Finanzfluss Copilot), PDF import from many
@@ -414,7 +414,7 @@ provider.
 - **Telegram Crypto Alerts** – crypto price and indicator alerts in Telegram (RSI, MACD, Bollinger Bands, averages;
   prices from Binance). Its README says nothing about what the indicator alerts are worth. No portfolio, no AI.
 - **CaSa** – alerts and decisions for private investors. One Telegram message with chart, reason and buttons; alarms
-  ring, infos arrive silently. Every price signal backtested, and every alarm that points up or down says that none had a
+  ring, infos arrive silently. The price signals were backtested (Activity>6 in an earlier form), and every alarm that points up or down says that none had a
   proven edge; journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
   dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
   installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
