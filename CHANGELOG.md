@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b5] – 2026-12-27 (beta)
+
 ### Added
 
 - **Knobit is born:** CaSa has a mascot, a little green garlic. On the GitHub pages he gives tips, shows examples and points out typical mistakes. The program and its Telegram messages stay as they are

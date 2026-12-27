@@ -278,6 +278,7 @@ You get these with the next stable version, or now with the test version.
 - A short break in the connection to the price service no longer counts as an issue in `/status`.
 - The project has a new address on GitHub: GreenKnobit/CaSa. CaSa takes it over by itself, so that updates keep coming from the right place.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
+- The evening table has a new last column: how many alarms each asset had in the last seven days.
 
 </details>
 

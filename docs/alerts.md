@@ -1595,7 +1595,7 @@ The animation explains the table column by column (one minute, then it starts ag
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
 - **Alerts 7D**: the number of alarms of this asset on the last seven calendar days, today included. Infos do not count; the
-  same alarm counts once a day. It comes from the [alarm journal](configuration.md#alarm_journalcsv-created-automatically).
+  same alarm counts once a day. Example: Activity > 6 on Monday and Oversold on Thursday make 2. It comes from the [alarm journal](configuration.md#alarm_journalcsv-created-automatically).
   `0` means none, `–` that the journal could not be read. The number has no direction and is no rating, and assets whose price
   moves a lot often have more alarms
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:

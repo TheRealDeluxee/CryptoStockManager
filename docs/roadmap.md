@@ -245,7 +245,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
 - [x] **Light or dark pictures:** all charts and tables, switched with one tap in `/settings` → **Dark mode** or **Light mode**.
-- [x] **All assets in one table by sector:** in the evening, and with `/screening` at any time. A coloured dot marks what you hold. The Screening
+- [x] **All assets in one table by sector:** in the evening, and with `/screening` at any time. A coloured dot marks what you hold. The evening table also counts the alarms of the last seven days. The Screening
   Guide (File, Beta) below it lets an AI app say what stands out and what deserves a closer look.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
   `/strategy` show the difference.
