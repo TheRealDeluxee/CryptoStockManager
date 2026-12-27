@@ -88,6 +88,11 @@ Ideas that are only built when a test or a precondition allows it.
   today are tried first. A new one must describe something the others do not say yet; it need not forecast anything.
 - [ ] **What follows what:** a look at the kept situations: which one was followed by which other one, and how often. It needs
   many months of records first.
+- [ ] **Market Flows – where is the money going?** Once a month one small picture: how much money went into or out of equity, bond
+  and money market funds in the last three months, in percent of their assets and next to what is usual. The source would be the
+  European Central Bank: free, without a key, but only funds based in the euro area and about two months old. Gold,
+  other commodities and crypto follow only with a source whose terms allow it. It would describe the market, not forecast it, and change
+  no alarm and no Chart Activity.
 - [ ] **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
   `pytrends`, which CaSa does not install; nothing of it is in the code today.
 - [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
