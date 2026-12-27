@@ -4049,6 +4049,22 @@ def journal_add(asset_type, symbol, name, code, period, date, price, score, watc
     return True
 
 
+def alarm_counts(days=7, today=None, path=JOURNAL_PATH):
+    """{(type, symbol): alarms of the last `days` calendar days with today} for the Daily Screening, from the alarm journal: no infos.
+    A line without a readable date is left out; raises ValueError or OSError when the file cannot be read."""
+    first = (today or datetime.now().date()) - timedelta(days=days - 1)
+    counts = {}
+    for row in read_journal(path):
+        try:
+            day = datetime.strptime(row['date'] or '', '%d/%m/%Y').date()
+        except ValueError:
+            continue
+        if day >= first:
+            key = (row['type'], (row['symbol'] or '').lower())
+            counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
 def _journal_excess(row, start, end_day, change, benchmark, dividends=None):
     """Change of the asset minus the change of its market over the same days (both in euro), '' if unknown. A market
     with dividends (DAX, a fund ...; func.with_dividends): the dividends of the asset in between count too."""

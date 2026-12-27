@@ -5,6 +5,7 @@ The actual calculations stay in classes.py and func.py.
 """
 import configparser
 import copy
+import csv
 import datetime
 import hashlib
 import html
@@ -2168,7 +2169,7 @@ def earlier_day(manager, key):
 
 
 def without_earlier_days(manager, frame):
-    """The rows of a screening table without the 1D P&L of an asset whose last price was of an earlier day already when it was
+    """The rows of a screening table without the P&L 1D of an asset whose last price was of an earlier day already when it was
     analysed (a holiday of its exchange, New York in the morning): '–' in the picture. Changes and returns frame."""
     last = getattr(manager, 'daily_last', {})
     earlier = {item.search for item in manager.crypto_items_hd + manager.stock_items_hd
@@ -2212,6 +2213,18 @@ def own_dots(manager, table):
         known = pd.notna(row['Piece [€]']) and pd.notna(row['Value [€]']) and row['Value [€]'] > 0   # not: an old or no price
         colours.append(None if keys.get(row['Name']) not in held else func.own_colour(row['Total P&L [%]'] if known else None))
     return pd.Series(colours, index=table.index, dtype=object)
+
+
+def alert_counts(manager, table):
+    """Column Alerts 7D of the evening table: the alarms of each asset in the last seven days, none is 0. When the alarm journal
+    cannot be read, every row has a gap ('–'): not known is not the same as none."""
+    keys = {item.search: (item.type, item.symbol.lower()) for item in manager.crypto_items_hd + manager.stock_items_hd}
+    try:
+        counts = cl.alarm_counts()
+    except (OSError, ValueError, csv.Error) as error:   # the table comes without the numbers
+        func.log_print(f'Daily Screening: alarm_journal.csv could not be read: {error}', 'WARN')
+        return pd.Series(float('nan'), index=table.index)
+    return table['Name'].map(lambda name: float(counts.get(keys[name], 0)) if name in keys else float('nan'))
 
 
 def day_text(run):
@@ -4420,6 +4433,7 @@ class CryptoStockManager:
         if not frame.empty:
             frame['Sector'] = sectors_of(self, frame)
             frame['Own'] = own_dots(self, frame)
+            frame['Alerts'] = alert_counts(self, frame)
             lines = {name: closes for part in getattr(self, 'daily_lines', {}).values() for name, closes in part.items()}
             if any(lines.values()):   # right after an update from 0.1.43b16 or older there are none until the next analysis
                 frame['Closes'] = frame['Name'].map(lines).where(frame['Piece [€]'].notna(), None)   # no price: no line either

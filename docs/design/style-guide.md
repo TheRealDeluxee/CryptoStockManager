@@ -75,7 +75,7 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../dark/design/screening.png">
-  <img src="../design/screening.png" width="560" alt="Daily Screening with a small price line for each asset">
+  <img src="../design/screening.png" width="560" alt="Daily Screening with a small price line and the alarms of the last seven days for each asset">
 </picture>
 
 - Group names are small grey headings, not coloured bars.

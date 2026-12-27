@@ -226,7 +226,7 @@ today's change (at the weekend only crypto). `/screening` shows the table of all
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with a small price line, today's change, the 7-day change and Chart Activity (sample figures)">
+    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with a small price line, today's change, the 7-day change, Chart Activity and the alarms of the last seven days (sample figures)">
   </picture>
 </p>
 

@@ -12,6 +12,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Added
 
 - **Knobit is born:** CaSa has a mascot, a little green garlic. On the GitHub pages he gives tips, shows examples and points out typical mistakes. The program and its Telegram messages stay as they are
+- **Alerts 7D in the Daily Screening:** a new last column shows how many alarms each asset had in the last seven days, without infos. It is no rating: the message of the alarm says what happened
+
+### Changed
+
+- The column `1D P&L` of the Daily Screening, `/screening` and the daily P&L is now called `P&L 1D`
 
 ## [0.1.47b4] – 2026-12-27 (beta)
 

@@ -1494,7 +1494,7 @@ The profit and loss of each position you hold, with a total row. The animation e
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_pnl.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_pnl.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_pnl.gif">
-    <img src="figures/daily_pnl.gif" width="480" alt="Animation How to read My Daily P&amp;L, seven steps with invented figures: one row per position, Share and Target, Status, 1D P&amp;L, the dash, Total P&amp;L, the total row">
+    <img src="figures/daily_pnl.gif" width="480" alt="Animation How to read My Daily P&amp;L, seven steps with invented figures: one row per position, Share and Target, Status, P&amp;L 1D, the dash, Total P&amp;L, the total row">
   </picture>
 </p>
 
@@ -1504,7 +1504,7 @@ The profit and loss of each position you hold, with a total row. The animation e
 1. **One row per position.** What you hold: stocks and ETFs with the largest share first, then crypto. The last row adds everything up.
 2. **Share and Target.** Share is the part of your stocks and ETFs. Target is the weight you set yourself. Crypto does not count here: a dash.
 3. **Status.** Example Software has 30% and its target is 40%: BELOW. It names the difference and is no order to buy or sell.
-4. **1D P&L.** What the position gained or lost today, in euro and in percent. Example Software is up 2.04%, Bitcoin down 1.96%.
+4. **P&L 1D.** What the position gained or lost today, in euro and in percent. Example Software is up 2.04%, Bitcoin down 1.96%.
 5. **The dash.** There is no price of today yet, for example at the weekend or on a holiday. 0.00 € would mean: the price has not moved.
 6. **Total P&L.** Your gain or loss since you bought, with estimated dividends. Example Software is up today and still down 7.69%.
 7. **The total row.** 1D: 3 of 4 means: today counts three of your four positions, one has no price of today yet. Total P&L counts all four.
@@ -1551,7 +1551,7 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 
 One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
 name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows the last table again at any time with Risk and
-Company instead of the small price line ([Telegram commands](commands.md#screening)).
+Company instead of Alerts 7D and the small price line ([Telegram commands](commands.md#screening)).
 
 The animation explains the table column by column (one minute, then it starts again):
 
@@ -1560,20 +1560,21 @@ The animation explains the table column by column (one minute, then it starts ag
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_screening.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_screening.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_screening.gif">
-    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Screening, seven steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, Situation, putting it together">
+    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Screening, eight steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, alerts in seven days, Situation, putting it together">
   </picture>
 </p>
 
 <details>
-<summary>The seven steps as text</summary>
+<summary>The eight steps as text</summary>
 
 1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. (At the weekend only crypto.)
 2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
 3. **Price and 30 days.** The price in euro and its last 30 closes. Every line has its own scale: compare the shape, not the height.
 4. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
 5. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
-6. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
-7. **Putting it together.** Up today, down for the week, still a loss for you: each column answers another question. None says buy or sell.
+6. **Alerts in seven days.** How many alarms this asset had in the last seven days, without infos. More is neither better nor worse: the message says what happened.
+7. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
+8. **Putting it together.** Up today, down for the week, still a loss for you: each column answers another question. None says buy or sell.
 
 </details>
 
@@ -1589,10 +1590,14 @@ The animation explains the table column by column (one minute, then it starts ag
 - **Price**: current price in €
 - **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
   direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
-- **1D P&L**: today's change in %; `–` when there is no price of today yet, for example on a holiday of the exchange
+- **P&L 1D**: today's change in %; `–` when there is no price of today yet, for example on a holiday of the exchange
 - **7D**: change of the straight line that fits the last 7 closing prices best, in %; the price itself can have changed by more or less
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
+- **Alerts 7D**: the number of alarms of this asset on the last seven calendar days, today included. Infos do not count; the
+  same alarm counts once a day. It comes from the [alarm journal](configuration.md#alarm_journalcsv-created-automatically).
+  `0` means none, `–` that the journal could not be read. The number has no direction and is no rating, and assets whose price
+  moves a lot often have more alarms
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:
   blue for up, orange for down, grey for still open or sideways. Without one the phase stands there. A percentage
   is an early stage: `Stock · No. 1 Double bottom 60%`

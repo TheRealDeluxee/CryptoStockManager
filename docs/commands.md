@@ -219,7 +219,7 @@ crypto were analysed at different times, for example at the weekend, both times 
 The small print at the bottom names [where the data come from](alerts.md#where-the-data-come-from).
 
 `–` means that a figure is missing: for a new asset with too few days of prices, when the prices could not be loaded, or
-when the last price was already several days old. In 1D P&L it also stands when the asset had no price of the day of the analysis, for
+when the last price was already several days old. In P&L 1D it also stands when the asset had no price of the day of the analysis, for
 example on a holiday of its exchange.
 
 **The next step:** the button **🤖 Screening Guide (File, Beta)** makes one file about the assets of the table for your AI app. You choose

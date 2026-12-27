@@ -6258,16 +6258,21 @@ def own_colour(result):
 
 def create_table_image(df, output_path, title='', subtitle='', sources=()):
     """Daily screening: by sector (table_groups), in a group sorted by 1d P&L. Column Closes: the last closes as a small line.
-    With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position."""
+    With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position.
+    Column Alerts: the alarms of the last seven days, at the right end."""
     c, groups, ratings, HEAD = style.colours(), table_groups(df), 'Company' in df, 0.68
     at = {'name': 0.027, 'price': 0.45, 'line': (0.495, 0.665), 'd1': 0.80, 'd7': 0.895, 'activity': 1.0}
     heads = [(at['name'], 'left', 'Name')]
     if ratings:
         at.update(price=0.41, d1=0.535, d7=0.63, risk=0.69, company=0.735)
         heads += [(at['risk'], 'center', 'Risk'), (at['company'], 'left', 'Company')]
-    elif 'Closes' in df:
-        heads.append((sum(at['line']) / 2, 'center', '30 days'))
-    heads += [(at['price'], 'right', 'Price'), (at['d1'], 'right', '1D P&L'), (at['d7'], 'right', '7D'), (1, 'right', 'Chart\nActivity')]
+    else:
+        if 'Alerts' in df:
+            at.update(price=0.42, line=(0.45, 0.595), d1=0.73, d7=0.818, activity=0.915, alerts=1.0)
+            heads.append((at['alerts'], 'right', 'Alerts\n7D'))
+        if 'Closes' in df:
+            heads.append((sum(at['line']) / 2, 'center', '30 days'))
+    heads += [(at['price'], 'right', 'Price'), (at['d1'], 'right', 'P&L 1D'), (at['d7'], 'right', '7D'), (at['activity'], 'right', 'Chart\nActivity')]
     rows = len(df) + HEAD * sum(name is not None for name, _ in groups)
     own = set(df['Own'].dropna()) if 'Own' in df else set()
     weak = ratings and any(isinstance(company, (tuple, list)) and company[2] for company in df['Company'])
@@ -6312,11 +6317,14 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
                     cell(at['company'], y, '–', S.small, c.muted, 'left')
             elif isinstance(row.get('Closes'), (list, tuple)):
                 style.spark(ax, *at['line'], y, row['Closes'])
+            if 'alerts' in at:
+                alerts = row['Alerts']
+                cell(at['alerts'], y, '–' if pd.isna(alerts) else f'{int(alerts)}', color=c.ink if alerts > 0 else c.muted)
             cell(at['d1'], y, '–' if pd.isna(d1) else minus(f"{d1:+.2f} %"), S.name, style.signed(d1), weight='bold')
             cell(at['d7'], y, '–' if pd.isna(d7) else minus(f"{d7:+.1f} %"), S.small, style.signed(d7))
             activity = 0 if pd.isna(row['Chart Activity']) else int(row['Chart Activity'])
             color, weight = style.activity(activity)
-            cell(1, y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
+            cell(at['activity'], y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
     # the key of the dots and the star stands in the picture, not in the message below it (the user, 26/12/2026)
     known = [(c.up, f'above +{OWN_BAND:g} %'), (c.middle, 'in between'), (c.down, f'below −{OWN_BAND:g} %')]
     style.table_key(ax, top + 0.5, 'Your total P&L', known * bool(own) + [(c.muted, 'unknown')] * ('grey' in own),
@@ -6393,7 +6401,7 @@ def create_pnl_image(df, output_path, title='', subtitle='', amounts=None, sourc
     else:
         col = {'name': (0.0, 'left'), 'value': (0.50, 'right'), 'd1': (0.76, 'right'), 'total': (1.0, 'right')}
     heads = {'share': 'Share', 'target': 'Target', 'name': 'Name', 'value': 'Value' if amounts else 'Of all', 'status': 'Status',
-             'd1': '1D P&L', 'total': 'Total P&L'}
+             'd1': 'P&L 1D', 'total': 'Total P&L'}
     fig, ax, header_y = style.table(rows + 1.1, title, [(*col[key], heads[key]) for key in col], subtitle, sources=ds.for_picture(sources))
     renderer = fig.canvas.get_renderer()
 
