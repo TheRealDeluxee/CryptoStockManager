@@ -58,7 +58,7 @@ A simplified example with made-up prices: €78 is the sell zone of a [plan](doc
 Choose the signals that matter to you, each as an alarm or a silent info.
 
 **You see what is behind it**<br>
-Three separate ratings: how unusual the chart is today, how risky the investment was so far and, for companies, quality and valuation.
+Three separate ratings: how unusual the chart is today, how risky the investment was so far and, for companies, quality and valuation. Also (beta): is the price rising, falling or moving sideways, and does the chart show a known pattern such as a double bottom? This describes the past and is no forecast.
 
 **You stick to your plan**<br>
 Set your buy zone, sell zone, stop and loss limit when you are calm. CaSa reminds you when the price gets there. It never places a trade.
