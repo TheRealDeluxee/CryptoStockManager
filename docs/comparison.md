@@ -379,7 +379,7 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 </details>
 
 ¹ The AI answers through the Claude API are optional and cost about 0.30 USD (Sonnet) to 1.40 USD (Opus) each; the
-Guide as a file for ChatGPT or Claude in the browser is free.
+Guide as a file for an AI app of your choice (ChatGPT, Claude or another provider) costs nothing in CaSa; the app may have fees or limits.
 ² Needs API keys: AI Hedge Fund for its data (Financial Datasets, paid) and a model; TradingAgents for a model
 provider.
 ³ Free to run yourself (Docker); Ghostfolio Premium is a paid cloud offering.

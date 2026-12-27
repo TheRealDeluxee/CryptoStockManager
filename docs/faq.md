@@ -124,7 +124,7 @@ about a new version can each come with sound, without sound or not at all. Alarm
 
 ## AI
 
-**Do I need ChatGPT or Claude?**
+**Do I need ChatGPT, Claude or another AI?**
 No. Everything except the AI answers works without them.
 
 **Does using AI cost money?**
