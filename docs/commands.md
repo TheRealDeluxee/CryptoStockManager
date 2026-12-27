@@ -131,7 +131,7 @@ the asset in the same line it starts at once:
 /analyse Rheinmetall
 ```
 
-**What you get back:** first the reply "Daily analysis for … queued (without alarm)." Then one message with the
+**What you get back:** first the reply "Daily analysis for … queued (without alarm)." with the time it takes. Then one message with the
 chart of the last 100 days, the line "In short", Chart Activity, the Situation, for stocks the Company line, the
 Investment Risk and the table of figures. How to read it: [Understanding alerts and charts](alerts.md).
 
@@ -921,8 +921,8 @@ costs, and you do not have to copy several messages.
 
 How to use it:
 
-1. Tap **🤖 Guide (File)**, read the notice and tap **Yes** in your language. CaSa answers "Creating the Guide file for … …" and sends the
-   file.
+1. Tap **🤖 Guide (File)**, read the notice and tap **Yes** in your language. CaSa answers "Creating the Guide file for … …" with the time
+   it takes and sends the file.
 2. Share the file with the AI app, or save it and attach it there.
 3. Choose a strong model (Claude: Opus, ChatGPT: a thinking model) and switch on the web search.
 4. Send it with the short text from the message (tap to copy). It is written in the language you chose, in English:

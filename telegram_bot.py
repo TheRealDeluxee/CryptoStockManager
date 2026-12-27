@@ -1034,19 +1034,20 @@ async def _reply_asset_buttons(update, cmd, question):
     await update.message.reply_text(question, reply_markup=InlineKeyboardMarkup(keyboard + [_CLOSE_ROW]))
 
 
-_BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm).',
-                   'ai': 'Creating the Guide file for {name} …',
+# the time: 1.4 to 9.3 seconds on a PC (27/12/2026, four assets, twice); the strategy check needs about 4 seconds per asset on a Raspberry Pi 5
+_BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm). It takes a few seconds, longer while an analysis is running.',
+                   'ai': 'Creating the Guide file for {name} … (a few seconds, longer while an analysis is running)',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
                                   'when there is a sensible level to watch … (about 1 minute)',
                    'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
 
 
 def _queued_reply(cmd, name, asset_type, symbol):
-    """The reply to a started job. /analyse: with a note when the investment risk of the asset is not in the
+    """The reply to a started job. /analyse and the Guide file: with a note when the investment risk of the asset is not in the
     file of the night job yet (a new asset, the first day), because the answer then takes longer (the user,
     21/12/2026)."""
     text = _BUTTON_REPLIES[cmd].format(name=name)
-    if cmd == 'check' and not func.risk_is_stored(asset_type, symbol):
+    if cmd in ('check', 'ai') and not func.risk_is_stored(asset_type, symbol):
         text += '\n' + func.RISK_WAIT_NOTE
     return text
 
