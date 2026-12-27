@@ -272,7 +272,7 @@ The result is not a surprise. It is what the literature predicts for signals of 
 why every alert that points up or down ends with a reminder, for example: *"Not a buy decision: no proven edge in the backtest. More
 information: 🤖 Guide. You decide."*
 
-**The Guide is the next step, not the answer.** One tap gives you the research an alert cannot: the company's
+**The Guide is the next step, not the answer.** It gives you the research an alert cannot: the company's
 figures, its valuation against its sector, the news, your own plan and target weights, and the arguments for and
 against. It is a second opinion to read critically, not an order.
 

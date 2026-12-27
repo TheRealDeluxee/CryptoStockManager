@@ -221,7 +221,7 @@ token = <your bot token>
 chat_id = <your chat id>
 
 [alertsconfig]
-seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), 10 recommended by the backtest
+seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), default 10
 previous_alarm_change = 3       # minimum change before the same alarm is sent again
 total_loss_limit = -5           # loss limit alarm: total P&L of an own position in % (e.g. -5 = alarm when it falls below -5 %)
 
@@ -317,7 +317,7 @@ The setup wizard asks for both ([Installation](installation.md)).
 #### `[alertsconfig]`: thresholds
 
 **`seven_day_price_change`**<br>
-A number of 0 or more, in %. Positive-5 comes when the 5-day trend line rises above this value, Negative-5 when it falls below minus this value. A higher number means fewer of these signals. 10 is the value the backtest recommends<br>
+A number of 0 or more, in %. Positive-5 comes when the 5-day trend line rises above this value, Negative-5 when it falls below minus this value. A higher number means fewer of these signals. No signal had a proven edge in the backtest, also not with 10<br>
 Default: `10` (written by the wizard)
 
 **`previous_alarm_change`**<br>

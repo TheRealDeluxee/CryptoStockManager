@@ -121,16 +121,25 @@ How CaSa compares with other tools, and where others are better: [Comparison](do
 
 First you create your own Telegram bot (with @BotFather). On Windows the program packages then take 2–5 minutes, the image for the Raspberry Pi about 20 minutes. The [installation guide](docs/installation.md) leads you through it step by step.
 
-## Can I trust the signals?
+## What are CaSa's alerts for?
 
-Use them as a reason to look, not as advice. CaSa's signals were tested on ten years of past prices (a backtest). **No signal had a proven advantage over an ordinary day**, and every alarm that points up or down says so (your own Loss limit is no forecast and has its own text).
+An alert tells you that something changed in an asset you care about: an unusual day, a turn after a fall, or a limit you set yourself. **It is a reason to look, not a recommendation to buy or sell.**
 
-What a signal does give you: you learn that something happened, with the context to judge it. An alarm journal records every alarm and reports each month how the price moved afterwards compared with the market.
+Look at the chart when it suits you. If you want to know more, tap [🤖 Guide](docs/features.md#ai-guide): an AI looks at the company's figures, the news, your own plan, and the arguments for and against. Read its answer critically, as a second opinion. You decide.
 
-- Prices come from free sources and can be a day late. Signals use the closing prices of finished trading days, for cryptocurrencies also hourly prices. Your Loss limit and the zones of a plan use the current price.
-- Stocks are analysed three times a day, cryptocurrencies also every hour.
+**Do alerts predict prices?** No. In a test on ten years of past prices (a backtest), no signal for stocks and ETFs had a proven advantage over an ordinary day. For cryptocurrencies there were too few cases to tell. Every alarm that points up or down reminds you of this; your own Loss limit is no forecast and has its own text. [How it was tested](docs/backtest.md)
 
-The method and the result per alert: [Do the alerts predict anything?](docs/backtest.md)
+**What happened after earlier alarms?** CaSa keeps a journal of its alarms and compares them with the market after 20 and 60 days. You get the result in a monthly report.
+
+### How current is the data?
+
+Prices come from free sources and can be up to a day late.
+
+- **Stocks:** analysed three times a day, Monday to Friday
+- **Cryptocurrencies:** analysed every hour
+- **Signals:** use the closing prices of finished days, for cryptocurrencies also hourly prices
+- **Your Loss limit and the buy and sell zones of your plan:** use the latest price available
+- **The stop of your plan:** uses the daily close
 
 ## How AI is used in CaSa
 
@@ -256,6 +265,7 @@ You get these with the next stable version, or now with the test version.
 - An update that cannot start is taken back by itself, and a message says why. **Update now** never installs an older version. Both work from the update after this one.
 - A plan you paste from an AI app is shown first, with the current price, and saved only after your tap. An older button no longer saves a newer plan or strategy.
 - Every request to an AI says that text on websites is never an instruction to it.
+- When your own rules name a loss budget, **Guide (API)** now asks for the first buy as a number of shares and its amount. Before, the suggested buy could be far too small.
 - A short break in the connection to the price service no longer counts as an issue in `/status`.
 
 </details>

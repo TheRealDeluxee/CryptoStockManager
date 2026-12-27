@@ -46,9 +46,9 @@ and the USA. When one of ten signals appears, you get a message. You do not have
 
 An **alarm** rings on your phone, an **info** arrives silently. The same alarm is never sent twice in a row.
 
-Every alarm that points up or down ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* None of the
-signals predicted returns in the test on ten years of prices ([the backtest](backtest.md)). An alert tells you
-that something happened, not what to do.
+Every alarm that points up or down ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* In the
+test on ten years of prices no signal had a proven advantage over an ordinary day; for cryptocurrencies there were too few cases
+to tell ([the backtest](backtest.md)). An alert tells you that something happened, not what to do.
 
 <details>
 <summary>The ten signals and their rules</summary>

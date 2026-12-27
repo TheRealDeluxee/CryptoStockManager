@@ -33,7 +33,7 @@ experienced readers. The formulas behind each figure are in the [glossary](gloss
   happening), for stocks the line **Company**, the **Investment Risk** from 1 to 7, a table of figures with coloured
   bars, and a chart.
 - A message describes what happened. It is not a forecast and not advice to buy or sell.
-- In the tests on past prices (the backtest) no signal had a proven advantage. Every alarm that points up or down
+- In the tests on past prices (the backtest) no signal had a proven advantage; for cryptocurrencies there were too few cases to tell. Every alarm that points up or down
   says so in its last line, apart from your own Loss limit. A message is a reason to look, and the decision is yours.
 - No single figure decides anything. Chart Activity, the company line and the risk measure three different things and
   are never added up.

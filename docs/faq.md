@@ -67,8 +67,8 @@ Details: [Configuration](configuration.md).
 ## Alerts and figures
 
 **How reliable are the alerts?**
-In tests on ten years of past prices (backtests) no signal had a proven advantage over an ordinary day. An alert is a reason to look
-at an asset, never a decision. See [Do the alerts predict anything?](backtest.md).
+In tests on ten years of past prices (backtests) no signal had a proven advantage over an ordinary day; for
+cryptocurrencies there were too few cases to tell. An alert is a reason to look at an asset, never a recommendation to buy or sell. See [Do the alerts predict anything?](backtest.md).
 
 **Does a high Chart Activity mean I should buy?**
 No. Chart Activity (0 to 15) says how unusual today's chart is, compared with the last 100 days of the same asset or, in the
@@ -114,8 +114,8 @@ days and stay empty for longer, for example the 200-day average.
 
 **Are prices updated in real time?**
 No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
-finished trading days: stocks three times a day, crypto also every hour. Only the loss limit uses the current price. The buy zone and sell zone of your plan are
-checked every hour, the stop of your plan at each daily close.
+finished trading days: stocks three times a day, crypto also every hour. Your Loss limit and the buy and sell zones of your plan use the latest
+price available; the zones are checked every hour. The stop of your plan uses the daily close.
 
 **Can I switch off the evening summary or make it silent?**
 Yes: `/notifications` → **Reports**. The evening summary, the weekly trading result, the monthly report and the note
