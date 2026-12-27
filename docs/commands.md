@@ -873,7 +873,13 @@ the answer. The request itself stays English; for German the file says so at its
 
 ### What to know about AI answers
 
-CaSa follows fixed rules. An AI writes an answer that sounds likely. Both can be wrong, but in different ways.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
+
+**Knobit's tip.** CaSa follows fixed rules. An AI writes an answer that sounds likely.<br>
+Both can be wrong, but in different ways.
 
 **Where does CaSa end, and where does the AI begin?**<br>
 CaSa calculates figures and alerts: the same data and settings give the same result. CaSa also writes the request, so it decides what the AI is asked.

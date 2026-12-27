@@ -8,6 +8,11 @@ Every daily message names the situation of the price, with a fixed number. Look 
 
 **Could and may are meant that way.** Each entry says which opportunity or risk many investors would see in the picture. That is a plausible reading, not a proven advantage. CaSa tested the chart patterns and an earlier version of six situations on ten years of prices ([the backtest](backtest.md)): none did reliably better than an ordinary day. The others have not been tested for gains. The last block of each entry says which is the case.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">
+  <img src="figures/knobit_read.gif" align="left" width="64" alt="">
+</picture>
+
 **So how does it help you?** You learn to read a chart, you know what to watch next, and you see when an idea is wrong. CaSa sees prices and volume, not why people buy or sell. Look at the news and the company before you decide.
 
 **Odd or even?** From 1 to 24 an odd number points up and an even one points down. From 25 on this rule does not apply.

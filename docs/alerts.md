@@ -1067,6 +1067,11 @@ plan and date alerts of stocks ([features](features.md#stock-and-crypto-analysis
 
 ## Reading figures together
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">
+  <img src="figures/knobit_read.gif" align="left" width="64" alt="">
+</picture>
+
 A message holds figures that measure different things over different time spans. They often point in different
 directions. That is no error. The list shows what each one looks at:
 
@@ -1129,8 +1134,14 @@ rank high on quality and be expensive at the same time, as Apple in the example.
 A low RSI gets a green bar, because the price fell a lot lately and a rebound is possible. Line 1 can be red at the same time: the price is below a falling 200-day average. Both are true, and
 they do not cancel each other.
 
-- The green bar is not a turn. At an RSI of 30 or lower the message says so itself: "A rebound is
-  possible, but this is no forecast." In a downtrend a fall is interesting only after a bottom and a confirmed recovery.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
+
+**Typical mistake.** Taking the green bar for a turn. At an RSI of 30 or lower the message says so itself: "A rebound is
+possible, but this is no forecast." In a downtrend a fall is interesting only after a bottom and a confirmed recovery.
+
 - A high Chart Activity in a falling market is normal: a sharp fall is an unusual day too. The line Situation then
   names it, for example `No. 18 Sharp fall`.
 - For a turn CaSa has its own signals, Oversold and 100-day low. They wait until the 12-day average turns up

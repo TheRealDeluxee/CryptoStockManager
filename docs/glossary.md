@@ -46,7 +46,12 @@ Range: 0 to 15, 0 is an ordinary day
 How strongly did the price swing over five years? In every message<br>
 Range: 1 to 7
 
-They answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, and [Company](#company) is made of words.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
+
+**Knobit's tip.** The two numbers answer different questions and are never added up. Two more lines have no such number: [Situation](#situation) names what is happening, and [Company](#company) is made of words.
 
 ## The first lines
 
@@ -129,6 +134,11 @@ The days in the picture were counted over ten years and 134 assets, almost all o
 
 <a name="activity-direction"></a>
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
+
 **Does 12/15 mean that the price rises?** No. The number has no direction. A crash and a rally, both on heavy trading, can show the same 12. What happens and in which direction says the line below it: [Situation](#situation).
 
 **Which figures give points?** The lines 3 to 7 of the table, each 0 to 3 points:
@@ -170,9 +180,12 @@ Together **10/15 (very unusual)**. If low counted as minus and high as plus, the
 - The signal [Oversold](#oversold) needs a day above 6 with figures that point down, and within ten days a turn upwards.
 - Positive-5, Cross-EMA Sell and the Loss limit are marked as important when the number is above 6 and the figures point the same way as the signal.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading 12 as "80% chance" or as a grade. It is neither: CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number. Look closer instead: read the line [Situation](#situation) first, then the lines 3 to 7.
+**Typical mistake.** Reading 12 as "80% chance" or as a grade. It is neither: CaSa's [backtest](#backtest) found no proven [edge](#edge) for the alerts built on this number. Look closer instead: read the line [Situation](#situation) first, then the lines 3 to 7.
 
 With fewer than 49 days (hours) of prices the line says `not available yet (too little history)`. Without usable volume data only the three price figures count, so the number ends at 9.
 
@@ -304,9 +317,12 @@ There are also [more situations](#more-situations), for example a price gap, a f
 
 An hourly analysis is not searched: its line says `only in the daily analysis`.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Taking a name for a forecast. A breakout often falls back, and on made-up prices, where a coin decides whether a day goes up or down, the names come about as often as on real ones. An earlier version of the six main names had no proven [edge](#edge) in CaSa's [backtest](#backtest); today's rules were only counted, not tested for gains. Look closer instead: where does the area lie in the chart, was much traded, and is there news?
+**Typical mistake.** Taking a name for a forecast. A breakout often falls back, and on made-up prices, where a coin decides whether a day goes up or down, the names come about as often as on real ones. An earlier version of the six main names had no proven [edge](#edge) in CaSa's [backtest](#backtest); today's rules were only counted, not tested for gains. Look closer instead: where does the area lie in the chart, was much traded, and is there news?
 
 <details>
 <summary>What are the exact rules?</summary>
@@ -379,9 +395,12 @@ Example: `Situation (beta): No. 19 Gap up`, in the folded part with its figures:
 
 **What CaSa does with it.** It names the situation in the message, in the evening table and in the request of the [AI Guide](commands.md#ai-guide). No situation starts an alert.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading a name as a forecast. On made-up prices, where a coin decides whether a day goes up or down, these situations come about as often as on real ones. Chart patterns, breakouts and the return to an old level had no [edge](#edge) in CaSa's tests; the other names were only counted, not tested for gains. Look closer instead: is there news, and where is the next area of [R1/S1](#r1s1)?
+**Typical mistake.** Reading a name as a forecast. On made-up prices, where a coin decides whether a day goes up or down, these situations come about as often as on real ones. Chart patterns, breakouts and the return to an old level had no [edge](#edge) in CaSa's tests; the other names were only counted, not tested for gains. Look closer instead: is there news, and where is the next area of [R1/S1](#r1s1)?
 
 <details>
 <summary>What are the exact rules?</summary>
@@ -444,9 +463,12 @@ signal exists only in the daily analysis.
 
 **How often does it come?** About seven times a year per asset. The figures point down about as often as up (counted over ten years).
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading the alert as a rise signal. The word "alert" and a high number feel like good news, but in
+**Typical mistake.** Reading the alert as a rise signal. The word "alert" and a high number feel like good news, but in
 about half of the cases the figures point down. The signal has no direction, so CaSa never marks it as important and never calls it "worth a look".
 Tests of the figures behind it found no proven [edge](#edge).
 
@@ -785,6 +807,11 @@ the distance is unusual for the asset, the folded part says so: "It is unusually
 - "Trend up" is no reason to buy. A price far above its average is good for the trend and less attractive for an
   anti-cyclical entry; a fall is interesting for such a buyer only after a bottom and a confirmed recovery.
 - With fewer than 200 values the line shows `no data`. The filter of the signals does not block then.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_example.png">
+  <img src="figures/knobit_example.gif" align="left" width="64" alt="">
+</picture>
 
 **Why does the average lag?** When a €90 close leaves the 200-day window and a €110 close enters, the average rises by just €0.10. Compare today's close with the one that dropped out to understand the slope. A daily gain can coincide with a falling average.
 
@@ -1557,9 +1584,12 @@ Your buys and sales as you recorded them. The table comes with [`/transactions`]
 
 **The line at the top** adds up the amounts of all buys and all sales, and the fees.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading "bought" minus "sold" as your loss. What you still hold is missing in it. Your result is in the table [My Daily P&L](alerts.md#your-daily-pl).
+**Typical mistake.** Reading "bought" minus "sold" as your loss. What you still hold is missing in it. Your result is in the table [My Daily P&L](alerts.md#your-daily-pl).
 
 ### FIFO
 
@@ -1581,6 +1611,11 @@ included), in euro or percent.
 
 **When it can mislead.** The dividends are an estimate from Yahoo, before tax. The fee of a later sale is not
 known yet and not included.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_example.png">
+  <img src="figures/knobit_example.gif" align="left" width="64" alt="">
+</picture>
 
 **Example.** Two remaining shares worth €95 each, with a combined cost of €180 and €4 in estimated dividends, show €190 − €180 + €4 = **€14**, or **7.78%**. The gain on a share already sold is separate.
 
@@ -1664,9 +1699,12 @@ The daily profit and loss says it in one word (column **Status**): `ABOVE`, `BEL
 percentage point. With a target of 4%, a share of 4.4% is on target, 4.6% is above. With a target of 99% (a single ETF), 100% is on target too. The word is no order to buy or sell.
 - **`–`:** something is missing, for example you never set a target.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
+**Typical mistake.** Reading a plus as "sell" and a minus as "buy". The difference only compares today with your own plan. It does not know whether
 the company is good or the price is fair. You also do not have to sell to get closer to a target: new money for the other assets lowers
 the share as well. In the first example €3,000 more in the others makes it €1,300 of €13,000: 10%.
 
@@ -1698,9 +1736,12 @@ the limit of the profile. The exact value counts: 1.96:1 is not 2:1.
 **How is that different from R1/S1?** [R1/S1](#r1s1) measures the way to the next price areas in the chart. This ratio uses the prices of your plan:
 its entry, its sell zone and its stop. Without a sell zone the next resistance takes its place.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Taking 5:1 for a good chance. The ratio measures distances, not how likely they are. A sell zone far away makes the
+**Typical mistake.** Taking 5:1 for a good chance. The ratio measures distances, not how likely they are. A sell zone far away makes the
 number look great, but the price may never get there. And a price can jump below your stop overnight: then you lose more than planned.
 
 ### Risk profile
@@ -1733,9 +1774,12 @@ stake. How large the part is, you decide.
 **What it does not change.** The Guide rates the opportunity the same for everyone. Alerts come as before. Your own rules win over the
 profile.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? The
+**Typical mistake.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? The
 limits are rules of thumb. CaSa has not tested whether they lead to better results.
 
 ### Strategy fit
@@ -1769,9 +1813,12 @@ answer compares at most two companies that are not in your list yet, or none whe
 **Why does the answer stay the same next time?** A company does not change every week. CaSa keeps the last answer of Guide (API)
 and gives it to the next request. A change needs a reason, and the line then also shows the earlier word.
 
-<img src="figures/knobit_trap.png" align="left" width="48" alt="">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
 
-**The trap.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is
+**Typical mistake.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is
 has not been tested. The line comes only when you have written down rules or targets (`/strategy`).
 
 **Read more:** [Diversification](https://en.wikipedia.org/wiki/Diversification_%28finance%29) (Wikipedia): why several different assets can lower the risk, and where that ends.

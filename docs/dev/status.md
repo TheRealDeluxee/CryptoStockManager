@@ -4,9 +4,8 @@ Update this file when a task ends or the plan changes. Last update: 27/12/2026.
 
 ## Not released yet
 
-- **Knobit on two pages** (27/12/2026, the user's word): animation in the readme, "Support CaSa", still in the glossary beside each "The trap.". Decisions.md, first entry.
-  *Looked at only, not built: Knobit while a strategy check or Screening Guide runs.* `editMessageMedia` can turn the existing waiting text into an animation, no new message. Needed: the text first, the animation as an extra that may fail; the id of the
-  message kept by the bot process and handed over with the file; removed after the file was confirmed, also when the check does not start, fails or CaSa restarts. Open: how Telegram shows a transparent GIF, and its size (only a real bot message tells).
+- **Knobit as a companion for learning** (27/12/2026, the user's word): animation in the readme, "Support CaSa", and 19 small animations on the learning pages (glossary 13, alerts 2, backtest, commands, installation, situations; "The trap" is now "Typical mistake"). Decisions.md, first entry.
+  *Declined for Telegram* (27/12/2026, the user, after test messages with an animation in the waiting text): it looks unprofessional there. Nothing was built; Knobit stays on GitHub only.
 - **New address of the project** (27/12/2026, the user renamed the GitHub account; beta 0.1.47b3): `TheRealDeluxee` is replaced by `GreenKnobit` in
   the program, installers, forms, pages and tests; display name and copyright line: Knobit. `main.move_git_address` puts the new address into a Git copy at the start and before an
   update; `casa-update` fetches from its own `REPO`. The old name stays in `main.py` (to recognise it), its tests, the changelog and these notes. Reasons: decisions.md, first entry.

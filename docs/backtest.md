@@ -59,11 +59,14 @@ For cryptocurrencies the test allows no conclusion either way
 **The test has limits.** With ten years of prices it could only have seen an edge of roughly 2 to 6 points in 60 days<br>
 "No proven edge" is not "proved useless". A smaller effect may exist, in either direction; this test cannot show it
 
-**How to use CaSa with this result:**
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
 
-- Read an alert as a notice: something changed in an asset you care about.
-- Use the Guide as the next step. It is a second opinion to read critically, not an order.
-- Decide yourself. No signal, no score and no AI answer in CaSa has earned the right to decide for you.
+**Knobit's tip: how to use CaSa with this result.** Read an alert as a notice: something changed in an asset you care about.
+Use the Guide as the next step. It is a second opinion to read critically, not an order.
+Decide yourself. No signal, no score and no AI answer in CaSa has earned the right to decide for you.
 
 More on this: [Conclusion: what CaSa is for](#conclusion-what-casa-is-for).
 

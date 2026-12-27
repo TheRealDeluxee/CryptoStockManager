@@ -487,6 +487,11 @@ Right after the first start **Profit and loss** may answer `No daily results yet
 
 Every question of `/record` in detail, and all other commands: [Telegram commands](commands.md).
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_done.png">
+  <img src="figures/knobit_done.gif" align="left" width="64" alt="">
+</picture>
+
 **And then?** Send `/status` for a health check of CaSa at any time, and let CaSa run: it analyses by itself and
 writes when one of its signals appears.
 
