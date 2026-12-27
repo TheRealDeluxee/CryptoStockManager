@@ -72,7 +72,7 @@ import tempfile
 import urllib.request
 import zipfile
 
-REPO = 'GreenKnobit/CryptoStockManager'
+REPO = 'GreenKnobit/CaSa'
 # your own files: never overwritten by a download
 PRIVATE = {'config.ini', 'assets.ini', 'events.ini', 'planalert.ini', 'valuealert.ini', 'transactions.csv',
            'alarm_journal.csv', 'guide_journal.csv', 'logfile.txt', 'strategy.txt', 'ai_prompt.txt'}
@@ -87,7 +87,7 @@ token =
 chat_id =
 
 [alertsconfig]
-seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), 10 recommended by the backtest
+seven_day_price_change = 10     # threshold for Positive-5 / Negative-5 (%), default 10
 previous_alarm_change = 3       # minimum change before the same alarm is sent again
 total_loss_limit = -5           # loss limit alarm: total P&L of an own position in % (e.g. -5 = alarm when it falls below -5 %)
 
@@ -280,7 +280,7 @@ def download(tag, folder):
     root = os.path.normpath(folder)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         for info in archive.infolist():
-            parts = info.filename.split('/', 1)          # first part: CryptoStockManager-<version>/
+            parts = info.filename.split('/', 1)          # first part: CaSa-<version>/
             if len(parts) < 2 or not parts[1] or info.is_dir():
                 continue
             target = os.path.normpath(os.path.join(root, parts[1]))

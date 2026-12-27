@@ -9,7 +9,7 @@ from this project and which one does not.
 ## Official versions
 
 Official versions of CaSa are published only by the project itself:
-[github.com/GreenKnobit/CryptoStockManager](https://github.com/GreenKnobit/CryptoStockManager).
+[github.com/GreenKnobit/CaSa](https://github.com/GreenKnobit/CaSa).
 
 A version from another place may be good, but this project has not checked it and cannot help with it. The versions are not signed yet:
 see [Security](docs/security.md).
@@ -41,4 +41,4 @@ who is behind an offer.
 
 "CaSa" is not a registered trademark. This page adds no condition to the license of the program: it says how the
 project wants its name and logo to be used. Is your case not listed? Ask with an
-[issue on GitHub](https://github.com/GreenKnobit/CryptoStockManager/issues/new/choose).
+[issue on GitHub](https://github.com/GreenKnobit/CaSa/issues/new/choose).

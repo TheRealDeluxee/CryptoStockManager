@@ -6,7 +6,7 @@
 # Keys and passwords are never written to a log or passed as command arguments.
 
 VENV=/opt/casa-venv           # Python environment with the packages, prepared in the image
-REPO="https://github.com/GreenKnobit/CryptoStockManager.git"
+REPO="https://github.com/GreenKnobit/CaSa.git"
 ERR=/tmp/casa-setup-error
 PROG="$HOME/Python"           # your CaSa folder (like before: /home/<user>/Python)
 # Your files (config.ini, assets.ini, logfile.txt ...): in $PROG/data since CaSa 0.1.19, before in $PROG.

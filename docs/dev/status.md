@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 27/12/2026.
 
 ## Not released yet
 
+- **The repository is called CaSa** (27/12/2026, not in a version yet): `GreenKnobit/CryptoStockManager` is replaced by `GreenKnobit/CaSa` in the program, installers, forms, pages and tests; `main.OLD_REPO` knows both former addresses. Reasons and order: decisions.md.
 - **Knobit as a companion for learning** (27/12/2026, the user's word): animation in the readme, "Support CaSa", and 19 small animations on the learning pages (glossary 13, alerts 2, backtest, commands, installation, situations; "The trap" is now "Typical mistake"). Decisions.md, first entry.
   *Declined for Telegram* (27/12/2026, the user, after test messages with an animation in the waiting text): it looks unprofessional there. Nothing was built; Knobit stays on GitHub only.
 - **New address of the project** (27/12/2026, the user renamed the GitHub account; beta 0.1.47b3): `TheRealDeluxee` is replaced by `GreenKnobit` in

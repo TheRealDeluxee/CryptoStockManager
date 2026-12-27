@@ -20,7 +20,7 @@ Renew all keys, end the other sessions in Telegram's settings, and change the pa
 Please do not open a public issue for a security problem.
 
 **Report it in private:**
-[github.com/GreenKnobit/CryptoStockManager/security/advisories/new](https://github.com/GreenKnobit/CryptoStockManager/security/advisories/new)
+[github.com/GreenKnobit/CaSa/security/advisories/new](https://github.com/GreenKnobit/CaSa/security/advisories/new)
 
 The form is only visible to you and the maintainer. Please describe:
 

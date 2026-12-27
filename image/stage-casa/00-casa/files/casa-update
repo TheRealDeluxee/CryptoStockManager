@@ -6,7 +6,7 @@
 #   casa-update v0.1.12           a certain version (also back to an older one)
 #   casa-update beta-0.1.36b1     a beta version (beta versions are never chosen by themselves here)
 PROG="$HOME/Python"
-REPO="https://github.com/GreenKnobit/CryptoStockManager.git"
+REPO="https://github.com/GreenKnobit/CaSa.git"
 set -e
 
 newest_release() {

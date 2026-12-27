@@ -17,7 +17,7 @@ not ranked, because its own author gave the grades.**
 > a plan and check the results. Tools made for another job score lower here without being bad tools; their
 > sub-grades show where they are better. Facts as of 20/12/2026, from the providers' plan, feature and help pages,
 > press releases and the projects' READMEs, release notes and source code. The paid plans were not used hands-on.
-> Corrections are welcome: [report it on GitHub](https://github.com/GreenKnobit/CryptoStockManager/issues/new/choose).
+> Corrections are welcome: [report it on GitHub](https://github.com/GreenKnobit/CaSa/issues/new/choose).
 
 ## On this page
 

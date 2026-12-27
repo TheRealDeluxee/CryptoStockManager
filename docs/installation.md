@@ -104,7 +104,7 @@ The shortest way, for a first try:
 
 1. Install **Telegram** on your phone
 2. Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot)
-3. Download [`install_casa.bat`](https://github.com/GreenKnobit/CryptoStockManager/raw/main/install_casa.bat) and double-click it
+3. Download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and double-click it
 4. Answer the questions of the setup wizard (it asks for the token)
 5. Start CaSa: double-click `start_casa.bat`. Your bot sends **CaSa started**
 6. Add your first stock in Telegram: send `/new_asset AAPL` to your bot and tap **✔ Save: on**
@@ -129,7 +129,7 @@ asks for your bot and keys.
 1. **Create your Telegram bot.** In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the
    token.
 
-2. **Download [`install_casa.bat`](https://github.com/GreenKnobit/CryptoStockManager/raw/main/install_casa.bat)**
+2. **Download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat)**
    (right-click the link → *Save link as*; or on the GitHub start page *Code* → *Download ZIP*, unpack it and use
    the file in it). Put it into an empty folder and **double-click** it. If Windows warns "Windows protected your
    PC": *More info* → *Run anyway*.
@@ -198,8 +198,8 @@ This way uses a **terminal**: a window in which you type commands and confirm ea
 2. **Get CaSa:**
 
    ```bash
-   git clone https://github.com/GreenKnobit/CryptoStockManager.git
-   cd CryptoStockManager
+   git clone https://github.com/GreenKnobit/CaSa.git
+   cd CaSa
    ```
 
    The next steps run in this folder.
@@ -278,8 +278,8 @@ Pi 5 without an AI accelerator.
 
 ### Step 1: Write the image
 
-1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/GreenKnobit/CryptoStockManager/releases/download/pi-image-2/casa-raspberry-pi.img.xz)
-   (about 700 MB, also on the [release page of the image](https://github.com/GreenKnobit/CryptoStockManager/releases/tag/pi-image-2)
+1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/GreenKnobit/CaSa/releases/download/pi-image-2/casa-raspberry-pi.img.xz)
+   (about 700 MB, also on the [release page of the image](https://github.com/GreenKnobit/CaSa/releases/tag/pi-image-2)
    under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly.
 2. Install and start the **Raspberry Pi Imager 1.8.5** on your PC, the program that writes an image to a memory
    card: on its [release page](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) under *Assets*

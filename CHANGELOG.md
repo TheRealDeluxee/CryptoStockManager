@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **The project is called CaSa on GitHub too:** its address is now [github.com/GreenKnobit/CaSa](https://github.com/GreenKnobit/CaSa), before it was `GreenKnobit/CryptoStockManager`. GitHub forwards old links. An installation that updates itself takes over the new address at its next start. On Windows, use the new `install_casa.bat` for the next update and delete older copies of it
+
 ## [0.1.47b3] – 2026-12-27 (beta)
 
 ### Changed

@@ -7,7 +7,7 @@
 
 **C**rypto **a**nd **S**tock **A**lert
 
-[![Version](https://img.shields.io/github/v/tag/GreenKnobit/CryptoStockManager?filter=v*&sort=semver&label=version)](CHANGELOG.md)
+[![Version](https://img.shields.io/github/v/tag/GreenKnobit/CaSa?filter=v*&sort=semver&label=version)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Raspberry%20Pi-lightgrey)](docs/installation.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](docs/installation.md)
@@ -149,7 +149,7 @@ Prices come from free sources and can be up to a day late.
 The Guide, the Strategy check, the Strategy Builder and the Screening Guide use an AI. With **Guide (API)** the answer comes to Telegram, marked "AI-generated". With a file, the AI app you give it to answers. A plan you save from an answer is watched by the same fixed rules; its note is still the AI's wording. [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers)
 
 **How CaSa is made**<br>
-The author develops CaSa with the help of AI. The program code and the text on these pages contain AI-generated content, and both can contain mistakes. The figure Knobit was made with ChatGPT from the author's own ideas and profile picture. Found one? [Report it](https://github.com/GreenKnobit/CryptoStockManager/issues).
+The author develops CaSa with the help of AI. The program code and the text on these pages contain AI-generated content, and both can contain mistakes. The figure Knobit was made with ChatGPT from the author's own ideas and profile picture. Found one? [Report it](https://github.com/GreenKnobit/CaSa/issues).
 
 ## Privacy and costs
 
@@ -199,7 +199,7 @@ Meet **Knobit**, the little green garlic behind the code. His name combines *Kno
 
 CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
 
-[Sponsor CaSa on GitHub](https://github.com/sponsors/GreenKnobit), where you can also read the longer story. A star, a [bug report or an idea](https://github.com/GreenKnobit/CryptoStockManager/issues/new/choose) helps just as much.
+[Sponsor CaSa on GitHub](https://github.com/sponsors/GreenKnobit), where you can also read the longer story. A star, a [bug report or an idea](https://github.com/GreenKnobit/CaSa/issues/new/choose) helps just as much.
 
 ## Learn more
 

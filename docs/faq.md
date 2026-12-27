@@ -172,7 +172,7 @@ you recorded. Details: [Privacy](../PRIVACY.md#how-to-send-less).
 **How do I report a problem?**
 In Telegram: send `/report` (it is in the command menu). CaSa sends you a link that opens a form on GitHub with your
 version already filled in; you write what happened and add a picture. You need a free GitHub account, and the
-report is public. Without Telegram: [choose a form on GitHub](https://github.com/GreenKnobit/CryptoStockManager/issues/new/choose). A security problem is reported
+report is public. Without Telegram: [choose a form on GitHub](https://github.com/GreenKnobit/CaSa/issues/new/choose). A security problem is reported
 privately, see the [security policy](../SECURITY.md).
 
 **What do the price services learn about me?**

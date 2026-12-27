@@ -39,7 +39,7 @@ import telegram_bot
 # Program version (Semantic Versioning: MAJOR.MINOR.PATCH, see CHANGELOG.md).
 # Kept in the code instead of config.ini, because config.ini is private and not part of Git.
 VERSION = "0.1.47b3"
-GITHUB_URL = "https://github.com/GreenKnobit/CryptoStockManager"
+GITHUB_URL = "https://github.com/GreenKnobit/CaSa"
 # a change made in Telegram that the main program could not take over (a success needs no message)
 RELOAD_WAITS = 'Your change is saved, but CaSa works with the old state until this is solved. Then send /restart.'
 SPONSOR_URL = "https://github.com/sponsors/GreenKnobit"   # the same target as .github/FUNDING.yml
@@ -1579,10 +1579,10 @@ def split_event_answer(answer):
     return answer[:match.start()] + line + answer[match.end():], items
 
 
-GITHUB_REPO = "GreenKnobit/CryptoStockManager"
-# The project's address until 27/12/2026. GitHub forwards it only as long as nobody else takes it: an installation must not ask there
-# for updates. The old name stays here so that CaSa recognises it.
-OLD_REPO = re.compile(r'(?<=github\.com[/:])TheRealDeluxee/CryptoStockManager(?=(?:\.git)?/?$)', re.IGNORECASE)
+GITHUB_REPO = "GreenKnobit/CaSa"
+# The project's two addresses until 27/12/2026. GitHub forwards them only as long as nothing else stands there: an installation must
+# not ask there for updates. The old names stay here so that CaSa recognises them.
+OLD_REPO = re.compile(r'(?<=github\.com[/:])(?:TheRealDeluxee|GreenKnobit)/CryptoStockManager(?=(?:\.git)?/?$)', re.IGNORECASE)
 UPDATE_DONE_FILE = "update_done.txt"   # written before the restart of an update, read and removed at the start
 
 
