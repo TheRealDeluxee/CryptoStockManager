@@ -4,7 +4,10 @@ Update this file when a task ends or the plan changes. Last update: 27/12/2026.
 
 ## Not released yet
 
-- **New address of the project** (27/12/2026, the user renamed the GitHub account; only on the PC, not committed): `TheRealDeluxee` is replaced by `GreenKnobit` in
+- **Knobit on two pages** (27/12/2026, the user's word): animation in the readme, "Support CaSa", still in the glossary, "Chart Activity". Decisions.md, first entry.
+  *Looked at only, not built: Knobit while a strategy check or Screening Guide runs.* `editMessageMedia` can turn the existing waiting text into an animation, no new message. Needed: the text first, the animation as an extra that may fail; the id of the
+  message kept by the bot process and handed over with the file; removed after the file was confirmed, also when the check does not start, fails or CaSa restarts. Open: how Telegram shows a transparent GIF, and its size (only a real bot message tells).
+- **New address of the project** (27/12/2026, the user renamed the GitHub account; pushed the same day, in no version yet): `TheRealDeluxee` is replaced by `GreenKnobit` in
   the program, installers, forms, pages and tests; display name and copyright line: Knobit. `main.move_git_address` puts the new address into a Git copy at the start and before an
   update; `casa-update` fetches from its own `REPO`. The old name stays in `main.py` (to recognise it), its tests, the changelog and these notes. Reasons: decisions.md, first entry.
   Rehearsed with real Git and the program files of 0.1.40, 0.1.46 and 0.1.47b2 (pip replaced). `/usr/local/bin/casa-update` on an installed Pi keeps the old address until it is changed by hand.

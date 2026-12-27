@@ -149,7 +149,7 @@ Prices come from free sources and can be up to a day late.
 The Guide, the Strategy check, the Strategy Builder and the Screening Guide use an AI. With **Guide (API)** the answer comes to Telegram, marked "AI-generated". With a file, the AI app you give it to answers. A plan you save from an answer is watched by the same fixed rules; its note is still the AI's wording. [What to know about AI answers](docs/commands.md#what-to-know-about-ai-answers)
 
 **How CaSa is made**<br>
-The author develops CaSa with the help of AI. The program code and the text on these pages contain AI-generated content, and both can contain mistakes. Found one? [Report it](https://github.com/GreenKnobit/CryptoStockManager/issues).
+The author develops CaSa with the help of AI. The program code and the text on these pages contain AI-generated content, and both can contain mistakes. The figure Knobit was made with ChatGPT from the author's own ideas and profile picture. Found one? [Report it](https://github.com/GreenKnobit/CryptoStockManager/issues).
 
 ## Privacy and costs
 
@@ -187,6 +187,15 @@ Whatever you are saving for, CaSa helps you stay informed while you get on with 
 ## Support CaSa
 
 I am Christoph, a mechanical engineer from Germany. Programming is my hobby: I build CaSa in my spare time, with AI as a coding partner. It began as a small experiment during a holiday and stayed, because building each figure taught me how it works.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/knobit.png">
+  <img src="docs/knobit.gif" align="left" width="64" alt="Knobit, a smiling green garlic, peels off its skin">
+</picture>
+
+Meet **Knobit**, the little green garlic behind the code. His name combines *Knoblauch*, the German word for garlic, with a bit of computer science. Garlic is known for fighting bacteria. Knobit is still working on the bugs.
+
+<br clear="left">
 
 CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
 

@@ -129,6 +129,8 @@ The days in the picture were counted over ten years and 134 assets, almost all o
 
 <a name="activity-direction"></a>
 
+<img src="figures/knobit_idea.png" align="left" width="40" alt="">
+
 **Does 12/15 mean that the price rises?** No. The number has no direction. A crash and a rally, both on heavy trading, can show the same 12. What happens and in which direction says the line below it: [Situation](#situation).
 
 **Which figures give points?** The lines 3 to 7 of the table, each 0 to 3 points:

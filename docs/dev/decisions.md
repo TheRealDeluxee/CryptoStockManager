@@ -2,6 +2,10 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Knobit, the figure of the author, only on GitHub and only small** (27/12/2026, the user's word). It stands for the author, the logo for CaSa: one animation in the personal section of the readme (with a still for less motion), one
+  still at a frequent mistake in the glossary. None in alarms, reports, charts or tables. `/screening` only draws the last table again (about 2 seconds), so a search animation would claim a search that is none. Origin: made with ChatGPT from the
+  user's ideas and profile picture, the GIFs written by a JavaScript program (the user's statement); said in the readme, "How CaSa is made". Terms: OpenAI's Europe Terms of Use give the user the rights in the output as far as the law allows
+  (https://openai.com/policies/eu-terms-of-use/, read as a search result on 27/12/2026, not in full). Whether such a picture is protected by copyright is unsettled.
 - **New address of the project on GitHub (27/12/2026, the user renamed the account to GreenKnobit).** GitHub forwards the old address, but the old account name can be taken by anybody, and a repository of the same name there ends
   the forwarding (docs.github.com, "Username changes"). A Git copy keeps its address for ever, so a new version alone does not help: the rehearsal showed that an old CaSa installs from whoever owns the old address. Therefore CaSa replaces exactly
   this one address at its start and before every update, and does not update when that fails; forks and other addresses stay. GitHub retires the old pair of owner and name for good when a public repository had more than 100 clones in the week
