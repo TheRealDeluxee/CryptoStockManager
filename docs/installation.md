@@ -106,8 +106,8 @@ The shortest way, for a first try:
 2. Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot)
 3. Download [`install_casa.bat`](https://github.com/TheRealDeluxee/CryptoStockManager/raw/main/install_casa.bat) and double-click it
 4. Answer the questions of the setup wizard (it asks for the token)
-5. Enter your first stock: open `assets.ini` in the folder `data` with Notepad (the wizard names the folder). The file already has the line `[stocks]` with an example below it: write your stock into the next line, e.g. `AAPL = Apple; on; S&P 500`, and save. Do not add a second `[stocks]` line
-6. Start CaSa: double-click `start_casa.bat`
+5. Start CaSa: double-click `start_casa.bat`. Your bot sends **CaSa started**
+6. Add your first stock in Telegram: send `/new_asset AAPL` to your bot and tap **✔ Save: on**
 7. Try a sample alert: send `/demo 30` to your bot. After 30 seconds a sample arrives with Apple's real chart and figures; its trigger is made up, and its buttons only explain what they would do
 8. Run your first real analysis: send `/analyse AAPL`. If chart and text arrive, your setup works
 
@@ -166,13 +166,7 @@ asks for your bot and keys.
    You should now see `Done - CaSa is set up!` and below it `Your files are in …` with the folder `data` of your
    CaSa folder. Press a key to close the window.
 
-4. **Enter your assets.** An asset is anything CaSa should watch: a stock, an ETF, a commodity or a
-   cryptocurrency. They are listed in the text file `assets.ini` in the folder `data`. Open it with Notepad: an
-   example with Bitcoin, Ethereum and Rheinmetall is there. Write each asset into a line of its own below the
-   fitting heading, e.g. `AAPL = Apple; on; S&P 500` below `[stocks]`, and save. The format and more examples:
-   [Configuration](configuration.md).
-
-5. **Start CaSa:** double-click `start_casa.bat` in your CaSa folder. A window with the title "CaSa" opens and
+4. **Start CaSa:** double-click `start_casa.bat` in your CaSa folder. A window with the title "CaSa" opens and
    stays open.
 
    You should now get a message from your bot in Telegram, within a minute: the CaSa logo and the line **CaSa
@@ -181,10 +175,15 @@ asks for your bot and keys.
    Closing the window stops CaSa. CaSa never starts by itself (not after the setup, not with Windows, not as a
    service).
 
+5. **Add your first asset in Telegram.** An asset is anything CaSa should watch: a stock, an ETF, a commodity or a
+   cryptocurrency. Send its symbol to your bot, e.g. `/new_asset AAPL`. CaSa shows the price and a name; tap **✔ Save: on**.
+   Bitcoin, Ethereum and Rheinmetall are on the list as examples. Switch them off or remove them: `/notifications` → **Watchlist**.
+
+   You can also write the assets into the text file `assets.ini` in the folder `data`: [Configuration](configuration.md).
+
 Later:
 
-- After a change to `assets.ini`, send `/restart` to the bot. Once CaSa runs, `/new_asset` in Telegram adds an
-  asset without opening the file.
+- After a change to the file `assets.ini`, send `/restart` to the bot. After `/new_asset` this is not needed.
 - To change the keys or to get a new CaSa version, start `install_casa.bat` in your CaSa folder again. It asks
   whether to keep your bot and keys and whether to update the program files. Your own files stay.
 - Only one CaSa may use a Telegram bot at a time. Stop CaSa on other devices first (e.g. a Raspberry Pi).

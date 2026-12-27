@@ -100,10 +100,10 @@ The same terms come back on different investments, so you learn them bit by bit.
 
 - trade within the day and need prices in real time
 - want a program that buys and sells for you
-- want an app that works without any setup
+- want an app that needs no setup at all: CaSa has to be set up once, on Windows and the Raspberry Pi a wizard leads you through it
 - expect signals that predict returns
 
-How CaSa compares with other tools, and where others are better: [Comparison](docs/comparison.md).
+How CaSa compares with other tools, and where others are better: [See the comparison table](docs/comparison.md#test-table-open-source-projects).
 
 ## Getting started
 

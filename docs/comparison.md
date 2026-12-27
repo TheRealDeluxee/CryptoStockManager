@@ -285,6 +285,9 @@ freqtrade, intelligent-trading-bot, AI Hedge Fund, Telegram Crypto Alerts, Finan
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>
 
+**What the symbols mean:** ++ very good · + good · ○ satisfactory · ⊖ adequate · − poor.<br>
+The number is the grade from 0.5 (best) to 5.5; "not offered" counts as 5.0. [Grading key](#grading-key)
+
 **Alerts (25 %)**
 
 | Product | Grade |
@@ -432,6 +435,9 @@ provider.
 
 <details>
 <summary>The grades per criterion (its weight in brackets)</summary>
+
+**What the symbols mean:** ++ very good · + good · ○ satisfactory · ⊖ adequate · − poor.<br>
+The number is the grade from 0.5 (best) to 5.5; "not offered" counts as 5.0. [Grading key](#grading-key)
 
 **Alerts (25 %)**
 
