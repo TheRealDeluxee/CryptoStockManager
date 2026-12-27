@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b2] – 2026-12-27 (beta)
+
 ### Changed
 
 - **Start message and `/status`:** without the two lines about the update channel while a beta runs; `(beta)` stays behind the version, and `/update` names the channel
