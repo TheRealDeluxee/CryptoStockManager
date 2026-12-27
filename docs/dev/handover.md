@@ -3,7 +3,7 @@
 Read this first; overwrite it at the end of a session. About 80 lines are the aim; an open point leaves only when it is proven done, dropped by the
 user, or in another file that stays (name file and heading). History: `CHANGELOG.md`. Details: [status.md](status.md) (state),
 [decisions.md](decisions.md) (why), [backtesting.md](backtesting.md) (tests), [architecture.md](architecture.md) (where things are). Nothing
-personal here (holdings, names, amounts): the repo is public. Last update: 26/12/2026.
+personal here (holdings, names, amounts): the repo is public. Last update: 27/12/2026.
 
 ## 1. Goal
 
@@ -14,8 +14,9 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 ## 2. Current state
 
 - Newest stable release: 0.1.46 (`v0.1.46`, 26/12/2026: shorter menu texts), before it the same day 0.1.45 (Strategy check marked as beta, three small faults) and 0.1.44 (the betas b1 to b8). Newest beta: 0.1.47b1 (`beta-0.1.47b1`, 26/12/2026: the four points below and the broken connection to Yahoo). To see in the real Telegram: `/portfolio` at the weekend (a dash for stocks), the log after Monday's analyses.
-- **Four points of the external overall report** (26/12/2026, status.md, first entry): in beta 0.1.47b1, one commit per point; not copied to the Pi, the user installs it there by **Update now**. Changed: `main.py`, `telegram_bot.py`, `casa-update`, `casa-setup`, the docs and, in the private store, the tests. No stable version before the user has seen the beta on the Pi and said so.
-  To see in the real Telegram and on the Pi: an alarm with chart arrives once, the first update (still with the old rules) and the one after it, "Back to stable", an old "Update now" button, a pasted plan and a pasted strategy with Save and Cancel.
+- **Four points of the external overall report** (26/12/2026, status.md, first entry): in beta 0.1.47b1, one commit per point; installed on the Pi by **Update now** (26/12/2026), first night without an error, pasted plan and strategy tried by the user (27/12/2026). Changed: `main.py`, `telegram_bot.py`, `casa-update`, `casa-setup`, the docs and, in the private store, the tests. No stable version before the user has seen the beta on the Pi and said so.
+  Still to see on the Pi: an alarm with chart arrives once (log after Monday 28/12/2026, 22:45), the next update (first one with the trial load), "Back to stable", an old "Update now" button.
+- **After the beta, committed on the PC, not pushed (27/12/2026):** two sentences of the Guide (API) request, no update channel in the start message and `/status` (status.md, first entries). Proposed: beta 0.1.47b2 after Monday's log; its update is the first with the trial load.
 - **Broken connection to Yahoo shown as an error in `/status`:** repaired, in beta 0.1.47b1 (status.md).
 - **Public pages checked and corrected (26/12/2026):** pushed. Three open points: status.md, first entry.
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
@@ -64,7 +65,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 26/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,336 tests pass (26/12/2026, eight processes).
+- 2,337 tests pass (27/12/2026, eight processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.
@@ -126,8 +127,7 @@ Ask before every commit, push, tag, **copy to the Pi** and paid call; show what 
 4. **Real Guide answers, read with the user** (API about 0.30 USD each, nine answers about 2.70 USD, ask first). API: plan block, "No purchase yet:", the day to
    check again, the line about the risk profile. File: one for a held stock, with a complete entry pattern (an optional retest is never a missing part). Then
    decide whether Guide (API) gets the form of the article.
-5. **Two wrong sentences in the API request, waiting for the user's word:** the size of a first buy (loss budget / distance gives shares, not euro) and "the full
-   date with the year first" next to DD/MM/YYYY. The file request has them right.
+5. **Two wrong sentences in the API request:** corrected 27/12/2026 (status.md, "Not released yet"). To see in the next real Guide (API) answer with a loss budget.
 6. **To look at in the real Telegram, on the phone and on the Pi** (Claude saw none of it):
    - Since 0.1.43: the new pages of `/notifications` (width of the buttons, the way back), Reports, several assets in one line, Remove asset, Strategy check with its language row; its monthly file comes first on 01/01/2027
      when it is on; the notes of the outbox (late, refused, given up, unreadable, "No chart", the short form of a stop).

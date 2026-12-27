@@ -1654,20 +1654,6 @@ def newest_release(beta=False):
     return max(offered, key=version_key) if offered else None
 
 
-def channel_lines(version=None, beta_channel=None):
-    """Lines for the start message and /status about the update channel: none while a stable version runs (also
-    on the beta channel: nothing differs until a beta is loaded; /update names the channel), otherwise the channel
-    and what it means."""
-    version = VERSION if version is None else version
-    beta_channel = func.beta_updates if beta_channel is None else beta_channel
-    if not is_beta(version):
-        return []
-    if beta_channel:
-        return ['Update channel: beta (config.ini [beta] betaupdates = yes)',
-                'You are using a preview version: some features may still change.']
-    return ['Update channel: stable. This beta version stays until a newer stable version comes.']
-
-
 def version_text(version=None):
     """'0.1.36' or '0.1.36b1 (beta)'."""
     version = VERSION if version is None else version
@@ -3217,7 +3203,7 @@ class CryptoStockManager:
         computer = [f"🖥 {system_name()[0]}", f"💿 {system_name()[1]}", *details['Computer'],
                     *(next(label + part[len(prefix):] for prefix, label in labels if part.startswith(prefix))
                       for part in parts if part.startswith(tuple(prefix for prefix, _ in labels)))]
-        head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}", *channel_lines(str(self.version)),
+        head = [f"<b>System status</b> · CaSa {html.escape(version_text(str(self.version)))}",
                 '', '<b>Computer</b>', *map(html.escape, computer)]
         end = ['', f"Last checked: {now:%d %b %Y, %H:%M}", func.STATUS_HELP]
         figures = '\n'.join(['<b>Log</b>', *map(html.escape, details['Log'])]) if details['Log'] else ''
@@ -5168,7 +5154,6 @@ class CryptoStockManager:
         max_crypto = MAX_CRYPTO_WITH_KEY if func.coingecko_api_key else MAX_CRYPTO
         lines = ([update, ''] if update else []) + [
             f"<b>CaSa started</b> · version {html.escape(version_text(str(self.version)))}",
-            *channel_lines(str(self.version)),
             f"{crypto}/{max_crypto} crypto, {stock}/{MAX_STOCKS} stocks"]
         if crypto > max_crypto:
             hint = '' if func.coingecko_api_key else ' (with a free CoinGecko key in config.ini: 12)'

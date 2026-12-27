@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Start message and `/status`:** without the two lines about the update channel while a beta runs; `(beta)` stays behind the version, and `/update` names the channel
+
 ### Fixed
 
 - **Guide (API), first buy:** the request now says that loss budget / (entry − stop) is a number of shares. Before, it called the result an amount in euro, so the suggested first buy could be far too small

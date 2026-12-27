@@ -565,8 +565,8 @@ version that follows it.
 
 - CaSa never goes back to an older version by itself and never offers the running one again. If you switch back to `no`
   while a beta runs, it stays until a newer stable version comes.
-- While a beta version runs, the start message and `/status` show `(beta)` behind the version and the update
-  channel; with a stable version they show neither (`/update` names the channel).
+- While a beta version runs, the start message and `/status` show `(beta)` behind the version.
+  `/update` names the update channel.
 - If your `config.ini` has a `[beta]` section without the line `betaupdates`, add the line yourself (CaSa does not
   change the file for it), then `/restart`.
 - Back to a stable version at once: while a beta runs on the CaSa image for the Raspberry Pi, the answer of
