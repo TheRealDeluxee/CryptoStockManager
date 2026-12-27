@@ -284,6 +284,7 @@ You get these with the next stable version, or now with the test version.
 <details>
 <summary><b>More updates in December 2026</b></summary>
 
+- Knobit is born! CaSa's mascot, a little green garlic, shows you tips, examples and typical mistakes on the pages here on GitHub.
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
 - Charts and tables name where their data come from, with links to the providers in the message below. What the coloured dots mean is written at the bottom of the picture.
