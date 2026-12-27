@@ -24,9 +24,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 27/12
 - **Shorter texts of `/settings` and `/portfolio`:** in 0.1.46. To see on the phone: both menus.
 - **Three small faults found by the review before 0.1.44:** repaired in 0.1.45 (status.md).
 - `pip-audit` 26/12/2026: Pillow 13.0.0, CVE-2026-137940 (ImageMath, crafted TIFF), no newer version yet; CaSa does not use ImageMath and opens no foreign pictures.
-- **Renaming of the repository to `GreenKnobit/CaSa`** (27/12/2026): done on GitHub and in both stores. In beta 0.1.47b4. Next, each step on the user's word: build the Pi image again with the final address, publish it as `pi-image-3`, take the file of `pi-image-2` away. Then the user changes `casa-update` on the Pi once.
-- **New Pi image built on the PC (27/12/2026), not published:** `image/deploy/image_2026-12-27-casa.img.xz`, checked (files, new address, 49 package versions, nothing private), not started on a real Pi. It holds the address before the renaming: it is replaced by a new build. Do not wait for the stable 0.1.47 (the user): the published image still asks the old account name.
-- **Pi image outdated:** the image on GitHub (`pi-image-2`, file of 12/12/2026) has the old `casa-setup`: no question about hiding the amounts, takes a group id (CaSa then refuses at its start). A new image needs the user's word; then `docs/installation.md` step API keys and "Still no message".
+- **Renaming of the repository to `GreenKnobit/CaSa`** (27/12/2026): done on GitHub and in both stores, in beta 0.1.47b4. Open: the user changes `casa-update` on the Pi once. Never create a repository `CryptoStockManager` in the account: it would end the forwarding.
+- **Pi image `pi-image-3`** (27/12/2026, the user's word): final address, checked (files, 49 package versions, nothing private), not started on a real Pi. The file of `pi-image-2` is taken off GitHub; copies of both are in `image/deploy/` on the PC. `installation.md` follows the new wizard (question about hiding the amounts, two messages).
 - **New in 0.1.44b2:** only the time of the data below every table, the key in the picture, an own animation for `/screening` (status.md, first entries). 2,132 tests. To see in the real Telegram. Open question: shorten the text below the hourly chart.
 - **New in 0.1.44b3:** animations for the daily P&L and the trading result, the link to the explanation below every picture, table and report, shorter monthly reports (status.md, first entry). 2,146 tests. To see in the real Telegram and on GitHub.
 - **After that beta, pages only:** glossary entry and picture for Transactions (status.md, first entry), pushed 26/12/2026 without a new version.
@@ -69,7 +68,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 27/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,337 tests pass (27/12/2026, eight processes).
+- 2,367 tests pass (27/12/2026, eight processes).
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.

@@ -278,8 +278,8 @@ Pi 5 without an AI accelerator.
 
 ### Step 1: Write the image
 
-1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/GreenKnobit/CaSa/releases/download/pi-image-2/casa-raspberry-pi.img.xz)
-   (about 700 MB, also on the [release page of the image](https://github.com/GreenKnobit/CaSa/releases/tag/pi-image-2)
+1. **Download the CaSa image** [`casa-raspberry-pi.img.xz`](https://github.com/GreenKnobit/CaSa/releases/download/pi-image-3/casa-raspberry-pi.img.xz)
+   (about 700 MB, also on the [release page of the image](https://github.com/GreenKnobit/CaSa/releases/tag/pi-image-3)
    under *Assets*). Do not unpack it – the Imager reads the `.xz` file directly.
 2. Install and start the **Raspberry Pi Imager 1.8.5** on your PC, the program that writes an image to a memory
    card: on its [release page](https://github.com/raspberrypi/rpi-imager/releases/tag/v1.8.5) under *Assets*
@@ -329,7 +329,7 @@ CaSa Raspberry Pi!`. It starts by itself. Keys: arrow keys and Tab, Enter to con
 4. **Telegram (3/4)**<br>
    Paste the bot token (from [@BotFather](https://t.me/BotFather), right-click in PowerShell) – it is checked with Telegram. You should now see `Token OK: your bot is @…`. Then send your bot any message and press OK: the chat id is found automatically
 5. **API keys (4/4)**<br>
-   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model. To show percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI: later `/settings` → Privacy
+   CoinGecko and Claude key (both optional, leave empty for none) and the Claude model. Then `Hide your amounts?`: **Hide** shows percentages instead of quantities, costs and euro amounts, in Telegram and in requests to an AI. You can change it later under `/settings` → Privacy
 6. **Summary**<br>
    Check the lines (keys are shown only as "set" or "none"), then **Apply** – downloads the newest stable CaSa from GitHub (internet needed) and updates the Python packages (1–3 minutes). A bar shows the progress
 7. **Done**<br>
@@ -586,9 +586,9 @@ The card was written without the settings of step 6. Write it again with them, o
 Check the token and the network of the Pi. The wizard asks again
 
 **`No message to @… found.`**<br>
-Send your bot a message and leave the field empty to try again, or enter your chat id. If the wizard ends with "Still no message …", send the message and start `casa-setup` again
+Send your bot a message and leave the field empty to try again, or enter your chat id. If the wizard ends with "Still no private message …", send the message and start `casa-setup` again. "This is not the id of a private chat" means that you entered the id of a group: CaSa works only in your private chat with the bot
 
-**`CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).`**<br>
+**`CaSa could not be downloaded from GitHub (internet?) …` or `The Python packages could not be installed (internet?).`**<br>
 Start `casa-setup` again when the Pi is online. Details are in the file `casa-setup.log` in your home folder on the Pi
 
 **`CaSa does not run.`**<br>
