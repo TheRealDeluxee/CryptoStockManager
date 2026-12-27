@@ -68,7 +68,9 @@ personal here (holdings, names, amounts): the repo is public. Last update: 27/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,367 tests pass (27/12/2026, eight processes).
+- 2,393 tests pass (27/12/2026, eight processes).
+- **On `main`, in no beta yet (27/12/2026):** All Assets Screening, Daily Watchlist Screening, prices in the currency of the exchange, all assets in the Screening Guide file (status.md, "Not released yet"). To see on the Pi: how long the assets outside the Watchlist take, the several pictures in one message.
+- **Idea, not built (the user, 27/12/2026):** "List Guide (File, Beta)", a button of its own beside the Screening Guide: proposals for the Watchlist, new assets and assets to remove, each confirmed by the user, never what is held. Before it is taken over: a comparison with the Strategy check on made-up lists. Waits for the user's word.
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").
 - New in beta 0.1.43b25: the rebuilt readme (status.md, "Readme rebuilt").
 - New in beta 0.1.43b24 (only pages, the program is unchanged): the new opening of the readme ("... as simple as using Telegram", AI optional; to try: the voice mode of an AI app with a CaSa file), three glossary entries (Share and target, Potential/risk ratio, Risk profile) and a picture of Portfolio balance in commands.md.

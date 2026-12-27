@@ -75,7 +75,7 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../dark/design/screening.png">
-  <img src="../design/screening.png" width="560" alt="Daily Screening with a small price line and the alarms of the last seven days for each asset">
+  <img src="../design/screening.png" width="560" alt="Daily Watchlist Screening with a small price line and the alarms of the last seven days for each asset">
 </picture>
 
 - Group names are small grey headings, not coloured bars.
@@ -111,7 +111,7 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
   <img src="../figures/ema.png" width="420" alt="Explanation of the averages: a blue price line, a dark and a grey average">
 </picture>
 
-- **The price line is blue** (`accent`), as in the Daily Screening. Only the alarm chart keeps its own colours, also where the docs explain it.
+- **The price line is blue** (`accent`), as in the Daily Watchlist Screening. Only the alarm chart keeps its own colours, also where the docs explain it.
 - The line it is compared with is dark (`ink`), a further one grey. A band is grey.
 - In a situation the part that matters is thicker: a darker blue upwards, orange downwards, dark without a direction.
 - The sentence that the picture proves is its title. The names of the lines stand in one row below it.

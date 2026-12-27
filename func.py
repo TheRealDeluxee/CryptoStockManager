@@ -5407,7 +5407,7 @@ CHART_HELP = help_link('How to read this chart', 'alerts.md', 'the-chart-step-by
 # below the tables: the evening message with both, one of them alone, the table of /screening
 EVENING_HELP = help_link('How to read these tables', 'alerts.md', 'evening-summary-1900')
 PNL_HELP = help_link('How to read this table', 'alerts.md', 'your-daily-pl')
-DAILY_SCREENING_HELP = help_link('How to read this table', 'alerts.md', 'daily-screening')
+DAILY_SCREENING_HELP = help_link('How to read this table', 'alerts.md', 'daily-watchlist-screening')
 SCREENING_HELP = help_link('How to read this table', 'commands.md', 'screening')
 TRADING_RESULT_HELP = help_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
 STRATEGY_HELP = help_link('How to read this picture', 'commands.md', 'strategy')
@@ -6208,6 +6208,11 @@ def format_euro(value):
     return f"{value:,.2f} €"
 
 
+def format_price(value, currency):
+    """The price in the currency of its exchange: 318.40 $, 2,450.00 SEK, 3,120 ¥ (yen and won have no cents)."""
+    return f"{value:,.{0 if currency in ('JPY', 'KRW') else 2}f} {CURRENCY_SIGNS.get(currency, currency)}"
+
+
 def format_euro_short(value):
     """Short euro amount for the figure list (at most 8 characters, like 26.1B for the volume):
     451.90 €, 43.38 k€, 451.9 k€, 1.23 M€; below 1 cent with two significant digits."""
@@ -6246,7 +6251,30 @@ def table_groups(df):
     names = kinds.where(kinds.notna(), sectors.where(sectors.notna(), SECTOR_UNKNOWN))
     groups = [(name, rows.sort_values('1d P&L [%]', ascending=False)) for name, rows in df.groupby(names)]
     groups.sort(key=lambda group: (last.index(group[0]) + 1 if group[0] in last else 0, group[0]))
-    return groups if len(groups) > 1 else [(None, rows) for _, rows in groups]
+    return groups if len(groups) > 1 or df.attrs.get('part') else [(None, rows) for _, rows in groups]
+
+
+TABLE_ROWS = 20   # so many assets in one picture at most: a longer one is hard to read on a phone
+
+
+def table_parts(df, limit=TABLE_ROWS):
+    """A long table in parts for several pictures, in the order of table_groups. A group stays together unless it is longer than a
+    picture; every part keeps its headings (attrs 'part')."""
+    if len(df) <= limit:
+        return [df]
+    parts, now = [], []
+    for _, rows in table_groups(df):
+        if now and len(now) + len(rows) > limit:
+            parts.append(now)
+            now = []
+        now = now + list(rows.index)
+        while len(now) > limit:
+            parts.append(now[:limit])
+            now = now[limit:]
+    parts = [df.loc[part] for part in parts + [now] if part]
+    for part in parts:
+        part.attrs['part'] = True
+    return parts
 
 
 def own_colour(result):
@@ -6259,7 +6287,8 @@ def own_colour(result):
 def create_table_image(df, output_path, title='', subtitle='', sources=()):
     """Daily screening: by sector (table_groups), in a group sorted by 1d P&L. Column Closes: the last closes as a small line.
     With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position.
-    Column Alerts: the alarms of the last seven days, at the right end."""
+    Column Alerts: the alarms of the last seven days, at the right end. Column Quote: the price as text in the currency of its exchange,
+    None in euro."""
     c, groups, ratings, HEAD = style.colours(), table_groups(df), 'Company' in df, 0.68
     at = {'name': 0.027, 'price': 0.45, 'line': (0.495, 0.665), 'd1': 0.80, 'd7': 0.895, 'activity': 1.0}
     heads = [(at['name'], 'left', 'Name')]
@@ -6292,7 +6321,8 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
             if number:
                 style.rule(ax, top)
             top += 1
-            price = cell(at['price'], y, '–' if pd.isna(row['Piece [€]']) else format_euro(row['Piece [€]']))
+            quote = row.get('Quote')
+            price = cell(at['price'], y, '–' if pd.isna(row['Piece [€]']) else quote if isinstance(quote, str) else format_euro(row['Piece [€]']))
             right = price.get_window_extent(renderer).x0 - 14
             style.fit(cell(at['name'], y - 0.17, str(row['Name']), S.name, align='left', weight='bold'), right)
             if isinstance(row.get('Own'), str):

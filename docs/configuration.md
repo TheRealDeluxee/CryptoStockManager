@@ -1060,7 +1060,7 @@ Five messages can come by themselves; the strategy check is off until you switch
 (not sent); the easy way is `/notifications` → **Reports**.
 
 **`evening_summary`**<br>
-The evening summary: your daily profit and loss and the daily screening. With `off`, `/overview` still shows your daily profit and loss and `/screening` the daily screening<br>
+The evening summary: your daily profit and loss and the Daily Watchlist Screening. With `off`, `/overview` still shows your daily profit and loss and `/screening` the table All Assets Screening<br>
 Default: `on`
 
 **`trading_result`**<br>

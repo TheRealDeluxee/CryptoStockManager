@@ -840,7 +840,7 @@ HELP_TEXT = (   # short on purpose (the user, 25/12/2026): every command with it
     "\n"
     "<b>Analysis</b>\n"
     "/analyse – check one of your assets now. Below the answer, 🤖 Guide gives you an AI assessment.\n"
-    "/screening – the latest screening of all tracked assets in one table.\n"
+    "/screening – all assets of your list in one table.\n"
     "\n"
     "<b>Notifications</b>\n"
     "/notifications – what CaSa watches for you: your watchlist, signals, buy and sell plans, dates and reports.\n"
@@ -976,15 +976,15 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /screening: the table Daily Screening of the last daily analysis again; it starts no analysis
+    # /screening: the table All Assets Screening, all assets of the list; it starts no analysis
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     # "Creating ..." only when there is something to create, as in /overview; a file that cannot be read: the main program answers
     try:
-        watched = cl.read_assets(alarm_only=True) or cl.held_assets(cl.read_transactions(_TRANSACTIONS_PATH))
+        listed = cl.read_assets()
     except (OSError, ValueError, configparser.Error):
-        watched = True
-    if not watched:
+        listed = True
+    if not listed:
         await update.message.reply_text(cl.NOT_WATCHED, reply_markup=_rows_markup(cl.NOT_WATCHED_BUTTONS))
         return
     if not os.path.exists(cl.DAILY_RESULTS_FILE):
@@ -1870,12 +1870,11 @@ def _strategy_file_view(define=False):
 
 def _screening_file_view():
     """The page "Screening Guide (File, Beta)" below /screening: what the file holds, and the language of the answer."""
-    on, held = cl.read_assets(alarm_only=True), cl.held_assets(cl.read_transactions())
-    count = len([key for key in cl.read_assets() if key in on or key in held])
+    count = len(cl.read_assets())
     return ("<b>Screening Guide (File, Beta)</b>\n"
             "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look, also with your strategy in mind.\n\n"
-            f"<b>In the file:</b> fresh figures for the {count} assets of the table, your strategy text, your risk profile, your targets, and for what you hold its share "
-            "and your profit or loss in percent.\n"
+            f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy text, your risk profile, your targets, and for what "
+            "you hold its share and your profit or loss in percent.\n"
             "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
             "The file takes a few minutes.\n\n"
             + func.ai_notice(),
@@ -4143,7 +4142,7 @@ async def _post_init(app: Application) -> None:
     commands = [
         # short and clear: the menu shows only the first words on a phone; /help (not in the menu) has the details
         BotCommand("analyse", "Analyse one asset now"),
-        BotCommand("screening", "Latest screening of all tracked assets"),
+        BotCommand("screening", "All assets of your list in one table"),
         BotCommand("notifications", "Watchlist, signals, plans, dates, reports"),   # /smart_alert, /smart_alert_config, /event_alert, /plan_alert
         BotCommand("portfolio", "Profit and loss, transactions, strategy"),   # /overview, /transactions (/record), /strategy
         BotCommand("settings", "Status, update, restart, pause, privacy, dark pictures"),   # /status, /update, /restart, /pause, /demo, Privacy, Pictures

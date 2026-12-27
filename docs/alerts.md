@@ -1482,7 +1482,7 @@ comes next. The whole story with the research behind it and the full references:
 ## Evening summary (19:00)
 
 All images of the evening come as **one Telegram message** (an album: one notification, each image opens on its
-own): your daily P&L first, then the daily screening, below them "Data as of …", the link to the explanation and the [data sources](#where-the-data-come-from). The values come from the last
+own): your daily P&L first, then the Daily Watchlist Screening, below them "Data as of …", the link to the explanation and the [data sources](#where-the-data-come-from). The values come from the last
 daily analysis.
 
 ### Your daily P&L
@@ -1542,15 +1542,17 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
   how many they are. When there is none, the total shows `–` too.
 - When the analysis of a position fails, it stays in the table with its last known value; its time stands below the image. A position
   that never had a result shows `–` as value. If it is a stock, an ETF or a commodity, no share is shown then, and the portfolio value names how many positions are in it.
-- At the weekend the stocks keep the values of the last stock analysis. The line "Data as of" then names both times; the daily screening of the evening
+- At the weekend the stocks keep the values of the last stock analysis. The line "Data as of" then names both times; the table of the evening
   then shows only crypto (`/screening` shows the stocks too, with their date).
 
 </details>
 
-### Daily screening
+<a name="daily-screening"></a>
 
-One table for crypto and stocks together, all assets of the analysis, the type (Stock, ETF, Crypto) below each
-name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows the last table again at any time with Risk and
+### Daily Watchlist Screening
+
+One table for crypto and stocks together: the assets that are on in your [Watchlist](commands.md#smart_alert) and everything you hold, the type (Stock, ETF, Crypto) below each
+name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows **all** assets of your list at any time, with Risk and
 Company instead of Alerts 7D and the small price line ([Telegram commands](commands.md#screening)).
 
 The animation explains the table column by column (one minute, then it starts again):
@@ -1560,7 +1562,7 @@ The animation explains the table column by column (one minute, then it starts ag
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_screening.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_screening.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_screening.gif">
-    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Screening, eight steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, alerts in seven days, Situation, putting it together">
+    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Watchlist Screening, eight steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, alerts in seven days, Situation, putting it together">
   </picture>
 </p>
 
@@ -1569,7 +1571,7 @@ The animation explains the table column by column (one minute, then it starts ag
 
 1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. (At the weekend only crypto.)
 2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
-3. **Price and 30 days.** The price in euro and its last 30 closes. Every line has its own scale: compare the shape, not the height.
+3. **Price and 30 days.** The price in the currency of its exchange, crypto in euro, and its last 30 closes. Every line has its own scale: compare the shape, not the height.
 4. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
 5. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
 6. **Alerts in seven days.** How many alarms this asset had in the last seven days, without infos. More is neither better nor worse: the message says what happened.
@@ -1587,10 +1589,13 @@ The animation explains the table column by column (one minute, then it starts ag
 - **Groups**: the sectors of the stocks by name, then ETFs, commodities and crypto. `Sector unknown` holds stocks without
   a sector at Yahoo. With one group only there is no heading
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
-- **Price**: current price in €
+- **Price**: the current price in the currency of the exchange, for example `318.40 $`, as in the chart. Stocks traded in euro and
+  crypto stand in euro. Right after the update to this version all prices are in euro until the next daily analysis
 - **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
   direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
-- **P&L 1D**: today's change in %; `–` when there is no price of today yet, for example on a holiday of the exchange
+- **P&L 1D**: today's change of this price in %. My Daily P&L shows the change of your money in euro: for a stock in dollars the
+  two can differ by the change of the exchange rate. Example: the stock rises 1 % in dollars and the dollar loses 1 % against the
+  euro, so it says +1 % here and about 0 % there. `–` when there is no price of today yet, for example on a holiday of the exchange
 - **7D**: change of the straight line that fits the last 7 closing prices best, in %; the price itself can have changed by more or less
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets

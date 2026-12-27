@@ -710,6 +710,7 @@ RULES
 - Figures of my assets come from the data below; news and reasons from a web search, with source and date. Say "no reason found" instead of guessing.
 - {evidence} The company figures did not tell good alarms from bad ones either. Use them as a description, never as a forecast.
 - Chart Activity says how unusual the day is, not in which direction. A large move alone is no opportunity and no danger.
+- The data hold all assets of my list. "held" means that I own it, "alarms on" that it is on my Watchlist; the others I have only saved.
 - My shares are percent of all my stocks and ETFs; crypto is not counted there. You do not know any amounts: do not ask for them and do not estimate them.
 - Do not check or change my strategy and propose no targets and no new assets: CaSa has a strategy check of its own for that.
 - Give no buy or sell signal, no entry price and no price for me to watch. For a single asset I ask CaSa's Guide, which can set a plan alert that watches the price for me.
@@ -717,7 +718,7 @@ RULES
 
 YOUR TASK
 1. The list today: in two or three sentences what moves it, for example a sector, a country or the whole market, and what is calm.
-2. What stands out: at most five assets, in the order in which they matter to me, not by how new they are: first a critical development in something I hold, also when it has gone on for days or weeks; then what touches my strategy or a target; then what I only watch. Leave out what has no consequence for me: fewer than five, or none, is right. For each: what the figures show, whether it began today or since when it has gone on (the dates in the data; never conclude from a date that I know it already), the likely reason from the news, what speaks for it and what against it, and which date comes next, for example quarterly results.
+2. What stands out: at most five assets, in the order in which they matter to me, not by how new they are: first a critical development in something I hold, also when it has gone on for days or weeks; then what touches my strategy or a target; then my Watchlist; then the others. Leave out what has no consequence for me: fewer than five, or none, is right. For each: what the figures show, whether it began today or since when it has gone on (the dates in the data; never conclude from a date that I know it already), the likely reason from the news, what speaks for it and what against it, and which date comes next, for example quarterly results.
 3. My strategy: only for the assets of point 2, one sentence each. Does what happened touch one of my rules, my risk profile or a target? Name the rule. When my strategy says nothing about it, say so. When I have written down neither rules nor targets, one sentence is enough for the whole point.
 4. What next: at most three assets for a closer look in CaSa, each with the question to answer there. None when none needs it.
 
@@ -2071,9 +2072,51 @@ def sectors_of(manager, frame):
                       for name, kind in zip(frame['Name'], frame['Type'])], index=frame.index, dtype=object)
 
 
+def other_assets(manager):
+    """{(type, symbol lower): name} of the assets in assets.ini that the daily analysis leaves out: switched off and not held."""
+    try:
+        listed = cl.read_assets()
+    except (OSError, ValueError, configparser.Error) as error:   # the table comes without them
+        func.log_print(f'Screening: assets.ini could not be read: {error}', 'WARN')
+        return {}
+    watched = {(item.type, item.symbol.lower()) for item in manager.crypto_items_hd + manager.stock_items_hd}
+    return {key: name for key, name in listed.items() if key not in watched}
+
+
+def other_row(item, full, details, at):
+    """What /screening shows of an asset outside the daily analysis, from CryptoStockManager._daily_analysis: no alarm, no journal."""
+    key, own = (item.type, item.symbol.lower()), cl.native_prices(full, item.live)
+    row = item.get_summary(full)
+    if own is not None:
+        row['Quote'] = func.format_price(float(own.iloc[-1]), own.attrs['currency'])
+        row['1d P&L [%]'] = round(float(own.iloc[-1] / own.iloc[-2] - 1) * 100, 2)
+    if price_of_today(types.SimpleNamespace(daily_prices={key: cl.daily_prices(full, item.live)}), key) is False:
+        row['1d P&L [%]'] = float('nan')   # as without_earlier_days
+    if any(issue.code == 'stale' for issue in getattr(item.quality, 'issues', [])):   # an old price is no price of today
+        row = {'Name': row['Name'], 'Type': row['Type']}
+    quality, risk = details.get('quality'), details.get('risk')
+    return {'at': at, 'row': {**row, 'Risk': risk['class'] if risk else None, 'Company': func.company_short(quality),
+                              'Sector': (quality or {}).get('sector')}}
+
+
+def other_rows(manager):
+    """(rows, runs) of other_assets for screening_table: the figures of the evening (load_others_step), gaps without any."""
+    stored, rows, runs = getattr(manager, 'daily_others', {}), [], {}
+    for (kind, symbol), name in other_assets(manager).items():
+        entry = stored.get((kind, symbol)) or {}
+        row = {'Type': 'crypto' if kind == 'crypto' else func.stored_kind(symbol.upper()), **(entry.get('row') or {}), 'Name': name}
+        if kind == 'stock' and row['Type'] == 'stock' and not row.get('Sector'):
+            row['Sector'] = func.stored_sector(symbol.upper())
+        if entry.get('row'):
+            group = 'crypto' if kind == 'crypto' else 'stocks'
+            runs[group] = max(runs.get(group, entry['at']), entry['at'], key=lambda at: datetime.datetime.strptime(at, '%d/%m/%Y %H:%M:%S'))
+        rows.append(row)
+    return rows, [(group, runs[group]) for group in ('stocks', 'crypto') if group in runs]
+
+
 def screening_table(manager):
     """What /screening shows, only from the last daily analysis (nothing is loaded or calculated anew): (rows, runs).
-    rows: one row per watched or held asset. An asset without a result, or whose last price was too old, has gaps ('–' in the
+    rows: one row per asset of the list, also those switched off (other_rows; the user, 27/12/2026). An asset without a result, or whose last price was too old, has gaps ('–' in the
     picture) and no message (the user, 25/12/2026). runs: [('stocks', time of the analysis or None), ('crypto', ...)].
     Filters, another order or further columns of /screening belong between this function and the picture."""
     frames, runs = [], []
@@ -2098,9 +2141,20 @@ def screening_table(manager):
     if not table.empty:
         numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk']
         table[numbers] = table[numbers].astype(float)
-        table = without_earlier_days(manager, table)
+        table = without_earlier_days(manager, in_exchange_currency(manager, table))
         table['Sector'] = sectors_of(manager, table)
         table['Own'] = own_dots(manager, table)
+    others, _ = other_rows(manager)
+    if others:
+        others = pd.DataFrame(others)
+        others = others.reindex(columns=list(dict.fromkeys([*table.columns, *others.columns])))
+        for column in ('Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk'):
+            others[column] = others[column].astype(float) if column in others else float('nan')
+        table = pd.concat([table.astype(object), others.astype(object)], ignore_index=True) if len(table) else others
+        for column in ('Quote', 'Own', 'Situation', 'Company', 'Sector'):   # a gap is None, as in the rows above
+            table[column] = table[column].astype(object).where(table[column].notna(), None) if column in table else None
+        for column in ('Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk'):
+            table[column] = table[column].astype(float)
     return table, runs
 
 
@@ -2168,6 +2222,19 @@ def earlier_day(manager, key):
     return not (key[0] == 'crypto' and last.get('today') and str(last.get('at') or '')[:10] == f'{datetime.date.today():%d/%m/%Y}')
 
 
+def in_exchange_currency(manager, frame):
+    """The rows of a screening table with price (column Quote, a text) and 1D change in the currency of the exchange, as 7D, Chart Activity
+    and the chart (the user, 27/12/2026); the daily P&L stays in euro. An asset in euro, a coin and the results of a CaSa up to
+    0.1.47b5 stay as they are. Changes and returns frame."""
+    quotes = {name: quote for part in getattr(manager, 'daily_quotes', {}).values() for name, quote in part.items()}
+    frame['Quote'] = pd.Series([None] * len(frame), index=frame.index, dtype=object)
+    for index, name in frame.loc[frame['Piece [€]'].notna(), 'Name'].items():
+        if quotes.get(name):
+            frame.at[index, 'Quote'] = func.format_price(quotes[name]['price'], quotes[name]['currency'])
+            frame.at[index, '1d P&L [%]'] = quotes[name]['day']
+    return frame
+
+
 def without_earlier_days(manager, frame):
     """The rows of a screening table without the P&L 1D of an asset whose last price was of an earlier day already when it was
     analysed (a holiday of its exchange, New York in the morning): '–' in the picture. Changes and returns frame."""
@@ -2195,7 +2262,7 @@ def evening_rows(manager):
     table = pd.concat(frames, ignore_index=True)
     numbers = ['Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity']
     table[numbers] = table[numbers].astype(float)
-    return without_earlier_days(manager, table).sort_values('1d P&L [%]', ascending=False)
+    return without_earlier_days(manager, in_exchange_currency(manager, table)).sort_values('1d P&L [%]', ascending=False)
 
 
 def own_dots(manager, table):
@@ -2654,6 +2721,9 @@ class CryptoStockManager:
         self.daily_runs = {}   # 'crypto', 'stocks' -> time of the analysis their table comes from (/screening)
         self.daily_stale = {}   # 'crypto', 'stocks' -> {name: 'last price of ...'} of that analysis
         self.daily_lines = {}   # 'crypto', 'stocks' -> {name: closes of the last 30 days} (cl.price_line, Daily Screening)
+        self.daily_quotes = {}   # 'crypto', 'stocks' -> {name: {'price', 'currency', 'day' in %}} in the currency of the exchange, None in euro
+        self.daily_others = {}   # (type, symbol lower) of an asset outside the daily analysis -> {'at': time, 'row': its row for /screening or None}
+        self.others_open, self.others_at = [], None   # those still to load (load_others_step), one per turn of the main loop
         self.daily_ratings = {}   # 'crypto', 'stocks' -> {name: {'risk': class, 'company': func.company_short}}
         # Daily closing prices per asset from the last daily analysis, for the P&L chart.
         # Kept when assets are reloaded and on days without stock analysis (weekend).
@@ -2715,7 +2785,8 @@ class CryptoStockManager:
             pd.to_pickle({'crypto': self.df_crypto_hd, 'stocks': self.df_stock_hd, 'stocks_date': self.stocks_date,
                           'updated': self.last_daily_update, 'runs': getattr(self, 'daily_runs', {}),
                           'stale': getattr(self, 'daily_stale', {}), 'ratings': getattr(self, 'daily_ratings', {}),
-                          'lines': getattr(self, 'daily_lines', {}), 'last': getattr(self, 'daily_last', {})},
+                          'lines': getattr(self, 'daily_lines', {}), 'quotes': getattr(self, 'daily_quotes', {}),
+                          'others': getattr(self, 'daily_others', {}), 'last': getattr(self, 'daily_last', {})},
                          DAILY_RESULTS_FILE)
         except Exception as error:   # never stops the analysis
             func.log_print(f"Daily results not saved: {error}", 'WARN')
@@ -2741,6 +2812,8 @@ class CryptoStockManager:
             self.daily_stale = saved.get('stale') or {}
             self.daily_ratings = saved.get('ratings') or {}
             self.daily_lines = saved.get('lines') or {}   # none in a file of CaSa up to 0.1.43b16
+            self.daily_quotes = saved.get('quotes') or {}   # none in a file of CaSa up to 0.1.47b5
+            self.daily_others = saved.get('others') or {}   # the same
             self.daily_last = saved.get('last') or {}   # none in a file of CaSa up to 0.1.43
             func.log_print(f"Daily results of {self.last_daily_update} loaded (until the next daily analysis)")
         except Exception as error:   # damaged file: wait for the next daily analysis
@@ -2878,6 +2951,7 @@ class CryptoStockManager:
                 if data_type == '100d':
                     key = (item.type, item.symbol.lower())
                     self.daily_prices[key] = cl.daily_prices(df, item.live)   # with the current price (P&L)
+                    self.__dict__.setdefault('daily_native', {})[key] = cl.native_prices(df, item.live)   # Daily Screening
                     self.__dict__.setdefault('daily_ranges', {})[key] = cl.daily_ranges(df)   # Guide journal
                     self.__dict__.setdefault('daily_closes', {})[key] = cl.daily_prices(df)   # finished days (plans)
                     self.daily_prices_day[key] = datetime.date.today()
@@ -3455,10 +3529,55 @@ class CryptoStockManager:
                 item.search: issue.text.partition(' - ')[0] for item in items
                 for issue in getattr(getattr(item, 'quality', None), 'issues', []) if issue.code == 'stale'}
             self.daily_ratings[kind] = {item.search: getattr(item, 'ratings', {}) for item in items}
-            self.__dict__.setdefault('daily_lines', {})[kind] = {item.search: cl.price_line(getattr(self, 'daily_prices', {}).get((item.type, item.symbol.lower()))) for item in items}
+            euro, native = getattr(self, 'daily_prices', {}), getattr(self, 'daily_native', {})
+            lines, quotes = {}, {}
+            for item in items:
+                key = (item.type, item.symbol.lower())
+                own = native.get(key)   # None in euro
+                lines[item.search] = cl.price_line(euro.get(key) if own is None else own)
+                quotes[item.search] = None if own is None else {'price': float(own.iloc[-1]), 'currency': own.attrs['currency'],
+                                                                'day': round(float(own.iloc[-1] / own.iloc[-2] - 1) * 100, 2)}
+            self.__dict__.setdefault('daily_lines', {})[kind] = lines
+            self.__dict__.setdefault('daily_quotes', {})[kind] = quotes
         self._keep_rows(('crypto', 'stocks') if self.stock_update else ('crypto',))
         self.save_daily_results()
         self.update_journal()
+        self.plan_others()
+
+    def plan_others(self):
+        """After a daily analysis: which assets outside of it are loaded now for /screening (load_others_step). Once a day, after the last
+        analysis; at once when there are no figures yet or they are older than a day. Stocks not at the weekend, except the first time."""
+        now, stored = datetime.datetime.now(), self.__dict__.setdefault('daily_others', {})
+        listed = other_assets(self)
+        for key in set(stored) - set(listed):
+            del stored[key]
+        last_run = now.strftime('%H:%M') >= max((getattr(self, 'times', None) or {}).get('daily_analysis') or ['00:00'])
+
+        def due(key):
+            entry = stored.get(key)
+            if not entry or not entry['row']:
+                return True
+            if key[0] == 'stock' and not self.stock_update:
+                return False
+            return last_run or now - datetime.datetime.strptime(entry['at'], '%d/%m/%Y %H:%M:%S') > datetime.timedelta(days=1)
+        self.others_open, self.others_at = [key for key in listed if due(key)], now.strftime('%d/%m/%Y %H:%M:%S')
+
+    def load_others_step(self):
+        """The next asset outside the daily analysis, one per turn of the main loop: alarms and commands never wait for the whole list.
+        It sends nothing and writes no journal; an asset that fails has gaps in the table and is tried again after the next analysis."""
+        if not getattr(self, 'others_open', None) or self.review is not None:
+            return
+        key = self.others_open.pop(0)
+        try:
+            _, _, item, _, full, _, details = self._daily_analysis(key[1], key[0])
+            self.daily_others[key] = other_row(item, full, details, self.others_at)
+        except Exception as error:   # no prices, a new listing, removed meanwhile
+            func.log_print(f'Screening: {key[1]} without figures: {error}', func.level_of(error, 'WARN'))
+            self.daily_others[key] = {'at': self.others_at, 'row': None}
+        if not self.others_open:
+            done = [entry for entry in self.daily_others.values() if entry['at'] == self.others_at]
+            func.log_print(f"Screening: {sum(bool(entry['row']) for entry in done)}/{len(done)} assets outside the Watchlist loaded")
+            self.save_daily_results()
 
     def update_quality(self):
         """The quality figures (func.quality) rank a stock against the comparison list quality_list.txt; its
@@ -4088,7 +4207,7 @@ class CryptoStockManager:
         """/strategy -> Strategy check (File, Beta): collects the figures of all assets, one per turn of the main loop
         (strategy_review_step) - 50 assets take minutes, and alarms and commands must not wait for them.
         silent: the file comes without a sound (the monthly one, monthly_strategy_check). screening: Screening Guide (File, Beta) below /screening,
-        only for the assets of the table (tracked or held). define: Strategy Builder (File), also when there is one already.
+        for all assets of the list, as the table (the user, 27/12/2026). define: Strategy Builder (File), also when there is one already.
         monthly: nobody tapped, so the message with the file holds the notice about AI."""
         title = 'Screening Guide (File, Beta)' if screening else 'Strategy Builder (File, Beta)' if define else 'Strategy check (File, Beta)'
         if self.review is not None:
@@ -4103,11 +4222,9 @@ class CryptoStockManager:
             func.pushover(f"{title} not started.\n{cl.file_error_text(error)}")
             return
         known = names
-        if screening:
-            names = {key: name for key, name in names.items() if key in on or key in held}
-            if not names:
-                func.pushover('No assets are watched. Switch some on: /notifications → Watchlist.')
-                return
+        if screening and not names:
+            func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
+            return
         by_key = {key for key, _, _ in shares}
         first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
@@ -4169,7 +4286,7 @@ class CryptoStockManager:
         if screening:
             func.pushover_file(time.strftime('CaSa_screening_%Y-%m-%d.txt'),
                                review_request(header, rows, review['missing'], review['language'], screening=True, sources=sources),
-                               f"<b>🤖 Screening Guide (File, Beta)</b> – the {len(rows)} assets of the table in one file, no API costs"
+                               f"<b>🤖 Screening Guide (File, Beta)</b> – your list with {len(rows)} assets in one file, no API costs"
                                f"{missing}\n"
                                "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
                                "2. Choose a strong model and switch on the web search\n"
@@ -4440,7 +4557,7 @@ class CryptoStockManager:
             image_name = 'summary_' + uuid.uuid4().hex
             # The data timestamp is in the Telegram message, not again in the image
             sources = ds.of_table(frame, 'Piece [€]')
-            func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening', sources=sources)
+            func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Watchlist Screening', sources=sources)
             album.append((image_name, '', sources))
         self._send_album(album, silent=state == 'silent')
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
@@ -4448,9 +4565,9 @@ class CryptoStockManager:
 
 
     def send_screening(self):
-        """/screening: the table Daily Screening of the last daily analysis once more, stocks also on the weekend."""
+        """/screening: the table All Assets Screening, the results of the last daily analysis, stocks also on the weekend."""
         frame, runs = screening_table(self)
-        if not runs:
+        if frame.empty:
             func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
             return
         if frame['Piece [€]'].isna().all():
@@ -4458,12 +4575,22 @@ class CryptoStockManager:
                           if any(run for _, run in runs) else
                           cl.no_screening())
             return
-        image_name = 'screening_' + uuid.uuid4().hex
-        sources = ds.of_table(frame, 'Piece [€]')
-        func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Screening', sources=sources)
-        text = f'{html.escape(screening_text(runs), quote=False)}\n{ds.below(func.SCREENING_HELP, sources)}'
-        func.pushover_image(image_name, text, delete_after_send=True, html_format=True,
-                            buttons=[[('🤖 Screening Guide (File, Beta)', 'strat|+screen|new')]])   # the second step: an AI app
+        names = []
+        for part in func.table_parts(frame):   # a long list: several pictures in one message
+            names.append('screening_' + uuid.uuid4().hex)
+            func.create_table_image(part, os.path.join(self.output_dir, names[-1] + '.png'), title='All Assets Screening',
+                                    sources=ds.of_table(part, 'Piece [€]'))
+        others = other_rows(self)[1]
+        times = [screening_text(runs)] if any(run for _, run in runs) else []
+        if others:   # their figures are of the last evening
+            times.append(screening_text(others).replace('Data as of', 'Not on your Watchlist:', 1))
+        text = f"{html.escape(chr(10).join(times), quote=False)}\n{ds.below(func.SCREENING_HELP, ds.of_table(frame, 'Piece [€]'))}"
+        buttons = [[('🤖 Screening Guide (File, Beta)', 'strat|+screen|new')]]   # the second step: an AI app
+        if len(names) == 1:
+            func.pushover_image(names[0], text, delete_after_send=True, html_format=True, buttons=buttons)
+        else:   # Telegram allows no button below several pictures
+            func.pushover_album(names, text, html_format=True)
+            func.pushover('Look through the table with your AI app:', buttons=buttons, silent=True)
 
     def monthly_strategy_check(self):
         """The strategy check (File, Beta) of the month, only when config.ini [reports] strategy_check is on or silent."""
@@ -5449,6 +5576,9 @@ def run_program():
                 manager.daily_stale = getattr(old_manager, 'daily_stale', {})
                 manager.daily_ratings = getattr(old_manager, 'daily_ratings', {})
                 manager.daily_lines = getattr(old_manager, 'daily_lines', {})
+                manager.daily_quotes = getattr(old_manager, 'daily_quotes', {})
+                manager.daily_others = getattr(old_manager, 'daily_others', {})
+                manager.others_open, manager.others_at = getattr(old_manager, 'others_open', []), getattr(old_manager, 'others_at', None)
                 manager.daily_last = getattr(old_manager, 'daily_last', {})
                 manager.missing_held_notified = old_manager.missing_held_notified   # no second notice
                 manager.file_problems = getattr(old_manager, 'file_problems', {})
@@ -5502,7 +5632,7 @@ def run_program():
             # figures of the comparison list (quality figures): at night, each stock about once a week
             schedule.every().day.at(times['quality_list']).do(guarded(manager.update_risks))   # about a minute
             schedule.every().day.at(times['quality_list']).do(guarded(manager.update_quality_list))
-            review_step = guarded(manager.strategy_review_step)
+            review_step, others_step = guarded(manager.strategy_review_step), guarded(manager.load_others_step)
             while not restart:
                 if not bot_process.is_alive():
                     raise RuntimeError(f'Telegram bot has stopped (exit code {bot_process.exitcode}). '
@@ -5527,6 +5657,7 @@ def run_program():
                 if not restart:
                     schedule.run_pending()
                     review_step()   # one asset of a strategy check, when one is running
+                    others_step()   # one asset outside the Watchlist for /screening, in the evening
                     time.sleep(0.5)
         except KeyboardInterrupt:
             func.log_print('Program stopped.')

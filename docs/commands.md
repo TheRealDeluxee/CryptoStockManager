@@ -166,15 +166,16 @@ A long text follows the chart as its own message. Below it are the same buttons 
 
 ### `/screening`
 
-The latest screening of all tracked assets: the table [Daily screening](alerts.md#daily-screening) of the evening
-summary, whenever you want it, with Investment Risk and Company instead of the bar.
+The table **All Assets Screening**: every asset of your list, whenever you want it, also those that are switched off in the
+Watchlist. The [Daily Watchlist Screening](alerts.md#daily-watchlist-screening) of the evening shows only the Watchlist and what you hold.
 
 ```
 /screening
 ```
 
-**What you get back:** one picture with all assets, grouped by sector and inside a group sorted by the change of the
-day. It comes from the last daily analysis. CaSa loads no new prices and calculates nothing again. For fresh figures of one asset use `/analyse`.
+**What you get back:** a picture with all assets (several pictures in one message from 21 assets on), grouped by sector and inside a group sorted by the change of the
+day. Prices are in the currency of the exchange, crypto in euro. The figures of your Watchlist and of what you hold come from the last daily analysis, those of the other assets from the last evening:
+CaSa loads them once a day after the last daily analysis, without alerts. `/screening` itself loads no new prices. For fresh figures of one asset use `/analyse`.
 
 The animation explains the table column by column (one minute, then it starts again):
 
@@ -183,14 +184,14 @@ The animation explains the table column by column (one minute, then it starts ag
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/screening.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/screening.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/screening.gif">
-    <img src="figures/screening.gif" width="480" alt="Animation How to read the table of /screening, eight steps with invented figures: one row per asset, the dot for what you own, price with today and seven days, Risk, Company, Chart Activity, Situation, putting it together">
+    <img src="figures/screening.gif" width="480" alt="Animation How to read All Assets Screening, eight steps with invented figures: one row per asset, the dot for what you own, price with today and seven days, Risk, Company, Chart Activity, Situation, putting it together">
   </picture>
 </p>
 
 <details>
 <summary>The eight steps as text</summary>
 
-1. **One row per asset.** All assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. The figures come from the last daily analysis.
+1. **One row per asset.** All assets of your list, also those switched off: stocks by sector, then ETFs, commodities, crypto. A long list comes in several pictures.
 2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
 3. **Price, today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
 4. **Risk.** How much the price moved in the last five years: 1 is the calmest class, 7 the highest. It is no forecast.
@@ -202,7 +203,7 @@ The animation explains the table column by column (one minute, then it starts ag
 </details>
 
 A coloured dot before a name marks what you hold. The key stands at the bottom of the picture
-([more on the colours](alerts.md#daily-screening)).
+([more on the colours](alerts.md#daily-watchlist-screening)).
 
 Two columns are not in the evening table:
 
@@ -214,7 +215,8 @@ Two columns are not in the evening table:
 Both describe the asset, they are no signal. There is no total score.
 
 Below the picture stand the time of the last daily analysis, the link to this page and the data sources. When stocks and
-crypto were analysed at different times, for example at the weekend, both times are named.
+crypto were analysed at different times, for example at the weekend, both times are named. `Not on your Watchlist:` gives the time of the
+assets that are switched off and not held.
 
 The small print at the bottom names [where the data come from](alerts.md#where-the-data-come-from).
 
@@ -230,15 +232,17 @@ the language of the answer. The AI then says:
 3. whether this touches your strategy: your rules, your risk profile or a target;
 4. which assets deserve a closer look, at most three. For each you get a line `/analyse …` to copy and send to CaSa.
 
-The file loads fresh prices, which takes about 4 seconds per asset; the table itself loads nothing. It holds your strategy text,
+The file loads fresh prices, which takes about 4 seconds per asset (57 assets: about 4 minutes); the table itself loads nothing. It holds all assets
+of your list and says which of them are on your Watchlist and which you hold. It also holds your strategy text,
 your risk profile and your targets, and for what you hold the share and the profit or loss in percent, but no quantities and no euro
 amounts of your positions. For a check of the strategy itself and for new assets use the [strategy check](#strategy).
 
 <details>
 <summary>Details: which assets are in the table</summary>
 
-- Tracked are the assets that are on in the [Watchlist](#smart_alert), and those you hold. An asset that is off and
-  not held is not in the table; `/analyse` works for it.
+- The table holds every asset of your list. One that is off in the [Watchlist](#smart_alert) and not held gets no alerts; its figures are
+  as old as the time after `Not on your Watchlist:`. Until they were loaded for the first time its row holds `–`: after an
+  update or for a new asset they come after the next daily analysis, about 4 seconds per asset.
 - The evening summary leaves the stocks out on days without stock analysis. `/screening` shows them with their date.
 - `/status` says when an analysis is overdue.
 - An asset you took off the list since the last analysis is left out.
@@ -301,7 +305,7 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 3. CaSa asks Yahoo Finance or CoinGecko for a price. Without a price nothing is saved and you can send the symbol
    again. With one, CaSa shows the price in euro, the currency it is traded in and a name.
 4. Send another name if you like (at most 15 characters), then tap **✔ Save: on** (CaSa watches it and sends
-   alarms) or **✔ Save: off** (only `/analyse` and the Guide).
+   alarms) or **✔ Save: off** (only `/screening`, `/analyse` and the Guide).
 
 **⬅ Back** in steps 2 to 4 lets you choose the kind again, **✖ Cancel** ends without saving.
 
@@ -461,7 +465,7 @@ The regular messages CaSa sends by itself. Each one can come with sound, without
 command for it: `/notifications` → **Reports**.
 
 **Evening summary**<br>
-Your daily profit and loss and the table Daily Screening, every day<br>
+Your daily profit and loss and the table Daily Watchlist Screening, every day<br>
 Off: `/overview` still shows your daily profit and loss
 
 **Weekly trading result**<br>

@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- `/screening` shows **all** assets of your list, also those switched off in the Watchlist, and is called All Assets Screening. CaSa loads the assets outside the Watchlist once a day after the last daily analysis, without alerts. More than 20 assets come as several pictures in one message
+- The table of the evening is called Daily Watchlist Screening. It holds the Watchlist and what you hold, as before
+- Both tables show price, `P&L 1D` and the small price line of a stock in the currency of its exchange, as the chart does. My Daily P&L stays in euro
+- The file of the Screening Guide holds all assets of your list and says which are on your Watchlist and which you hold
+
 ## [0.1.47b5] – 2026-12-27 (beta)
 
 ### Added

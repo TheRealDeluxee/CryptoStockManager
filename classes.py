@@ -2722,6 +2722,20 @@ def daily_prices(df, live=None):
     return series.groupby(level=0).last()   # CoinGecko: midnight value and the current value on the same day
 
 
+def native_prices(df, live=None):
+    """daily_prices in the currency of the exchange for the Daily Screening (attrs 'currency' names it); None in euro, for crypto and
+    when a price of that currency is missing: the table then stays in euro."""
+    currency = df.attrs.get('currency', 'EUR')
+    if currency == 'EUR' or 'PriceNative' not in df or (live is not None and not live.get('native')):
+        return None
+    now = None if live is None else {'date': live['date'], 'price': live['native']}
+    prices = daily_prices(df[['Date', 'PriceNative']].rename(columns={'PriceNative': 'Price'}), now)
+    if len(prices) < 2 or not (prices.iloc[-2:] > 0).all():   # also False for a gap
+        return None
+    prices.attrs = {'currency': currency}
+    return prices
+
+
 def price_line(prices, days=30):
     """The closes of the last 30 calendar days as a list, for the small price line of the Daily Screening; None without prices."""
     if prices is None or prices.empty:
@@ -3269,7 +3283,7 @@ def use_picture_mode(path='config.ini'):
 # key: (name on the button, what the message holds, the key of its time in [schedule], when it comes with the
 # time, the same without it, what stays possible while it is off)
 REPORTS = {
-    'evening_summary': ('Evening summary', 'your daily profit and loss and the table Daily Screening',
+    'evening_summary': ('Evening summary', 'your daily profit and loss and the table Daily Watchlist Screening',
                         'evening_summary', 'every day at {time}', 'every day',
                         'Off: /overview still shows your daily profit and loss.'),
     'trading_result': ('Weekly trading result', 'the chart of your trading result of the last 13 weeks',

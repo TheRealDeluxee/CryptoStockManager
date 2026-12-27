@@ -220,13 +220,13 @@ yours.
 | see today's profit and loss per position | `/portfolio` → **Profit and loss**, and every evening by itself |
 | look through your transactions | `/portfolio` → **Transactions** |
 
-**Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and all your assets by sector with
-today's change (at the weekend only crypto). `/screening` shows the table of all assets again at any time; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
+**Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and the assets of your Watchlist by sector with
+today's change (at the weekend only crypto). `/screening` shows all assets of your list at any time, also those switched off; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/daily_summary.jpg">
-    <img src="daily_summary.jpg" width="420" alt="The daily screening: all assets by sector with a small price line, today's change, the 7-day change, Chart Activity and the alarms of the last seven days (sample figures)">
+    <img src="daily_summary.jpg" width="420" alt="The Daily Watchlist Screening: assets by sector with a small price line, today's change, the 7-day change, Chart Activity and the alarms of the last seven days (sample figures)">
   </picture>
 </p>
 
@@ -533,8 +533,8 @@ edge. CaSa says so in every alarm that points up or down, apart from your own Lo
 - **Stocks are analysed daily**, only cryptocurrencies every hour.
 - **Crypto uses closing prices only.** The free CoinGecko data has no daily high and low and about one year of
   history.
-- **Everything is shown in euro.** Only the chart of a stock quoted outside the euro is in the currency of its
-  exchange.
+- **Your money is shown in euro.** For a stock quoted outside the euro, the chart and the prices of the screening tables are in the
+  currency of its exchange.
 - **One thing at a time.** While an analysis runs, Telegram commands are answered afterwards.
 - **Some dates are missing.** Yahoo does not have a results date for every stock.
 - If the file of sent alarms (`data/sent_alarms.json`) is missing or damaged, an alarm of the day can come once
