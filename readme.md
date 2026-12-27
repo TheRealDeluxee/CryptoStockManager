@@ -193,7 +193,7 @@ I am Christoph, a mechanical engineer from Germany. Programming is my hobby: I b
   <img src="docs/knobit.gif" align="left" width="64" alt="Knobit, a smiling green garlic, peels off its skin">
 </picture>
 
-Meet **Knobit**, the little green garlic behind the code. His name combines *Knoblauch*, the German word for garlic, with a bit of computer science. Garlic is known for fighting bacteria. Knobit is still working on the bugs.
+Meet **Knobit**, CaSa's mascot: a little green garlic who lives in the code. His name combines *Knoblauch*, the German word for garlic, with a *bit* of computer science. Garlic is known for fighting bacteria. Knobit is still working on the bugs.
 
 <br clear="left">
 
