@@ -16,7 +16,7 @@
 
 **Follow your investments without following the markets all day.**
 
-CaSa watches your stocks, ETFs and cryptocurrencies and sends you a **Telegram** message when something deserves your attention. You see what happened and why the alert came, and you keep track of your portfolio and your plan.
+CaSa watches your stocks, ETFs, cryptocurrencies and commodities such as gold, and sends you a **Telegram** message when something deserves your attention. You see what happened and why the alert came, and you keep track of your portfolio and your plan.
 
 **Learn as you invest.** You don't need to understand every figure before you start. CaSa explains what you see, with investments you already follow.
 
