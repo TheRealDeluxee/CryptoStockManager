@@ -737,7 +737,8 @@ Values: free text; a line starting with `#` is a comment
 
 **[strategy]**: CaSa adds the text to every AI prompt (`/ai_prompt`, Guide) under "My strategy"; the AI uses it
 for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first
-buy (loss budget / (entry − stop)); without one it gives no euro amount. Comment lines are not sent.
+buy: loss budget / (entry − stop) is the number of shares, times the entry the amount. With €100, an entry at €50 and a stop at €45
+that is 20 shares for €1,000. Without a loss budget it gives no euro amount. Comment lines are not sent.
 
 #### Risk profile
 

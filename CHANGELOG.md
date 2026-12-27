@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Guide (API), first buy:** the request now says that loss budget / (entry − stop) is a number of shares. Before, it called the result an amount in euro, so the suggested first buy could be far too small
+- **Guide (API), dates:** the request asks for dates as CaSa reads them (`DD/MM/YYYY`). Before, it also asked for the year first
+
 ## [0.1.47b1] – 2026-12-26 (beta)
 
 ### Added

@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 26/12/2026.
 
 ## Not released yet
 
+- **Two wrong sentences in the request of Guide (API)** (27/12/2026, the user's "Ja"; not in a version yet): the size of a first buy was called euro instead of shares, and dates were asked for with the year first, which `cl.split_event_lines` refuses. The wording of the file request now stands in `AI_API_TASKS`, its two replacements in `FILE_CHANGES` are gone; the file request is identical to before (hash). Not tried with a real AI answer.
 - **Four points of the external overall report (26/12/2026, the user's order, made more precise the same day; one commit per point; beta 0.1.47b1):**
   1. *Loss limit alarms get through* (`telegram_bot._send_item`, `_deliver_again`, `_telegram_answers`, `_next_kept`, `_notify_worker`). PTB reports a picture that is too large, a 5xx and an upload that times out as `NetworkError`, so CaSa took them for a missing connection. Replayed on the old code: an alarm behind such a chart came after 24 hours,
      behind an alarm with chart after 7 days, one with its own chart not at all. Now CaSa asks Telegram for a sign of life (`get_me`) after the normal tries (65 seconds of pauses). No answer: an outage, everything is kept as before and the picture comes as a picture. An answer: one more try, then the text alone at once; a message whose text fails too goes behind the others.
