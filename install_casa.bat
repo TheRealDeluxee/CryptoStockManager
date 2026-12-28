@@ -422,7 +422,7 @@ def ask_keys(config, keep_telegram):
     print('CoinGecko demo key (coingecko.com/en/developers/dashboard): CaSa can watch more cryptos with it.')
     coingecko = ask_secret('CoinGecko key, Enter = none')
     print('\nClaude API key (console.anthropic.com): for the button Guide (API);')
-    print('each request costs a few cents.')
+    print('an answer costs about 0.30 USD with Sonnet and about 1.40 USD with Opus.')
     claude = ask_secret('Claude key, Enter = none')
     model = MODELS[0][0]
     if claude:

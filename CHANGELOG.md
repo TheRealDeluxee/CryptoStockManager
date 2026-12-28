@@ -9,6 +9,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- **Installation by hand (Linux, macOS):** the guide now leads to the newest stable version, not to the newest state of the project, which can be a beta. It also says how to update
+- **Windows installer:** it names the real cost of an AI answer (about 0.30 USD with Sonnet, 1.40 USD with Opus) instead of "a few cents"
+
 ## [0.1.47b10] – 2026-12-28 (beta)
 
 ### Changed

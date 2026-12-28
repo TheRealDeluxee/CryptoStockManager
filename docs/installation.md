@@ -200,9 +200,11 @@ This way uses a **terminal**: a window in which you type commands and confirm ea
    ```bash
    git clone https://github.com/GreenKnobit/CaSa.git
    cd CaSa
+   git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
    ```
 
-   The next steps run in this folder.
+   The third command chooses the newest **stable** version. Without it you would have the newest state of the project, which can
+   be a beta version. Git then writes a note about a "detached HEAD": that is normal here. The next steps run in this folder.
 
 3. **Install the dependencies** (the program packages CaSa needs). The first command creates the folder `.venv`,
    a Python environment only for CaSa, so nothing else on your computer changes:
@@ -233,6 +235,18 @@ This way uses a **terminal**: a window in which you type commands and confirm ea
 After the start, the bot sends the CaSa logo with a short message: the version, the number of monitored assets and
 the computer CaSa runs on (network name and operating system in two lines, e.g. `casa-pi` and
 `Debian GNU/Linux 13 (trixie)`). Send `/help` for a short overview.
+
+**Update later:** stop CaSa (Ctrl+C in its window) and type in the CaSa folder:
+
+```bash
+git fetch --tags
+git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py
+```
+
+Your own files stay. This always takes the newest stable version, also when a newer beta version is running. For a
+certain version or a beta, name it in the second command, e.g. `git checkout beta-0.1.38b1`.
 
 For permanent use on a Raspberry Pi,
 [Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is easier: no Python installation,
@@ -506,6 +520,7 @@ CaSa has two kinds of versions:
 | Way | Which version it takes |
 |---|---|
 | `install_casa.bat` (Windows) | The newest stable version. When a newer beta is out, it asks: `1` = stable (Enter), `2` = the beta |
+| Linux or macOS by hand | The newest stable version, with the commands [above](#linux-macos-or-by-hand). With a version it takes exactly that one |
 | The wizard of the Raspberry Pi (`casa-setup`, first run) | The newest stable version |
 | `casa-update` on the Raspberry Pi, without a version | The newest stable version. With a version it takes exactly that one, also an older one or a beta |
 | The daily update check and `/update` in Telegram | Stable versions only. With `betaupdates = yes` in `config.ini` also beta versions |

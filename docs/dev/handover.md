@@ -68,7 +68,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 28/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,432 tests pass (28/12/2026, eight processes).
+- 2,434 tests pass (28/12/2026, eight processes).
 - **In beta 0.1.47b9 (28/12/2026):** the time spans of a chart stand below the name, all sources in 10 points and paler (status.md, first entry). To see on the phone: a stock, a crypto, an hourly and a yearly chart.
 - **In beta 0.1.47b8 (28/12/2026):** smaller head and one foot line when there is room (status.md, first entry). To see on the phone: a stock chart, a crypto chart, `/screening`.
 - **In beta 0.1.47b7 (28/12/2026):** one head and one foot for every picture, ratings below the price in the screening tables, T marks and a dot for the price in the charts (status.md, first entries). The log of the Pi with 0.1.47b6 is not checked yet: the share did not open, the user sends it through `/status`.
