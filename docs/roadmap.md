@@ -108,6 +108,9 @@ Ideas that are only built when a test or a precondition allows it.
   Off by default. You decide.<br>
   Today **Strategy check (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
   The Screening Guide (File, Beta) below `/screening` asks what is worth watching. You give both files to an AI yourself; an automatic answer is not built.
+- [ ] **More original finds of the Screening Guide:** today the AI often thinks of companies it already knows, so the same name can come back.
+  To be tried: a search for technologies and supply chains without the name of a company first, more variety in what it finds, and
+  figures of past years compared with the latest business figures.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
   `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text, the

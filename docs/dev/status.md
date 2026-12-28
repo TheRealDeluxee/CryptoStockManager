@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 28/12/2026.
 
 ## Not released yet
 
+- **Screening Guide: new text for "Discover New Assets"** (28/12/2026, the user's order; pushed, no new version, not on the Pi): where to look, real business, independent sources, facts only from opened pages, a valuation of today or "valuation open", an economic end of watching. `main.SCREENING_TASK`, 1,681 instead of 1,311 words. Test, figures and limits: decisions.md, first entry.
 - **Setup for Mac and Linux, own Python, way back after a failed installation** (28/12/2026, the user's order; pushed, no new version): `install_casa.sh` new, the wizard in `install_casa.bat` now for all systems (`install_program`, `keep_old`, `take_back`, `check_program`). Reasons, trials and limits: decisions.md, first entry. Tested systems: installation.md, "What was tested". Open: a real Mac (a macOS runner of GitHub Actions could do it), Raspberry Pi OS on a real Pi. The line in the guide loads `install_casa.sh` from `main`, so a change there reaches new users at once.
 - **Installation checked** (28/12/2026, the user's order; pages and installer only, no new version): the way by hand cloned `main`, that is the newest beta; now it checks out the newest `v*` tag, with a part on updating. `install_casa.bat` said "a few cents" for an AI answer. Fresh installations of 0.1.46 and 0.1.47b10 with the code of the installer worked on Windows. Not tried: the questions with a real bot, the installation of Python, the image on a real Pi. Known: `release_tags` and the installer read only the first 100 tags (114 today, sorted by name backwards, the newest stand first); to be looked at before a version 0.1.100.
 - **No words beside the band of the phases** (28/12/2026, the user's word; beta 0.1.47b10): "phases (beta)" is taken out of the chart (`func.draw_phases`). The band stays a beta behind `[beta] phases`, off by default; only the help page and the configuration say so now.
@@ -706,6 +707,9 @@ Beta 0.1.43b5 (25/12/2026) holds the next four points (Strategy check, Guide tex
   - roadmap: "Keep known alarms after a full restart" ticked (0.1.25).
 
 ## Open points / ideas
+- **Screening Guide, for a later version (the user, 28/12/2026; the cycle is closed, no test round without the user's word):** (1) more original and more varied
+  finds; (2) a search for technologies without the name of a company first; (3) figures of past years compared with the latest business figures, because a right but
+  old figure can mislead. Until then it is judged in real use; look at (3) in every real answer.
 - **Open findings of the external re-check of 21/12/2026** (checked against the code the same day; nothing of it
   is built, each only on the user's go):
   - Releases outrun use (H4): 16 versions in 17 hours, the first beta could not be installed by the button.

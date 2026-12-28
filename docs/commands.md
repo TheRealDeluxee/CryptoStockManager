@@ -203,11 +203,12 @@ you see how many assets it covers and how long that takes; you choose the langua
 1. **Summary:** the most important points in three sentences.
 2. **Worth a closer look:** at most three saved assets that stand out, and why.
 3. **Watchlist Review:** what to put on your Watchlist or take off it.
-4. **Discover New Assets:** at most three assets you may not have thought of, and what you would learn from watching them.
+4. **Discover New Assets:** at most three assets you may not have thought of, and what you would learn from watching them. None is a good answer too.
 5. **Clean Up:** duplicates and assets that are no longer traded.
 
 At most five changes in all, often fewer; "Nothing needs to change" is a full result. For each change you read why, what speaks against it, what to
-watch and when to look again. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
+watch and when to look again. For a new asset also: which of your assets is most like it, how the price compares with the profit today, and what would end
+the reason to watch it. "Valuation open" means that the AI found no figure it could rely on. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
 
 **How you take over a proposal:** copy the line `/new_asset …` from the answer, send it to CaSa and choose **Save: off**. The asset is then saved under
 Other Assets. You switch and delete assets yourself: `/notifications` → **Watchlist**. The answer changes nothing by itself.
@@ -215,7 +216,9 @@ Other Assets. You switch and delete assets yourself: `/notifications` → **Watc
 **Good to know**
 
 - What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
-- An AI can be wrong, also with a source: check a new asset before you save it.
+- An AI can be wrong, also with a source: check a new asset before you save it. Use an AI app that can search the web and open pages; one that cannot open
+  them is asked to say so.
+- The AI often thinks of companies it already knows. The same name can come back, even when your list is a different one.
 - CaSa marks two company figures in the file with "Careful" when they are more than three times away from their second value: the profit from the
   year before, the price (EV/EBITDA) from the one on the yearly accounts. This can be an error of the data or a real change. Other errors can remain.
 - It does not remember its last answer. Once a month is often enough; ask on in the same chat.

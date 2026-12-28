@@ -15,6 +15,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- **Screening Guide, new assets better checked:** the AI looks at new technologies, supply chains and areas out of favour too, asks whether a company really earns money with it, names only facts from pages it has opened, uses only a valuation of today or says "valuation open", and says what would end the reason to watch
 - **Windows setup without Python on the PC:** it loads a Python only for CaSa into a folder of its own instead of installing one into the system. A Python that is already there is used as before
 - **A failed installation is taken back** (Windows, Mac, Linux): program files and packages of before return when the internet breaks off, a package fails, the new version cannot be loaded or you cancel; after a power cut the next start of the setup repairs it
 - **Update of the same packages is quicker:** they are only installed again when the list has changed
