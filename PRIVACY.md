@@ -200,8 +200,8 @@ holds:
 No quantity, no average cost and no euro amount of a position stand in it, and no plans and dates. An amount you wrote
 into your own rules is in it, because the text goes in word for word. From a profit in percent and the price, the
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
-The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same kinds of data for all assets of your list: it says which of them
-are on your Watchlist and which you hold. All your targets are in it too.
+The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds your rules, risk profile and targets, all assets of your list with CaSa's figures,
+which of them you hold, watch, have only saved or traded before, and the share of what you hold in percent. It holds no profit or loss.
 The file of the **🤖 Strategy Builder (File, Beta)** in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time, your reserve in months, your debts with their interest rate and the losses you can
 bear, but not for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
 It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first

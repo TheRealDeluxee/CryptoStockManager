@@ -5298,13 +5298,35 @@ def quality(symbol, name, peers, prices=None):
               'ai': ai or 'not available',
               'count': len(others), 'lynch': kind, 'group': groups['profit'], 'sector': sector_name,
               # for company_summary: the ranks (0-100, None without one), the Altman zone, the kind of company
-              'shares': shares, 'zone': zone, 'financial': financial, 'loss': price == 'loss'}
+              'shares': shares, 'zone': zone, 'financial': financial, 'loss': price == 'loss',
+              'doubt': None if financial else figure_doubt(own, price, past_now)}
     summary = company_summary(result)
     if ai:   # the AI reads the same two words as the message, with what they are worth
         result['ai'] += (f"; CaSa's summary line: {summary['line']} (quality = mean sector rank of profit, safety "
                          "and growth; information about the business only: in CaSa's backtest 2023-2026 these "
                          "figures did not tell good alarms from bad ones)")
     return result
+
+
+FIGURE_APART = 3   # times: so far apart two values of the same figure are named as doubtful
+
+
+def figure_doubt(own, price=None, past_now=None):
+    """'the profit was 26 % the year before' when the profit or EV/EBITDA is more than three times away from its own second value (the year
+    before; the yearly accounts), else None. Nothing is corrected. Measured on 153 stocks (28/12/2026): finds 97 % of values that are ten times
+    too large or too small and names 2 % of the real ones; revenue growth and Altman Z'' did not pass (20 % and 54 %)."""
+    def apart(one, two):
+        if not all(isinstance(value, (int, float)) and value for value in (one, two)):
+            return False
+        return one * two < 0 or max(abs(one), abs(two)) > FIGURE_APART * min(abs(one), abs(two))
+
+    profit, before = own.get('profit'), own.get('profit_before')
+    parts = []
+    if apart(profit, before) and max(abs(profit), abs(before)) > 10:   # from 1 % to 4 % is no news
+        parts.append(f"the profit of {profit:.0f}% was {before:.0f}% the year before")
+    if apart(price, past_now):
+        parts.append(f"the price of {price:.0f}x is {past_now:.0f}x on the last yearly accounts")
+    return ' and '.join(parts) or None
 
 
 def company_summary(quality_info):

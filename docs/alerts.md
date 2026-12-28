@@ -1552,8 +1552,8 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 ### Daily Watchlist Screening
 
 One table for crypto and stocks together: the assets that are on in your [Watchlist](commands.md#smart_alert) and everything you hold, the type (Stock, ETF, Crypto) below each
-name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows **all** assets of your list at any time, with Risk and
-Company instead of Alerts 7D and the small price line ([Telegram commands](commands.md#screening)).
+name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows this table at any time and below it all
+other assets of your list ([Telegram commands](commands.md#screening)).
 
 The animation explains the table column by column (one minute, then it starts again):
 

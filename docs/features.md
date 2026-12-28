@@ -221,7 +221,7 @@ yours.
 | look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and the assets of your Watchlist by sector with
-today's change (at the weekend only crypto). `/screening` shows all assets of your list at any time, also those switched off; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app says what stands out. A coloured dot marks what you hold.
+today's change (at the weekend only crypto). `/screening` shows all assets of your list at any time, also those switched off; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app questions what you watch: what belongs on the Watchlist, what is new, what can go. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>

@@ -840,7 +840,7 @@ HELP_TEXT = (   # short on purpose (the user, 25/12/2026): every command with it
     "\n"
     "<b>Analysis</b>\n"
     "/analyse – check one of your assets now. Below the answer, 🤖 Guide gives you an AI assessment.\n"
-    "/screening – all assets of your list in one table.\n"
+    "/screening – all your assets: first the Watchlist, then the others.\n"
     "\n"
     "<b>Notifications</b>\n"
     "/notifications – what CaSa watches for you: your watchlist, signals, buy and sell plans, dates and reports.\n"
@@ -976,7 +976,7 @@ async def _cmd_overview(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cmd_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /screening: the table All Assets Screening, all assets of the list; it starts no analysis
+    # /screening: all assets of the list, first the Watchlist, then the others; it starts no analysis
     if not _authorized(update, context.application.bot_data["chat_id"]):
         return
     # "Creating ..." only when there is something to create, as in /overview; a file that cannot be read: the main program answers
@@ -1868,19 +1868,32 @@ def _strategy_file_view(define=False):
     return text, languages
 
 
+_START = {'en': 'Start, in English', 'de': 'Start, in German'}
+
+
+async def _cb_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "Other Assets" below the picture of /screening: the second table comes as a message of its own, the first stays
+    query = update.callback_query
+    await query.answer()
+    if _authorized(update, context.application.bot_data['chat_id']):
+        _cmdq(context.application).put({'cmd': 'screening', 'others': True})
+
+
 def _screening_file_view():
     """The page "Screening Guide (File, Beta)" below /screening: what the file holds, and the language of the answer."""
-    count = len(cl.read_assets())
+    assets = cl.read_assets()
+    count = len(assets)
+    first = len(set(assets) & (set(cl.read_assets(alarm_only=True)) | cl.held_assets(cl.read_transactions())))   # the first table of /screening
     return ("<b>Screening Guide (File, Beta)</b>\n"
-            "The AI says what stands out today, looks for the reasons in the news and names what deserves a closer look, also with your strategy in mind.\n\n"
-            f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy text, your risk profile, your targets, and for what "
-            "you hold its share and your profit or loss in percent.\n"
-            "<b>Not in it:</b> quantities and euro amounts of your positions, your plans and dates.\n\n"
-            "The file takes a few minutes.\n\n"
+            "The AI questions what you watch, with your strategy in mind: what belongs on your Watchlist, what can go, which new assets are worth watching and why. At most five changes, often fewer. You decide on each.\n\n"
+            f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy text, your risk profile, your targets, which assets "
+            "you hold or traded before, and the share of what you hold in percent.\n"
+            "<b>Not in it:</b> your profit or loss, quantities and euro amounts of your positions, your plans and dates.\n\n"
+            f"Portfolio & Watchlist: {first} · Other Assets: {count - first}\nTotal: {count} assets, the file takes {func.review_time(count)}\n\n"
             + func.ai_notice(),
             InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+screen|yes-{language}')
-                                   for language, label in _YES.items()],
-                                  [InlineKeyboardButton('✖ No, cancel', callback_data='nav|close')]])), count
+                                   for language, label in _START.items()],
+                                  [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]])), count
 
 
 def _strategy_edit_view():
@@ -4286,6 +4299,7 @@ def _run_bot(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     app.add_handler(CommandHandler("smart_alert_config", _cmd_alert_config))
     app.add_handler(CommandHandler(["strategy", "strategie"], _cmd_strategy))
     app.add_handler(CallbackQueryHandler(_cb_strategy, pattern=r"^strat\|"))
+    app.add_handler(CallbackQueryHandler(_cb_screening, pattern=r"^scr\|"))   # below /screening: Other Assets
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))

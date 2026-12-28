@@ -166,57 +166,30 @@ A long text follows the chart as its own message. Below it are the same buttons 
 
 ### `/screening`
 
-The table **All Assets Screening**: every asset of your list, whenever you want it, also those that are switched off in the
-Watchlist. The [Daily Watchlist Screening](alerts.md#daily-watchlist-screening) of the evening shows only the Watchlist and what you hold.
+All your assets in one message, whenever you want it: first your Watchlist and what you hold, then all others.
 
 ```
 /screening
 ```
 
-**What you get back:** a picture with all assets (several pictures in one message from 21 assets on), grouped by sector and inside a group sorted by the change of the
-day. Prices are in the currency of the exchange, crypto in euro. The figures of your Watchlist and of what you hold come from the last daily analysis, those of the other assets from the last evening:
-CaSa loads them once a day after the last daily analysis, without alerts. `/screening` itself loads no new prices. For fresh figures of one asset use `/analyse`.
+**What you get back:** the table **Portfolio & Watchlist**: what you hold and your Watchlist, also what you hold and have switched off there. It is the
+table of the evening. Below it are two buttons:
 
-The animation explains the table column by column (one minute, then it starts again):
+- **Other Assets (number):** the same table for all other assets you have saved. CaSa sends no alerts for them.
+- **🤖 Screening Guide (File, Beta):** a file for your AI app, always about the whole list.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/screening.png">
-    <source media="(prefers-reduced-motion: reduce)" srcset="figures/screening.png">
-    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/screening.gif">
-    <img src="figures/screening.gif" width="480" alt="Animation How to read All Assets Screening, eight steps with invented figures: one row per asset, the dot for what you own, price with today and seven days, Risk, Company, Chart Activity, Situation, putting it together">
-  </picture>
-</p>
+No asset stands in both tables. Both show the price in the currency of the exchange (crypto in euro), 30 days, P&L 1D, 7D and Chart Activity, the first one
+also Alerts 7D. They are grouped by sector and inside a group sorted by the change of the day. A table with more than 20 assets comes in several pictures.
 
-<details>
-<summary>The eight steps as text</summary>
+**[What each column means](alerts.md#daily-watchlist-screening)**, with an animation.
 
-1. **One row per asset.** All assets of your list, also those switched off: stocks by sector, then ETFs, commodities, crypto. A long list comes in several pictures.
-2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
-3. **Price, today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
-4. **Risk.** How much the price moved in the last five years: 1 is the calmest class, 7 the highest. It is no forecast.
-5. **Company.** Quality and valuation, compared with large companies of its sector. The star means a weak balance sheet. Stocks only.
-6. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
-7. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
-8. **Putting it together.** Strong quality, up today, still a loss for you: each column answers another question. None says buy or sell.
+**Other Assets** has no column Alerts 7D, because CaSa looks for no alerts there, and no coloured dots, because you hold none of these assets.
 
-</details>
+The figures of the first table come from the last daily analysis. Those of the second are loaded once a day after the last daily analysis. `/screening`
+itself loads no new prices. For fresh figures of one asset, its [Investment Risk](glossary.md#investment-risk) and [Company](glossary.md#company) use `/analyse`.
 
-A coloured dot before a name marks what you hold. The key stands at the bottom of the picture
-([more on the colours](alerts.md#daily-watchlist-screening)).
-
-Two columns are not in the evening table:
-
-- **Risk:** the class of the [Investment Risk](glossary.md#investment-risk), 1 to 7: how much the price moved in the
-  last five years, no forecast.
-- **Company:** quality and valuation in the words of the line [Company](glossary.md#company). A star means a weak
-  balance sheet. `–` for ETFs, commodities, crypto and stocks without figures.
-
-Both describe the asset, they are no signal. There is no total score.
-
-Below the picture stand the time of the last daily analysis, the link to this page and the data sources. When stocks and
-crypto were analysed at different times, for example at the weekend, both times are named. `Not on your Watchlist:` gives the time of the
-assets that are switched off and not held.
+Below a picture stand the time of the last daily analysis, the link to this page and the data sources. When stocks and
+crypto were analysed at different times, for example at the weekend, both times are named. Other Assets has a time of its own.
 
 The small print at the bottom names [where the data come from](alerts.md#where-the-data-come-from).
 
@@ -224,24 +197,38 @@ The small print at the bottom names [where the data come from](alerts.md#where-t
 when the last price was already several days old. In P&L 1D it also stands when the asset had no price of the day of the analysis, for
 example on a holiday of its exchange.
 
-**The next step:** the button **🤖 Screening Guide (File, Beta)** makes one file about the assets of the table for your AI app. You choose
-the language of the answer. The AI then says:
+**The next step:** the button **🤖 Screening Guide (File, Beta)** makes a file for your AI app that questions what you watch. Before it starts
+you see how many assets it covers and how long that takes; you choose the language or cancel. Every asset should have a reason to be watched, and every change a reason to be made. The answer has up to five parts:
 
-1. what moves your list today;
-2. what stands out, at most five assets, with the likely reason from the news;
-3. whether this touches your strategy: your rules, your risk profile or a target;
-4. which assets deserve a closer look, at most three. For each you get a line `/analyse …` to copy and send to CaSa.
+1. **Summary:** the most important points in three sentences.
+2. **Worth a closer look:** at most three saved assets that stand out, and why.
+3. **Watchlist Review:** what to put on your Watchlist or take off it.
+4. **Discover New Assets:** at most three assets you may not have thought of, and what you would learn from watching them.
+5. **Clean Up:** duplicates and assets that are no longer traded.
 
-The file loads fresh prices, which takes about 4 seconds per asset (57 assets: about 4 minutes); the table itself loads nothing. It holds all assets
-of your list and says which of them are on your Watchlist and which you hold. It also holds your strategy text,
-your risk profile and your targets, and for what you hold the share and the profit or loss in percent, but no quantities and no euro
-amounts of your positions. For a check of the strategy itself and for new assets use the [strategy check](#strategy).
+At most five changes in all, often fewer; "Nothing needs to change" is a full result. For each change you read why, what speaks against it, what to
+watch and when to look again. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
+
+**How you take over a proposal:** copy the line `/new_asset …` from the answer, send it to CaSa and choose **Save: off**. The asset is then saved under
+Other Assets. You switch and delete assets yourself: `/notifications` → **Watchlist**. The answer changes nothing by itself.
+
+**Good to know**
+
+- What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
+- An AI can be wrong, also with a source: check a new asset before you save it.
+- CaSa marks two company figures in the file with "Careful" when they are more than three times away from their second value: the profit from the
+  year before, the price (EV/EBITDA) from the one on the yearly accounts. This can be an error of the data or a real change. Other errors can remain.
+- It does not remember its last answer. Once a month is often enough; ask on in the same chat.
+- The file loads fresh prices, about 4 seconds per asset (50 assets: about 4 minutes). It holds all assets of your list with CaSa's figures and
+  their group, your strategy text, risk profile and targets, and the share of what you hold in percent. It holds no profit or loss, no quantities
+  and no euro amounts of your positions.
+- How your money is spread is the matter of the [strategy check](#strategy).
 
 <details>
 <summary>Details: which assets are in the table</summary>
 
 - The table holds every asset of your list. One that is off in the [Watchlist](#smart_alert) and not held gets no alerts; its figures are
-  as old as the time after `Not on your Watchlist:`. Until they were loaded for the first time its row holds `–`: after an
+  as old as the time below the table Other Assets. Until they were loaded for the first time its row holds `–`: after an
   update or for a new asset they come after the next daily analysis, about 4 seconds per asset.
 - The evening summary leaves the stocks out on days without stock analysis. `/screening` shows them with their date.
 - `/status` says when an analysis is overdue.
