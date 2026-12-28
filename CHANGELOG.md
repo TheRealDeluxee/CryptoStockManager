@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b9] – 2026-12-28 (beta)
+
+### Changed
+
+- **Charts:** the line with the time spans ("100 day chart, 250 day zones and volume profile") stands at the top right below the name of the asset, no longer below the chart
+- **Data sources in every picture:** all in the same size and in a paler grey
+
 ## [0.1.47b8] – 2026-12-28 (beta)
 
 ### Changed
