@@ -1,9 +1,10 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 27/12/2026.
+Update this file when a task ends or the plan changes. Last update: 28/12/2026.
 
 ## Not released yet
 
+- **Smaller head, one foot line when there is room** (28/12/2026, the user's words; beta 0.1.47b8): `style.BANNER` and `SIZE.title` smaller, `style.join_foot` puts the sources beside the key or the words of a chart when at least a quarter of an inch stays free, `style.save` cuts the free room. The coloured line is always two whole pixels (`test_the_line_below_the_head_is_always_two_pixels`): before it was one or two, and one alone looked grey on a small screen. "Powered by CoinGecko" stays in 10 points: the terms name no unit, on a phone 7 points would be about 6.
 - **One head and one foot for every picture** (28/12/2026, the user's draft and word "bei allen Grafiken"; beta 0.1.47b7): `style.banner` (logo at the top left in double size, title at the right, line in the colours of the logo), `style.key_line` (both keys in one line), `style.source_line` (all sources in one line, role `quiet`, "Powered by CoinGecko" in 10 points, the others in 7), `style.chart_frame` for the price charts, outside of the unchanged chart. The pictures and animations of the help pages are drawn again.
 - **T marks and a dot in the price charts** (28/12/2026, the user's third draft; beta 0.1.47b7): the highest and the lowest value of the fast average as a T and a T upside down (`style.extreme`), smaller triangles for the crossovers, the price now as a dot (`style.MARK`, not between candles).
 - **Ratings below the price in the screening tables** (28/12/2026, the user's word; beta 0.1.47b7): the lines of the analysis with a green, yellow and red bar are counted once in `func.analysis_details` (`bars`), kept in `daily_ratings` and in the rows of `daily_others`, drawn from the column `Ratings` (`style.counts`, `style.key_line`). No score, not tested in a backtest, the help page says so. Results stored by an older version have none: no head and no key until the next daily analysis; an older CaSa ignores the new values.

@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b8] – 2026-12-28 (beta)
+
+### Changed
+
+- **Smaller head in every picture:** logo and title take less room, and the coloured line below them is quieter
+- **One line at the bottom instead of two** when the key or the note of a picture and the data sources fit side by side
+
 ## [0.1.47b7] – 2026-12-28 (beta)
 
 ### Added
