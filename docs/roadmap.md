@@ -247,11 +247,12 @@ Ideas that are only built when a test or a precondition allows it.
 **Portfolio**
 
 - [x] **Total value and daily P&L** (profit and loss) in the evening summary.
-- [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
+- [x] **One look for all pictures:** one font, one set of colours, the same head and foot; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
 - [x] **Light or dark pictures:** all charts and tables, switched with one tap in `/settings` → **Dark mode** or **Light mode**.
 - [x] **Your assets in one table by sector:** what you hold and watch, in the evening and with `/screening` at any time; a button there shows all
-  other assets of your list. A coloured dot marks what you hold. A column counts the alarms of the last seven days. With the Screening Guide (File, Beta)
+  other assets of your list. A coloured dot marks what you hold. A column counts the alarms of the last seven days, and three
+  small numbers below the price count the green, yellow and red bars of the analysis. With the Screening Guide (File, Beta)
   below `/screening` an AI app questions what you watch and proposes at most five changes.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
   `/strategy` show the difference.

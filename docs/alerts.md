@@ -1595,7 +1595,7 @@ The animation explains the table column by column (a good minute, then it starts
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
 - **Price**: the current price in the currency of the exchange, for example `318.40 $`, as in the chart. Stocks traded in euro and
   crypto stand in euro. Right after the update to this version all prices are in euro until the next daily analysis
-- **Ratings**, the three small numbers below the price: how many lines of the [analysis](commands.md#analyse) have a green, a yellow and a red bar.
+- **Ratings**, the three small numbers below the price: how many lines of the [analysis](commands.md#analyse) have a green, a yellow and a red [bar](glossary.md#ratings).
   Example: `7 · 3 · 2` means seven lines rated green, three yellow and two red. The key at the bottom calls them Positive, Neutral and Negative.
   - A line without a bar does not count (`no data`, `no R1`). A stock has up to twelve lines; an ETF or a cryptocurrency has fewer, because it has no yearly accounts.
     Compare the three numbers of one asset with each other, not one asset with another.

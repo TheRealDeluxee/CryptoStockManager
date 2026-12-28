@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b7] – 2026-12-28 (beta)
+
 ### Added
 
 - **Ratings in the screening tables:** below each price stand three small numbers, how many lines of the analysis have a green, a yellow and a red bar. They are no score and no recommendation. They come with the next daily analysis

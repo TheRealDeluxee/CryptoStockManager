@@ -23,7 +23,7 @@ The terms in the order in which a message shows them:
   [more situations](#more-situations)) · [Activity > 6](#activity--6) · [Oversold](#oversold) ·
   [Company](#company) · [Investment Risk](#investment-risk)
 - **How CaSa compares:** [Compared with its own history (percentiles)](#compared-with-its-own-history) ·
-  [The bars](#the-bars)
+  [The bars](#the-bars) · [Ratings](#ratings)
 - **The table of figures:** [vsSMA200](#vssma200) · [R1/S1](#r1s1) · [RSI14](#rsi14) ·
   [SMA7 and VMA7](#sma7-and-vma7) · [ROC5 and VROC5](#roc5-and-vroc5) · [vsIndex](#vsindex) ·
   [Profit, Safety, Price, Growth](#profit-safety-price-growth) (with [Altman Z''](#safety-altman-z) and
@@ -762,6 +762,17 @@ The colour comes first, from the limits above. Then the percentage behind the ba
 - Red: up to 10 % one square, above two.
 
 </details>
+
+### Ratings
+
+**In short:** the three small numbers below the price in the screening tables. They count the bars of the last daily analysis: green, yellow, red.
+
+**An example to count yourself.** The table of an invented stock has eight bars: vsSMA200, SMA7 and ROC5 are green, RSI14 is yellow, R1/S1, VMA7, VROC5
+and vsIndex are red. Its four company lines show a dash. The table then says `3 · 1 · 4`; the four lines with a dash do not count.
+
+**How not to read it.** The numbers are no score and no advice. Some lines measure nearly the same thing, and stocks have more lines than ETFs or cryptocurrencies.
+No backtest has tested the three numbers. They only say where a look at `/analyse` is worth it
+([the table of the evening](alerts.md#daily-watchlist-screening)).
 
 ## The table of figures
 
