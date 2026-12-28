@@ -4,6 +4,7 @@ Update this file when a task ends or the plan changes. Last update: 28/12/2026.
 
 ## Not released yet
 
+- **No words beside the band of the phases** (28/12/2026, the user's word; beta 0.1.47b10): "phases (beta)" is taken out of the chart (`func.draw_phases`). The band stays a beta behind `[beta] phases`, off by default; only the help page and the configuration say so now.
 - **Time spans below the name of a chart, all sources in one size** (28/12/2026, the user's words; beta 0.1.47b9): `style.chart_frame` hands the spans to `style.banner` as its small second line, the x label of the volume axis is gone. `style.source_line` draws one text in `SIZE.source` (10 points) and the paler role `quiet`; `data_sources.for_picture` returns only the words.
 - **Smaller head, one foot line when there is room** (28/12/2026, the user's words; beta 0.1.47b8): `style.BANNER` and `SIZE.title` smaller, `style.join_foot` puts the sources beside the key or the words of a chart when at least a quarter of an inch stays free, `style.save` cuts the free room. The coloured line is always two whole pixels (`test_the_line_below_the_head_is_always_two_pixels`): before it was one or two, and one alone looked grey on a small screen. "Powered by CoinGecko" stays in 10 points: the terms name no unit, on a phone 7 points would be about 6.
 - **One head and one foot for every picture** (28/12/2026, the user's draft and word "bei allen Grafiken"; beta 0.1.47b7): `style.banner` (logo at the top left in double size, title at the right, line in the colours of the logo), `style.key_line` (both keys in one line), `style.source_line` (all sources in one line, role `quiet`, "Powered by CoinGecko" in 10 points, the others in 7), `style.chart_frame` for the price charts, outside of the unchanged chart. The pictures and animations of the help pages are drawn again.
@@ -745,7 +746,7 @@ Beta 0.1.43b5 (25/12/2026) holds the next four points (Strategy check, Guide tex
     `save_csv` in func.py; the field `promt` in classes.py; `ALARM_BACKTEST_EXCESS` is empty, so the column
     "test" of the monthly report stays empty.
   - Phase band (NEU-3): built as a beta although its own rule ended four times with "not built" - a known
-    exception on the user's wish (display only, off by default, the chart says "phases (beta)").
+    exception on the user's wish (display only, off by default, the chart said "phases (beta)" until 28/12/2026).
   - Guide (NEU-5): **partly done in 0.1.38b4** - links for the sources the answer names
     (`func.named_sources`), and four merged sentences of the task (address "you", source as publisher and
     date, a share of the 350 words per section, a named break outside the three of `breaks-if`). No paid call

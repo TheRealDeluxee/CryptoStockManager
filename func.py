@@ -2943,7 +2943,7 @@ def draw_phases(fig, ax1, df, history):
     as wide as its days, with a light background colour, an arrow and the name, the change of a rise or fall of 22
     days or more (the user's design of 20/12/2026: flatter and calmer, no dark lower edge, no rounded ends).
     A text that is wider than its phase is shortened: without the change, then the arrow alone, then nothing (the
-    1-year chart has many narrow phases).
+    1-year chart has many narrow phases). No words beside it (the user, 28/12/2026); the help page explains it as beta.
     history: the long history of the chart ending on its last day (the phases need 250 days); nothing is drawn
     without it or without a daily range."""
     if history is None or history.empty or pd.Timestamp(history['Date'].iloc[-1]) != pd.Timestamp(df['Date'].iloc[-1]):
@@ -2952,7 +2952,7 @@ def draw_phases(fig, ax1, df, history):
     if not found:
         return
     from matplotlib.patches import Rectangle
-    band = ax1.inset_axes([0, 1.02, 1, PHASE_BAND_HEIGHT], sharex=ax1)
+    band = ax1.inset_axes([0, 1.02, 1, PHASE_BAND_HEIGHT], sharex=ax1, label='phases')
     band.set_ylim(0, 1)
     band.axis('off')
     box = ax1.get_position()
@@ -2978,8 +2978,6 @@ def draw_phases(fig, ax1, df, history):
             shown.set_text(text)
             if not text or shown.get_window_extent(renderer).width <= days * per_day - 4:
                 break
-    band.text(-0.012, 0.5, 'phases (beta)', transform=band.transAxes, ha='right', va='center', fontsize=style.SIZE.fine,
-              color=style.colours().muted, style='italic')
 
 
 def split_at_level(x, values, level):

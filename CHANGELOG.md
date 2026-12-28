@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b10] – 2026-12-28 (beta)
+
+### Changed
+
+- **Charts:** the words "phases (beta)" beside the band of the phases are gone; the band stays and is still a function in test
+
 ## [0.1.47b9] – 2026-12-28 (beta)
 
 ### Changed
