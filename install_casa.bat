@@ -31,7 +31,7 @@ exit /b %RC%
 
 :no_python
 echo.
-echo Python could not be installed automatically.
+echo Python could not be loaded automatically.
 echo Please install Python 3.11 or newer from https://www.python.org/downloads/
 echo - tick "Add python.exe to PATH" - and start install_casa.bat again.
 echo.
@@ -50,15 +50,49 @@ set "PY="
 for /f "delims=" %%I in ('python -c "import sys; print(sys.executable * (sys.version_info >= (3, 11)))" 2^>nul') do set "PY=%%I"
 if not defined PY for /f "delims=" %%I in ('py -3 -c "import sys; print(sys.executable * (sys.version_info >= (3, 11)))" 2^>nul') do set "PY=%%I"
 if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set "PY=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+if not defined PY call :own_python
+exit /b 0
+
+rem New lines only down here: an update replaces this file while Windows still reads it, and Windows goes on at the same place, so the
+rem lines up to "exit /b %RC%" keep their length (tests/test_installer.py). No Python on this PC: CaSa gets its own, into %LOCALAPPDATA%\CaSa, without administrator rights and without
+rem an entry in the system. A fixed file of https://github.com/astral-sh/python-build-standalone, taken only when its SHA-256 is right.
+rem A new one: change it here and in install_casa.sh. When this fails, the lines above try winget.
+:own_python
+set "PYNAME=python-3.13.18-20261215"
+set "PYSHA=8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"
+set "PYURL=https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+set "PYBASE=%LOCALAPPDATA%\CaSa"
+if exist "%PYBASE%\%PYNAME%\python.exe" goto own_ready
+echo Loading Python 3.13 for CaSa (about 25 MB) ...
+if exist "%PYBASE%\loading" rmdir /s /q "%PYBASE%\loading"
+mkdir "%PYBASE%\loading" >nul 2>&1
+"%SystemRoot%\System32\curl.exe" -fsSL --retry 3 -o "%PYBASE%\loading\python.tar.gz" "%PYURL%"
+if errorlevel 1 goto own_failed
+"%SystemRoot%\System32\certutil.exe" -hashfile "%PYBASE%\loading\python.tar.gz" SHA256 | "%SystemRoot%\System32\findstr.exe" /i /x "%PYSHA%" >nul
+if errorlevel 1 goto own_failed
+"%SystemRoot%\System32\tar.exe" -xzf "%PYBASE%\loading\python.tar.gz" -C "%PYBASE%\loading"
+if errorlevel 1 goto own_failed
+"%PYBASE%\loading\python\python.exe" -c "import ssl, venv"
+if errorlevel 1 goto own_failed
+move "%PYBASE%\loading\python" "%PYBASE%\%PYNAME%" >nul
+rmdir /s /q "%PYBASE%\loading"
+:own_ready
+if exist "%PYBASE%\%PYNAME%\python.exe" set "PY=%PYBASE%\%PYNAME%\python.exe"
+exit /b 0
+:own_failed
+echo This Python could not be loaded, or its checksum is wrong: it is not used.
+rmdir /s /q "%PYBASE%\loading" >nul 2>&1
 exit /b 0
 
 :: ==PYTHON==
-"""CaSa setup wizard for Windows, started by install_casa.bat (which installs Python before, if needed).
+"""CaSa setup wizard, started by install_casa.bat on Windows (which installs Python before, if needed) and by install_casa.sh on
+Mac and Linux (which loads this part from GitHub).
 
 Like the wizard of the CaSa image: asks for the folder, the Telegram bot and the API keys, then downloads the newest
-CaSa release from GitHub, installs the Python packages, writes config.ini, assets.ini and start_casa.bat.
-CaSa is not started: only by hand with start_casa.bat.
-Started again, it keeps your keys (if you want) and updates the program files; your own files always stay.
+CaSa release from GitHub, installs the Python packages, writes config.ini, assets.ini and the start file.
+CaSa is not started: only by hand with the start file.
+Started again, it keeps your keys (if you want) and updates the program files; your own files always stay. When an installation fails, the
+program files and packages of before come back.
 Keys are never shown, logged or passed as command arguments.
 """
 import io
@@ -73,6 +107,10 @@ import urllib.request
 import zipfile
 
 REPO = 'GreenKnobit/CaSa'
+WINDOWS, MAC = os.name == 'nt', sys.platform == 'darwin'
+SETUP = 'install_casa.bat' if WINDOWS else 'install_casa.sh'
+START = 'start_casa.bat' if WINDOWS else 'start_casa.command' if MAC else 'start_casa.sh'   # .command: a double-click opens it on a Mac
+PASTE = 'a right-click or Ctrl+V' if WINDOWS else 'Cmd+V' if MAC else 'Ctrl+Shift+V'
 # your own files: never overwritten by a download
 PRIVATE = {'config.ini', 'assets.ini', 'events.ini', 'planalert.ini', 'valuealert.ini', 'transactions.csv',
            'alarm_journal.csv', 'guide_journal.csv', 'logfile.txt', 'strategy.txt', 'ai_prompt.txt'}
@@ -122,10 +160,23 @@ START_BAT = """@echo off
 rem Starts CaSa (written by install_casa.bat). Closing this window stops CaSa.
 cd /d "%~dp0"
 title CaSa
+if exist .casa_backup echo An installation was interrupted. Please start install_casa.bat again: it brings CaSa back. & pause & exit /b 1
 ".venv\\Scripts\\python.exe" main.py
 echo.
 echo CaSa has stopped.
 pause
+"""
+
+START_SH = """#!/bin/bash
+# Starts CaSa (written by install_casa.sh). Ctrl+C or closing this window stops CaSa.
+cd "$(dirname "$0")" || exit 1
+if [ -d .casa_backup ]; then
+    echo "An installation was interrupted. Please start  bash install_casa.sh  again: it brings CaSa back."
+    exit 1
+fi
+.venv/bin/python main.py
+echo
+echo "CaSa has stopped."
 """
 
 
@@ -154,7 +205,7 @@ def ask(prompt, default=''):
 
 
 def ask_secret(prompt):
-    """Normal input (paste with Ctrl+V or right-click); after Enter the key on the screen is replaced by *."""
+    """Normal input (so that pasting works); after Enter the key on the screen is replaced by *."""
     try:
         answer = input(prompt + ': ').strip()
     except EOFError:
@@ -275,22 +326,82 @@ def choose_release(folder, stable, beta):
 
 
 def download(tag, folder):
-    """Program files of the release into the folder; your own files stay."""
-    data = fetch(f'https://github.com/{REPO}/archive/refs/tags/{tag}.zip', timeout=180)
-    root = os.path.normpath(folder)
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        for info in archive.infolist():
-            parts = info.filename.split('/', 1)          # first part: CaSa-<version>/
-            if len(parts) < 2 or not parts[1] or info.is_dir():
-                continue
-            target = os.path.normpath(os.path.join(root, parts[1]))
-            if not target.startswith(root + os.sep):
-                continue
-            if parts[1] in PRIVATE and os.path.exists(target):
-                continue
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with archive.open(info) as source, open(target, 'wb') as file:
-                shutil.copyfileobj(source, file)
+    """Program files of the release into the folder; your own files stay. The whole file is loaded before the first one is written, and
+    what is replaced is kept for take_back(): a damaged part (zipfile compares the checksums) changes nothing in the end."""
+    archive = zipfile.ZipFile(io.BytesIO(fetch(f'https://github.com/{REPO}/archive/refs/tags/{tag}.zip', timeout=180)))
+    root, files = os.path.normpath(folder), {}
+    for info in archive.infolist():
+        parts = info.filename.split('/', 1)          # first part: CaSa-<version>/
+        if len(parts) < 2 or not parts[1] or info.is_dir():
+            continue
+        target = os.path.normpath(os.path.join(root, parts[1]))
+        if not target.startswith(root + os.sep) or parts[1] in PRIVATE and os.path.exists(target):
+            continue
+        files[os.path.relpath(target, root)] = info
+    if not {'main.py', 'requirements.txt'} <= set(files):
+        raise ValueError('incomplete download')
+    keep_old(folder, files)
+    for name, info in files.items():
+        target = os.path.join(root, name)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with archive.open(info) as source, open(target, 'wb') as file:
+            shutil.copyfileobj(source, file)
+
+
+# ── the way back ─────────────────────────────────────────────────────────────
+BACKUP = '.casa_backup'     # in the CaSa folder, only during an installation: replaced program files, the packages of before
+
+
+def keep_old(folder, names):
+    """Before program files are written: copies of those that are there and the names of the new ones. The list comes last: without it
+    nothing was changed yet."""
+    backup = os.path.join(folder, BACKUP)
+    os.makedirs(backup, exist_ok=True)
+    new = []
+    for name in names:
+        if os.path.exists(os.path.join(folder, name)):
+            copy = os.path.join(backup, 'files', name)
+            os.makedirs(os.path.dirname(copy), exist_ok=True)
+            shutil.copy2(os.path.join(folder, name), copy)
+        else:
+            new.append(name)
+    with open(os.path.join(backup, 'new.tmp'), 'w', encoding='utf-8') as file:
+        json.dump(new, file)
+    os.replace(os.path.join(backup, 'new.tmp'), os.path.join(backup, 'new.json'))
+
+
+def take_back(folder):
+    """Everything as before the installation that failed or was interrupted. True when there was something to take back."""
+    backup = os.path.join(folder, BACKUP)
+    if not os.path.isdir(backup):
+        return False
+    changed = False
+    listed, old = os.path.join(backup, 'new.json'), os.path.join(backup, 'venv')
+    if os.path.exists(listed):
+        with open(listed, encoding='utf-8') as file:
+            new = json.load(file)
+        for path, _, names in os.walk(os.path.join(backup, 'files')):
+            for name in names:
+                copy = os.path.join(path, name)
+                shutil.copy2(copy, os.path.join(folder, os.path.relpath(copy, os.path.join(backup, 'files'))))
+        for name in new:
+            if os.path.exists(os.path.join(folder, name)):
+                os.remove(os.path.join(folder, name))
+        changed = True
+    if os.path.isdir(old):
+        shutil.rmtree(os.path.join(folder, '.venv'), ignore_errors=True)
+        os.replace(old, os.path.join(folder, '.venv'))
+        changed = True
+    shutil.rmtree(backup)
+    return changed
+
+
+def check_program(folder, python):
+    """Can the installed CaSa be loaded with its packages? Only a look: nothing is started."""
+    result = subprocess.run([python, '-c', 'import main'], cwd=folder, capture_output=True, text=True, errors='replace')
+    if result.returncode:
+        print(result.stderr.strip()[-600:])
+        raise SetupError('This CaSa version cannot be started on this computer.')
 
 
 # ── your files ───────────────────────────────────────────────────────────────
@@ -376,7 +487,10 @@ def choose_folder(here):
     else:
         print('CaSa goes into this folder, your files (config.ini, assets.ini, transactions.csv ...) into its '
               'folder data.')
-        folder = os.path.abspath(os.path.expandvars(ask('Folder (Enter = the folder of install_casa.bat)', here)))
+        # Mac and Linux: the file often lies in the home folder or in Downloads, so a folder of its own
+        place = here if WINDOWS else os.path.join(here, 'CaSa')
+        words = 'Folder (Enter = the folder of install_casa.bat)' if WINDOWS else 'Folder (Enter = this new folder)'
+        folder = os.path.abspath(os.path.expanduser(os.path.expandvars(ask(words, place))))
     if not os.path.exists(os.path.join(folder, 'main.py')):
         return folder, 'download'
     if os.path.isdir(os.path.join(folder, '.git')):
@@ -394,7 +508,7 @@ def ask_telegram(config):
         if yes('Your Telegram bot is already set. Keep it?'):
             return None
     print('New bot: in Telegram send /newbot to @BotFather and copy the token.')
-    print('Paste it here with a right-click or Ctrl+V, then press Enter.')
+    print(f'Paste it here with {PASTE}, then press Enter.')
     while True:
         token = re.sub(r'\s', '', ask_secret('Bot token'))
         if re.fullmatch(r'\d+:[\w-]+', token):
@@ -445,35 +559,72 @@ def ask_privacy(config):
 
 
 def install_packages(folder):
-    python = os.path.join(folder, '.venv', 'Scripts', 'python.exe')
-    if os.path.exists(python) and subprocess.call(
-            [python, '-c', 'import sys; sys.exit(sys.version_info < (3, 11))'], cwd=folder):
-        # made with an older Python (CaSa took 3.10 until 0.1.19) or broken: pandas 3 needs 3.11, so the
-        # environment is made again with this Python. It holds only the installed packages, none of your files.
-        print('  The Python environment .venv is older than Python 3.11: it is made again ...')
-        shutil.rmtree(os.path.join(folder, '.venv'), ignore_errors=True)
-        if os.path.exists(os.path.join(folder, '.venv')):
-            raise SetupError('The old Python environment .venv could not be removed. Is CaSa still running? '
-                             'Close its window and start install_casa.bat again.')
-    if not os.path.exists(python):
-        if subprocess.call([sys.executable, '-m', 'venv', '.venv'], cwd=folder):
-            raise SetupError('The Python environment .venv could not be created.')
-    subprocess.call([python, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '--upgrade', 'pip'],
-                    cwd=folder)
-    if subprocess.call([python, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '--upgrade',
-                        '-r', 'requirements.txt'], cwd=folder):
-        raise SetupError('The Python packages could not be installed (internet?).')
+    """The Python environment .venv with the packages of requirements.txt. It is made new when they changed, when its Python is too old
+    or broken, and on Mac and Linux when CaSa has a newer Python; the one of before waits in BACKUP. Nothing of yours is in it."""
+    place = os.path.join(folder, '.venv')
+    python = os.path.join(place, *(('Scripts', 'python.exe') if WINDOWS else ('bin', 'python')))
+    done = os.path.join(place, 'casa_packages.txt')     # the list that was installed completely
+    with open(os.path.join(folder, 'requirements.txt'), encoding='utf-8') as file:
+        wanted = file.read() + ('' if WINDOWS else f'\n# {sys.version}')
+    if os.path.exists(done) and os.path.exists(python):
+        with open(done, encoding='utf-8') as file:
+            same = file.read() == wanted
+        if same and not subprocess.call([python, '-c', 'import sys; sys.exit(sys.version_info < (3, 11))'], cwd=folder):
+            print('  Nothing new: the packages are complete.')
+            return python
+    if shutil.disk_usage(folder).free < 10 ** 9:
+        raise SetupError('There is too little free space on the disk: the packages need about 1 GB.')
+    if os.path.exists(place):
+        os.makedirs(os.path.join(folder, BACKUP), exist_ok=True)
+        try:
+            os.replace(place, os.path.join(folder, BACKUP, 'venv'))
+        except OSError:
+            raise SetupError('The old Python environment .venv could not be replaced. Is CaSa still running? '
+                             f'Close its window and start {SETUP} again.')
+    if subprocess.call([sys.executable, '-m', 'venv', '.venv'], cwd=folder):
+        raise SetupError('The Python environment .venv could not be created.')
+    pip = [python, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '--only-binary=:all:', '-r', 'requirements.txt']   # never compiled here
+    if subprocess.call(pip, cwd=folder):
+        print('  Trying it once more ...')          # a short break of the connection; loaded packages are kept by pip
+        if subprocess.call(pip, cwd=folder):
+            raise SetupError('The Python packages could not be installed (internet?).')
+    with open(done, 'w', encoding='utf-8') as file:
+        file.write(wanted)
     return python
 
 
+def install_program(folder, tag):
+    """Program files and packages, both or nothing: when a step fails or is cancelled, everything is as before."""
+    try:
+        if tag:
+            print(f'[1/4] Downloading CaSa {tag} from GitHub ...')
+            try:
+                download(tag, folder)
+            except Exception:
+                raise SetupError('CaSa could not be downloaded from GitHub (internet?).')
+        else:
+            print('[1/4] Program files: kept')
+        print('[2/4] Installing the Python packages (2-5 minutes) ...')
+        check_program(folder, install_packages(folder))
+    except BaseException:                           # also Ctrl+C
+        if take_back(folder):
+            print('\nThe program files and packages are as they were before.')
+        raise
+    shutil.rmtree(os.path.join(folder, BACKUP), ignore_errors=True)
+
+
 def write_start_file(folder):
-    """start_casa.bat: starts CaSa by hand (never automatically)."""
-    with open(os.path.join(folder, 'start_casa.bat'), 'w', encoding='utf-8', newline='\r\n') as file:
-        file.write(START_BAT)
+    """The start file: starts CaSa by hand (never automatically)."""
+    path = os.path.join(folder, START)
+    with open(path, 'w', encoding='utf-8', newline='\r\n' if WINDOWS else '\n') as file:
+        file.write(START_BAT if WINDOWS else START_SH)
+    if not WINDOWS:
+        os.chmod(path, 0o755)
 
 
 def main():
-    os.system('')     # switches on the screen control codes of the Windows console (for the *)
+    if WINDOWS:
+        os.system('')     # switches on the screen control codes of the Windows console (for the *)
     here = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.getcwd()
     this_file = sys.argv[2] if len(sys.argv) > 2 else ''
     print(LINE)
@@ -484,10 +635,12 @@ def main():
     print('  2. Your Telegram bot (token from @BotFather)')
     print('  3. Optional: CoinGecko and Claude API key')
     print('Then it downloads the newest CaSa from GitHub, installs the Python packages (2-5 minutes)')
-    print('and writes start_casa.bat. Your own files (config.ini, assets.ini, transactions.csv ...) always stay.')
+    print(f'and writes {START}. Your own files (config.ini, assets.ini, transactions.csv ...) always stay.')
     wait_enter('\nPress Enter to start, or close this window to cancel ... ')
 
     folder, program = choose_folder(here)
+    if take_back(folder):
+        print('The last installation was interrupted: the program files and packages of before are back.')
     tag = ''
     if program == 'download':
         try:
@@ -514,24 +667,17 @@ def main():
         print('API keys:            unchanged')
     if privacy:
         print('Your amounts:        hidden')
+    if installed_version(folder)[0]:
+        print('Please stop CaSa now if it runs from this folder (Ctrl+C in its window).')
     print()
     if not yes('Install CaSa?'):
         raise Cancel
 
     header('Installing')
     os.makedirs(folder, exist_ok=True)
-    if tag:
-        print(f'[1/4] Downloading CaSa {tag} from GitHub ...')
-        try:
-            download(tag, folder)
-        except Exception:
-            raise SetupError('CaSa could not be downloaded from GitHub (internet?).')
-    else:
-        print('[1/4] Program files: kept')
-    if this_file and os.path.exists(this_file) and not os.path.exists(os.path.join(folder, 'install_casa.bat')):
-        shutil.copy2(this_file, os.path.join(folder, 'install_casa.bat'))   # for later: settings and updates
-    print('[2/4] Installing the Python packages (2-5 minutes) ...')
-    install_packages(folder)
+    install_program(folder, tag)
+    if this_file and os.path.exists(this_file) and not os.path.exists(os.path.join(folder, SETUP)):
+        shutil.copy2(this_file, os.path.join(folder, SETUP))   # for later: settings and updates
     print('[3/4] Saving your settings ...')
     values = dict(privacy)
     if bot:
@@ -548,15 +694,16 @@ def main():
         os.makedirs(os.path.dirname(assets), exist_ok=True)
         with open(assets, 'w', encoding='utf-8') as file:
             file.write(ASSETS_EXAMPLE)
-    print('[4/4] Start file start_casa.bat ...')
+    print(f'[4/4] Start file {START} ...')
     write_start_file(folder)
 
     header('Done - CaSa is set up!')
     print(f'Your files are in {os.path.dirname(assets)}')
     print('  1. Enter your assets in assets.ini (an example with Bitcoin, Ethereum and Rheinmetall is there).')
-    print('  2. Start CaSa: double-click start_casa.bat in this folder. Your bot sends "CaSa started"')
+    start = f'double-click {START} in this folder' if WINDOWS or MAC else f'bash "{os.path.join(folder, START)}"'
+    print(f'  2. Start CaSa: {start}. Your bot sends "CaSa started"')
     print('     within a minute; closing that window stops CaSa. CaSa never starts by itself.')
-    print('  Settings or a new CaSa version: install_casa.bat in this folder')
+    print(f'  Settings or a new CaSa version: {SETUP if WINDOWS else "bash " + SETUP} in this folder')
     print('  Only one CaSa per Telegram bot: stop CaSa on other devices first (e.g. a Raspberry Pi).')
     print(LINE)
     return 0
@@ -566,8 +713,8 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except (Cancel, KeyboardInterrupt):
-        print('\n\nSetup cancelled. Start install_casa.bat again at any time.')
+        print(f'\n\nSetup cancelled. Start {SETUP} again at any time.')
         sys.exit(1)
     except SetupError as error:
-        print(f'\n\nError: {error}\nNothing is lost - start install_casa.bat again when the problem is solved.')
+        print(f'\n\nError: {error}\nNothing is lost - start {SETUP} again when the problem is solved.')
         sys.exit(1)

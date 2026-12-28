@@ -1,6 +1,6 @@
 # The packages CaSa needs, each in the exact version CaSa was tested with: the installer, the update button,
 # casa-update and casa-setup install exactly these, so an update brings no untested release. They pass CaSa's tests
-# on Windows (Python 3.13, 3.14 and 3.15, 25/12/2026); the Raspberry Pi (Python 3.13) follows with beta 0.1.43b12.
+# on Windows (Python 3.13, 3.14 and 3.15, 25/12/2026) and run on the Raspberry Pi (Python 3.13).
 # New versions: change them here, run the tests, look at CaSa on the Pi, then release.
 matplotlib==3.11.2
 numpy==2.5.5; python_version >= "3.12"

@@ -129,13 +129,13 @@ When: For `/analyse`, a plan or date alert and a Guide request about a stock, ET
 Privacy policy: [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/)
 
 **GitHub**<br>
-Nothing beyond the request: CaSa asks for the newest version. When there is one, it may load the program files already then, to tell you how long the update takes; they are installed only after your tap<br>
-When: Daily, and at an update<br>
+Nothing beyond the request: CaSa asks for the newest version. When there is one, it may load the program files already then, to tell you how long the update takes; they are installed only after your tap. The setup on Windows, Mac and Linux loads CaSa and Python from there<br>
+When: At the setup, daily, and at an update<br>
 Privacy policy: [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 **PyPI** (Python Software Foundation)<br>
-Nothing beyond the request: package versions for `/status`; an update loads packages<br>
-When: At `/status`, `/report` and an update<br>
+Nothing beyond the request: package versions for `/status`; the setup and an update load packages<br>
+When: At the setup, `/status`, `/report` and an update<br>
 Privacy policy: [PyPI privacy notice](https://policies.python.org/pypi.org/Privacy-Notice/)
 
 **Anthropic** (Claude API; Anthropic Ireland, Limited for customers in Europe)<br>

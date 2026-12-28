@@ -9,6 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, the same questions as on Windows. Python does not have to be installed: the setup loads one only for CaSa, checks its checksum and needs no administrator rights. Tested on Debian, Ubuntu and Fedora; not yet on a real Mac
+
+### Changed
+
+- **Windows setup without Python on the PC:** it loads a Python only for CaSa into a folder of its own instead of installing one into the system. A Python that is already there is used as before
+- **A failed installation is taken back** (Windows, Mac, Linux): program files and packages of before return when the internet breaks off, a package fails, the new version cannot be loaded or you cancel; after a power cut the next start of the setup repairs it
+- **Update of the same packages is quicker:** they are only installed again when the list has changed
+
 ### Fixed
 
 - **Installation by hand (Linux, macOS):** the guide now leads to the newest stable version, not to the newest state of the project, which can be a beta. It also says how to update

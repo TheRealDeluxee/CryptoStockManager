@@ -1329,8 +1329,8 @@ The levels are explained with `logfile.txt` in [Configuration](configuration.md)
 `Libs: newer than tested: pandas`, because a too new package can cause errors as well. With such a line the
 status has a third button, **🔧 Install tested versions**: on the CaSa image for the Raspberry Pi one tap
 installs the versions of `requirements.txt` and restarts CaSa (1 to 3 minutes; the CaSa version stays).
-Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` on Windows. Python itself is
-not changed by it: on the Pi it comes with the CaSa image, on Windows with `install_casa.bat`. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
+Elsewhere the button names the way: `casa-update` on the Pi, `install_casa.bat` on Windows, `install_casa.sh` on a Mac or Linux. Python itself is
+not changed by it: on the Pi it comes with the CaSa image, elsewhere with the setup. A newer version on PyPI is no point to check, and optional packages may be missing. When PyPI does not
 answer, only `requirements.txt` is checked.
 
 **Power (Raspberry Pi 5).** Three more lines under **Computer** show the power of the board now, its average since the start and
@@ -1361,7 +1361,7 @@ switches beta versions off, installs the newest stable version and restarts
 
 When there is nothing newer, the answer names your update channel: stable versions only, or with `betaupdates = yes` also beta versions
 ([Configuration](configuration.md)). Where CaSa cannot update itself, the message names the way instead:
-`casa-update` on the Pi, otherwise the new files from GitHub (on Windows start `install_casa.bat` again, see
+`casa-update` on the Pi, otherwise start the setup again (`install_casa.bat` on Windows, `install_casa.sh` on a Mac or Linux, see
 [Installation](installation.md)).
 
 ### `/report`

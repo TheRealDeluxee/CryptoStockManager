@@ -573,7 +573,7 @@ version that follows it.
   `/update` has the button **↩ Back to stable**. CaSa asks once, sets `betaupdates = no` (otherwise the update
   check would offer the beta again), installs the newest stable version and restarts. Without the button: on
   the Pi `casa-update v<version>` with the version you want, on Windows
-  `install_casa.bat`: choose the stable version and answer `y` when it asks whether to go back to the older
+  `install_casa.bat`, on a Mac or Linux `install_casa.sh`: choose the stable version and answer `y` when it asks whether to go back to the older
   version. Your files stay.
 - Files a newer version changed are not overwritten by an older one. An older version can refuse a
   `guide_journal.csv` with newer columns: the Guide journal pauses there and continues after the next update

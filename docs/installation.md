@@ -13,9 +13,12 @@ problems](#typical-problems-and-how-to-fix-them) helps when a step does not work
 - [What you need in every case](#what-you-need-in-every-case)
 - [Keep your token and keys safe](#keep-your-token-and-keys-safe)
 - [Quick start for Windows](#quick-start-for-windows)
-- [Option A: manual installation (2–5 minutes on Windows)](#option-a-manual-installation-25-minutes-on-windows)
+- [Option A: Windows, Mac or Linux (2–5 minutes)](#option-a-windows-mac-or-linux-25-minutes)
   - [Windows: the setup wizard](#windows-the-setup-wizard)
-  - [Linux, macOS or by hand](#linux-macos-or-by-hand)
+  - [Mac and Linux: the setup wizard](#mac-and-linux-the-setup-wizard)
+  - [What was tested](#what-was-tested)
+  - [When an installation or update fails](#when-an-installation-or-update-fails)
+  - [By hand, with Git](#by-hand-with-git)
 - [Option B: CaSa image for the Raspberry Pi (about 20 minutes)](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes)
 - [Your first 10 minutes with CaSa](#your-first-10-minutes-with-casa)
 - [Updates: stable versions and beta versions](#updates-stable-versions-and-beta-versions)
@@ -27,11 +30,11 @@ CaSa is a program that has to run somewhere. It only watches your assets while t
 
 **Windows PC** ([Option A](#windows-the-setup-wizard))<br>
 Good for: Trying CaSa out, or running it on a PC you already have<br>
-You need: A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **2–5 minutes** for the program packages; about 2 minutes more if Python has to be installed first
+You need: A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **2–5 minutes**, also when Python is missing
 
-**Linux, macOS, home server** ([Option A, by hand](#linux-macos-or-by-hand))<br>
-Good for: People who are used to typing commands<br>
-You need: Python 3.11 or newer and Git, a few commands in a terminal. macOS works by the same steps as Linux but is not tested. No time is stated for this way: it depends on your system
+**Mac, Linux PC, home server** ([Option A](#mac-and-linux-the-setup-wizard))<br>
+Good for: Trying CaSa out, or a computer that runs all day<br>
+You need: One line to copy into the terminal; the same setup as on Windows does the rest. **2–5 minutes**. Not yet tested on a real Mac ([what was tested](#what-was-tested))
 
 **Raspberry Pi** ([Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes))<br>
 Good for: A small computer of its own that runs CaSa day and night<br>
@@ -46,7 +49,7 @@ Raspberry Pi it starts by itself, also after a power cut.
 ## What you need in every case
 
 CaSa sends its messages through the messenger app **Telegram**, and you control CaSa in the same chat. For this you
-need three things. The Windows wizard and the Raspberry Pi wizard ask for them and do most of the work.
+need three things. The setup wizards ask for them and do most of the work.
 
 **Telegram bot**<br>
 An account in Telegram that belongs to a program instead of a person. CaSa writes to you as this bot. Each user creates an own bot; it is free<br>
@@ -58,7 +61,7 @@ Where you get it: BotFather shows it after `/newbot`. Copy it
 
 **Chat id**<br>
 The number of your chat with the bot. CaSa sends its messages to this chat and answers commands only from this chat<br>
-Where you get it: Send your new bot any message. Both wizards then find the number by themselves. By hand: see [Linux, macOS or by hand](#linux-macos-or-by-hand)
+Where you get it: Send your new bot any message. The wizards then find the number by themselves. By hand: see [By hand, with Git](#by-hand-with-git)
 
 Two more keys are **optional**. An **API key** is a code that lets a program use an internet service in your name.
 CaSa works without both:
@@ -71,8 +74,8 @@ Where you get it: coingecko.com/en/developers/dashboard
 The button **Guide (API)** answers inside Telegram. Anthropic bills each request. Without a key, **Guide (File)** still works and costs nothing ([two ways to ask an AI](features.md#two-ways-to-ask-an-ai))<br>
 Where you get it: console.anthropic.com
 
-You can leave both empty now and add them later: on Windows start `install_casa.bat` again, on the Raspberry Pi
-run `casa-setup`.
+You can leave both empty now and add them later: start the setup again (Windows: `install_casa.bat`, Mac and Linux:
+`install_casa.sh`, Raspberry Pi: `casa-setup`).
 
 ## Keep your token and keys safe
 
@@ -81,16 +84,16 @@ send messages in its name.
 
 - **They stay in one file.** The wizards write them into `config.ini` in the folder `data` of your CaSa folder, on
   your own computer. CaSa sends each key only to the service it belongs to. There is no CaSa server.
-- **The wizards do not show them.** On Windows the key is replaced by `*` on the screen as soon as you press
+- **The wizards do not show them.** On Windows, Mac and Linux the key is replaced by `*` on the screen as soon as you press
   Enter. On the Raspberry Pi it is not shown while you type or paste. Keys and passwords are not written to a log.
 - **Never share `config.ini`**, and do not post the token in a chat, a forum, an e-mail or a screenshot. When the
-  Windows wizard changes your keys, it keeps the previous file as `config.ini.bak` in the same folder: that copy
+  wizard changes your keys, it keeps the previous file as `config.ini.bak` in the same folder: that copy
   holds keys too.
 - **By hand, use a private browser window.** If you look up your chat id yourself, the address
   `https://api.telegram.org/bot<TOKEN>/getUpdates` contains your token. Open it in a private browser window, so
   the token is not kept in the browser history.
 - **If the token was shown anywhere**, create a new one: send `/revoke` to @BotFather and enter the new token
-  (Windows: `install_casa.bat`, Raspberry Pi: `casa-setup`).
+  (Windows: `install_casa.bat`, Mac and Linux: `install_casa.sh`, Raspberry Pi: `casa-setup`).
 - **Use a private chat with your bot.** With the id of a group CaSa does not start: every member could control it.
 - **On the Raspberry Pi** the network drive shows the whole CaSa folder, the keys included. Choose a password for
   it that you use nowhere else.
@@ -114,15 +117,15 @@ The shortest way, for a first try:
 Each step in detail, with what you should see on the screen: [Windows: the setup
 wizard](#windows-the-setup-wizard). The words in the messages are explained in the [glossary](glossary.md).
 
-## Option A: manual installation (2–5 minutes on Windows)
+## Option A: Windows, Mac or Linux (2–5 minutes)
 
-**Good for:** trying CaSa out, or running it on a computer you already have (Windows, Linux, a home server; macOS
-works by the same steps as Linux but is not tested). CaSa only runs while that computer is on.
+**Good for:** trying CaSa out, or running it on a computer you already have. CaSa only runs while that computer is on.
 
 ### Windows: the setup wizard
 
-`install_casa.bat` is a small setup program. It installs **Python** (the programming language CaSa is written in;
-you do not have to use it yourself) if no Python 3.11 or newer is there, downloads the newest stable CaSa version
+`install_casa.bat` is a small setup program. If no Python 3.11 or newer is there, it loads **Python** (the programming
+language CaSa is written in; you do not have to use it yourself) only for CaSa, into the folder `%LOCALAPPDATA%\CaSa`: no
+administrator rights, no change of your system. It downloads the newest stable CaSa version
 from GitHub (the website where CaSa's program files are published), installs the program packages CaSa needs and
 asks for your bot and keys.
 
@@ -135,7 +138,7 @@ asks for your bot and keys.
    PC": *More info* → *Run anyway*.
 
    You should now see a black window with the lines `Welcome to the CaSa setup`. If Python is missing, the window
-   first says `Python 3.11 or newer is not installed yet. Installing Python 3.13 (about 2 minutes) ...`.
+   first says `Loading Python 3.13 for CaSa (about 25 MB) ...`.
 
 3. **Answer the questions** in the window. Press Enter after each answer.
 
@@ -185,12 +188,83 @@ Later:
 
 - After a change to the file `assets.ini`, send `/restart` to the bot. After `/new_asset` this is not needed.
 - To change the keys or to get a new CaSa version, start `install_casa.bat` in your CaSa folder again. It asks
-  whether to keep your bot and keys and whether to update the program files. Your own files stay.
+  whether to keep your bot and keys and whether to update the program files. Stop CaSa before. Your own files stay.
 - Only one CaSa may use a Telegram bot at a time. Stop CaSa on other devices first (e.g. a Raspberry Pi).
 
-### Linux, macOS or by hand
+### Mac and Linux: the setup wizard
 
-This way uses a **terminal**: a window in which you type commands and confirm each with Enter.
+`install_casa.sh` is the same setup as on Windows. You do **not** have to install Python (the programming language CaSa is
+written in): the setup loads one only for CaSa into a folder of its own. It needs no administrator rights, and a Python that
+is already on your computer stays as it is.
+
+**Made for** a Mac (not tested yet) with an Apple or Intel processor, and on 64-bit Linux with an Intel, AMD or ARM processor, also on
+Raspberry Pi OS (64-bit). About 1 GB of free space is needed. [What was really tested](#what-was-tested)
+
+1. **Create your Telegram bot.** In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token.
+
+2. **Open a terminal**, a window for typed commands. Mac: press Cmd+Space, type `Terminal`, press Enter. Linux: the
+   program *Terminal* of your system.
+
+3. **Copy this line, paste it into the terminal and press Enter:**
+
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/GreenKnobit/CaSa/main/install_casa.sh && bash install_casa.sh
+   ```
+
+   You should now see `Loading Python … for CaSa` and then `Welcome to the CaSa setup`.
+
+   If it says that `curl` was not found (on some Linux systems): `sudo apt install curl`, then the line again.
+
+4. **Answer the questions.** They are the same as on Windows: [the questions one by one](#windows-the-setup-wizard) (step 3 there).
+   Two things differ: Enter at the folder makes a new folder `CaSa`, and you paste with Cmd+V (Mac) or Ctrl+Shift+V (Linux).
+
+   You should now see `Done - CaSa is set up!`
+
+5. **Start CaSa.** Mac: double-click `start_casa.command` in the folder `CaSa`. Linux: `bash ~/CaSa/start_casa.sh`
+
+   You should now get the message **CaSa started · version …** from your bot, within a minute. Closing the window stops CaSa.
+   It never starts by itself, and it only watches while the computer is awake: on a Mac, switch off the automatic sleep in
+   the system settings if CaSa should run all day.
+
+6. **Add your first asset in Telegram:** send `/new_asset AAPL` to your bot and tap **✔ Save: on**.
+
+**Later:** `bash ~/CaSa/install_casa.sh` changes your keys or installs a new CaSa version. Stop CaSa before (Ctrl+C in its
+window). Your own files stay.
+
+**Remove CaSa:** delete the folder `CaSa` (it also holds your own files in `data`) and the folder `~/.local/share/casa` with its Python.
+
+### What was tested
+
+Last test: 28 December 2026. "Tested" means: on a clean system without Python, from the first command to the message "CaSa started" or to the
+finished setup, with a replica of Telegram instead of a real bot.
+
+**Tested**
+- Windows 11, 64-bit Intel or AMD, with every Python hidden from the setup; up to the finished setup
+- Linux on Intel or AMD: Debian 13, up to the message "CaSa started"; Ubuntu 22.04, up to the start of CaSa; Fedora 45, up to the finished setup
+- Linux on ARM: Debian 13, on a simulated processor, up to the finished setup. Raspberry Pi OS is built on this system
+
+**Not tested**
+- **macOS:** no Mac was available. Checked were only the parts: the files of Python, the packages for macOS 11 to 15 on both kinds of
+  processor, and the script with the old version of bash that a Mac has. Please [report](https://github.com/GreenKnobit/CaSa/issues) whether it works
+- Raspberry Pi OS on a real Raspberry Pi with this setup (the [CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is the way in use there), and Windows on ARM
+
+**Does not work:** 32-bit systems, and Linux without glibc 2.28 or newer (e.g. Alpine). The setup says so and changes nothing.
+
+### When an installation or update fails
+
+The setup writes the program files and packages together or not at all. If the internet breaks off, a package cannot be installed, the new version
+cannot be loaded or you press Ctrl+C, the program files and packages of before come back. After a power cut or a closed
+window, start the setup once more: it repairs this first. Until then CaSa does not start half installed.
+
+Your own files in the folder `data` (settings, keys, assets, transactions) are not touched by any of this; only a change of your bot or keys
+is written into `config.ini`, and the file of before is kept as `config.ini.bak`.
+
+### By hand, with Git
+
+Only for people who want to use their own Python or a Git copy of CaSa; the setup wizards above do all of this for you.
+
+<details>
+<summary>Show the steps (Linux and macOS)</summary>
 
 1. **Install Python 3.11 or newer** (tested with Python 3.13; pandas 3, a package CaSa uses, needs 3.11) and
    **Git** (a program that downloads CaSa's program files from GitHub).
@@ -247,6 +321,8 @@ git checkout "$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
 
 Your own files stay. This always takes the newest stable version, also when a newer beta version is running. For a
 certain version or a beta, name it in the second command, e.g. `git checkout beta-0.1.38b1`.
+
+</details>
 
 For permanent use on a Raspberry Pi,
 [Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is easier: no Python installation,
@@ -520,7 +596,8 @@ CaSa has two kinds of versions:
 | Way | Which version it takes |
 |---|---|
 | `install_casa.bat` (Windows) | The newest stable version. When a newer beta is out, it asks: `1` = stable (Enter), `2` = the beta |
-| Linux or macOS by hand | The newest stable version, with the commands [above](#linux-macos-or-by-hand). With a version it takes exactly that one |
+| `install_casa.sh` (Mac, Linux) | The same as on Windows |
+| By hand, with Git | The newest stable version, with the commands [above](#by-hand-with-git). With a version it takes exactly that one |
 | The wizard of the Raspberry Pi (`casa-setup`, first run) | The newest stable version |
 | `casa-update` on the Raspberry Pi, without a version | The newest stable version. With a version it takes exactly that one, also an older one or a beta |
 | The daily update check and `/update` in Telegram | Stable versions only. With `betaupdates = yes` in `config.ini` also beta versions |
@@ -531,7 +608,7 @@ never goes back to an older version by itself. While a beta version runs, the st
 `(beta)` behind the version. All details and the way back to a stable version: [Configuration](configuration.md).
 
 The button **⬆ Update now** works with the CaSa image for the Raspberry Pi. On Windows, start `install_casa.bat`
-again to get a new version: it asks whether to update the program files and, when a beta is out, whether you
+again to get a new version, on a Mac or Linux `install_casa.sh`: it asks whether to update the program files and, when a beta is out, whether you
 want the stable version or the beta. If the CaSa in the folder is newer than the version you chose, it keeps
 the program files unless you answer `y` to going back.
 
@@ -549,7 +626,7 @@ the program files unless you answer `y` to going back.
 - An update loads a version tag from CaSa's own repository on GitHub, checks that it belongs to the main line of the project
   (the branch `main`) and installs the packages in the exact
   versions the project lists ([Security and your data](security.md)).
-- `install_casa.bat` keeps the program files as they are when the folder is a Git copy of CaSa ("This is a Git
+- `install_casa.bat` and `install_casa.sh` keep the program files as they are when the folder is a Git copy of CaSa ("This is a Git
   copy of CaSa: the program files are kept as they are.").
 
 </details>
@@ -563,12 +640,17 @@ Two helpers for every problem:
 - **`logfile.txt`** in the folder `data`: one line per event, with every error. Keys do not appear in it; your
   holdings and amounts do, so look at it before you share it.
 
-### During the installation on Windows
+### During the installation on Windows, Mac or Linux
+
+On a Mac or Linux "start the setup again" means `bash install_casa.sh`, on Windows a double-click on `install_casa.bat`.
 
 **"Windows protected your PC"**<br>
 *More info* → *Run anyway*
 
-**`Python could not be installed automatically.`**<br>
+**`The loaded file is damaged or not the expected one (its checksum is wrong).`**<br>
+Nothing was installed. Start the setup again. If it comes again, a program between you and the internet (a company network, a virus scanner) may change downloads
+
+**`Python could not be loaded automatically.` (Windows)**<br>
 Install Python 3.11 or newer from python.org/downloads, tick "Add python.exe to PATH" in its installer, then start `install_casa.bat` again
 
 **`Telegram does not accept this token (or there is no internet).`**<br>
@@ -578,13 +660,22 @@ Copy the token from @BotFather again (the whole code) and check the internet con
 Send your bot a message in Telegram and press Enter to try again, or type your chat id
 
 **`GitHub cannot be reached.`, `CaSa could not be downloaded from GitHub (internet?).` or `The Python packages could not be installed (internet?).`**<br>
-Check the internet connection and start `install_casa.bat` again. The window adds: "Nothing is lost"
+Check the internet connection and start the setup again. The window adds: "Nothing is lost"
 
-**`The old Python environment .venv could not be removed. Is CaSa still running?`**<br>
-Close the CaSa window and start `install_casa.bat` again
+**`This CaSa version cannot be started on this computer.`**<br>
+The lines above it name the reason. The version of before is back. Please [report it](https://github.com/GreenKnobit/CaSa/issues) with these lines
+
+**`There is too little free space on the disk`**<br>
+Make about 1 GB free and start the setup again
+
+**`An installation was interrupted.` when you start CaSa**<br>
+Start the setup again: it brings CaSa back
+
+**`The old Python environment .venv could not be replaced. Is CaSa still running?`**<br>
+Close the CaSa window and start the setup again
 
 **`Setup cancelled.`**<br>
-You answered `n` to `Install CaSa?` or pressed Ctrl+C. Start `install_casa.bat` again at any time
+You answered `n` to `Install CaSa?` or pressed Ctrl+C. Start the setup again at any time
 
 **`The setup could not be started.`**<br>
 The setup program could not be prepared; the window names no reason. Start `install_casa.bat` again. A freshly downloaded file rules out a damaged one
@@ -617,7 +708,7 @@ Normal at the first connection to the network drive: enter `casa-user` and the p
 
 ### After the start
 
-**No "CaSa started" within a minute (Windows)**<br>
+**No "CaSa started" within a minute (Windows, Mac, Linux)**<br>
 Look at the CaSa window. If it says `CaSa has stopped.`, the lines above it and `logfile.txt` name the reason
 
 **No "CaSa started" within a minute (Raspberry Pi)**<br>
@@ -636,7 +727,7 @@ More assets than the free data sources serve reliably: at most 8 cryptocurrencie
 An old copy of one of your files lies next to `main.py`. CaSa uses the files in the folder `data`: delete the old ones or move your changes there
 
 **`/status` shows `Python …, needs 3.11 or newer`**<br>
-CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it installs Python 3.13 if needed and makes the Python environment again). Raspberry Pi: install the current CaSa image
+CaSa needs Python 3.11 or newer. Windows: start `install_casa.bat` again (it loads Python 3.13 if needed and makes the Python environment again). Mac and Linux: start `install_casa.sh`. Raspberry Pi: install the current CaSa image
 
 **`Update to … not started: CaSa now needs Python 3.11 or newer`**<br>
 The same: the device has an older Python. CaSa keeps running with its version until then

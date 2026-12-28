@@ -9,6 +9,9 @@ Thumbs.db
 # your own files (settings, assets, transactions, journals, log, charts ...): never on GitHub
 /data/
 /start_casa.bat
+/start_casa.sh
+/start_casa.command
+/.casa_backup/
 # the same files in the CaSa folder up to 0.1.18: CaSa moves them to data at the start, an old copy stays private
 /config.ini
 /config.ini.bak*

@@ -100,7 +100,7 @@ The same terms come back on different investments, so you learn them bit by bit.
 
 - trade within the day and need prices in real time
 - want a program that buys and sells for you
-- want an app that needs no setup at all: CaSa has to be set up once, on Windows and the Raspberry Pi a wizard leads you through it
+- want an app that needs no setup at all: CaSa has to be set up once, a wizard leads you through it
 - expect signals that predict returns
 
 How CaSa compares with other tools, and where others are better: [See the comparison table](docs/comparison.md#test-table-open-source-projects).
@@ -111,15 +111,15 @@ How CaSa compares with other tools, and where others are better: [See the compar
 
 **You need:**
 
-- A **Windows or Linux computer**, or for day and night a **Raspberry Pi** 4 or 5 (a small, cheap computer), and internet
+- A **Windows PC, a Mac or a Linux computer**, or for day and night a **Raspberry Pi** 4 or 5 (a small, cheap computer), and internet
 - **Telegram** on your phone
 - Optional: a **Claude API key** for AI answers directly in Telegram, and a free **CoinGecko key** if you watch many cryptocurrencies
 
 <p><br>
-  <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Linux" height="40"></a>
+  <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Mac%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Mac · Linux" height="40"></a>
 </p>
 
-First you create your own Telegram bot (with @BotFather). On Windows the program packages then take 2–5 minutes, the image for the Raspberry Pi about 20 minutes. The [installation guide](docs/installation.md) leads you through it step by step.
+First you create your own Telegram bot (with @BotFather). On Windows, a Mac or Linux the setup then takes 2–5 minutes and brings its own Python (not yet tested on a real Mac), the image for the Raspberry Pi about 20 minutes. The [installation guide](docs/installation.md) leads you through it step by step.
 
 ## What are CaSa's alerts for?
 
@@ -209,7 +209,7 @@ CaSa stays free and open source, with nothing extra for sponsors. If it is usefu
 What you can do with CaSa.
 
 **[Installation](docs/installation.md)**<br>
-Install and start CaSa on Windows, Linux or a Raspberry Pi.
+Install and start CaSa on Windows, a Mac, Linux or a Raspberry Pi.
 
 **[Frequently asked questions](docs/faq.md)**<br>
 Short answers on costs, safety, alerts and AI.

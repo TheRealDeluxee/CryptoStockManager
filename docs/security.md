@@ -91,7 +91,11 @@ The project's tests run against the published code, and the listed package versi
   held by a rule of the repository on GitHub, not by CaSa. The check of `main` stops a tag on other code; it does not
   help against somebody who may write to `main`. No signature of a tag and no checksum of a package is verified. A
   `casa-update` from an older CaSa image does not check `main` and does not try to load the version, and `install_casa.bat`
-  downloads the version without the check of `main`. An update follows the rules of the version that is running.
+  and `install_casa.sh` download the version without the check of `main`. An update follows the rules of the version that is running.
+- **The setup on Windows, Mac and Linux:** Python comes as one fixed file from the project
+  [python-build-standalone](https://github.com/astral-sh/python-build-standalone) and is used only when its SHA-256 checksum is the one
+  written in the setup (on Windows only if no Python is there; if that fails, `winget` installs the official one). The setup itself, CaSa and the packages come over
+  `https` without a checksum of ours. A failed or interrupted installation is taken back.
 - **What the trial load does not find:** a fault that shows only with your own files or later while CaSa runs. If CaSa cannot start
   then, it says so in Telegram when it still can; the way back is `casa-update` with the older version. The button
   **Install tested versions** has no trial load.

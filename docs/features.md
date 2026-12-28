@@ -507,7 +507,7 @@ one.
   minutes; its messages follow afterwards. Demo sends a sample alarm marked "Demo – not a real signal", with
   nothing from your portfolio.
 - **`/restart`** reloads your files, not the program code. A new version: on the CaSa image `/update` installs it
-  and restarts by itself; on Windows start `install_casa.bat` again.
+  and restarts by itself; on Windows start `install_casa.bat` again, on a Mac or Linux `install_casa.sh`.
 - **`logfile.txt`:** one line per event with date, time and level; a health check line every 6 hours.
 
 </details>

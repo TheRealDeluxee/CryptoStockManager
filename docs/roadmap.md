@@ -141,6 +141,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
 - [x] **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
+- [x] **The same setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, brings its own Python; not yet tested on a
+  real Mac.
 - [x] **Portfolio menu:** `/portfolio` bundles Profit and loss, Transactions (with the buttons to record a buy or a sale)
   and Strategy.
 - [x] **A way back in every menu:** "Back" below the pages of `/notifications` and `/settings` shows the menu again, "Cancel"

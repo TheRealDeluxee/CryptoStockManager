@@ -36,7 +36,10 @@ Scripts that test ideas before they become signals (not part of the program); me
 Telegram bot, runs as a separate process: sends messages, forwards commands to `main.py`
 
 **`install_casa.bat`**<br>
-Setup wizard for Windows: installs Python and CaSa, asks for the keys, writes `start_casa.bat`
+Setup wizard for Windows: loads Python if it is missing, installs CaSa, asks for the keys, writes `start_casa.bat`. Its Python part is the wizard for all systems
+
+**`install_casa.sh`**<br>
+Setup for Mac and Linux: loads a Python only for CaSa and starts the same wizard; it writes `start_casa.command` (Mac) or `start_casa.sh` (Linux)
 
 **`fonts/`**<br>
 The font of CaSa's pictures (Inter, with its licence, the SIL Open Font License). Without the folder the pictures use the built-in font of the drawing library

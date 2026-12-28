@@ -39,7 +39,7 @@ is no guaranteed time for an answer or a fix. A confirmed problem is fixed in a 
 ## Supported versions
 
 Fixes go into the newest version only (see "Latest Version" in the [readme](readme.md)). Update with `/update` in
-Telegram, with `casa-update` on the Raspberry Pi, or with the installer on Windows.
+Telegram, with `casa-update` on the Raspberry Pi, or with the setup on Windows, Mac and Linux.
 
 ## What is not a vulnerability of CaSa
 

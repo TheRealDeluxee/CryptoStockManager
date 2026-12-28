@@ -1,2 +1,4 @@
 # Windows batch files need CRLF line endings (also in the download from GitHub)
 *.bat -text
+# scripts for Mac and Linux need LF, also in a copy made on Windows
+*.sh text eol=lf

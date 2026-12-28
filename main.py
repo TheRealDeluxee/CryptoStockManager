@@ -3148,7 +3148,8 @@ class CryptoStockManager:
                           html_format=True, buttons=[[('⬆ Update now', f'upd|{newest}'), ('Later', 'updno|')]] + back,
                           silent=quiet)
         else:
-            func.pushover(text + "\nUpdate on the Pi: casa-update (CaSa image), otherwise the new files from GitHub.",
+            func.pushover(text + "\nUpdate on the Pi: casa-update (CaSa image). Otherwise start the setup again: "
+                          "install_casa.bat (Windows) or install_casa.sh (Mac, Linux).",
                           html_format=True, silent=quiet)
         func.log_print(f"New CaSa version on GitHub: {newest} (running {VERSION})")
 
@@ -3275,7 +3276,8 @@ class CryptoStockManager:
         belongs to the system (a new CaSa image), on Windows install_casa.bat installs it."""
         if not can_update_itself():
             func.pushover('Installing the tested package versions by button only works in the CaSa image '
-                          '(running as service). On the Pi: casa-update. On Windows: start install_casa.bat again.')
+                          '(running as service). On the Pi: casa-update. '
+                          'Otherwise start the setup again: install_casa.bat (Windows) or install_casa.sh (Mac, Linux).')
             return False
         folder = os.path.dirname(os.path.abspath(__file__))
         step = [sys.executable, '-m', 'pip', 'install', '-q', '--upgrade', '-r', 'requirements.txt']
@@ -5573,7 +5575,7 @@ def report_failed_start(error):
         no_assets = isinstance(error, cl.NoAssetsError) or (isinstance(error, FileNotFoundError) and text == 'assets.ini not found.')
         what_to_do = (cl.ASSETS_HOW_TO.format(folder=cl.DATA_DIR) + '\n' if no_assets
                       else 'open a private chat with your bot, send it a message and enter the id of that chat in config.ini '
-                           '(Windows: install_casa.bat, Raspberry Pi: casa-setup). ' if text == cl.NO_PRIVATE_CHAT
+                           '(Windows: install_casa.bat, Mac and Linux: install_casa.sh, Raspberry Pi: casa-setup). ' if text == cl.NO_PRIVATE_CHAT
                       else f'correct this file in the folder {cl.DATA_DIR}. ')
         message = func.mask_secrets(
             f"CaSa cannot start\n{text}\nNo prices are checked and no alarms come until this is solved.\n"
