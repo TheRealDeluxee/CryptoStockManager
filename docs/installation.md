@@ -2,18 +2,75 @@
 
 [← Back to the README](../readme.md)
 
-This page shows how to install and start CaSa, step by step, without programming knowledge. First choose where
-CaSa should run, then follow only the part for that computer. At the end, [Your first 10 minutes with
-CaSa](#your-first-10-minutes-with-casa) leads you through the first messages, and [Typical
-problems](#typical-problems-and-how-to-fix-them) helps when a step does not work.
+**Your first sample alert in about 10 minutes.** You need a computer, internet and Telegram. No programming, no broker account, no AI
+subscription.
 
-**On this page**
+## Get started
+
+### 1. Create your Telegram bot
+
+CaSa writes to you through a bot of your own, a contact in Telegram.
+
+1. Open Telegram on the computer where you install CaSa (app or [web.telegram.org](https://web.telegram.org)), so that you can copy the token there
+2. Open [@BotFather](https://t.me/BotFather) and send `/newbot`
+3. Choose a name, then a username that ends in `bot`
+4. Copy the token. It is the password of your bot: keep it private
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/setup_telegram.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/setup_telegram.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/setup_telegram.gif">
+    <img src="figures/setup_telegram.gif" width="480" alt="Five steps in Telegram: find BotFather, send /newbot, choose a name and a username, copy the token">
+  </picture>
+</p>
+
+### 2. Install CaSa
+
+**Windows:** download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and double-click it. If Windows warns "Windows protected your PC": *More info* → *Run anyway*<br>
+**Mac or Linux:** [copy one line into the terminal](#mac-and-linux-the-setup-wizard)<br>
+**Raspberry Pi:** [the CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes), a way of its own
+
+Paste the token when the setup asks for it, and send your new bot a message. For every other question press **Enter**: CaSa works without the
+optional keys.
+
+<details>
+<summary>Watch the setup on Windows</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/setup_windows.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/setup_windows.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/setup_windows.gif">
+    <img src="figures/setup_windows.gif" width="480" alt="Nine steps on Windows: open the setup, folder, token, message to the bot, optional questions, waiting, start file, sample alert">
+  </picture>
+</p>
+
+Simplified: texts are shortened, waiting is faster.
+
+</details>
+
+### 3. Start CaSa
+
+Open the start file in the new folder `CaSa` (Windows: `start_casa.bat`). Within a minute your bot writes **CaSa started**. Keep the window
+open: CaSa only watches while it runs.
+
+### 4. Try a sample alert
+
+Send `/demo` to your bot and tap **10 s**. Then add your first stock: `/new_asset AAPL`, **✔ Save: on**.
+
+**Next:** [Your first 10 minutes with CaSa](#your-first-10-minutes-with-casa) · **Stuck?** [Typical problems](#typical-problems-and-how-to-fix-them)
+
+---
+
+## Everything in detail
+
+First choose where CaSa should run, then follow only the part for that computer.
 
 - [Where should CaSa run?](#where-should-casa-run)
 - [What you need in every case](#what-you-need-in-every-case)
 - [Keep your token and keys safe](#keep-your-token-and-keys-safe)
-- [Quick start for Windows](#quick-start-for-windows)
-- [Option A: Windows, Mac or Linux (2–5 minutes)](#option-a-windows-mac-or-linux-25-minutes)
+- [Option A: Windows, Mac or Linux](#option-a-windows-mac-or-linux)
   - [Windows: the setup wizard](#windows-the-setup-wizard)
   - [Mac and Linux: the setup wizard](#mac-and-linux-the-setup-wizard)
   - [What was tested](#what-was-tested)
@@ -30,11 +87,11 @@ CaSa is a program that has to run somewhere. It only watches your assets while t
 
 **Windows PC** ([Option A](#windows-the-setup-wizard))<br>
 Good for: Trying CaSa out, or running it on a PC you already have<br>
-You need: A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **2–5 minutes**, also when Python is missing
+You need: A Windows PC with internet. A setup program (the "wizard") installs everything and asks a few questions. **About 10 minutes** with the Telegram bot, also when Python is missing
 
 **Mac, Linux PC, home server** ([Option A](#mac-and-linux-the-setup-wizard))<br>
 Good for: Trying CaSa out, or a computer that runs all day<br>
-You need: One line to copy into the terminal; the same setup as on Windows does the rest. **2–5 minutes**. Not yet tested on a real Mac ([what was tested](#what-was-tested))
+You need: One line to copy into the terminal; the same setup as on Windows does the rest. **About 10 minutes** with the Telegram bot. Not yet tested on a real Mac ([what was tested](#what-was-tested))
 
 **Raspberry Pi** ([Option B](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes))<br>
 Good for: A small computer of its own that runs CaSa day and night<br>
@@ -101,23 +158,7 @@ send messages in its name.
 In CaSa's log and in its Telegram messages a key is replaced by `<key>` or `<token>`. What is sent to which
 service, and what remains your part: [Security and your data](security.md).
 
-## Quick start for Windows
-
-The shortest way, for a first try:
-
-1. Install **Telegram** on your phone
-2. Create your own Telegram bot: send `/newbot` to [@BotFather](https://t.me/BotFather) and copy the token it gives you (a long code, the password of your bot)
-3. Download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and double-click it
-4. Answer the questions of the setup wizard (it asks for the token)
-5. Start CaSa: double-click `start_casa.bat`. Your bot sends **CaSa started**
-6. Add your first stock in Telegram: send `/new_asset AAPL` to your bot and tap **✔ Save: on**
-7. Try a sample alert: send `/demo 30` to your bot. After 30 seconds a sample arrives with Apple's real chart and figures; its trigger is made up, and its buttons only explain what they would do
-8. Run your first real analysis: send `/analyse AAPL`. If chart and text arrive, your setup works
-
-Each step in detail, with what you should see on the screen: [Windows: the setup
-wizard](#windows-the-setup-wizard). The words in the messages are explained in the [glossary](glossary.md).
-
-## Option A: Windows, Mac or Linux (2–5 minutes)
+## Option A: Windows, Mac or Linux
 
 **Good for:** trying CaSa out, or running it on a computer you already have. CaSa only runs while that computer is on.
 
@@ -134,7 +175,7 @@ asks for your bot and keys.
 
 2. **Download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat)**
    (right-click the link → *Save link as*; or on the GitHub start page *Code* → *Download ZIP*, unpack it and use
-   the file in it). Put it into an empty folder and **double-click** it. If Windows warns "Windows protected your
+   the file in it). **Double-click** it. If Windows warns "Windows protected your
    PC": *More info* → *Run anyway*.
 
    You should now see a black window with the lines `Welcome to the CaSa setup`. If Python is missing, the window
@@ -146,7 +187,7 @@ asks for your bot and keys.
    Press Enter
 
    **`Step 1/3: Folder for CaSa`**<br>
-   Press Enter to use the folder of `install_casa.bat`, or type another folder. The window then names the version it will load: `Newest stable version: …`. When a test version (beta) is out, it asks which one you want; Enter takes the stable one
+   Press Enter for the folder shown: a new folder `CaSa` beside `install_casa.bat`, so it can lie in your downloads. Or type another folder. A CaSa that is already there stays in its folder. The window then names the version it will load: `Newest stable version: …`. When a test version (beta) is out, it asks which one you want; Enter takes the stable one
 
    **`Step 2/3: Your Telegram bot`**<br>
    Paste the token with a right-click or Ctrl+V, then Enter. The token on the screen turns into `*`

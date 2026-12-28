@@ -218,6 +218,8 @@ Other Assets. You switch and delete assets yourself: `/notifications` → **Watc
 - What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
 - An AI can be wrong, also with a source: check a new asset before you save it. Use an AI app that can search the web and open pages; one that cannot open
   them is asked to say so.
+- For an answer as independent as possible, start a new, temporary chat without memories (the name of this setting differs from app to app). Otherwise
+  earlier chats can influence what the AI proposes. A sentence in the file alone cannot rule that out.
 - The AI often thinks of companies it already knows. The same name can come back, even when your list is a different one.
 - CaSa marks two company figures in the file with "Careful" when they are more than three times away from their second value: the profit from the
   year before, the price (EV/EBITDA) from the one on the yearly accounts. This can be an error of the data or a real change. Other errors can remain.

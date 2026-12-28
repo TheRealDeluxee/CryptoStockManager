@@ -485,11 +485,12 @@ def choose_folder(here):
         folder = here
         print(f'CaSa is in this folder: {folder}')
     else:
-        print('CaSa goes into this folder, your files (config.ini, assets.ini, transactions.csv ...) into its '
+        print('CaSa goes into the folder below, your files (config.ini, assets.ini, transactions.csv ...) into its '
               'folder data.')
-        # Mac and Linux: the file often lies in the home folder or in Downloads, so a folder of its own
-        place = here if WINDOWS else os.path.join(here, 'CaSa')
-        words = 'Folder (Enter = the folder of install_casa.bat)' if WINDOWS else 'Folder (Enter = this new folder)'
+        # the file often lies in Downloads, so a folder of its own; on Windows not inside one that is made for CaSa or holds one already
+        used = any(os.path.exists(os.path.join(here, *name)) for name in (('data', 'config.ini'), (BACKUP,)))
+        place = here if used or WINDOWS and os.path.basename(here).lower() == 'casa' else os.path.join(here, 'CaSa')
+        words = 'Folder (Enter = this folder)'
         folder = os.path.abspath(os.path.expanduser(os.path.expandvars(ask(words, place))))
     if not os.path.exists(os.path.join(folder, 'main.py')):
         return folder, 'download'
@@ -699,11 +700,12 @@ def main():
 
     header('Done - CaSa is set up!')
     print(f'Your files are in {os.path.dirname(assets)}')
-    print('  1. Enter your assets in assets.ini (an example with Bitcoin, Ethereum and Rheinmetall is there).')
-    start = f'double-click {START} in this folder' if WINDOWS or MAC else f'bash "{os.path.join(folder, START)}"'
-    print(f'  2. Start CaSa: {start}. Your bot sends "CaSa started"')
-    print('     within a minute; closing that window stops CaSa. CaSa never starts by itself.')
-    print(f'  Settings or a new CaSa version: {SETUP if WINDOWS else "bash " + SETUP} in this folder')
+    start = f'double-click {START} in the folder {folder}' if WINDOWS or MAC else f'bash "{os.path.join(folder, START)}"'
+    print(f'  1. Start CaSa: {start}')
+    print('     Your bot sends "CaSa started" within a minute. Closing that window stops CaSa. CaSa never starts by itself.')
+    print('  2. In Telegram, send /demo to your bot for a sample alert, and /new_asset AAPL to add your first stock.')
+    print('     Bitcoin, Ethereum and Rheinmetall are on your list as examples.')
+    print(f'  Settings or a new CaSa version: {SETUP if WINDOWS else "bash " + SETUP} in the same folder')
     print('  Only one CaSa per Telegram bot: stop CaSa on other devices first (e.g. a Raspberry Pi).')
     print(LINE)
     return 0

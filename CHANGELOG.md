@@ -9,6 +9,12 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Installation page:** begins with a short start in four steps up to the first sample alert, with two animations (the Telegram bot, the setup on Windows). All details follow below
+- **Windows setup:** makes a folder `CaSa` of its own instead of putting the program between your downloads, and names the next steps in Telegram at the end. A CaSa that is already there stays in its folder
+- **Screening Guide:** the help page recommends a new, temporary chat without memories, because earlier chats can influence what the AI proposes
+
 ## [0.1.47b11] – 2026-12-28 (beta)
 
 ### Added
