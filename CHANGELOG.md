@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b6] – 2026-12-28 (beta)
+
 ### Changed
 
 - `/screening` shows Portfolio & Watchlist, the table of the evening, with the number of assets. The new button Other Assets below it shows **all** other assets of your list with the same columns except Alerts 7D. CaSa loads these once a day after the last daily analysis, without alerts. A table with more than 20 assets comes in several pictures. Investment Risk and Company are no longer columns; `/analyse` shows both

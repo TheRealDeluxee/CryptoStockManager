@@ -279,6 +279,8 @@ You get these with the next stable version, or now with the test version.
 - The project has a new address on GitHub: GreenKnobit/CaSa. CaSa takes it over by itself, so that updates keep coming from the right place.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
 - The evening table has a new last column: how many alarms each asset had in the last seven days.
+- `/screening` first shows what you hold and watch. A button below it shows all other assets of your list. Prices are in the currency of the exchange.
+- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. You decide.
 
 </details>
 

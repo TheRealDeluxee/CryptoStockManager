@@ -107,7 +107,7 @@ Ideas that are only built when a test or a precondition allows it.
   Nothing changes without your confirmation.<br>
   Off by default. You decide.<br>
   Today **Strategy check (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
-  You give it to an AI yourself; an automatic answer is not built.
+  The Screening Guide (File, Beta) below `/screening` asks what is worth watching. You give both files to an AI yourself; an automatic answer is not built.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
   `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text, the
@@ -250,8 +250,9 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **One look for all pictures:** one font and one set of colours; the daily P&L says whether a position is
   above or below your target, the trading result shows realised, unrealised and total.
 - [x] **Light or dark pictures:** all charts and tables, switched with one tap in `/settings` → **Dark mode** or **Light mode**.
-- [x] **All assets in one table by sector:** in the evening, and with `/screening` at any time. A coloured dot marks what you hold. The evening table also counts the alarms of the last seven days. The Screening
-  Guide (File, Beta) below it lets an AI app say what stands out and what deserves a closer look.
+- [x] **Your assets in one table by sector:** what you hold and watch, in the evening and with `/screening` at any time; a button there shows all
+  other assets of your list. A coloured dot marks what you hold. A column counts the alarms of the last seven days. With the Screening Guide (File, Beta)
+  below `/screening` an AI app questions what you watch and proposes at most five changes.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
   `/strategy` show the difference.
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
