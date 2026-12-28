@@ -16,7 +16,7 @@ BINANCE = 'Binance (adapted), CC BY-NC-SA 4.0'
 BINANCE_LINKS = f"{_link('https://www.binance.com', 'Binance')} ({_link('https://creativecommons.org/licenses/by-nc-sa/4.0/', 'CC BY-NC-SA 4.0')})"
 YAHOO = _link('https://finance.yahoo.com', 'Yahoo Finance')
 # key: words in the picture. "Powered by CoinGecko" is the wording of CoinGecko's terms (4.3), which also ask for a font size of at least 10
-# without a unit: 10 points (style.SIZE.source), the others are smaller (the user, 28/12/2026); Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that
+# without a unit: 10 points (style.SIZE.source), for all sources (the user, 28/12/2026); Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that
 # the data were changed. The order is the order in the picture.
 SOURCES = {
     'yahoo': 'Source: Yahoo Finance',
@@ -67,9 +67,9 @@ def of_risk(message):
 
 
 def for_picture(keys):
-    """[(words, large)] for style.source_line, CoinGecko first and large. Yahoo stands there once."""
+    """The words for style.source_line, CoinGecko first. Yahoo stands there once."""
     keys = known(keys)
-    return [(SOURCES[key], key == 'coingecko') for key in sorted((key for key in keys if key != 'yahoo-risk' or 'yahoo' not in keys), key=lambda key: key != 'coingecko')]
+    return [SOURCES[key] for key in sorted((key for key in keys if key != 'yahoo-risk' or 'yahoo' not in keys), key=lambda key: key != 'coingecko')]
 
 
 def for_message(keys):

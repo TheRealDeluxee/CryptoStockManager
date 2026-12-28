@@ -45,8 +45,8 @@ words on the left. A minus is `−`, not a hyphen. A missing figure is `–`.
 ## Layout
 
 - **Tables** are 5.9 inches wide (1,180 pixels); each row has the same height in every table. Thin grey lines separate the rows.
-- **Head** (`style.banner`), the same in every picture: the logo at the top left (`style.logo`), the title at the right at half its height, below both a thin line that begins in the pink and blue of the logo and fades into the grey of the other lines. A small line below the title only for the daily P&L. A title that is too long is shortened with `…`.
-- **Foot:** below the last row some room, then the key in one line, below it the sources at the right in one line, small and in a quiet grey. When both fit side by side, they share one line (`style.join_foot`).
+- **Head** (`style.banner`), the same in every picture: the logo at the top left (`style.logo`), the title at the right at half its height, below both a thin line that begins in the pink and blue of the logo and fades into the grey of the other lines. A small line below the title for the portfolio of the daily P&L and the time spans of a chart. A title that is too long is shortened with `…`.
+- **Foot:** below the last row some room, then the key in one line, below it the sources at the right in one line, all in 10 points and in a pale grey. When both fit side by side, they share one line (`style.join_foot`).
 - **Page:** brilliant white or night blue, never transparent, one tone for the whole picture. Without a page Telegram would show another colour behind it.
 
 ## Kinds of pictures
@@ -69,8 +69,9 @@ This chart has rules of its own. Arrangement, sizes, indicators and texts stay a
   hard to tell from the white price line.
 - **Head and foot** (`style.chart_frame`) are the same in every chart: alarm, `/analyse`, hourly, yearly and demo. They stand outside of the finished
   chart, which keeps its size.
-  - Above: the logo and the name of the asset as the title. The name makes a chart that is passed on or saved clear without its message.
-  - Below, from the left edge of the price area: the time spans, small and grey, never shortened. Below them at the right the sources.
+  - Above: the logo and the name of the asset as the title, below the name the time spans, small and grey, never shortened. The name makes a chart
+    that is passed on or saved clear without its message.
+  - Below: at the right the sources.
 - No other decoration.
 
 ### Tables
@@ -151,7 +152,7 @@ mode. `classes.use_picture_mode` sets it in both processes; a drawing function a
 
 ## Where the data come from
 
-- `style.source_line` draws the sources at the bottom right in one line, separated by ` · `, CoinGecko first, in the role `quiet`.
+- `style.source_line` draws the sources at the bottom right in one line, separated by ` · `, CoinGecko first, all in one size, in the role `quiet`: pale, at least 3:1 on the page.
 - Its words and which sources to name come only from `data_sources.py`, never from the drawing function. A picture without market data and a sample picture with invented figures have no such line.
 - "Powered by CoinGecko" has size 10 (`SIZE.source`), as CoinGecko's terms ask; the other sources in the same line are smaller (`SIZE.chart`).
 

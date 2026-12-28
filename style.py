@@ -18,11 +18,11 @@ FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
 # The colours of the logo. The gradient is for the logo and the line below it only; the blue is also the colour of lines and bars.
 BRAND = SimpleNamespace(blue='#0081FD', purple='#C801FD', pink='#F00794', red='#FE2944')
 
-# One role = one meaning in both modes. Text roles reach a contrast of 4.5:1 on canvas and surface, lines 3:1 (tests).
+# One role = one meaning in both modes. Text roles reach a contrast of 4.5:1 on canvas and surface, lines and the quiet sources 3:1 (tests).
 LIGHT = SimpleNamespace(
     name='light',
     canvas='#F9FAFB', surface='#F9FAFB',             # brilliant white: the page; the plot area of a watched asset (the same tone)
-    ink='#343A42', muted='#5B6572', quiet='#6B7582', on_colour='#FFFFFF',   # figures and names; labels; the sources; text on a coloured tag
+    ink='#343A42', muted='#5B6572', quiet='#88919E', on_colour='#FFFFFF',   # figures and names; labels; the sources; text on a coloured tag
     rule='#DCE1E7', track='#E4E8EE',                 # thin separating lines; the empty part of a scale
     accent='#0081FD', focus='#0062BF',               # CaSa blue: lines and bars; text (Chart Activity)
     up='#087757', down='#BE3030', caution='#A3510B',  # gain, buy; loss, sale; below a target, situation downwards
@@ -36,7 +36,7 @@ LIGHT = SimpleNamespace(
 DARK = SimpleNamespace(
     name='dark',
     canvas='#0B1424', surface='#0B1424',             # night blue everywhere: two dark tones in one chart looked uneven
-    ink='#F0F3F7', muted='#BCC5D0', quiet='#8D99AA', on_colour='#121C28',
+    ink='#F0F3F7', muted='#BCC5D0', quiet='#748094', on_colour='#121C28',
     rule='#2C3A52', track='#2A3850',
     accent='#53ADFF', focus='#70BBFF',
     up='#67E3BF', down='#FF8A80', caution='#FFB46B',
@@ -50,7 +50,7 @@ DARK = SimpleNamespace(
 MODES = {'light': LIGHT, 'dark': DARK}
 
 # Points at the width of the picture; a phone shows a picture of WIDTH inches on about 375 pixels.
-SIZE = SimpleNamespace(title=11, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6, source=10)   # source: the smallest size CoinGecko allows for its name
+SIZE = SimpleNamespace(title=11, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6, source=10)   # source: all data sources; the smallest size CoinGecko allows for its name
 LINE = SimpleNamespace(rule=0.8, grid=0.6, price=1.5, second=1.0, thin=0.7, spark=1.3, pattern=3)
 DASH = SimpleNamespace(level=(0, (2, 2)), further=(0, (4, 3)))
 ALPHA = SimpleNamespace(band=0.17, profile=0.55, zone=0.13, weak_zone=0.08, average=0.7, further=0.7,
@@ -119,7 +119,7 @@ def fit(text, right, least=4):
 
 # The head and the foot of every picture (the user's draft, 28/12/2026). Inches: the logo, and from its top the line below it.
 # Rows of a table: the baseline of the heads below that line, the key below the last row, the sources below the key.
-BANNER = SimpleNamespace(logo=0.24, line=0.325, heads=0.82, key=0.8, sources=0.8, end=0.25)
+BANNER = SimpleNamespace(logo=0.24, line=0.325, heads=0.82, key=0.8, sources=0.85, end=0.25)
 
 
 def banner(fig, left, right, top, title, subtitle=''):
@@ -199,32 +199,26 @@ def key_line(ax, y, dots=(), counted=False, note=''):
 
 
 def source_line(fig, x, y, sources, place=None):
-    """Where the data come from: one line in a quiet grey that ends at x (at the bottom right in every picture), y: its middle.
-    sources: (words, large) from data_sources.for_picture, large: in the size CoinGecko asks for (SIZE.source), on the same baseline;
+    """Where the data come from: one line in a pale grey that ends at x (at the bottom right in every picture), y: its middle.
+    sources: the words from data_sources.for_picture, all in the size CoinGecko asks for (SIZE.source; the user, 28/12/2026);
     place: the coordinates of x and y (None: shares of the picture)."""
-    place, renderer = place or fig.transFigure, fig.canvas.get_renderer()
-    edge, middle = place.transform((x, y))
-    gap, baseline = 0.075 * fig.dpi, middle - 0.035 * fig.dpi   # gap: from a name to the middle of the dot
-    for number, (words, large) in enumerate(reversed(sources)):
-        if number:
-            fig.text(*place.inverted().transform((edge - gap, baseline)), '·', transform=place, fontsize=SIZE.chart, color=colours().quiet, ha='center', va='baseline', gid='source')
-            edge -= 2 * gap
-        shown = fig.text(*place.inverted().transform((edge, baseline)), words, transform=place, fontsize=SIZE.source if large else SIZE.chart,
-                         color=colours().quiet, ha='right', va='baseline', gid='source')
-        edge = shown.get_window_extent(renderer).x0
+    place = place or fig.transFigure
+    across, middle = place.transform((x, y))
+    if sources:
+        fig.text(*place.inverted().transform((across, middle - 0.035 * fig.dpi)), '  ·  '.join(sources), transform=place, fontsize=SIZE.source,
+                 color=colours().quiet, ha='right', va='baseline', gid='source')
 
 
 def join_foot(fig, *keys):
     """One line instead of two when there is room (the user, 28/12/2026): the sources move up beside the words of the foot. keys: what stands there
     (texts or legends). The room below becomes free: save() cuts it off."""
     renderer = fig.canvas.get_renderer()
-    sources, boxes = [text for text in fig.texts if text.get_gid() == 'source'], [key.get_window_extent(renderer) for key in keys]
-    if not sources or not boxes or min(text.get_window_extent(renderer).x0 for text in sources) < max(box.x1 for box in boxes) + 0.25 * fig.dpi:
+    line, boxes = next((text for text in fig.texts if text.get_gid() == 'source'), None), [key.get_window_extent(renderer) for key in keys]
+    if not line or not boxes or line.get_window_extent(renderer).x0 < max(box.x1 for box in boxes) + 0.25 * fig.dpi:
         return
-    place, baseline = sources[0].get_transform(), (boxes[-1].y0 + boxes[-1].y1) / 2 - 0.035 * fig.dpi
-    fig.free = (baseline - place.transform(sources[0].get_position())[1]) / fig.dpi   # inches
-    for text in sources:
-        text.set_y(place.inverted().transform((0, baseline))[1])
+    place, baseline = line.get_transform(), (boxes[-1].y0 + boxes[-1].y1) / 2 - 0.035 * fig.dpi
+    fig.free = (baseline - place.transform(line.get_position())[1]) / fig.dpi   # inches
+    line.set_y(place.inverted().transform((0, baseline))[1])
 
 
 def rule(ax, y):
@@ -335,16 +329,14 @@ def logo(fig, right, bottom, height=0.17, left=None):
     return start if left is None else last
 
 
-def chart_frame(fig, ax, name, words, sources=()):
+def chart_frame(fig, name, words, sources=()):
     """Head and foot of a price chart, outside of the finished drawing, which keeps its size and arrangement: above it the banner with the
-    name of the asset, below it words (the x label of ax) and at the right the sources. The picture is saved cut to its content."""
-    label, renderer = ax.xaxis.label, fig.canvas.get_renderer()
-    ax.set_xlabel(words, loc='left')
-    drawn = fig.get_tightbbox(renderer)   # inches
-    banner(fig, drawn.x0, drawn.x1, drawn.y1 + 0.15 + BANNER.line, name)
+    name of the asset and below the name words (the time spans; the user, 28/12/2026), below it at the right the sources. The picture is
+    saved cut to its content."""
+    drawn = fig.get_tightbbox(fig.canvas.get_renderer())   # inches
+    banner(fig, drawn.x0, drawn.x1, drawn.y1 + 0.15 + BANNER.line, name, words)
     wide, high = fig.get_size_inches()
-    source_line(fig, drawn.x1 / wide, (label.get_window_extent(renderer).y0 / fig.dpi - 0.17) / high, sources)
-    join_foot(fig, label)
+    source_line(fig, drawn.x1 / wide, (drawn.y0 - 0.2) / high, sources)
 
 
 def save(fig, path, tight=False):

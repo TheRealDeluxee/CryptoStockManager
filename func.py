@@ -3154,13 +3154,12 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
                 ax1.barh(edges[below:below + rows], widths, height=np.diff(edges[below:below + rows + 1]),
                          left=1 - widths, align='edge',  # no gaps, no edges
                          color=vp_colors, alpha=style.ALPHA.profile, linewidth=0, transform=trans, zorder=0)
-        # The time spans below the chart (the user's wish 20/12/2026, short): the shown line, and the zones and the
+        # The time spans below the name of the asset (the user's wish 20/12/2026, short): the shown line, and the zones and the
         # volume profile when they come from a longer history, e.g. "100 day chart in USD, 250 day zones and volume
         # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
         # the logo and the name of the asset above, the sources below follow at the end (style.chart_frame; the user, 28/12/2026)
         spans = span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
                            df.attrs.get('currency') if per_unit != 1.0 else None)
-        ax3.set_xlabel(spans, loc='left', fontsize=style.SIZE.chart, color=c.muted, labelpad=10)   # a little below the date marks
         # absolute prices on the right, next to the volume profile (the percentages stay on the left): in euro, a
         # stock quoted outside the euro in the currency of its exchange (the euro values are in the legend)
         ax1.tick_params(axis='y', right=True, labelright=True, labelsize=style.SIZE.chart, labelcolor=c.muted, length=2,
@@ -3421,7 +3420,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
             draw_phases(fig, ax1, df, profile_df if phase_df is None else phase_df)
-        style.chart_frame(fig, ax3, asset_name, spans, ds.for_picture(sources))
+        style.chart_frame(fig, asset_name, spans, ds.for_picture(sources))
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)

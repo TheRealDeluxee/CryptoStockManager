@@ -855,10 +855,10 @@ A chart pattern, with its name and the dashed neckline
 The prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price
 
 **Above the chart**<br>
-The logo of CaSa and the name of the asset
+The logo of CaSa and the name of the asset, below the name the time the chart shows, e.g. "100 day chart, 250 day zones and volume profile"
 
 **Small text below the chart**<br>
-The time the chart shows, e.g. "100 day chart, 250 day zones and volume profile", and at the right where the data come from
+Where the data come from
 
 #### The chart, step by step
 
@@ -875,7 +875,7 @@ look at the bands: S1 below and R1 above are the price areas where falls and ris
 the asset, the colour of the line shows at once whether the price is above or below your buy price.
 
 **In the example.** The price of 117 € lies 2.0 % above the average of the shown period, because the stock is not held. R1 at 128.7 € is the area
-where two rises ended. For a US stock the chart is in US dollars; the text below it then says "100 day chart in USD, …", and the euro values
+where two rises ended. For a US stock the chart is in US dollars; the text below its name then says "100 day chart in USD, …", and the euro values
 are in the legend.
 
 **When it can mislead.**
@@ -894,7 +894,7 @@ are in the legend.
 <details>
 <summary>Details of the chart: tags, zones, pattern, currencies, phases (beta)</summary>
 
-- **Text below the chart:** the name of the asset (a long one is shortened with …), the time the chart shows and, when longer, the time of the zones and the volume profile,
+- **Text above the chart:** the name of the asset (a long one is shortened with …), the time the chart shows and, when longer, the time of the zones and the volume profile,
   e.g. "100 day chart, 250 day zones and volume profile" (hourly charts in hours; the yearly chart: "250 day
   chart, zones and volume profile"). A stock quoted outside the euro also names the currency of its prices, e.g.
   "100 day chart in USD, …".
