@@ -68,7 +68,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 27/12
 - `/status` with the computer on top and the log open at the end (status.md, first entry): in beta 0.1.43b32; to see on the phone.
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
-- 2,406 tests pass (28/12/2026, eight processes).
+- 2,418 tests pass (28/12/2026, eight processes).
+- **Committed, in no release yet (28/12/2026):** one head and one foot for every picture, ratings below the price in the screening tables, T marks and a dot for the price in the charts (status.md, first entries). The log of the Pi with 0.1.47b6 is not checked yet: the share did not open, the user sends it through `/status`.
 - **In beta 0.1.47b6 (28/12/2026):** `/screening` with two buttons, the new Screening Guide, Daily Watchlist Screening, prices in the currency of the exchange, all assets in the Screening Guide file (status.md, first entries). To see on the Pi: how long the assets outside the Watchlist take, the button Other Assets, the page before the Guide starts.
 - **`/screening` and Screening Guide (28/12/2026):** (not used any more, for the spring cleaning: the columns Risk and Company in `func.create_table_image`) The Guide: five parts, at most five changes (status.md). `/screening` sends only Portfolio & Watchlist, with the buttons Other Assets (n) and Screening Guide below it (the user, 28/12/2026). Open: a block that switches or deletes several assets at once, only on the user's word.
 - New in beta 0.1.43b25: `comparison.md` without a rank for CaSa (status.md, "Readme rebuilt").

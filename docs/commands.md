@@ -178,7 +178,7 @@ table of the evening. Below it are two buttons:
 - **Other Assets (number):** the same table for all other assets you have saved. CaSa sends no alerts for them.
 - **🤖 Screening Guide (File, Beta):** a file for your AI app, always about the whole list.
 
-No asset stands in both tables. Both show the price in the currency of the exchange (crypto in euro), 30 days, P&L 1D, 7D and Chart Activity, the first one
+No asset stands in both tables. Both show the price in the currency of the exchange (crypto in euro), the ratings of the analysis, 30 days, P&L 1D, 7D and Chart Activity, the first one
 also Alerts 7D. They are grouped by sector and inside a group sorted by the change of the day. A table with more than 20 assets comes in several pictures.
 
 **[What each column means](alerts.md#daily-watchlist-screening)**, with an animation.

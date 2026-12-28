@@ -2127,6 +2127,8 @@ def other_row(item, full, details, at):
     if any(issue.code == 'stale' for issue in getattr(item.quality, 'issues', [])):   # an old price is no price of today
         row = {'Name': row['Name'], 'Type': row['Type']}
     quality, risk = details.get('quality'), details.get('risk')
+    if 'Piece [€]' in row:   # no price, no ratings
+        row['Ratings'] = details.get('bars')
     return {'at': at, 'row': {**row, 'Risk': risk['class'] if risk else None, 'Company': func.company_short(quality),
                               'Sector': (quality or {}).get('sector')}}
 
@@ -2184,7 +2186,7 @@ def screening_table(manager):
         for column in ('Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk'):
             others[column] = others[column].astype(float) if column in others else float('nan')
         table = pd.concat([table.astype(object), others.astype(object)], ignore_index=True) if len(table) else others
-        for column in ('Quote', 'Own', 'Situation', 'Company', 'Sector'):   # a gap is None, as in the rows above
+        for column in ('Quote', 'Own', 'Situation', 'Company', 'Sector', 'Ratings'):   # a gap is None, as in the rows above
             table[column] = table[column].astype(object).where(table[column].notna(), None) if column in table else None
         for column in ('Piece [€]', '1d P&L [%]', '7d P&L [%]', 'Chart Activity', 'Risk'):
             table[column] = table[column].astype(float)
@@ -2328,8 +2330,11 @@ def alert_counts(manager, table):
 
 
 def watchlist_table(manager, frame):
-    """The rows of the Watchlist and of what is held as the table of the evening and the first one of /screening show them: with the alarms of seven days and the small price line. Changes and returns frame."""
+    """The rows of the Watchlist and of what is held as the table of the evening and the first one of /screening show them: with the alarms of seven days, the ratings
+    (none in results of CaSa up to 0.1.47b6) and the small price line. Changes and returns frame."""
     frame['Alerts'] = alert_counts(manager, frame)
+    bars = {name: entry.get('bars') for part in getattr(manager, 'daily_ratings', {}).values() for name, entry in part.items()}
+    frame['Ratings'] = pd.Series([bars.get(name) if there else None for name, there in zip(frame['Name'], frame['Piece [€]'].notna())], index=frame.index, dtype=object)
     lines = {name: closes for part in getattr(manager, 'daily_lines', {}).values() for name, closes in part.items()}
     if any(lines.values()):   # right after an update from 0.1.43b16 or older there are none until the next analysis
         frame['Closes'] = frame['Name'].map(lines).where(frame['Piece [€]'].notna(), None)   # no price: no line either
@@ -2766,7 +2771,7 @@ class CryptoStockManager:
         self.daily_quotes = {}   # 'crypto', 'stocks' -> {name: {'price', 'currency', 'day' in %}} in the currency of the exchange, None in euro
         self.daily_others = {}   # (type, symbol lower) of an asset outside the daily analysis -> {'at': time, 'row': its row for /screening or None}
         self.others_open, self.others_at = [], None   # those still to load (load_others_step), one per turn of the main loop
-        self.daily_ratings = {}   # 'crypto', 'stocks' -> {name: {'risk': class, 'company': func.company_short}}
+        self.daily_ratings = {}   # 'crypto', 'stocks' -> {name: {'risk': class, 'company': func.company_short, 'bars': (green, yellow, red)}}
         # Daily closing prices per asset from the last daily analysis, for the P&L chart.
         # Kept when assets are reloaded and on days without stock analysis (weekend).
         self.daily_prices = {}   # (type, symbol lower) -> price per day

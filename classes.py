@@ -350,6 +350,8 @@ class CryptoStock:
                                                                             live=self.live, risk=risk, risk_note=risk_note,
                                                                             found_situation=self.state.situation, phase=self.state.phase,
                                                                             situations=self.state.situations, late_loss=late_loss)
+        if data_type == '100d':   # the green, yellow and red bars of the figures, for the screening tables
+            self.ratings['bars'] = (self.state.tech_indicators or {}).get('bars')
         alarms_filter = func.filter(alarms, self.state)
         if self.quality.blocks('today') and alarms_filter:   # an old price is no reason for an alarm today
             func.log_print(f"{self.symbol} ({data_type}): {len(alarms_filter)} alarm(s) not sent - "

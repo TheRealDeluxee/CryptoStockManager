@@ -15,17 +15,17 @@ COINGECKO = _link('https://www.coingecko.com/en/api', 'Powered by CoinGecko')
 BINANCE = 'Binance (adapted), CC BY-NC-SA 4.0'
 BINANCE_LINKS = f"{_link('https://www.binance.com', 'Binance')} ({_link('https://creativecommons.org/licenses/by-nc-sa/4.0/', 'CC BY-NC-SA 4.0')})"
 YAHOO = _link('https://finance.yahoo.com', 'Yahoo Finance')
-# key: (words in the picture, large). large: CoinGecko's terms (4.3) ask for a font size of at least 10. "Powered by CoinGecko" is the
-# wording of these terms; Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that
+# key: words in the picture. "Powered by CoinGecko" is the wording of CoinGecko's terms (4.3), which also ask for a font size of at least 10
+# without a unit: 10 points (style.SIZE.source), the others are smaller (the user, 28/12/2026); Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that
 # the data were changed. The order is the order in the picture.
 SOURCES = {
-    'yahoo': ('Source: Yahoo Finance', False),
-    'coingecko': ('Powered by CoinGecko', True),
-    'binance-profile': (f'Volume profile: {BINANCE}', False),
-    'binance-candles': (f'Candles: {BINANCE}', False),
-    'binance-both': (f'Candles, volume profile: {BINANCE}', False),
-    'binance': (f'Source: {BINANCE}', False),   # the hourly chart on request: every value
-    'yahoo-risk': ('Risk: Yahoo Finance', False),   # the Investment Risk rests on five years; for coins CoinGecko's free data have one
+    'yahoo': 'Source: Yahoo Finance',
+    'coingecko': 'Powered by CoinGecko',
+    'binance-profile': f'Volume profile: {BINANCE}',
+    'binance-candles': f'Candles: {BINANCE}',
+    'binance-both': f'Candles, volume profile: {BINANCE}',
+    'binance': f'Source: {BINANCE}',   # the hourly chart on request: every value
+    'yahoo-risk': 'Risk: Yahoo Finance',   # the Investment Risk rests on five years; for coins CoinGecko's free data have one
 }
 NAMES = {'yahoo': 'Yahoo Finance', 'coingecko': 'Powered by CoinGecko', 'alternative': 'Alternative.me',
          'ofr': 'U.S. Office of Financial Research'}   # in a file for an AI
@@ -67,9 +67,9 @@ def of_risk(message):
 
 
 def for_picture(keys):
-    """[(words, large)] for style.source_line. Yahoo stands there once."""
+    """[(words, large)] for style.source_line, CoinGecko first and large. Yahoo stands there once."""
     keys = known(keys)
-    return [SOURCES[key] for key in keys if key != 'yahoo-risk' or 'yahoo' not in keys]
+    return [(SOURCES[key], key == 'coingecko') for key in sorted((key for key in keys if key != 'yahoo-risk' or 'yahoo' not in keys), key=lambda key: key != 'coingecko')]
 
 
 def for_message(keys):

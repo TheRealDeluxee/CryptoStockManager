@@ -3157,7 +3157,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
         # The time spans below the chart (the user's wish 20/12/2026, short): the shown line, and the zones and the
         # volume profile when they come from a longer history, e.g. "100 day chart in USD, 250 day zones and volume
         # profile"; a stock quoted outside the euro: the currency of the prices (axis and line), the euro in the legend
-        # the name of the asset before it and the logo on the right follow at the end (style.chart_foot; the user, 25/12/2026)
+        # the logo and the name of the asset above, the sources below follow at the end (style.chart_frame; the user, 28/12/2026)
         spans = span_title(len(df), data_type, sr_zones, profile_df, len(source) if 'Volume' in source else None,
                            df.attrs.get('currency') if per_unit != 1.0 else None)
         ax3.set_xlabel(spans, loc='left', fontsize=style.SIZE.chart, color=c.muted, labelpad=10)   # a little below the date marks
@@ -3346,12 +3346,15 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
             ax1.plot(x, df['Price'], label='Price', color=c.price, linewidth=style.LINE.price)
         ax1.plot(x, df['Fast EMA'], label='Fast EMA', linestyle=':', color=c.up, alpha=style.ALPHA.average)
         ax1.plot(x, df['Slow EMA'], label='Slow EMA', linestyle=':', color=c.down, alpha=style.ALPHA.average)
-        large, small = (6, 5) if candles else (10, 7)   # smaller marks: they would hide the candles
+        if not candles:   # the price now, in the colour of its line; it would hide the last candle
+            now = df['Price'].iloc[-1]
+            ax1.plot(x.iloc[-1], now, 'o', markersize=style.MARK.now, markeredgewidth=0, color=c.down if own and now < zero_line else c.price, zorder=5, label='Now')
+        cross = style.MARK.small_cross if candles else style.MARK.cross   # smaller marks: they would hide the candles
         if pattern is None:   # with a chart pattern: no turning points and max/min, the pattern is easier to see
-            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=large, color=c.up, label='Buy')
-            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=large, color=c.down, label='Sell')
-            ax1.plot(x[df['HighP']==1],      df.loc[df['HighP']==1, 'Fast EMA'], 'o', markersize=small, color=c.down, label='Max')   # 100-value maximum
-            ax1.plot(x[df['LowP']==1],       df.loc[df['LowP']==1,  'Fast EMA'], 'o', markersize=small, color=c.up, label='Min')   # 100-value minimum
+            ax1.plot(x[df['Position']== 1.0], df.loc[df['Position']== 1.0, 'Fast EMA'], '^',  markersize=cross, color=c.up, label='Buy')
+            ax1.plot(x[df['Position']==-1.0], df.loc[df['Position']==-1.0, 'Fast EMA'], 'v',  markersize=cross, color=c.down, label='Sell')
+            style.extreme(ax1, x[df['HighP']==1], df.loc[df['HighP']==1, 'Fast EMA'], True, candles)    # 100-value maximum
+            style.extreme(ax1, x[df['LowP']==1], df.loc[df['LowP']==1, 'Fast EMA'], False, candles)     # 100-value minimum
 
         if candles:
             pass   # the percentage axis has no line of its own
@@ -3418,7 +3421,7 @@ def plot_and_save(df, symbol, data_type, zero_line=None, sr_zones=None, pattern=
 
         if beta_phases and data_type == '100d':   # [beta] phases = yes: the band above the price (phases.py)
             draw_phases(fig, ax1, df, profile_df if phase_df is None else phase_df)
-        style.chart_foot(fig, ax3, asset_name, spans, ds.for_picture(sources))
+        style.chart_frame(fig, ax3, asset_name, spans, ds.for_picture(sources))
 
     #-------------Save
         os.makedirs(output_dir, exist_ok=True)
@@ -5886,6 +5889,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
             short += (f" {'Falling' if vchange < 0 else 'Weak'} trading volume makes the {move} less convincing.")
     summary = (html.escape(short, quote=False) + "\n\n" if short else '') + head
     table = f"<pre>{html.escape(chr(10).join(numbered))}</pre>"
+    bars = tuple(sum(PERCENTILE_COLOURS[tone] in one for one in table_rows) for tone in (1, 0, -1))   # lines with a green, yellow, red bar
     for block in blocks:   # the short form of the block Situation only when the message would get too long
         described = "<b>What do these indicators mean?</b>\n\n" + "\n\n".join(lines_text + ([block] if block else []))
         message = f"{summary}\n\n{table}\n<blockquote expandable>{described}</blockquote>"
@@ -5900,7 +5904,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
             'volume': price5 > 0 and push > 0 and flow < 0}
     # score: the number for the alarms, also with a short history; direction: 1 up, -1 down, 0 unclear
     return {'learn': {topic for topic, yes in fits.items() if yes}, 'score': score, 'activity': activity, 'direction': direction,
-            'situation': found, 'quantiles': quantiles, 'message': message, 'texts': {'pattern': pattern_text}}
+            'situation': found, 'quantiles': quantiles, 'message': message, 'bars': bars, 'texts': {'pattern': pattern_text}}
 
 
 # Alarm and info switches (config.ini [alerts], see classes.read_alert_settings)
@@ -6033,7 +6037,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
     # the class in the head (analysis_details), the comparison and the largest fall in the folded part
     details['message'] = with_folded(details['message'], risk_folded(risk))
     score = details['score']
-    tech_indicators = details['quantiles']
+    tech_indicators = {**details['quantiles'], 'bars': details['bars']}
     current_EMA_diff_pct = (df['Fast EMA'].iloc[-1] - df['Slow EMA'].iloc[-1]) / df['Slow EMA'].iloc[-1] * 100
     yesterday_EMA_diff_pct = (df['Fast EMA'].iloc[-2] - df['Slow EMA'].iloc[-2]) / df['Slow EMA'].iloc[-2] * 100
 
@@ -6310,10 +6314,12 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
     """Daily screening: by sector (table_groups), in a group sorted by 1d P&L. Column Closes: the last closes as a small line.
     With the columns Risk and Company (/screening) these two stand there instead. Column Own: the dot before an own position.
     Column Alerts: the alarms of the last seven days, at the right end. Column Quote: the price as text in the currency of its exchange,
-    None in euro."""
+    None in euro. Column Ratings: how many lines of the analysis have a green, a yellow, a red bar (analysis_details), in the line below the
+    price; None without a count, and without any count the column has neither head nor key."""
     c, groups, ratings, HEAD = style.colours(), table_groups(df), 'Company' in df, 0.68
     at = {'name': 0.027, 'price': 0.45, 'line': (0.495, 0.665), 'd1': 0.80, 'd7': 0.895, 'activity': 1.0}
-    heads = [(at['name'], 'left', 'Name')]
+    heads = [(at['name'], 'left', 'Name / Situation')]
+    counted = [count for count in df.get('Ratings', ()) if isinstance(count, (tuple, list))]
     if ratings:
         at.update(price=0.41, d1=0.535, d7=0.63, risk=0.69, company=0.735)
         heads += [(at['risk'], 'center', 'Risk'), (at['company'], 'left', 'Company')]
@@ -6323,11 +6329,13 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
             heads.append((at['alerts'], 'right', 'Alerts\n7D'))
         if 'Closes' in df:
             heads.append((sum(at['line']) / 2, 'center', '30 days'))
-    heads += [(at['price'], 'right', 'Price'), (at['d1'], 'right', 'P&L 1D'), (at['d7'], 'right', '7D'), (at['activity'], 'right', 'Chart\nActivity')]
+    heads += [(at['price'], 'right', 'Price / Ratings' if counted else 'Price'), (at['d1'], 'right', 'P&L 1D'), (at['d7'], 'right', '7D'), (at['activity'], 'right', 'Chart\nActivity')]
     rows = len(df) + HEAD * sum(name is not None for name, _ in groups)
     own = set(df['Own'].dropna()) if 'Own' in df else set()
     weak = ratings and any(isinstance(company, (tuple, list)) and company[2] for company in df['Company'])
-    fig, ax, top = style.table(rows, title, heads, subtitle, sources=ds.for_picture(sources), key=bool(own) or weak)
+    fig, ax, top = style.table(rows, title, heads, subtitle, sources=ds.for_picture(sources), key=bool(own) or weak or bool(counted))
+    key_y = style.key_place(top, rows)
+    widths = style.count_widths(ax, counted) if counted else None
     renderer, S = fig.canvas.get_renderer(), style.SIZE
 
     def cell(x, y, text, size=S.body, color=c.ink, align='right', weight='normal'):
@@ -6344,8 +6352,10 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
                 style.rule(ax, top)
             top += 1
             quote = row.get('Quote')
-            price = cell(at['price'], y, '–' if pd.isna(row['Piece [€]']) else quote if isinstance(quote, str) else format_euro(row['Piece [€]']))
+            count = row.get('Ratings') if isinstance(row.get('Ratings'), (tuple, list)) else None   # without a count the price stays where it is in every row
+            price = cell(at['price'], y - 0.17 * bool(counted), '–' if pd.isna(row['Piece [€]']) else quote if isinstance(quote, str) else format_euro(row['Piece [€]']))
             right = price.get_window_extent(renderer).x0 - 14
+            under = right if count is None else style.counts(ax, at['price'], y + 0.2, count, widths) - 14   # the end of the line below the name
             style.fit(cell(at['name'], y - 0.17, str(row['Name']), S.name, align='left', weight='bold'), right)
             if isinstance(row.get('Own'), str):
                 ax.plot(0.009, y - 0.17, 'o', markersize=style.MARK.dot, markeredgewidth=0, color=getattr(c, OWN_ROLES[row['Own']]))
@@ -6354,11 +6364,11 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
             if isinstance(found, dict):   # direction: up blue, down orange, undecided grey
                 end = ax.transData.inverted().transform((kind.get_window_extent(renderer).x1, 0))[0]
                 tail = f" {found['percent']}%" if found.get('percent') is not None else ''
-                words = f" · {situation_name({**found, 'percent': None})}"
-                below = cell(end, y + 0.2, words + tail, S.small, c.focus if found['direction'] > 0 else c.caution if found['direction'] < 0 else c.muted, 'left')
-                while len(words) > 12 and below.get_window_extent(renderer).x1 > right:
-                    words = words[:-1]
-                    below.set_text(words.rstrip() + '…' + tail)
+                label = f" · {situation_name({**found, 'percent': None})}"
+                below = cell(end, y + 0.2, label + tail, S.small, c.focus if found['direction'] > 0 else c.caution if found['direction'] < 0 else c.muted, 'left')
+                while len(label) > 12 and below.get_window_extent(renderer).x1 > under:
+                    label = label[:-1]
+                    below.set_text(label.rstrip() + '…' + tail)
             if ratings:
                 risk, company = row['Risk'], row['Company']
                 cell(at['risk'], y, '–' if pd.isna(risk) else f'{int(risk)}/7', color=c.risk, align='center')
@@ -6377,10 +6387,9 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
             activity = 0 if pd.isna(row['Chart Activity']) else int(row['Chart Activity'])
             color, weight = style.activity(activity)
             cell(at['activity'], y, '–' if pd.isna(row['Chart Activity']) else f'{activity}/{ACTIVITY_MAX}', color=color, weight=weight)
-    # the key of the dots and the star stands in the picture, not in the message below it (the user, 26/12/2026)
-    known = [(c.up, f'above +{OWN_BAND:g} %'), (c.middle, 'in between'), (c.down, f'below −{OWN_BAND:g} %')]
-    style.table_key(ax, top + 0.5, 'Your total P&L', known * bool(own) + [(c.muted, 'unknown')] * ('grey' in own),
-                    '* Weak balance sheet' if weak else '')
+    # the key of the dots and the counts stands in the picture, not in the message below it (the user, 26/12/2026)
+    dots = [(c.up, f'> +{OWN_BAND:g}%'), (c.middle, f'−{OWN_BAND:g}% to +{OWN_BAND:g}%'), (c.down, f'< −{OWN_BAND:g}%')] * bool(own)
+    style.key_line(ax, key_y, dots + [(c.muted, 'unknown')] * ('grey' in own), bool(counted), '* Weak balance sheet' * weak)
     style.save(fig, output_path)
 
 TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L
@@ -6604,7 +6613,6 @@ def create_pnl_chart(weekly, output_path, title='', sources=()):
     fig, ax = plt.subplots(figsize=(style.WIDTH, 4.5))
     fig.patch.set_facecolor(c.canvas)
     ax.set_facecolor(c.canvas)
-    fig.text(0.03, 0.94, title, fontsize=style.SIZE.title, color=DARK, fontweight='bold', va='center')
     # the three figures; "≈": the open positions are valued at the last price and not sold yet
     figures = (('Realised', realized.sum(), False), ('Unrealised · if sold today', open_change, True),
                ('Total', realized.sum() + open_change, bool(open_parts)))
@@ -6674,20 +6682,22 @@ def create_pnl_chart(weekly, output_path, title='', sources=()):
     fig.legend(handles=handles, loc='lower left', bbox_to_anchor=(0.012, 0.012), ncol=3, fontsize=style.SIZE.small, columnspacing=1.2,
                frameon=False, handlelength=1.2, labelcolor=GREY)
     fig.subplots_adjust(top=0.71, left=0.13, right=0.97, bottom=0.155)
-    style.logo(fig, 1 - style.MARGIN / style.WIDTH, 0.035)
-    if sources:   # one more line at the bottom, everything above it keeps its size and place
-        more, high = 0.24, fig.get_figheight()
-        fig.set_figheight(high + more)
-        for part in fig.texts:
-            part.set_y((part.get_position()[1] * high + more) / (high + more))
-        for line in fig.lines:
-            line.set_ydata([(y * high + more) / (high + more) for y in line.get_ydata()])
-        for axes in fig.axes:
-            box = axes.get_position()
-            axes.set_position([box.x0, (box.y0 * high + more) / (high + more), box.width, box.height * high / (high + more)])
-        for legend in fig.legends:
-            legend.set_bbox_to_anchor((0.012, (0.012 * high + more) / (high + more)), transform=fig.transFigure)
-        style.source_line(fig, 0.03, 0.12 / (high + more), ds.for_picture(sources))
+    # room for the head and the sources: everything between them keeps its size and place
+    shown, high = ds.for_picture(sources), fig.get_figheight()
+    above, below = 0.27, 0.27 * bool(shown)
+    total = high + above + below
+    fig.set_figheight(total)
+    for part in fig.texts:
+        part.set_y((part.get_position()[1] * high + below) / total)
+    for line in [*fig.lines, *(part for part in fig.artists if isinstance(part, plt.Line2D))]:
+        line.set_ydata([(y * high + below) / total for y in line.get_ydata()])
+    for axes in fig.axes:
+        box = axes.get_position()
+        axes.set_position([box.x0, (box.y0 * high + below) / total, box.width, box.height * high / total])
+    for legend in fig.legends:
+        legend.set_bbox_to_anchor((0.012, (0.012 * high + below) / total), transform=fig.transFigure)
+    style.banner(fig, style.MARGIN, style.WIDTH - style.MARGIN, total - style.MARGIN, title)
+    style.source_line(fig, 1 - style.MARGIN / style.WIDTH, 0.22 / total, shown)
     style.save(fig, output_path)
 
 
@@ -6699,8 +6709,8 @@ def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
     fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (TARGET, 'right', 'Target'),
                                                   (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle,
                               sources=ds.for_picture(sources), key=True)
-    style.share_key(ax, LEFT, 1.26)
-    ax.text(0, top + len(rows) + 0.55, 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center')
+    style.share_key(ax, LEFT, top - 0.29)
+    ax.text(0, style.key_place(top, len(rows)), 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center')
     limit = ax.transData.transform((LEFT - 0.02, 0))[0]
     most = max([value for row in rows for value in row[1:] if value] + [1])
     for i, (name, target, now) in enumerate(rows):

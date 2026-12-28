@@ -182,7 +182,7 @@ Every alarm, info and `/analyse` comes with a chart of the last 100 days, made f
 | Bollinger Bands | The usual range of the price around its 20-day average |
 | Bars on the right | Volume profile: at which prices most was traded |
 | Chart pattern | Double or triple top and bottom, head and shoulders, with the line the price must break |
-| Triangles and dots | Crossovers of the two averages, and the 100-day high and low |
+| Triangles and T marks | Crossovers of the two averages, and the 100-day high and low |
 
 The button **Yearly chart** below `/analyse` shows 250 days, **Hourly chart** the last 100 hours as candles. How to read a chart, with a picture and an animation
 that builds it step by step: [The chart](alerts.md#the-chart).

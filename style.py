@@ -9,18 +9,19 @@ import numpy as np
 from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Polygon, Rectangle
+from matplotlib.path import Path
 
 FONT = 'Inter'   # part of CaSa (folder fonts), so that Windows and the Raspberry Pi draw the same letters
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
 
-# The colours of the logo. The gradient is for the logo only; the blue is also the colour of lines and bars.
+# The colours of the logo. The gradient is for the logo and the line below it only; the blue is also the colour of lines and bars.
 BRAND = SimpleNamespace(blue='#0081FD', purple='#C801FD', pink='#F00794', red='#FE2944')
 
 # One role = one meaning in both modes. Text roles reach a contrast of 4.5:1 on canvas and surface, lines 3:1 (tests).
 LIGHT = SimpleNamespace(
     name='light',
     canvas='#F9FAFB', surface='#F9FAFB',             # brilliant white: the page; the plot area of a watched asset (the same tone)
-    ink='#343A42', muted='#5B6572', on_colour='#FFFFFF',   # figures and names; labels; text on a coloured tag
+    ink='#343A42', muted='#5B6572', quiet='#6B7582', on_colour='#FFFFFF',   # figures and names; labels; the sources; text on a coloured tag
     rule='#DCE1E7', track='#E4E8EE',                 # thin separating lines; the empty part of a scale
     accent='#0081FD', focus='#0062BF',               # CaSa blue: lines and bars; text (Chart Activity)
     up='#087757', down='#BE3030', caution='#A3510B',  # gain, buy; loss, sale; below a target, situation downwards
@@ -34,7 +35,7 @@ LIGHT = SimpleNamespace(
 DARK = SimpleNamespace(
     name='dark',
     canvas='#0B1424', surface='#0B1424',             # night blue everywhere: two dark tones in one chart looked uneven
-    ink='#F0F3F7', muted='#BCC5D0', on_colour='#121C28',
+    ink='#F0F3F7', muted='#BCC5D0', quiet='#8D99AA', on_colour='#121C28',
     rule='#2C3A52', track='#2A3850',
     accent='#53ADFF', focus='#70BBFF',
     up='#67E3BF', down='#FF8A80', caution='#FFB46B',
@@ -53,7 +54,9 @@ LINE = SimpleNamespace(rule=0.8, grid=0.6, price=1.5, second=1.0, thin=0.7, spar
 DASH = SimpleNamespace(level=(0, (2, 2)), further=(0, (4, 3)))
 ALPHA = SimpleNamespace(band=0.17, profile=0.55, zone=0.13, weak_zone=0.08, average=0.7, further=0.7,
                         level=0.6, strong=0.9, volume=0.7, open=0.3)   # open: a result that is not final yet
-MARK = SimpleNamespace(dot=5, star=12)  # an own position; the breakout of a chart pattern
+# an own position; the breakout of a chart pattern; in a price chart (the user, 28/12/2026): the crossover of the averages, their highest and
+# lowest value (a T, its lines as thick as bar) and the price now. small_...: between candles
+MARK = SimpleNamespace(dot=5, star=12, cross=7.5, extreme=12, bar=2.1, now=6.5, small_cross=5, small_extreme=9, small_bar=1.6)
 WIDTH, MARGIN, ROW = 5.9, 0.17, 0.335   # inches: a table, its edge, one row of two lines
 DPI = 200                               # 1,180 pixels for a table: Telegram scales down above 1,280
 SPARK_FLOOR = 0.04                      # a small price line shows at least 4 % of height, so a calm ETF looks calm
@@ -113,37 +116,101 @@ def fit(text, right, least=4):
     return text
 
 
+# The head and the foot of every picture (the user's draft, 28/12/2026). Inches: the logo, and from its top the line below it.
+# Rows of a table: the baseline of the heads below that line, the key below the last row, the sources below the key.
+BANNER = SimpleNamespace(logo=0.34, line=0.435, heads=0.82, key=0.8, sources=0.8, end=0.25)
+
+
+def banner(fig, left, right, top, title, subtitle=''):
+    """The head of a picture between left and right, from top downwards, in inches of fig: the logo at the left, the title at the right beside
+    it (subtitle small below the title) and a line that fades from the colours of the logo into that of the other lines. A long title is shortened."""
+    c, (wide, high) = colours(), fig.get_size_inches()
+    end = logo(fig, None, (top - BANNER.logo) / high, BANNER.logo, left=left / wide)
+    middle = top - BANNER.logo / 2
+    name = fig.text(right / wide, (middle + 0.07 * bool(subtitle)) / high, title, fontsize=SIZE.title, fontweight='bold', color=c.ink, ha='right', va='center', parse_math=False)
+    shown, edge = title, fig.transFigure.transform((end, 0))[0] + 0.15 * fig.dpi
+    while len(shown) > 4 and name.get_window_extent(fig.canvas.get_renderer()).x0 < edge:
+        shown = shown[:-1].rstrip()
+        name.set_text(shown + '…')
+    if subtitle:
+        fig.text(right / wide, (middle - 0.12) / high, subtitle, fontsize=SIZE.small, color=c.muted, ha='right', va='center')
+    ax = fig.add_axes([left / wide, (top - BANNER.line) / high, (right - left) / wide, 0.012 / high], label='accent')
+    ax.axis('off')
+    fade = LinearSegmentedColormap.from_list('accent', [(0, BRAND.pink), (0.1, BRAND.pink), (0.2, BRAND.blue), (0.32, BRAND.blue), (0.55, c.rule), (1, c.rule)])
+    ax.imshow(np.linspace(0, 1, 512).reshape(1, -1), cmap=fade, aspect='auto')
+
+
 def table(rows, title, columns, subtitle='', width=WIDTH, sources=(), key=False):
-    """An empty table with title, column heads and logo -> (fig, ax, y of the upper edge of the first row). x runs from 0 to 1,
+    """An empty table with head (banner), column heads and foot -> (fig, ax, y of the upper edge of the first row). x runs from 0 to 1,
     y downwards in rows; every row has the same height in every table. columns: (x, alignment, text). sources: where the data come
-    from (data_sources.for_picture), at the bottom left beside the logo; key=True: below the key of the table, one line lower."""
-    c = colours()
-    height = rows + 2.45 + (0.5 if sources and key else 0)   # title, heads, foot
+    from (data_sources.for_picture), at the bottom right. key=True: room for the line of the key above them, at key_place."""
+    c, B = colours(), BANNER
+    heads = B.line / ROW + B.heads + 0.3 * any('\n' in text for _, _, text in columns)   # baseline of the column heads
+    top = heads + 0.29
+    height = top + rows + 0.05 + B.key * bool(key) + (B.sources if key else B.key) * bool(sources) + B.end
     fig = plt.figure(figsize=(width, height * ROW + 2 * MARGIN), facecolor=c.canvas)
-    ax = fig.add_axes([MARGIN / width, MARGIN / fig.get_figheight(), 1 - 2 * MARGIN / width, 1 - 2 * MARGIN / fig.get_figheight()])
+    high = fig.get_figheight()
+    ax = fig.add_axes([MARGIN / width, MARGIN / high, 1 - 2 * MARGIN / width, 1 - 2 * MARGIN / high])
     ax.set(xlim=(0, 1), ylim=(height, 0))
     ax.axis('off')
-    ax.text(0, 0.32, title, fontsize=SIZE.title, fontweight='bold', color=c.ink, va='center')
-    ax.text(1, 0.36, subtitle, fontsize=SIZE.small, color=c.muted, ha='right', va='center')
+    banner(fig, MARGIN, width - MARGIN, high - MARGIN, title, subtitle)
     for x, align, text in columns:
         for line, words in enumerate(reversed(text.split('\n'))):   # baseline: heads with and without a "p" stand on one line
-            ax.text(x, 1.26 - line * 0.36, words, fontsize=SIZE.small, fontweight='bold', color=c.muted, ha=align, va='baseline')
-    rule(ax, 1.55)
-    rule(ax, rows + 1.6)
-    logo(fig, 1 - MARGIN / width, MARGIN / fig.get_figheight())
-    if sources:
-        source_line(fig, 0, height - 0.29, sources, ax.transData)
-    return fig, ax, 1.55
+            ax.text(x, heads - line * 0.36, words, fontsize=SIZE.small, fontweight='bold', color=c.muted, ha=align, va='baseline')
+    rule(ax, top)
+    rule(ax, top + rows + 0.05)
+    source_line(fig, 1, key_place(top, rows) + B.sources * bool(key), sources, ax.transData)
+    return fig, ax, top
+
+
+def key_place(top, rows):
+    """y of the key of a table, the first line of its foot."""
+    return top + rows + 0.05 + BANNER.key
+
+
+def key_line(ax, y, dots=(), counted=False, note=''):
+    """The keys of a screening table in one line: at the left "Your total P&L" with its dots (colour, words), at the right the key of the
+    counts (counted), a quiet upright line between the two. One alone begins at the left edge. note: a sign and its meaning, at the end of the left part."""
+    c, renderer = colours(), ax.figure.canvas.get_renderer()
+
+    def put(parts, x):   # parts: (text, colour, bold, colour of the dot before it, gap behind it) -> the right end
+        end = x
+        for text, colour, bold, dot, gap in parts:
+            if dot:
+                ax.plot(x + 0.004, y, 'o', markersize=MARK.dot, markeredgewidth=0, color=dot)
+                x += 0.018
+            shown = ax.text(x, y, text, fontsize=SIZE.small, fontweight='bold' if bold else 'normal', color=colour, va='center')
+            end = ax.transData.inverted().transform((shown.get_window_extent(renderer).x1, 0))[0]
+            x = end + gap
+        return end
+    left = [('Your total P&L', c.muted, True, None, 0.022)] * bool(dots) + [(text, c.muted, False, colour, 0.018) for colour, text in dots]
+    left += [(note, c.muted, False, None, 0)] * bool(note)
+    end = put(left, 0)
+    if not counted:
+        return
+    before = len(ax.texts)
+    width = put([('Ratings', c.muted, True, None, 0.022), ('Positive', c.up, False, None, 0.012), ('·', c.muted, False, None, 0.012),
+                 ('Neutral', c.muted, False, None, 0.012), ('·', c.muted, False, None, 0.012), ('Negative', c.down, False, None, 0)], 0)
+    if left:
+        for text in ax.texts[before:]:
+            text.set_x(text.get_position()[0] + 1 - width)
+        ax.plot([(end + 1 - width) / 2] * 2, [y - 0.22, y + 0.22], color=c.rule, linewidth=LINE.rule)
 
 
 def source_line(fig, x, y, sources, place=None):
-    """Where the data come from, small and grey in one line from x to the right, y: its baseline. sources: (words, large) as from
-    data_sources.for_picture; place: the coordinates of x and y (None: shares of the picture)."""
+    """Where the data come from: one line in a quiet grey that ends at x (at the bottom right in every picture), y: its middle.
+    sources: (words, large) from data_sources.for_picture, large: in the size CoinGecko asks for (SIZE.source), on the same baseline;
+    place: the coordinates of x and y (None: shares of the picture)."""
     place, renderer = place or fig.transFigure, fig.canvas.get_renderer()
-    for number, (words, large) in enumerate(sources):
-        for text, size in ((('  ·  ', SIZE.chart),) if number else ()) + ((words, SIZE.source if large else SIZE.chart),):
-            shown = fig.text(x, y, text, transform=place, fontsize=size, color=colours().muted, ha='left', va='baseline')
-            x = place.inverted().transform((shown.get_window_extent(renderer).x1, 0))[0]
+    edge, middle = place.transform((x, y))
+    gap, baseline = 0.075 * fig.dpi, middle - 0.035 * fig.dpi   # gap: from a name to the middle of the dot
+    for number, (words, large) in enumerate(reversed(sources)):
+        if number:
+            fig.text(*place.inverted().transform((edge - gap, baseline)), '·', transform=place, fontsize=SIZE.chart, color=colours().quiet, ha='center', va='baseline')
+            edge -= 2 * gap
+        shown = fig.text(*place.inverted().transform((edge, baseline)), words, transform=place, fontsize=SIZE.source if large else SIZE.chart,
+                         color=colours().quiet, ha='right', va='baseline')
+        edge = shown.get_window_extent(renderer).x0
 
 
 def rule(ax, y):
@@ -164,6 +231,14 @@ def spark(ax, left, right, y, closes, height=0.62):
     c = colours()
     ax.plot(xs, ys, color=c.accent, linewidth=LINE.spark, solid_joinstyle='round', zorder=3)
     ax.plot(xs[-1], ys[-1], 'o', color=c.accent, markersize=3, markeredgewidth=0, zorder=3)
+
+
+def extreme(ax, x, y, highest, small=False):
+    """A T with its bar at the highest value of the average, a T upside down at the lowest: quieter than a dot. small: between candles."""
+    c, end = colours(), -1 if highest else 1
+    sign = Path([(-0.6, 0), (0.6, 0), (0, 0), (0, end)], [Path.MOVETO, Path.LINETO, Path.MOVETO, Path.LINETO])
+    ax.plot(x, y, marker=sign, linestyle='', markersize=MARK.small_extreme if small else MARK.extreme, markerfacecolor='none',
+            markeredgecolor=c.down if highest else c.up, markeredgewidth=MARK.small_bar if small else MARK.bar, label='Max' if highest else 'Min')
 
 
 def scale(ax, left, right, y, value, steps, colour, height=0.3):
@@ -195,32 +270,44 @@ def share_key(ax, x, y, height=0.3):
     ax.text(x + 0.12, y, 'Target', **words)
 
 
-def table_key(ax, y, title, dots, more=''):
-    """The key at the bottom left of a table, beside the logo: what its coloured dots mean, then `more`. dots: (colour, words)."""
-    c, renderer, x = colours(), ax.figure.canvas.get_renderer(), 0.0
-
-    def words(text, gap, weight='normal'):
-        nonlocal x
-        end = ax.text(x, y, text, fontsize=SIZE.small, fontweight=weight, color=c.muted, va='center').get_window_extent(renderer).x1
-        x = ax.transData.inverted().transform((end, 0))[0] + gap
-    if dots:
-        words(title, 0.02, 'bold')
-    for colour, text in dots:
-        ax.plot(x, y, 'o', markersize=MARK.dot, markeredgewidth=0, color=colour)
-        x += 0.013
-        words(text, 0.02)
-    if more:
-        words(more, 0)
+def counts(ax, right, y, values, widths):
+    """Three counts (positive, neutral, negative) in small print that end at right, with quiet dots between them. widths: the room of each in
+    pixels (count_widths), so that the numbers of all rows stand below each other. Returns the left edge in pixels."""
+    c, renderer = colours(), ax.figure.canvas.get_renderer()
+    place, edge = ax.transData, ax.transData.transform((right, 0))[0]
+    gap = widths[3]
+    for position, colour in ((2, c.down), (1, c.muted), (0, c.up)):
+        shown = ax.text(place.inverted().transform((edge, 0))[0], y, f'{values[position]:,}', fontsize=SIZE.small, color=colour, ha='right', va='center')
+        left = shown.get_window_extent(renderer).x0
+        edge -= widths[position]
+        if position:
+            ax.text(place.inverted().transform((edge - gap / 2, 0))[0], y, '·', fontsize=SIZE.small, color=c.muted, ha='center', va='center')
+            edge -= gap
+    return left
 
 
-def logo(fig, right, bottom, height=0.17):
-    """The mark of CaSa with its name, small at the bottom right: right and bottom in shares of the picture, height in inches.
-    Returns its left edge, also as a share."""
+def count_widths(ax, rows):
+    """The width in pixels of the widest positive, neutral and negative count of a table and of the gap with the dot, for counts()."""
+    def wide(text):
+        probe = ax.text(0, 0, text, fontsize=SIZE.small)
+        width = probe.get_window_extent(ax.figure.canvas.get_renderer()).width
+        probe.remove()
+        return width
+    return [max(wide(f'{row[position]:,}') for row in rows) for position in range(3)] + [wide('0') * 1.5]
+
+
+def logo(fig, right, bottom, height=0.17, left=None):
+    """The mark of CaSa with its name: right and bottom in shares of the picture, height in inches; with left it begins there instead.
+    Returns its other edge (the left one; with left the right one), also as a share."""
     wide, high = fig.get_size_inches()
-    name = fig.text(right, bottom + height / high * 0.42, 'CaSa', fontsize=9, fontweight='bold', color=colours().focus, ha='right', va='center')
-    left = fig.transFigure.inverted().transform((name.get_window_extent(fig.canvas.get_renderer()).x0, 0))[0]
-    width = height * 576 / 436
-    ax = fig.add_axes([left - (width + 0.05) / wide, bottom, width / wide, height / high], label='logo')
+    width, gap = height * 576 / 436, height * 0.05 / 0.17
+    begin = right if left is None else left + (width + gap) / wide
+    name = fig.text(begin, bottom + height / high * 0.42, 'CaSa', fontsize=9 * height / 0.17, fontweight='bold', color=colours().focus,
+                    ha='right' if left is None else 'left', va='center')
+    box = name.get_window_extent(fig.canvas.get_renderer())
+    first, last = (fig.transFigure.inverted().transform((x, 0))[0] for x in (box.x0, box.x1))
+    start = first - (width + gap) / wide if left is None else left
+    ax = fig.add_axes([start, bottom, width / wide, height / high], label='logo')
     ax.axis('off')
     # the outline of logo.png, moved to the corner
     arrow = Polygon([(0, 284), (316, 0), (446, 113), (489, 75), (461, 42), (576, 34), (576, 149), (535, 124), (443, 206), (316, 94), (47, 333)],
@@ -231,29 +318,18 @@ def logo(fig, right, bottom, height=0.17):
     for x, top in ((152, 295), (280, 194), (405, 256)):
         ax.add_patch(Rectangle((x, top), 73, 436 - top, facecolor=BRAND.blue, linewidth=0))
     ax.set(xlim=(0, 576), ylim=(436, 0))
-    return left - (width + 0.05) / wide
+    return start if left is None else last
 
 
-def chart_foot(fig, ax, name, words, sources=()):
-    """The line below the alarm chart: the name of the asset and words on the left, the logo on the right, both between the edges of
-    the chart. A long name is shortened with …, never the words. words = the x label of ax. sources: in a line of their own below it."""
-    label, box, renderer = ax.xaxis.label, ax.get_position(), fig.canvas.get_renderer()
-    label.set_parse_math(False)   # a $ in a name is a letter
+def chart_frame(fig, ax, name, words, sources=()):
+    """Head and foot of a price chart, outside of the finished drawing, which keeps its size and arrangement: above it the banner with the
+    name of the asset, below it words (the x label of ax) and at the right the sources. The picture is saved cut to its content."""
+    label, renderer = ax.xaxis.label, fig.canvas.get_renderer()
     ax.set_xlabel(words, loc='left')
-    ax.xaxis.get_tightbbox(renderer)   # moves the label below the dates
-    place = label.get_window_extent(renderer)
-    wide, high = fig.canvas.get_width_height()
-    left = logo(fig, box.x1, (place.y0 + place.y1) / 2 / high - 0.17 * 0.42 / fig.get_figheight())
-    if sources:
-        source_line(fig, box.x0, (place.y0 - 17 * fig.dpi / 72) / high, sources)
-    if not name:
-        return
-    shown = name
-    while True:
-        ax.set_xlabel(f"{shown}{'' if shown == name else '…'} · {words}", loc='left')
-        if len(shown) <= 4 or label.get_window_extent(renderer).width <= (left - box.x0) * wide - 12:
-            return
-        shown = shown[:-1].rstrip()
+    drawn = fig.get_tightbbox(renderer)   # inches
+    banner(fig, drawn.x0, drawn.x1, drawn.y1 + 0.15 + BANNER.line, name)
+    wide, high = fig.get_size_inches()
+    source_line(fig, drawn.x1 / wide, (label.get_window_extent(renderer).y0 / fig.dpi - 0.17) / high, sources)
 
 
 def save(fig, path, tight=False):

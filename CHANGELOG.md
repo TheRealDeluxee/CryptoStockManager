@@ -9,6 +9,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Ratings in the screening tables:** below each price stand three small numbers, how many lines of the analysis have a green, a yellow and a red bar. They are no score and no recommendation. They come with the next daily analysis
+
+### Changed
+
+- **One look for every picture:** the logo at the top left, the title at the top right, below them a thin coloured line, and all data sources in one small line at the bottom right. In a chart the title is the name of the asset
+- **Calmer marks in the charts:** a small T marks the highest value of the fast average, a T upside down the lowest, the triangles of the crossovers are smaller, and a dot shows the current price
+
 ## [0.1.47b6] – 2026-12-28 (beta)
 
 ### Changed

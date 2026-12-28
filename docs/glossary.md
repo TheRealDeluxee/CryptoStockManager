@@ -1324,7 +1324,7 @@ CaSa uses the turn of the 12-day average to wait: a message after a 100-day low 
 not on the day of the low while the price may still keep falling.
 
 **How to read it.** The fast average above the slow one: the short trend points up; below it: down. Triangles in
-the chart mark the crossovers. Dots mark the highest (red) and lowest (green) value of the 12-day average within
+the chart mark the crossovers. A small T marks the highest value of the 12-day average (red), a T upside down the lowest (green), both within
 the 100 days shown; they are hidden when a chart pattern is drawn.
 
 **Example.** `Trigger: 12 > 26-day average (100d)`: today the fast average closed above the slow one, the day

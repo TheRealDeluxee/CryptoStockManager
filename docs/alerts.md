@@ -801,14 +801,14 @@ below. Without prices from Binance it stays a line.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark/telegram_message_diag.jpg">
-  <img src="telegram_message_diag.jpg" alt="A chart from CaSa: the solid price line between two grey Bollinger lines, the dotted averages with triangles and dots, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the phases on top, the volume bars below and the legend with the prices of A, R1 and S1">
+  <img src="telegram_message_diag.jpg" alt="A chart from CaSa: the solid price line between two grey Bollinger lines, the dotted averages with triangles and T marks, a red band R1 above and a green band S1 below the price, the grey volume profile on the right, the phases on top, the volume bars below and the legend with the prices of A, R1 and S1">
 </picture>
 
 A chart with invented prices of a stock that is watched, not held. The strip at the very top
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
-The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)). For an asset you hold it is red below your average buy price
+The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)), with a dot at the current price. For an asset you hold it is red below your average buy price
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
@@ -825,8 +825,8 @@ The fast and the slow average (EMA 12 green, EMA 26 red)
 **Triangles**<br>
 Crossovers of the two averages: green pointing up, red pointing down
 
-**Dots**<br>
-The 100-day high (red) and low (green) of the fast average
+**T and T upside down**<br>
+The 100-day high (red T) and low (green, upside down) of the fast average
 
 **Two thin grey lines with a shaded area**<br>
 Bollinger Bands: the usual range of the price around its 20-day average
@@ -854,8 +854,11 @@ A chart pattern, with its name and the dashed neckline
 **Legend at the bottom right**<br>
 The prices of the tags A, R1, S1 and, for an asset you hold, "E": your average buy price
 
+**Above the chart**<br>
+The logo of CaSa and the name of the asset
+
 **Small text below the chart**<br>
-The name of the asset and the time the chart shows, e.g. "Example Software · 100 day chart, 250 day zones and volume profile". On the right is the logo of CaSa
+The time the chart shows, e.g. "100 day chart, 250 day zones and volume profile", and at the right where the data come from
 
 #### The chart, step by step
 
@@ -884,7 +887,7 @@ are in the legend.
 - R1 and S1 are price areas of the past. In the backtest a good ratio of the two did not lead to better
   results.
 - The volume profile is only to look at: alarms, Chart Activity and the Guide do not use it.
-- With a chart pattern in the picture, the triangles and dots are hidden.
+- With a chart pattern in the picture, the triangles and T marks are hidden.
 - The chart shows finished trading days; while a day runs, the price in the text can be newer
   ([special cases](#alarms-and-infos)).
 
@@ -908,7 +911,7 @@ are in the legend.
   the axis, the euro value below.
 - **Right axis:** a stock quoted outside the euro is drawn in the currency of its exchange, as on TradingView.
   CaSa analyses it on these prices, converted with today's rate; the euro values are in the legend.
-- **Dots:** the 100-day high and low of the fast EMA; hidden when a chart pattern is drawn.
+- **T marks:** the 100-day high (T) and low (T upside down) of the fast EMA; hidden when a chart pattern is drawn.
 - **Chart pattern (pink, purple in a dark chart):** the pattern line with labels and its name ("Possible double bottom" while it is
   only forming), the pattern points at the closing prices, the neckline as a dashed line as thick as the pattern
   with the label "Neckline" until the breakout (for a triple top or bottom from its lowest trough or highest peak; the line
@@ -1555,28 +1558,29 @@ One table for crypto and stocks together: the assets that are on in your [Watchl
 name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows this table at any time and below it all
 other assets of your list ([Telegram commands](commands.md#screening)).
 
-The animation explains the table column by column (one minute, then it starts again):
+The animation explains the table column by column (a good minute, then it starts again):
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/daily_screening.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/daily_screening.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/daily_screening.gif">
-    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Watchlist Screening, eight steps with invented figures: one row per asset, the dot for what you own, price and 30 days, today and seven days, Chart Activity, alerts in seven days, Situation, putting it together">
+    <img src="figures/daily_screening.gif" width="480" alt="Animation How to read the Daily Watchlist Screening, nine steps with invented figures: one row per asset, the dot for what you own, price and 30 days, ratings, today and seven days, Chart Activity, alerts in seven days, Situation, putting it together">
   </picture>
 </p>
 
 <details>
-<summary>The eight steps as text</summary>
+<summary>The nine steps as text</summary>
 
 1. **One row per asset.** Every evening you see all assets CaSa watches: stocks by sector, then ETFs, commodities, crypto. (At the weekend only crypto.)
 2. **The dot: you own it.** Red: more than 2% below what you paid. Green: more than 2% above. Yellow: in between. No dot: you do not hold it.
 3. **Price and 30 days.** The price in the currency of its exchange, crypto in euro, and its last 30 closes. Every line has its own scale: compare the shape, not the height.
-4. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
-5. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
-6. **Alerts in seven days.** How many alarms this asset had in the last seven days, without infos. More is neither better nor worse: the message says what happened.
-7. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
-8. **Putting it together.** Up today, down for the week, still a loss for you: each column answers another question. None says buy or sell.
+4. **Ratings.** Lines of the analysis with a green, yellow and red bar. Example Chips has 3, 2 and 7. It is no score and no advice.
+5. **Today and seven days.** Example Software rose 1.24% today but is down 3.1% over seven days. One good day does not make a good week.
+6. **Chart Activity.** 12 of 15 is a very unusual day for this stock. The number has no direction: here the price fell 5.8%.
+7. **Alerts in seven days.** How many alarms this asset had in the last seven days, without infos. More is neither better nor worse: the message says what happened.
+8. **Situation.** What has just happened in the chart, with a number to look up. It describes the past, it is no forecast.
+9. **Putting it together.** Up today, down for the week, still a loss for you: each column answers another question. None says buy or sell.
 
 </details>
 
@@ -1591,6 +1595,13 @@ The animation explains the table column by column (one minute, then it starts ag
 - **Order inside a group**: today's change, the largest gain first. It says nothing about which asset is the better one
 - **Price**: the current price in the currency of the exchange, for example `318.40 $`, as in the chart. Stocks traded in euro and
   crypto stand in euro. Right after the update to this version all prices are in euro until the next daily analysis
+- **Ratings**, the three small numbers below the price: how many lines of the [analysis](commands.md#analyse) have a green, a yellow and a red bar.
+  Example: `7 · 3 · 2` means seven lines rated green, three yellow and two red. The key at the bottom calls them Positive, Neutral and Negative.
+  - A line without a bar does not count (`no data`, `no R1`). A stock has up to twelve lines; an ETF or a cryptocurrency has fewer, because it has no yearly accounts.
+    Compare the three numbers of one asset with each other, not one asset with another.
+  - They are no score, no recommendation and no forecast: the lines measure different things, some of them nearly the same one, and an alert does not depend on them. No backtest
+    has tested the three numbers. They say where a look at `/analyse` is worth it.
+  - They come from the last daily analysis, on finished trading days; the price above them can be newer. Without a price, and right after the update until the next daily analysis, the line stays empty
 - **30 days**: the closes of the last 30 days as a small line, today as a dot. Each line has its own scale: it shows form and
   direction, the heights of two lines cannot be compared. After an update the lines come with the next daily analysis
 - **P&L 1D**: today's change of this price in %. My Daily P&L shows the change of your money in euro: for a stock in dollars the
