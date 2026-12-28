@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b11] – 2026-12-28 (beta)
+
 ### Added
 
 - **Setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, the same questions as on Windows. Python does not have to be installed: the setup loads one only for CaSa, checks its checksum and needs no administrator rights. Tested on Debian, Ubuntu and Fedora; not yet on a real Mac

@@ -280,7 +280,7 @@ You get these with the next stable version, or now with the test version.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
 - The evening table has a new last column: how many alarms each asset had in the last seven days.
 - `/screening` first shows what you hold and watch. A button below it shows all other assets of your list. Prices are in the currency of the exchange.
-- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. You decide.
+- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. For a new asset it asks for facts from opened web pages and a valuation of today. You decide.
 - All pictures have the same head and foot. In the screening tables, three small numbers below the price say how many figures of the analysis are rated green, yellow and red. They are no advice.
 
 </details>

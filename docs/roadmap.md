@@ -122,7 +122,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (56 entries)</summary>
+<summary>What is already part of CaSa (57 entries)</summary>
 
 **Usability**
 
@@ -142,7 +142,7 @@ Ideas that are only built when a test or a precondition allows it.
 **Setup**
 
 - [x] **Raspberry Pi image:** write the image, answer a wizard at the first login; CaSa runs as a service.
-- [x] **Windows setup wizard** (`install_casa.bat`): installs Python and CaSa, asks for the keys and, when a test
+- [x] **Windows setup wizard** (`install_casa.bat`): brings Python and CaSa, asks for the keys and, when a test
   version is out, whether you want the stable version or the test version.
 - [x] **The same setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, brings its own Python; not yet tested on a
   real Mac.
