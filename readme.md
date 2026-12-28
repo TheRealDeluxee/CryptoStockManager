@@ -107,13 +107,12 @@ How CaSa compares with other tools, and where others are better: [See the compar
 
 ## Getting started
 
-**Start with a single stock.** You need no broker connection, no holdings and no AI. Once CaSa runs, `/demo` sends you a sample alert.
+**Start with a single stock.** You need no broker connection, no holdings and no AI.
 
 **You need:**
 
 - A **Windows PC, a Mac or a Linux computer**, or for day and night a **Raspberry Pi** 4 or 5 (a small, cheap computer), and internet
-- **Telegram** on your phone
-- Optional: a **Claude API key** for AI answers directly in Telegram, and a free **CoinGecko key** if you watch many cryptocurrencies
+- **Telegram** on your phone or computer
 
 <p><br>
   <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Mac%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Mac · Linux" height="40"></a>

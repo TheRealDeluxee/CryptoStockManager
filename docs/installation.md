@@ -11,7 +11,7 @@ subscription.
 
 CaSa writes to you through a bot of your own, a contact in Telegram.
 
-1. Open Telegram on the computer where you install CaSa (app or [web.telegram.org](https://web.telegram.org)), so that you can copy the token there
+1. Open Telegram on your phone or computer. Using Telegram on your computer makes it easier to copy and paste the token during setup
 2. Open [@BotFather](https://t.me/BotFather) and send `/newbot`
 3. Choose a name, then a username that ends in `bot`
 4. Copy the token. It is the password of your bot: keep it private
@@ -27,15 +27,27 @@ CaSa writes to you through a bot of your own, a contact in Telegram.
 
 ### 2. Install CaSa
 
-**Windows:** download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and double-click it. If Windows warns "Windows protected your PC": *More info* → *Run anyway*<br>
+**Windows:** download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and double-click it<br>
 **Mac or Linux:** [copy one line into the terminal](#mac-and-linux-the-setup-wizard)<br>
-**Raspberry Pi:** [the CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes), a way of its own
-
-Paste the token when the setup asks for it, and send your new bot a message. For every other question press **Enter**: CaSa works without the
-optional keys.
+**Raspberry Pi:** [the CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes)
 
 <details>
-<summary>Watch the setup on Windows</summary>
+<summary>"Windows protected your PC"?</summary>
+
+The file has no digital signature. Continue only if it came from the link above, `github.com/GreenKnobit/CaSa`:
+*More info* → *Run anyway*.
+
+</details>
+
+**When the setup asks:**
+
+1. Paste the token
+2. Open your new bot with the link from BotFather and tap **Start**. Back in the setup, press **Enter**
+3. **Hide your amounts?** Enter keeps them visible, also in requests to an AI; `y` shows percentages instead. Later: `/settings` → Privacy
+4. Everything else: press **Enter**
+
+<details>
+<summary>Watch the setup on Windows (shortened)</summary>
 
 <p align="center">
   <picture>
@@ -46,14 +58,17 @@ optional keys.
   </picture>
 </p>
 
-Simplified: texts are shortened, waiting is faster.
-
 </details>
 
 ### 3. Start CaSa
 
-Open the start file in the new folder `CaSa` (Windows: `start_casa.bat`). Within a minute your bot writes **CaSa started**. Keep the window
-open: CaSa only watches while it runs.
+Open the start file in the folder `CaSa`:
+
+**Windows:** `start_casa.bat`<br>
+**Mac:** `start_casa.command`<br>
+**Linux:** `bash ~/CaSa/start_casa.sh`
+
+Within a minute your bot writes **CaSa started**. Keep the window open: CaSa only watches while it runs.
 
 ### 4. Try a sample alert
 
@@ -176,7 +191,7 @@ asks for your bot and keys.
 2. **Download [`install_casa.bat`](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat)**
    (right-click the link → *Save link as*; or on the GitHub start page *Code* → *Download ZIP*, unpack it and use
    the file in it). **Double-click** it. If Windows warns "Windows protected your
-   PC": *More info* → *Run anyway*.
+   PC": [what to check first](#2-install-casa).
 
    You should now see a black window with the lines `Welcome to the CaSa setup`. If Python is missing, the window
    first says `Loading Python 3.13 for CaSa (about 25 MB) ...`.
@@ -687,7 +702,7 @@ Two helpers for every problem:
 On a Mac or Linux "start the setup again" means `bash install_casa.sh`, on Windows a double-click on `install_casa.bat`.
 
 **"Windows protected your PC"**<br>
-*More info* → *Run anyway*
+Continue only if the file came from `github.com/GreenKnobit/CaSa`: *More info* → *Run anyway*
 
 **`The loaded file is damaged or not the expected one (its checksum is wrong).`**<br>
 Nothing was installed. Start the setup again. If it comes again, a program between you and the internet (a company network, a virus scanner) may change downloads
