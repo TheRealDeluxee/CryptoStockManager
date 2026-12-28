@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
+from matplotlib.transforms import Bbox
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Polygon, Rectangle
 from matplotlib.path import Path
@@ -49,7 +50,7 @@ DARK = SimpleNamespace(
 MODES = {'light': LIGHT, 'dark': DARK}
 
 # Points at the width of the picture; a phone shows a picture of WIDTH inches on about 375 pixels.
-SIZE = SimpleNamespace(title=14, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6, source=10)   # source: the smallest size CoinGecko allows for its name
+SIZE = SimpleNamespace(title=11, figure=16, name=9, body=8.5, small=7.5, chart=7, note=6.5, fine=6, source=10)   # source: the smallest size CoinGecko allows for its name
 LINE = SimpleNamespace(rule=0.8, grid=0.6, price=1.5, second=1.0, thin=0.7, spark=1.3, pattern=3)
 DASH = SimpleNamespace(level=(0, (2, 2)), further=(0, (4, 3)))
 ALPHA = SimpleNamespace(band=0.17, profile=0.55, zone=0.13, weak_zone=0.08, average=0.7, further=0.7,
@@ -118,7 +119,7 @@ def fit(text, right, least=4):
 
 # The head and the foot of every picture (the user's draft, 28/12/2026). Inches: the logo, and from its top the line below it.
 # Rows of a table: the baseline of the heads below that line, the key below the last row, the sources below the key.
-BANNER = SimpleNamespace(logo=0.34, line=0.435, heads=0.82, key=0.8, sources=0.8, end=0.25)
+BANNER = SimpleNamespace(logo=0.24, line=0.325, heads=0.82, key=0.8, sources=0.8, end=0.25)
 
 
 def banner(fig, left, right, top, title, subtitle=''):
@@ -127,17 +128,17 @@ def banner(fig, left, right, top, title, subtitle=''):
     c, (wide, high) = colours(), fig.get_size_inches()
     end = logo(fig, None, (top - BANNER.logo) / high, BANNER.logo, left=left / wide)
     middle = top - BANNER.logo / 2
-    name = fig.text(right / wide, (middle + 0.07 * bool(subtitle)) / high, title, fontsize=SIZE.title, fontweight='bold', color=c.ink, ha='right', va='center', parse_math=False)
+    name = fig.text(right / wide, (middle + 0.075 * bool(subtitle)) / high, title, fontsize=SIZE.title, fontweight='bold', color=c.ink, ha='right', va='center', parse_math=False)
     shown, edge = title, fig.transFigure.transform((end, 0))[0] + 0.15 * fig.dpi
     while len(shown) > 4 and name.get_window_extent(fig.canvas.get_renderer()).x0 < edge:
         shown = shown[:-1].rstrip()
         name.set_text(shown + '…')
     if subtitle:
-        fig.text(right / wide, (middle - 0.12) / high, subtitle, fontsize=SIZE.small, color=c.muted, ha='right', va='center')
-    ax = fig.add_axes([left / wide, (top - BANNER.line) / high, (right - left) / wide, 0.012 / high], label='accent')
+        fig.text(right / wide, (middle - 0.085) / high, subtitle, fontsize=SIZE.small, color=c.muted, ha='right', va='center')
+    ax = fig.add_axes([left / wide, (top - BANNER.line) / high, (right - left) / wide, 2 / DPI / high], label='accent')   # two whole pixels: one alone turns grey on a phone
     ax.axis('off')
     fade = LinearSegmentedColormap.from_list('accent', [(0, BRAND.pink), (0.1, BRAND.pink), (0.2, BRAND.blue), (0.32, BRAND.blue), (0.55, c.rule), (1, c.rule)])
-    ax.imshow(np.linspace(0, 1, 512).reshape(1, -1), cmap=fade, aspect='auto')
+    ax.imshow(np.linspace(0, 1, 512).reshape(1, -1), cmap=fade, aspect='auto', alpha=0.75)
 
 
 def table(rows, title, columns, subtitle='', width=WIDTH, sources=(), key=False):
@@ -206,11 +207,24 @@ def source_line(fig, x, y, sources, place=None):
     gap, baseline = 0.075 * fig.dpi, middle - 0.035 * fig.dpi   # gap: from a name to the middle of the dot
     for number, (words, large) in enumerate(reversed(sources)):
         if number:
-            fig.text(*place.inverted().transform((edge - gap, baseline)), '·', transform=place, fontsize=SIZE.chart, color=colours().quiet, ha='center', va='baseline')
+            fig.text(*place.inverted().transform((edge - gap, baseline)), '·', transform=place, fontsize=SIZE.chart, color=colours().quiet, ha='center', va='baseline', gid='source')
             edge -= 2 * gap
         shown = fig.text(*place.inverted().transform((edge, baseline)), words, transform=place, fontsize=SIZE.source if large else SIZE.chart,
-                         color=colours().quiet, ha='right', va='baseline')
+                         color=colours().quiet, ha='right', va='baseline', gid='source')
         edge = shown.get_window_extent(renderer).x0
+
+
+def join_foot(fig, *keys):
+    """One line instead of two when there is room (the user, 28/12/2026): the sources move up beside the words of the foot. keys: what stands there
+    (texts or legends). The room below becomes free: save() cuts it off."""
+    renderer = fig.canvas.get_renderer()
+    sources, boxes = [text for text in fig.texts if text.get_gid() == 'source'], [key.get_window_extent(renderer) for key in keys]
+    if not sources or not boxes or min(text.get_window_extent(renderer).x0 for text in sources) < max(box.x1 for box in boxes) + 0.25 * fig.dpi:
+        return
+    place, baseline = sources[0].get_transform(), (boxes[-1].y0 + boxes[-1].y1) / 2 - 0.035 * fig.dpi
+    fig.free = (baseline - place.transform(sources[0].get_position())[1]) / fig.dpi   # inches
+    for text in sources:
+        text.set_y(place.inverted().transform((0, baseline))[1])
 
 
 def rule(ax, y):
@@ -330,9 +344,11 @@ def chart_frame(fig, ax, name, words, sources=()):
     banner(fig, drawn.x0, drawn.x1, drawn.y1 + 0.15 + BANNER.line, name)
     wide, high = fig.get_size_inches()
     source_line(fig, drawn.x1 / wide, (label.get_window_extent(renderer).y0 / fig.dpi - 0.17) / high, sources)
+    join_foot(fig, label)
 
 
 def save(fig, path, tight=False):
-    """Writes the picture on the page colour of the mode and closes it. tight: cut to the content (the alarm chart)."""
-    fig.savefig(path, dpi=DPI, facecolor=colours().canvas, **({'bbox_inches': 'tight'} if tight else {}))
+    """Writes the picture on the page colour of the mode and closes it. tight: cut to the content (the alarm chart), else only the room that join_foot made free."""
+    box = 'tight' if tight else Bbox.from_extents(0, fig.free, *fig.get_size_inches()) if getattr(fig, 'free', 0) else None
+    fig.savefig(path, dpi=DPI, facecolor=colours().canvas, bbox_inches=box)
     plt.close(fig)

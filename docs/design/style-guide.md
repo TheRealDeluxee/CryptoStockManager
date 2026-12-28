@@ -33,7 +33,7 @@ One font, **Inter**, which is part of CaSa. So Windows and the Raspberry Pi use 
 | Size (`style.SIZE`) | Points | For |
 |---|---|---|
 | `figure` | 16 | the main figures of a picture |
-| `title` | 14 | the title, once per picture |
+| `title` | 11 | the title, once per picture |
 | `name` | 9 | names, the most important column |
 | `body` | 8.5 | other figures |
 | `small` | 7.5 | column heads, second lines; nothing in a table is smaller |
@@ -46,7 +46,7 @@ words on the left. A minus is `−`, not a hyphen. A missing figure is `–`.
 
 - **Tables** are 5.9 inches wide (1,180 pixels); each row has the same height in every table. Thin grey lines separate the rows.
 - **Head** (`style.banner`), the same in every picture: the logo at the top left (`style.logo`), the title at the right at half its height, below both a thin line that begins in the pink and blue of the logo and fades into the grey of the other lines. A small line below the title only for the daily P&L. A title that is too long is shortened with `…`.
-- **Foot:** below the last row some room, then the key in one line, below it the sources at the right in one line, small and in a quiet grey.
+- **Foot:** below the last row some room, then the key in one line, below it the sources at the right in one line, small and in a quiet grey. When both fit side by side, they share one line (`style.join_foot`).
 - **Page:** brilliant white or night blue, never transparent, one tone for the whole picture. Without a page Telegram would show another colour behind it.
 
 ## Kinds of pictures

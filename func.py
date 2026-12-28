@@ -6390,6 +6390,7 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
     # the key of the dots and the counts stands in the picture, not in the message below it (the user, 26/12/2026)
     dots = [(c.up, f'> +{OWN_BAND:g}%'), (c.middle, f'−{OWN_BAND:g}% to +{OWN_BAND:g}%'), (c.down, f'< −{OWN_BAND:g}%')] * bool(own)
     style.key_line(ax, key_y, dots + [(c.muted, 'unknown')] * ('grey' in own), bool(counted), '* Weak balance sheet' * weak)
+    style.join_foot(fig, *[text for text in ax.texts if text.get_position()[1] == key_y])
     style.save(fig, output_path)
 
 TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L
@@ -6698,6 +6699,7 @@ def create_pnl_chart(weekly, output_path, title='', sources=()):
         legend.set_bbox_to_anchor((0.012, (0.012 * high + below) / total), transform=fig.transFigure)
     style.banner(fig, style.MARGIN, style.WIDTH - style.MARGIN, total - style.MARGIN, title)
     style.source_line(fig, 1 - style.MARGIN / style.WIDTH, 0.22 / total, shown)
+    style.join_foot(fig, *fig.legends)
     style.save(fig, output_path)
 
 
@@ -6710,7 +6712,7 @@ def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
                                                   (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle,
                               sources=ds.for_picture(sources), key=True)
     style.share_key(ax, LEFT, top - 0.29)
-    ax.text(0, style.key_place(top, len(rows)), 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center')
+    style.join_foot(fig, ax.text(0, style.key_place(top, len(rows)), 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center'))
     limit = ax.transData.transform((LEFT - 0.02, 0))[0]
     most = max([value for row in rows for value in row[1:] if value] + [1])
     for i, (name, target, now) in enumerate(rows):
