@@ -119,7 +119,14 @@ How CaSa compares with other tools, and where others are better: [See the compar
   <a href="docs/installation.md"><img src="https://img.shields.io/badge/%E2%AC%87%20Install%20now-Windows%20%C2%B7%20Mac%20%C2%B7%20Linux-1e8449?style=for-the-badge" alt="Install now – Windows · Mac · Linux" height="40"></a>
 </p>
 
-First you create your own Telegram bot (with @BotFather). On Windows, a Mac or Linux the setup then takes 2–5 minutes and brings its own Python (not yet tested on a real Mac), the image for the Raspberry Pi about 20 minutes. The [installation guide](docs/installation.md) leads you through it step by step.
+**Four steps to your first sample alert, about 10 minutes:**
+
+1. [Create your Telegram bot](docs/installation.md#1-create-your-telegram-bot), with a short animation
+2. [Install CaSa](docs/installation.md#2-install-casa): the setup brings its own Python (not yet tested on a real Mac)
+3. [Start CaSa](docs/installation.md#3-start-casa)
+4. [Try a sample alert](docs/installation.md#4-try-a-sample-alert) with `/demo`
+
+For day and night there is an [image for the Raspberry Pi](docs/installation.md#option-b-casa-image-for-the-raspberry-pi-about-20-minutes), about 20 minutes.
 
 ## What are CaSa's alerts for?
 

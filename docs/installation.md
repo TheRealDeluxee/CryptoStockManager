@@ -283,11 +283,12 @@ finished setup, with a replica of Telegram instead of a real bot.
 - Windows 11, 64-bit Intel or AMD, with every Python hidden from the setup; up to the finished setup
 - Linux on Intel or AMD: Debian 13, up to the message "CaSa started"; Ubuntu 22.04, up to the start of CaSa; Fedora 45, up to the finished setup
 - Linux on ARM: Debian 13, on a simulated processor, up to the finished setup. Raspberry Pi OS is built on this system
+- Raspberry Pi OS on a real Raspberry Pi, tried by the maintainer (December 2026). For day and night the [CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is the easier way: it starts CaSa by itself
 
 **Not tested**
 - **macOS:** no Mac was available. Checked were only the parts: the files of Python, the packages for macOS 11 to 15 on both kinds of
   processor, and the script with the old version of bash that a Mac has. Please [report](https://github.com/GreenKnobit/CaSa/issues) whether it works
-- Raspberry Pi OS on a real Raspberry Pi with this setup (the [CaSa image](#option-b-casa-image-for-the-raspberry-pi-about-20-minutes) is the way in use there), and Windows on ARM
+- Windows on ARM
 
 **Does not work:** 32-bit systems, and Linux without glibc 2.28 or newer (e.g. Alpine). The setup says so and changes nothing.
 
