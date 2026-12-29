@@ -176,7 +176,7 @@ All your assets in one message, whenever you want it: first your Watchlist and w
 table of the evening. Below it are two buttons:
 
 - **Other Assets (number):** the same table for all other assets you have saved. CaSa sends no alerts for them.
-- **🤖 Screening Guide (File, Beta):** a file for your AI app, always about the whole list.
+- **🤖 Screening Guide (File, Beta):** a file for your AI app, always about the whole list ([how it works](#screening-guide)).
 
 No asset stands in both tables. Both show the price in the currency of the exchange (crypto in euro), the ratings of the analysis, 30 days, P&L 1D, 7D and Chart Activity, the first one
 also Alerts 7D. They are grouped by sector and inside a group sorted by the change of the day. A table with more than 20 assets comes in several pictures.
@@ -197,47 +197,6 @@ The small print at the bottom names [where the data come from](alerts.md#where-t
 when the last price was already several days old. In P&L 1D it also stands when the asset had no price of the day of the analysis, for
 example on a holiday of its exchange.
 
-**The next step:** the button **🤖 Screening Guide (File, Beta)** makes a file for your AI app that questions what you watch. Before it starts
-you see how many assets it covers and how long that takes; you choose the language or cancel. Every asset should have a reason to be watched, and every change a reason to be made. The answer begins with a short part: the result in one line, a summary and all proposals at a glance, to be read in about a minute. The detailed part below shows how the AI got there, with reasons, risks and sources. It covers up to five points:
-
-1. **Summary:** the most important points in three sentences.
-2. **Worth a closer look:** at most three saved assets that stand out, and why.
-3. **Watchlist Review:** what to put on your Watchlist or take off it.
-4. **Discover New Assets:** what you may not have thought of. The AI is asked to look once across the whole economy, all 22 sections of the official European classification, for developments first and for companies afterwards. **Top Discoveries** is a list of ten companies at most, often fewer: what each one makes, the development behind it, why watching it fits your strategy or not, the strongest point against it, and one figure of the business from its own report.
-5. **Clean Up:** duplicates and assets that are no longer traded.
-
-At most five changes to your saved assets, often fewer; "Nothing needs to change" is a full result. For each change you read why, what speaks against it, what to
-watch and when to look again. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
-
-**A closer look at one company:** the new companies are only briefly checked. Name one in the same chat, and the AI is asked to write an article about it: how the business
-works, how the price compares with the profit today, what could go wrong, which of your assets is most like it, and what would end the reason to watch it. "Valuation open"
-means that the AI found no figure it could rely on. Only then comes the line `/new_asset …`.
-
-**How you take over a proposal:** copy the line `/new_asset …` from the answer, send it to CaSa and choose **Save: off**. The asset is then saved under
-Other Assets. You switch and delete assets yourself: `/notifications` → **Watchlist**. The answer changes nothing by itself.
-
-**Good to know**
-
-- What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
-- An AI can be wrong, also with a source: check a new asset before you save it. Use an AI app that can search the web and open pages; one that cannot open
-  them is asked to say so.
-- Repeat the screening with another AI: it can come to other results, and it is worth comparing two or three answers. A company that several of them name is not proven to be better, and what only one of them
-  finds can be worth a look too. Each provider you use receives the file.
-- For an answer as independent as possible, start a new, temporary chat without memories (the name of this setting differs from app to app). Otherwise
-  earlier chats can influence what the AI proposes. A sentence in the file alone cannot rule that out.
-- **The list is a snapshot, not the best of the whole market:** another search can find other companies.
-- **Every figure should come from the original report.** What the AI could not check there is marked "not checked in the original". Whether it really read a report or searched all 22 sections, CaSa cannot check:
-  "Search and sources" at the end of the answer names what it found in each section, and a look at the most important source is worth it.
-- The 22 sections are those of NACE Rev. 2.1 (Eurostat, © European Union, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). A section may stay without a result.
-- The AI often thinks of companies it already knows. The same name can come back, even when your list is a different one.
-- CaSa marks two company figures in the file with "Careful" when they are more than three times away from their second value: the profit from the
-  year before, the price (EV/EBITDA) from the one on the yearly accounts. This can be an error of the data or a real change. Other errors can remain.
-- It does not remember its last answer. Once a month is often enough; ask on in the same chat.
-- The file loads fresh prices, about 4 seconds per asset (50 assets: about 4 minutes). It holds all assets of your list with CaSa's figures and
-  their group, your strategy text, risk profile and targets, and the share of what you hold in percent. It holds no profit or loss, no quantities
-  and no euro amounts of your positions.
-- How your money is spread is the matter of the [strategy check](#strategy).
-
 <details>
 <summary>Details: which assets are in the table</summary>
 
@@ -249,6 +208,109 @@ Other Assets. You switch and delete assets yourself: `/notifications` → **Watc
 - An asset you took off the list since the last analysis is left out.
 - After a restart the table is still there. Before the first daily analysis CaSa says that there is none yet.
 - During a running analysis the table comes after it.
+
+</details>
+
+#### Screening Guide
+
+**What is worth watching?** An AI app such as ChatGPT or Claude looks at your list with fresh eyes: which assets deserve attention, which can go, and which
+companies you may never have heard of.
+
+*Another question: does my strategy fit my goals and what I hold? That is the [Strategy check](#strategy-check).*
+
+**How it works**
+
+You need an AI app that can read a file and search the web.
+
+1. Send `/screening` to your bot. Below the table, tap **🤖 Screening Guide (File, Beta)**
+2. Read the notice. If you agree, tap **Start, in English** or **Start, in German**. The file comes after a few minutes
+3. Tap the short sentence below the file. That copies it
+4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the ideas
+5. Switch on the web search, paste the sentence and send it with the file
+
+<details>
+<summary>Watch the five steps (20 seconds)</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/screening_guide.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/screening_guide.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/screening_guide.gif">
+    <img src="figures/screening_guide.gif" width="480" alt="Send /screening, tap Screening Guide, read the notice and choose Start in your language. Copy the short sentence, share the file and send both with the web search on">
+  </picture>
+</p>
+
+A simplified example with invented companies. The share menu and the web search look different in each app.
+
+</details>
+
+**When the answer is there**
+
+Read the first part, it takes about a minute. Curious about one of the new companies? Name it in the same chat, and the AI takes a closer look.
+
+You want to keep it in your list? Copy the line `/new_asset …` from that answer, send it to CaSa and choose **Save: off**. For alerts switch it on in `/notifications` → **Watchlist**.
+The answer changes nothing by itself.
+
+**What an answer can look like** (shortened, all companies are invented)
+
+> **2 new ideas, 1 change: 1 off the Watchlist**
+>
+> Many lifts in old apartment blocks have to be replaced in the coming years. No company on your list earns money from that.
+>
+> **New: Example Lifts**<br>
+> Repairs and replaces lifts. Most of its sales come from service contracts that run for years.<br>
+> *Against it:* fewer new buildings mean fewer new lifts.
+>
+> **New: Example Seeds**<br>
+> Breeds grain that needs less rain.<br>
+> *Against it:* one bad harvest year can cost much of the profit.
+>
+> **Off the Watchlist: Example Cinemas**<br>
+> You already watch a very similar company.
+>
+> Which of the new companies should I look at closely?
+
+"Nothing needs to change" is a good result too.
+
+**Before you act**
+
+- **Check it yourself.** An AI can be wrong or invent something, even with a source. Open the most important source before you save a new asset.
+- **Interesting does not mean "buy".** The ideas are a snapshot, not the best of the whole market. Another AI can find others, so comparing two or three answers is worthwhile. Each provider then gets your file.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your list, your strategy text as you wrote it, your targets and how many percent each holding makes up. Not in it are your profit or loss, quantities and euro amounts of your positions.
+
+More: [What to know about AI answers](#what-to-know-about-ai-answers)
+
+<details>
+<summary>Details: how the answer is built, and what is in the file</summary>
+
+**The answer** has a short part and a detailed one with reasons, risks and sources. It covers up to five points:
+
+1. **Summary:** the most important points in a few sentences.
+2. **Worth a closer look:** at most three saved assets that stand out, and why.
+3. **Watchlist Review:** what to put on your Watchlist or take off it.
+4. **Discover New Assets:** the AI is asked to look once across the whole economy, for developments first and for companies afterwards. Ten companies at most, often fewer, each with what it makes, why watching it fits your strategy
+   or not, the strongest point against it and one figure from its own report.
+5. **Clean Up:** duplicates and assets that are no longer traded.
+
+At most five changes to your saved assets, each with why, what speaks against it, what to watch and when to look again. What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
+
+**The closer look at one company** says how the business works, how the price compares with the profit today, what could go wrong, which of your assets is most like it and what would end the reason to watch it.
+"Valuation open" means that the AI found no figure it could rely on.
+
+**The figures:** each should come from the original report. What the AI could not check there is marked "not checked in the original". CaSa cannot check whether it really read a report or searched everywhere;
+"Search and sources" at the end of the answer names what it found.
+
+**"Careful" in the file:** a company figure of CaSa is more than three times away from its second value (the profit from the year before, the price compared with earnings from the one on the yearly accounts). This can be an error of the data or a real change. Other errors can remain.
+
+**The file** holds all assets of your list with CaSa's figures and their group, your strategy text, risk profile and targets, and the share of what you hold in percent. It loads fresh prices, about 4 seconds per asset (50 assets: about 4 minutes).
+
+**Good to know**
+
+- Once a month is often enough. The AI does not remember its last answer; ask on in the same chat.
+- The same company can come back: an AI often thinks of names it already knows.
+- An AI app that cannot open web pages is asked to say so.
+- "Temporary chat" has a different name in each app. A sentence in the file alone cannot rule out that earlier chats play a part.
+- The whole economy means the 22 sections of the official European classification, NACE Rev. 2.1 (Eurostat, © European Union, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). A section may stay without a result.
 
 </details>
 
@@ -670,7 +732,7 @@ you want it to be.
 difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it how much of the 100 % is assigned and still
 free, a link to this explanation, and the buttons:
 
-- **🤖 Strategy check (File, Beta)**: an AI app checks your strategy and your assets
+- **🤖 Strategy check (File, Beta)**: an AI app checks whether your strategy fits your goals and what you hold ([how it works](#strategy-check))
 - **Edit manually**: change text, risk profile and targets yourself
 - **🤖 Strategy Builder (File, Beta)**: an AI app works out a new one with you ([how it works](#strategy-builder))
 - **⬅ Back**: the menu `/portfolio`
@@ -707,24 +769,94 @@ Targets and risk profile stay as they are.
 **Risk profile**, on the same page, opens three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
-**🤖 Strategy check (File, Beta)** makes one file about your whole list for an AI app such as Claude or ChatGPT:
+#### Strategy check
 
-1. Read the notice and tap **Yes** in the language of the answer. CaSa then collects the figures of all your assets, also of those whose alarms
-   are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets, and CaSa names the time; alarms and commands go on meanwhile.
-2. The file comes into the chat. Share it with your AI app, switch on its web search and send it with the text from
-   the message.
-3. The AI looks at your rules, your targets and what you hold. The result and its advice stand at the top, the reasons, calculations and sources below.
-4. **Keeping your strategy is the normal case.** A change costs effort, taxes and fees, so the AI is asked to advise one only for a strong reason that holds for years: money you need
-   soon is at risk, your rules contradict each other, or a risk is far larger than you describe. Falling prices, news or shares a little off their targets are none.
-5. After a change you agree to, it gives you one `/strategy …` message with your whole strategy. Send it to CaSa and tap **✅ Save**.
+**Does my strategy fit my goals and what I hold?** An AI app such as ChatGPT or Claude compares your rules, your targets and what you hold. It looks for things that are easy to miss, for example a company you own twice: as a share and
+inside a fund.
 
-It names no new companies: for that there is the [Screening Guide](#screening). An AI can still advise a change too easily, or overlook something. If you are not convinced, keep your strategy.
+*Another question: what is worth watching? That is the [Screening Guide](#screening-guide).*
 
-The file holds your strategy text, your risk profile and your targets, and for each asset CaSa's figures, whether you
-hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and
-your dates are not in it. After a restart of CaSa in these minutes no file comes: tap the button again.
+**How it works**
 
-The button is there as soon as you have a target or a strategy text.
+You need a strategy text or a target in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Start with the [Strategy Builder](#strategy-builder).
+
+1. Send `/strategy` to your bot and tap **🤖 Strategy check (File, Beta)**
+2. Read the notice. If you agree, tap **Yes, in English** or **Yes, in German**. The file comes after a few minutes
+3. Tap the short sentence below the file. That copies it
+4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the answer
+5. Switch on the web search, paste the sentence and send it with the file
+
+<details>
+<summary>Watch the five steps (20 seconds)</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/strategy_check.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="figures/strategy_check.png">
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/strategy_check.gif">
+    <img src="figures/strategy_check.gif" width="480" alt="Send /strategy, tap Strategy check, read the notice and choose Yes in your language. Copy the short sentence, share the file and send both with the web search on">
+  </picture>
+</p>
+
+A simplified example with invented companies. The share menu and the web search look different in each app.
+
+</details>
+
+**When the answer is there**
+
+Read the first part: the result and the advice. Only when you agree to a change: the AI asks what it needs to know and then gives you a message that begins with `/strategy`. Check it, send it to CaSa and tap **✅ Save**.
+The answer changes nothing by itself.
+
+**Keeping your strategy is the normal case.** A change costs effort, taxes and fees, so the AI is asked to advise one only for a strong reason.
+
+**What an answer can look like** (shortened, all companies are invented)
+
+Nothing to do:
+
+> **Keep your strategy.** Your rules, your targets and what you hold fit together. The money is for your retirement in 20 years, and your reserve is in a savings account.
+>
+> *Good to know:* Example Pharma is 12 % down. The business is sound, and by your own rule a falling price alone is no reason to sell.
+>
+> You don't need to do anything.
+
+A strong reason for a change:
+
+> **Keep the core, change one thing.** In five years you need a third of the money for a flat, but all of it is in shares. If prices fall shortly before, it is missing.
+>
+> **Proposal:** put a part of your monthly savings into a separate savings account.<br>
+> *Benefit:* the money for the flat no longer depends on share prices.<br>
+> *Drawback:* this part does not grow when shares rise.
+>
+> Do you want to change this?
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
+
+**Typical mistake:** changing the strategy after every check. Falling prices, news or a small distance to a target are no strong reason. In doubt, keep it.
+
+**Before you act**
+
+- **Check it yourself.** An AI can calculate wrongly, overlook something or advise a change too easily. Compare the figures, open the sources, and ask a second AI before a larger change.
+- **You decide.** This is no investment advice. If you are not convinced, keep your strategy. When much is at stake, ask a licensed adviser.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your strategy text as you wrote it, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
+
+More: [What to know about AI answers](#what-to-know-about-ai-answers)
+
+<details>
+<summary>Details: strong reasons, the file, once a month</summary>
+
+- **Strong reasons** hold for years: money you need soon is at risk, your rules contradict each other, or a risk is far larger than you describe.
+- **No new companies:** for that there is the [Screening Guide](#screening-guide).
+- **The answer** begins with the result and the advice; the reasons, calculations and sources stand below.
+- **The new message** `/strategy …` holds your whole strategy and replaces the old one after your tap on **✅ Save**.
+- **The file** also holds your risk profile and CaSa's figures for all your assets, also for those whose alarms are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets. CaSa names the time; alarms and commands go on meanwhile.
+- After a restart of CaSa in these minutes no file comes: tap the button again.
+- The button is there as soon as you have a target or a strategy text.
+- **Once a month by itself:** `/notifications` → **Reports**. It is off until you switch it on.
+
+</details>
 
 #### Strategy Builder
 
