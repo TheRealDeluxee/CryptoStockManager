@@ -1609,7 +1609,7 @@ The prices of your own plan for an asset (`/plan_alert`):
 After the price was in your buy zone: a daily close above it again with a rising 12-day average ("Turn up"). The buy zone itself sends no message
 
 **Sell zone**<br>
-When the hourly check finds the price at or above your sell zone (for an asset you hold)
+When the hourly check finds the price at or above your sell zone (for an asset you hold). Without holdings it sends no message: CaSa only uses it to work out the [potential/risk ratio](#potentialrisk-ratio)
 
 **Stop of your plan**<br>
 After a daily close below your stop; the plan ends
