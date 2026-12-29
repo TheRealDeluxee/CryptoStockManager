@@ -4,7 +4,9 @@ Update this file when a task ends or the plan changes. Last update: 29/12/2026.
 
 ## Not released yet
 
-Nothing: all of it is in 0.1.47 (29/12/2026, `v0.1.47`), the betas b1 to b13 as a stable version. The entries below say in which beta each came.
+- **Strategy check without a strategy** (29/12/2026, the user's word; not in a version yet): `cl.NO_STRATEGY` with a button for the Strategy Builder instead of its file without a word: an old button (`_strategy_file_view`), the check of the month and every other start (`start_strategy_review`). The page of `/strategy` without a strategy says that the check comes after that.
+
+All the rest is in 0.1.47 (29/12/2026, `v0.1.47`), the betas b1 to b13 as a stable version. The entries below say in which beta each came.
 
 - **Stable version 0.1.47** (29/12/2026, the user's "Yes, 0.1.47"): the program is beta 0.1.47b13 with one repair in `install_casa.bat`: the mark `finished` in `.casa_backup` (`drop_old`), so that an old file in use no longer turns a good installation into an interrupted one. Checked: whole suite, `pip-audit` (Pillow CVE-2026-137940 in `ImageMath`, not used, no fix yet), keys, security review since 0.1.46, all pages against the program by three readers (about 25 places corrected). Not checked: the log of a trading day on the Pi with this version. Known: the setup does not check that a version tag belongs to `main` (docs/security.md says so; the update does); the texts of `/help` and of the command menu for `/screening` still say "all your assets" in one table.
 - **Strategy check: keep is the normal case** (29/12/2026, the user's word after three practice files; beta 0.1.47b13): `main.REVIEW_TASK`, step 4 of the message with the file, the page before it. No search for companies, figures from opened pages, the result first. Reasons and limits: decisions.md, first entry.

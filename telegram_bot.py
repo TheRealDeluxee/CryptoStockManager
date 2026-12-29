@@ -1795,7 +1795,8 @@ def _no_strategy_view():
             "You have no strategy yet. It says what you want to own, how much of it, and when you buy and sell.\n\n"
             "<b>Strategy Builder:</b> your AI app works one out with you. It asks a few simple questions about your goals, your experience and "
             "the losses you can bear.\n"
-            "<b>Set manually:</b> you enter it yourself.")
+            "<b>Set manually:</b> you enter it yourself.\n\n"
+            "The Strategy check comes after that.")
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
                                        [InlineKeyboardButton('Set manually', callback_data='strat|+text')], [_BACK_PORTFOLIO]])
 
@@ -1843,10 +1844,11 @@ def _risk_profile_view():
 
 def _strategy_file_view(define=False):
     """The page "Strategy check (File, Beta)" of /strategy, or "Strategy Builder (File, Beta)": what the file holds, and the language of the
-    answer. Without a strategy both are the second one (an old button)."""
+    answer. Without a strategy the first one (an old button) leads to the second."""
     count = len(cl.read_assets())
     written = cl.strategy_written(*cl.read_strategy())
-    define = define or not written
+    if not define and not written:
+        return cl.NO_STRATEGY, _rows_markup(cl.NO_STRATEGY_BUTTONS)
     languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|yes-{language}")
                                        for language, label in _YES.items()],
                                       [InlineKeyboardButton('⬅ No, back', callback_data='strat|+back')]])
@@ -2098,8 +2100,12 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if choice.startswith(('+file', '+define')):   # the page "Strategy check (File, Beta)" or "Strategy Builder (File, Beta)", or its language
         context.user_data.pop('strategy', None)
         said, _, language = choice.partition('|')[2].rpartition('-')   # "yes-de"; anything else shows the page with the notice
-        if said == 'yes' and language in _GUIDE_LANGUAGES:
-            define = choice.startswith('+define')
+        define = choice.startswith('+define')
+        try:
+            ready = define or cl.strategy_written(*cl.read_strategy())
+        except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
+            ready = True
+        if said == 'yes' and language in _GUIDE_LANGUAGES and ready:
             _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language, **({'define': True} if define else {})})
             try:
                 count = len(cl.read_assets())
@@ -2111,7 +2117,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                                              'later when an analysis is running.' if count else 'assets are being collected.'))
             return
         try:
-            text, keyboard = _strategy_file_view(choice.startswith('+define'))
+            text, keyboard = _strategy_file_view(define)
         except (OSError, ValueError, configparser.Error) as error:
             await _show(query, f'Error: {_safe(error)}')
             return

@@ -1077,7 +1077,8 @@ Default: `on`
 
 **`strategy_check`**<br>
 The [strategy check](commands.md#strategy) as a file, on the first day of a month after the time of the evening summary. It holds your
-strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only<br>
+strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only. Without a strategy a short message comes instead, with the button for the
+[Strategy Builder](commands.md#strategy-builder)<br>
 Default: `off`
 
 **`strategy_check_language`**<br>

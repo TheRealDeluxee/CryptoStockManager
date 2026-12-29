@@ -746,8 +746,8 @@ free, a link to this explanation, and the buttons:
 
 The shares come from the last daily analysis. A target or share that is not known is `–`.
 
-**No strategy yet?** Then the page has the **🤖 Strategy Builder (File, Beta)** and **Set manually**, where you enter it yourself. Targets without a text,
-or a text without targets, are a strategy already: the page says what is missing.
+**No strategy yet?** Then the page has the **🤖 Strategy Builder (File, Beta)** and **Set manually**, where you enter it yourself. The Strategy check
+comes after that: without a strategy it has nothing to check. Targets without a text, or a text without targets, are a strategy already: the page says what is missing.
 
 **Targets** (under **Edit manually** or **Set manually**): one button per stock and ETF that has one, with its %, the highest first.
 

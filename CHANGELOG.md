@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Strategy check without a strategy:** CaSa now says that the Strategy Builder comes first, with a button for it. Before, the file of the Strategy Builder came without a word, also once a month
+
 ## [0.1.47] – 2026-12-29
 
 The test versions 0.1.47b1 to 0.1.47b13 as one stable version. There is nothing for you to do, with one exception: on Windows, use the new `install_casa.bat` for the next update and delete older copies of it.

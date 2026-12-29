@@ -4371,6 +4371,9 @@ class CryptoStockManager:
         if screening and not names:
             func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
             return
+        if not screening and not define and not cl.strategy_written(targets, text):
+            func.pushover(cl.NO_STRATEGY, buttons=cl.NO_STRATEGY_BUTTONS, silent=silent)
+            return
         by_key = {key for key, _, _ in shares}
         first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
@@ -4414,7 +4417,7 @@ class CryptoStockManager:
         if screening:
             header += '\n\n' + list_sizes(review['names'], review['on'], review['held'])
         written = cl.strategy_written(review['targets'], review['text'])
-        develop = review['define'] or not screening and not written   # a conversation needs no figures
+        develop = review['define']   # a conversation needs no figures
         if not rows and not develop:
             func.pushover(f"{review['title']}: no asset could be analysed, so there is no file.\n"
                           "What to do: look at /status, and try again later.")

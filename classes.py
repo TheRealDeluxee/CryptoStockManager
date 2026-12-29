@@ -2490,6 +2490,9 @@ def no_screening():
 
 NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
+# the Strategy check without a strategy (the user, 29/12/2026)
+NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Work one out with the Strategy Builder first.'
+NO_STRATEGY_BUTTONS = [[('🤖 Strategy Builder (File, Beta)', 'strat|+define')], [('⬅ Back', 'strat|+back')]]
 NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'
 # below it: the first step of the guided purchase (as Buy in /portfolio -> Transactions) and the way back, (label, button data)
 NO_TRANSACTIONS_BUTTONS = [[('🟢 Record a buy', 'rec|buy')], [('⬅ Back', 'nav|pf')]]
