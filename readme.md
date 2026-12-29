@@ -136,7 +136,7 @@ Meet **Knobit**, CaSa's mascot: a little green garlic. You find him all over the
 
 <br clear="left">
 
-CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
+CaSa stays free and open source. If it is useful to you, a sponsorship helps with the costs of the project.
 
 [Sponsor CaSa on GitHub](https://github.com/sponsors/GreenKnobit), where you can also read the longer story. A star, a [bug report or an idea](https://github.com/GreenKnobit/CaSa/issues/new/choose) helps just as much.
 
