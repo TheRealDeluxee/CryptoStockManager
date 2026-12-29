@@ -222,7 +222,7 @@ companies you may never have heard of.
 
 You need an AI app that can read a file and search the web.
 
-1. Send `/screening` to your bot. Below the table, tap **🤖 Screening Guide (File, Beta)**
+1. In the chat with your bot, tap **Menu** next to the text field and choose `/screening` (typing it works too). Below the table, tap **🤖 Screening Guide (File, Beta)**
 2. Read the notice. If you agree, tap **Start, in English** or **Start, in German**. The file comes after a few minutes
 3. Tap the short sentence below the file. That copies it
 4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the ideas
@@ -780,7 +780,7 @@ inside a fund.
 
 You need a strategy text or a target in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Start with the [Strategy Builder](#strategy-builder).
 
-1. Send `/strategy` to your bot and tap **🤖 Strategy check (File, Beta)**
+1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy check (File, Beta)**
 2. Read the notice. If you agree, tap **Yes, in English** or **Yes, in German**. The file comes after a few minutes
 3. Tap the short sentence below the file. That copies it
 4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the answer
