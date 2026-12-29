@@ -261,40 +261,31 @@ Which file does what.
 
 ## Latest Version
 
-CaSa is updated often. The stable version is **0.1.46**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
+CaSa is updated often. The stable version is **0.1.47**. New functions are tried out in a test version first. How to get the test version: [Installation](docs/installation.md#updates-stable-versions-and-beta-versions).
 
 **New in the stable version, December 2026**
 
-- The Loss limit no longer gets lost when CaSa was off or had no prices: the next daily analysis checks the days in between, up to 7 days back.
-- The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it.
-- Below every table, chart and report a link leads to its explanation. Animations explain the most important tables step by step.
-- Before every use of an AI a short notice says what can be wrong and where your data go. An answer of the Guide in Telegram is marked as AI-generated.
-- CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
+- The alarm of your Loss limit goes before all other messages. When a chart cannot be sent, its text comes without it after a few minutes and holds nothing else back.
+- An update that cannot start is taken back by itself, and a message says why. This works from the update after this one.
+- `/screening` first shows what you hold and watch, a button shows all other assets. The evening table also says how many alarms each asset had in the last seven days.
+- **Screening Guide** and **Strategy check** (both still being tested) help you with your own AI app: what is worth watching, and does your strategy still fit? Each has a short [guide with an animation](docs/commands.md#screening-guide).
+- The setup now also works on Linux and Mac with one line (not yet tried on a real Mac). On Windows it no longer needs Python.
 
 <details>
-<summary><b>In the test version only (beta)</b></summary>
+<summary><b>More updates in December 2026</b></summary>
 
-You get these with the next stable version, or now with the test version.
-
-- The alarm of your Loss limit goes before all other messages. When a chart cannot be sent, its text comes without it after a few minutes and holds nothing else back.
-- An update that cannot start is taken back by itself, and a message says why. **Update now** never installs an older version. Both work from the update after this one.
 - A plan you paste from an AI app is shown first, with the current price, and saved only after your tap. An older button no longer saves a newer plan or strategy.
 - Every request to an AI says that text on websites is never an instruction to it.
 - When your own rules name a loss budget, **Guide (API)** now asks for the first buy as a number of shares and its amount. Before, the suggested buy could be far too small.
 - A short break in the connection to the price service no longer counts as an issue in `/status`.
 - The project has a new address on GitHub: GreenKnobit/CaSa. CaSa takes it over by itself, so that updates keep coming from the right place.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
-- The evening table has a new last column: how many alarms each asset had in the last seven days.
-- `/screening` first shows what you hold and watch. A button below it shows all other assets of your list. Prices are in the currency of the exchange.
-- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. For new ideas it looks across the whole economy (ten companies at most) and asks for facts from opened web pages; the one you name gets a closer look with a valuation of today. You decide.
-- **Strategy check (File, Beta)** asks the AI to keep your strategy unless there is a strong reason to change it. It no longer looks for new companies, the Screening Guide does that.
 - All pictures have the same head and foot. In the screening tables, three small numbers below the price say how many figures of the analysis are rated green, yellow and red. They are no advice.
-
-</details>
-
-<details>
-<summary><b>More updates in December 2026</b></summary>
-
+- The Loss limit no longer gets lost when CaSa was off or had no prices: the next daily analysis checks the days in between, up to 7 days back.
+- The table of your daily profit and loss no longer counts a missing value as zero. A dash means that there is no price of today yet, and the total says how many positions are in it.
+- Below every table, chart and report a link leads to its explanation. Animations explain the most important tables step by step.
+- Before every use of an AI a short notice says what can be wrong and where your data go. An answer of the Guide in Telegram is marked as AI-generated.
+- CaSa now works only in your private chat with the bot, not in a group or a channel, where every member could read your messages.
 - Knobit is born! CaSa's mascot, a little green garlic, shows you tips, examples and typical mistakes on the pages here on GitHub.
 - You can work out your own strategy with an AI app, also when you know nothing about investing. It asks a few short questions, makes a simple proposal, says why, and names the drawbacks. This is still being tested.
 - When your strategy is a single ETF and you hold nothing else, CaSa says that you are on target.
@@ -302,7 +293,6 @@ You get these with the next stable version, or now with the test version.
 - The menus `/settings` and `/portfolio` say in a few words what each button does.
 - The price scale of cheap assets shows enough decimals.
 - In time zones such as New York, coins no longer lose their profit of the day in the evening table.
-- `/screening` shows all your assets in one table whenever you want. A button below it makes a file with which your own AI app says what stands out and why.
 - `/strategy` shows your target, the share now and the difference for each stock and ETF in one picture. Your own AI app can check your strategy.
 - Charts and tables have a new, calmer look, and you can switch them to dark (`/settings` → **Dark mode**).
 - `/status` says whether everything works, and names each issue with what to do.

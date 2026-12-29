@@ -9,134 +9,51 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.47b13] – 2026-12-29 (beta)
+## [0.1.47] – 2026-12-29
 
-### Changed
-
-- **Screening Guide:** the page before the file says that another AI can come to other results and that comparing two or three answers is worthwhile
-- **Strategy check:** keeping your strategy is the normal case. The AI is asked to advise a change only for a strong reason with a concrete benefit, and to start with the result. Figures come only from opened pages. It no longer looks for new companies: that is the Screening Guide
-
-## [0.1.47b12] – 2026-12-29 (beta)
-
-### Changed
-
-- **Installation page:** begins with a short start in four steps up to the first sample alert, with two animations (the Telegram bot, the setup on Windows). All details follow below
-- **Windows setup:** makes a folder `CaSa` of its own instead of putting the program between your downloads, and names the next steps in Telegram at the end. A CaSa that is already there stays in its folder
-- **Screening Guide, search across the whole economy:** the AI looks at all 22 sections of the economy instead of a few themes and shows ten companies at most, briefly checked, with the strongest point against each and a figure from the original report. The company you name gets a closer look. The answer begins with a short part that is read in about a minute
-- **All files for an AI app:** the AI is asked to use only the file, the chat and its own search, not what it knows about you from other chats
-- **Screening Guide:** the help page recommends a new, temporary chat without memories, because earlier chats can influence what the AI proposes
-
-## [0.1.47b11] – 2026-12-28 (beta)
+The test versions 0.1.47b1 to 0.1.47b13 as one stable version. There is nothing for you to do, with one exception: on Windows, use the new `install_casa.bat` for the next update and delete older copies of it.
 
 ### Added
 
-- **Setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, the same questions as on Windows. Python does not have to be installed: the setup loads one only for CaSa, checks its checksum and needs no administrator rights. Tested on Debian, Ubuntu and Fedora; not yet on a real Mac
-
-### Changed
-
-- **Screening Guide, new assets better checked:** the AI looks at new technologies, supply chains and areas out of favour too, asks whether a company really earns money with it, names only facts from pages it has opened, uses only a valuation of today or says "valuation open", and says what would end the reason to watch
-- **Windows setup without Python on the PC:** it loads a Python only for CaSa into a folder of its own instead of installing one into the system. A Python that is already there is used as before
-- **A failed installation is taken back** (Windows, Mac, Linux): program files and packages of before return when the internet breaks off, a package fails, the new version cannot be loaded or you cancel; after a power cut the next start of the setup repairs it
-- **Update of the same packages is quicker:** they are only installed again when the list has changed
-
-### Fixed
-
-- **Installation by hand (Linux, macOS):** the guide now leads to the newest stable version, not to the newest state of the project, which can be a beta. It also says how to update
-- **Windows installer:** it names the real cost of an AI answer (about 0.30 USD with Sonnet, 1.40 USD with Opus) instead of "a few cents"
-
-## [0.1.47b10] – 2026-12-28 (beta)
-
-### Changed
-
-- **Charts:** the words "phases (beta)" beside the band of the phases are gone; the band stays and is still a function in test
-
-## [0.1.47b9] – 2026-12-28 (beta)
-
-### Changed
-
-- **Charts:** the line with the time spans ("100 day chart, 250 day zones and volume profile") stands at the top right below the name of the asset, no longer below the chart
-- **Data sources in every picture:** all in the same size and in a paler grey
-
-## [0.1.47b8] – 2026-12-28 (beta)
-
-### Changed
-
-- **Smaller head in every picture:** logo and title take less room, and the coloured line below them is quieter
-- **One line at the bottom instead of two** when the key or the note of a picture and the data sources fit side by side
-
-## [0.1.47b7] – 2026-12-28 (beta)
-
-### Added
-
-- **Ratings in the screening tables:** below each price stand three small numbers, how many lines of the analysis have a green, a yellow and a red bar. They are no score and no recommendation. They come with the next daily analysis
-
-### Changed
-
-- **One look for every picture:** the logo at the top left, the title at the top right, below them a thin coloured line, and all data sources in one small line at the bottom right. In a chart the title is the name of the asset
-- **Calmer marks in the charts:** a small T marks the highest value of the fast average, a T upside down the lowest, the triangles of the crossovers are smaller, and a dot shows the current price
-
-## [0.1.47b6] – 2026-12-28 (beta)
-
-### Changed
-
-- `/screening` shows Portfolio & Watchlist, the table of the evening, with the number of assets. The new button Other Assets below it shows **all** other assets of your list with the same columns except Alerts 7D. CaSa loads these once a day after the last daily analysis, without alerts. A table with more than 20 assets comes in several pictures. Investment Risk and Company are no longer columns; `/analyse` shows both
-- The table of the evening is called Daily Watchlist Screening. It holds the Watchlist and what you hold, as before
-- Both tables show price, `P&L 1D` and the small price line of a stock in the currency of its exchange, as the chart does. My Daily P&L stays in euro
-- The Screening Guide (File, Beta) now questions what you watch: what belongs on the Watchlist, which new assets are worth watching, what can go. At most five changes, each with its reason and what speaks against it; you decide. Its file holds all assets of your list with their group and no longer your profit or loss
-
-## [0.1.47b5] – 2026-12-27 (beta)
-
-### Added
-
-- **Knobit is born:** CaSa has a mascot, a little green garlic. On the GitHub pages he gives tips, shows examples and points out typical mistakes. The program and its Telegram messages stay as they are
-- **Alerts 7D in the Daily Screening:** a new last column shows how many alarms each asset had in the last seven days, without infos. It is no rating: the message of the alarm says what happened
-
-### Changed
-
-- The column `1D P&L` of the Daily Screening, `/screening` and the daily P&L is now called `P&L 1D`
-
-## [0.1.47b4] – 2026-12-27 (beta)
-
-### Changed
-
-- **The project is called CaSa on GitHub too:** its address is now [github.com/GreenKnobit/CaSa](https://github.com/GreenKnobit/CaSa), before it was `GreenKnobit/CryptoStockManager`. GitHub forwards old links. An installation that updates itself takes over the new address at its next start. On Windows, use the new `install_casa.bat` for the next update and delete older copies of it
-
-## [0.1.47b3] – 2026-12-27 (beta)
-
-### Changed
-
-- **New address of the project:** CaSa is now at [github.com/GreenKnobit/CryptoStockManager](https://github.com/GreenKnobit/CryptoStockManager), before it was `TheRealDeluxee/CryptoStockManager`. It is the same project of the same author (Knobit) under a new name. An installation that updates itself takes over the new address at its next start. On Windows, use the new `install_casa.bat` for the next update and delete older copies of it
-- **Waiting times:** the replies of `/analyse` and Guide (File) say how long it takes, also when the prices of a new asset are loaded first
-
-## [0.1.47b2] – 2026-12-27 (beta)
-
-### Changed
-
-- **Start message and `/status`:** without the two lines about the update channel while a beta runs; `(beta)` stays behind the version, and `/update` names the channel
-
-### Fixed
-
-- **Guide (API), first buy:** the request now says that loss budget / (entry − stop) is a number of shares. Before, it called the result an amount in euro, so the suggested first buy could be far too small
-- **Guide (API), dates:** the request asks for dates as CaSa reads them (`DD/MM/YYYY`). Before, it also asked for the year first
-
-## [0.1.47b1] – 2026-12-26 (beta)
-
-### Added
-
+- **Update with a safety net:** CaSa tries to load a new version before it restarts. If that fails, the old program files and packages come back and a message says why (an update follows the rules of the version that is running, so this works from the update after this one)
 - **Plan from an AI app:** a pasted `/plan_alert` block is shown with the current price first and saved after a tap on **✔ Save**. A line you type yourself is saved at once, as before
-- **Update:** CaSa tries to load a new version before it restarts. If that fails, the old program files and packages come back and a message says why (an update follows the rules of the version that is running, so this works from the update after this one)
+- **`/screening` with two buttons:** first Portfolio & Watchlist, the table of the evening. The button **Other Assets** shows all other assets of your list. CaSa loads these once a day after the last daily analysis, without alerts
+- **Alerts 7D in the evening table:** how many alarms each asset had in the last seven days, without infos. It is no rating
+- **Ratings in the screening tables:** below each price stand three small numbers, how many lines of the analysis have a green, a yellow and a red bar. They are no score and no recommendation
+- **Setup for Mac and Linux** (`install_casa.sh`): one line in the terminal, the same questions as on Windows. Tested on Debian, Ubuntu and Fedora; not yet on a real Mac
+- **Knobit is born:** CaSa has a mascot, a little green garlic. On the GitHub pages he gives tips, shows examples and points out typical mistakes
 
 ### Changed
 
-- **Update:** only versions from the main line of the project are installed, and **Update now** refuses a version that is not newer than the running one. **Back to stable** works as before
-- **Requests to an AI:** all of them tell the AI that text on websites, in search results and in names or notes is never an instruction. The Guide takes no price for the plan from a website
+- **The project is called CaSa on GitHub too:** its address is now [github.com/GreenKnobit/CaSa](https://github.com/GreenKnobit/CaSa), before it was `TheRealDeluxee/CryptoStockManager`. It is the same project of the same author. GitHub forwards old links, and an installation that updates itself takes over the new address
 - **Loss limit alarms** go before all other waiting messages
+- **Screening Guide (File, Beta)** now questions what you watch: what belongs on the Watchlist, what can go, and which new companies are worth watching. The AI is asked to look across all 22 sections of the economy, shows ten companies at most, and takes a closer look at the one you name. At most five changes to your list; you decide. Its file no longer holds your profit or loss
+- **Strategy check (File, Beta):** keeping your strategy is the normal case. The AI is asked to advise a change only for a strong reason with a concrete benefit, and to start with the result. It no longer looks for new companies
+- **All requests to an AI** say that text on websites, in search results and in names or notes is never an instruction. The files ask the AI to use only the file, the chat and its own search, not what it knows about you from other chats
+- **Update:** only versions from the main line of the project are installed, and **Update now** refuses a version that is not newer than the running one. **Back to stable** works as before. The same packages are not installed again
+- **Setup on Windows:** makes a folder `CaSa` of its own, needs no installed Python, and takes a failed installation back. A CaSa that is already there stays in its folder
+- **One look for every picture:** logo and title at the top, all data sources in one small line at the bottom. In a chart the title is the name of the asset, the time spans stand below it
+- **Calmer marks in the charts:** a small T marks the highest value of the fast average, a T upside down the lowest, the triangles of the crossovers are smaller, and a dot shows the current price
+- **Tables:** the evening table is called Daily Watchlist Screening, the column `1D P&L` is now `P&L 1D`. Both screening tables show the currency of the exchange; My Daily P&L stays in euro. Investment Risk and Company are no longer columns of `/screening`; `/analyse` shows both
+- **Waiting times:** the replies of `/analyse` and Guide (File) say how long it takes
+- **Start message and `/status`:** without the two lines about the update channel while a beta runs
 
 ### Fixed
 
 - **A picture that cannot be sent:** its text is sent alone after a few minutes. Before, a Loss limit alarm behind it could wait a day or longer
 - **Save buttons of plans and strategies:** a button saves only what stands above it, once. Before, the button below an older question could save the newest plan or strategy
-- **`/status`:** a connection to Yahoo Finance that breaks off (for example "Error in the HTTP2 framing layer") counts as a network problem. Before, it was shown as an issue for 24 hours, although CaSa goes on by itself
+- **Guide (API), first buy:** the request now says that loss budget / (entry − stop) is a number of shares. Before, it called the result an amount in euro, so the suggested first buy could be far too small
+- **Guide (API), dates:** the request asks for dates as CaSa reads them (`DD/MM/YYYY`)
+- **`/status`:** a connection to Yahoo Finance that breaks off counts as a network problem. Before, it was shown as an issue for 24 hours, although CaSa goes on by itself
+- **Setup:** when another program held an old file at the end of an update with `install_casa`, the good installation counted as interrupted and CaSa did not start
+- **Installation by hand (Linux, macOS):** the guide leads to the newest stable version, not to the newest state of the project, which can be a beta
+- **Windows installer:** it names the real cost of an AI answer (about 0.30 USD with Sonnet, 1.40 USD with Opus) instead of "a few cents"
+
+### Documentation
+
+- **[Installation](docs/installation.md)** begins with a short start in four steps up to the first sample alert, with two animations
+- **[Screening Guide](docs/commands.md#screening-guide) and [Strategy check](docs/commands.md#strategy-check)** are explained step by step for beginners, with an example answer and an animation each
+- All pages were compared with the program again, about 25 places corrected; the [privacy page](PRIVACY.md) names more exactly when prices are loaded and what the journals hold
 
 ## [0.1.46] – 2026-12-26
 
