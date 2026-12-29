@@ -13,6 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 - **Strategy check without a strategy:** CaSa now says that the Strategy Builder comes first, with a button for it. Before, the file of the Strategy Builder came without a word, also once a month
 - **Guide, a plan for an asset you do not hold:** the AI is asked to explain the sell zone as the next upper price level for the potential/risk ratio, not as a sale
+- **Guide, the note and the 5-year reason of a plan:** the AI is asked for short sentences without technical terms
 
 ## [0.1.47] – 2026-12-29
 
