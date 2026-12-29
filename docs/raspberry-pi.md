@@ -89,7 +89,14 @@ CaSa Raspberry Pi!`. It starts by itself. Keys: arrow keys and Tab, Enter to con
 You should now get the start message from your bot in Telegram, within a minute: the CaSa logo and the line
 **CaSa started · version …**. Keys and passwords appear neither on the screen nor in a log.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_done.png">
+  <img src="figures/knobit_done.gif" align="left" width="64" alt="">
+</picture>
+
 **Try it now.** Send `/demo` to your bot and tap **10 s**. An Apple chart marked **Demo – not a real signal** means setup is complete.
+
+<br clear="left">
 
 [Watch your first stock](setup-help.md#your-first-10-minutes-with-casa) · [Daily use](#daily-use-on-the-pi) · [Updates](setup-help.md#updates-stable-versions-and-beta-versions)
 

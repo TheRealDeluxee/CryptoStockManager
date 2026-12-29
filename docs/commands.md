@@ -129,8 +129,16 @@ also Alerts 7D. They are grouped by sector and inside a group sorted by the chan
 
 **Other Assets** has no column Alerts 7D, because CaSa looks for no alerts there, and no coloured dots, because you hold none of these assets.
 
-The figures of the first table come from the last daily analysis. Those of the second are loaded once a day after the last daily analysis. `/screening`
-itself loads no new prices. For fresh figures of one asset, its [Investment Risk](glossary.md#investment-risk) and [Company](glossary.md#company) use `/analyse`.
+The figures of the first table come from the last daily analysis. Those of the second are loaded once a day after the last daily analysis.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
+
+**Knobit's tip.** `/screening` shows the latest saved results. For a fresh analysis of one asset, with its [Investment Risk](glossary.md#investment-risk) and [Company](glossary.md#company), use `/analyse`.
+
+<br clear="left">
 
 Below a picture stand the time of the last daily analysis, the link to this page and the data sources. When stocks and
 crypto were analysed at different times, for example at the weekend, both times are named. Other Assets has a time of its own.
@@ -584,6 +592,15 @@ Buy and Sell ask step by step:
 5. The wallet or broker: a button of an earlier one, a new name as a message, or **No wallet**.
 6. The date: **Today**, **Yesterday** or **Other date**.
 7. A summary with **✔ Save**.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_example.png">
+  <img src="figures/knobit_example.gif" align="left" width="64" alt="">
+</picture>
+
+**Example.** You buy 10 shares at €50 and pay a €1 fee. Enter €501 as the amount, 10 as the quantity and €50 as the price per unit.
+
+<br clear="left">
 
 After saving, CaSa confirms the transaction and offers **↩ Undo**, which removes it again.
 

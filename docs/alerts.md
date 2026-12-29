@@ -6,7 +6,14 @@
 
 ## The short version
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">
+  <img src="figures/knobit_read.gif" align="left" width="64" alt="">
+</picture>
+
 Start with **Trigger** and **In short**. They tell you why the message arrived and what the price did. For example, an alert can arrive on an otherwise quiet day because two averages crossed.
+
+<br clear="left">
 
 - [Chart Activity](#chart-activity) measures how unusual the day was.
 - [Situation](#situation) names the price move or phase.
