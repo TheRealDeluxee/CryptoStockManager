@@ -125,18 +125,20 @@ Whatever you are saving for, CaSa helps you stay informed while you get on with 
 
 ## Support CaSa
 
+I am Christoph, a mechanical engineer from Germany. Programming is my hobby: I build CaSa in my spare time, with AI as a coding partner. It began as a small experiment during a holiday and stayed, because building each figure taught me how it works.
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/knobit.png">
   <img src="docs/knobit.gif" align="left" width="64" alt="Knobit, a smiling green garlic, peels off its skin">
 </picture>
 
-I'm Christoph, a mechanical engineer from Germany. The little green garlic is Knobit, CaSa's mascot.
-
-CaSa stays free and open source, with nothing extra for sponsors.
+Meet **Knobit**, CaSa's mascot: a little green garlic. You find him all over these pages, with tips, examples and typical mistakes to avoid. His name combines *Knoblauch*, the German word for garlic, with a *bit* of computer science. Garlic is known for fighting bacteria. Knobit is still working on the bugs.
 
 <br clear="left">
 
-[Report a bug or suggest an idea](https://github.com/GreenKnobit/CaSa/issues/new/choose) · [Sponsor CaSa](https://github.com/sponsors/GreenKnobit)
+CaSa stays free and open source, with nothing extra for sponsors. If it is useful to you, a sponsorship helps with the costs of the project.
+
+[Sponsor CaSa on GitHub](https://github.com/sponsors/GreenKnobit), where you can also read the longer story. A star, a [bug report or an idea](https://github.com/GreenKnobit/CaSa/issues/new/choose) helps just as much.
 
 ## License and disclaimer
 
