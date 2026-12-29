@@ -35,9 +35,9 @@ Free and open source. CaSa works without AI, has no broker connection and never 
 
 ## Getting started
 
-You need Telegram, internet access and a computer. The installer handles Python. Allow about ten minutes.
+You need Telegram, internet access and a computer. The installer handles Python.
 
-- [Windows, Mac or Linux](docs/installation.md) · Setup has yet to be tested on a real Mac.
+- [Windows, Mac or Linux](docs/installation.md) · About 10 minutes. Not yet tested on a real Mac.
 - [Raspberry Pi](docs/raspberry-pi.md) · About 20 minutes for a setup that starts automatically.
 - [Already installed?](docs/setup-help.md) · Add your first stock, update or troubleshoot.
 
