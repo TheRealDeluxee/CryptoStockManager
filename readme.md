@@ -286,7 +286,7 @@ You get these with the next stable version, or now with the test version.
 - The replies of `/analyse` and **Guide (File)** say how long it takes.
 - The evening table has a new last column: how many alarms each asset had in the last seven days.
 - `/screening` first shows what you hold and watch. A button below it shows all other assets of your list. Prices are in the currency of the exchange.
-- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. For a new asset it asks for facts from opened web pages and a valuation of today. You decide.
+- **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. For new ideas it looks across the whole economy (ten companies at most) and asks for facts from opened web pages; the one you name gets a closer look with a valuation of today. You decide.
 - All pictures have the same head and foot. In the screening tables, three small numbers below the price say how many figures of the analysis are rated green, yellow and red. They are no advice.
 
 </details>
@@ -380,6 +380,8 @@ CaSa is free software under the GNU Affero General Public License version 3 (AGP
 CaSa is free software under the GNU Affero General Public License version 3 (AGPLv3), see [LICENSE](LICENSE): you may use, share and change it. Whoever passes on CaSa or a changed version must pass on its source code under the same license. Whoever lets others use a changed version over a network, for example as a Telegram bot, must offer them its source code too. The license limits warranty and liability as far as the law allows (sections 15 to 17). Versions up to 0.1.42 were published under the GPLv3, the oldest ones under the MIT license. Their author now offers them under the AGPLv3 as well; the rights already given with the earlier license remain.
 
 The font of CaSa's pictures, Inter (folder `fonts`), is the work of The Inter Project Authors under the SIL Open Font License 1.1, see [fonts/Inter-LICENSE.txt](fonts/Inter-LICENSE.txt).
+
+The names of the 22 economic sections in the file of the Screening Guide are an excerpt from [NACE Rev. 2.1](https://doi.org/10.2785/3034037), Eurostat, © European Union, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The name and the logo have their own short rules: [Name and logo](TRADEMARK.md).
 

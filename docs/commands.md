@@ -198,17 +198,20 @@ when the last price was already several days old. In P&L 1D it also stands when 
 example on a holiday of its exchange.
 
 **The next step:** the button **🤖 Screening Guide (File, Beta)** makes a file for your AI app that questions what you watch. Before it starts
-you see how many assets it covers and how long that takes; you choose the language or cancel. Every asset should have a reason to be watched, and every change a reason to be made. The answer has up to five parts:
+you see how many assets it covers and how long that takes; you choose the language or cancel. Every asset should have a reason to be watched, and every change a reason to be made. The answer begins with a short part: the result in one line, a summary and all proposals at a glance, to be read in about a minute. The detailed part below shows how the AI got there, with reasons, risks and sources. It covers up to five points:
 
 1. **Summary:** the most important points in three sentences.
 2. **Worth a closer look:** at most three saved assets that stand out, and why.
 3. **Watchlist Review:** what to put on your Watchlist or take off it.
-4. **Discover New Assets:** at most three assets you may not have thought of, and what you would learn from watching them. None is a good answer too.
+4. **Discover New Assets:** what you may not have thought of. The AI is asked to look once across the whole economy, all 22 sections of the official European classification, for developments first and for companies afterwards. **Top Discoveries** is a list of ten companies at most, often fewer: what each one makes, the development behind it, why watching it fits your strategy or not, the strongest point against it, and one figure of the business from its own report.
 5. **Clean Up:** duplicates and assets that are no longer traded.
 
-At most five changes in all, often fewer; "Nothing needs to change" is a full result. For each change you read why, what speaks against it, what to
-watch and when to look again. For a new asset also: which of your assets is most like it, how the price compares with the profit today, and what would end
-the reason to watch it. "Valuation open" means that the AI found no figure it could rely on. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
+At most five changes to your saved assets, often fewer; "Nothing needs to change" is a full result. For each change you read why, what speaks against it, what to
+watch and when to look again. On the Watchlist means only that CaSa looks at an asset every day. It is no advice to buy.
+
+**A closer look at one company:** the new companies are only briefly checked. Name one in the same chat, and the AI is asked to write an article about it: how the business
+works, how the price compares with the profit today, what could go wrong, which of your assets is most like it, and what would end the reason to watch it. "Valuation open"
+means that the AI found no figure it could rely on. Only then comes the line `/new_asset …`.
 
 **How you take over a proposal:** copy the line `/new_asset …` from the answer, send it to CaSa and choose **Save: off**. The asset is then saved under
 Other Assets. You switch and delete assets yourself: `/notifications` → **Watchlist**. The answer changes nothing by itself.
@@ -220,6 +223,10 @@ Other Assets. You switch and delete assets yourself: `/notifications` → **Watc
   them is asked to say so.
 - For an answer as independent as possible, start a new, temporary chat without memories (the name of this setting differs from app to app). Otherwise
   earlier chats can influence what the AI proposes. A sentence in the file alone cannot rule that out.
+- **The list is a snapshot, not the best of the whole market:** another search can find other companies.
+- **Every figure should come from the original report.** What the AI could not check there is marked "not checked in the original". Whether it really read a report or searched all 22 sections, CaSa cannot check:
+  "Search and sources" at the end of the answer names what it found in each section, and a look at the most important source is worth it.
+- The 22 sections are those of NACE Rev. 2.1 (Eurostat, © European Union, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). A section may stay without a result.
 - The AI often thinks of companies it already knows. The same name can come back, even when your list is a different one.
 - CaSa marks two company figures in the file with "Careful" when they are more than three times away from their second value: the profit from the
   year before, the price (EV/EBITDA) from the one on the yearly accounts. This can be an error of the data or a real change. Other errors can remain.

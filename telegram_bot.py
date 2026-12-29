@@ -1885,7 +1885,7 @@ def _screening_file_view():
     count = len(assets)
     first = len(set(assets) & (set(cl.read_assets(alarm_only=True)) | cl.held_assets(cl.read_transactions())))   # the first table of /screening
     return ("<b>Screening Guide (File, Beta)</b>\n"
-            "The AI questions what you watch, with your strategy in mind: what belongs on your Watchlist, what can go, which new assets are worth watching and why. At most five changes, often fewer. You decide on each.\n\n"
+            "The AI questions what you watch, with your strategy in mind: what belongs on your Watchlist, what can go, and which new assets are worth a look (ten ideas at most, briefly checked). At most five changes to your list, often fewer. You decide on each.\n\n"
             f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy text, your risk profile, your targets, which assets "
             "you hold or traded before, and the share of what you hold in percent.\n"
             "<b>Not in it:</b> your profit or loss, quantities and euro amounts of your positions, your plans and dates.\n\n"

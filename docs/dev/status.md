@@ -1,9 +1,10 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 28/12/2026.
+Update this file when a task ends or the plan changes. Last update: 29/12/2026.
 
 ## Not released yet
 
+- **Screening Guide: all 22 sections, ten finds at most** (29/12/2026, the user's word after two trials; beta 0.1.47b12): `main.SCREENING_TASK` is word for word the practice file of the user, `SCREENING_LANGUAGE`, the message with the file and the page before it (`telegram_bot`) follow it. `main.AI_INDEPENDENT` in all four files. The rotation of the 87 divisions is taken out completely, it was never published. The text stays as it is; it is judged in real use. Reasons and limits: decisions.md, first entry.
 - **Short start on the installation page, own folder on Windows** (28/12/2026, the user's order after a review and a draft of two animations; pushed, no new version): `docs/installation.md` begins with "Get started" (240 visible words, before: about 1,000 words before the quick start, which is part of it now). `docs/figures/setup_telegram.gif` and `setup_windows.gif`, drawn by the private `draw_setup.py`. `choose_folder` in `install_casa.bat`: `<folder>\CaSa` unless the folder is called CaSa or holds one. Tried on Windows 11 in a folder Downloads with a stand-in for Telegram: 70 seconds. "About 10 minutes" is an estimate. The links lead to `main`, so it reaches new users at once, without a version.
 - **Screening Guide: new text for "Discover New Assets"** (28/12/2026, the user's order; beta 0.1.47b11): where to look, real business, independent sources, facts only from opened pages, a valuation of today or "valuation open", an economic end of watching. `main.SCREENING_TASK`, 1,681 instead of 1,311 words. Test, figures and limits: decisions.md, first entry.
 - **Setup for Mac and Linux, own Python, way back after a failed installation** (28/12/2026, the user's order; beta 0.1.47b11): `install_casa.sh` new, the wizard in `install_casa.bat` now for all systems (`install_program`, `keep_old`, `take_back`, `check_program`). Reasons, trials and limits: decisions.md, first entry. Tested systems: installation.md, "What was tested". Open: a real Mac (a macOS runner of GitHub Actions could do it), Raspberry Pi OS on a real Pi. The line in the guide loads `install_casa.sh` from `main`, so a change there reaches new users at once.
@@ -708,9 +709,8 @@ Beta 0.1.43b5 (25/12/2026) holds the next four points (Strategy check, Guide tex
   - roadmap: "Keep known alarms after a full restart" ticked (0.1.25).
 
 ## Open points / ideas
-- **Screening Guide, for a later version (the user, 28/12/2026; the cycle is closed, no test round without the user's word):** (1) more original and more varied
-  finds; (2) a search for technologies without the name of a company first; (3) figures of past years compared with the latest business figures, because a right but
-  old figure can mislead. Until then it is judged in real use; look at (3) in every real answer.
+- **Screening Guide:** the three wishes of 28/12/2026 (more varied finds, search without a company name first, old figures beside the latest ones) are in the text of beta 0.1.47b12. It stays as it is and is judged in
+  real use; look in every answer at old figures that hide newer, weaker ones.
 - **Open findings of the external re-check of 21/12/2026** (checked against the code the same day; nothing of it
   is built, each only on the user's go):
   - Releases outrun use (H4): 16 versions in 17 hours, the first beta could not be installed by the button.

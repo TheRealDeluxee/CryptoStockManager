@@ -14,6 +14,7 @@ def _link(address, words):
 COINGECKO = _link('https://www.coingecko.com/en/api', 'Powered by CoinGecko')
 BINANCE = 'Binance (adapted), CC BY-NC-SA 4.0'
 BINANCE_LINKS = f"{_link('https://www.binance.com', 'Binance')} ({_link('https://creativecommons.org/licenses/by-nc-sa/4.0/', 'CC BY-NC-SA 4.0')})"
+NACE = 'Source: NACE Rev. 2.1, Eurostat, © European Union, CC BY 4.0, excerpt'   # with the 22 sections in the Screening Guide
 YAHOO = _link('https://finance.yahoo.com', 'Yahoo Finance')
 # key: words in the picture. "Powered by CoinGecko" is the wording of CoinGecko's terms (4.3), which also ask for a font size of at least 10
 # without a unit: 10 points (style.SIZE.source), for all sources (the user, 28/12/2026); Binance's data are under a Creative Commons licence, which asks for the source, the licence and a word that

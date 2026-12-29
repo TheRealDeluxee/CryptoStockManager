@@ -108,9 +108,6 @@ Ideas that are only built when a test or a precondition allows it.
   Off by default. You decide.<br>
   Today **Strategy check (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
   The Screening Guide (File, Beta) below `/screening` asks what is worth watching. You give both files to an AI yourself; an automatic answer is not built.
-- [ ] **More original finds of the Screening Guide:** today the AI often thinks of companies it already knows, so the same name can come back.
-  To be tried: a search for technologies and supply chains without the name of a company first, more variety in what it finds, and
-  figures of past years compared with the latest business figures.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
   `config.ini` in the chat, for example the times. Adding and removing assets, signals, the regular messages, target weights, your strategy text, the
@@ -258,7 +255,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Your assets in one table by sector:** what you hold and watch, in the evening and with `/screening` at any time; a button there shows all
   other assets of your list. A coloured dot marks what you hold. A column counts the alarms of the last seven days, and three
   small numbers below the price count the green, yellow and red bars of the analysis. With the Screening Guide (File, Beta)
-  below `/screening` an AI app questions what you watch and proposes at most five changes.
+  below `/screening` an AI app questions what you watch and proposes at most five changes. For new ideas it is asked to look
+  across the whole economy, for developments first and companies afterwards, and to name ten companies at most.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
   `/strategy` show the difference.
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
