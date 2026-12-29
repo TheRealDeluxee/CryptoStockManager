@@ -9,6 +9,13 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.47b13] – 2026-12-29 (beta)
+
+### Changed
+
+- **Screening Guide:** the page before the file says that another AI can come to other results and that comparing two or three answers is worthwhile
+- **Strategy check:** keeping your strategy is the normal case. The AI is asked to advise a change only for a strong reason with a concrete benefit, and to start with the result. Figures come only from opened pages. It no longer looks for new companies: that is the Screening Guide
+
 ## [0.1.47b12] – 2026-12-29 (beta)
 
 ### Changed

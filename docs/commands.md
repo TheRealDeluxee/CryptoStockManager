@@ -221,6 +221,8 @@ Other Assets. You switch and delete assets yourself: `/notifications` → **Watc
 - What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
 - An AI can be wrong, also with a source: check a new asset before you save it. Use an AI app that can search the web and open pages; one that cannot open
   them is asked to say so.
+- Repeat the screening with another AI: it can come to other results, and it is worth comparing two or three answers. A company that several of them name is not proven to be better, and what only one of them
+  finds can be worth a look too. Each provider you use receives the file.
 - For an answer as independent as possible, start a new, temporary chat without memories (the name of this setting differs from app to app). Otherwise
   earlier chats can influence what the AI proposes. A sentence in the file alone cannot rule that out.
 - **The list is a snapshot, not the best of the whole market:** another search can find other companies.
@@ -711,12 +713,12 @@ it. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](
    are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets, and CaSa names the time; alarms and commands go on meanwhile.
 2. The file comes into the chat. Share it with your AI app, switch on its web search and send it with the text from
    the message.
-3. The AI looks at your strategy, at the assets you have and for at most five new ones. "Everything still fits" is a
-   valid answer too.
-4. New assets come as a line [`/new_asset`](#new_asset). Copy it and send it to CaSa, which checks each one and asks
-   before it saves.
-5. At the end the AI asks whether you want to keep the strategy, adjust the weights or improve the rules together. Keeping it is fine.
-   After a change you agree to, it gives you one `/strategy …` message with your whole strategy. Send it to CaSa and tap **✅ Save**.
+3. The AI looks at your rules, your targets and what you hold. The result and its advice stand at the top, the reasons, calculations and sources below.
+4. **Keeping your strategy is the normal case.** A change costs effort, taxes and fees, so the AI is asked to advise one only for a strong reason that holds for years: money you need
+   soon is at risk, your rules contradict each other, or a risk is far larger than you describe. Falling prices, news or shares a little off their targets are none.
+5. After a change you agree to, it gives you one `/strategy …` message with your whole strategy. Send it to CaSa and tap **✅ Save**.
+
+It names no new companies: for that there is the [Screening Guide](#screening). An AI can still advise a change too easily, or overlook something. If you are not convinced, keep your strategy.
 
 The file holds your strategy text, your risk profile and your targets, and for each asset CaSa's figures, whether you
 hold it, its share and your profit or loss in percent. Quantities and euro amounts of your positions, your plans and

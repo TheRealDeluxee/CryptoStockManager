@@ -287,6 +287,7 @@ You get these with the next stable version, or now with the test version.
 - The evening table has a new last column: how many alarms each asset had in the last seven days.
 - `/screening` first shows what you hold and watch. A button below it shows all other assets of your list. Prices are in the currency of the exchange.
 - **Screening Guide (File, Beta)** makes a file for an AI app that questions your list: what is worth watching, what is missing, what can go. For new ideas it looks across the whole economy (ten companies at most) and asks for facts from opened web pages; the one you name gets a closer look with a valuation of today. You decide.
+- **Strategy check (File, Beta)** asks the AI to keep your strategy unless there is a strong reason to change it. It no longer looks for new companies, the Screening Guide does that.
 - All pictures have the same head and foot. In the screening tables, three small numbers below the price say how many figures of the analysis are rated green, yellow and red. They are no advice.
 
 </details>
@@ -317,7 +318,7 @@ You get these with the next stable version, or now with the test version.
 - The menu `/notifications` shows at a glance what CaSa watches for you, and your plans and dates are short lists you can tap through. Before, this menu was called `/alert`.
 - `/portfolio`: the button **Profit and loss** (before: Overview) shows today's result of each position and your trading results of the past 13 weeks. The table now says whether a share is below, above or on your target, instead of "increase" or "decrease".
 - On the first day, before you have recorded a purchase or an analysis has run, each menu says what is missing and offers the next step.
-- One file about your whole list for your own AI app: it checks your strategy and your assets and looks for a few new ones. Your holdings are in it in percent only (`/strategy` → **Strategy check**, still being tested). At the end it asks whether you want to change something together and gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
+- One file about your whole list for your own AI app: it checks whether your strategy, your targets and what you hold fit together. Your holdings are in it in percent only (`/strategy` → **Strategy check**, still being tested). When there is a strong reason for a change and you agree, it gives you a finished message for CaSa. With the **Strategy Builder** the AI works out a new one with you, question by question. If you want, the check comes by itself once a month.
 - Below the chart of an alert, the link **ℹ️ How to read this chart** opens an animation that explains the chart step by step.
 - The AI assessment as a file for your own AI app (**Guide (File)**) now asks for an answer like a magazine article: first what your own strategy foresees and a short summary, then your plan and the dates, then an article that explains everything step by step. For a company it also looks at your portfolio: does it add something new, or double what you have? The plan alert in the answer watches the price for you, also while your strategy still says "wait".
 - A tap on the name of the **Situation** at the top of a message opens its page with a picture and an example.

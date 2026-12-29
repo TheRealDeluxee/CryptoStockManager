@@ -173,8 +173,8 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
-- [x] **Strategy check (File, Beta):** one file about your whole list for an AI app, which checks your strategy and your assets and
-  looks for at most five new ones. When you want a change, or a new strategy with the **Strategy Builder (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
+- [x] **Strategy check (File, Beta):** one file about your whole list for an AI app, which checks whether your strategy, your targets and what you hold
+  fit together. Keeping it is the normal case. When you want a change, or a new strategy with the **Strategy Builder (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 

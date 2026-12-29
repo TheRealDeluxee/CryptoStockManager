@@ -2,6 +2,14 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Strategy check: keep unless there is a strong reason, no search for companies (29/12/2026, the user's word).** Who already owns the assets pays for every change with effort, taxes and fees; a check that proposes something at every call does harm.
+  - *Changed:* keep is the normal case; a change needs a strong reason that holds for years and a concrete benefit, sorted by importance, without a fixed number (a limit could hide something important). After "keep" there is no question. The
+    result stands first. New companies are the matter of the Screening Guide.
+  - *Trial, invented strategies, one answer each:* a sound one: "keep, nothing needs to be done"; one with seven planted weaknesses: all found, none of four traps taken, the calculations right. It proved that the targets break the limit for
+    technology but proposed nothing for it: the words "the one change" were the likely cause and are gone.
+  - *Final text, three answers for each strategy (one in the user's app, two by Claude):* the sound one kept three times, all seven weaknesses and a way out for the limit found three times, the part to read first 109 to 210 words. The whole
+    answers got longer than before (in the app 887 instead of 572 and 1,081 instead of 934 words). Both answers of Claude proposed to sell a part of an asset for a goal near in time; the app did not.
+  - *Limits:* few runs; not compared directly with the text before on the same data. An AI can still advise a change too easily. To watch in real use.
 - **Screening Guide: one look across all 22 sections, ten finds at most (29/12/2026, the user's word after two trials of their own).** The search part names the 22 sections of NACE Rev. 2.1; at least one search each, no choice of themes, no
   quota, about 20 candidates, a list of ten at most, briefly checked. An article and `/new_asset` only for the one the user names.
   - *Why:* an AI that chooses its fields itself chose the same ones again and again (water in 18 of 20 answers, in no text of the task). A first broad text let it pick four themes: a narrowing nobody wanted.
