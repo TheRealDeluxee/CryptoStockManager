@@ -2,10 +2,7 @@
 
 [← Back to the README](../readme.md)
 
-This page describes how CaSa protects your keys and your records, where the protection ends, and what remains your
-part. Which data goes to which service is on its own page: [Privacy](../PRIVACY.md).
-
-**In short**
+Keep `config.ini` and its backups private. [What data leaves your computer?](../PRIVACY.md)
 
 - CaSa answers only your own Telegram chat.
 - Your keys are in one file on your computer and are replaced in the log, in alarms and in error texts.

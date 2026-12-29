@@ -2,37 +2,11 @@
 
 [← Back to the README](../readme.md)
 
-You operate CaSa in the Telegram chat with your own bot: you pick a command from the menu or type it, and then you
-tap buttons. This page first shows five commands to start with and a table sorted by what you want to do. After
-that every command is described by topic, with an example and with what you get back. The folded blocks hold the
-typed forms, special cases and details; you can skip them at first.
-
-**On this page**
-
-- [How you operate CaSa](#how-you-operate-casa)
-- [Your first five commands](#your-first-five-commands)
-- [What would you like to do?](#what-would-you-like-to-do)
-- [Analysis](#analysis)
-- [Alerts](#alerts)
-- [Portfolio](#portfolio)
-- [Investment planning](#investment-planning)
-- [AI Guide](#ai-guide)
-- [Settings](#settings)
-- [Administration](#administration)
-- [All commands at a glance](#all-commands-at-a-glance)
-
 ## How you operate CaSa
 
-- **The command menu.** The menu button next to the text field of the chat lists six commands: `/analyse`,
-  `/screening`, `/notifications`, `/portfolio`, `/settings` and `/report`. Everything else is reached from them with buttons.
-- **Buttons are the normal way.** A command without anything after it asks what you want and shows buttons, for
-  example one button per asset. Buttons below an alert or an analysis start the next step for exactly that asset.
-- **Typing works too.** Every command can be typed, also the ones that are not in the menu. Most of them accept the
-  details in the same line, which is faster once you know them.
-- **Only your chat.** CaSa answers only the chat whose id is in `config.ini`. Messages from any other chat are
-  ignored ([Security and your data](security.md)).
-- **One thing at a time.** While an analysis runs, commands that need the main program (an analysis, the status,
-  the portfolio, a Guide) are answered after it.
+Open the private chat with your bot. Tap **Menu** next to the message field or type a command. If CaSa is busy analysing an asset, some replies arrive afterwards.
+
+[Find a task](#what-would-you-like-to-do) · [All commands](#all-commands-at-a-glance) · [AI Guide](#ai-guide)
 
 <details>
 <summary>How to type an asset</summary>
@@ -66,53 +40,23 @@ button of an input that is no longer active, CaSa tells you to start again.
 
 ## Your first five commands
 
-**`/demo 30`**<br>
-A sample alarm after 30 seconds: Apple with its real chart and figures of the day, marked **Demo – not a real signal**. Nothing of yours is shown
-
-**`/analyse`**<br>
-Buttons with your assets. Tap one and you get its chart and figures of today, without an alarm
-
-**`/portfolio`**<br>
-One menu with three buttons: the profit and loss of your positions today, your transactions and your target weights
-
-**`/notifications`**<br>
-One menu with five buttons: which assets CaSa watches, which signals reach you, your plans, your dates and the regular messages
-
-**`/help`**<br>
-The most important menus at a glance, with links to all commands, the alerts and the glossary
-
-Three things to know:
-
-- `/demo` without a number asks with the buttons **10 s**, **30 s** and **60 s**. A typed number may be anything
-  from 0 to 120.
-- `/analyse` only knows the assets of your `assets.ini`. You can type one directly, for example
-  `/analyse Rheinmetall`, if that asset is in your list. `/analyse AAPL` works only when Apple is one of your
-  assets. The demo is the exception: it always shows Apple.
-- `/portfolio` shows positions once you have recorded your buys with `/record`. Alerts, charts and analyses work
-  without them.
+Type [`/demo`](#demo) and tap **10 s**. You can also tap **Menu** → `/settings` → **Demo**. Then use [`/notifications`](#notifications) → **Watchlist** to choose assets and [`/analyse`](#analyse) to see a chart. [`/portfolio`](#portfolio) is optional. [`/help`](#help) lists the menus.
 
 ## What would you like to do?
 
-| I want to … | Command |
+| Task | Tap **Menu**, then choose |
 |---|---|
-| See a sample alert | `/demo` |
-| Look at one stock or cryptocurrency now | `/analyse` |
-| Compare all my assets in one table | `/screening` |
-| Choose which alerts I receive | `/notifications` |
-| Make the evening summary silent or switch it off | `/notifications` → **Reports** |
-| See my portfolio and today's profit or loss | `/portfolio` → **Profit and loss** |
-| Record a buy or a sale | `/portfolio` → **Transactions** (or `/record`) |
-| Look through my transactions | `/portfolio` → **Transactions** |
-| Add a new stock, ETF, commodity or coin | `/new_asset` |
-| Set how much of each stock I want to own | `/portfolio` → **Strategy** |
-| Set a buy zone, sell zone and stop for an asset | `/plan_alert` |
-| Be reminded of a date | `/event_alert` |
-| Get a second opinion from an AI | the button 🤖 Guide (File) or 🤖 Guide (API) below a message |
-| Check that CaSa is running correctly | `/status` |
-| Update, restart or pause CaSa | `/settings` |
-| Find your way around | `/help` |
+| See a chart | [`/analyse`](#analyse) |
+| Compare assets | [`/screening`](#screening) |
+| Add an asset | `/notifications` → **Watchlist** → [**➕ New asset**](#new_asset) |
+| Adjust signals or reports | [`/notifications`](#notifications) → **Signals** or [**Reports**](#reports) |
+| Set a price alert or reminder | `/notifications` → [**Buy and sell plans**](#plan_alert) or [**Dates**](#event_alert) |
+| Record a trade | `/portfolio` → [**Transactions**](#record) |
+| See results or targets | `/portfolio` → [**Profit and loss**](#overview) or [**Strategy**](#strategy) |
+| Check, update or restart CaSa | [`/settings`](#settings-1) |
+| Report a problem | [`/report`](#report) |
 
----
+**Optional AI tools** · [Review my watchlist](#screening-guide) · [Check my strategy](#strategy-check) · [Build a strategy](#strategy-builder) · [Ask about one asset](#ai-guide)
 
 ## Analysis
 

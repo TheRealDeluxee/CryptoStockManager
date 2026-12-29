@@ -2,20 +2,11 @@
 
 [← Back to the README](../readme.md)
 
-This page shows how CaSa is developed further: what is partly built, what is planned, what is only an idea, what
-is done and what will not come. CaSa is a private open-source project. The entries have no order and no date,
-and an entry here is not a promise. Ideas and feedback are welcome:
-[suggest an idea or report a problem](https://github.com/GreenKnobit/CaSa/issues/new/choose).
+<a name="on-this-page"></a>
 
-## On this page
+[Partly built](#partly-built) · [Planned](#planned) · [Considered](#considered) · [Done](#done) · [Not planned](#not-planned)
 
-| Status | What it means |
-|---|---|
-| [Partly built](#partly-built) | A part works today, the rest is open |
-| [Planned](#planned) | Not started yet |
-| [Considered](#considered) | An idea that depends on a test or on something that is still missing |
-| [Done](#done) | Part of CaSa today (folded list) |
-| [Not planned](#not-planned) | Decided against, with the reason |
+Plans can change. There are no promised dates. [Suggest an idea or report a problem](https://github.com/GreenKnobit/CaSa/issues/new/choose).
 
 One rule applies to every new signal: it is tried on past prices first (a backtest), and the result
 is published. So far no signal showed a proven advantage over an ordinary day

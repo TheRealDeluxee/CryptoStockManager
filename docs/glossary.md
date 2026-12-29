@@ -4,15 +4,7 @@
 
 *This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
 
-Tap an underlined term in Telegram to jump straight to its explanation. Open the calculation at the end of an entry if you want to check the maths. You do not have to read this page from top to bottom: look up one term when it appears in a message, and you learn them along the way.
-
-**Why is my RSI green at 45?** The number measures recent gains against losses. The bar rates it: 45 is low for this asset, and a low RSI is rated positive. So the bar is long and green. [See the example](#rsi14).
-
-**Does a high Chart Activity mean that the price rises?** No. It says how unusual the day is. The direction stands in the line [Situation](#situation) below it. [See what gives points](#chart-activity).
-
-**Did CaSa tell me to trade?** No. CaSa gives notices, not advice: an alert means a rule was met and no figure on this page is a forecast. CaSa's [historical tests](backtest.md) found no proven advantage for the signals tested.
-
-Examples illustrate the rules. Where a chart uses simulated prices, the text gives the same lesson without the image.
+Tap an underlined term in Telegram to open its explanation. Each calculation is optional.
 
 ## On this page
 
@@ -228,53 +220,7 @@ Example: `Situation (beta): No. 9 Breakout`.
 
 **The idea.** Chart Activity says *how unusual* the day is. This line says *what has happened*: a number and a name. The figures behind it are in the folded part of the message, in the block **Situation**. The line stands in every daily analysis, and it is still in test (beta).
 
-**All names at a glance.** Every situation has a fixed number. Tap a name for a picture, an example and the typical mistake. From 1 to 24 an odd number points up and an even one points down. That says where the price has gone, not where it will go.
-
-**Chart patterns**
-
-- **1** [Double bottom](situations.md#no-1-double-bottom)
-- **2** [Double top](situations.md#no-2-double-top)
-- **3** [Triple bottom](situations.md#no-3-triple-bottom)
-- **4** [Triple top](situations.md#no-4-triple-top)
-- **5** [Inverse head and shoulders](situations.md#no-5-inverse-head-and-shoulders)
-- **6** [Head and shoulders](situations.md#no-6-head-and-shoulders)
-
-**Support and resistance**
-
-- **7** [Turn at support](situations.md#no-7-turn-at-support)
-- **8** [Turn at resistance](situations.md#no-8-turn-at-resistance)
-- **9** [Breakout](situations.md#no-9-breakout)
-- **10** [Fall below support](situations.md#no-10-fall-below-support)
-- **11** [Breakout held](situations.md#no-11-breakout-held)
-- **12** [Fall confirmed](situations.md#no-12-fall-confirmed)
-- **13** [Support regained](situations.md#no-13-support-regained)
-- **14** [Failed breakout](situations.md#no-14-failed-breakout)
-
-**Highs, lows and large moves**
-
-- **15** [Higher low](situations.md#no-15-higher-low)
-- **16** [Lower high](situations.md#no-16-lower-high)
-- **17** [Strong rise](situations.md#no-17-strong-rise)
-- **18** [Sharp fall](situations.md#no-18-sharp-fall)
-- **19** [Gap up](situations.md#no-19-gap-up)
-- **20** [Gap down](situations.md#no-20-gap-down)
-- **21** [New 52-week high](situations.md#no-21-new-52-week-high)
-- **22** [New 52-week low](situations.md#no-22-new-52-week-low)
-
-**Phases**
-
-- **23** [Rising phase](situations.md#no-23-rising-phase)
-- **24** [Falling phase](situations.md#no-24-falling-phase)
-- **25** [Sideways phase](situations.md#no-25-sideways-phase)
-
-**Without a counterpart**
-
-- **26** [Narrow price range](situations.md#no-26-narrow-price-range)
-- **27** [Back at the old resistance](situations.md#no-27-back-at-the-old-resistance)
-- **28** [Back at the old support](situations.md#no-28-back-at-the-old-support)
-- **29** [Breakout lost](situations.md#no-29-breakout-lost)
-- **30** [Record volume](situations.md#no-30-record-volume)
-- **31** [Phase not clear](situations.md#no-31-phase-not-clear): reserved, no longer given
+Tap the name in Telegram or [look up the number](situations.md#all-numbers) for a picture and an example.
 
 **The block Situation also names the phase.** For example `Phase: No. 24 Falling phase, since 05/11`. So you see whether a breakout goes with the last weeks or against them.
 

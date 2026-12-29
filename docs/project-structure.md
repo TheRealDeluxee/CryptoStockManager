@@ -2,6 +2,8 @@
 
 [← Back to the README](../readme.md)
 
+[Desktop setup](installation.md) · [Raspberry Pi](raspberry-pi.md) · [Setup help](setup-help.md) · [Architecture](dev/architecture.md)
+
 **`data/`**<br>
 Your own files: settings, assets, transactions, plans, journals, your verdicts on chart patterns, the hourly bars of the volume profile, the log and the charts. Never on GitHub, never touched by an update; CaSa works in this folder (formats in [Configuration](configuration.md))
 

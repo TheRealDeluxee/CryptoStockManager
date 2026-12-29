@@ -4,51 +4,18 @@
 
 ## What can CaSa do for you?
 
-CaSa watches the stocks, ETFs, commodities and cryptocurrencies you list. When something changes, it sends you a
-message in Telegram with a chart and a short explanation. In the same chat you record your buys, keep your plans
-and dates, and can ask an AI for a second opinion.
+- [Choose alerts](#smart-alerts) or [set a price plan](#investment-planning).
+- [Analyse an asset](#stock-and-crypto-analysis), [read a chart](#charts) or [look up a term](#learn-along-the-way).
+- [Track your portfolio](#portfolio) and [remember important dates](#events-and-reminders).
+- [Ask an AI](#ai-guide) or [check that CaSa is running](#monitoring-and-reliability).
 
-CaSa gives notices, not advice. It cannot buy or sell, and no alert is a forecast: you decide.
-
-| I want to … | Feature |
-|---|---|
-| hear when something changes, without watching prices | [Smart alerts](#smart-alerts) |
-| understand how an investment is doing | [Stock and crypto analysis](#stock-and-crypto-analysis) |
-| see the price history at a glance | [Charts](#charts) |
-| know what my investments are worth | [Portfolio](#portfolio) |
-| stick to my own rules | [Investment planning](#investment-planning) |
-| get a second opinion in plain words | [AI Guide](#ai-guide) |
-| learn the terms and how to read a price move | [Learn along the way](#learn-along-the-way) |
-| not miss quarterly results or my own dates | [Events and reminders](#events-and-reminders) |
-| let it run without looking after it | [Monitoring and reliability](#monitoring-and-reliability) |
-| know where my data goes and what CaSa cannot do | [Privacy and limitations](#privacy-and-limitations) |
-
-New to the short names in the messages? The [glossary](glossary.md) explains each one, and the [FAQ](faq.md) is
-the shortest start.
-
----
+CaSa sends Telegram messages. It cannot place orders. [Privacy and limitations](#privacy-and-limitations)
 
 ## Smart alerts
 
-*Know when something changes.*
+Choose `/notifications` → **Watchlist** to select assets. Under **Signals**, choose an alarm with sound, a silent message or no notification for each signal. You can limit falling-price signals to investments you hold.
 
-CaSa analyses your assets by itself: cryptocurrencies every hour, everything once after the close in Asia, Europe
-and the USA. When one of ten signals appears, you get a message. You do not have to open a chart.
-
-**What you get from it:** you look at an investment when there is a reason, not all day.
-
-| You can | How |
-|---|---|
-| choose the assets CaSa watches | `/smart_alert` |
-| set each signal to alarm, info or off | `/smart_alert_config` |
-| get fall signals only for assets you hold | the same menu, per signal |
-| see a sample alert | `/demo` |
-
-An **alarm** rings on your phone, an **info** arrives silently. The same alarm is never sent twice in a row.
-
-Every alarm that points up or down ends with the same honest line: *"Not a buy decision: no proven edge in the backtest."* In the
-test on ten years of prices no signal had a proven advantage over an ordinary day; for cryptocurrencies there were too few cases
-to tell ([the backtest](backtest.md)). An alert tells you that something happened, not what to do.
+[Try a sample alert](commands.md#demo) · [When CaSa checks prices](alerts.md#when-casa-sends-what)
 
 <details>
 <summary>The ten signals and their rules</summary>
@@ -337,41 +304,12 @@ stocks.
 
 ## AI Guide
 
-*Get a second opinion.*
-
-Below every alarm, info and `/analyse` a button asks an AI to look at the asset with your situation in mind. The
-answer is written for beginners: a short verdict first, then why, what speaks against it, a plan for three months
-and a view for five years.
-
-**What you get from it:** the figures put into plain words, with the news of the day, in the language you choose
-(English or German). The Guide rates the situation (Attractive, Balanced, Unattractive or Insufficient
-data). That is a judgement, never an instruction to buy or sell.
+Below a real alert or analysis, choose **Guide** for an optional second opinion in English or German. [Check the answer before acting](commands.md#what-to-know-about-ai-answers).
 
 ### Two ways to ask an AI
 
-**How it works**<br>
-Guide (File): CaSa sends you a text file; you upload it to an AI app<br>
-Guide (API): The answer arrives in Telegram
-
-**Which AI**<br>
-Guide (File): ChatGPT, Claude or another assistant that reads a file<br>
-Guide (API): Claude
-
-**Costs**<br>
-Guide (File): None from CaSa<br>
-Guide (API): Anthropic bills each request
-
-**The answer**<br>
-Guide (File): An article. Short at the top, everything explained below. [How it is built](commands.md#how-the-answer-is-built)<br>
-Guide (API): Short, for a message in Telegram
-
-**Follow-up questions**<br>
-Guide (File): Yes, in your AI app. [See an example conversation.](commands.md#ask-follow-up-questions)<br>
-Guide (API): No, one reply per request
-
-**Setup**<br>
-Guide (File): None<br>
-Guide (API): Your own Claude API key in `config.ini`
+- **Guide (File)** · Review the file, then send it to an AI app such as ChatGPT or Claude. You can [ask follow-up questions](commands.md#ask-follow-up-questions). Your app's fees and limits apply.
+- **Guide (API)** · Receive one short answer in Telegram. Requires your own Claude API key. Anthropic charges per request.
 
 **Your data:** the request holds the figures of the asset and, to fit the answer to you, your position in it,
 your target weight, your plan, your own rules and your risk profile. For a single

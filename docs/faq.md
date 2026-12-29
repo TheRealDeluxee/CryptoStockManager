@@ -2,19 +2,13 @@
 
 [← Back to the README](../readme.md)
 
-Short answers for a first look. Each one links to the page with the details.
+[Install CaSa](installation.md) · [Money and safety](#money-and-safety) · [Alerts](#alerts-and-figures) · [AI](#ai) · [Your data](#your-data)
 
 ## Getting started
 
-**Is CaSa really free?**
-Yes. CaSa is free software (AGPLv3 license, see [LICENSE](../LICENSE)) and uses free market data from Yahoo Finance and CoinGecko. There is no CaSa
-account and no subscription. Only the optional AI answer inside Telegram costs money: it needs your own Claude API
-key, and Anthropic bills each request.
+**Is CaSa free?** Yes. No CaSa account or subscription is needed. Optional AI services may charge fees. [License](../LICENSE)
 
-**Do I need programming experience?**
-No. On Windows a setup wizard asks a few questions; for Mac and Linux there is one line for the terminal, for a Raspberry Pi a ready image. After that you use
-CaSa in Telegram with buttons and commands. Your list of stocks and a few settings are plain text files.
-See [Installation](installation.md).
+**Do I need programming experience?** No. [Install CaSa](installation.md) and manage your watchlist in Telegram.
 
 **Do I need to know about stocks?**
 No. CaSa explains its figures in plain words, and the underlined headings in the messages lead to the [glossary](glossary.md). If you read
@@ -27,13 +21,7 @@ No. CaSa runs on a Windows PC, a Linux computer or a Mac (not yet tested on a re
 **What happens when I switch off my computer?**
 CaSa stops watching. It sends nothing while the computer is off and analyses again after the next start.
 
-**Can I try CaSa before entering personal information?**
-Partly. CaSa needs your own Telegram bot to send you anything. Once it runs, `/demo` sends a sample alarm for a
-well-known stock, marked as a demo, without any holdings entered.
-
-**Can I use CaSa without entering my portfolio?**
-Yes. Alerts, charts and analyses work with the list of assets you want to watch. Your buys and sells are only needed
-for profit and loss, also in the evening summary, and for the loss limit.
+**Can I try it without entering my portfolio?** Yes. After setup, send `/demo` and tap **10 s**. You can use alerts and charts without recording trades. Profit and loss and the loss limit require transaction records.
 
 ## Money and safety
 

@@ -4,44 +4,21 @@
 
 *This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
 
-This page shows how to read a message from CaSa and what you can conclude from it. It takes one complete alarm
-and explains it line by line, then shows how to read several figures together. If you are new, read up to
-[Reading figures together](#reading-figures-together); the folded parts hold the rules and special cases for
-experienced readers. The formulas behind each figure are in the [glossary](glossary.md).
-
-**On this page**
-
-- [The short version](#the-short-version)
-- [Example: one alarm](#example-one-alarm)
-- [Reading the message step by step](#reading-the-message-step-by-step):
-  [asset and Lynch type](#asset-and-lynch-type) · [Trigger](#trigger) · [In short](#in-short) ·
-  [Chart Activity](#chart-activity) · [Situation](#situation) · [Company](#company-quality-and-valuation) · [Investment Risk](#investment-risk) ·
-  [the table of figures](#the-table-of-figures) · [bars and colours](#bars-and-colours) ·
-  [the explanations below the table](#the-explanations-below-the-table) · [the chart](#the-chart) ·
-  [the Guide buttons](#the-guide-buttons) · [your own position and plan](#your-own-position-and-plan)
-- [Reading figures together](#reading-figures-together)
-- [When CaSa sends what](#when-casa-sends-what)
-- [Alarms and infos](#alarms-and-infos), with [what the backtest found](#what-the-backtest-found)
-- [Evening summary (19:00)](#evening-summary-1900)
-
 ## The short version
 
-- CaSa sends an **alarm** (it rings) or an **info** (silent) when one of its signals happens in a chart, and a
-  summary every evening.
-- Every message has the same parts: the asset, the **Trigger** (what happened), one sentence **In short**, the
-  **Chart Activity** from 0 to 15 (how unusual today is for this asset), the **Situation** (what is
-  happening), for stocks the line **Company**, the **Investment Risk** from 1 to 7, a table of figures with coloured
-  bars, and a chart.
-- A message describes what happened. It is not a forecast and not advice to buy or sell.
-- In the tests on past prices (the backtest) no signal had a proven advantage; for cryptocurrencies there were too few cases to tell. Every alarm that points up or down
-  says so in its last line, apart from your own Loss limit. A message is a reason to look, and the decision is yours.
-- No single figure decides anything. Chart Activity, the company line and the risk measure three different things and
-  are never added up.
+Start with **Trigger** and **In short**. They tell you why the message arrived and what the price did. For example, an alert can arrive on an otherwise quiet day because two averages crossed.
+
+- [Chart Activity](#chart-activity) measures how unusual the day was.
+- [Situation](#situation) names the price move or phase.
+- [Investment Risk](#investment-risk) measures past fluctuations.
+
+An alarm sounds, an info arrives silently. Neither tells you what to trade. [Past tests](backtest.md) found no reliable edge. Crypto results were inconclusive.
+
+[Example](#example-one-alarm) · [Read the chart](#the-chart) · [All fields](#the-message-at-a-glance) · [Signals](#the-signals) · [Schedule](#when-casa-sends-what) · [Evening summary](#evening-summary-1900)
 
 ## Example: one alarm
 
-This is the sample alarm that `/demo` sends, for Apple. A real alarm looks the same, without the first line. The
-underlined words in a message open their part of the [glossary](glossary.md).
+Send `/demo` and choose **10 s**. The trigger is simulated. This example includes illustrative figures. Your demo uses the latest available Apple data.
 
 > **Demo – not a real signal**<br>
 > **Apple (AAPL)**<br>
@@ -55,6 +32,10 @@ underlined words in a message open their part of the [glossary](glossary.md).
 > **[Company](glossary.md#company): strong quality, high valuation**<br>
 > **[Investment Risk](glossary.md#investment-risk): 5/7 (medium-high)**
 >
+
+<details>
+<summary>See the full table and the rest of the message</summary>
+
 > ```
 > 01 vsSMA200   +8.7% 🟩🟩🟩🟩🟩 up
 > 02 R1/S1      1.0:1 🟨🟨🟨⬜⬜ 50%↑
@@ -120,6 +101,8 @@ Where the numbers come from: the company, the risk, the sentence "In short" and 
 alarm of 20/12/2026. The lines 4 to 11, the words "in between ... apart" and the two figures below "Investment Risk" are
 sample values that fit them; they show the wording, not Apple's real figures. The trigger of a demo did not
 happen: `/demo` picks one that fits the trend of the day.
+
+</details>
 
 On an unusual day the first two lines look like this, for example:
 
@@ -372,15 +355,7 @@ How it is calculated, with pictures: [glossary](glossary.md#chart-activity).
 - In an early stage the line says what is missing: `complete above 101.00 €`.
 - Tap a name for its picture and an example.
 
-**The names.** Each has fixed conditions; it fits or it does not:
-
-- **Upwards:** turn at support, breakout, strong rise, support regained, breakout held, higher low, gap up, new
-  52-week high, a completed double or triple bottom or inverse head and shoulders
-- **Downwards:** turn at resistance, fall below support, sharp fall, failed breakout, breakout lost, fall below
-  support confirmed, lower high, gap down, new 52-week low, a
-  completed double or triple top or head and shoulders
-- **Still open:** every early stage, record volume, back at the old resistance or support, narrow price
-  range
+[Browse the numbered situations with pictures](situations.md#all-numbers).
 
 When several fit, the newest one stands at the top and the others in the folded part. All of them are kept on your device
 ([situations.csv](configuration.md#situationscsv-created-automatically)). A breakout, a turn or a strong move stays in the line for up to five days, as long as

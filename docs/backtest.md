@@ -4,14 +4,7 @@
 
 *This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
 
-This page answers one question: how reliable are CaSa's signals? The first two sections give the answer and the
-few statistical words in plain language; they are enough for most readers. The sections after them show the
-method, every result, the limits and the research, for readers who want to check it.
-
-**In short: the tests found no reliable evidence that the price moves better (or worse) after one of CaSa's signals
-than after an ordinary market day. Smaller effects may exist that these tests could not detect. An alert points
-you to a change worth looking into. This page shows how that was tested, what came out, what research says about
-it, and why CaSa is still useful.**
+**The tests found no reliable evidence that prices performed differently after a signal than on an ordinary market day.** Smaller effects may have gone undetected. [Read the main results](#the-main-results-and-what-they-mean-for-you).
 
 > **About this page.** CaSa's author tested CaSa's own signals, with the help of an AI assistant. It is not an
 > independent study and not investment advice. The scripts, the rules and every single test are public:

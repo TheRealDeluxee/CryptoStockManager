@@ -4,20 +4,9 @@
 
 *This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
 
-This page shows what CaSa does differently from other tools, and where other tools are better. In a hurry? Read
-[Which tool fits you?](#which-tool-fits-you). The two large tables and the method behind the grades follow for
-readers who want to check each grade.
+[Which tool fits you?](#which-tool-fits-you) compares seven open-source projects and eight commercial apps.
 
-**CaSa next to seven open-source projects from GitHub and eight commercial apps, graded by seven criteria. CaSa itself is
-not ranked, because its own author gave the grades.**
-
-> **About this comparison.** This is CaSa's own comparison, made by CaSa's author with the help of AI, in the style of a consumer
-> product test. It is not a test by an independent testing organisation. The criteria and their weights follow what
-> CaSa is made for: a private investor with stocks, ETFs and crypto who wants to be alerted, understand why, keep to
-> a plan and check the results. Tools made for another job score lower here without being bad tools; their
-> sub-grades show where they are better. Facts as of 20/12/2026, from the providers' plan, feature and help pages,
-> press releases and the projects' READMEs, release notes and source code. The paid plans were not used hands-on.
-> Corrections are welcome: [report it on GitHub](https://github.com/GreenKnobit/CaSa/issues/new/choose).
+CaSa's author used AI to compare published documentation, release notes and code as of 20 December 2026. The criteria reflect CaSa's priorities. The author left CaSa unranked and did not test paid plans hands-on. This is not a test by an independent organisation. [Suggest a correction](https://github.com/GreenKnobit/CaSa/issues/new/choose).
 
 ## On this page
 

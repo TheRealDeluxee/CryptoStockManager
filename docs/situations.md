@@ -2,11 +2,11 @@
 
 *This page contains AI-generated content. [Learn more](../readme.md#how-ai-is-used-in-casa)*
 
-Every daily message names the situation of the price, with a fixed number. Look up your number here: what has happened, what could follow from it, and what to watch next.
+**Tap the name in Telegram or [find your number below](#all-numbers).** For example, [No. 9 Breakout](#no-9-breakout) means the price closed clearly above a level it previously struggled to pass.
 
-**An example.** `Situation (beta): No. 9 Breakout`. Number 9 always means the same, today and in a year. The figures, the first day and the phase of the price stand in the folded part of the message, in the block **Situation**. When nothing special has happened, the line names the phase: `No. 25 Sideways phase`.
+A percentage shows how far a pattern has formed. **60% does not mean a 60% chance.** No situation alone triggers an alert.
 
-**Could and may are meant that way.** Each entry says which opportunity or risk many investors would see in the picture. That is a plausible reading, not a proven advantage. CaSa tested the chart patterns and an earlier version of six situations on ten years of prices ([the backtest](backtest.md)): none did reliably better than an ordinary day. The others have not been tested for gains. The last block of each entry says which is the case.
+[Past tests](backtest.md) found no reliable advantage for the patterns and earlier versions of six situations tested. Others remain untested. Each entry gives the evidence available.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_read.png">

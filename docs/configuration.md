@@ -2,86 +2,22 @@
 
 [← Back to the README](../readme.md)
 
-This page answers one question: how do I fit CaSa to my needs? Most things are set in Telegram with a command;
-the files behind them are plain text and are described here in full. Beginners need the first table and
-[Basic settings](#basic-settings). Everything after that is a reference to look things up in.
-
-**On this page**
-
-- [What do you want to change?](#what-do-you-want-to-change)
-- [Basic settings](#basic-settings): where your files are, the one file you edit, keys and tokens, examples
-- [Advanced settings](#advanced-settings): [config.ini](#configini), [assets.ini](#assetsini),
-  [strategy.txt](#strategytxt), [events.ini](#eventsini-optional), [planalert.ini](#planalertini-optional),
-  [transactions.csv](#transactionscsv)
-- [Technical reference](#technical-reference): when a change applies, what CaSa checks, how plans are checked
-- [Automatically generated files](#automatically-generated-files)
-- [Backup and recovery](#backup-and-recovery)
-- [Troubleshooting](#troubleshooting)
+**You can manage your watchlist in Telegram.** The installer creates your files. For everyday changes, tap **Menu** in your bot's chat.
 
 ## What do you want to change?
 
-**Change which signals I get, as alarm (rings) or info (silent)**<br>
-`/notifications` → **Signals** (the same as `/smart_alert_config`)<br>
-File: `[alerts]` in [config.ini](#configini)
+| Task | Where to go |
+|---|---|
+| Add, remove or mute an asset | `/notifications` → [**Watchlist**](commands.md#smart_alert) |
+| Choose alarms, silent messages or reports | `/notifications` → **Signals** or **Reports** |
+| Set price zones, a stop or a date | `/notifications` → **Buy and sell plans** or **Dates** |
+| Record a purchase or sale | `/portfolio` → **Transactions** |
+| Edit targets, risk profile or rules | `/portfolio` → **Strategy** → **Edit manually** |
+| Hide amounts or change chart colours | `/settings` → **Privacy** or **Dark mode** |
 
-**Switch a listed asset on or off**<br>
-`/notifications` → **Watchlist** (the same as `/smart_alert`)<br>
-File: [assets.ini](#assetsini)
+**File settings** · [Analysis times](#schedule-times) and [loss limit](#configini) in `config.ini` · [Comparison index](#assetsini) in `assets.ini` · [API keys](setup-help.md#optional-keys) via setup
 
-**Add a new asset**<br>
-`/notifications` → **Watchlist** → **➕ New asset** (the same as `/new_asset`)<br>
-File: [assets.ini](#assetsini)
-
-**Remove an asset**<br>
-`/notifications` → **Watchlist** → **🗑 Remove asset**<br>
-File: [assets.ini](#assetsini)
-
-**Set the comparison index of an asset**<br>
-Only in the file: [assets.ini](#assetsini)
-
-**Record a purchase or a sale**<br>
-`/portfolio` → **Transactions** (the same as `/record`)<br>
-File: [transactions.csv](#transactionscsv)
-
-**Set how much of each stock or ETF I want to own**<br>
-`/portfolio` → **Strategy** (the same as `/strategy`) → **Edit manually**<br>
-File: `[targets]` in [strategy.txt](#strategytxt)
-
-**Choose my risk profile for the Guide**<br>
-`/strategy` → **Edit manually** → **Risk profile**<br>
-In the file: a line in `[strategy]` of [strategy.txt](#strategytxt)
-
-**Write down my own rules for the AI**<br>
-`/strategy` → **Edit manually** → **Change text**<br>
-In the file: `[strategy]` in [strategy.txt](#strategytxt)
-
-**Create a plan with buy zone, sell zone and stop**<br>
-`/plan_alert`<br>
-File: [planalert.ini](#planalertini-optional)
-
-**Add an important date**<br>
-`/event_alert`<br>
-File: [events.ini](#eventsini-optional)
-
-**Change my loss limit or the times of the analyses**<br>
-Only in the file: `[alertsconfig]` and `[schedule]` in [config.ini](#configini)
-
-**Use the AI answer inside Telegram**<br>
-Only in the file: `[anthropic]` in [config.ini](#configini)
-
-**Make the evening summary or another regular message silent, or switch it off**<br>
-`/notifications` → **Reports**<br>
-File: `[reports]` in [config.ini](#configini)
-
-**Get dark charts and tables**<br>
-`/settings` → **Dark mode**<br>
-File: `[pictures]` in [config.ini](#configini)
-
-**Hide the amounts of my positions**<br>
-`/settings` → **Privacy**<br>
-File: `[privacy]` in [config.ini](#configini)
-
-Every command is explained in [Telegram commands](commands.md).
+[Files and formats](#advanced-settings) · [Technical reference](#technical-reference) · [Generated files](#automatically-generated-files) · [Backups](#backup-and-recovery) · [Troubleshooting](#troubleshooting)
 
 ## Basic settings
 
@@ -95,37 +31,16 @@ All files are plain text and can be edited with any editor. After a change by ha
 
 ### Which files do I have to edit?
 
-Only one. The setup wizard writes `config.ini`, and the Telegram commands write the rest.
+**None for a normal start.** [Add an asset](commands.md#new_asset) in Telegram and CaSa saves it in [assets.ini](#assetsini). No restart is needed.
 
-**`assets.ini`**<br>
-Written by: you (the wizard creates an example)<br>
-Do you edit it?: **Yes: your list of assets**
+For manual changes, see [config.ini](#configini), [strategy.txt](#strategytxt), [transactions.csv](#transactionscsv), [planalert.ini](#planalertini-optional) and [events.ini](#eventsini-optional).
 
-**`config.ini`**<br>
-Written by: the setup wizard; CaSa adds missing sections<br>
-Do you edit it?: Only to look up or change a setting
+<a name="the-least-you-need"></a>
 
-**`transactions.csv`**<br>
-Written by: `/record`<br>
-Do you edit it?: No
+### Manual watchlist example
 
-**`strategy.txt`**<br>
-Written by: `/strategy` (target weights, risk profile and your own rules)<br>
-Do you edit it?: Not needed
-
-**`planalert.ini`**<br>
-Written by: `/plan_alert`<br>
-Do you edit it?: No
-
-**`events.ini`**<br>
-Written by: `/event_alert`<br>
-Do you edit it?: No
-
-**Everything else in `data`**<br>
-Written by: CaSa<br>
-Do you edit it?: No: [Automatically generated files](#automatically-generated-files)
-
-### The least you need
+<details>
+<summary>Show an example with Apple and Bitcoin</summary>
 
 To watch Apple and Bitcoin, `assets.ini` needs these lines (the stock by its Yahoo symbol, the coin by its
 CoinGecko id; `on` = watch it; the index after the stock is optional):
@@ -139,15 +54,16 @@ AAPL = Apple; on; S&P 500
 ```
 
 Save the file and send `/restart`. CaSa analyses both at the next analysis time and sends an alarm or info when a
-signal happens; `/analyse` shows either one at once. Everything else on this page is optional. The calculations
-and special cases are in the parts you can unfold.
+signal happens; `/analyse` shows either one at once.
+
+</details>
 
 ### Keys and tokens
 
 `config.ini` holds your Telegram bot token and, if you use them, your CoinGecko and Claude API keys. Treat the
 file like a password: never post it, never send it to anyone, and do not put it into a public folder or
 repository. In the log, on the console and in every message to Telegram CaSa replaces a key or token by `<key>` or
-`<token>`, so the log can be shared; your holdings and amounts in it are not replaced. If the bot token was shown
+`<token>`, but your holdings and amounts may still appear. Check the log before sharing it. If the bot token was shown
 anywhere, create a new one with @BotFather (`/revoke`) and enter it in `config.ini`. More:
 [Security and your data](security.md).
 
