@@ -62,13 +62,21 @@ The file has no digital signature. Continue only if it came from the link above,
 
 ### 3. Start CaSa
 
-Open the start file in the folder `CaSa`:
+In the folder `CaSa`, open:
 
 **Windows:** `start_casa.bat`<br>
 **Mac:** `start_casa.command`<br>
 **Linux:** `bash ~/CaSa/start_casa.sh`
 
-Within a minute your bot writes **CaSa started**. Keep the window open: CaSa only watches while it runs.
+Within a minute your bot writes **CaSa started**.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_tip.png">
+  <img src="figures/knobit_tip.gif" align="left" width="64" alt="">
+</picture>
+
+**Knobit's tip.** Keep the window open.<br>
+CaSa only watches while it runs.
 
 ### 4. Try a sample alert
 
@@ -613,8 +621,14 @@ Send `/notifications`. Five buttons appear, each shows how it is set right now. 
 | **Reports** | Which regular messages do you want, with or without a sound? |
 
 An **alarm** rings on your phone, an **info** arrives silently. You do not have to change anything now: CaSa
-already watches every asset that has `on` in `assets.ini`. An alert tells you that something happened, not what to
-do: in the test on ten years of past prices no signal had a proven advantage ([the backtest](backtest.md)).
+already watches every asset that has `on` in `assets.ini`.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
+  <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
+</picture>
+
+**Typical mistake:** reading an alert as advice. It tells you that something happened, not what to do: in the test on ten years of past prices no signal had a proven advantage ([the backtest](backtest.md)).
 
 ### 5. Your portfolio: `/record` and `/portfolio`
 
