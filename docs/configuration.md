@@ -592,7 +592,7 @@ symbols are Yahoo Finance symbols. Names should have at most about 15 characters
 ```ini
 # Format: symbol = Name; on|off; comparison index
 #   on   = in the alarm analysis, also when you don't hold it
-#   off  = only /analyse and the AI prompt; assets you hold (transactions.csv) are analysed anyway
+#   off  = no alarms, only /screening (Other Assets), /analyse and the files for an AI; assets you hold (transactions.csv) are analysed anyway
 #   comparison index = not for crypto, optional (e.g. DAX, MDAX, S&P 500, MSCI World or a Yahoo symbol such as ^NDX)
 #   # at the start hides the entry completely
 
@@ -627,7 +627,7 @@ Values: free text, best up to 15 characters
 
 **Switch**<br>
 `on`: Part of the automatic alarm analysis, also when you do not hold it<br>
-`off` or empty: Only `/analyse` and the AI prompt. An asset you hold is analysed anyway
+`off` or empty: No alarms, only `/screening` (Other Assets), `/analyse` and the files for an AI. An asset you hold is analysed anyway
 
 **Third field, crypto**<br>
 Only for the volume profile of the chart. CaSa fills it in<br>
@@ -1567,7 +1567,7 @@ before next to it with `.bak` at the end. Other changes, such as a new section o
 |---|---|
 | `assets.ini.bak` | You add an asset with `/new_asset` or remove one with **🗑 Remove asset**, or CaSa fills in the Binance pair of a crypto line |
 | `strategy.txt.bak` | You change the strategy text in Telegram |
-| `config.ini.bak` | The Windows wizard changes your settings |
+| `config.ini.bak` | The setup wizard on Windows, Mac or Linux changes your settings |
 | `planalert.ini.bak` | CaSa converts the prices of a plan after a stock split |
 | `<file>.bak` of another file | An update brought a new format for this file and CaSa converted it |
 

@@ -266,7 +266,7 @@ analysis, the hourly analysis of crypto, a plan alert and a date reminder are me
 
 The examples show Activity>6 as an alarm, its default for crypto (for stocks it is an info), and the other signals in their default for stocks; set as an alarm it gets the ending, set as an info it has
 none. The titles of a plan alert are "Turn up" ("Turn up (add-on)" when you hold the asset), "Sell zone reached" (below your average buy price "Partial
-sale"), "Breakout" (the first daily close above your level `break-above`), "Exit", "Ended before buying" and "Plan active" (a plan that slept until a day starts); below the trigger stand what your plan foresees and, in italics, your
+sale"), "Breakout" ("Breakout (add-on)" when you hold the asset; the first daily close above your level `break-above`), "Exit", "Ended before buying" and "Plan active" (a plan that slept until a day starts); below the trigger stand what your plan foresees and, in italics, your
 plan. When each one comes: [buy zone, sell zone, stop](glossary.md#buy-zone-sell-zone-stop).
 
 </details>
@@ -808,7 +808,7 @@ A chart with invented prices of a stock that is watched, not held. The strip at 
 is the phase band, a function in test that is off unless you switch it on.
 
 **Solid line**<br>
-The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)), with a dot at the current price. For an asset you hold it is red below your average buy price
+The price: dark grey in a light chart, white in a dark one ([light or dark](commands.md#settings-1)), with a dot at the current price (not in charts with candles). For an asset you hold it is red below your average buy price
 
 **Left axis**<br>
 The deviation in % from your average buy price (0 % is your buy price); for an asset you do not hold, from the average price of the shown period
@@ -1525,7 +1525,7 @@ Your target weight for it (`strategy.txt`), `–` without one
 **Status**<br>
 Where the share stands against your target: `BELOW`, `ABOVE`, or `ON TARGET` within half a percentage point; `–` without a target. With a target of 99% (a single ETF), 100% also counts as on target. It only names the difference to the target you set yourself. It is not a signal, no order to buy or sell, and says nothing about the price. A share above the target also falls when you buy other assets
 
-**1d P&L in %**<br>
+**P&L 1D in %**<br>
 The change of the position today (same sign as the €)
 
 The rows are sorted by share (largest first), crypto after the stocks by value.
@@ -1538,10 +1538,10 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 - Below the image stand only the time of the data, the link to the explanation and the data sources.
 - The total P&L includes the dividends (estimated from Yahoo: dividend per share × your shares before the ex-date,
   before tax, last two years).
-- A position you do not hold (only a target weight) shows `–` for 1d and total P&L.
-- `–` as 1d P&L means: there is no price of today yet. `0.00 €` means: the price has not moved. You see `–` at the weekend, on a
+- A position you do not hold (only a target weight) shows `–` for P&L 1D and Total P&L.
+- `–` as P&L 1D means: there is no price of today yet. `0.00 €` means: the price has not moved. You see `–` at the weekend, on a
   holiday of the exchange, for a US stock before New York opens and after a failed analysis. A coin counts from midnight UTC.
-- The total row adds up only the 1d P&L that is there, and its % belongs to these positions alone. `1D: 1 of 3` below "Total" says
+- The total row adds up only the P&L 1D that is there, and its % belongs to these positions alone. `1D: 1 of 3` below "Total" says
   how many they are. When there is none, the total shows `–` too.
 - When the analysis of a position fails, it stays in the table with its last known value; its time stands below the image. A position
   that never had a result shows `–` as value. If it is a stock, an ETF or a commodity, no share is shown then, and the portfolio value names how many positions are in it.
@@ -1555,8 +1555,8 @@ The rows are sorted by share (largest first), crypto after the stocks by value.
 ### Daily Watchlist Screening
 
 One table for crypto and stocks together: the assets that are on in your [Watchlist](commands.md#smart_alert) and everything you hold, the type (Stock, ETF, Crypto) below each
-name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows this table at any time and below it all
-other assets of your list ([Telegram commands](commands.md#screening)).
+name; on days without stock analysis only crypto. An asset whose analysis failed stays in the table with `–`. `/screening` shows this table at any time, with the title Portfolio & Watchlist;
+the button **Other Assets** below it shows all other assets of your list ([Telegram commands](commands.md#screening)).
 
 The animation explains the table column by column (a good minute, then it starts again):
 
@@ -1611,7 +1611,7 @@ The animation explains the table column by column (a good minute, then it starts
 - **Chart Activity**: the number of the line [Chart Activity](#chart-activity), blue from 4 and bold from 7, up or down; `–`
   when not available. Each row is measured against its own last 100 days, so the numbers do not rank the assets
 - **Alerts 7D**: the number of alarms of this asset on the last seven calendar days, today included. Infos do not count; the
-  same alarm counts once a day. Example: Activity > 6 on Monday and Oversold on Thursday make 2. It comes from the [alarm journal](configuration.md#alarm_journalcsv-created-automatically).
+  same alarm counts once a day (for crypto once each for the daily and the hourly analysis). Example: Activity > 6 on Monday and Oversold on Thursday make 2. It comes from the [alarm journal](configuration.md#alarm_journalcsv-created-automatically).
   `0` means none, `–` that the journal could not be read. The number has no direction and is no rating, and assets whose price
   moves a lot often have more alarms
 - **Below the name**: the type and the [Situation](#situation) with its number, for example `Stock · No. 9 Breakout`:

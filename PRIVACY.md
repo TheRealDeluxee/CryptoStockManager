@@ -35,7 +35,7 @@ private use: then the duties of the law are yours.
 
 ## What CaSa keeps on your computer
 
-All of it is in the folder `data` of your CaSa folder ([the files one by one](docs/configuration.md)).
+All of it is in the folder `data` of your CaSa folder ([the files one by one](docs/configuration.md)). The pictures of `/strategy` and `/transactions` are drawn in the temporary folder of your system and deleted after sending.
 
 **Your keys: bot token, chat id, optional CoinGecko and Claude keys**<br>
 File: `config.ini`<br>
@@ -53,7 +53,7 @@ Kept until: you delete it
 File: `planalert.ini`, `events.ini`, `strategy.txt`<br>
 Kept until: you delete them
 
-**A record of sent alarms and Guide ratings, with prices and the Guide's reason when it suggested no plan**<br>
+**A record of sent alarms and Guide ratings, with prices, whether you held the asset, the stop of your plan, and the Guide's reason when it suggested no plan**<br>
 File: `alarm_journal.csv`, `guide_journal.csv`, `strategy_fit.json` (the last strategy fit per company)<br>
 Kept until: you delete them
 
@@ -105,12 +105,12 @@ Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
 **Yahoo Finance** (Yahoo International Limited, Ireland)<br>
 The symbols of your stocks, ETFs, commodities and indices; for some cryptocurrencies (e.g. Bitcoin and Ethereum) their symbols too<br>
-When: Every analysis, every hour for your plans, when you add an asset or save a plan, at night for the risk class and the comparison list, for a Guide request, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, at night for the risk class and the comparison list, once a day for the other assets of your list, for a Guide request, for the files of the strategy check, Strategy Builder and Screening Guide, and at `/status` and `/report`<br>
 Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
 
 **CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
 The names of your cryptocurrencies; your CoinGecko key if you entered one<br>
-When: Every analysis, every hour for your plans, when you add an asset or save a plan, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, once a day for the other assets of your list, for a Guide request, for the files of the strategy check, Strategy Builder and Screening Guide, and at `/status` and `/report`<br>
 Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
 
 **Binance** (public market data, no account)<br>
@@ -129,7 +129,7 @@ When: For `/analyse`, a plan or date alert and a Guide request about a stock, ET
 Privacy policy: [financialresearch.gov/privacy-policy](https://www.financialresearch.gov/privacy-policy/)
 
 **GitHub**<br>
-Nothing beyond the request: CaSa asks for the newest version. When there is one, it may load the program files already then, to tell you how long the update takes; they are installed only after your tap. The setup on Windows, Mac and Linux loads CaSa and Python from there<br>
+Nothing beyond the request: CaSa asks for the newest version. When there is one, it may load the program files already then, to tell you how long the update takes; they are installed only after your tap. The setup on Windows, Mac and Linux loads CaSa and Python from there. When Python does not come from there on Windows, Microsoft's `winget` installs it<br>
 When: At the setup, daily, and at an update<br>
 Privacy policy: [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
@@ -248,7 +248,7 @@ only when you tap the button below it.
 Delete the folder `data`, or the whole CaSa folder. Also the copies you made and, on the Raspberry Pi, the microSD card
 
 **The messages in Telegram**<br>
-Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes. The files for an AI (Guide, strategy check, Strategy Builder) stay in the chat too until you delete them: you can delete a single one after you have used it
+Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes. The files for an AI (Guide, strategy check, Strategy Builder, Screening Guide) stay in the chat too until you delete them: you can delete a single one after you have used it
 
 **The bot**<br>
 `/deletebot` at @BotFather. With `/revoke` you get a new token and the old one stops working

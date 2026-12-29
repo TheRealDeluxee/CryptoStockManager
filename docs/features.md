@@ -119,7 +119,7 @@ plain texts: what has happened, and what it means for the price. More: [Understa
 | Chart patterns | stocks, ETFs and commodities, in daily charts |
 | Target weight | stocks and ETFs |
 | Crypto Fear & Greed | Bitcoin |
-| Market stress (OFR Financial Stress Index) | stocks |
+| Market stress (OFR Financial Stress Index) | stocks, ETFs, commodities |
 
 Commodities such as gold have their own section `[commodities]` in `assets.ini` (for example Xetra-Gold) and are
 analysed like stocks, without company figures.
@@ -153,7 +153,7 @@ analysed like stocks, without company figures.
   ([glossary](glossary.md#investment-risk)).
 - **Market comparison:** the leading index of the home country and the US sector ETF
   ([vsIndex](glossary.md#vsindex)).
-- **Market stress** (stocks, in `/analyse`, plan and date alerts): the OFR Financial Stress Index of the US
+- **Market stress** (stocks, ETFs and commodities, in `/analyse`, plan and date alerts): the OFR Financial Stress Index of the US
   Office of Financial Research: low, normal, raised or high compared with all days since 2000. Background only.
 - **Fear & Greed:** for Bitcoin, with the days in the same zone and how often it was lower since 2018 (source:
   Alternative.me). Buying after a fall below 20 showed no proven edge in the backtest.
@@ -221,7 +221,7 @@ yours.
 | look through your transactions | `/portfolio` → **Transactions** |
 
 **Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and the assets of your Watchlist by sector with
-today's change (at the weekend only crypto). `/screening` shows all assets of your list at any time, also those switched off; its button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app questions what you watch: what belongs on the Watchlist, what is new, what can go. A coloured dot marks what you hold.
+today's change (at the weekend only crypto). `/screening` shows what you hold and watch at any time, and with the button **Other Assets** the rest of your list; the button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app questions what you watch: what belongs on the Watchlist, what is new, what can go. A coloured dot marks what you hold.
 
 <p align="center">
   <picture>
@@ -409,7 +409,7 @@ A plan or a date the AI proposes is saved only when you tap the button below the
 phase of the asset and its market, the long-term trend (50- and 200-week averages, distance to the all-time
 high), the measured facts behind a bottom or top formation, the last 10 daily closes with the largest one-day
 move and the typical daily range (ATR14), rates and dollar (US yields, dollar index,
-EUR/USD), the investment risk, for stocks the market stress and the company figures with the analysts' profit
+EUR/USD), the investment risk, for stocks, ETFs and commodities the market stress, for stocks the company figures with the analysts' profit
 estimates, free cash flow against net income and the next results date, for cryptos the Bitcoin dominance and
 for altcoins the change against Bitcoin over 30 and 100 days, for Bitcoin Fear & Greed, your position,
 your plan with a plan check, your risk in euro, your saved dates, the last Guide rating, your rules from `strategy.txt` and common investment rules.

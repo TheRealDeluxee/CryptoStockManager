@@ -167,8 +167,8 @@ send messages in its name.
 - **The wizards do not show them.** On Windows, Mac and Linux the key is replaced by `*` on the screen as soon as you press
   Enter. On the Raspberry Pi it is not shown while you type or paste. Keys and passwords are not written to a log.
 - **Never share `config.ini`**, and do not post the token in a chat, a forum, an e-mail or a screenshot. When the
-  wizard changes your keys, it keeps the previous file as `config.ini.bak` in the same folder: that copy
-  holds keys too.
+  wizard on Windows, Mac or Linux changes your keys, it keeps the previous file as `config.ini.bak` in the same folder: that copy
+  holds keys too. The wizard of the Raspberry Pi keeps no copy.
 - **By hand, use a private browser window.** If you look up your chat id yourself, the address
   `https://api.telegram.org/bot<TOKEN>/getUpdates` contains your token. Open it in a private browser window, so
   the token is not kept in the browser history.
@@ -280,7 +280,7 @@ Raspberry Pi OS (64-bit). About 1 GB of free space is needed. [What was really t
    If it says that `curl` was not found (on some Linux systems): `sudo apt install curl`, then the line again.
 
 4. **Answer the questions.** They are the same as on Windows: [the questions one by one](#windows-the-setup-wizard) (step 3 there).
-   Two things differ: Enter at the folder makes a new folder `CaSa`, and you paste with Cmd+V (Mac) or Ctrl+Shift+V (Linux).
+   One thing differs: you paste with Cmd+V (Mac) or Ctrl+Shift+V (Linux).
 
    You should now see `Done - CaSa is set up!`
 

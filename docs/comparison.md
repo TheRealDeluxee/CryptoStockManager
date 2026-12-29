@@ -417,7 +417,7 @@ provider.
   ring, infos arrive silently. The price signals were backtested (Activity>6 in an earlier form), and every alarm that points up or down says that none had a
   proven edge; journals of its own calls against the market. Your buys in euro for stocks, ETFs and crypto,
   dividends, plans checked every hour (the stop at the daily close); buys recorded by hand. Free data that can be a day late. Setup with a Windows
-  installer (2–5 minutes) or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
+  installer (2–5 minutes), one line in the terminal on Linux and Mac, or a Raspberry Pi image (about 20 minutes) and your own Telegram bot.
 
 ## Test table: commercial apps
 

@@ -12,7 +12,7 @@ account and no subscription. Only the optional AI answer inside Telegram costs m
 key, and Anthropic bills each request.
 
 **Do I need programming experience?**
-No. On Windows a setup wizard asks a few questions; for a Raspberry Pi there is a ready image. After that you use
+No. On Windows a setup wizard asks a few questions; for Mac and Linux there is one line for the terminal, for a Raspberry Pi a ready image. After that you use
 CaSa in Telegram with buttons and commands. Your list of stocks and a few settings are plain text files.
 See [Installation](installation.md).
 
@@ -22,7 +22,7 @@ the messages regularly, you learn the main terms and how to read a price move al
 See [Learn along the way](features.md#learn-along-the-way).
 
 **Do I need a Raspberry Pi?**
-No. CaSa runs on a Windows or Linux computer. A Raspberry Pi is the easy way to let it run day and night.
+No. CaSa runs on a Windows PC, a Linux computer or a Mac (not yet tested on a real one). A Raspberry Pi is the easy way to let it run day and night.
 
 **What happens when I switch off my computer?**
 CaSa stops watching. It sends nothing while the computer is off and analyses again after the next start.
@@ -151,7 +151,7 @@ company it also contains the list of your stocks and ETFs with target and share 
 see the whole text before you upload it, and it goes to the AI app you choose. With Guide (API) it goes to Anthropic.
 
 The files of the strategy check (`/strategy`) and of the Screening Guide (File, Beta) below `/screening` are about your list: your rules and targets, the assets, and for what
-you hold the share and the profit or loss in percent. They hold no quantities and no euro amounts of your positions.
+you hold the share in percent. Only the file of the strategy check also holds your profit or loss in percent. Both hold no quantities and no euro amounts of your positions.
 
 ## Your data
 

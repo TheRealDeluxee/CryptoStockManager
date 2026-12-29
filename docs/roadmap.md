@@ -234,7 +234,7 @@ Ideas that are only built when a test or a precondition allows it.
 
 - [x] **Fear & Greed index** for Bitcoin: Bitcoin alarms and the AI prompt for Bitcoin get the Crypto Fear & Greed
   index of Alternative.me (with the source, the days in the same zone and how often it was lower since 2018).
-  Not for other cryptos (it describes the whole crypto market); for stocks the OFR Financial Stress Index
+  Not for other cryptos (it describes the whole crypto market); for stocks, ETFs and commodities the OFR Financial Stress Index
   instead (CNN's index has no official access). Background only: no proven edge in the backtest.
 - [x] **Risk at a glance:** risk class 1–7 from five years of prices, compared with the world stock market, the loss
   to stop-plan and in a fall like the largest of five years in euro, and the price levels of the plan
@@ -243,7 +243,7 @@ Ideas that are only built when a test or a precondition allows it.
   the Lynch type of the company. For information: these figures did not tell good alarms from bad ones.
 - [x] **Checks of the loaded prices:** wrong order, doubled days, future dates and old prices are found before CaSa
   calculates; too old a price sends no alarm.
-- [x] **Data sources named** in charts, tables, crypto messages and the files for an AI app ([where the data come from](alerts.md#where-the-data-come-from)).
+- [x] **Data sources named** in charts, tables, messages and the files for an AI app ([where the data come from](alerts.md#where-the-data-come-from)).
 - [x] **Gold and other commodities** next to stocks, ETFs and cryptocurrencies.
 
 **Portfolio**

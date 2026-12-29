@@ -166,7 +166,7 @@ A long text follows the chart as its own message. Below it are the same buttons 
 
 ### `/screening`
 
-All your assets in one message, whenever you want it: first your Watchlist and what you hold, then all others.
+Your Watchlist and what you hold in one table, whenever you want it. A button below it shows all other assets of your list.
 
 ```
 /screening
@@ -1005,7 +1005,7 @@ The Guide is a second opinion from an AI on one asset, with your situation in mi
 below every alarm, info and `/analyse`. It judges the situation and can name what your own strategy foresees, up to a purchase or a sale. That is no order: you decide.
 What it is for and what it costs: [Features](features.md#ai-guide).
 
-Before every use of an AI, CaSa shows a short notice. **Yes, in English** or **Yes, in German** confirms it and sets the language of
+Before every use of an AI, CaSa shows a short notice. **Yes, in English** or **Yes, in German** (Screening Guide: **Start, in …**) confirms it and sets the language of
 the answer. The request itself stays English; for German the file says so at its beginning and at its end.
 
 ### What to know about AI answers
@@ -1575,7 +1575,7 @@ also type the minutes as a message.
 **In the command menu** (the button next to the text field)
 
 - [`/analyse`](#analyse) – Daily analysis of one asset, without an alarm
-- [`/screening`](#screening) – Latest screening of all tracked assets in one table
+- [`/screening`](#screening) – Table of your Watchlist and what you hold; a button shows all other assets
 - [`/notifications`](#notifications) – Menu: Watchlist, Signals, Buy and sell plans, Dates, Reports
 - [`/portfolio`](#portfolio-1) – Menu: Profit and loss, Transactions, Strategy
 - [`/settings`](#settings-1) – Menu: Status, Update, Restart, Pause, Demo, Privacy, Dark mode / Light mode

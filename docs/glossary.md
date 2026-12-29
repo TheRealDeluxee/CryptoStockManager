@@ -1307,7 +1307,7 @@ yearly accounts are about one year apart. More: [Understanding alerts and charts
 
 ## In the chart
 
-These terms have no line in the table of figures. You see them in the chart below a message. How to read a
+These terms have no line in the table of figures. You see them in the chart of a message. How to read a
 whole chart: [the animation, step by step](alerts.md#the-chart-step-by-step).
 
 ### EMA 12 and 26
