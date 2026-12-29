@@ -160,7 +160,7 @@ START_BAT = """@echo off
 rem Starts CaSa (written by install_casa.bat). Closing this window stops CaSa.
 cd /d "%~dp0"
 title CaSa
-if exist .casa_backup echo An installation was interrupted. Please start install_casa.bat again: it brings CaSa back. & pause & exit /b 1
+if exist .casa_backup if not exist .casa_backup\\finished echo An installation was interrupted. Please start install_casa.bat again: it brings CaSa back. & pause & exit /b 1
 ".venv\\Scripts\\python.exe" main.py
 echo.
 echo CaSa has stopped.
@@ -170,7 +170,7 @@ pause
 START_SH = """#!/bin/bash
 # Starts CaSa (written by install_casa.sh). Ctrl+C or closing this window stops CaSa.
 cd "$(dirname "$0")" || exit 1
-if [ -d .casa_backup ]; then
+if [ -d .casa_backup ] && [ ! -e .casa_backup/finished ]; then
     echo "An installation was interrupted. Please start  bash install_casa.sh  again: it brings CaSa back."
     exit 1
 fi
@@ -350,6 +350,7 @@ def download(tag, folder):
 
 # ── the way back ─────────────────────────────────────────────────────────────
 BACKUP = '.casa_backup'     # in the CaSa folder, only during an installation: replaced program files, the packages of before
+FINISHED = 'finished'       # in it: the installation was good, only the deleting is not done
 
 
 def keep_old(folder, names):
@@ -370,10 +371,32 @@ def keep_old(folder, names):
     os.replace(os.path.join(backup, 'new.tmp'), os.path.join(backup, 'new.json'))
 
 
+def drop_old(folder):
+    """After a good installation: the copies are deleted. A file in use (virus scanner, OneDrive) may stay: the mark "finished" goes last and
+    says that nothing is to be taken back."""
+    backup = os.path.join(folder, BACKUP)
+    with open(os.path.join(backup, FINISHED), 'w', encoding='utf-8'):
+        pass
+    for name in ('new.json', 'files', 'venv'):
+        path = os.path.join(backup, name)
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass            # next time
+    if os.listdir(backup) == [FINISHED]:
+        shutil.rmtree(backup, ignore_errors=True)
+
+
 def take_back(folder):
     """Everything as before the installation that failed or was interrupted. True when there was something to take back."""
     backup = os.path.join(folder, BACKUP)
     if not os.path.isdir(backup):
+        return False
+    if os.path.exists(os.path.join(backup, FINISHED)):
+        drop_old(folder)
         return False
     changed = False
     listed, old = os.path.join(backup, 'new.json'), os.path.join(backup, 'venv')
@@ -596,6 +619,11 @@ def install_packages(folder):
 
 def install_program(folder, tag):
     """Program files and packages, both or nothing: when a step fails or is cancelled, everything is as before."""
+    if os.path.exists(os.path.join(folder, BACKUP, FINISHED)):
+        drop_old(folder)
+        if os.path.exists(os.path.join(folder, BACKUP)):
+            raise SetupError(f'Old files in the folder {BACKUP} could not be deleted: another program uses them. '
+                             f'Restart the computer and start {SETUP} again.')
     try:
         if tag:
             print(f'[1/4] Downloading CaSa {tag} from GitHub ...')
@@ -611,7 +639,8 @@ def install_program(folder, tag):
         if take_back(folder):
             print('\nThe program files and packages are as they were before.')
         raise
-    shutil.rmtree(os.path.join(folder, BACKUP), ignore_errors=True)
+    if os.path.isdir(os.path.join(folder, BACKUP)):
+        drop_old(folder)
 
 
 def write_start_file(folder):
