@@ -3389,7 +3389,8 @@ PRIVACY_TEXT = ('Privacy – hide the amounts of your positions\n'
                 'Hidden means: no quantity, no average cost and no euro amount of a position, percentages '
                 'instead. Charts are drawn as for a watched asset, and the weekly trading result is not sent.\n'
                 'Not hidden: what you record or ask for with /record and /transactions, and messages already '
-                'in this chat.\nTap to switch.')
+                'in this chat.\n'
+                'This chat is not end-to-end encrypted: Telegram can read it, whatever you choose here.\n\nTap to switch.')
 
 
 def _privacy_view():
