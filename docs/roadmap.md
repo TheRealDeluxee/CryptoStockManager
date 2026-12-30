@@ -115,7 +115,8 @@ Ideas that are only built when a test or a precondition allows it.
   and getting back in after a lost phone.<br>
   For the buttons: a small [Webxdc](https://webxdc.org/) mini app as a remote control, only to navigate and to enter something. It would show the
   menus CaSa already has. Charts, analyses and answers stay in the chat. There is an [example](https://github.com/deltachat-bot/webxdcbot) of a bot with such an app.<br>
-  It is built only if each menu is still written once, for both messengers, and the gain is worth the upkeep.
+  The speed of its buttons is tried first: a noticeable delay at every tap rules it out. It is built only if each menu is still written once, for both
+  messengers, the Telegram part stays as simple as it is, and the gain is worth the upkeep.
 
 ## Done
 
