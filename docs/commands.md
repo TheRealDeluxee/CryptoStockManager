@@ -1248,6 +1248,10 @@ Same as typing: –
 no average cost and no euro amount of a position there, percentages instead. A tap changes it; it applies to
 the next message. What it covers and what not: [Privacy](../PRIVACY.md#how-to-send-less).
 
+Why hide amounts in your own chat? In Telegram, chats with a bot are not end-to-end encrypted, so Telegram can read them. This stays so with the
+switch on: the amounts are then only missing from CaSa's messages. What you record or ask for with `/record` and
+`/transactions` still goes through the chat.
+
 **⬅ Back** below Pause, Demo and Privacy shows this menu again. The first five also work as typed commands.
 Status, Update, Restart and Pause are described under
 [Administration](#administration).

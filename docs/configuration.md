@@ -962,7 +962,7 @@ Values: text, or empty
 Two switches, both `no` until you change them; the easy way is `/settings` → **Privacy**.
 
 **`telegram`**<br>
-With `yes`: Messages and images from CaSa show no quantity, no average cost and no euro amount of a position: percentages instead, charts as for a watched asset, no weekly trading result, no value in the log
+With `yes`: Messages and images from CaSa show no quantity, no average cost and no euro amount of a position: percentages instead, charts as for a watched asset, no weekly trading result, no value in the log. In Telegram, chats with a bot are not end-to-end encrypted, so Telegram can read them; the setting does not change that
 
 **`guide`**<br>
 With `yes`: The Guide request (file and API) names your profit or loss and the share of your holdings in percent, no quantity and no amount
