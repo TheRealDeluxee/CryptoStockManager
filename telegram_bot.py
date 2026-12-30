@@ -944,14 +944,14 @@ async def _cmd_portfolio(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
 
 async def _cb_portfolio(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # a button of /portfolio; "One asset" below the transactions: the choice of the asset
+    # a button of /portfolio; "History by asset" below the transactions: the choice of the asset
     query = update.callback_query
     if query.data == 'pf|asset':
         await query.answer()
         if not _authorized(update, context.application.bot_data['chat_id']):
             return
         await query.edit_message_reply_markup(reply_markup=None)
-        await _reply_traded_buttons(query.message, 'Which transactions?')
+        await _reply_traded_buttons(query.message, 'Transactions of which asset?')
         return
     await _run_menu_choice(update, context, 'Portfolio', _PORTFOLIO_MENU)
 
@@ -4066,14 +4066,14 @@ async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         await _reply_transactions_table(update, rows, 'Transactions')
         return
     if not rows:
-        await _reply_traded_buttons(update.message, f'No transactions found for {symbol}. Which transactions?')
+        await _reply_traded_buttons(update.message, f'No transactions found for {symbol}. Transactions of which asset?')
         return
     await _reply_transactions_table(update, rows, f"Transactions · {rows[0].get('name') or symbol.upper()}")
 
 
 async def _transactions_page(update):
     """The page Transactions: the table of all transactions, then the buttons Buy, Sell, Record full sale (as /record),
-    One asset and the way back to /portfolio."""
+    History by asset and the way back to /portfolio."""
     try:
         rows = cl.read_transactions(_TRANSACTIONS_PATH)
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
@@ -4084,8 +4084,8 @@ async def _transactions_page(update):
         await _reply_transactions_table(update, rows, 'Transactions')
         record += [InlineKeyboardButton('🔴 Sell', callback_data='rec|sell')]
         full = [[InlineKeyboardButton('Record full sale', callback_data='rec|sellall')]]
-        second = [InlineKeyboardButton('One asset', callback_data='pf|asset'), _BACK_PORTFOLIO]
-        text = 'Record a new transaction, or see those of one asset.'
+        second = [InlineKeyboardButton('History by asset', callback_data='pf|asset'), _BACK_PORTFOLIO]
+        text = 'Record a new transaction, or see the history of one asset.'
     else:
         second = [_BACK_PORTFOLIO]
         text = 'No transactions saved yet. Record your first buy:'

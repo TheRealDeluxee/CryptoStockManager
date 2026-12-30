@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
+
 ## [0.1.48b2] – 2026-12-30 (beta)
 
 ### Added

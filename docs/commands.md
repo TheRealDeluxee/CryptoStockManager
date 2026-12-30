@@ -651,7 +651,7 @@ Shows your recorded transactions as a table image.
 **What you get back:** all your transactions as a table in the style of the daily screening, newest first, with
 the number of transactions and the sums bought and sold (and the fees, when recorded). 40 rows fit on one image;
 more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy**, **🔴 Sell** and **Record full sale** (the
-same as [`/record`](#record)), **One asset** (then one button per asset you have traded) and **⬅ Back** to the
+same as [`/record`](#record)), **History by asset** (then one button per asset you have traded) and **⬅ Back** to the
 menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
 <p align="center">

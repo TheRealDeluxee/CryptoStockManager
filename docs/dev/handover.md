@@ -17,6 +17,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 30/12
 - **Beta 0.1.48b1** (30/12/2026, the user's "Yes, 0.1.48b1"; status.md, first entries): Strategy check without a strategy, Guide texts (sell zone without holdings, short note and 5-year reason), Privacy page names the missing end-to-end encryption. To see: a real
   Guide answer with the new texts, the message with the button for the Strategy Builder and the Privacy page on the phone.
 - **Button Alarm Journal below the evening message** (30/12/2026, status.md, first entry): in beta 0.1.48b2. To see on the phone: two pictures with one sound, the button, the list, Show all.
+- **Button "History by asset"** below the transactions (30/12/2026, status.md, first entry): pushed, comes with the next beta.
 - **Comparison page** (30/12/2026): short, by task, a part on privacy, grades and functions as a picture (private `draw_comparison.py`). The grades are the old ones, no overall grade.
 - **AI, robots and automation as a risk rule in the AI requests** (30/12/2026): tested on twelve answers, not recommended, nothing changed (`evals/technology_change/plan.md`, local). When an answer misses such a risk: ask on in the chat.
 - **Delta Chat as an optional second messenger** (30/12/2026): idea on the roadmap, low priority; facts and open questions: decisions.md, first entry. No trial without the user's word.

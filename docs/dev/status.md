@@ -2,6 +2,10 @@
 
 Update this file when a task ends or the plan changes. Last update: 30/12/2026.
 
+## New since beta 0.1.48b2 (not released)
+
+- **Transactions: "History by asset" instead of "One asset"** (30/12/2026, the user's word): button, the sentence above it and the question after it ("Transactions of which asset?"); only words.
+
 ## New in beta 0.1.48b2
 
 - **Button Alarm Journal below the evening message** (30/12/2026, the user's order; beta 0.1.48b2, "Yes, 0.1.48b2"): `main.journal_button`, `_send_album(buttons=, confirm=)`, `cl.journal_news`, `cl.journal_entry`, `telegram_bot._journal_view`, `_cb_journal` (`jrn|`). The evening pictures
