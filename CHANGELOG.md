@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Changed
 
 - **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
+- **Record full sale** now stands behind **Sell**: choose the asset, then type the amount or tap **Record full sale**. Typing `/record sellall` and the button below some plan alerts work as before
 
 ## [0.1.48b2] – 2026-12-30 (beta)
 

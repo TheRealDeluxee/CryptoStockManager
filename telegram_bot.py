@@ -3032,7 +3032,7 @@ _RECORD = {'buy': _cmd_buy, 'sell': _cmd_sell}   # sellall is added below its fu
 
 
 async def _cmd_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /record: buttons Buy / Sell / Record full sale; /record buy|sell|sellall <...>: directly as before /buy, /sell, /sellall
+    # /record: buttons Buy / Sell (Record full sale stands behind Sell); /record buy|sell|sellall <...>: directly as before /buy, /sell, /sellall
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     args = list(context.args or [])
@@ -3044,7 +3044,6 @@ async def _cmd_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('🟢 Buy', callback_data='rec|buy'),
                                       InlineKeyboardButton('🔴 Sell', callback_data='rec|sell')],
-                                     [InlineKeyboardButton('Record full sale', callback_data='rec|sellall')],
                                      [InlineKeyboardButton('✖ Cancel', callback_data='rec|cancel')]])
     text = 'What do you want to record?'
     if action:
@@ -3681,11 +3680,17 @@ async def _start_trade_for_asset(message, context, action, asset_type, symbol):
     verb = 'paid' if action == 'buy' else 'received'
     label = 'Record a buy' if action == 'buy' else 'Record a sell'
     await message.reply_text(f"{label}: {name}\nAmount in € {verb} (e.g. 1200 or 1200,50)? Send it as a message.",
-                             reply_markup=InlineKeyboardMarkup([_CANCEL_ROW]))
+                             reply_markup=_amount_keyboard(action))
 
 
 # ── Guided /buy and /sell: asset -> amount -> quantity -> date -> confirm (state in context.user_data) ──
 _CANCEL_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='tr|cancel')]
+
+
+def _amount_keyboard(action):
+    """Below the question for the amount: for a sale also the whole position at the current price (the user, 30/12/2026)."""
+    full = [[InlineKeyboardButton('Record full sale', callback_data='tr|full')]] if action == 'sell' else []
+    return InlineKeyboardMarkup(full + [_CANCEL_ROW])
 
 
 def _button_asset(asset_type, symbol):
@@ -3832,7 +3837,11 @@ async def _cb_trade(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                      step='amount')
         verb = 'paid' if trade['action'] == 'buy' else 'received'
         await query.edit_message_text(f"{name}: amount in € {verb} (e.g. 1200 or 1200,50)? Send it as a message.",
-                                      reply_markup=InlineKeyboardMarkup([_CANCEL_ROW]))
+                                      reply_markup=_amount_keyboard(trade['action']))
+    elif parts[1] == 'full' and trade.get('step') == 'amount' and trade['action'] == 'sell':
+        context.user_data.pop('trade', None)   # no amount is asked any more
+        await query.edit_message_text(f"Record a full sale: {trade['name']}")
+        await _run_command(_cmd_sellall, update, context, [trade['symbol']])
     elif parts[1] == 'price' and trade.get('step') == 'price':
         trade.update(price=None, step='wallet')
         await query.edit_message_text(_WALLET_QUESTION, reply_markup=_wallet_keyboard())
@@ -4072,24 +4081,23 @@ async def _cmd_transactions(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 
 async def _transactions_page(update):
-    """The page Transactions: the table of all transactions, then the buttons Buy, Sell, Record full sale (as /record),
+    """The page Transactions: the table of all transactions, then the buttons Buy, Sell (as /record),
     History by asset and the way back to /portfolio."""
     try:
         rows = cl.read_transactions(_TRANSACTIONS_PATH)
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
         await _reply_transactions_problem(update.message, error)
         return
-    record, full = [InlineKeyboardButton('🟢 Buy', callback_data='rec|buy')], []
+    record = [InlineKeyboardButton('🟢 Buy', callback_data='rec|buy')]
     if rows:
         await _reply_transactions_table(update, rows, 'Transactions')
         record += [InlineKeyboardButton('🔴 Sell', callback_data='rec|sell')]
-        full = [[InlineKeyboardButton('Record full sale', callback_data='rec|sellall')]]
         second = [InlineKeyboardButton('History by asset', callback_data='pf|asset'), _BACK_PORTFOLIO]
         text = 'Record a new transaction, or see the history of one asset.'
     else:
         second = [_BACK_PORTFOLIO]
         text = 'No transactions saved yet. Record your first buy:'
-    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([record] + full + [second]))
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup([record, second]))
 
 
 _TABLE_ROWS_PER_IMAGE = 40   # Telegram limits the image size: more rows are sent as several images

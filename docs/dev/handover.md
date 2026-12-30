@@ -17,7 +17,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 30/12
 - **Beta 0.1.48b1** (30/12/2026, the user's "Yes, 0.1.48b1"; status.md, first entries): Strategy check without a strategy, Guide texts (sell zone without holdings, short note and 5-year reason), Privacy page names the missing end-to-end encryption. To see: a real
   Guide answer with the new texts, the message with the button for the Strategy Builder and the Privacy page on the phone.
 - **Button Alarm Journal below the evening message** (30/12/2026, status.md, first entry): in beta 0.1.48b2. To see on the phone: two pictures with one sound, the button, the list, Show all.
-- **Button "History by asset"** below the transactions (30/12/2026, status.md, first entry): pushed, comes with the next beta.
+- **Button "History by asset"** below the transactions, **"Record full sale" behind Sell** (30/12/2026, status.md, first entries): pushed, comes with the next beta.
 - **Comparison page** (30/12/2026): short, by task, a part on privacy, grades and functions as a picture (private `draw_comparison.py`). The grades are the old ones, no overall grade.
 - **AI, robots and automation as a risk rule in the AI requests** (30/12/2026): tested on twelve answers, not recommended, nothing changed (`evals/technology_change/plan.md`, local). When an answer misses such a risk: ask on in the chat.
 - **Delta Chat as an optional second messenger** (30/12/2026): idea on the roadmap, low priority; facts and open questions: decisions.md, first entry. No trial without the user's word.
@@ -82,7 +82,7 @@ personal here (holdings, names, amounts): the repo is public. Last update: 30/12
 - `/report` with the system check (status.md): in beta 0.1.43b31; to see on the Pi: the file.
 - **My Daily P&L corrected** (26/12/2026, beta 0.1.44b1): total row, holidays, failed analyses and the Daily Screening with them (status.md, first entries).
 - **Setup for Mac and Linux** (28/12/2026, status.md, first entry): pushed without a new version. Open: a trial on a Mac, e.g. a macOS runner of GitHub Actions (only on the user's word).
-- 2,562 tests pass (30/12/2026, nine processes, about 60 seconds).
+- 2,565 tests pass (30/12/2026, nine processes, about 60 seconds).
 - **In beta 0.1.47b9 (28/12/2026):** the time spans of a chart stand below the name, all sources in 10 points and paler (status.md, first entry). To see on the phone: a stock, a crypto, an hourly and a yearly chart.
 - **Installation page and Windows setup (28/12/2026):** pushed on the user's word, no new version (status.md, first entry). Raspberry Pi OS on a real Pi: tried by the user, works (28/12/2026; `setup-help.md`, "What was tested", pushed; version and model not named). Open: a real new user, a real Mac.
 - **Screening Guide, all 22 sections, ten finds at most (the user, 29/12/2026), in beta 0.1.47b12:** the practice file word for word in `main.py`; status.md and decisions.md, first entries. **The user wants no further change of the text for now:** experience in real use comes first, no automatic test rounds. To look at in real answers: were all sections searched, are figures and objections right, would the user watch one. Not built, only on a real need (`evals/screening_discovery/plan.md`, local): Guided Discovery, ways of searching in turn, an answer that comes back to CaSa. To see on the phone: the page behind the button of `/screening`, the file and the steps below it.

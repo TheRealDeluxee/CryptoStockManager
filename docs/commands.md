@@ -581,12 +581,13 @@ Records a buy or a sale. CaSa has no connection to a broker: you enter what you 
 /record
 ```
 
-**What you get back:** "What do you want to record?" with the buttons **🟢 Buy**, **🔴 Sell** and **Record full sale**.
+**What you get back:** "What do you want to record?" with the buttons **🟢 Buy** and **🔴 Sell**.
 
 Buy and Sell ask step by step:
 
 1. The asset, as a button. For a sale only the assets you hold are offered.
 2. The net amount in euro: for a buy what you paid including the fee, for a sale what you received after the fee.
+   You sold everything? Tap **Record full sale** instead.
 3. The quantity (shares or coins).
 4. The price per unit from your statement. CaSa works out the fee from it. Or tap **Skip**.
 5. The wallet or broker: a button of an earlier one, a new name as a message, or **No wallet**.
@@ -608,7 +609,7 @@ After saving, CaSa confirms the transaction and offers **↩ Undo**, which remov
 the amount and asks for confirmation (**Save sale** or **Cancel**).
 
 Below a plan alert and below an answer of the Guide (API) the buttons **🟢 Record buy** and **🔴 Record sell**
-start the same input for that asset, without the choice of the asset. Some plan alerts also have **Record full sale**.
+start the same input for that asset, without the choice of the asset. Some plan alerts also have **Record full sale** as a button of their own.
 
 <details>
 <summary>In one line</summary>
@@ -634,7 +635,7 @@ The full position as a sale today, after confirmation. Without an amount the cur
 - If values are missing, CaSa starts the step-by-step input instead. With a name of several words a missing date gives an
   error, and nothing is saved.
 - A date in the future is rejected.
-- `/record` followed by another word answers "Unknown: …" and shows the three buttons.
+- `/record` followed by another word answers "Unknown: …" and shows the two buttons.
 - `/buy`, `/sell` and `/sellall` do the same as `/record buy`, `/record sell` and `/record sellall`.
 - The transactions are saved in `transactions.csv` ([Configuration](configuration.md)).
 
@@ -650,7 +651,7 @@ Shows your recorded transactions as a table image.
 
 **What you get back:** all your transactions as a table in the style of the daily screening, newest first, with
 the number of transactions and the sums bought and sold (and the fees, when recorded). 40 rows fit on one image;
-more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy**, **🔴 Sell** and **Record full sale** (the
+more are sent as several images. Below the table are a link to this explanation and the buttons **🟢 Buy** and **🔴 Sell** (the
 same as [`/record`](#record)), **History by asset** (then one button per asset you have traded) and **⬅ Back** to the
 menu `/portfolio`. Without a transaction CaSa offers **🟢 Buy** for the first one.
 
