@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b2] – 2026-12-30 (beta)
+
 ### Added
 
 - **Button Alarm Journal below the evening message:** it says how many alarms are new since the evening before and lists them, the newest first. **Show all** shows the last 50
