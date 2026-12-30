@@ -15,6 +15,10 @@ No. CaSa explains its figures in plain words, and the underlined headings in the
 the messages regularly, you learn the main terms and how to read a price move along the way.
 See [Learn along the way](features.md#learn-along-the-way).
 
+**Is CaSa designed for day trading?**
+No. Prices can be up to a day late, and most signals use daily closing prices. CaSa watches your investments so you don't have to check
+prices all the time. It tells you when something notable has changed, up or down, but does not predict what happens next.
+
 **Do I need a Raspberry Pi?**
 No. CaSa runs on a Windows PC, a Linux computer or a Mac (not yet tested on a real one). A Raspberry Pi is the easy way to let it run day and night.
 
@@ -100,6 +104,11 @@ CaSa needs the closing prices of at least 26 trading days (a coin: 26 days). Unt
 the daily analysis for this asset. You do not have to do anything: the analysis starts by itself. Some lines need more
 days and stay empty for longer, for example the 200-day average.
 
+**Where does CaSa get its market data?**
+Prices of stocks, ETFs and commodities come from Yahoo Finance, prices of cryptocurrencies from CoinGecko. Binance adds details for
+crypto charts. None of this needs an AI: if you reach a limit of your AI service, price updates and alerts continue. The outside
+services can fail or change, and CaSa cannot guarantee that they stay available.
+
 **Are prices updated in real time?**
 No. The free data can be late, up to a day for some exchanges. Signals are calculated from the closing prices of
 finished trading days: stocks three times a day, crypto also every hour. Your Loss limit and the buy and sell zones of your plan use the latest
@@ -123,6 +132,11 @@ bills each request. The table is in [Features](features.md#two-ways-to-ask-an-ai
 **Can I ask the AI another question in Telegram?**
 Guide (API) gives you one reply per request. To ask follow-up questions, choose Guide (File) and continue in the same chat in
 your AI app. See the [example](commands.md#ask-follow-up-questions).
+
+**Can CaSa help me find new companies?**
+Yes, with the optional Screening Guide (File, Beta). CaSa creates a file for your AI app, which asks the AI to search the web across 22
+sections of the economy and to check key figures in company reports or official sources. The result is a snapshot of companies worth a
+closer look, not a ranking of the whole market and not a recommendation to buy. [How it works](commands.md#screening-guide)
 
 **Does a "risk-taking" profile make the Guide more optimistic?**
 No. The line `Opportunity` is the same for every profile. Only the second line changes: it says whether a purchase fits the limits
