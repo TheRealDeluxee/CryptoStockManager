@@ -2,7 +2,7 @@
 
 [← Back to the README](../readme.md)
 
-[Install CaSa](installation.md) · [Money and safety](#money-and-safety) · [Alerts](#alerts-and-figures) · [AI](#ai) · [Your data](#your-data)
+[Install CaSa](installation.md) · [Money and safety](#money-and-safety) · [Alerts](#alerts-and-figures) · [AI](#ai) · [Telegram](#telegram) · [Your data](#your-data)
 
 ## Getting started
 
@@ -140,6 +140,30 @@ see the whole text before you upload it, and it goes to the AI app you choose. W
 
 The files of the strategy check (`/strategy`) and of the Screening Guide (File, Beta) below `/screening` are about your list: your rules and targets, the assets, and for what
 you hold the share in percent. Only the file of the strategy check also holds your profit or loss in percent. Both hold no quantities and no euro amounts of your positions.
+
+## Telegram
+
+**Why does CaSa use Telegram?**
+So you can use CaSa on your phone without a separate app. CaSa itself runs on your own computer. You create your own bot; there is no
+shared CaSa bot.
+
+**What is BotFather and why do I need it?**
+[BotFather](https://t.me/BotFather) is Telegram's official tool for creating and managing bots. It gives you a unique token that connects your own bot to CaSa.
+You do not need to share your Telegram password, login code or portfolio details with CaSa. BotFather is not involved in your
+day-to-day conversations with your bot.
+
+**Can CaSa read my other Telegram chats?**
+No. Your bot receives what you send to it, along with public details such as your name and username. It cannot see your chats with
+other people.
+
+**Can strangers use my bot?**
+They can find it and write to it, but CaSa ignores every chat except yours.
+
+**What if someone gets my bot token?**
+They can control the bot: read new messages you send to it and write to you in its name. This does not give them access to your
+Telegram account. Create a new token with `/revoke` at @BotFather and enter it in `config.ini`.
+
+**Want more control over your data?** Learn what CaSa stores, what it sends and how to hide your amounts in [Privacy and security](../PRIVACY.md).
 
 ## Your data
 

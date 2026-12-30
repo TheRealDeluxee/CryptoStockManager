@@ -241,6 +241,8 @@ only when you tap the button below it.
 - **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
   alarms can show amounts.
+- **Switch on two-step verification in Telegram** (Settings → Privacy and Security). A new login then needs your password as well as the code. Add a recovery e-mail in case you forget the
+  password.
 
 ## Deleting your data
 
