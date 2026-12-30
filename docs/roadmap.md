@@ -86,9 +86,6 @@ Ideas that are only built when a test or a precondition allows it.
   no alarm and no Chart Activity.
 - [ ] **Google Trends:** search interest as a sentiment indicator, especially for crypto. It needs the extra package
   `pytrends`, which CaSa does not install; nothing of it is in the code today.
-- [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
-  before it is installed. Today an update comes from the main line of CaSa's own repository over an encrypted connection, but
-  it is not signed ([Security](security.md)).
 - [ ] **Regular AI reviews (optional)**<br>
   An AI assistant could periodically review your strategy, check whether your watchlist still fits it and reassess your
   original reasons for watching each asset. It could also suggest new assets worth exploring.<br>
@@ -106,6 +103,19 @@ Ideas that are only built when a test or a precondition allows it.
 - [ ] **Reminder after one year:** a message on the day a crypto position has been held for more than one year
   (the holding period that matters for tax in Germany). Today CaSa shows which part of a position is older
   than one year, but sends no reminder.
+
+**Privacy and security**
+
+- [ ] **Safer updates:** checksums for the Python packages and signed versions, so that an update can be checked
+  before it is installed. Today an update comes from the main line of CaSa's own repository over an encrypted connection, but
+  it is not signed ([Security](security.md)).
+- [ ] **A messenger with end-to-end encryption (optional, low priority):** Telegram can read the chat with a bot. A small trial would show
+  whether [Delta Chat](https://delta.chat/) suits as a second way: free, open source, end-to-end encrypted, with a server you choose. Telegram stays.<br>
+  To be tried first: setup by QR code, Windows and Raspberry Pi, alerts that arrive reliably on iPhone and Android, charts and files, who may write to CaSa,
+  and getting back in after a lost phone.<br>
+  For the buttons: a small [Webxdc](https://webxdc.org/) mini app as a remote control, only to navigate and to enter something. It would show the
+  menus CaSa already has. Charts, analyses and answers stay in the chat. There is an [example](https://github.com/deltachat-bot/webxdcbot) of a bot with such an app.<br>
+  It is built only if each menu is still written once, for both messengers, and the gain is worth the upkeep.
 
 ## Done
 
