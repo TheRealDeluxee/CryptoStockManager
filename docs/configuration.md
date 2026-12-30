@@ -1147,7 +1147,7 @@ meant to be changed, if you want to.
 | [logfile.txt](#logfiletxt) | What CaSa did and what went wrong |
 | `start_error.txt` | The last error that stopped the start, so that Telegram names it only once |
 | `daily_results.pkl` | The last daily analysis, so that `/overview` and `/screening` work right after a restart |
-| `sent_alarms.json` | The alarms, today's date reminders and the notes about newly listed assets already sent, so that a restart sends nothing twice; for each position the last check of the loss limit |
+| `sent_alarms.json` | The alarms, today's date reminders and the notes about newly listed assets already sent, so that a restart sends nothing twice; for each position the last check of the loss limit; the time of the last evening message that arrived and its last alarm |
 | `outbox` | Alarms and plan alerts that Telegram has not confirmed yet; they are sent after a restart |
 | `version_history.csv` | One line each time CaSa starts with another version; never cut |
 | `risk_cache.json` | The investment risk of your assets, computed at night |
@@ -1207,7 +1207,7 @@ overwritten.
 ### alarm_journal.csv (created automatically)
 
 Every sent alarm is recorded with date, asset, alarm, price and Chart Activity, the same alarm of the same asset, period
-and day once. This shows over time whether the alarms also work on new data and not only in the backtest. On the
+and day once. The button [Alarm Journal](alerts.md#the-button-alarm-journal) below the evening message lists them. This shows over time whether the alarms also work on new data and not only in the backtest. On the
 1st of each month the report comes at the time of the evening summary (silent or off: `/notifications` → **Reports**):
 
 ```text

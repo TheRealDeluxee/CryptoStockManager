@@ -644,6 +644,8 @@ async def _send_item(app, chat_id, item, written=None):
                        f"text was sent alone{late}: {_first_line(item)}", 'WARN')
     else:
         func.log_print(f"Telegram {kind} sent{late}: {_first_line(item)}")
+    if item.get('confirm'):   # the main program waits for this (the evening message: its alarms are no longer new)
+        _cmdq(app).put(item['confirm'])
     _delete_files(item)
     return 'sent'
 
@@ -1879,6 +1881,48 @@ async def _cb_screening(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await query.answer()
     if _authorized(update, context.application.bot_data['chat_id']):
         _cmdq(context.application).put({'cmd': 'screening', 'others': True})
+
+
+JOURNAL_PAGE, JOURNAL_LAST = 10, 50   # alarms on one page, alarms behind "Show all"
+
+
+def _journal_view(kind, page, start, end, since, until):
+    """Text (HTML) and buttons of the alarm list, the newest first. kind 'new': the rows start to end of the journal, those of one evening
+    message (from since to until); 'all': the last JOURNAL_LAST. Every button carries these numbers, so nothing is kept in memory."""
+    rows = cl.read_journal()
+    shown = (rows[-JOURNAL_LAST:] if kind == 'all' else rows[start:end])[::-1]
+    pages = max(1, -(-len(shown) // JOURNAL_PAGE))
+    page = min(max(page, 0), pages - 1)
+    count = f"{len(shown)} {'new ' if kind == 'new' else ''}{'alarm' if len(shown) == 1 else 'alarms'}"
+    if kind == 'all':
+        about = 'No alarms recorded yet.' if not shown else f'The last {count}' if len(rows) > len(shown) else f'All {count}'
+    else:
+        about = (count if shown else 'No new alarms') + f' · {datetime.fromtimestamp(since):%d/%m %H:%M} – {datetime.fromtimestamp(until):%d/%m %H:%M}'
+    part = shown[page * JOURNAL_PAGE:(page + 1) * JOURNAL_PAGE]
+    head = f'<b>📔 Alarm Journal</b>\n{about}' + (f'\nPage {page + 1} of {pages}' if pages > 1 else '')
+    text = '\n\n'.join([head, *map(cl.journal_entry, part), ds.below(func.ALARM_LIST_HELP, cl.journal_sources(part, 'price'))])
+
+    def button(label, kind, page):
+        return InlineKeyboardButton(label, callback_data=f'jrn|{kind}|{page}|{start}|{end}|{since}|{until}')
+    turn = ([button('Newer', kind, page - 1)] if page else []) + ([button('Older', kind, page + 1)] if page < pages - 1 else [])
+    last = [button('⬅ Back', 'new', 0)] if kind == 'all' else [button('Show all', 'all', 0)] if len(rows) > len(shown) else []
+    return text, InlineKeyboardMarkup([row for row in (turn, last) if row])
+
+
+async def _cb_journal(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # "Alarm Journal" below the evening message: the list comes as a message of its own; its buttons turn the pages in that message
+    query = update.callback_query
+    await query.answer()
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    _, kind, *numbers = query.data.split('|')
+    try:
+        text, keyboard = _journal_view('new' if kind == 'open' else kind, *map(int, numbers))
+    except (OSError, ValueError) as error:
+        func.log_print(f'Alarm journal not shown: {error}', 'WARN')
+        text, keyboard = f'The alarm journal cannot be shown: {html.escape(_safe(cl.file_error_text(error)))}\nNew alarms still come. What to do: look at /status.', None
+    send = query.message.reply_text if kind == 'open' else query.edit_message_text
+    await send(text, reply_markup=keyboard, **_QUESTION_FORM)
 
 
 def _screening_file_view():
@@ -4308,6 +4352,7 @@ def _run_bot(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     app.add_handler(CommandHandler(["strategy", "strategie"], _cmd_strategy))
     app.add_handler(CallbackQueryHandler(_cb_strategy, pattern=r"^strat\|"))
     app.add_handler(CallbackQueryHandler(_cb_screening, pattern=r"^scr\|"))   # below /screening: Other Assets
+    app.add_handler(CallbackQueryHandler(_cb_journal, pattern=r"^jrn\|"))   # below the evening message: Alarm Journal
     app.add_handler(CallbackQueryHandler(_cb_alert_config, pattern=r"^acfg\|"))
     app.add_handler(CallbackQueryHandler(_cb_assets, pattern=r"^(check|ai|ai_decision|ai_plan)\|"))
     app.add_handler(CallbackQueryHandler(_cb_ai_plan, pattern=r"^ai(plan|ev)(ok|no)\|"))

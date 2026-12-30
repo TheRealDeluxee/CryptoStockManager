@@ -187,8 +187,8 @@ yours.
 | see today's profit and loss per position | `/portfolio` → **Profit and loss**, and every evening by itself |
 | look through your transactions | `/portfolio` → **Transactions** |
 
-**Every evening (19:00)** one message with two images arrives: the profit and loss of your positions with a total row, and the assets of your Watchlist by sector with
-today's change (at the weekend only crypto). `/screening` shows what you hold and watch at any time, and with the button **Other Assets** the rest of your list; the button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app questions what you watch: what belongs on the Watchlist, what is new, what can go. A coloured dot marks what you hold.
+**Every evening (19:00)** two pictures arrive: the profit and loss of your positions with a total row, and the assets of your Watchlist by sector with
+today's change (at the weekend only crypto). `/screening` shows what you hold and watch at any time, and with the button **Other Assets** the rest of your list; the button **🤖 Screening Guide (File, Beta)** makes a file with which your AI app questions what you watch: what belongs on the Watchlist, what is new, what can go. A coloured dot marks what you hold. Below the evening message, **📔 Alarm Journal** lists the alarms since the evening before.
 
 <p align="center">
   <picture>

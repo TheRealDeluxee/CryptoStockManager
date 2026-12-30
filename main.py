@@ -2878,6 +2878,7 @@ class CryptoStockManager:
         # alarms and reminders already sent (sent_alarms.json): a restart sends nothing twice
         self.sent_saved, self.events_done = cl.read_sent()
         self.loss_saved = cl.read_loss_checks()   # the last check of the loss limit per position (cl.CryptoStock.loss_since)
+        self.journal_mark = cl.read_journal_mark()   # the last evening message that arrived, for the button Alarm Journal
         self.told_new = cl.read_told_new()   # assets named as too new for an analysis, also before the start
         self.update_notified = None   # newest GitHub version already announced
         self.exit_for_update = False   # after "Update now": end, the service starts the new version
@@ -2918,7 +2919,8 @@ class CryptoStockManager:
         items = [('hh', item) for item in self.crypto_items_hh + self.stock_items_hh] + \
                 [('hd', item) for item in self.crypto_items_hd + self.stock_items_hd]
         try:
-            cl.save_sent(items, self.events_done, pending=pending, told_new=self.__dict__.get('told_new', ()))
+            cl.save_sent(items, self.events_done, pending=pending, told_new=self.__dict__.get('told_new', ()),
+                         journal=self.__dict__.get('journal_mark'))
         except Exception as error:   # never stops the analysis
             func.log_print(f"Sent alarms not saved: {error}", 'WARN')
 
@@ -4685,7 +4687,7 @@ class CryptoStockManager:
 
     def send_summary(self, scheduled=False):
         """Evening summary: the daily tables (crypto, stocks), your daily P&L and the trading result chart
-        as ONE Telegram message (album) – one notification instead of several. scheduled: the run of the evening
+        one after the other with one sound; below the last one the button Alarm Journal. scheduled: the run of the evening
         follows config.ini [reports] (on, silent, off); a summary you ask for always comes, with its sound."""
         if scheduled and datetime.date.today().day == 1:   # its own switch: also without a summary
             self.monthly_strategy_check()
@@ -4713,7 +4715,9 @@ class CryptoStockManager:
             sources = ds.of_table(frame, 'Piece [€]')
             func.create_table_image(frame, os.path.join(self.output_dir, image_name + '.png'), title='Daily Watchlist Screening', sources=sources)
             album.append((image_name, '', sources))
-        self._send_album(album, silent=state == 'silent')
+        buttons, mark = self.journal_button()
+        self._send_album(album, silent=state == 'silent', buttons=buttons,
+                         confirm={'cmd': 'journal_seen', 'mark': mark} if scheduled and mark else None)
         if datetime.date.today().day == 1:   # monthly: how did the alarms do on new data?
             self.send_journal_report(scheduled)
 
@@ -4767,9 +4771,22 @@ class CryptoStockManager:
             language = 'en'
         self.start_strategy_review(language, silent=state == 'silent', monthly=True)
 
-    def _send_album(self, album, silent=False):
+    def journal_button(self):
+        """(buttons, mark) below the evening message: "Alarm Journal (3 new)", the alarms since the last evening message that arrived.
+        The button names its rows, so it shows the same alarms later. A journal that cannot be read: no button, the message still comes."""
+        try:
+            start, end, since, mark = cl.journal_news(self.__dict__.get('journal_mark'))
+        except (OSError, ValueError) as error:
+            func.log_print(f'Evening summary without the button Alarm Journal: {error}', 'WARN')
+            return None, None
+        label = '📔 Alarm Journal' + (f' ({end - start} new)' if end > start else '')
+        return [[(label, f"jrn|open|0|{start}|{end}|{since:.0f}|{mark['at']:.0f}")]], mark
+
+    def _send_album(self, album, silent=False, buttons=None, confirm=None):
         """album: [(image name, note or '', keys of data_sources)] -> one Telegram message with all images; the text: the data
-        time, the notes of the single images, the link to the explanation and the sources. silent: without a sound on the phone."""
+        time, the notes of the single images, the link to the explanation and the sources. silent: without a sound on the phone.
+        buttons: Telegram allows none below an album, so the images come one by one and the last has text, buttons and sound.
+        confirm: see func.pushover_image."""
         if not album:
             return
         notes = [note for _, note, *_ in album if note]
@@ -4778,7 +4795,12 @@ class CryptoStockManager:
         screening = any(name.startswith('summary_') for name in names)
         link = func.PNL_HELP if not screening else func.EVENING_HELP if len(names) > 1 else func.DAILY_SCREENING_HELP
         message = '\n'.join([html.escape(line, quote=False) for line in [data_line(self)] + notes] + [ds.below(link, used)])
-        func.pushover_album(names, message, silent=silent, html_format=True)
+        if not buttons:
+            func.pushover_album(names, message, silent=silent, html_format=True)
+            return
+        for name in names[:-1]:
+            func.pushover_image(name, '', delete_after_send=True, silent=True)
+        func.pushover_image(names[-1], message, delete_after_send=True, html_format=True, silent=silent, buttons=buttons, confirm=confirm)
 
     def send_journal_report(self, scheduled=False):
         """Monthly: the alarm journal and, once a Guide verdict is recorded, the Guide journal. scheduled: it
@@ -5581,6 +5603,11 @@ class CryptoStockManager:
             self.send_screening(others=bool(command.get('others')))
         elif action == 'portfolio':
             self.send_portfolio()
+        elif action == 'journal_seen':   # Telegram has the evening message: only now its alarms are no longer new
+            mark = cl.journal_mark(command.get('mark'))
+            if mark and mark['at'] > (self.journal_mark or {'at': 0})['at']:
+                self.journal_mark = mark
+                self.save_sent()
         elif action == 'status':
             self.send_status()
         elif action == 'report':

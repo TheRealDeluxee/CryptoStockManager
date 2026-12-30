@@ -3750,7 +3750,7 @@ def pushover_file(file_name: str, content: str, message: str, html_format=False,
         log_message('file', message)
 
 def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_send=False, html_format=False, buttons=None,
-                   silent=False, durable=False, chart_help=False, sources=()):
+                   silent=False, durable=False, chart_help=False, sources=(), confirm=None):
     # chart_help=True: the link CHART_HELP below the chart (an alarm, /analyse; the picture its animation explains)
     # sources: keys of data_sources.SOURCES; they stand below CHART_HELP (only with chart_help)
     # html_format=True: message contains Telegram HTML (<b>, <i>, <pre>)
@@ -3758,6 +3758,7 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
     # silent=True: without a sound on the phone (an info)
     # durable=True: a message that must arrive (an alarm, a plan alert): kept in the outbox until Telegram confirmed it.
     # Its chart needs a file name of its own (alarm_<uuid>) and is deleted after sending.
+    # confirm: a command the Telegram process gives back to the main program once Telegram has the message
     message = question_once(mask_secrets(message))
     if _message_queue:
         item = {'type': 'image', 'symbol': symbol, 'message': message, 'priority': priority, 'output_dir': output_dir,
@@ -3766,6 +3767,8 @@ def pushover_image(symbol: str, message: str, priority: int = 0, delete_after_se
             item['chart_help'] = True
             if ds.known(sources):
                 item['sources'] = ds.known(sources)
+        if confirm:
+            item['confirm'] = confirm
         _hand_over(item, durable)
     else:
         log_message('chart', message)
@@ -5436,6 +5439,7 @@ STRATEGY_HELP = help_link('How to read this picture', 'commands.md', 'strategy')
 TRANSACTIONS_HELP = help_link('How to read this table', 'commands.md', 'transactions')
 STATUS_HELP = help_link('How to read this page', 'commands.md', 'status')
 JOURNAL_HELP = help_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
+ALARM_LIST_HELP = help_link('How to read this list', 'alerts.md', 'the-button-alarm-journal')
 GUIDE_JOURNAL_HELP = help_link('How to read this table', 'configuration.md', 'guide_journalcsv-created-automatically')
 
 # Before every use of an AI (the user, 26/12/2026): the button that chooses the language of the answer is also the "Yes". In English like every

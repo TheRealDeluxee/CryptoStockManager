@@ -3828,11 +3828,31 @@ def read_loss_checks(path=SENT_PATH):
     return checks
 
 
-def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told_new=()):
+def journal_mark(value):
+    """The mark of the last evening message that arrived (journal_news), None when it is not readable."""
+    try:
+        mark = {'at': float(value['at']), 'last': value['last']}
+        datetime.fromtimestamp(mark['at'])
+        return mark if isinstance(mark['last'], str) else None
+    except (KeyError, TypeError, ValueError, OSError, OverflowError):
+        return None
+
+
+def read_journal_mark(path=SENT_PATH):
+    """The saved mark of sent_alarms.json; a missing or damaged file: None (read_sent logs the fault)."""
+    try:
+        with open(path, encoding='utf-8') as file:
+            return journal_mark(json.load(file).get('journal'))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told_new=(), journal=None):
     """items: [(period 'hh'/'hd', CryptoStock)] - the value of each alarm last sent per asset and period
     (state.alarm_prev, the day of the alarm) and the reminders of today (events_done). pending: {id(item): codes}
     decided in the running analysis and not handed over yet - left out, so that a stop in the middle of sending
-    lets the next start decide them again. told_new: {(type, symbol lower)} of the assets named as too new (read_told_new)."""
+    lets the next start decide them again. told_new: {(type, symbol lower)} of the assets named as too new (read_told_new).
+    journal: the mark of the last evening message that arrived (journal_news)."""
     alarms, pending = {}, pending or {}
     for period, item in items:
         waiting = {str(code) for code in pending.get(id(item), ())}
@@ -3845,7 +3865,8 @@ def save_sent(items, events_done, path=SENT_PATH, today=None, pending=None, told
     loss = {f'{item.type}|{item.symbol.lower()}': item.loss_check for period, item in items
             if period == 'hd' and getattr(item, 'loss_check', None)}
     _write_lines(path, [json.dumps({'day': day, 'events': sorted(events_done), 'alarms': alarms, 'loss': loss,
-                                   'new': sorted('|'.join(key) for key in told_new)}, indent=1)])
+                                   'new': sorted('|'.join(key) for key in told_new),
+                                   **({'journal': journal} if journal else {})}, indent=1)])
 
 
 def read_sent(path=SENT_PATH, today=None):
@@ -4050,6 +4071,55 @@ def update_journal_header(path=JOURNAL_PATH):
     _write_text(path + '.bak', text)
     _write_journal(rows, path)
     return True
+
+
+def _journal_key(row):
+    """What makes a row of the journal unique: journal_add records the same alarm of an asset, period and day once."""
+    return '|'.join(row.get(column) or '' for column in ('date', 'type', 'symbol', 'code', 'period'))
+
+
+def _in_last_day(row, now):
+    """Whether a row was recorded in the last 24 hours. The journal holds the time of the entry, but the day of the price (for most
+    alarms the last finished day): so the day may be the one before, for a stock the last weekday before. In doubt yes."""
+    try:
+        day = datetime.strptime(row['date'] or '', '%d/%m/%Y').date()
+        entry = datetime.combine(now.date(), datetime.strptime(row['time'] or '', '%H:%M').time())
+    except ValueError:
+        return False
+    if entry > now:
+        entry -= timedelta(days=1)
+    first = entry.date() - timedelta(days=1)
+    while row['type'] == 'stock' and first.weekday() >= 5:
+        first -= timedelta(days=1)
+    return day >= first
+
+
+def journal_news(mark=None, now=None, path=JOURNAL_PATH):
+    """(start, end, since, new mark) for the button Alarm Journal: the rows start to end came after the last evening message that
+    arrived. mark: {'at': its time, 'last': its last row}; rows are only ever added at the end, so nothing is counted by a time that the
+    journal does not hold. Without a mark, or when its row is gone: the last 24 hours."""
+    now = now or datetime.now()
+    rows = read_journal(path)
+    new_mark = {'at': now.timestamp(), 'last': _journal_key(rows[-1]) if rows else ''}
+    if mark:
+        start = 0 if not mark['last'] else next(
+            (number for number in range(len(rows), 0, -1) if _journal_key(rows[number - 1]) == mark['last']), None)
+        if start is not None:
+            return start, len(rows), mark['at'], new_mark
+    start = next((number for number, row in enumerate(rows) if _in_last_day(row, now)), len(rows))
+    return start, len(rows), (now - timedelta(days=1)).timestamp(), new_mark
+
+
+def journal_entry(row):
+    """Two lines (HTML) for one alarm in the list: name and alarm, day and price in euro. Nothing about a position."""
+    try:
+        price = float(row.get('price') or '')
+        price = f'{price:,.0f} €' if price >= 10000 else func.format_euro(price) if price >= 1 else f'{price:.4g} €'   # 6 digits are stored
+    except ValueError:
+        price = '–'
+    name = html.escape(row.get('name') or row.get('symbol') or '–')
+    hourly = ' · hourly' if (row.get('period') or '').endswith('h') else ''
+    return f"<b>{name}</b> · {html.escape(row.get('alarm') or '–')}\n{html.escape(row.get('date') or '–')} · {price}{hourly}"
 
 
 def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH):

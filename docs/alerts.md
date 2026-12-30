@@ -1466,9 +1466,33 @@ comes next. The whole story with the research behind it and the full references:
 
 ## Evening summary (19:00)
 
-All images of the evening come as **one Telegram message** (an album: one notification, each image opens on its
-own): your daily P&L first, then the Daily Watchlist Screening, below them "Data as of …", the link to the explanation and the [data sources](#where-the-data-come-from). The values come from the last
-daily analysis.
+Two pictures come one after the other: your daily P&L first, without a sound, then the Daily Watchlist Screening. Below the second one stand "Data as of …", the link to the explanation, the [data sources](#where-the-data-come-from)
+and the button [Alarm Journal](#the-button-alarm-journal). The values come from the last daily analysis.
+
+### The button Alarm Journal
+
+**📔 Alarm Journal (3 new)** says how many alarms came since the last evening message. Without a new one the number is left out. A tap
+sends the list as a new message, the newest first:
+
+```text
+📔 Alarm Journal
+2 new alarms ·
+29/12 19:00 – 30/12 19:00
+
+Example Software · Oversold
+29/12/2026 · 182.30 €
+
+Bitcoin · Cross-EMA Sell
+30/12/2026 · 71,660 € · hourly
+```
+
+- **Each alarm has its own entry**, also when one asset had several. Infos are not in the journal, so they do not count here
+- **The date** is the day of the price. Most alarms look at the last finished trading day, so an alarm of this morning can show the date of yesterday
+- **The price** is the price in euro at the alarm, not the price of now. `hourly`: the alarm came from the hourly analysis
+- **Show all** shows the last 50 alarms, ten on a page. **Newer** and **Older** turn the pages, **Back** leads to the new ones
+- **What counts as new:** the alarms after the last evening message that reached Telegram. When a message does not arrive, its alarms
+  count again the next evening. The first time it is the last 24 hours
+- An old button still shows the alarms of its own evening. What became of your alarms later stands in the [monthly report](configuration.md#alarm_journalcsv-created-automatically)
 
 ### Your daily P&L
 

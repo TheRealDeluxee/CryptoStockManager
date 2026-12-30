@@ -34,7 +34,8 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `personal_prompt_text`, `func.risk_prompt_text`, `func.stress_prompt_text` / `fear_greed_prompt_text`. The File
   request replaces the part FORM by `FILE_FORM` (`file_task`): the lists `FILE_CHANGES`, `FILE_POINTS` and `FILE_STYLE` name each passage that differs; one that is gone from `AI_API_TASKS` stops the start and the tests.
 - Plans: `plan_alert_check`, `_plan_turn`, `_plan_stop`, `_plan_message`; `_plan_closes` gives the finished closes (stocks from an analysis of today, otherwise loaded again once a day: `daily_prices_day`, `plan_closes`); `plan_stop_checked` / `plan_turn_checked` keep the last finished day checked.
-- Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`.
+- Evening: `send_summary`, `send_pnl`, `send_pnl_chart`, monthly `send_journal_report`. The button Alarm Journal (`journal_button`) names its rows of `alarm_journal.csv` (`jrn|kind|page|start|end|since|until`);
+  the bot gives `journal_seen` back when the message has arrived.
 - Updates: `check_for_update`, `update_casa` (on the Pi; only a version tag whose commit is in `origin/main`, older ones only with
   `back`; then checkout, pip and `python -c "import main"`; a fault brings the old commit and its packages back).
   `casa-update` of the image has the same steps in Bash. Both are tested with real Git in `test_update_git.py`.

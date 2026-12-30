@@ -69,7 +69,7 @@ Kept until: you delete them. CaSa stops writing after 28 days. The files are not
 File: `logfile.txt`<br>
 Kept until: about 1 MB, then one older file; or the button below `/status`
 
-**What CaSa remembers between two runs: the plan before the current one and its alerts, alarms already sent, the last check of your loss limit per position, the last daily results, the risk classes, the last start error, your verdicts on chart patterns**<br>
+**What CaSa remembers between two runs: the plan before the current one and its alerts, alarms already sent, the last evening message that arrived, the last check of your loss limit per position, the last daily results, the risk classes, the last start error, your verdicts on chart patterns**<br>
 File: `plan_meta.json`, `sent_alarms.json`, `daily_results.pkl`, `risk_cache.json`, `start_error.txt`, `pattern_labels`<br>
 Kept until: replaced by newer ones, or you delete them
 

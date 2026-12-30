@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Button Alarm Journal below the evening message:** it says how many alarms are new since the evening before and lists them, the newest first. **Show all** shows the last 50
+
+### Changed
+
+- **Evening message:** the two pictures come one after the other instead of as an album, because Telegram allows no button below an album. Only the second one makes a sound
+
 ## [0.1.48b1] – 2026-12-30 (beta)
 
 ### Changed

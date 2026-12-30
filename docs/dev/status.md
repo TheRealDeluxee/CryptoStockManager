@@ -2,6 +2,12 @@
 
 Update this file when a task ends or the plan changes. Last update: 30/12/2026.
 
+## New since beta 0.1.48b1 (not released)
+
+- **Button Alarm Journal below the evening message** (30/12/2026, the user's order): `main.journal_button`, `_send_album(buttons=, confirm=)`, `cl.journal_news`, `cl.journal_entry`, `telegram_bot._journal_view`, `_cb_journal` (`jrn|`). The evening pictures
+  come one by one (no button below an album; `/overview` stays an album). Rows come only from `alarm_journal.csv`. What is new is counted from the last row of the last evening message, not from a time: the journal holds the day of the price, not the day of sending. That mark
+  (`journal` in `sent_alarms.json`) moves only when Telegram has the message (`confirm` of `func.pushover_image`, command `journal_seen`); an older CaSa drops it, then the last 24 hours count. Tests: `tests/test_alarm_list.py`. Not seen in the real Telegram.
+
 ## New since 0.1.47 (beta 0.1.48b1)
 
 - **FAQ shortened** (30/12/2026, a proposal from outside, checked and corrected; the user saw the draft; page only): 33 questions and about 1,550 words, before about 44 and 2,240. In the order a new user asks. Joined what belongs together, details only behind a link (they stand in the glossary, `docs/alerts.md`, `docs/configuration.md` or `PRIVACY.md`). New: why no alert came, what happens while CaSa is off, fewer messages. Corrected: both privacy switches, `break-above`, the file of `/report`, the copies of `config.ini`, the bars rate one figure and not the asset.
