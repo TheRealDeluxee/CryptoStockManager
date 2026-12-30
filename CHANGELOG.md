@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b1] – 2026-12-30 (beta)
+
 ### Changed
 
 - **Strategy check without a strategy:** CaSa now says that the Strategy Builder comes first, with a button for it. Before, the file of the Strategy Builder came without a word, also once a month
