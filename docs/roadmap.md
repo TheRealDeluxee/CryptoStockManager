@@ -159,7 +159,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **A way back in every menu:** "Back" below the pages of `/notifications` and `/settings` shows the menu again, "Cancel"
   ends a choice.
 - [x] **Add and remove assets in Telegram:** `/new_asset` checks that prices come for a symbol and writes the line into
-  `assets.ini`, also for several symbols in one line. **Remove asset** takes one out again, but not one you still hold.
+  `assets.ini`, also for several symbols in one line. `/remove_asset` takes one out again, but not one you still hold.
 - [x] **Notifications at a glance:** the buttons of `/notifications` show how everything is set, and plans and dates are
   short lists you tap through in one message.
 - [x] **Reports:** the evening summary, the weekly trading result, the monthly report and the note about a new

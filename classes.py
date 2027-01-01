@@ -4435,6 +4435,12 @@ def _journal_line(row):
     return (code + OLD_RULE, name.partition('>')[0] + OLD_RULE) if old else (code, name)
 
 
+def journal_waiting(asset_type, symbol, path=JOURNAL_PATH):
+    """The number of alarms of one asset without their last result, counted as in journal_report."""
+    return sum(1 for row in read_journal(path) if (row['type'], row['symbol']) == (asset_type, symbol.lower())
+               and not row[f'return_{max(JOURNAL_HORIZONS)}'])
+
+
 def journal_stats(path=JOURNAL_PATH):
     """Per alarm: count, weeks with alarms, and per horizon the weeks with a result and the average excess
     over the market in the alarm direction after costs. Alarms of one calendar week count once (mean of the

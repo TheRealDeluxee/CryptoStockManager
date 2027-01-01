@@ -9,9 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **`/remove_asset`** takes an asset out of your list, for example `/remove_asset SAP.DE`. CaSa asks first, and your transactions and results stay ([how it works](docs/commands.md#remove-an-asset))
+
 ### Changed
 
+- **`/smart_alert … on` or `off`** now asks before it changes anything
+- **Both guides keep watching and buying apart:** a high risk class alone is no reason to take an asset off your list, and switching off comes before removing. Each proposal has its own line to copy
 - **Edit my strategy:** each topic shows only the beginning of a long answer, so the page is much shorter. The button of the question shows all of it
+- **Screening Guide:** each new idea comes with its own line to copy, with the symbol and the name. Before, you had to ask for a closer look first
 
 ### Fixed
 

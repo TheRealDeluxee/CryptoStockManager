@@ -500,7 +500,7 @@ version that follows it.
 ### assets.ini
 
 All assets known to the program. You add an asset with [`/new_asset`](commands.md#new_asset) in Telegram or by
-writing a line into this file, and remove one with `/notifications` → **Watchlist** → **🗑 Remove asset** or in the
+writing a line into this file, and remove one with [`/remove_asset`](commands.md#remove-an-asset) or in the
 file. The comparison index is set only in the file. Crypto symbols are CoinGecko ids, stock
 symbols are Yahoo Finance symbols. Names should have at most about 15 characters; longer names are shortened with
 "…" in the daily screening.
@@ -1499,7 +1499,7 @@ before next to it with `.bak` at the end. Other changes, such as a new section o
 
 | Copy | Written when |
 |---|---|
-| `assets.ini.bak` | You add an asset with `/new_asset` or remove one with **🗑 Remove asset**, or CaSa fills in the Binance pair of a crypto line |
+| `assets.ini.bak` | You add an asset with `/new_asset` or remove one with `/remove_asset`, or CaSa fills in the Binance pair of a crypto line |
 | `strategy.txt.bak` | You change the strategy text in Telegram |
 | `strategy.txt.old` | CaSa moves your own text out of the AI requests for the first time; written once |
 | `config.ini.bak` | The setup wizard on Windows, Mac or Linux changes your settings |

@@ -2,7 +2,7 @@
 telegram_bot.py
 - Always-on Telegram bot
 - Sends notifications from notify_queue (text/image) to Telegram
-- Accepts commands (/help /status /analyse /screening /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /new_asset /strategy /event_alert /plan_alert /portfolio /overview /record /transactions /restart)
+- Accepts commands (/help /status /analyse /screening /ai_prompt /ai_api_guide /ai_api_plan /smart_alert /new_asset /remove_asset /strategy /event_alert /plan_alert /portfolio /overview /record /transactions /restart)
   and sends them as dict via command_queue to main
 
 Important:
@@ -1492,9 +1492,22 @@ def _remove_question(asset_type, symbol):
         raise ValueError(f'You still hold {name}. Without its line in assets.ini CaSa would no longer check your loss '
                          f'limit for it.\nWhat to do: record the sale first with /record. To get no more alarms, '
                          f'switch it off in the list.')
+    if len(f'ast|rmok|{asset_type}|{symbol}'.encode()) > 64:   # Telegram takes no longer button data
+        raise ValueError(f'The symbol of {name} is too long for a button: remove its line in assets.ini.')
     entries = _asset_entries(symbol, asset_type)
     text = (f"Remove {name} ({symbol.upper() if asset_type == 'stock' else symbol}) from your assets?\n"
-            f"CaSa no longer analyses it, and the Guide no longer answers for it. Your recorded transactions stay.")
+            f"CaSa no longer analyses it, and the Guide no longer answers for it. Your recorded transactions, "
+            f"your results and the alarm journal stay.")
+    try:
+        waiting = cl.journal_waiting(asset_type, symbol)
+    except (OSError, ValueError):   # a damaged journal is no reason to keep the asset
+        waiting = 0
+    if waiting:
+        text += (f"\n\n{waiting} {'alarms' if waiting > 1 else 'alarm'} in the alarm journal still "
+                 f"{'wait for their' if waiting > 1 else 'waits for its'} {max(cl.JOURNAL_HORIZONS)}-day result. "
+                 f"CaSa cannot fill it in while the asset is not in your list.")
+    if (asset_type, symbol) in cl.read_assets(alarm_only=True):
+        text += '\n\nOnly no more alerts? Then switch it off in the list instead: it stays saved.'
     if entries:
         text += ('\n\nStays in your files and is no longer checked: '
                  + ', '.join(f'{what} (delete it with {where})' for what, where in entries)
@@ -1614,6 +1627,8 @@ async def _cb_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await query.edit_message_text('Cancelled: no asset added.')
     elif action in ('rm', 'rmok'):
         await _cb_remove_asset(query, context, parts)
+    elif action == 'sw':
+        await _cb_switch_asset(query, context, parts)
     elif action == 'list':   # from Remove asset back to the list of assets
         try:
             keyboard, count = _alarm_keyboard()
@@ -1660,7 +1675,7 @@ async def _cb_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 
 async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # /smart_alert: add an asset to the automatic alarm analysis (on) or remove it (off)
+    # /smart_alert: the list to tap; /smart_alert <asset> <on|off> asks first
     app = context.application
     if not _authorized(update, app.bot_data['chat_id']):
         return
@@ -1685,12 +1700,64 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             await update.message.reply_text(f'{_safe(error)}\nAlarm analysis: {count} assets on. Tap to toggle.',
                                             reply_markup=keyboard)
             return
-        cl.set_alarm(symbol, asset_type, active)
+        text, keyboard = _switch_question(asset_type, symbol, active)   # a typed or copied command never changes anything by itself
     except (OSError, ValueError, configparser.Error) as error:
         await _reply_long(update, f'Error: {_safe(error)}\nNot changed.')
         return
-    _cmdq(app).put({'cmd': 'reload_assets'})
-    await update.message.reply_text(f"{name}: alarm {'on' if active else 'off'}. The main program reloads.")
+    await update.message.reply_text(text, reply_markup=keyboard)
+
+
+def _switch_question(asset_type, symbol, active):
+    """Text and buttons before /smart_alert switches an asset on or off (the user, 01/01/2027: always ask first); no buttons when it is so already."""
+    name, shown = _asset_name(symbol, asset_type), symbol.upper() if asset_type == 'stock' else symbol
+    word, now = 'on' if active else 'off', (asset_type, symbol) in cl.read_assets(alarm_only=True)
+    if active == now:
+        return f'{name} ({shown}) is {word} already. Nothing changed.', None
+    data = f'ast|sw|{word}|{asset_type}|{symbol}'
+    if len(data.encode()) > 64:   # Telegram takes no longer button data
+        raise ValueError(f'The symbol of {name} is too long for a button: change on or off in assets.ini.')
+    if active:
+        text = (f'Put {name} ({shown}) on the Watchlist?\nCaSa then analyses it every day and sends its alerts.\n\n'
+                + _on_after([{'section': 'crypto' if asset_type == 'crypto' else 'stocks'}]))
+    else:
+        text = f'Switch {name} ({shown}) off?\n' + (
+            'You hold it, so CaSa goes on analysing it every day and checks your loss limit.' if (asset_type, symbol) in cl.held_assets(cl.read_transactions())
+            else 'CaSa no longer looks at it every day. It stays saved under Other Assets.')
+    return text, InlineKeyboardMarkup([[InlineKeyboardButton('✔ Yes, switch on' if active else '✔ Yes, switch off', callback_data=data)], _CLOSE_ROW])
+
+
+async def _cb_switch_asset(query, context, parts):
+    """The tap on Yes below _switch_question."""
+    try:
+        if len(parts) != 5 or parts[2] not in ('on', 'off') or (parts[3], parts[4]) not in cl.read_assets():
+            raise ValueError('This asset is no longer in your list.')
+        active, asset_type, symbol = parts[2] == 'on', parts[3], parts[4]
+        text, keyboard = _switch_question(asset_type, symbol, active)
+        if keyboard:   # not changed by another message meanwhile
+            cl.set_alarm(symbol, asset_type, active)
+    except (OSError, ValueError, configparser.Error) as error:
+        await query.edit_message_text(f'{_safe(error)}\nNot changed.')
+        return
+    if keyboard:
+        _cmdq(context.application).put({'cmd': 'reload_assets'})
+        text = f"{_asset_name(symbol, asset_type)}: alarm {'on' if active else 'off'}. The main program reloads."
+    await query.edit_message_text(text)
+
+
+async def _cmd_remove_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    # /remove_asset <symbol or name>: the question of the button Remove asset; without an asset the list. Only the tap on Yes removes
+    if not _authorized(update, context.application.bot_data['chat_id']):
+        return
+    try:
+        if not context.args:
+            await update.message.reply_text('Remove which asset? CaSa asks once more before it does.', reply_markup=_remove_keyboard())
+            return
+        asset_type, symbol, _name, _ = _find_asset(*_split_type(list(context.args)))
+        text, keyboard = _remove_question(asset_type, symbol)
+    except (OSError, ValueError, configparser.Error) as error:
+        await _reply_long(update, f'{_safe(error)}\nNot removed. One asset at a time: /remove_asset <symbol or name>')
+        return
+    await update.message.reply_text(text, reply_markup=keyboard)
 
 
 async def _set_target(update, app, args):
@@ -5113,6 +5180,7 @@ def _run_bot(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     app.add_handler(CommandHandler(["plan_alert", "price_alert"], _cmd_plan))   # /price_alert: old name
     app.add_handler(CallbackQueryHandler(_cb_alarm, pattern=r"^alarm\|"))
     app.add_handler(CommandHandler("new_asset", _cmd_new_asset))
+    app.add_handler(CommandHandler("remove_asset", _cmd_remove_asset))
     app.add_handler(CallbackQueryHandler(_cb_new_asset, pattern=r"^ast\|"))
     app.add_handler(CommandHandler(["notifications", "alert", "alerts"], _cmd_alerts))   # /alert: the name until 0.1.43b5
     app.add_handler(CallbackQueryHandler(_cb_alerts, pattern=r"^alrt\|"))

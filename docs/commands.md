@@ -200,8 +200,9 @@ A simplified example with invented companies. The share menu and the web search 
 
 Read the first part, it takes about a minute. Curious about one of the new companies? Name it in the same chat, and the AI takes a closer look.
 
-You want to keep it in your list? Copy the line `/new_asset …` from that answer, send it to CaSa and choose **Save: off**. For alerts switch it on in `/notifications` → **Watchlist**.
-The answer changes nothing by itself.
+You want to keep one in your list? Copy the line `/new_asset …` below it, send it to CaSa and choose **Save: off**. You can do that with or without the closer look. For alerts switch it on in `/notifications` → **Watchlist**.
+
+A proposal for an asset you have saved comes with a line too: `/smart_alert … on` or `off` for your Watchlist, `/remove_asset …` to take it out of your list. Send one line at a time. CaSa asks before it changes anything, and the answer itself changes nothing.
 
 **What an answer can look like** (shortened, all companies are invented)
 
@@ -211,14 +212,17 @@ The answer changes nothing by itself.
 >
 > **New: Example Lifts**<br>
 > Repairs and replaces lifts. Most of its sales come from service contracts that run for years.<br>
-> *Against it:* fewer new buildings mean fewer new lifts.
+> *Against it:* fewer new buildings mean fewer new lifts.<br>
+> `/new_asset stock EXLIFT Example Lifts`
 >
 > **New: Example Seeds**<br>
 > Breeds grain that needs less rain.<br>
-> *Against it:* one bad harvest year can cost much of the profit.
+> *Against it:* one bad harvest year can cost much of the profit.<br>
+> `/new_asset stock EXSEED Example Seeds`
 >
 > **Off the Watchlist: Example Cinemas**<br>
-> You already watch a very similar company.
+> You already watch a very similar company.<br>
+> `/smart_alert EXCINE off`
 >
 > Which of the new companies should I look at closely?
 
@@ -242,10 +246,14 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
    - **Quality and situation:** how good it is and how it stands now, the same for everyone
    - **My strategy:** which of your rules it meets or breaks
    - **My entry conditions:** [what you wait for before you buy](strategy-questions.md#q-moment), each as met, not met, does not apply or cannot be checked. CaSa checks it, not the AI
-3. **Watchlist Review:** what to put on your Watchlist or take off it. Watching is not buying: that you do not invest in something is no reason to take it off.
+3. **Watchlist Review:** what to put on your Watchlist or take off it.
 4. **Discover New Assets:** the AI is asked to look once across the whole economy, for developments first and for companies afterwards. Ten companies at most, often fewer, each with what it makes, why watching it fits your strategy
-   or not, the strongest point against it and one figure from its own report.
-5. **Clean Up:** duplicates and assets that are no longer traded.
+   or not, the strongest point against it, one figure from its own report and the line that saves it in CaSa.
+5. **Clean Up:** what you can remove, for example a duplicate or an asset that is no longer traded.
+
+<a id="watching-is-not-buying"></a>
+
+**Watching is not buying.** Your rules say what you buy, not what you watch. So a high risk class alone is no reason to take an asset off. The AI is told to give a reason you can check, to switch off before it removes, and never to propose either for what you hold or what has a target.
 
 At most five changes to your saved assets, each with why, what speaks against it, what to watch and when to look again. What you hold, what has a target and what you traded before is marked, and the AI is told never to propose to delete it.
 
@@ -372,12 +380,18 @@ suggests the one of Yahoo Finance; you can still change it before saving.
 
 ### Remove an asset
 
-`/notifications` → **Watchlist** → **🗑 Remove asset**. There is no command for it.
+`/notifications` → **Watchlist** → **🗑 Remove asset**, or typed with a symbol or name:
 
-1. Tap the asset. CaSa shows what will happen and asks once more.
+```
+/remove_asset SAP.DE
+```
+
+1. Tap the asset or send the line. CaSa shows what will happen and asks once more.
 2. Tap **🗑 Yes, remove**. CaSa takes the line out of `assets.ini`, keeps the file from before as `assets.ini.bak`
    and reloads.
 
+- **Your history stays:** transactions, results of earlier sales and the alarm journal. Only open results in the alarm journal are no longer filled in, because CaSa loads no more prices for the asset. The question tells you when there are any.
+- **Only no more alerts?** Switch it off instead. It then stays saved under Other Assets.
 - **An asset you still hold is not removed:** CaSa would no longer check your loss limit for it. Record the sale
   first. To get no more alarms, switch the asset off instead.
 - **Your other files stay as they are.** A plan, a date or a target weight of the asset is named before you
@@ -404,8 +418,7 @@ are set in [`/strategy`](#strategy).
 /smart_alert goog off
 ```
 
-Format: `/smart_alert <symbol or name> <on|off>` (`1` and `0` work as well). CaSa answers "…: alarm on. The main
-program reloads." Another message comes only when that fails. With a wrong input it shows the buttons.
+Format: `/smart_alert <symbol or name> <on|off>` (`1` and `0` work as well). CaSa asks first and changes it only after your tap on **✔ Yes**. With a wrong input it shows the buttons.
 
 </details>
 
@@ -885,6 +898,8 @@ A simplified example with invented companies. The share menu and the web search 
 
 Read the first part: the result and the advice. Only when you agree to a change: the AI asks what it needs to know and then gives you a message that begins with `/strategy`. Check it, send it to CaSa and tap **✅ Save**.
 The answer changes nothing by itself.
+
+The AI may also name assets you only watch that you could switch off or remove, each with a line to copy. The same rules hold as in the Screening Guide: [watching is not buying](#watching-is-not-buying).
 
 **Keeping your strategy is the normal case.** A change costs effort, taxes and fees, so the AI is asked to advise one only for a strong reason.
 
@@ -1673,6 +1688,7 @@ also type the minutes as a message.
 
 - [`/smart_alert`](#smart_alert) – Assets on or off for the alarm analysis. Also: button Watchlist
 - [`/new_asset`](#new_asset) – Add an asset to `assets.ini`. Also: button New asset below Watchlist
+- [`/remove_asset`](#remove-an-asset) – Take an asset out of `assets.ini`, after a question. Also: button Remove asset below Watchlist
 - [`/smart_alert_config`](#smart_alert_config) – Alarm, info or off per signal. Also: button Signals
 - [`/event_alert`](#event_alert) – Show, add and delete dates. Also: button Dates
 - [`/plan_alert`](#plan_alert) – Show, add and delete trading plans. Also: button Buy and sell plans
