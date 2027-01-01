@@ -30,6 +30,7 @@ import classes as cl
 import data_sources as ds
 import func
 import httpx
+import portfolio_math as pm
 import strategy_form as sf
 from datetime import datetime, timedelta
 from multiprocessing import Queue
@@ -1812,6 +1813,8 @@ def _strategy_view(sources=()):
     rows = [[InlineKeyboardButton('Edit my strategy', callback_data='strat|+text')]]
     if answers or other:
         rows[0].insert(0, InlineKeyboardButton('View my strategy', callback_data='strat|+full'))
+    if targets:
+        rows.append([InlineKeyboardButton('Distance to my targets', callback_data='strat|+gap')])
     if sf.open_pages(answers):
         rows.append([InlineKeyboardButton('Continue with optional questions', callback_data='strat|+q|0')])
     return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('🤖 Strategy Guide (File, Beta)', callback_data='strat|+file')],
@@ -1845,8 +1848,97 @@ async def _strategy_page(message, user_data):
     await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 
+# ── /strategy → Distance to my targets: CaSa's own calculation (portfolio_math), no AI and no order ──
+_TARGETS_BUTTONS = InlineKeyboardMarkup([[InlineKeyboardButton('Split new money', callback_data='strat|+money')], [_STRATEGY_BACK]])
+_NO_ORDER = 'A distance to a target is no reason to buy or sell.'
+
+
+def _typed_euro(text):
+    """A typed amount: 3000, 3.000, 3,000.50 or 1500,50 €. Three digits after a sign are thousands. ValueError for anything else."""
+    number = re.fullmatch(r'(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2}))?', re.sub(r'\s|€|eur(?:o)?$', '', text.strip().lower()))
+    if not number:
+        raise ValueError('no amount')
+    return cl.valid_numbers(f"{re.sub('[.,]', '', number[1])}.{number[2] or 0}", 1)[0]
+
+
+def _shares_text(count, signed=True):
+    """A number of shares: whole ones, or with two decimals where parts of a share are held."""
+    text = f'{abs(count):,.0f}' if float(count).is_integer() else f'{abs(count):,.2f}'
+    return ('+' if count > 0 else '−' if count < 0 else '') * signed + text
+
+
+def _targets_result(money=None):
+    """(rows for func.create_targets_image, subtitle, head, note) of the distance to the targets, or of the split of new money; ValueError with the words for
+    the user when CaSa cannot calculate it."""
+    if cl.read_privacy()['telegram']:
+        raise ValueError('Your privacy setting hides amounts and numbers of shares, so there is nothing to show here. /settings → Privacy changes it. The picture of /strategy shows the percentages.')
+    found, limits = cl.positions_last(transactions=_TRANSACTIONS_PATH), sf.limits(cl.read_own().answers)
+    stocks, old = found['stocks'], dict(found['old'])
+    unknown = [item.name for item in stocks if item.qty > 0 and item.price is None]
+    if unknown:
+        raise ValueError(f"CaSa cannot calculate this now: no price for {', '.join(unknown)}. Without it the shares of all others would be wrong. Please try again after the next daily analysis.")
+    if not any(item.target for item in stocks):
+        raise ValueError('You have no targets yet. Set them under Edit my strategy → Largest position and targets → Targets.')
+    base = sum(pm.value_of(item) for item in stocks)
+    if limits.company is not None and found['crypto'] is None:   # the largest position counts on everything held, crypto too
+        raise ValueError('CaSa cannot calculate this now: the price of a cryptocurrency you hold is missing, and your largest position counts on everything you hold. Please try again after the next daily analysis.')
+    whole = base + (found['crypto'] or 0)
+
+    def below(row):
+        item = row['position']
+        words = [f'limit for one company: {limits.company:g} %'] if row['limited'] else []
+        return ' · '.join(words + ([f'price of {old[item.name]:%d/%m/%Y}'] if item.name in old else []))
+
+    if money is None:
+        result = pm.distances(stocks, whole, limits.company)
+        if result is None:
+            raise ValueError('You hold no stocks or ETFs yet, so there is no distance to your targets. Split new money works already.')
+        rows = []
+        for row in result['rows']:
+            item, count = row['position'], row['pieces']
+            if count is None and row['euro']:
+                words = '–'
+            elif count:
+                words = f"{_shares_text(item.qty, False)} → {_shares_text(round(item.qty + count, 9), False)}"
+            else:
+                words = 'on target' if not row['euro'] else 'under 1'
+            rows.append((item.name, below(row), item.target, row['now'], row['euro'], words))
+        free = 100 - result['assigned']
+        note = (f"Together: +{func.format_euro(result['buy'])} and −{func.format_euro(result['sell'])}"
+                + (f' · {free:g} % without a target' if free > 0.05 and result['assigned'] < pm.SINGLE else '') + ' · without fees and taxes')
+        return rows, f"Same total as today · prices of {found['when'][:16]}", 'Now', note
+    missing = [item.name for item in stocks if item.target and item.price is None]
+    result = pm.split(stocks, money, whole, limits.company)
+    if not result['rows']:
+        raise ValueError(f"CaSa would put nothing of {func.format_euro(money)} into your targets: " + (
+            'every target is reached, or the amount is too small for one share.' if not missing else f"no price yet for {', '.join(missing)}."))
+    rows = [(row['position'].name, below(row), row['position'].target, row['after'], row['euro'], '–' if row['pieces'] is None else _shares_text(row['pieces']))
+            for row in result['rows']]
+    return rows, f"Nothing is sold · prices of {found['when'][:16]}", 'After', f"Not used: {func.format_euro(result['left'])} · without fees"
+
+
+async def _targets_picture(message, money=None):
+    """"Distance to my targets" or the split of new money as a message of its own below the overview; in words when CaSa cannot calculate it."""
+    path = os.path.join(tempfile.gettempdir(), f'casa_targets_{os.getpid()}.png')
+    try:
+        rows, subtitle, head, note = await asyncio.to_thread(_targets_result, money)
+        cl.use_picture_mode()   # this process draws for itself
+        title = 'Distance to my targets' if money is None else f'Split of {func.format_euro(money)}'
+        for start in range(0, len(rows), _TABLE_ROWS_PER_IMAGE):
+            await asyncio.to_thread(func.create_targets_image, rows[start:start + _TABLE_ROWS_PER_IMAGE], path, title, subtitle, head, note, ['yahoo'])
+            last = start + _TABLE_ROWS_PER_IMAGE >= len(rows)
+            with open(path, 'rb') as photo:
+                await message.reply_photo(photo=photo, caption=f'{_NO_ORDER}\n\n{ds.below(func.TARGETS_HELP, ["yahoo"])}' if last else None, parse_mode='HTML',
+                                          reply_markup=_TARGETS_BUTTONS if last else None)
+    except (OSError, ValueError, configparser.Error) as error:
+        await message.reply_text(_safe(error), reply_markup=_TARGETS_BUTTONS)
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+
+
 def _no_strategy_view():
-    """/strategy without a strategy (the user, 01/01/2027): six questions to tap, or an example."""
+    """/strategy without a strategy (the user, 01/01/2027): five questions to tap, or an example."""
     text = ("<b>Your strategy</b>\n"
             "You have no strategy yet. It says what your money is for and how you want to invest it. CaSa's AI features then look at assets with your goals in mind.\n\n"
             f"{_COUNT_WORDS[len(sf.BASIC)]} short questions are enough. You only tap answers and need no experience. You can skip a question and change every answer later.\n\n"
@@ -1865,14 +1957,14 @@ def _strategy_example_view():
 
 _COUNT_WORDS = {5: 'Five', 6: 'Six', 7: 'Seven'}
 # the pages of "Edit my strategy": key -> (title, questions). My financial situation and the review are one question each and need none
-_SECTIONS = {'basic': ('My basic strategy', sf.BASIC), 'risk': ('How I handle risk', ('fall',)), 'portfolio': ('Largest position and targets', ('limits',)),
+_SECTIONS = {'basic': ('My basic strategy', (*sf.BASIC, 'effort')), 'risk': ('How I handle risk', ('fall',)), 'portfolio': ('Largest position and targets', ('limits',)),
              'rules': ('Rules for stocks and crypto', sf.RULES)}
 
 
 def _parent(page):
     """The button data of the page a question belongs to."""
-    if page.key == 'budget':
-        return 'strat|+p|maxloss'
+    if page.key in sf.DETAILS.values():
+        return f"strat|+p|{next(key for key, detail in sf.DETAILS.items() if detail == page.key)}"
     section = next((key for key, (_title, pages) in _SECTIONS.items() if page.key in pages), None)
     return f'strat|+g|{section}' if section else 'strat|+text'
 
@@ -1899,6 +1991,25 @@ def _as_saved(text, most):
     return f"<pre>{html.escape(text if len(text) <= most else f'{text[:most]} … (cut here)', quote=False)}</pre>"
 
 
+def _loss_notes(answers):
+    """Below the loss limit and the loss budget: what the two saved answers allow together, and the alarm "Loss limit" of CaSa, a setting of its own. HTML."""
+    limits, notes = sf.limits(answers), []
+    if limits.budget and limits.loss:
+        size = pm.purchase(limits.budget, limits.loss, most=limits.company)
+        capped = limits.company is not None and limits.company < size['alone']
+        notes.append(f"<b>Together:</b> with {limits.budget:g} % at risk and a limit {limits.loss:g} % below your buying price, one purchase can be {size['alone']:.1f} % of your portfolio at most"
+                     + (f", and your largest position allows {limits.company:g} %." if capped else '.') + ' What you already hold of it counts too.')
+    try:
+        alarm, kinds = cl.read_alert_limits()['total_loss_limit'], set(cl.read_alert_settings()['loss_limit'])
+    except (OSError, ValueError, KeyError, configparser.Error):   # the start of CaSa names the fault
+        return notes
+    state = 'is off' if kinds == {'off'} else f'tells you when a position is more than {-alarm:g} % in loss'
+    notes.append(f"<b>CaSa's own alarm “Loss limit”</b> {state}."
+                 + (f" That is not your limit of {limits.loss:g} %. Both can be right: an earlier alarm is a reminder." if limits.loss and kinds != {'off'} and -alarm != limits.loss else '')
+                 + ' This answer does not change it.')
+    return notes
+
+
 def _page_view(state, said=''):
     """One question: text (HTML) and buttons, with what is saved and what is not saved yet. said: a line above it."""
     page, answers = sf.PAGES[state['page']], cl.read_own().answers
@@ -1918,15 +2029,18 @@ def _page_view(state, said=''):
            else 'Choose everything that must be true before you buy, then tap Save.' if page.together else 'Choose one or more answers, then tap Save.')
     if picked and page.several and not single:
         how += ' Tap a ticked answer again to remove it.'
-    parts = [f'{said}{head}\n<b>{html.escape(sf.question_for(page, answers))}</b>\n{how}', f'{html.escape(page.why)}\n{func.question_help(page.key)}']
+    parts = [f'{said}{head}\n<b>{html.escape(sf.question_for(page, answers))}</b>\n{how}', 'CaSa no longer asks this question. Your answer stays until you delete it.' if page.level == sf.EARLIER else f'{html.escape(page.why)}\n{func.question_help(page.key)}']
     if any(saved):
         words = answers[page.places[0]] if [place for place in page.places if place in answers] == [page.places[0]] else _answer_text(*saved)
         parts.append(f"<b>{'Saved now' if changed else 'Your answer'}</b>\n{_as_saved(words, 900 if changed else 2400)}")
     if changed:
         new = _answer_text(picked, own)
         parts.append('<b>New, not saved yet</b>\n' + (_as_saved(new, 1500) if new else '<i>no answer</i>'))
-    if page.key == 'maxloss' and 'budget' in answers:
-        parts.append(f"<b>{sf.PAGES['budget'].label}:</b> {html.escape(_page_short(sf.PAGES['budget'], answers, 200))}")
+    detail = sf.detail_for(page.key, picked, own) or ('budget' if page.key == 'maxloss' else None)
+    if detail in answers:
+        parts.append(f"<b>{sf.PAGES[detail].label}:</b> {html.escape(_page_short(sf.PAGES[detail], answers, 200))}")
+    if page.key in ('maxloss', 'budget'):
+        parts += _loss_notes(answers)
     if own or not (guided and page.level == 1):   # the first page says it for the answers to tap
         parts.append(f'<i>{_strategy_hint(page)}</i>')
     places = sf.page_places(page, picked, own, answers) if changed else {place: answers.get(place, '') for place in page.places}
@@ -1948,8 +2062,8 @@ def _page_view(state, said=''):
         rows.append([InlineKeyboardButton('Only my own words', callback_data=f'{data}only')])
     elif state.get('dropped') and not own:
         rows.append([InlineKeyboardButton('Keep my own words as well', callback_data=f'{data}both')])
-    if page.key == 'maxloss':
-        rows.append([InlineKeyboardButton(f"{sf.PAGES['budget'].label} …", callback_data='strat|+p|budget')])
+    if detail and not (changed and detail == 'decline'):   # the decline is asked after Save: opened before, the ticks would be lost
+        rows.append([InlineKeyboardButton(f"{sf.PAGES[detail].label} …", callback_data=f'strat|+p|{detail}')])
     if changed:
         rows.append([InlineKeyboardButton('✅ Save', callback_data=f"{data}save|{state['number']}")])
     elif any(saved) and not guided:
@@ -1963,7 +2077,7 @@ def _page_view(state, said=''):
     return text, InlineKeyboardMarkup(rows)
 
 
-_ORDER = [page.key for page in sf.PAGES.values()]   # the loss budget stands right after the loss limit
+_ORDER = [page.key for page in sf.PAGES.values()]   # a detail stands right after its question
 
 
 def _custom_view(state):
@@ -1978,11 +2092,10 @@ def _custom_view(state):
 
 
 def _next_page(user_data, state, said=''):
-    """After an answer or "Skip": the next open question that fits, after the sixth one the first strategy, after the last one the end."""
+    """After an answer or "Skip": the next open question that fits, after the basic ones the first strategy, after the last one the end."""
     page, answers = sf.PAGES[state['page']], cl.read_own().answers
     key = next((key for key in sf.open_pages(answers) if _ORDER.index(key) > _ORDER.index(page.key)), None)
-    if page.key == 'maxloss' and sf.needs_budget(answers):   # a detail of this question, no question of its own
-        key = 'budget'
+    key = sf.open_detail(page.key, answers) or key   # a detail of this question, no question of its own
     if key and (page.level != 1 or sf.PAGES[key].level == 1):
         return _page_view(_open_page(user_data, key, state['trail'] + [page.key]), said)
     user_data.pop('strategy', None)
@@ -2070,7 +2183,7 @@ def _strategy_file_view():
             + ("Some of your questions are still open. When you want, the AI talks about them with you, one at a time.\n\n" if open_questions else '')
             + "CaSa shows you each proposed change, old and new, and saves only what you confirm.\n\n"
             f"<b>In the file:</b> your strategy word for word, also My financial situation{f' and your shared {sf.OTHER}' if own.shared else ''}, which basic questions are open, your risk profile, your targets, "
-            f"CaSa's figures for your {count} {'asset' if count == 1 else 'assets'}, and for what you hold its share and your profit or loss in percent.\n"
+            f"CaSa's figures for your {count} {'asset' if count == 1 else 'assets'}, and for what you hold its share and your profit or loss in percent, with the share of all your crypto.\n"
             f"<b>Not in it:</b> {f'your text under {sf.OTHER} that you have not shared, ' if own.unshared else ''}quantities and euro amounts of your positions, your plans and dates.\n\n"
             "The file takes a few minutes.\n\n"
             + func.ai_notice()), InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|yes-{language}') for language, label in _YES.items()],
@@ -2177,7 +2290,7 @@ def _strategy_edit_view():
     own = cl.read_own()
     rules = bool(sf.invests_in(own.answers)) or any(sf.answered(sf.PAGES[key], own.answers) for key in sf.RULES)
     topics = [('My basic strategy', '+g|basic'), (sf.PAGES['finances'].label, '+p|finances'), ('How I handle risk', '+g|risk'), ('Largest position and targets', '+g|portfolio'),
-              (sf.PAGES['review'].label, '+p|review')] + [('Rules for stocks and crypto', '+g|rules')] * rules + [(sf.OTHER, '+other')]
+              (sf.PAGES['review'].label, '+p|review')][:4 + sf.answered(sf.PAGES['review'], own.answers)] + [('Rules for stocks and crypto', '+g|rules')] * rules + [(sf.OTHER, '+other')]
     return ("<b>Edit my strategy</b>\nWhat would you like to view or change?"
             + ('' if rules else '\n\nDo you want to choose single stocks or crypto yourself? Add them under My basic strategy → What I invest in. Their rules then appear here.'),
             InlineKeyboardMarkup([[InlineKeyboardButton(title, callback_data=f'strat|{data}')] for title, data in topics] + [[_STRATEGY_BACK]]))
@@ -2186,9 +2299,10 @@ def _strategy_edit_view():
 def _strategy_group_view(key):
     """A topic: its questions with the answers, a button for each. Long answers are cut here, the page of the question shows them whole."""
     (title, pages), answers = _SECTIONS[key], cl.read_own().answers
-    pages = [page for page in map(sf.PAGES.get, pages) if sf.fits(page, answers) or sf.answered(page, answers)]
+    pages = [page for page in map(sf.PAGES.get, pages) if sf.answered(page, answers) or (page.level != sf.EARLIER and sf.fits(page, answers))]
     parts = [f"<b>{html.escape(page.label)}</b>\n" + (html.escape(_page_short(page, answers, 200)) or '<i>not answered yet</i>')
-             + (f"\n{sf.PAGES['budget'].label}: {html.escape(_page_short(sf.PAGES['budget'], answers))}" if page.key == 'maxloss' and 'budget' in answers else '') for page in pages]
+             + ''.join(f"\n{sf.PAGES[key].label}: {html.escape(_page_short(sf.PAGES[key], answers))}" for key in [sf.DETAILS.get(page.key)]
+                       if key in answers and (key == 'budget' or sf.detail_for(page.key, *sf.page_answer(page, answers)))) for page in pages]
     buttons = [InlineKeyboardButton(page.label, callback_data=f'strat|+p|{page.key}') for page in pages]
     if key == 'risk':
         parts.append(f"<b>Risk profile</b>\n{(cl.read_risk_profile() or '<i>not chosen yet</i>').capitalize()}")
@@ -2403,6 +2517,8 @@ def _leave_page(user_data, state, said=''):
         return _page_view(outer, said)
     if 'trail' in state and said:
         return _next_page(user_data, state)
+    if said and state['page'] == 'moment' and sf.open_detail('moment', cl.read_own().answers):   # "significant" says nothing without a figure: asked once, right away
+        return _page_view(_open_page(user_data, 'decline'), said)
     user_data.pop('strategy', None)
     parent = _parent(sf.PAGES[state['page']]).split('|')[1:]
     if parent[0] == '+p':
@@ -2426,7 +2542,7 @@ def _page_tap(user_data, key, what, number):
         elif what not in ('', 'back', 'del', 'delete'):
             return _page_view(_open_page(user_data, key), 'This question was no longer open, so nothing was changed. Please choose again.\n\n')
     if what == '':
-        outer = state if key == 'budget' and state.get('page') == 'maxloss' else None
+        outer = state if sf.DETAILS.get(state.get('page')) == key else None
         return _page_view(_open_page(user_data, key, outer=outer))
     if what == 'back':
         return _leave_page(user_data, state if state.get('page') == key else {'page': key})
@@ -2657,7 +2773,8 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if choice in ('+add', '+back'):   # the assets without a target, or the first page again (a symbol has no +)
         context.user_data.pop('strategy', None)
         try:
-            if choice == '+back' and context.user_data.get('strategy_shown') != cl.read_targets():   # the picture above is outdated
+            if choice == '+back' and (getattr(query.message, 'photo', None) or context.user_data.get('strategy_shown') != cl.read_targets()):
+                # below a picture there is no text to change; or the picture above is outdated
                 await query.edit_message_reply_markup(reply_markup=None)
                 await _strategy_page(query.message, context.user_data)
                 return
@@ -2727,6 +2844,17 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             await query.edit_message_text('This button is from another version of CaSa. Nothing changed.', reply_markup=InlineKeyboardMarkup([[_STRATEGY_BACK]]))
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}\nNothing changed.')
+        return
+    if choice == '+gap':
+        context.user_data.pop('strategy', None)
+        await _targets_picture(query.message)
+        return
+    if choice == '+money':
+        for other in ('trade', 'event', 'plan'):   # only one guided input at a time
+            context.user_data.pop(other, None)
+        context.user_data['strategy'] = {'money': True}
+        await query.message.reply_text('How much new money in €? Send the amount as a message, e.g. 500. CaSa splits it over your targets and sells nothing. It saves nothing.',
+                                       reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
         return
     if choice == '+full':   # messages of their own, the overview stays
         try:
@@ -2828,6 +2956,15 @@ async def _on_strategy_text(update, context, strategy):
     """Typed % in /strategy: checked against the free %, saved, then the page "Targets" again. Or own words for a question, or the other rules."""
     if strategy.get('rules') or 'page' in strategy:
         await _on_strategy_rules(update, context, strategy)
+        return
+    if strategy.get('money'):
+        try:
+            money = _typed_euro(update.message.text)
+        except ValueError:
+            await update.message.reply_text(f"'{update.message.text.strip()}' is not an amount. Please send a number above 0, e.g. 500.", reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
+            return
+        context.user_data.pop('strategy', None)
+        await _targets_picture(update.message, money)
         return
     if strategy.get('block'):   # nothing to type here
         await update.message.reply_text('The strategy from your message is not saved yet: please tap a button above.')

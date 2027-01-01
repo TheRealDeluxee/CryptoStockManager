@@ -1646,6 +1646,9 @@ The difference is **+3**: you hold more than you planned.
 company doubles, the rest stays. Now it is €2,000 of €11,000: about 18%. It also works the other way: when the others fall, the share
 grows too.
 
+**How much money is that?** You shift it, the total stays the same: 3% of €10,000 are €300. CaSa works it out for all targets, in euros and shares
+([Distance to my targets](commands.md#distance-to-my-targets)).
+
 **How to read the difference**
 
 - **Plus:** you hold more than planned.

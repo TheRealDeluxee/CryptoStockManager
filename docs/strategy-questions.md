@@ -10,12 +10,12 @@ For beginners: what each question in `/strategy` means, with an example. In Tele
 
 ## On this page
 
-- **The six basic questions:** [My goal](#q-goal) · [Time horizon](#q-time) · [What I invest in](#q-approach) · [Loss I can afford](#q-loss) · [Savings plan](#q-saving) · [Time I want to spend](#q-effort)
-- **Optional, for everyone:** [My financial situation](#q-finances) · [How I react to losses](#q-fall) · [When I review my strategy](#q-review)
-- **Optional, for single stocks and crypto:** [Largest position](#q-limits) · [Holding period](#q-purpose) · [What a company must offer](#q-criteria) · [What I avoid](#q-never) · [What I wait for before I buy](#q-moment) ·
+- **The five basic questions:** [My goal](#q-goal) · [Time horizon](#q-time) · [What I invest in](#q-approach) · [Loss I can afford](#q-loss) · [Savings plan](#q-saving)
+- **Optional, for everyone:** [My financial situation](#q-finances)
+- **Optional, for single stocks and crypto:** [Largest position](#q-limits) · [Holding period](#q-purpose) · [What a company must offer](#q-criteria) · [What I avoid](#q-never) · [What I wait for before I buy](#q-moment) · [Significant decline](#q-decline) ·
   [Buying in parts](#q-more) · [How I limit losses](#q-maxloss) · [Loss budget per purchase](#q-budget) · [Other reasons to sell](#q-profit)
 
-## The six basic questions
+## The five basic questions
 
 <a id="q-goal"></a>
 
@@ -60,7 +60,7 @@ For beginners: what each question in `/strategy` means, with an example. In Tele
 
 ### Loss I can afford
 
-**How much could be missing for some years without changing your daily life or your plans?** This is about your money, not about your nerves. For those there is [How I react to losses](#q-fall).
+**How much could be missing for some years without changing your daily life or your plans?** This is about your money, not about your nerves.
 
 **Example:** you have invested €10,000. After a bad year €7,500 are left. Can you still pay everything you planned? Then you can afford **Up to 25 %**.
 
@@ -84,18 +84,7 @@ Broad stock funds have already lost about half of their value, and the recovery 
 
 **Whenever I have money left** and **Not regularly** are fine answers too. CaSa buys nothing and sets up no savings plan: this is only a note for you and the AI.
 
-<a id="q-effort"></a>
-
-### Time I want to spend
-
-**How much work do you want to have with it?** Think of a normal month, not of the first week.
-
-- **A savings plan with one ETF** needs little: a look now and then
-- **Single stocks** need more: you read reports, follow news and decide when to sell
-
-**Example:** you want to own ten single stocks, but spend as little time as possible. These two answers do not fit together well. It is good to notice that before you buy.
-
-## Optional questions for everyone
+## An optional question for everyone
 
 <a id="q-finances"></a>
 
@@ -112,26 +101,6 @@ Broad stock funds have already lost about half of their value, and the recovery 
 
 **Who gets this answer?** Only the Strategy Guide, when you start it. Guide and Screening Guide never get it ([who gets what](commands.md#ai-access)).
 
-<a id="q-fall"></a>
-
-### How I react to losses
-
-**What would you really do after a large fall?** This is about your feelings. [Loss I can afford](#q-loss) is about your money. Somebody can have enough money and still sleep badly.
-
-**Example:** €10,000 have become €5,000, and the news is bad every day. Would you sell, wait, or even buy more?
-
-**Typical mistake:** choosing the brave answer. An honest one helps you more: who sells after a fall turns the loss on paper into a real one and misses a later recovery, if there is one.
-
-<a id="q-review"></a>
-
-### When I review my strategy
-
-**How often do you look at your plan, and what may change it?** Reviewing means: does it still fit my life? It does not mean looking at prices every day.
-
-**Example:** **Once a year** and **If my life or my goals change**. In January you take half an hour. When a child is born, you look at it earlier.
-
-**No change just because prices fall** protects you from throwing away a plan in the worst week.
-
 ## Optional questions for single stocks and crypto
 
 CaSa asks these only when they fit what you invest in.
@@ -144,7 +113,7 @@ CaSa asks these only when they fit what you invest in.
 
 **Example:** your portfolio is worth €10,000 and your limit is 5 %. Then no company should be worth more than €500. If it loses everything, your portfolio loses 5 %.
 
-**Good to know:** a position can grow above its limit by itself when its price rises. The limit says when you want to look at it. CaSa sells nothing.
+**Good to know:** a position can grow above its limit by itself when its price rises. The limit says when you want to look at it. CaSa sells nothing, but it calculates with this limit: in [Distance to my targets](commands.md#distance-to-my-targets) and for the [size of a purchase](#q-budget).
 
 <a id="q-purpose"></a>
 
@@ -153,6 +122,8 @@ CaSa asks these only when they fit what you invest in.
 **How long do you want to keep a single investment?** The [time horizon](#q-time) is about your money as a whole, this question about one stock or coin.
 
 **Example:** you buy a stock because you expect a good quarter. The quarter is bad, the price falls, and you keep it "for the long term". The plan has changed only because of the loss. Who writes the holding period down beforehand notices that.
+
+**What CaSa does with it:** the AI is told which time counts. For **many years** it looks at the business and the years ahead, for **some months** at the coming three months with entry and exit. A stock can be interesting for years and still be a poor fit for a few months. The answer then says both.
 
 <a id="q-criteria"></a>
 
@@ -189,14 +160,49 @@ CaSa asks these only when they fit what you invest in.
 
 **The company convinces you. Do you buy at once, or wait for something in the price?** All ticked points have to be true together.
 
-- **A significant price decline**: it has become clearly cheaper
-- **The price has stopped falling**: no new lows for a while
-- **The price starts to rise again**: the first days upwards
-- **The price passes an earlier high**: it is higher than at its last peak
+- **A significant price decline**: it has become clearly cheaper. CaSa then asks [how much that is for you](#q-decline)
+- **The price has stopped falling**: no new lows for a while after a fall
+- **The price starts to rise again**: a rise has begun after a fall
+- **The price passes an earlier high**: it closes above an earlier peak
 - **Not shortly before company results**: when a company publishes its figures, the price can jump up or down
 - **I wait for no price signal**: the moment does not matter to you
 
+**What CaSa does with it:** in the [Screening Guide](commands.md#screening-guide) CaSa checks each ticked point itself, with daily closing prices. There are four results:
+
+- **Met** and **not met**
+- **Does not apply**: the question makes no sense here. A price near its high cannot "stop falling", and an ETF publishes no company results
+- **Cannot be checked**: a figure or a date is missing. That does not mean "no"
+
+| Ticked point | Met when |
+|---|---|
+| A significant price decline | The last close is at least your percentage below the highest close of the last 250 trading days, about one year |
+| The price has stopped falling | There was a fall, CaSa sees no falling [phase](glossary.md#phases-beta) now, and the lowest close since the high is at least 5 trading days old |
+| The price starts to rise again | There was a fall, and CaSa sees a rising phase now |
+| The price passes an earlier high | Within the last 5 trading days a close went above the area of an earlier high, and the price is still above it. The area is the nearest [resistance](glossary.md#r1s1) of the evening before |
+| Not shortly before company results | The next known date is more than 14 days away |
+
+"There was a fall" means: the price is below its highest close of 250 trading days by at least 3.5 of its usual daily ranges. Less than that are ordinary ups and downs, and the two points do not apply.
+
+**What the check cannot do:** it describes the price up to now and does not see whether the fall goes on. In CaSa's own count on old prices, about one in five prices that had "stopped falling" went below the old low again within 20 trading days.
+A rise is only seen after some days. Cryptocurrencies and new listings have no phases, so two of the points cannot be checked there. Your own words are not checked by CaSa.
+
 **Good to know:** who waits may also miss a rise. No signal can promise a gain, and CaSa's own test found no proven advantage of its alerts over an ordinary day ([backtest](backtest.md)).
+
+<a id="q-decline"></a>
+
+### Significant decline
+
+**How far must a price have fallen before it interests you?** CaSa asks this only when you wait for a significant decline.
+
+**How CaSa counts:** from the highest close of the last 250 trading days to the last close. 250 trading days are about one year.
+
+**Example:** the highest close was €80, the last close is €60. That is 25 % below the high. With **20 % or more** the point is met, with **30 % or more** it is not.
+
+**After a recovery:** what counts is the distance to the high now, not the deepest point of the fall. A price that fell from €100 to €70 and is back at €85 is 15 % below its high. With **20 % or more** the point is no longer met, although the price had fallen 30 %.
+
+**No fixed percentage**, or no answer: CaSa sets no limit for you. It only says how far the price is below its high, and the point cannot be checked. With **Custom answer** you can type another percentage, for example "25 %". CaSa does not calculate with longer sentences.
+
+**Good to know:** a price that has fallen far is not cheap for that reason alone. There may be a good reason for the fall.
 
 <a id="q-more"></a>
 
@@ -220,7 +226,7 @@ CaSa asks these only when they fit what you invest in.
 - **A wide limit**, for example 30 %, leaves room, but costs more when it is reached
 - **No fixed limit** is an answer too, for example when you want to keep a company for many years
 
-**Good to know:** the price can jump past your limit overnight, and then the loss is larger. CaSa sells nothing and sets no alarm from this answer. A stop that CaSa watches stands in [`/plan_alert`](commands.md#plan_alert).
+**Good to know:** the price can jump past your limit overnight, and then the loss is larger. CaSa sells nothing and sets no alarm from this answer. CaSa's own alarm [Loss limit](glossary.md#loss-limit) is a setting of its own; the question shows its value, so that you notice when the two differ. A stop that CaSa watches stands in [`/plan_alert`](commands.md#plan_alert).
 
 <a id="q-budget"></a>
 
@@ -239,6 +245,8 @@ CaSa asks these only when they fit what you invest in.
 - **Loss limit**: how far may the *price* fall?
 - **Loss budget**: how much may my *portfolio* lose by it?
 - **[Largest position](#q-limits)**: how large may one company be at all? When this limit is lower, it counts
+
+**CaSa calculates this for you.** When you have chosen both by tapping, the size stands below the question and in the Guide. What you hold already counts too: your position is worth 3 % of your portfolio, and at your loss limit it would cost you 0.6 %. Then only 0.4 % of a budget of 1 % is left, and one more purchase can be 2 % at most, not 5 %. Limits in your own words are left to the AI.
 
 If the price jumps past your loss limit, you lose more than the budget.
 

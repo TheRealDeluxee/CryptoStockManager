@@ -33,6 +33,7 @@ warnings.filterwarnings('ignore', message=r'The inplace keyword .* is deprecated
 
 import data_sources as ds   # the names of the data sources in pictures, messages and files for an AI
 import data_quality as dq   # checks of the loaded prices (stage 2 of the data-quality review)
+import portfolio_math as pm
 import phases   # beta: the phase band above daily charts
 import price_log   # beta: writes down odd and corrected daily prices for four weeks, changes nothing
 import style   # the look of all pictures: colours, sizes, lines (docs/design/style-guide.md)
@@ -1017,13 +1018,19 @@ def confirmed_low(df, order=5, recent=30):
     return None
 
 
-def recent_breakout(df, days=5):
+def recent_breakout(df, days=5, old_high=False):
     """A daily close above the resistance zone of the evening before within the last `days` days, today still above it:
-    (top of the zone, date of the first such close); None without one."""
+    (top of the zone, date of the first such close); None without one. old_high: only a zone with an earlier high in it (the highest of 5 days before and
+    after). A zone can also come from old lows alone: that is a resistance, but no earlier high."""
     p = df['Price'].to_numpy(float)
+    highs = df['PriceHigh'].to_numpy(float) if has_daily_range(df) else p
+
+    def has_peak(zone, end):
+        return any(zone['low'] <= highs[k] <= zone['high'] and highs[k] == highs[k - 5:k + 6].max() for k in range(5, end - 5))
+
     for i in range(max(len(p) - days, 13), len(p)):
         zone = support_resistance(df.iloc[:i])[0]
-        if zone and p[i - 1] <= zone['high'] < p[i] and p[-1] > zone['high']:
+        if zone and p[i - 1] <= zone['high'] < p[i] and p[-1] > zone['high'] and (not old_high or has_peak(zone, i)):
             return float(zone['high']), pd.Timestamp(df['Date'].iloc[i])
     return None
 
@@ -5438,6 +5445,7 @@ SCREENING_HELP = help_link('How to read this table', 'commands.md', 'screening')
 TRADING_RESULT_HELP = help_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
 PROFILE_HELP = help_link('What the profiles mean', 'glossary.md', 'risk-profile')
 STRATEGY_HELP = help_link('How to read this page', 'commands.md', 'strategy')
+TARGETS_HELP = help_link('How CaSa calculates this', 'commands.md', 'distance-to-my-targets')
 
 
 def question_help(key):
@@ -6403,8 +6411,8 @@ def create_table_image(df, output_path, title='', subtitle='', sources=()):
     style.join_foot(fig, *[text for text in ax.texts if text.get_position()[1] == key_y])
     style.save(fig, output_path)
 
-TARGET_BAND = 0.5   # percentage points around the target weight that count as "on target" in the daily P&L
-SINGLE_TARGET = 99   # a target has to be below 100: from here on it means "only this one"
+TARGET_BAND = pm.BAND   # percentage points around the target weight that count as "on target" in the daily P&L
+SINGLE_TARGET = pm.SINGLE   # a target has to be below 100: from here on it means "only this one"
 
 
 def single_reached(share, target):
@@ -6734,6 +6742,27 @@ def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
         diff = None if None in (target, now) else 0.0 if single_reached(now, target) else round(now, 1) - round(target, 1)
         for x, text in ((TARGET, '–' if target is None else f'{target:.1f} %'), (NOW, '–' if now is None else f'{now:.1f} %'),
                         (DIFF, '–' if diff is None else '0.0' if abs(diff) < 0.05 else f'{diff:+.1f}'.replace('-', '−'))):
+            ax.text(x, y, text, fontsize=S.body, color=c.muted if text == '–' else c.ink, ha='right', va='center')
+    style.save(fig, output_path)
+
+
+def create_targets_image(rows, output_path, title, subtitle, head, note, sources=()):
+    """What is missing to the own targets, or a split of new money, as a table (/strategy). rows: (name, small words below it or '', target %, share %, € or None,
+    shares in words). head: the column of the share; note: the line of the key. No green or red: no amount here is an order to trade."""
+    c, S = style.colours(), style.SIZE
+    TARGET, SHARE, EURO, PIECES = 0.43, 0.54, 0.74, 1.0
+    fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (TARGET, 'right', 'Target'), (SHARE, 'right', head), (EURO, 'right', 'Amount'),
+                                                  (PIECES, 'right', 'Shares')], subtitle, sources=ds.for_picture(sources), key=True)
+    style.join_foot(fig, ax.text(0, style.key_place(top, len(rows)), note, fontsize=S.small, color=c.muted, va='center'))
+    limit = ax.transData.transform((TARGET - 0.09, 0))[0]
+    for i, (name, below, target, share, euro, pieces) in enumerate(rows):
+        y = top + 0.5 + i
+        if i:
+            style.rule(ax, y - 0.5)
+        style.fit(ax.text(0, y - 0.17 * bool(below), name, fontsize=S.name, fontweight='bold', color=c.ink, va='center'), limit)
+        if below:
+            style.fit(ax.text(0, y + 0.2, below, fontsize=S.small, color=c.muted, va='center'), limit)
+        for x, text in ((TARGET, f'{target:g} %'), (SHARE, f'{share:.1f} %'), (EURO, '–' if not euro else ('+' * (euro > 0) + format_euro(euro)).replace('-', '−')), (PIECES, pieces)):
             ax.text(x, y, text, fontsize=S.body, color=c.muted if text == '–' else c.ink, ha='right', va='center')
     style.save(fig, output_path)
 

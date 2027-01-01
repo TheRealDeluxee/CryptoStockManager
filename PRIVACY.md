@@ -183,7 +183,7 @@ to you:
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
 - the plan before the current one, the last alerts of the plan, the last Guide rating and your saved dates for this asset;
 - for crypto also how much of it you have held for more than a year;
-- your answers and your risk profile from `strategy.txt`, without the topic **My financial situation**, and your **My other rules** only if you shared them with a tap. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
+- your answers and your risk profile from `strategy.txt`, without the topic **My financial situation**, and your **My other rules** only if you shared them with a tap. From your tapped limits CaSa adds how large a purchase they allow and how much of your loss budget the position uses already, in percent. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
 - for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
   [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
@@ -194,14 +194,15 @@ CaSa adds no name, no address and no account number. What you wrote yourself, in
 holds:
 
 - your answers, also those under **My financial situation**, your risk profile and all your targets from `strategy.txt`, and your **My other rules** only if you shared them;
-- which of the six basic questions have no answer, where you chose "Not sure yet", and whether you have no targets;
+- which of the five basic questions have no answer, where you chose "Not sure yet", and whether you have no targets;
 - the names of all your assets, stocks, ETFs, commodities and crypto, with CaSa's figures and whether their alarms are on;
-- for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent.
+- for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent;
+- the share of all your crypto together in percent of everything you hold, whether your tapped limits are kept, and which companies are above your largest position.
 
 No quantity, no average cost and no euro amount of a position stand in it, and no plans and dates. An amount you wrote
 into your own rules is in it, because the text goes in word for word. From a profit in percent and the price, the
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
-The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same part of your rules as the Guide request, your risk profile and targets, all assets of your list with CaSa's figures,
+The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same part of your rules as the Guide request, whether your tapped entry conditions are met for each asset, your risk profile and targets, all assets of your list with CaSa's figures,
 which of them you hold, watch, have only saved or traded before, and the share of what you hold in percent. It holds no profit or loss.
 When something in your strategy is still open, the Strategy Guide offers a talk about it. If you want it, the AI app asks for example about your goals, your time, your reserve in months, your debts and the losses you can
 afford, and it is told not to ask for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.

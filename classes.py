@@ -15,6 +15,7 @@ import func
 import numpy as np
 import pandas as pd
 import phases
+import portfolio_math as pm
 import strategy_form as sf
 from datetime import datetime, timedelta
 from dataclasses import dataclass, field
@@ -1152,6 +1153,51 @@ def last_values(path='daily_results.pkl'):
         return {}, ''
 
 
+def held_quantities(rows):
+    """{(type, symbol lower case): quantity held now} after partial sales, in the shares of today (split_adjusted)."""
+    quantity = {}
+    for row in split_adjusted(rows):
+        if row['action'] in ('buy', 'sell'):
+            key, qty = (row['type'], row['symbol'].lower()), valid_numbers(row['amount'], row['qty'])[1]
+            quantity[key] = quantity.get(key, 0.0) + (qty if row['action'] == 'buy' else -qty)
+    return {key: round(qty, 9) for key, qty in quantity.items() if qty > 1e-9}
+
+
+def positions_last(path='daily_results.pkl', transactions='transactions.csv'):
+    """For the bot process, which analyses nothing itself: {'stocks': [portfolio_math.Position] of every stock and ETF held or with a target, 'crypto': €
+    of all crypto or None, 'missing': names without a price, 'old': [(name, day of its last price)], 'when': time of the last daily analysis}. The
+    quantities are those of now, the prices those of that analysis."""
+    try:
+        saved = pd.read_pickle(path)   # CaSa's own file (main.save_daily_results)
+        last, runs, stale = saved.get('last') or {}, saved.get('runs') or {}, saved.get('stale') or {}
+        when = str(runs.get('stocks') or saved.get('updated') or '')
+    except Exception as error:   # none yet, damaged, of another version: nothing is known
+        if os.path.exists(path):
+            func.log_print(f"Prices for the targets not read: {error}", 'WARN')
+        last, runs, stale, when = {}, {}, {}, ''
+    names, targets, held = read_assets(), read_targets(), held_quantities(read_transactions(transactions))
+
+    def price(key):
+        row = (last.get(key) or {}).get('row') or {}
+        piece, value = (float(row.get(column) or 'nan') for column in ('Piece [€]', 'Value [€]'))
+        if value > 0 and held.get(key) and piece > 0 and abs(value / held[key] / piece - 1) < 0.02:   # no trade since: exact, the price alone is rounded
+            return value / held[key]
+        return piece if piece > 0 else None
+
+    keys = [key for key in {*targets, *held} if key[0] == 'stock']
+    stocks = [pm.Position(key, names.get(key, key[1].upper()), targets.get(key), held.get(key, 0.0), price(key), func.stored_kind(key[1]) == 'stock')
+              for key in sorted(keys, key=lambda key: (-(targets.get(key) or 0), names.get(key, key[1]).lower()))]
+    coins = {key: price(key) for key in held if key[0] == 'crypto'}
+    missing = [item.name for item in stocks if item.price is None] + [names.get(key, key[1]) for key, euro in coins.items() if euro is None]
+    old = []
+    for key in sorted({*keys, *coins}):   # a last price of an earlier day (data_quality), or an analysis that has failed since
+        entry, kind = last.get(key) or {}, 'stocks' if key[0] == 'stock' else 'crypto'
+        if entry.get('day') and (names.get(key) in (stale.get(kind) or {}) or str(entry.get('at'))[:10] != str(runs.get(kind) or entry.get('at'))[:10]):
+            old.append((names.get(key, key[1].upper()), entry['day']))
+    return {'stocks': stocks, 'crypto': None if None in coins.values() else sum(held[key] * euro for key, euro in coins.items()), 'missing': missing,
+            'old': old, 'when': when if last else ''}
+
+
 def stock_shares(targets, values, held):
     """[(key, target % or None, share now % or None)] of all stocks and ETFs with a target or held, largest target first.
     The share is None for every asset while not every holding has been analysed (as target_status)."""
@@ -1391,8 +1437,8 @@ position_values = {}
 
 
 def target_status(key, targets, values, held):
-    """(target %, now %, gap in €) of an asset with a target weight, None without one. Gap: above 0 = € to buy
-    to reach the target, below 0 = € to sell (the money leaves the stocks and ETFs, as it comes in for a buy).
+    """(target %, now %, gap in €) of an asset with a target weight, None without one. Gap: above 0 = € missing to
+    the target, below 0 = € above it, both when the total stays the same (portfolio_math.gap, as in "Distance to my targets").
     now and gap are None while not every stock you hold has been analysed yet (e.g. just after the start).
     The base is the value of all stocks and ETFs you hold (crypto not counted)."""
     if key not in targets:
@@ -1405,12 +1451,9 @@ def target_status(key, targets, values, held):
     value = values.get(key, 0.0) if key in held else 0.0
     if base <= 0:
         return target, None, None
-    # buying x € more: (value + x) / (base + x) = target -> x = (target * base - value) / (1 - target);
-    # x below 0: selling. Targets are below 100 %.
-    share = target / 100
     if func.single_reached(value / base * 100, target):
         return target, value / base * 100, 0.0
-    return target, value / base * 100, (share * base - value) / (1 - share)
+    return target, value / base * 100, pm.gap(target, value, base)
 
 
 def target_text(status, qty=0.0, value=0.0, amounts=True):
@@ -2836,15 +2879,7 @@ def checked_transactions():
 def held_assets(rows):
     """Assets you currently hold according to transactions.csv (bought minus sold quantity above zero),
     as a set of (type, symbol lower)."""
-    rows = split_adjusted(rows)
-    quantity = {}
-    for row in rows:
-        if row['action'] not in ('buy', 'sell'):
-            continue
-        key = (row['type'], row['symbol'].lower())
-        qty = valid_numbers(row['amount'], row['qty'])[1]
-        quantity[key] = quantity.get(key, 0.0) + (qty if row['action'] == 'buy' else -qty)
-    return {key for key, qty in quantity.items() if qty > 1e-9}
+    return set(held_quantities(rows))
 
 
 def dividend_payments(rows, dividends):

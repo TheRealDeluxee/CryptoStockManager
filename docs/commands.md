@@ -238,8 +238,11 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 **The answer** has a short part and a detailed one with reasons, risks and sources. It covers up to five points:
 
 1. **Summary:** the most important points in a few sentences.
-2. **Worth a closer look:** at most three saved assets that stand out, and why.
-3. **Watchlist Review:** what to put on your Watchlist or take off it.
+2. **Worth a closer look:** at most three saved assets that stand out, and why. They are candidates for a [Guide](#-guide-file), no result. Three things are judged apart, because a good company can still be a poor fit for you:
+   - **Quality and situation:** how good it is and how it stands now, the same for everyone
+   - **My strategy:** which of your rules it meets or breaks
+   - **My entry conditions:** [what you wait for before you buy](strategy-questions.md#q-moment), each as met, not met, does not apply or cannot be checked. CaSa checks it, not the AI
+3. **Watchlist Review:** what to put on your Watchlist or take off it. Watching is not buying: that you do not invest in something is no reason to take it off.
 4. **Discover New Assets:** the AI is asked to look once across the whole economy, for developments first and for companies afterwards. Ten companies at most, often fewer, each with what it makes, why watching it fits your strategy
    or not, the strongest point against it and one figure from its own report.
 5. **Clean Up:** duplicates and assets that are no longer traded.
@@ -254,7 +257,7 @@ At most five changes to your saved assets, each with why, what speaks against it
 
 **"Careful" in the file:** a company figure of CaSa is more than three times away from its second value (the profit from the year before, the price compared with earnings from the one on the yearly accounts). This can be an error of the data or a real change. Other errors can remain.
 
-**The file** holds all assets of your list with CaSa's figures and their group, your strategy text, risk profile and targets, and the share of what you hold in percent. It loads fresh prices, about 4 seconds per asset (50 assets: about 4 minutes).
+**The file** holds all assets of your list with CaSa's figures and their group, the next date of company results, your checked entry conditions, your strategy text, risk profile and targets, and the share of what you hold in percent. It loads fresh prices, about 4 seconds per asset (50 assets: about 4 minutes).
 
 **Good to know**
 
@@ -696,6 +699,7 @@ difference in percentage points. The bar is the share now, the upright line your
 
 - **View my strategy**: everything you have written down
 - **Edit my strategy**: [view or change one answer](#edit-my-strategy)
+- **Distance to my targets**: how much is missing or too much, in euros and in shares ([how CaSa calculates it](#distance-to-my-targets)). Only with targets
 - **Continue with optional questions**: goes through what is still open, one question at a time. The button is there as long as a question that fits you has no answer
 - **🤖 Strategy Guide (File, Beta)**: an AI app checks your strategy and talks with you about what is still open, if you want ([how it works](#strategy-guide))
 - **⬅ Back**: the menu `/portfolio`
@@ -711,28 +715,62 @@ The shares come from the last daily analysis. A target or share that is not know
 
 **No strategy yet?** Then the page offers:
 
-- **Create my strategy**: six questions to tap. Your answers are saved as you go, and you can skip every question
+- **Create my strategy**: five questions to tap. Your answers are saved as you go, and you can skip every question
 - **See an example**: a made-up strategy of a beginner. It is no recommendation
 
 After that the [Strategy Guide](#strategy-guide) can look at it, also when you have answered only some of them.
 
-| The six questions | For example |
+| The five questions | For example |
 |---|---|
 | **My goal** | Save for retirement |
 | **Time horizon** | In over 15 years |
 | **What I invest in** | ETFs |
 | **Loss I can afford** | Up to 25 % of what I invest |
 | **Savings plan** | Every month |
-| **Time I want to spend** | As little as possible |
 
 A question is not clear? **ℹ️ This question explained** below it opens [a simple explanation with an example](strategy-questions.md).
 
-After the sixth question your basic strategy is ready and you can stop. **Continue with optional questions** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
+After the fifth question your basic strategy is ready and you can stop. **Continue with optional questions** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
 
-- **For everyone**: your financial situation, how you would react to a large loss, when you review your strategy
+- **For everyone**: your financial situation
 - **Only when you invest in single stocks or crypto**: the largest position, and your own rules for choosing, buying and selling
 
 CaSa asks only what fits. With ETFs alone it asks nothing about companies or loss limits.
+
+<a id="distance-to-my-targets"></a>
+
+#### Distance to my targets
+
+*How much would I have to shift to meet my targets? And where could new money go?*
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/target_distance.png">
+    <img src="figures/target_distance.png" width="480" alt="Distance to my targets: World ETF 3,000 euros below its target, from 480 to 500 shares. Example Software 2,000 euros above, from 70 to 60 shares. Example Pharma is on target (sample figures)">
+  </picture>
+</p>
+
+**How to read it, with the World ETF:** your stocks and ETFs are worth €100,000. The target is 75 %, that is €75,000. You have €72,000. So €3,000 are missing, 20 shares at €150 each. The total stays at €100,000: what one asset gets has to come from another.
+
+- **Amount**: plus is missing, minus is too much. **`–`**: on target, that is at most half a percentage point away
+- **Shares**: what you hold now and what it would be. Whole shares only, unless you hold parts of a share already. So a small rest remains
+- **Limit for one company** below a name: your [largest position](strategy-questions.md#q-limits) allows less than your target, so CaSa stops there
+- **Price of …** below a name: the last price is from an earlier day
+- **Without a target**: when your targets add up to less than 100 %, CaSa says nothing about the rest
+
+**Split new money:** tap it and send an amount, for example 500. CaSa sells nothing. It gives each asset below its target a part of what it misses and shows how many shares that is and what is left over. Nothing is saved.
+
+**A distance to a target is no reason to buy or sell.** It does not say whether the price is good or the company is healthy. Fees and taxes are not included, and a sale can cost both.
+
+<details>
+<summary>Details: two bases, missing prices, privacy</summary>
+
+- Targets are percent of your **stocks and ETFs**, without crypto. Your largest position and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
+- The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
+- When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong.
+- With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
+
+</details>
 
 #### Edit my strategy
 
@@ -742,8 +780,9 @@ All topics stand on one page. Tap a topic and then the question.
 2. **Custom answer** takes your own words, at most 1,000 characters. They can stand alone or beside the answers you have ticked
 3. When there is an answer already, CaSa shows **Saved now** and **New, not saved yet**. Only **✅ Save** changes it, **✖ Cancel** leaves everything as it was
 
-**Loss I can afford** is about your money: how much could you lose without having to change your plans? **How I react to losses** is about you: what would you really do after a large fall? CaSa never derives a
-[risk profile](#risk-profile-of-my-strategy) from either.
+**Loss I can afford** is about your money: how much could you lose without having to change your plans? CaSa never derives a [risk profile](#risk-profile-of-my-strategy) from it.
+
+CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews, because nothing in CaSa depended on them. What you answered earlier stays as it is. You find it under its old topic and can delete it there.
 
 **Three limits that work together** (only for single stocks and crypto):
 
@@ -751,7 +790,7 @@ All topics stand on one page. Tap a topic and then the question.
 - **How I limit losses**: when you sell to limit a loss, for example 20 % below your buying price
 - **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it under **How I limit losses**, and CaSa asks for it right after you have chosen a loss limit
 
-The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The largest position caps it. An example with a loss budget of 0.75 % and a largest position of 5 %:
+The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The largest position caps it. **CaSa calculates this itself** from the answers you have tapped, and what you already hold of the same asset counts too ([example](strategy-questions.md#q-budget)). An example for a first purchase with a loss budget of 0.75 % and a largest position of 5 %:
 
 | Loss limit below the buying price | Largest purchase by the budget | What you may buy |
 |---:|---:|---:|
@@ -902,7 +941,7 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
 **When something is still open**
 
-You do not need a finished strategy: one answer is enough. CaSa writes into the file which of the six basic questions are open, where you chose "Not sure yet", and whether you have targets.
+You do not need a finished strategy: one answer is enough. CaSa writes into the file which of the five basic questions are open, where you chose "Not sure yet", and whether you have targets.
 
 1. The AI first checks what is there. Then it names what is open and offers to talk about it. That is voluntary, and the points can stay open
 2. When you say yes, it asks one question at a time and nothing you have answered already. "I don't know" is a good answer. It does not ask for amounts of money

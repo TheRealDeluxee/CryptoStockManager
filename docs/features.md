@@ -240,7 +240,7 @@ More: [Evening summary](alerts.md#evening-summary-1900) and [transactions.csv](c
 Decide in a calm moment what you want to do, and let CaSa remind you when the moment comes.
 
 **Target weights**<br>
-Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target, and a picture shows targets and shares side by side<br>
+Say how much of each stock or ETF you want to own. Alerts then show how many euros are missing or above the target, and a picture shows targets and shares side by side. CaSa also works out how many shares that is, and how you could split new money<br>
 How: `/portfolio` → Strategy
 
 **Trading plan**<br>

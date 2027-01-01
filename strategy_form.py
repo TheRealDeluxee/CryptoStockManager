@@ -1,7 +1,8 @@
-"""The questions of the user's investment strategy (the user, 01/01/2027): 17 pages to tap, six of them for a first strategy, and one detail (the loss budget).
+"""The questions of the user's investment strategy (the user, 01/01/2027): 14 pages to tap, five of them for a first strategy, and two details (the loss budget, what a significant decline is).
+Every question has a use in CaSa (USES). Three of 0.1.48b4 had none and are no longer asked (level EARLIER): an answer stays, can be seen and deleted.
 Only texts and plain functions: reading and writing the file is in classes.py.
 
-Behind the pages stand 24 places (QUESTIONS), those of 0.1.48b3: a page shows up to three of them together, and who gets an answer is decided for each place.
+Behind the pages stand 25 places (QUESTIONS), those of 0.1.48b3 and the price decline: a page shows up to three of them together, and who gets an answer is decided for each place.
 strategy.txt keeps the words of 0.1.48b3 (stored), so that this beta reads the file after a step back; files for an AI and its answers use the clearer names
 (label). Both are read everywhere. In the file, section [strategy]:
     == My goals ==
@@ -27,7 +28,7 @@ HIDDEN_HEAD = '#> Kept from Guide and Screening Guide. Other rules in these line
 # the whole strategy of the user. hidden: the places whose answers only the Strategy Guide gets; unshared: other rules no AI gets
 Own = namedtuple('Own', 'answers hidden shared unshared')
 
-# ── the 24 places ──
+# ── the 25 places ──
 Place = namedtuple('Place', 'key label stored group topic')   # label: the word for people and AIs, stored: the word in the file
 Group = namedtuple('Group', 'key title')
 PRIVATE = 'finances'   # the topic that never goes to Guide and Screening Guide
@@ -53,6 +54,7 @@ QUESTIONS = {place.key: place for place in (
     Place('price', 'Fair price', 'Price', 'what', 'rules'),
     Place('never', 'What I avoid', 'Not for me', 'what', 'rules'),
     Place('steps', 'What I wait for before I buy', 'Steps', 'buy', 'rules'),
+    Place('decline', 'Significant decline', 'Price decline', 'buy', 'rules'),
     Place('results', 'Before company results', 'Company results', 'review', 'rules'),
     Place('more', 'Buying in parts', 'Buying more', 'buy', 'rules'),
     Place('maxloss', 'How I limit losses', 'Largest loss', 'sell', 'rules'),
@@ -64,11 +66,12 @@ QUESTIONS = {place.key: place for place in (
 # text: what is saved, word for word what the button says or a longer form of the same statement; button: only when the text is too long for it.
 # one_of: of these only one at a time, ALONE: no other answer beside it; only: shown to those who invest in this ('stocks', 'crypto')
 Option = namedtuple('Option', 'text button one_of only', defaults=('', '', ''))
-# places: the first one holds the tapped answers; level: 1 first strategy, 2 and 3 optional, 0 a detail of another page; only: as above, 'either' = stocks or crypto;
+# places: the first one holds the tapped answers; level: 1 first strategy, 2 and 3 optional, 0 a detail of another page, EARLIER no longer asked; only: as above, 'either' = stocks or crypto;
 # clash: pairs of answers that contradict each other without being in one one_of; ask_for: another question when only 'stocks' or only 'crypto' are meant;
 # together: several answers all have to be true (an AI reads it from the label, e.g. "What a company must offer")
 Page = namedtuple('Page', 'key level label ask why options places several only clash ask_for together', defaults=(False, '', (), {}, False))
 ALONE = 'alone'
+EARLIER = -1
 NOT_SURE = Option('Not sure yet', one_of=ALONE)
 
 
@@ -90,12 +93,12 @@ PAGES = {page.key: page for page in (
           Option('Up to 50 % of what I invest', 'Up to 50 % (€5,000 of €10,000)'), Option('More than 50 % of what I invest', 'More than 50 %'), NOT_SURE), ('loss',)),
     Page('saving', 1, 'Savings plan', 'Do you invest regularly?', 'With a fixed plan, you do not have to decide anew every time.',
          _plain('Every month', 'Every quarter', 'Whenever I have money left', 'Not regularly'), ('saving',)),
-    Page('effort', 1, 'Time I want to spend', 'How much time do you want to spend on your investments?', 'Choosing single stocks takes far more time than a savings plan with an ETF.',
+    Page('effort', EARLIER, 'Time I want to spend', 'How much time do you want to spend on your investments?', 'Choosing single stocks takes far more time than a savings plan with an ETF.',
          _plain('As little as possible', 'About an hour a month', 'About an hour a week', 'More than an hour a week'), ('effort',)),
     Page('finances', 2, 'My financial situation', 'What should your strategy take into account?', 'Money set aside keeps you from having to sell when prices are low.',
          _plain('Emergency savings for 3+ months', 'Emergency savings are still growing', 'No emergency savings yet', one_of='savings')
          + _plain('I am paying back a loan', 'A large expense is coming up', 'I stop buying when money is tight'), ('reserve', 'plans', 'pause'), True),
-    Page('fall', 2, 'How I react to losses', 'Your investments fall by half and take years to recover. What would you most likely do?',
+    Page('fall', EARLIER, 'How I react to losses', 'Your investments fall by half and take years to recover. What would you most likely do?',
          'There is no right answer. An honest one shows how much up and down suits you.',
          _plain('Sell everything', 'Sell some', 'Wait and hold', 'Invest more') + (NOT_SURE,), ('fall',)),
     Page('limits', 2, 'Largest position', 'How much of your portfolio may one company make up at most, and how much all your crypto?',
@@ -105,7 +108,7 @@ PAGES = {page.key: page for page in (
          + tuple(Option(f'Crypto at most {share} %', f'Crypto {share} %', 'crypto', 'crypto') for share in (2, 5, 10, 20))
          + (Option('No fixed limit for crypto', 'Crypto: no limit', 'crypto', 'crypto'), NOT_SURE), ('limits',), True, 'either', (),
          {'stocks': 'How much of your portfolio may one company make up at most?', 'crypto': 'How much of your portfolio may all your crypto make up at most?'}),
-    Page('review', 2, 'When I review my strategy', 'How often do you check your strategy, and what could change it?', 'A fixed date helps you avoid rushed decisions.',
+    Page('review', EARLIER, 'When I review my strategy', 'How often do you check your strategy, and what could change it?', 'A fixed date helps you avoid rushed decisions.',
          _plain('Every month', 'Every quarter', 'Twice a year', 'Once a year', one_of='often')
          + _plain('If my life or my goals change', 'If laws or taxes change', 'No change just because prices fall'), ('often', 'changes'), True),
     Page('purpose', 3, 'Holding period', 'How long do you want to hold single investments?', 'If you decide this before you buy, a failed short-term idea does not quietly become a long-term one.',
@@ -119,6 +122,10 @@ PAGES = {page.key: page for page in (
     Page('moment', 3, 'What I wait for before I buy', 'What do you wait for before you buy?', 'A rule helps you not to buy in a rush. No signal can promise a gain.',
          _plain(*_SIGNALS) + _plain('Not shortly before company results', only='stocks') + (Option('I wait for no price signal'), NOT_SURE), ('steps', 'results'), True, 'either',
          tuple((signal, 'I wait for no price signal') for signal in _SIGNALS), together=True),
+    Page('decline', 0, 'Significant decline', 'What is a significant decline for you?',
+         'CaSa compares the last close with the highest close of the last 250 trading days, about one year. Without a percentage CaSa only shows how far the price has fallen.',
+         tuple(Option(f'{number} % or more below the highest close of 250 trading days', f'{number} % or more') for number in (10, 20, 30, 40)) + (Option('No fixed percentage'),),
+         ('decline',), False, 'either'),
     Page('more', 3, 'Buying in parts', 'Do you buy all at once or in parts, and when do you buy more?',
          'In parts, you depend less on one moment. All at once, you do not have to decide again.',
          _plain('All at once', 'In two or three parts', one_of='way') + _plain('More if my reason still holds', 'More when the price rises', 'More when the price falls', 'I never buy more'),
@@ -137,6 +144,7 @@ PAGES = {page.key: page for page in (
 PAGE_OF = {place: page for page in PAGES.values() for place in page.places}
 BASIC = tuple(page.key for page in PAGES.values() if page.level == 1)
 RULES = tuple(page.key for page in PAGES.values() if page.level == 3)
+OLD = tuple(page.key for page in PAGES.values() if page.level == EARLIER)   # shown only where there is an answer
 
 
 _OLD_TEXTS = {'Not sure': NOT_SURE.text, 'Both, kept apart': 'Some for years, some for months'}   # buttons of 0.1.48b3 with the same meaning
@@ -222,10 +230,28 @@ def one_only(options):
     return len(groups) == 1 and groups != {''}
 
 
-def needs_budget(answers):
-    """Right after a loss limit the loss budget is asked for: together they say how much to buy. Without a limit it would say nothing."""
-    picked, own = page_answer(PAGES['maxloss'], answers)
-    return not answered(PAGES['budget'], answers) and (bool(own) or any(text not in ('No fixed limit', NOT_SURE.text) for text in picked))
+DECLINE = 'A significant price decline'
+DETAILS = {'maxloss': 'budget', 'moment': 'decline'}   # page -> the detail that belongs to it
+
+
+def detail_for(key, picked, own):
+    """The key of the detail that belongs to these answers of a page, or None. The loss budget: together with a loss limit it says how much to buy, without one
+    nothing. A significant decline: only for those who wait for one."""
+    there = DECLINE in picked if key == 'moment' else bool(own) or any(text not in ('No fixed limit', NOT_SURE.text) for text in picked)
+    return DETAILS[key] if key in DETAILS and there else None
+
+
+def open_detail(key, answers):
+    """The detail to ask for right after a page, None when there is none or it has an answer."""
+    detail = detail_for(key, *page_answer(PAGES[key], answers))
+    return detail if detail and not answered(PAGES[detail], answers) else None
+
+
+def decline(answers):
+    """What a significant decline is for the user, in %: tapped, or typed as nothing but a percentage. None: not said, or in words CaSa does not calculate with."""
+    picked, own = page_answer(PAGES['decline'], answers)
+    number = re.match(r'\d+', picked[0]) if picked else re.fullmatch(r'(\d{1,2}(?:[.,]\d)?) ?%(?: or more)?\.?', own.strip())
+    return float(number.group(number.re.groups).replace(',', '.')) if number and float(number.group(number.re.groups).replace(',', '.')) > 0 else None
 
 
 def question_for(page, answers):
@@ -239,13 +265,55 @@ def answered(page, answers):
 
 def open_pages(answers):
     """The keys of the pages without an answer that fit, those of the first strategy first."""
-    return [page.key for page in PAGES.values() if page.level and fits(page, answers) and not answered(page, answers)]
+    return [page.key for page in PAGES.values() if page.level > 0 and fits(page, answers) and not answered(page, answers)]
 
 
 def open_points(answers):
     """(basic questions without an answer, questions with "Not sure yet") as the words for the AI: what the Strategy Guide can offer to talk about."""
     return ([PAGES[key].label for key in open_pages(answers) if key in BASIC],
-            [place.label for key, place in QUESTIONS.items() if answers.get(key) in ('Not sure', NOT_SURE.text)])
+            [place.label for key, place in QUESTIONS.items() if answers.get(key) in ('Not sure', NOT_SURE.text) and PAGE_OF[key].key not in OLD])
+
+
+# ── what CaSa itself works with ──
+# company, crypto: the largest share of everything held in %; loss: % below the buying price; budget: % of everything held; low: sell below the last low;
+# own: the places with own words, which CaSa does not calculate with
+Limits = namedtuple('Limits', 'company crypto loss budget low own')
+_NUMBER = re.compile(r'\d+(?:\.\d+)?')
+
+
+def limits(answers):
+    """The figures of the tapped answers (Limits), None for a limit that is not set. Own words are left to the AI: a guess would be worse than no figure."""
+    found, own = {}, []
+    for key in ('limits', 'maxloss', 'budget'):
+        picked, words = page_answer(PAGES[key], answers)
+        own += [key] * bool(words)
+        for text in picked:
+            number, word = _NUMBER.search(text), {'limits': text.split(' ')[0].lower().replace('one', 'company'), 'maxloss': 'loss', 'budget': 'budget'}[key]
+            if number:
+                found[word] = float(number.group())
+            elif text == 'Below the last low':
+                found['low'] = True
+    return Limits(found.get('company'), found.get('crypto'), found.get('loss'), found.get('budget'), found.get('low', False), tuple(own))
+
+
+# How long I hold decides which judgement counts (the user, 01/01/2027: a stock can be interesting for years and a poor fit for some months). One line in the
+# requests, only with an answer.
+_HOLDING = {
+    'To keep for many years': 'many years. Whether an asset suits me follows from the business and the years ahead; the coming three months only say whether today is a good '
+                              'moment. A weak quarter of a year is no reason against it, a good one none for it.',
+    'For some months': 'some months. Whether an asset suits me follows from the coming three months, its entry and its exit; a good business for the years ahead does not '
+                       'make up for a missing entry or exit.',
+    'Some for years, some for months': 'some for years, some for months. Say for which of the two an asset suits me, or for neither, and never turn a short idea that failed '
+                                       'into a long one.'}
+
+
+def holding_rule(own):
+    """What the holding period means for a judgement, '' without an answer or when it is kept from the Guide."""
+    picked, words = page_answer(PAGES['purpose'], own.answers)
+    if 'purpose' in own.hidden or not (picked or words) or picked == [NOT_SURE.text]:
+        return ''
+    return ('How my holding period counts: ' + ('as I describe it above. ' if words else _HOLDING[picked[0]] + ' ')
+            + 'When the years ahead and the coming three months point in different directions, say both and which one counts for me.')
 
 
 # ── the text ──
@@ -381,9 +449,9 @@ def must_hide(key, answer):
 
 def form():
     """The headings and words as the AI has to write them."""
-    return '\n'.join(f'== {title} ==\n' + '\n'.join(f'{word}: ...' for word, _key in places) for title, places in _topics(False))
+    return '\n'.join(f'== {title} ==\n' + '\n'.join(f'{word}: ...' for word, key in places if PAGE_OF[key].key not in OLD) for title, places in _topics(False))
 
 
 # made up, no recommendation: what a beginner can decide without any figures of a company
-EXAMPLE = {'goal': 'Save for retirement', 'time': 'In over 15 years', 'approach': 'ETFs', 'loss': 'Up to 25 % of what I invest', 'saving': 'Every month', 'effort': 'As little as possible',
-           'finances': 'Emergency savings for 3+ months; I stop buying when money is tight', 'review': 'Once a year; No change just because prices fall'}
+EXAMPLE = {'goal': 'Save for retirement', 'time': 'In over 15 years', 'approach': 'ETFs', 'loss': 'Up to 25 % of what I invest', 'saving': 'Every month',
+           'finances': 'Emergency savings for 3+ months; I stop buying when money is tight'}

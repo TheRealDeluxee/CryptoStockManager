@@ -24,6 +24,9 @@ is published. So far no signal showed a proven advantage over an ordinary day
   ([Charts](features.md#charts)).
 - [ ] **Tighter file permissions on Linux.** Planned: all files with your keys and records are readable for your user only.
   Today the setup wizard of the CaSa image does this for `config.ini` ([Security](security.md)).
+- [ ] **Risk management.** Works today for one purchase: from your loss limit, your loss budget and your largest position CaSa works
+  out how large it can be, and counts what you already hold of the asset ([explained](strategy-questions.md#q-budget)). Open: the
+  risk of all positions added up, and how much of a budget for the whole portfolio is left.
 - [ ] **Dates of the economy** (Fed, CPI, ECB). Planned: an automatic import without manual entry; it needs a
   calendar source. Today such dates can be saved with one tap after a Guide answer (📅 Save dates).
 
@@ -49,11 +52,6 @@ is published. So far no signal showed a proven advantage over an ordinary day
 
 - [ ] **Read-only exchange API for crypto (ccxt):** loads holdings directly from the major exchanges. Read-only keys
   only, never with trading rights.
-- [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on the stop and the
-  usual daily range (ATR), e.g. at most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
-  Today the Guide works out the size of a first buy when your own rules name a loss budget
-  ([Configuration](configuration.md)). It should also add up the open risk of all positions from their stops and show how much of the
-  budget is left before a further buy.
 - [ ] **Core and tactical part of a position:** both parts of one asset kept apart, each with its own quantity and its own stop.
   Today CaSa has one plan with one stop per asset, and the loss limit is one value for all positions.
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
@@ -68,6 +66,10 @@ is published. So far no signal showed a proven advantage over an ordinary day
 
 Ideas that are only built when a test or a precondition allows it.
 
+- [ ] **Buying after a fall and a recovery:** a price falls from €100 to €70 and rises to €85 again. It had fallen 30 %, is now 15 % below its high
+  and 21 % above its low. With "20 % or more" as your [significant decline](strategy-questions.md#q-decline) CaSa says "not met" today, because
+  it compares the price of now with the high. It could show the fall that has happened, the distance to the high and the recovery from the low
+  apart, and let you choose which one counts. To be settled first: how long a past fall counts, and after how much recovery it no longer does.
 - [ ] **Fair Value Gaps:** price gaps between candles that the price may return to. Popular but unproven, so they
   are tested in the backtest before any alarm is added.
 - [ ] **Insider trades:** purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US
@@ -265,7 +267,7 @@ Ideas that are only built when a test or a precondition allows it.
   below `/screening` an AI app questions what you watch and proposes at most five changes. For new ideas it is asked to look
   across the whole economy, for developments first and companies afterwards, and to name ten companies at most.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
-  `/strategy` show the difference.
+  `/strategy` show the difference. CaSa works out how much is missing or too much, and splits new money over your targets ([how](commands.md#distance-to-my-targets)).
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**

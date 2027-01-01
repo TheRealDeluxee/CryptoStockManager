@@ -9,6 +9,23 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Distance to my targets** in `/strategy`: how much is missing or too much for each target, in euros and in shares, while the total stays the same ([how CaSa calculates it](docs/commands.md#distance-to-my-targets))
+- **Split new money:** type an amount, and CaSa splits it over your targets without selling anything
+- **CaSa works out how large a purchase your limits allow.** What you already hold of the asset counts too. The Guide uses this figure instead of letting the AI calculate
+- **Strategy Guide:** the file now holds the share of your crypto and says whether your limits are kept, in percent only
+- **Screening Guide:** CaSa checks for every asset what you wait for before you buy and names the next company results. Each point is met, not met, does not apply or cannot be checked ([how CaSa decides](docs/strategy-questions.md#q-moment))
+- **A significant price decline** can have your own percentage, counted from the highest close of the last 250 trading days. Without one CaSa assumes none
+- **How I limit losses** shows the value of CaSa's own alarm "Loss limit" and says when it differs from yours
+
+### Changed
+
+- **Five basic questions instead of six, 14 pages instead of 17.** CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews. Your answers stay until you delete them
+- **Screening Guide, Worth a closer look:** quality and situation, your strategy and your entry conditions are judged apart. The search for new companies is unchanged
+- **Holding period:** the AI is told which time counts for its judgement, years or months
+- **Share / Target in alerts:** the amount is now what is missing while the total stays the same. Before it was the new money needed for this asset alone, which was more
+
 ## [0.1.48b4] – 2027-01-01 (beta)
 
 ### Added

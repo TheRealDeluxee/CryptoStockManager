@@ -2,6 +2,31 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **CaSa calculates, the AI explains (01/01/2027, the user's order).** `portfolio_math.py` holds the only formulas for the distance to the targets, the split of new money and the size of a purchase; alerts, `/strategy` and the Guide use the same ones.
+  - *Same total instead of new money for one asset:* the old amount (share · base − value) / (1 − share) was right only when new money goes into this one asset. The amounts of several assets could not be added (made-up portfolio of 100,000 €, world ETF 72 % with the target 75 %: 12,000 € before, 3,000 € now).
+  - *Two bases stay apart:* targets are percent of stocks and ETFs, limits and the loss budget percent of everything held. One base would change the meaning of targets users have set.
+  - *A missing price stops the whole calculation,* because every share would be wrong. An old price is used and named with its day.
+  - *Only tapped limits are calculated with.* A figure in own words can mean anything; it is left to the AI.
+  - *A loss that is already larger than the loss limit counts as it is,* found with a made-up investor: before, CaSa allowed a further purchase of a position far below the limit.
+  - *The AI gets the size in percent only.* Percent and euro together give away the value of everything held.
+  - *The alarm "Loss limit" and the strategic loss limit stay two settings.* The question shows the alarm, it changes nothing.
+  - *Nothing here is a reason to buy or sell;* the page says so, and a target alone gives no size of a purchase.
+- **Three questions are no longer asked (01/01/2027, the user's order: every question needs a use).** Time to spend, reaction to losses and review changed nothing in CaSa. Their places stay readable, so an old answer, an older CaSa and a pasted block lose nothing (`strategy_form.EARLIER`).
+  The holding period stays because the requests now say which time counts (`strategy_form.holding_rule`).
+- **Entry conditions: what each one means, and four states (01/01/2027, the user's order).** Counted on stored prices of 102 stocks and funds, measures written down before (`evals/strategy_use/plan_conditions.md`, local). Says nothing about a gain.
+  - *Significant decline:* the user's own percentage below the highest close of 250 trading days. Without one it cannot be checked; the distance is shown.
+  - *Stopped falling, starts to rise again:* only after a fall of at least 3.5 average daily ranges (the least move of a phase). "Stopped" needs no falling phase and a lowest close at least 5 trading days old. Against the first rule (phases alone), 2,448 evenings:
+    near the high "does not apply" in 100 instead of 80 %, a long calm after a deep fall "met" in 100 instead of 43 %, wrongly "met" in the middle of a fall in 12 instead of 28 %. **One measure was missed:** the answer changes on 6.1 instead of 3.7 of 100 evenings
+    (at most 5.7 was allowed), nearly all at the border between "no fall" and "fall". Not tuned afterwards; told to the user.
+  - *Limits:* of the prices that had stopped falling, 18 % went below the old low again within 20 trading days. No phases for crypto and new listings.
+  - *Passes an earlier high:* 122 of 199 cases were only an old low that had become a resistance. Now the zone must hold an earlier high.
+  - *After a recovery* (the user's example, 100, then 70, then 85 €): "not met" with 20 %, while "stopped falling" and "starts to rise again" are met, so the points can hardly all be true late in a recovery. Known, on the roadmap; the calculation is changed only on the user's word. The missed measure is accepted by the user for now; no tuning on the old prices.
+  - *An older CaSa* (tried with 0.1.48b4) keeps the percentage as own words of the same question. Only when the strategy is changed there, it has to be tapped again afterwards.
+- **Screening Guide: shorter answers, and watching is not buying (01/01/2027, the user's order).** Three made-up persons, simulated, one answer each: 1,279 words on average instead of 1,746 (1,483 before the three judgements), nothing of the fixed points missing; the short upper part grew to about 275 words. The ETF saver was no longer advised to take single stocks off the Watchlist.
+- **Screening Guide: three judgements, never one mark (01/01/2027, the user's order and "Ja").** It names candidates for a single Guide, never something to buy.
+  - *CaSa checks the entry conditions with measures it already has:* the phases of the last 100 days, a daily close above a resistance, the 14 days of the risk profile. No new threshold. "A significant decline" stays not checkable without a figure of the user.
+  - *No support, resistance or ratio in the file:* the AI hardly used them, and the single Guide has them.
+
 - **One Strategy Guide instead of Strategy check and Strategy Builder (01/01/2027, the user's word).** With questions to tap nobody needs an AI to begin; what remained of the Builder is the talk, and it belongs to what is still open.
   - *The program decides what is open, not the AI:* `open_points` lists unanswered basic questions, "Not sure yet" and missing targets. Nothing open: the task is the check alone, without a word about a talk. Optional questions are never named as open.
   - *Variants instead of a proposal:* the Builder recommended one division of the money. Now two or three with the same assumed fall, none preferred: possible options, no personal recommendation.

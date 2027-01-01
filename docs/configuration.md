@@ -726,7 +726,7 @@ Comparison ETF: VWCE.DE
 **[targets]**: for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are
 independent: a target does not switch the alarms on or off. Each alarm and info of the asset ends with the line
 `Share / Target: 3.0 % / 5 % (about 420 € below the target)`, or without the amount when the target is reached
-(the amount is what you would have to buy so that it has exactly its target weight). It is not a buy or sell
+(the amount is what is missing while the total of your stocks and ETFs stays the same; all of them together, in euros and shares: [Distance to my targets](commands.md#distance-to-my-targets)). It is not a buy or sell
 signal: whether it is a good moment is up to you.
 
 **In Telegram:** the target weights are easiest to set with `/strategy` → **Edit my strategy** → **Largest position and targets** → **Targets** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
@@ -741,8 +741,8 @@ strategy worked out with an AI app is sent as one [`/strategy` message](commands
 <summary>Details: above the target and special cases</summary>
 
 - Above the target the line names the excess and how many of your shares that is, e.g.
-  `Share / Target: 9.0 % / 5 % (about 840 € above the target: 4 of 9 shares)`: what you would have to sell to be
-  exactly at the target if the money leaves your stocks and ETFs; less than one share is not shown.
+  `Share / Target: 9.0 % / 5 % (about 840 € above the target: 4 of 9 shares)`: what you would have to shift
+  into your other stocks and ETFs to be exactly at the target; less than one share is not shown.
 - The share counts only what is recorded in `transactions.csv`: positions missing there make it too high.
 - The share is counted against the value of all stocks and ETFs you hold, crypto not counted, so stocks without a
   target count in the base too.
