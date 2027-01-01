@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Edit my strategy:** each topic shows only the beginning of a long answer, so the page is much shorter. The button of the question shows all of it
+
+### Fixed
+
+- **Risk profile** showed a large GitHub card below its link. Now only the link stands there
+
 ## [0.1.48b5] – 2027-01-01 (beta)
 
 **In short:** CaSa now does the arithmetic for your strategy, and the Screening Guide checks what you wait for before you buy.

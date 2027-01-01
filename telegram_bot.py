@@ -39,7 +39,7 @@ from typing import Dict
 from telegram import (Update, BotCommand, BotCommandScopeChat, InlineKeyboardButton, InlineKeyboardMarkup,
                       InputMediaPhoto, LinkPreviewOptions)
 from telegram.ext import (Application, ApplicationHandlerStop, CommandHandler, CallbackQueryHandler, ContextTypes,
-                          MessageHandler, TypeHandler, filters)
+                          Defaults, MessageHandler, TypeHandler, filters)
 from telegram.error import BadRequest, Conflict, NetworkError, RetryAfter, TelegramError, TimedOut
 from telegram.request import HTTPXRequest
 
@@ -2300,7 +2300,7 @@ def _strategy_group_view(key):
     """A topic: its questions with the answers, a button for each. Long answers are cut here, the page of the question shows them whole."""
     (title, pages), answers = _SECTIONS[key], cl.read_own().answers
     pages = [page for page in map(sf.PAGES.get, pages) if sf.answered(page, answers) or (page.level != sf.EARLIER and sf.fits(page, answers))]
-    parts = [f"<b>{html.escape(page.label)}</b>\n" + (html.escape(_page_short(page, answers, 200)) or '<i>not answered yet</i>')
+    parts = [f"<b>{html.escape(page.label)}</b>\n" + (html.escape(_page_short(page, answers)) or '<i>not answered yet</i>')
              + ''.join(f"\n{sf.PAGES[key].label}: {html.escape(_page_short(sf.PAGES[key], answers))}" for key in [sf.DETAILS.get(page.key)]
                        if key in answers and (key == 'budget' or sf.detail_for(page.key, *sf.page_answer(page, answers)))) for page in pages]
     buttons = [InlineKeyboardButton(page.label, callback_data=f'strat|+p|{page.key}') for page in pages]
@@ -5089,6 +5089,7 @@ def _run_bot(notify_q: Queue, command_q: Queue, outbox_before=None) -> None:
     _ensure_csv_exists()
 
     builder = Application.builder().token(token).request(_Request()).post_init(_post_init).post_stop(_post_stop)
+    builder.defaults(Defaults(link_preview_options=LinkPreviewOptions(is_disabled=True)))   # no message shows a card of its link
     app = builder.build()
 
     app.bot_data["notify_q"] = notify_q

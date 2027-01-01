@@ -2,6 +2,11 @@
 
 Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
+## Not released yet (01/01/2027, the user's first look at beta 0.1.48b5 on the phone)
+
+- **No card below a link:** the page "Risk profile" was sent without the switch for the preview. It is now set once for the whole bot (`Defaults` in `_run_bot`), so no new page can miss it. Of 19 strategy pages tapped in a test only this one showed the card.
+- **Shorter topic pages** in "Edit my strategy" (the user: "Sehr lang"): about 70 characters of each answer instead of 200, cut at a word, with "…" (`_strategy_group_view`). The question shows the whole answer; what is saved and what an AI gets is unchanged.
+
 ## New in beta 0.1.48b5 (01/01/2027, the user's word: every question needs a use, CaSa calculates)
 
 - **Number of tests:** 2,754. The 2,892 to 2,908 named on 01/01/2027 were wrong: an old result file with 154 tests was added to the sum by the script that starts the parts. GitHub has the same list: 3 run only on Windows, 4 (an old backtest study) needed `scipy`, which its workflow installs now.
