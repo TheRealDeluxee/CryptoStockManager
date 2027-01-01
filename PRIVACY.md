@@ -183,7 +183,7 @@ to you:
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
 - the plan before the current one, the last alerts of the plan, the last Guide rating and your saved dates for this asset;
 - for crypto also how much of it you have held for more than a year;
-- your own rules and your risk profile from `strategy.txt`;
+- your answers and your risk profile from `strategy.txt`, without the topic **Financial safety**, and your **Other rules** only if you shared them with a tap. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
 - for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
   [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
@@ -193,14 +193,14 @@ CaSa adds no name, no address and no account number. What you wrote yourself, in
 **The file of the strategy check** (`/strategy` → 🤖 Strategy check (File, Beta)) is a file of its own about your whole list. It
 holds:
 
-- your own rules, your risk profile and all your targets from `strategy.txt`;
+- your answers, also those under **Financial safety**, your risk profile and all your targets from `strategy.txt`, and your **Other rules** only if you shared them;
 - the names of all your assets, stocks, ETFs, commodities and crypto, with CaSa's figures and whether their alarms are on;
 - for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent.
 
 No quantity, no average cost and no euro amount of a position stand in it, and no plans and dates. An amount you wrote
 into your own rules is in it, because the text goes in word for word. From a profit in percent and the price, the
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
-The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds your rules, risk profile and targets, all assets of your list with CaSa's figures,
+The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same part of your rules as the Guide request, your risk profile and targets, all assets of your list with CaSa's figures,
 which of them you hold, watch, have only saved or traded before, and the share of what you hold in percent. It holds no profit or loss.
 The file of the **🤖 Strategy Builder (File, Beta)** in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time, your reserve in months, your debts with their interest rate and the losses you can
 bear, but not for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
@@ -233,11 +233,12 @@ only when you tap the button below it.
   **Guide request**<br>
   With it on: The request (file and API) says that you hold a position, your profit or loss in percent and its share of your holdings. No quantity, no average cost, no amount. The list of your stocks and ETFs has percentages only and stays
 
-  What stays: `/record` and `/transactions` show what you recorded, because you ask for exactly that. Messages already in the chat are not changed. From a profit in percent and the price, the average cost can be worked out. With only **Messages** on, an AI answer can repeat an amount it got in the request: switch on both. Your own text in `strategy.txt` is sent as it is.
+  What stays: `/record` and `/transactions` show what you recorded, because you ask for exactly that. Messages already in the chat are not changed. From a profit in percent and the price, the average cost can be worked out. With only **Messages** on, an AI answer can repeat an amount it got in the request: switch on both. What you wrote yourself and share from `strategy.txt` is sent as it is.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
-- **Keep `strategy.txt` free of personal details.** Its rules go into every Guide request and into the strategy check.
+- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **Financial safety** in `/strategy`: that goes only into the strategy check and the Strategy Builder. **Other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#edit-strategy)
+- **Going back to an older CaSa:** it does not send what you have not shared, and not **Financial safety** either. But it knows no release: a text you write there goes into every Guide request.
 - **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
   alarms can show amounts.

@@ -9,8 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Create my strategy:** without a strategy, `/strategy` begins with five questions to tap, or shows a made-up example. Each question can be skipped
+- **Edit strategy:** your strategy has eight topics with single questions. You change one answer and everything else stays. At most 1,000 characters per answer and 10,000 in total, before 3,500
+
 ### Changed
 
+- **Your present strategy stays word for word** under **Other rules**; CaSa sorts nothing by itself. It keeps the file as it was once as `strategy.txt.old`
+- **Please do once: decide whether an AI may get your text.** After the update your present text goes to no AI until you tap **Share with AI …** under **Other rules**. Without it the Guide answers without these rules. CaSa tells you at the first start
+- **Reserves and debts:** the topic Financial safety goes only into the files of Strategy check and Strategy Builder, never into Guide or Screening Guide
+- **Back to stable:** an older CaSa does not send Financial safety or rules you have not shared, and it deletes nothing of them
+- **Strategy page:** goal, time, risk profile and limits in a few lines, all of it behind **Full strategy**. The risk profiles have an example each
+- **Strategy Builder** is asked not to ask again what you have answered. **Strategy check** gives back only the answers that change
 - **Alarm Journal:** the list is now a table in the look of the other pictures, with the **trigger** of each alarm and the **day and time** it was sent. Alarms from before this version have no trigger and no time, because CaSa did not store them. For the Loss limit the trigger holds your profit or loss in percent, also in `alarm_journal.csv`
 - **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
 - **Record full sale** now stands behind **Sell**: choose the asset, then type the amount or tap **Record full sale**. Typing `/record sellall` and the button below some plan alerts work as before

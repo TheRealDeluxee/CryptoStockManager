@@ -52,7 +52,10 @@ is published. So far no signal showed a proven advantage over an ordinary day
 - [ ] **Risk management:** a loss budget for the portfolio and a suggested position size, based on the stop and the
   usual daily range (ATR), e.g. at most 2 % of the portfolio at risk per position; as a fourth button of `/portfolio`.
   Today the Guide works out the size of a first buy when your own rules name a loss budget
-  ([Configuration](configuration.md)).
+  ([Configuration](configuration.md)). It should also add up the open risk of all positions from their stops and show how much of the
+  budget is left before a further buy.
+- [ ] **Core and tactical part of a position:** both parts of one asset kept apart, each with its own quantity and its own stop.
+  Today CaSa has one plan with one stop per asset, and the loss limit is one value for all positions.
 - [ ] **Portfolio against a benchmark:** the development of your whole portfolio next to an index. Today CaSa
   compares single stocks with their index, and the trading result covers 13 weeks without a benchmark.
 

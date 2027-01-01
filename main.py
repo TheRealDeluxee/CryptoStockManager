@@ -34,6 +34,7 @@ import classes as cl
 import data_quality as dq
 import data_sources as ds
 import func
+import strategy_form as sf
 import phases
 import telegram_bot
 
@@ -699,11 +700,15 @@ When I want a change: first ask what you need to know, one to three questions pe
 /strategy
 Risk profile: balanced
 Targets: SYMBOL1 80, SYMBOL2 10
-Rules:
-(my whole strategy text)
+Changes:
+== My goals ==
+Time: (the whole new answer)
 END
-- It replaces everything I have. So "Targets:" holds all my targets in one line, also the unchanged ones, together at most 100, and "Rules:" my whole strategy text: every rule we did not talk about stays word for word, in its language. Above the block name in one or two lines what changed; all else stays.
-- Risk profile: my present one unless we changed it (cautious, balanced or risk-taking); without one leave the line out. The words /strategy, Risk profile, Targets, Rules and END stay in English, no line of the rules starts with # or ;, and the whole message has less than 4,000 characters.
+- It holds only what changes; CaSa keeps everything else. Leave out the line "Risk profile:" (cautious, balanced or risk-taking) and the line "Targets:" when they stay. "Targets:" replaces all my targets: when one changes, name all of them in one line, also the unchanged ones, together at most 100.
+- Below "Changes:" each changed answer stands whole, in the language of my text, below the heading of its group and behind its word, both from this list and always in English:
+{form}
+- Text of mine that belongs to none of these questions stands under "== Other rules ==" or without any heading. When a rule in it changes, write the heading == Other rules == and below it this whole text, with every rule we did not talk about word for word.
+- An answer has at most 1,000 characters, no line starts with # or ;, and the whole message has less than 4,000 characters. The words /strategy, Risk profile, Targets, Changes and END stay in English.
 - A target that is not in my list yet: before the block one line /new_asset SYMBOL in a code block of its own; I send it first.
 - CaSa shows me the strategy and saves it only after I tap Save."""
 
@@ -846,7 +851,7 @@ HOW WE TALK
 - Once before the proposal say where we are, for example: "I know your goal and your reserve now. Two short questions, then I make a proposal."
 
 1. BEFORE THE PROPOSAL
-Five questions are the aim, seven the limit, writing or speaking included. What you need: what the money is for and when; a reserve for several months; debts; a scene instead of a risk class: my investment loses half its value and takes years to recover, what would that mean for my plans, and would I keep calm (one question); simple, or single companies as well.
+{answered}Five questions are the aim, seven the limit, writing or speaking included. What you need: what the money is for and when; a reserve for several months; debts; a scene instead of a risk class: my investment loses half its value and takes years to recover, what would that mean for my plans, and would I keep calm (one question); simple, or single companies as well.
 Beyond that ask only for my safety: the interest rate when I have debts, or a contradiction that changes the proposal.
 When the money is for several goals, do not divide it between them silently: say what speaks for which goal first and ask which one matters more to me.
 Say it plainly when something does not fit: money that is needed in a few years does not belong in stocks; a loan clearly dearer than what stocks can be expected to bring is paid back first; no reserve, first build one; a high return without the risk of loss does not exist. Then offer a way that works.
@@ -890,7 +895,9 @@ END
 - The words /strategy, Risk profile, Targets, Rules and END are never translated, nothing else stands above "Rules:", nothing below END.
 - Risk profile: one word of cautious, balanced, risk-taking. In my program: {profiles}. Choose the one that fits, say in the proposal what it means in one sentence without these figures; leave the line out when I want none.
 - Targets: the Yahoo Finance symbol and the percent of my stocks and ETFs without a sign, at most two decimals, all in one line, together at most 100. Each is below 100: for a single ETF write 99. "Targets: none" when I want none. A target is a weight I want to reach: below it my program shows BELOW. An upper limit gets no target and stands in the rules. The targets replace all old ones.
-- Rules: running text in the first person, two to four short paragraphs of whole sentences, no list and no headings, understandable without this conversation: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 1,600. No line starts with # or ;. No amount of money.
+- Rules: the headings and words of this list, always in English, each with my answer behind it; leave out every question we did not need:
+{form}
+  What I have answered already in MY ANSWERS stays word for word unless we changed it. A new answer is running text in the first person, one to three whole sentences, understandable without this conversation. What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 2,000. No line starts with # or ;. No amount of money.
 Below the blocks one sentence: CaSa shows me the strategy and saves it only after I tap the button "Save" (it has this English name in every language).
 
 CHECK BEFORE YOU SEND THE PROPOSAL AND THE RESULT (silently, without telling me)
@@ -903,16 +910,23 @@ DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to start afres
                  'compare the new strategy with the old one and with what I hold: the main '
                  'differences, what each one means for me in simple words, what I would have to change, and what speaks for keeping the old one. '
                  'Then ask whether I want the new one. The old one stays in force until I save the new one.')
-DEVELOP_LENGTH = 1200   # characters of the rules in the block, an aim: short enough to be read again (the task allows 1,600)
+DEVELOP_LENGTH = 1400   # characters of the rules in the block, an aim: short enough to be read again (the task allows 2,000)
+# only when questions about me are answered already (the user, 01/01/2027: "Bereits beantwortete Fragen nicht erneut stellen")
+DEVELOP_ANSWERED = ('MY ANSWERS below hold. Say in one sentence what you know from them, so that I can correct it, and do not ask them again. Ask only what is missing and would '
+                    'change your proposal, or where two answers contradict each other: then name both and ask which one holds. "Not sure" is an answer: make a proposal for it instead of '
+                    'asking the same again. Often one to three questions are enough.\n')
+DEVELOP_KNOWN = ('What MY STRATEGY says about me and not about investing (what the money is for and when, reserve, debts, how I react to a loss) still holds: say it in one sentence so '
+                 'that I can correct it, and do not ask it again.\n')
 
 
-def develop_task(again=False):
-    """DEVELOP_TASK with the profiles as the program has them. again: there is a strategy already, and a new one is wanted."""
+def develop_task(again=False, answered=False):
+    """DEVELOP_TASK with the profiles as the program has them. again: there is a strategy already, and a new one is wanted. answered: questions about me
+    are answered already."""
     profiles = '; '.join(f"{name} = full purchases up to investment risk class {rules['risk_class']} of 7"
                          + (', above it only a small first part' if rules['small_class'] > rules['risk_class'] else '')
                          + f", potential at least {rules['ratio']:g} times the risk" for name, rules in cl.RISK_PROFILES.items())
     task = DEVELOP_TASK.replace(DEVELOP_FIRST, DEVELOP_AGAIN) if again else DEVELOP_TASK
-    return task.format(evidence=AI_EVIDENCE['stock'], profiles=profiles, length=f'{DEVELOP_LENGTH:,}')
+    return task.format(evidence=AI_EVIDENCE['stock'], profiles=profiles, length=f'{DEVELOP_LENGTH:,}', form=sf.form(), answered=(DEVELOP_ANSWERED if answered else '') + (DEVELOP_KNOWN if again else ''))
 
 
 # what the figures of the file are, as func.fetch_quality and func.quality work them out
@@ -925,9 +939,27 @@ REVIEW_FIGURES = ("WHAT THE FIGURES MEAN\n"
 FROZEN_CLOSES = 10   # so many equal closes in a row: named in the file, the price may be old
 
 
-def review_header(targets, text, profile, shares, names):
-    """My strategy, my risk profile and the sums for the file of the strategy check; percentages only."""
-    lines = ['MY STRATEGY (my own words)', text or 'I have written down no rules yet.']
+NOT_SHARED_NOTE = 'I have more rules of my own that are not part of this request: do not conclude that a rule is missing.'
+
+
+def my_strategy(files=False):
+    """My strategy text for an AI (strategy_form.for_ai), with a note when I keep a part of it to myself."""
+    own = cl.read_own()
+    return '\n\n'.join(part for part in (sf.for_ai(own, files), NOT_SHARED_NOTE if own.unshared else '') if part)
+
+
+def about_me(targets, text):
+    """(the answers about me as text, the rest of the strategy text, is there more than these answers?) for the Strategy Builder."""
+    answers, other = sf.parse(text)
+    rest = sf.compose({key: answer for key, answer in answers.items() if key not in sf.ABOUT_ME}, other)
+    return sf.compose({key: answer for key, answer in answers.items() if key in sf.ABOUT_ME}), rest, cl.strategy_written(targets, rest)
+
+
+def review_header(targets, text, profile, shares, names, develop=False):
+    """My strategy, my risk profile and the sums for the file of the strategy check; percentages only. develop: the answers about me stand apart, because
+    the Strategy Builder keeps them and leaves the other rules aside."""
+    about, rest, _ = about_me(targets, text) if develop else ('', text, None)
+    lines = (['MY ANSWERS (they hold)', about, ''] if about else []) + ['MY STRATEGY (my own words)', rest or 'I have written down no rules yet.']
     if profile:
         lines += ['', profile_text(profile)]
     total = sum(targets.values())
@@ -1038,11 +1070,11 @@ SCREENING_LANGUAGE = {
            '(Portfolio, Watchlist, Other Assets, Save: off, Guide) stay')}
 
 
-def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False, sources=''):
+def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False, sources='', answered=False):
     """The whole text of the file: the task, my strategy, the assets. develop: the AI works out a strategy with me, again: a new one.
     screening: Screening Guide (File, Beta) below /screening."""
-    task = screening_task() if screening else REVIEW_TASK.format(evidence=AI_EVIDENCE['stock'])
-    parts = [language_head(language) + (develop_task(again) if develop else task), header, REVIEW_FIGURES,
+    task = screening_task() if screening else REVIEW_TASK.format(evidence=AI_EVIDENCE['stock'], form=sf.form())
+    parts = [language_head(language) + (develop_task(again, answered) if develop else task), header, REVIEW_FIGURES,
              f"MY ASSETS ({len(rows)}, figures of {time.strftime('%d/%m/%Y')}; {'' if screening else 'profit or loss with dividends, '}price changes in the currency "
              f"of the exchange, {'by group' if screening else 'largest targets and holdings first'})", *rows]
     if sources:   # review_sources
@@ -1051,7 +1083,7 @@ def review_request(header, rows, missing, language='en', develop=False, screenin
         parts.append(f"In my list, but without figures today (too few prices or no data): {', '.join(missing)}.")
     if language in GUIDE_LANGUAGES:
         parts.append(f"Language of the answer: write your whole answer in {GUIDE_LANGUAGES[language]}. {SCREENING_LANGUAGE[language] if screening else 'The line /new_asset stays'} as "
-                     "specified." + (f" The text below Rules: is in {GUIDE_LANGUAGES[language]} too." if develop else ''))
+                     "specified." + (f" My answers below Rules: are in {GUIDE_LANGUAGES[language]} too, the headings and the words before the colons stay in English." if develop else ''))
     return '\n\n'.join(parts) + '\n'
 
 
@@ -2788,6 +2820,7 @@ def operation_checks(manager):
 
 
 class CryptoStockManager:
+    strategy_protected = False   # text left the AI requests at this start (cl.protect_strategy), said once
     def __init__(self, config_file_path="config.ini", output_dir="plots"):
         self.output_dir = output_dir
         func.output_dir = output_dir
@@ -2810,6 +2843,10 @@ class CryptoStockManager:
                            "net amount; the old file is kept as transactions.csv.bak")
         for change in cl.update_assets_format():   # 0.1.15 and before: Name; stock; 0|1|2; currency; index; target
             func.log_print(change)
+        try:
+            self.strategy_protected = cl.protect_strategy()   # text the user never shared goes to no AI, also not with an older CaSa
+        except (OSError, ValueError) as error:
+            func.log_print(f"{cl.STRATEGY_FILE} could not be brought up to date: {cl.file_error_text(error)}", 'WARN')
         if cl.ensure_strategy_file():
             func.log_print(f"{cl.STRATEGY_FILE} created: target weights and your strategy for the AI prompt")
         config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
@@ -3342,6 +3379,10 @@ class CryptoStockManager:
         if inside.returncode != 0:   # 1: not in it; anything else: it could not be checked
             return not_installed(said(inside) or "this version does not belong to the main line of CaSa's project on GitHub. Please do not "
                                  "install it by hand either; /report helps to report it.")
+        try:
+            cl.protect_strategy()   # lines written by hand since the start: an older CaSa would send them
+        except (OSError, ValueError) as error:
+            func.log_print(f"{cl.STRATEGY_FILE} not checked before the change of the version: {cl.file_error_text(error)}", 'WARN')
         changed = run('git', 'checkout', '-q', commit)
         detail = said(changed) or 'git checkout failed' if changed.returncode != 0 else install()
         if detail:
@@ -3994,7 +4035,7 @@ class CryptoStockManager:
             raise dq.Blocked(f"Guide for {name}: no AI request - {item.quality.note()}")
         question = update_ai_prompt()
         try:
-            strategy, profile = cl.read_strategy()[1], cl.read_risk_profile()   # your own rules for the AI ([strategy])
+            strategy, profile = my_strategy(), cl.read_risk_profile()   # your own rules for the AI, only what you share
         except (OSError, ValueError) as error:   # extra information: must not stop /ai
             func.log_print(f"{cl.STRATEGY_FILE} not read: {error}", 'WARN')
             strategy, profile = '', None
@@ -4362,7 +4403,8 @@ class CryptoStockManager:
             func.pushover(f"{self.review['title']}: already in work, {len(self.review['open'])} assets to go.")
             return
         try:
-            targets, text = cl.read_strategy()
+            targets, own = cl.read_targets(), cl.read_own()
+            text, more = sf.for_ai(own, files=not screening), bool(own.unshared)   # Financial safety is for the two strategy files only
             names, on = cl.read_assets(), cl.read_assets(alarm_only=True)
             transactions = cl.read_transactions()
             held = cl.held_assets(transactions)
@@ -4375,13 +4417,13 @@ class CryptoStockManager:
             func.pushover(cl.NOT_WATCHED, buttons=cl.NOT_WATCHED_BUTTONS)
             return
         if not screening and not define and not cl.strategy_written(targets, text):
-            func.pushover(cl.NO_STRATEGY, buttons=cl.NO_STRATEGY_BUTTONS, silent=silent)
+            func.pushover(cl.NOT_SHARED if more else cl.NO_STRATEGY, buttons=cl.NOT_SHARED_BUTTONS if more else cl.NO_STRATEGY_BUTTONS, silent=silent)
             return
         by_key = {key for key, _, _ in shares}
         first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
         # the shares are worked out at the end from the values of this run: after a restart they are not known at the start
-        self.review = {'title': title, 'screening': screening, 'define': define, 'language': language, 'silent': silent, 'monthly': monthly, 'targets': targets, 'text': text, 'profile': profile, 'held': held,
+        self.review = {'title': title, 'screening': screening, 'define': define, 'language': language, 'silent': silent, 'monthly': monthly, 'targets': targets, 'text': text, 'more': more, 'profile': profile, 'held': held,
                        'traded': {(row['type'], row['symbol'].lower()) for row in transactions},
                        'open': first + rest, 'names': names, 'known': known, 'on': set(on), 'values': dict(cl.position_values), 'found': {}, 'missing': []}
 
@@ -4416,10 +4458,12 @@ class CryptoStockManager:
                            **({'traded': key in review['traded']} if screening else {})) for key in order]
         sources = review_sources([(info[2], figures[2]) for info, figures in review['found'].values()])
         # known: a held asset or one with a target that is switched off is in my list, so it is no "not in my list"
-        header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'])
+        header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'], develop=review['define'])
+        if review['more']:
+            header += '\n\n' + NOT_SHARED_NOTE
         if screening:
             header += '\n\n' + list_sizes(review['names'], review['on'], review['held'])
-        written = cl.strategy_written(review['targets'], review['text'])
+        answers, _, written = about_me(review['targets'], review['text'])
         develop = review['define']   # a conversation needs no figures
         if not rows and not develop:
             func.pushover(f"{review['title']}: no asset could be analysed, so there is no file.\n"
@@ -4430,7 +4474,7 @@ class CryptoStockManager:
         notice = f"\n\n{func.ai_notice(question=False)}" if review.get('monthly') else ''
         if develop:
             func.pushover_file(time.strftime('CaSa_my_strategy_%Y-%m-%d.txt'),
-                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources),
+                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources, answered=bool(answers)),
                                f"<b>🤖 Strategy Builder (File, Beta)</b> – the AI works out {'a new' if written else 'your'} strategy with you, no API costs"
                                f"{missing}\n"
                                "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
@@ -5535,6 +5579,8 @@ class CryptoStockManager:
         lines.append(f'<a href="{GITHUB_URL}">CaSa on GitHub</a> · <a href="{SPONSOR_URL}">Support CaSa</a>'
                      f' · <a href="{IDEA_URL}">Suggest an idea</a>')
         self._send_with_logo('\n'.join(lines))
+        if self.strategy_protected:
+            func.pushover(cl.STRATEGY_PROTECTED, buttons=[[('Other rules', 'strat|+other')]], durable=True)
 
     def handle_command(self, command):
         """True means: the main loop should perform a clean restart."""

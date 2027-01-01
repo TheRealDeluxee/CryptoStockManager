@@ -4,6 +4,17 @@ Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
 ## New since beta 0.1.48b2 (not released)
 
+- **Strategy in eight topics with single questions** (01/01/2027, the user's order and release; pushed, no new version): new `strategy_form.py`; `cl.set_answers`, `cl.parse_strategy_block` (`Changes:`), the pages `_strategy_*` and `_cb_strategy_quick` / `_cb_strategy_answer` of the bot,
+  `main.about_me`, `REVIEW_TASK`, `DEVELOP_TASK`. Five first questions, example, short overview, Edit strategy. Old texts stay word for word as Other rules.
+  - *Privacy:* Financial safety goes only into the files of Strategy check and Strategy Builder. Other rules go to no AI until the user shares exactly the shown text (`_cb_strategy_share`); every change of the text ends that. What is kept back stands in lines with `#>`, which every older CaSa
+    takes for comments: tried there and back with the real program of 0.1.47. It sends only what is shared and loses nothing. `cl.protect_strategy` runs at the start and before a change of the version. Seven faults built into the code on purpose were all found by the tests.
+  - *Measured:* to change one rule of a strategy of 3,430 characters the whole text had to be sent, now only the answer (28 to 437, in the middle 134); four or five taps instead of three. A new user: seven taps without typing.
+  - *Tried with agents as persons* (a beginner, an ETF saver, an experienced investor; each skipped questions): all got to a saved strategy, none lost a rule, all named correctly who gets Financial safety. Changed after it: names of two questions (loans, pause), a shorter page Risk profile with a link,
+    Other rules directly under Edit strategy, a way on after Cancel, a hint when the same words stand in two places, each question names the four functions that get its answer.
+  - *Tried with agents as AI app* (both files, a beginner and an experienced investor each, saved with CaSa's own code): nothing answered was asked again, no answer was lost. The planted contradiction (a target above the own limit) was found and only the two targets changed. Strategy Builder changed eight of 17 answers
+    and told the person before the block, except one answer that it only translated. One run each.
+  - *Not checked:* the real Telegram, ChatGPT or another real AI app, real beginners. The list of words for reserves and debts is only a second net and misses wordings.
+  - The animation of the Strategy check shows the new page (private `patch_strategy_gif.py`).
 - **Alarm Journal as a table with trigger and time** (01/01/2027, the user's wish and "Ja"): `func.create_journal_image`, `cl.journal_entry`, `cl.journal_sent`, `telegram_bot._journal_view`, `_cb_journal` (pages turn with `edit_message_media`, which also turns
   an old text list into the table). `alarm_journal.csv` keeps its columns, because CaSa up to 0.1.48b2 refuses unknown ones: the trigger stands behind the name in `alarm` ("Loss limit: Total P&L ..."), the day of sending before the time in `time`. What an older version does with
   such a row: the report and the results work as before; only 0.1.48b2 without its mark of the last evening does not count it as new. Picture on the page: private `draw_journal.py`. Tests: `tests/test_alarm_list.py`. Not seen in the real Telegram.

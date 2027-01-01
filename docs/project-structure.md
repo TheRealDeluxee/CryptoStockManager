@@ -13,6 +13,9 @@ Main program: loads the files, schedules analyses, handles commands from the bot
 **`classes.py`**<br>
 `CryptoStock` class (data, transactions, analysis per asset), reading and writing `assets.ini`, `strategy.txt`, `events.ini`, `planalert.ini`, `transactions.csv` and the two journals
 
+**`strategy_form.py`**<br>
+The questions of your strategy, how their answers stand in `strategy.txt`, and what of it stays out of the Guide
+
 **`func.py`**<br>
 Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image
 

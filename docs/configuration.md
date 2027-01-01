@@ -12,7 +12,7 @@
 | Choose alarms, silent messages or reports | `/notifications` → **Signals** or **Reports** |
 | Set price zones, a stop or a date | `/notifications` → **Buy and sell plans** or **Dates** |
 | Record a purchase or sale | `/portfolio` → **Transactions** |
-| Edit targets, risk profile or rules | `/portfolio` → **Strategy** → **Edit manually** |
+| Edit targets, risk profile or rules | `/portfolio` → **Strategy** → **Edit strategy** |
 | Hide amounts or change chart colours | `/settings` → **Privacy** or **Dark mode** |
 
 **File settings** · [Analysis times](#schedule-times) and [loss limit](#configini) in `config.ini` · [Comparison index](#assetsini) in `assets.ini` · [API keys](setup-help.md#optional-keys) via setup
@@ -635,11 +635,16 @@ MSFT       = 5
 
 [strategy]
 Risk profile: balanced
-A world ETF is the base.
-Single stocks are additions.
-I buy quality after a clear fall,
-when the price has turned up again.
-Holding period: at least one year.
+
+== My goals ==
+Goal: Save for retirement
+Time: In over 15 years
+
+== My portfolio ==
+How I invest: A world ETF is the base.
+  Single stocks are additions.
+
+== Other rules ==
 Loss budget per position in EUR: 100
 ```
 
@@ -648,17 +653,23 @@ The target weight in %. Alarms, infos, the daily P&L and the AI get the line "Sh
 Values: `symbol = number`, above 0 and below 100, for stocks and ETFs only. All together at most 100
 
 **`[strategy]`**<br>
-Your own rules in plain words. CaSa adds the text to every AI prompt. Empty = "none given"<br>
-Values: free text; a line starting with `#` is a comment
+Your own rules in plain words. Empty = "none given"<br>
+Values: answers below the headings of the [questions](commands.md#edit-strategy), or free text, at most 10,000 characters; a line starting with `#` is a comment
 
-**[strategy]**: CaSa adds the text to every AI prompt (`/ai_prompt`, Guide) under "My strategy"; the AI uses it
+- A heading `== My goals ==` and the word of a question with a colon belong to the page **Edit strategy**. Easiest there; by hand, indent the further lines of an answer by two spaces
+- Text below `== Other rules ==` is free, and **an AI gets it**. Write there by hand only what you want to share
+- Lines with `#>` are yours too, but kept back: `== Financial safety ==` goes only into the files of Strategy check and Strategy Builder, `== Other rules ==` in such lines to no AI. CaSa writes these lines itself
+- At every start CaSa moves text without a heading and answers under `== Financial safety ==` into lines with `#>`. Nothing is lost
+- **Back to stable:** an older CaSa takes every line with `#` for a comment. It neither sends nor deletes the lines with `#>`; its pages do not show them. What you write in the older CaSa goes to the AI there, as it always did
+
+**[strategy]**: CaSa adds your answers and the other rules you share to every AI prompt (`/ai_prompt`, Guide) under "My strategy" ([who gets what](commands.md#edit-strategy)); the AI uses them
 for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first
 buy: loss budget / (entry − stop) is the number of shares, times the entry the amount. With €100, an entry at €50 and a stop at €45
-that is 20 shares for €1,000. Without a loss budget it gives no euro amount. Comment lines are not sent.
+that is 20 shares for €1,000. Without a loss budget it gives no euro amount. Comment lines and lines with `#>` are not sent with it.
 
 #### Risk profile
 
-One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit manually** → **Risk profile**.
+One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit strategy** → **My risk** → **Risk profile**.
 Without the line the Guide answers without a profile. In simple words, with an example: [Risk profile](glossary.md#risk-profile) and
 [Potential/risk ratio](glossary.md#potentialrisk-ratio).
 
@@ -705,9 +716,10 @@ dare. An older CaSa passes the line on to the AI as part of your text.
 #### Comparison ETF
 
 For a single company the Guide asks whether it offers more than your world ETF ([Strategy fit](glossary.md#strategy-fit)). It takes
-the ETF with your largest target. To choose another one, write a line of its own into `[strategy]`:
+the ETF with your largest target. To choose another one, write a line of its own below `== Other rules ==`, where the AI gets it:
 
 ```ini
+== Other rules ==
 Comparison ETF: VWCE.DE
 ```
 
@@ -717,11 +729,12 @@ independent: a target does not switch the alarms on or off. Each alarm and info 
 (the amount is what you would have to buy so that it has exactly its target weight). It is not a buy or sell
 signal: whether it is a good moment is up to you.
 
-**In Telegram:** the target weights are easiest to set with `/strategy` → **Edit manually** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
+**In Telegram:** the target weights are easiest to set with `/strategy` → **Edit strategy** → **My portfolio** → **Targets** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
 `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert nike target 3`; `target 0` removes it. Both write
 `strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are
-read and changed with `/strategy` → **Edit manually**; the file before the change is kept as `strategy.txt.bak`. A
+read and changed with `/strategy` → **Edit strategy**; the file before the change is kept as `strategy.txt.bak`. The first time CaSa moves
+your text into lines with `#>`, it keeps the file as it was once as `strategy.txt.old`. A
 strategy worked out with an AI app is sent as one [`/strategy` message](commands.md#strategy).
 
 <details>
@@ -993,8 +1006,8 @@ Default: `on`
 
 **`strategy_check`**<br>
 The [strategy check](commands.md#strategy) as a file, on the first day of a month after the time of the evening summary. It holds your
-strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only. Without a strategy a short message comes instead, with the button for the
-[Strategy Builder](commands.md#strategy-builder)<br>
+strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only. Without a strategy a short message comes instead, with the button
+[**Create my strategy**](commands.md#strategy)<br>
 Default: `off`
 
 **`strategy_check_language`**<br>
@@ -1488,6 +1501,7 @@ before next to it with `.bak` at the end. Other changes, such as a new section o
 |---|---|
 | `assets.ini.bak` | You add an asset with `/new_asset` or remove one with **🗑 Remove asset**, or CaSa fills in the Binance pair of a crypto line |
 | `strategy.txt.bak` | You change the strategy text in Telegram |
+| `strategy.txt.old` | CaSa moves your own text out of the AI requests for the first time; written once |
 | `config.ini.bak` | The setup wizard on Windows, Mac or Linux changes your settings |
 | `planalert.ini.bak` | CaSa converts the prices of a plan after a stock split |
 | `<file>.bak` of another file | An update brought a new format for this file and CaSa converted it |

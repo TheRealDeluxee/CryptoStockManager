@@ -15,6 +15,7 @@ import func
 import numpy as np
 import pandas as pd
 import phases
+import strategy_form as sf
 from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from collections import namedtuple
@@ -803,6 +804,8 @@ STRATEGY_TEMPLATE = """# My strategy for CaSa (private file).
 # [strategy]: my own rules in plain words, e.g. how I like to buy, my holding period, a loss budget per position.
 #   CaSa adds this text to every AI prompt (/ai_prompt and Guide). Empty = nothing is added.
 #   A line "Risk profile: cautious", "balanced" or "risk-taking" there sets your risk profile (or /strategy).
+#   Headings such as == My goals == belong to the questions of /strategy -> Edit strategy. Only text below == Other rules == goes to an AI
+#   besides the answers; CaSa moves text without a heading into lines with #>, which no AI gets until you share it in /strategy.
 
 [targets]
 
@@ -832,19 +835,33 @@ def _target_weight(symbol, text):
 
 
 def read_strategy(path=STRATEGY_FILE):
-    """strategy.txt -> (target weights {('stock', symbol lower case): %}, your strategy text for the AI).
-    A missing file is ({}, ''); ValueError for an invalid target line. Lines starting with # are comments."""
+    """strategy.txt -> (target weights {('stock', symbol lower case): %}, the strategy text Guide and Screening Guide may get).
+    A missing file is ({}, ''); ValueError for an invalid target line. Everything the user has written: read_own."""
+    targets, own = _read_strategy_file(path)
+    return targets, sf.for_ai(own)
+
+
+def read_own(path=STRATEGY_FILE):
+    """The whole strategy of the user (strategy_form.Own), also what no AI may get."""
+    return _read_strategy_file(path)[1]
+
+
+def _read_strategy_file(path):
+    """(targets, Own). Lines starting with # are comments, only those with #> hold a part of the strategy."""
     if not os.path.exists(path):
-        return {}, ''
+        return {}, sf.read('')
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
-    section, targets, text = None, {}, []
+    section, targets, text, hidden = None, {}, [], []
     for number, line in enumerate(lines, 1):
         stripped = line.strip()
         if stripped.lower() in ('[targets]', '[strategy]'):
             section = stripped[1:-1].lower()
             continue
-        if not stripped.startswith(('#', ';')) and section == 'strategy':
+        if section == 'strategy' and stripped.startswith(sf.HIDDEN_LINE):
+            if stripped != sf.HIDDEN_HEAD:
+                hidden.append(stripped[len(sf.HIDDEN_LINE):].removeprefix(' '))
+        elif not stripped.startswith(('#', ';')) and section == 'strategy':
             text.append(line.rstrip())
         elif stripped and not stripped.startswith(('#', ';')) and section == 'targets':
             symbol, separator, value = stripped.partition('=')
@@ -852,7 +869,7 @@ def read_strategy(path=STRATEGY_FILE):
                 raise ValueError(f"{path}, line {number}: '{stripped}' is not 'symbol = target in %'")
             targets[('stock', symbol.strip().lower())] = _target_weight(symbol.strip(), value)
     text = [line for line in text if _risk_profile_of(line) is None]   # read_risk_profile
-    return targets, '\n'.join(text).strip()
+    return targets, sf.read('\n'.join(text), '\n'.join(hidden))
 
 
 # The user's risk profile for the Guide (the user, 23/12/2026): a line "Risk profile: balanced" in [strategy], so an older
@@ -923,15 +940,22 @@ def set_risk_profile(profile, path=STRATEGY_FILE):
     _write_lines(path, kept)
 
 
-STRATEGY_TEXT_MAX = 3500   # typed in Telegram: one message holds 4096 characters
+STRATEGY_TEXT_MAX = 10000   # the whole text: it goes into every AI request
+STRATEGY_TYPED_MAX = 3500   # one text typed in Telegram: one message holds 4096 characters
 
 
-def strategy_text_error(text):
-    """Why a typed text cannot become the strategy text, '' when it can."""
+def strategy_text_error(text, most=STRATEGY_TEXT_MAX, answer=False):
+    """Why a typed text cannot become the strategy text, '' when it can. answer: it belongs to one question or to the other rules."""
     if not text.strip():
         return 'The text is empty.'
-    if len(text) > STRATEGY_TEXT_MAX:
-        return f"The text has {len(text)} characters, at most {STRATEGY_TEXT_MAX} fit here."
+    if len(text) > most:
+        return f"The text has {len(text)} characters, at most {most} fit here."
+    if answer:
+        for line in text.splitlines():
+            if sf.heading(line):
+                return f"A line must not be '{line.strip()}': that starts a group of questions."
+            if _risk_profile_of(line):
+                return 'The risk profile has its own button under My risk. Please leave this line out.'
     for line in text.splitlines():
         if line.strip().lower() in ('[targets]', '[strategy]'):
             return f"A line must not be '{line.strip()}': that starts a section of the file."
@@ -940,25 +964,25 @@ def strategy_text_error(text):
     return ''
 
 
-def set_strategy_text(text, path=STRATEGY_FILE):
-    """Writes the user's own rules to strategy.txt [strategy] in place of the old ones (/strategy -> Edit manually). Targets,
-    comments and the risk profile stay (a profile line in the new text counts); the file before it is kept as .bak."""
-    error = strategy_text_error(text)
-    if error:
-        raise ValueError(error)
+def _write_own(own, path=STRATEGY_FILE):
+    """Writes the whole strategy. Targets, comments and the risk profile stay; the file before it is kept as .bak. ValueError above the limit:
+    a longer text written by hand may stay, it only cannot grow."""
+    size, before = len(sf.everything(own)), len(sf.everything(read_own(path)))
+    if size > max(STRATEGY_TEXT_MAX, before):
+        raise ValueError(f"The whole strategy would have {size} characters, at most {STRATEGY_TEXT_MAX} are possible. Please shorten an answer.")
     ensure_strategy_file(path)
     with open(path, encoding='utf-8-sig') as file:
         lines = file.read().splitlines()
-    new = [line.rstrip() for line in text.strip().splitlines()]
-    profile = next((_risk_profile_of(line) for line in new if _risk_profile_of(line)), None) or read_risk_profile(path)
-    new = [line for line in new if _risk_profile_of(line) is None]
-    if profile:
-        new.insert(0, f"Risk profile: {profile}")
+    plain, hidden = sf.write(own)
+    profile = read_risk_profile(path)
+    new = ([f"Risk profile: {profile}"] if profile else []) + plain.splitlines()
+    if hidden:
+        new += ([''] if plain else []) + [sf.HIDDEN_HEAD] + [f'{sf.HIDDEN_LINE} {line}'.rstrip() for line in hidden.splitlines()]
     kept, section, at = [], None, None
     for line in lines:
         if line.strip().lower() in ('[targets]', '[strategy]'):
             section = line.strip().lower()
-        elif section == '[strategy]' and not line.strip().startswith(('#', ';')):
+        elif section == '[strategy]' and (line.strip().startswith(sf.HIDDEN_LINE) or not line.strip().startswith(('#', ';'))):
             continue
         kept.append(line)
         if section == '[strategy]':   # below the heading and its comments
@@ -971,6 +995,55 @@ def set_strategy_text(text, path=STRATEGY_FILE):
     kept[at:at] = new
     shutil.copy(path, path + '.bak')
     _write_lines(path, kept)
+
+
+def set_answers(answers=None, other=None, share=False, path=STRATEGY_FILE):
+    """Saves answers to questions of the strategy ({key of strategy_form.QUESTIONS: text, '' removes it}) and, when given, the other rules in place of
+    the old ones. share: an AI may get them, only on the user's tap. Everything else stays word for word."""
+    own = read_own(path)
+    now, hidden = dict(own.answers), set(own.hidden)
+    for key, answer in (answers or {}).items():
+        if key not in sf.QUESTIONS:
+            raise ValueError(f"Unknown question '{key}'.")
+        now.pop(key, None)
+        hidden.discard(key)
+        if answer.strip():
+            error = strategy_text_error(answer, sf.ANSWER_MAX, answer=True)
+            if error:
+                raise ValueError(error)
+            now[key] = answer.strip()
+            if sf.must_hide(key, answer):
+                hidden.add(key)
+    own = own._replace(answers=now, hidden=hidden)
+    if other is not None:
+        if other.strip() and strategy_text_error(other, answer=True):
+            raise ValueError(strategy_text_error(other, answer=True))
+        own = own._replace(shared=other.strip() if share else '', unshared='' if share else other.strip())
+    _write_own(own, path)
+
+
+def protect_strategy(path=STRATEGY_FILE):
+    """At every start: text the user never shared (from before the questions, or written by hand without a heading) and hidden answers in plain lines move into
+    lines with #>, so that no CaSa sends them, also after "Back to stable". Nothing is lost; the file as it was is kept once as strategy.txt.old.
+    True when text went out of the AI requests that way: the user is told."""
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding='utf-8-sig') as file:
+        lines = file.read().splitlines()
+    section, plain = None, []
+    for line in lines:
+        if line.strip().lower() in ('[targets]', '[strategy]'):
+            section = line.strip().lower()
+        elif section == '[strategy]' and not line.strip().startswith(('#', ';')) and _risk_profile_of(line) is None:
+            plain.append(line.rstrip())
+    own = sf.read('\n'.join(plain))
+    if not (own.unshared or own.hidden):
+        return False
+    _read_strategy_file(path)   # a file CaSa cannot read stays as it is
+    if not os.path.exists(path + '.old'):
+        shutil.copy(path, path + '.old')
+    _write_own(read_own(path), path)
+    return bool(own.unshared)
 
 
 def profile_fit(text):
@@ -1093,7 +1166,7 @@ def strategy_written(targets, text):
 # The strategy an AI app worked out with the user comes back as one message (the user, 25/12/2026): /strategy, below it the
 # lines "Risk profile:", "Targets:", "Rules:" with the text, and END. Telegram cuts a long message in two: without END nothing is saved.
 STRATEGY_BLOCK_END = 'END'
-_STRATEGY_KEY = re.compile(r'\s*(risk profile|targets|rules)\s*:(.*)', re.IGNORECASE)
+_STRATEGY_KEY = re.compile(r'\s*(risk profile|targets|rules|changes)\s*:(.*)', re.IGNORECASE)
 _STRATEGY_TARGET = re.compile(r'([^\s,;:=%]+(?:=[A-Za-z]+)?)\s*[ =:]\s*(\d+(?:[.,]\d{1,2})?)\s*%?(?=[\s,;]|$)')
 
 
@@ -1105,7 +1178,8 @@ def is_strategy_block(text):
 
 def parse_strategy_block(text):
     """{'profile': key or None, 'targets': {('stock', symbol lower case): %} or None, 'text': own rules}. None: the line is
-    missing, so the old value stays. below: there was text below END, it is left out. ValueError with a text for the user."""
+    missing, so the old value stays. below: there was text below END, it is left out. changes: the text is below "Changes:" and holds only
+    the answers that change; below "Rules:" it replaces the whole text. ValueError with a text for the user."""
     lines = [line.rstrip() for line in (text or '').replace('\u00a0', ' ').splitlines() if line.strip().strip('`') or not line.strip()]
     ends = [number for number, line in enumerate(lines) if line.strip().strip('`').strip() == STRATEGY_BLOCK_END]
     below = bool(ends) and any(line.strip() for line in lines[ends[-1] + 1:])   # a sentence of the AI below the block
@@ -1124,21 +1198,31 @@ def parse_strategy_block(text):
                 found[key] += f' , {line.strip()}'
             elif line.strip():
                 raise ValueError(f"The line '{line.strip()[:60]}' is not understood. Above the rules only 'Risk profile:' and 'Targets:' "
-                                 f"are possible, then 'Rules:', all in English.")
+                                 f"are possible, then 'Rules:' or 'Changes:', all in English.")
             continue
         key, value = match.group(1).lower(), match.group(2).strip()
         if key in found:
             raise ValueError(f"The line '{match.group(1)}:' stands there twice.")
         found[key] = value
-        if key == 'rules':
+        if key in ('rules', 'changes'):
             rules = [value] if value else []
     # a profile line among the rules counts as well (set_strategy_text): what is shown before the tap is what is saved
     inside = {profile for profile in map(_risk_profile_of, rules or []) if profile}
     rules = [line for line in rules or [] if _risk_profile_of(line) is None]
-    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules).strip(), 'below': below}
+    result = {'profile': None, 'targets': None, 'text': '\n'.join(rules).strip(), 'below': below, 'changes': 'changes' in found}
     error = strategy_text_error(result['text'])
-    if error:
-        raise ValueError(f"Rules: {error}")
+    if error and not (result['changes'] and not result['text']):   # only targets or the profile change
+        raise ValueError(f"{'Changes' if result['changes'] else 'Rules'}: {error}")
+    if result['changes'] and sf.parse(result['text'])[1] and not any(sf.heading(line) == sf.OTHER for line in rules):
+        raise ValueError(f"Changes: '{sf.parse(result['text'])[1].splitlines()[0][:60]}' belongs to no question. Each answer stands below the heading of its "
+                         f"group, for example == My goals ==, and begins with the word of its question, for example Goal:")
+    if result['changes']:
+        answers, other = sf.parse(result['text'])
+        for key, answer in answers.items():
+            if strategy_text_error(answer, sf.ANSWER_MAX, answer=True):
+                raise ValueError(f"{sf.QUESTIONS[key].label}: {strategy_text_error(answer, sf.ANSWER_MAX, answer=True)}")
+        if not (answers or other or found.get('risk profile') or found.get('targets') or inside):
+            raise ValueError('Changes: there is nothing below it.')
     if found.get('risk profile'):
         result['profile'] = _risk_profile_of(f"Risk profile: {found['risk profile']}")
         if result['profile'] is None:
@@ -1179,7 +1263,14 @@ def save_strategy(block, path=STRATEGY_FILE):
                 set_target(symbol, 'stock', weight, work)
         if block['profile']:
             set_risk_profile(block['profile'], work)
-        set_strategy_text(block['text'], work)
+        answers, other = sf.parse(block['text'])
+        own = read_own(work)
+        if block.get('changes'):
+            answers = {**own.answers, **answers}
+            answers = {key: answer for key, answer in answers.items() if not no_answer(answer)}
+        if other or not block.get('changes'):   # no AI ever saw the unshared text, so it stays; new free text is shared only by a tap of its own
+            own = own._replace(shared='', unshared=sf.join(own.unshared, '' if no_answer(other) else other))
+        _write_own(own._replace(answers=answers, hidden={key for key, answer in answers.items() if sf.must_hide(key, answer) or (key in own.hidden and own.answers.get(key) == answer)}), work)
         read_strategy(work)   # what CaSa cannot read must not become the file
         shutil.copy(path, path + '.bak')
         os.replace(work, path)
@@ -1187,6 +1278,11 @@ def save_strategy(block, path=STRATEGY_FILE):
         for left in (work, work + '.bak'):
             if os.path.exists(left):
                 os.remove(left)
+
+
+def no_answer(text):
+    """'none' as an answer of a "Changes:" block: the question is no longer answered."""
+    return text.strip().strip('.').lower() in ('none', '-', '–')
 
 
 def targets_too_high(targets):
@@ -2491,8 +2587,13 @@ def no_screening():
 NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
 # the Strategy check without a strategy (the user, 29/12/2026)
-NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Work one out with the Strategy Builder first.'
-NO_STRATEGY_BUTTONS = [[('🤖 Strategy Builder (File, Beta)', 'strat|+define')], [('⬅ Back', 'strat|+back')]]
+NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Five short questions are enough to begin.'
+NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under Other rules and only you decide whether an AI may get it. '
+              'So the Strategy check has nothing to check.')
+NOT_SHARED_BUTTONS = [[('Other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
+STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under Other rules. Please look at it once and decide: '
+                      'without your OK the Guide answers without these rules.')
+NO_STRATEGY_BUTTONS = [[('Create my strategy', 'strat|+q|0')], [('⬅ Back', 'strat|+back')]]
 NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'
 # below it: the first step of the guided purchase (as Buy in /portfolio -> Transactions) and the way back, (label, button data)
 NO_TRANSACTIONS_BUTTONS = [[('🟢 Record a buy', 'rec|buy')], [('⬅ Back', 'nav|pf')]]
@@ -3763,7 +3864,7 @@ def check_transactions(assets=None):
 def check_strategy(assets=None):
     """(targets, own text, risk profile, FileProblem or None) of strategy.txt."""
     try:
-        targets, text = read_strategy()
+        targets, text = read_targets(), sf.everything(read_own())
         profile = read_risk_profile()
     except (OSError, ValueError) as error:
         return {}, '', None, FileProblem('Investment strategy', [file_error_text(error) if not isinstance(error, UnicodeError) else

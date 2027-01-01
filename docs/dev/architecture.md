@@ -206,6 +206,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `rep|<key>|<on, silent or off>`, `rep|back`), `set|` (`/settings`: `/status`, `/update`, `/restart`,
   `/pause`; like `/portfolio` through `_reply_menu` and `_run_menu_choice`), `pause|<minutes or cancel>`. Target weights
   only in `/strategy`. Its picture (`func.create_strategy_image`) takes the shares from `daily_results.pkl` (`cl.last_values`): the bot reads the file, only the analysis writes it.
+- Strategy in questions (01/01/2027): `strategy_form.py` holds groups, questions and texts (`GROUPS`), `parse` / `compose` (text of `[strategy]` <-> answers and other rules) and `for_ai` (what an AI gets: no other rules
+  the user has not shared, and Financial safety only with `files=True`, for the two strategy files). `cl.read_own` gives all of it as `sf.Own`; what is kept back stands in lines with `#>`, `cl.protect_strategy` moves unshared text at the start and before a change of the version. `cl.set_answers` writes them, `cl.save_strategy` takes a block with `Rules:` (replaces all) or `Changes:` (only the named answers).
+  Bot: `strat|+q|<number>[|<answer>]` (five questions, kept in `user_data` until Save), `+g|<group>`, `+a|<question>[|<option, del, delete or save|number>]`, `+text` (Edit strategy), `+adv`, `+other`, `+targets`, `+full`, `+example`.
+  Strategy Builder: `main.about_me` splits the answers that hold (`sf.ABOUT_ME`) from the rules that are left aside.
 - Reports (`config.ini [reports]`, 25/12/2026): the four messages that come by the schedule alone, each on, silent
   or off. `cl.REPORTS` (key, name, what it holds, the key of its time), `read_reports` (a missing line or a wrong
   value is on; wrong values go to `problems` without the value), `set_report` (through `_set_line`, which also

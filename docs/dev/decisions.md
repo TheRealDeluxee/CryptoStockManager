@@ -2,6 +2,16 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **The strategy stays one text in `[strategy]`, with headings (01/01/2027, the user's "Ja").** A section or file of its own per topic would break `[targets]` or be invisible for an older CaSa. Further lines of an answer are indented, so none can look like a question.
+  - *Old texts are not sorted in*, neither by CaSa nor by a button: a wrong place changes the meaning. No "1 of 3 answered": nothing has to be filled in. The risk profile is never derived from an answer.
+  - *What no AI may get stands in lines with `#>`* (the user, 01/01/2027: recognising words is not enough, and a change of the version must not send anything). Every older CaSa skips and keeps lines with `#`, tried with the program of 0.1.47 itself. So the protection lies in the file, not in the
+    version that reads it. Rejected: a second file (an older CaSa would not save it with a backup, and two files can part), and a switch in `config.ini` (an older CaSa does not know it).
+  - *Other rules need a release by tap for exactly the text that was shown;* any change of the text by typing or by a pasted block ends it. Text without a heading was never released, so it is moved at the start and the user is told once. The price: until this tap the Guide answers without the old rules.
+  - *A pasted whole strategy never replaces unshared rules:* the AI did not know them. They stay until the user deletes them.
+  - *The list of words stays only as a second net* for answers outside Financial safety and as a hint before sharing. It misses wordings; the docs say so.
+  - *The AI is told that there are rules it does not get* (`main.NOT_SHARED_NOTE`), or it would call them missing.
+  - *Strategy check answers with `Changes:`* instead of the whole text, because a whole text can lose a rule without a word. `Rules:` still works.
+
 - **Alarm Journal: trigger and day of sending without a new column (01/01/2027, the user's "Ja" to the table).** A new column would stop the journal of every older CaSa after "Back to stable" (`read_journal` compares the whole header), and a second file would need its
   own link to the rows. So the two stand in the columns `alarm` and `time`. Old rows get no trigger and no guessed day: `–` and the day of the price. For the Loss limit the trigger holds the profit or loss in percent, which the alarm message shows too (the user's word; `PRIVACY.md`).
 
