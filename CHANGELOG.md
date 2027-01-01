@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b3] – 2027-01-01 (beta)
+
 ### Added
 
 - **Create my strategy:** without a strategy, `/strategy` begins with five questions to tap, or shows a made-up example. Each question can be skipped
