@@ -95,6 +95,7 @@ CaSa is free. Your AI app may charge fees. Anthropic bills each Guide (API) requ
 - [Features](docs/features.md) · [FAQ](docs/faq.md) · [Comparison](docs/comparison.md)
 - [Telegram commands](docs/commands.md) · [Settings](docs/configuration.md)
 - [Read an alert](docs/alerts.md) · [Situations](docs/situations.md) · [Glossary](docs/glossary.md)
+- [The questions of your strategy, explained](docs/strategy-questions.md)
 - [Roadmap](docs/roadmap.md) · [Project structure](docs/project-structure.md)
 
 ## Latest Version

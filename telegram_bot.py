@@ -1038,7 +1038,7 @@ async def _reply_asset_buttons(update, cmd, question):
     await update.message.reply_text(question, reply_markup=InlineKeyboardMarkup(keyboard + [_CLOSE_ROW]))
 
 
-# the time: 1.4 to 9.3 seconds on a PC (27/12/2026, four assets, twice); the strategy check needs about 4 seconds per asset on a Raspberry Pi 5
+# the time: 1.4 to 9.3 seconds on a PC (27/12/2026, four assets, twice); the Strategy Guide needs about 4 seconds per asset on a Raspberry Pi 5
 _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm). It takes a few seconds, longer while an analysis is running.',
                    'ai': 'Creating the Guide file for {name} … (a few seconds, longer while an analysis is running)',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
@@ -1776,7 +1776,7 @@ def _ai_access(own):
     shared = ['your other answers' if part == 'answers' and access['files'] else 'your answers' if part == 'answers' else part for part in access['all']]
     lines.append(f"🟢 All AI features you start: {html.escape(', '.join(shared))}" if shared else '🔴 Guide and Screening Guide: none of your rules')
     if access['files']:
-        lines.append(f"🟡 Only Strategy check and Strategy Builder: {html.escape(', '.join(access['files']))}")
+        lines.append(f"🟡 Only the Strategy Guide: {html.escape(', '.join(access['files']))}")
     if access['none']:
         lines.append(f'🔒 No AI: {sf.OTHER}. To share them: Edit my strategy → {sf.OTHER}.')
     return '<b>AI access</b>\n' + '\n'.join(lines)
@@ -1814,8 +1814,7 @@ def _strategy_view(sources=()):
         rows[0].insert(0, InlineKeyboardButton('View my strategy', callback_data='strat|+full'))
     if sf.open_pages(answers):
         rows.append([InlineKeyboardButton('Continue with optional questions', callback_data='strat|+q|0')])
-    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('🤖 Strategy check (File, Beta)', callback_data='strat|+file')],
-                                              [InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
+    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('🤖 Strategy Guide (File, Beta)', callback_data='strat|+file')],
                                               [_BACK_PORTFOLIO]])
 
 
@@ -1847,14 +1846,13 @@ async def _strategy_page(message, user_data):
 
 
 def _no_strategy_view():
-    """/strategy without a strategy (the user, 01/01/2027): six questions to tap, an example, or the conversation with an AI app."""
+    """/strategy without a strategy (the user, 01/01/2027): six questions to tap, or an example."""
     text = ("<b>Your strategy</b>\n"
             "You have no strategy yet. It says what your money is for and how you want to invest it. CaSa's AI features then look at assets with your goals in mind.\n\n"
             f"{_COUNT_WORDS[len(sf.BASIC)]} short questions are enough. You only tap answers and need no experience. You can skip a question and change every answer later.\n\n"
             "<i>Your answers are saved as you go. An AI gets your answers only when you start an AI feature.</i>")
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('Create my strategy', callback_data='strat|+q|0')],
-                                       [InlineKeyboardButton('See an example', callback_data='strat|+example')],
-                                       [InlineKeyboardButton('Work it out with an AI app', callback_data='strat|+define')], [_BACK_PORTFOLIO]])
+                                       [InlineKeyboardButton('See an example', callback_data='strat|+example')], [_BACK_PORTFOLIO]])
 
 
 def _strategy_example_view():
@@ -1920,7 +1918,7 @@ def _page_view(state, said=''):
            else 'Choose everything that must be true before you buy, then tap Save.' if page.together else 'Choose one or more answers, then tap Save.')
     if picked and page.several and not single:
         how += ' Tap a ticked answer again to remove it.'
-    parts = [f'{said}{head}\n<b>{html.escape(sf.question_for(page, answers))}</b>\n{how}', html.escape(page.why)]
+    parts = [f'{said}{head}\n<b>{html.escape(sf.question_for(page, answers))}</b>\n{how}', f'{html.escape(page.why)}\n{func.question_help(page.key)}']
     if any(saved):
         words = answers[page.places[0]] if [place for place in page.places if place in answers] == [page.places[0]] else _answer_text(*saved)
         parts.append(f"<b>{'Saved now' if changed else 'Your answer'}</b>\n{_as_saved(words, 900 if changed else 2400)}")
@@ -1995,8 +1993,8 @@ def _basic_ready_view(answers):
     """After the first questions: what is saved, and that this is enough."""
     done = [key for key in sf.BASIC if sf.answered(sf.PAGES[key], answers)]
     if not done:
-        return ('You skipped all questions, so nothing is saved.\nThe Strategy Builder asks them in a conversation with your AI app.',
-                InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')], [_STRATEGY_BACK]]))
+        return ('You skipped all questions, so nothing is saved.\nOne answer is enough to begin. The Strategy Guide can then talk about the rest with you.',
+                InlineKeyboardMarkup([[InlineKeyboardButton('Look at the questions again', callback_data='strat|+q|0')], [_STRATEGY_BACK]]))
     lines = '\n'.join(f"<b>{sf.PAGES[key].label}:</b> {html.escape(_page_short(sf.PAGES[key], answers))}" for key in done)
     more = [key for key in sf.open_pages(answers) if key not in sf.BASIC]
     rows = [[InlineKeyboardButton('Continue with optional questions', callback_data='strat|+q|more')]] if more else []
@@ -2060,35 +2058,23 @@ def _risk_profile_view():
     return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('⬅ Back', callback_data='strat|+g|risk')]])
 
 
-def _strategy_file_view(define=False):
-    """The page "Strategy check (File, Beta)" of /strategy, or "Strategy Builder (File, Beta)": what the file holds, and the language of the
-    answer. Without a strategy the first one (an old button) leads to the second."""
+def _strategy_file_view():
+    """The page "Strategy Guide (File, Beta)" of /strategy: what it does, what the file holds, and the language of the answer."""
     count = len(cl.read_assets())
-    own = cl.read_own()
-    written = cl.strategy_written(cl.read_targets(), sf.for_ai(own, files=True))
-    if not define and not written:
+    targets, own = cl.read_targets(), cl.read_own()
+    if not cl.strategy_written(targets, sf.for_ai(own, files=True)):
         return (cl.NOT_SHARED, _rows_markup(cl.NOT_SHARED_BUTTONS)) if own.unshared else (cl.NO_STRATEGY, _rows_markup(cl.NO_STRATEGY_BUTTONS))
-    kept = f"<b>Not in it:</b> {f'your text under {sf.OTHER} that you have not shared, ' if own.unshared else ''}quantities and euro amounts of your positions, your plans and dates.\n\n"
-    languages = InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f"strat|{'+define' if define else '+file'}|yes-{language}")
-                                       for language, label in _YES.items()],
-                                      [InlineKeyboardButton('⬅ No, back', callback_data='strat|+back')]])
-    if define:
-        return ("<b>Strategy Builder (File, Beta)</b>\n"
-                + ("The AI completes your strategy: it asks only what is missing. Your answers stay word for word. When it proposes a change, CaSa shows you old and new, and you "
-                   "choose each time." if written else "The AI asks a few short questions and then makes a simple proposal. You check it here and save it with a tap."
-                   + (' Until then your present strategy stays.' if own.unshared else '')) + "\n\n"
-                f"<b>In the file:</b> {'your present strategy with My financial situation, ' if written else ''}CaSa's figures for your {count} assets, and for what you hold its share and your profit or loss in percent.\n"
-                + kept +
-                "The file takes a few minutes.\n\n"
-                + func.ai_notice()), languages
-    text = ("<b>Strategy check (File, Beta)</b>\n"
-            "The AI checks whether your strategy, your targets and what you hold fit together. Keeping it is the normal case; it is asked to advise a change only for a strong reason. CaSa changes nothing by itself.\n\n"
-            f"<b>In the file:</b> your strategy word for word, also My financial situation{f' and your shared {sf.OTHER}' if own.shared else ''}, your risk profile, your targets, CaSa's figures for your {count} assets, and for what you hold "
-            "its share and your profit or loss in percent.\n"
-            + kept +
+    open_questions = any(sf.open_points(own.answers)) and bool(own.answers)
+    return ("<b>Strategy Guide (File, Beta)</b>\n"
+            "The AI checks whether your strategy, your targets and what you hold fit together. Keeping it is the normal case; it is asked to advise a change only for a strong reason.\n\n"
+            + ("Some of your questions are still open. When you want, the AI talks about them with you, one at a time.\n\n" if open_questions else '')
+            + "CaSa shows you each proposed change, old and new, and saves only what you confirm.\n\n"
+            f"<b>In the file:</b> your strategy word for word, also My financial situation{f' and your shared {sf.OTHER}' if own.shared else ''}, which basic questions are open, your risk profile, your targets, "
+            f"CaSa's figures for your {count} {'asset' if count == 1 else 'assets'}, and for what you hold its share and your profit or loss in percent.\n"
+            f"<b>Not in it:</b> {f'your text under {sf.OTHER} that you have not shared, ' if own.unshared else ''}quantities and euro amounts of your positions, your plans and dates.\n\n"
             "The file takes a few minutes.\n\n"
-            + func.ai_notice())
-    return text, languages
+            + func.ai_notice()), InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=f'strat|+file|yes-{language}') for language, label in _YES.items()],
+                                                       [InlineKeyboardButton('⬅ No, back', callback_data='strat|+back')]])
 
 
 _START = {'en': 'Start, in English', 'de': 'Start, in German'}
@@ -2219,12 +2205,12 @@ def _strategy_group_view(key):
     return f"<b>{title}</b>\n{about}\n" + '\n\n'.join(parts), InlineKeyboardMarkup([[button] for button in buttons] + [[_STRATEGY_EDIT_BACK]])
 
 
-_SHARE_WHERE = 'Guide, Screening Guide, Strategy check and Strategy Builder'
+_SHARE_WHERE = 'Guide, Screening Guide and Strategy Guide'
 # below every question that can be answered in own words
 def _strategy_hint(page):
     """Who gets the answer, below a question."""
     if sf.QUESTIONS[page.places[0]].topic == sf.PRIVATE:
-        return 'Only Strategy check and Strategy Builder get this answer, when you start them. Do not write names, account numbers or amounts here.'
+        return 'Only the Strategy Guide gets this answer, when you start it. Do not write names, account numbers or amounts here.'
     return 'The Guide and the other AI features get this answer when you start them. Do not write names, account numbers or amounts here.'
 
 
@@ -2232,7 +2218,7 @@ def _strategy_kept_back(key, answer):
     """HTML line below an answer that stays out of Guide and Screening Guide although its topic goes there, '' for the others."""
     if not answer or sf.QUESTIONS[key].topic == sf.PRIVATE or not sf.must_hide(key, answer):
         return ''
-    return ('\n\n🔒 Only Strategy check and Strategy Builder get this answer, not Guide and Screening Guide, because it seems to be about your own reserves or debts: '
+    return ('\n\n🔒 Only the Strategy Guide gets this answer, not Guide and Screening Guide, because it seems to be about your own reserves or debts: '
             f"<i>{html.escape(_in_short(sf.private_sentences(answer)[0], 200))}</i>\nWrite that part under {sf.PAGES['finances'].label}, then Guide and Screening Guide get the rest.")
 
 
@@ -2779,27 +2765,25 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         elif language in ('en', 'de', 'fr'):
             await query.edit_message_text(text, reply_markup=keyboard, **_QUESTION_FORM)
         return
-    if choice.startswith(('+file', '+define')):   # the page "Strategy check (File, Beta)" or "Strategy Builder (File, Beta)", or its language
+    if choice.startswith(('+file', '+define')):   # the page "Strategy Guide (File, Beta)", or its language; +define: the old button Strategy Builder
         context.user_data.pop('strategy', None)
         said, _, language = choice.partition('|')[2].rpartition('-')   # "yes-de"; anything else shows the page with the notice
-        define = choice.startswith('+define')
         try:
-            ready = define or cl.strategy_written(cl.read_targets(), sf.for_ai(cl.read_own(), files=True))
+            ready = cl.strategy_written(cl.read_targets(), sf.for_ai(cl.read_own(), files=True))
         except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
             ready = True
         if said == 'yes' and language in _GUIDE_LANGUAGES and ready:
-            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language, **({'define': True} if define else {})})
+            _cmdq(context.application).put({'cmd': 'strategy_file', 'language': language})
             try:
                 count = len(cl.read_assets())
             except (OSError, ValueError, configparser.Error):   # the start of the check names the fault
                 count = 0
-            await query.edit_message_text(f"{'Strategy Builder (File, Beta)' if define else 'Strategy check (File, Beta)'}, answer in "
-                                          f'{_GUIDE_LANGUAGES[language]}: the figures of your '
+            await query.edit_message_text(f'Strategy Guide (File, Beta), answer in {_GUIDE_LANGUAGES[language]}: the figures of your '
                                           + (f'{count} assets are being collected. The file comes here in {func.review_time(count)}, '
                                              'later when an analysis is running.' if count else 'assets are being collected.'))
             return
         try:
-            text, keyboard = _strategy_file_view(define)
+            text, keyboard = _strategy_file_view()
         except (OSError, ValueError, configparser.Error) as error:
             await _show(query, f'Error: {_safe(error)}')
             return

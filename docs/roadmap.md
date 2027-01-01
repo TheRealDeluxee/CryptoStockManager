@@ -97,7 +97,7 @@ Ideas that are only built when a test or a precondition allows it.
   "Everything still fits" is a valid outcome, too.<br>
   Nothing changes without your confirmation.<br>
   Off by default. You decide.<br>
-  Today **Strategy check (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
+  Today **Strategy Guide (File, Beta)** in `/strategy` makes the file for such a review, when you ask for it or once a month (`/notifications` → **Reports**).
   The Screening Guide (File, Beta) below `/screening` asks what is worth watching. You give both files to an AI yourself; an automatic answer is not built.
 - [ ] **One result page per backtest:** today all results are in one long log for developers.
 - [ ] **More setup in Telegram:** set the comparison index of an asset and change the other settings of
@@ -157,7 +157,7 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Notifications at a glance:** the buttons of `/notifications` show how everything is set, and plans and dates are
   short lists you tap through in one message.
 - [x] **Reports:** the evening summary, the weekly trading result, the monthly report and the note about a new
-  version can each come with sound, without sound or not at all: `/notifications` → **Reports**. There the strategy check can also be
+  version can each come with sound, without sound or not at all: `/notifications` → **Reports**. There the Strategy Guide can also be
   switched on as a monthly file.
 - [x] **Updates in Telegram:** a daily check for a new version and `/update`. On the CaSa image one tap installs it, and while a test version
   runs, one button goes back to the stable version. A new version that cannot be loaded is taken back by itself.
@@ -177,9 +177,9 @@ Ideas that are only built when a test or a precondition allows it.
   CaSa works out the potential/risk ratio of a purchase today and after a breakout for it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
-- [x] **Your own rules in Telegram:** read and change the strategy text for the Guide with `/strategy`.
-- [x] **Strategy check (File, Beta):** one file about your whole list for an AI app, which checks whether your strategy, your targets and what you hold
-  fit together. Keeping it is the normal case. When you want a change, or a new strategy with the **Strategy Builder (File, Beta)**, the AI app works it out with you, and it comes back to CaSa in one message.
+- [x] **Your own rules in Telegram:** answer the questions of `/strategy` by tapping or in your own words; each has [an explanation for beginners](strategy-questions.md).
+- [x] **Strategy Guide (File, Beta):** one file about your whole list for an AI app, which checks whether your strategy, your targets and what you hold
+  fit together. Keeping it is the normal case. When something is still open, or you want a change, the AI app talks about it with you, and it comes back to CaSa in one message.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the
   market, and sends a monthly report.
 

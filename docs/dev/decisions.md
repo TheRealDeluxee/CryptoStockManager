@@ -2,12 +2,17 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **One Strategy Guide instead of Strategy check and Strategy Builder (01/01/2027, the user's word).** With questions to tap nobody needs an AI to begin; what remained of the Builder is the talk, and it belongs to what is still open.
+  - *The program decides what is open, not the AI:* `open_points` lists unanswered basic questions, "Not sure yet" and missing targets. Nothing open: the task is the check alone, without a word about a talk. Optional questions are never named as open.
+  - *Variants instead of a proposal:* the Builder recommended one division of the money. Now two or three with the same assumed fall, none preferred: possible options, no personal recommendation.
+  - *Kept:* the keys `strategy_check` and `strategy_check_language` in `config.ini` (an older CaSa reads them), the old button, the old places on the help page.
+  - *Help per question on one page* (`strategy-questions.md`, the user's wish) instead of longer messages: a link costs one line. Examples with round figures, no recommendation.
 - **Strategy by tapping: three levels, the file keeps its words (01/01/2027, the user's concept and corrections).**
   - *Words for people and words in the file are kept apart* (`label`, `stored`): the names could become clearer without an older CaSa losing an answer.
   - *Loss budget, loss limit and largest position are three limits* (the user, against the first proposal): with a changing distance to the limit the budget does not follow from the other two. It is a detail of the loss limit, asked right after it, no main question.
   - *What one can afford to lose and how one reacts to a loss are two questions.* No risk profile is derived from either.
   - *A tap that replaces something is shown old and new and needs Save*, the first answer to a single question does not. It costs one or two taps per change and was kept on purpose: an answer must not change in silence.
-  - *Contradictions inside a page are impossible; those between pages are not checked by CaSa* (e.g. money needed in three years and only crypto). Judging them is the matter of the Strategy check.
+  - *Contradictions inside a page are impossible; those between pages are not checked by CaSa* (e.g. money needed in three years and only crypto). Judging them is the matter of the Strategy Guide.
   - *"Not sure yet" goes to no Guide*, because it is no rule; the two strategy files hold it.
 
 - **The strategy stays one text in `[strategy]`, with headings (01/01/2027, the user's "Ja").** A section or file of its own per topic would break `[targets]` or be invisible for an older CaSa. Further lines of an answer are indented, so none can look like a question.

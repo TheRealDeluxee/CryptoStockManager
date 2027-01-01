@@ -5438,6 +5438,13 @@ SCREENING_HELP = help_link('How to read this table', 'commands.md', 'screening')
 TRADING_RESULT_HELP = help_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
 PROFILE_HELP = help_link('What the profiles mean', 'glossary.md', 'risk-profile')
 STRATEGY_HELP = help_link('How to read this page', 'commands.md', 'strategy')
+
+
+def question_help(key):
+    """Below a question of /strategy (the user, 01/01/2027): its part of the page for beginners. key: of strategy_form.PAGES."""
+    return help_link('This question explained', 'strategy-questions.md', f'q-{key}')
+
+
 TRANSACTIONS_HELP = help_link('How to read this table', 'commands.md', 'transactions')
 STATUS_HELP = help_link('How to read this page', 'commands.md', 'status')
 JOURNAL_HELP = help_link('How to read this table', 'configuration.md', 'alarm_journalcsv-created-automatically')
@@ -6840,11 +6847,11 @@ def clear_log():
     log_print('Log file cleared with the button below /status.')
 
 
-REVIEW_SECONDS = 4   # per asset of the strategy check, measured on a Raspberry Pi 5 (25/12/2026)
+REVIEW_SECONDS = 4   # per asset of the Strategy Guide, measured on a Raspberry Pi 5 (25/12/2026)
 
 
 def review_time(assets):
-    """'about 4 minutes': how long the strategy check (File, Beta) needs for this number of assets."""
+    """'about 4 minutes': how long the Strategy Guide (File, Beta) needs for this number of assets."""
     minutes = max(1, math.ceil(assets * REVIEW_SECONDS / 60))
     return f"about {minutes} minute{'' if minutes == 1 else 's'}"
 

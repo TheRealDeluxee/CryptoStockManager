@@ -105,12 +105,12 @@ Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
 **Yahoo Finance** (Yahoo International Limited, Ireland)<br>
 The symbols of your stocks, ETFs, commodities and indices; for some cryptocurrencies (e.g. Bitcoin and Ethereum) their symbols too<br>
-When: Every analysis, every hour for your plans, when you add an asset or save a plan, at night for the risk class and the comparison list, once a day for the other assets of your list, for a Guide request, for the files of the strategy check, Strategy Builder and Screening Guide, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, at night for the risk class and the comparison list, once a day for the other assets of your list, for a Guide request, for the files of the Strategy Guide and Screening Guide, and at `/status` and `/report`<br>
 Privacy policy: [Yahoo privacy](https://legal.yahoo.com/ie/en/yahoo/privacy/index.html)
 
 **CoinGecko** (Gecko Labs Pte. Ltd., Singapore)<br>
 The names of your cryptocurrencies; your CoinGecko key if you entered one<br>
-When: Every analysis, every hour for your plans, when you add an asset or save a plan, once a day for the other assets of your list, for a Guide request, for the files of the strategy check, Strategy Builder and Screening Guide, and at `/status` and `/report`<br>
+When: Every analysis, every hour for your plans, when you add an asset or save a plan, once a day for the other assets of your list, for a Guide request, for the files of the Strategy Guide and Screening Guide, and at `/status` and `/report`<br>
 Privacy policy: [coingecko.com/en/privacy](https://www.coingecko.com/en/privacy)
 
 **Binance** (public market data, no account)<br>
@@ -190,10 +190,11 @@ to you:
 
 CaSa adds no name, no address and no account number. What you wrote yourself, in your rules or notes, goes in word for word.
 
-**The file of the strategy check** (`/strategy` → 🤖 Strategy check (File, Beta)) is a file of its own about your whole list. It
+**The file of the Strategy Guide** (`/strategy` → 🤖 Strategy Guide (File, Beta)) is a file of its own about your whole list. It
 holds:
 
 - your answers, also those under **My financial situation**, your risk profile and all your targets from `strategy.txt`, and your **My other rules** only if you shared them;
+- which of the six basic questions have no answer, where you chose "Not sure yet", and whether you have no targets;
 - the names of all your assets, stocks, ETFs, commodities and crypto, with CaSa's figures and whether their alarms are on;
 - for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent.
 
@@ -202,8 +203,8 @@ into your own rules is in it, because the text goes in word for word. From a pro
 average cost can be worked out. CaSa sends the file to your chat only; you upload it yourself.
 The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same part of your rules as the Guide request, your risk profile and targets, all assets of your list with CaSa's figures,
 which of them you hold, watch, have only saved or traded before, and the share of what you hold in percent. It holds no profit or loss.
-The file of the **🤖 Strategy Builder (File, Beta)** in `/strategy` holds the same as the strategy check and asks the AI app to work out a strategy with you. It then asks about your goals, your time, your reserve in months, your debts with their interest rate and the losses you can
-bear, but not for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
+When something in your strategy is still open, the Strategy Guide offers a talk about it. If you want it, the AI app asks for example about your goals, your time, your reserve in months, your debts and the losses you can
+afford, and it is told not to ask for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
 It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first
 this is off.
 
@@ -237,7 +238,7 @@ only when you tap the button below it.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
-- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **My financial situation** in `/strategy`: that goes only into the strategy check and the Strategy Builder. **My other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
+- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **My financial situation** in `/strategy`: that goes only into the Strategy Guide. **My other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
 - **Going back to an older CaSa:** it does not send what you have not shared, and not **My financial situation** either. But it knows no release: a text you write there goes into every Guide request.
 - **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
@@ -251,7 +252,7 @@ only when you tap the button below it.
 Delete the folder `data`, or the whole CaSa folder. Also the copies you made and, on the Raspberry Pi, the microSD card
 
 **The messages in Telegram**<br>
-Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes. The files for an AI (Guide, strategy check, Strategy Builder, Screening Guide) stay in the chat too until you delete them: you can delete a single one after you have used it
+Delete the chat with your bot in Telegram. Telegram describes in its policy what it removes. The files for an AI (Guide, Strategy Guide, Screening Guide) stay in the chat too until you delete them: you can delete a single one after you have used it
 
 **The bot**<br>
 `/deletebot` at @BotFather. With `/revoke` you get a new token and the old one stops working

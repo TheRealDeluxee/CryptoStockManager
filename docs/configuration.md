@@ -658,7 +658,7 @@ Values: answers below the headings of the [questions](commands.md#edit-my-strate
 
 - A heading `== My goals ==` and the word of a question with a colon belong to the page **Edit my strategy**. The file keeps shorter words than the page, for example `Goal` for **My goal** and `Limits` for **Largest position**; CaSa reads both. Easiest in Telegram; by hand, indent the further lines of an answer by two spaces
 - Text below `== Other rules ==` is free, and **an AI gets it**. Write there by hand only what you want to share
-- Lines with `#>` are yours too, but kept back: `== Financial safety ==` (on the page: **My financial situation**) goes only into the files of Strategy check and Strategy Builder, `== Other rules ==` (**My other rules**) in such lines to no AI. CaSa writes these lines itself
+- Lines with `#>` are yours too, but kept back: `== Financial safety ==` (on the page: **My financial situation**) goes only into the file of the Strategy Guide, `== Other rules ==` (**My other rules**) in such lines to no AI. CaSa writes these lines itself
 - At every start CaSa moves text without a heading and answers under `== Financial safety ==` into lines with `#>`. Nothing is lost
 - **Back to stable:** an older CaSa takes every line with `#` for a comment. It neither sends nor deletes the lines with `#>`; its pages do not show them. What you write in the older CaSa goes to the AI there, as it always did
 
@@ -985,7 +985,7 @@ amounts and is noted in the log. What the switches do not cover: [Privacy](../PR
 
 #### `[reports]`: the regular messages
 
-Five messages can come by themselves; the strategy check is off until you switch it on. Each has one line with `on` (with sound), `silent` (without sound) or `off`
+Five messages can come by themselves; the Strategy Guide is off until you switch it on. Each has one line with `on` (with sound), `silent` (without sound) or `off`
 (not sent); the easy way is `/notifications` → **Reports**.
 
 **`evening_summary`**<br>
@@ -1005,7 +1005,7 @@ The note that a new version of CaSa is out. With `off`, `/update` still shows wh
 Default: `on`
 
 **`strategy_check`**<br>
-The [strategy check](commands.md#strategy) as a file, on the first day of a month after the time of the evening summary. It holds your
+The [Strategy Guide](commands.md#strategy-guide) as a file, on the first day of a month after the time of the evening summary. It holds your
 strategy text and, for what you hold, your share and your profit or loss in percent. It comes into your chat only. Without a strategy a short message comes instead, with the button
 [**Create my strategy**](commands.md#strategy)<br>
 Default: `off`

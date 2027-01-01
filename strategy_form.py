@@ -24,7 +24,7 @@ OTHER = 'My other rules'
 OTHER_STORED = 'Other rules'
 HIDDEN_LINE = '#>'   # a comment for an older CaSa
 HIDDEN_HEAD = '#> Kept from Guide and Screening Guide. Other rules in these lines: kept from every AI.'
-# the whole strategy of the user. hidden: the places whose answers only Strategy check and Strategy Builder get; unshared: other rules no AI gets
+# the whole strategy of the user. hidden: the places whose answers only the Strategy Guide gets; unshared: other rules no AI gets
 Own = namedtuple('Own', 'answers hidden shared unshared')
 
 # ── the 24 places ──
@@ -242,6 +242,12 @@ def open_pages(answers):
     return [page.key for page in PAGES.values() if page.level and fits(page, answers) and not answered(page, answers)]
 
 
+def open_points(answers):
+    """(basic questions without an answer, questions with "Not sure yet") as the words for the AI: what the Strategy Guide can offer to talk about."""
+    return ([PAGES[key].label for key in open_pages(answers) if key in BASIC],
+            [place.label for key, place in QUESTIONS.items() if answers.get(key) in ('Not sure', NOT_SURE.text)])
+
+
 # ── the text ──
 def _topics(stored):
     """[(heading, [(word, key)])]: how the answers are written, for people and AIs or for the file."""
@@ -319,13 +325,13 @@ def write(own):
 
 
 def for_ai(own, files=False):
-    """The text an AI gets: Guide and Screening Guide without the hidden answers and without "Not sure yet", which is no rule; files: Strategy check and
-    Strategy Builder with them. Never the unshared text."""
+    """The text an AI gets: Guide and Screening Guide without the hidden answers and without "Not sure yet", which is no rule; files: the Strategy
+    Guide with them. Never the unshared text."""
     return compose({key: answer for key, answer in own.answers.items() if files or (key not in own.hidden and answer not in ('Not sure', NOT_SURE.text))}, own.shared)
 
 
 def access(own):
-    """Who gets what of the strategy, as names for the user: {'all': every AI feature, 'files': only Strategy check and Strategy Builder, 'none': no AI}.
+    """Who gets what of the strategy, as names for the user: {'all': every AI feature, 'files': only the Strategy Guide, 'none': no AI}.
     'answers' stands for the answers that go everywhere."""
     files = list(dict.fromkeys(TOPICS[1].title if place.topic == PRIVATE else place.label for key, place in QUESTIONS.items() if key in own.hidden))
     return {'all': (['answers'] if set(own.answers) - own.hidden else []) + ([OTHER] if own.shared else []), 'files': files, 'none': [OTHER] if own.unshared else []}
@@ -374,7 +380,7 @@ def must_hide(key, answer):
 
 
 def form():
-    """The headings and words as the Strategy Builder has to write them."""
+    """The headings and words as the AI has to write them."""
     return '\n'.join(f'== {title} ==\n' + '\n'.join(f'{word}: ...' for word, _key in places) for title, places in _topics(False))
 
 

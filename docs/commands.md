@@ -56,7 +56,7 @@ Type [`/demo`](#demo) and tap **10 s**. You can also tap **Menu** → `/settings
 | Check, update or restart CaSa | [`/settings`](#settings-1) |
 | Report a problem | [`/report`](#report) |
 
-**Optional AI tools** · [Review my watchlist](#screening-guide) · [Check my strategy](#strategy-check) · [Build a strategy](#strategy-builder) · [Ask about one asset](#ai-guide)
+**Optional AI tools** · [Review my watchlist](#screening-guide) · [Check my strategy](#strategy-guide) · [Ask about one asset](#ai-guide)
 
 ## Analysis
 
@@ -168,7 +168,7 @@ example on a holiday of its exchange.
 **What is worth watching?** An AI app such as ChatGPT or Claude looks at your list with fresh eyes: which assets deserve attention, which can go, and which
 companies you may never have heard of.
 
-*Another question: does my strategy fit my goals and what I hold? That is the [Strategy check](#strategy-check).*
+*Another question: does my strategy fit my goals and what I hold? That is the [Strategy Guide](#strategy-guide).*
 
 **How it works**
 
@@ -494,14 +494,14 @@ How the alarms and the ratings of the Guide did afterwards, on the first day of 
 Tells you that a new version of CaSa is out<br>
 Off: `/update` still shows whether there is a newer version
 
-**Strategy check (File, Beta)**<br>
+**Strategy Guide (File, Beta)**<br>
 The file about your whole list for an AI app, the same as in [`/strategy`](#strategy), on the first day of a month. It
 comes into your chat only; you give it to an AI app yourself. A second row of buttons sets the language of the answer<br>
 Off (the setting at first): the file comes only when you ask for it in `/strategy`
 
 A tap on a message opens it with three choices:
 
-- **On**: with sound. This is the setting until you change it, only the strategy check starts with **Off**.
+- **On**: with sound. This is the setting until you change it, only the Strategy Guide starts with **Off**.
 - **Silent**: the message comes without a sound.
 - **Off**: the message is not sent.
 
@@ -697,8 +697,7 @@ difference in percentage points. The bar is the share now, the upright line your
 - **View my strategy**: everything you have written down
 - **Edit my strategy**: [view or change one answer](#edit-my-strategy)
 - **Continue with optional questions**: goes through what is still open, one question at a time. The button is there as long as a question that fits you has no answer
-- **🤖 Strategy check (File, Beta)**: an AI app checks whether your strategy fits your goals and what you hold ([how it works](#strategy-check))
-- **🤖 Strategy Builder (File, Beta)**: an AI app works one out with you ([how it works](#strategy-builder))
+- **🤖 Strategy Guide (File, Beta)**: an AI app checks your strategy and talks with you about what is still open, if you want ([how it works](#strategy-guide))
 - **⬅ Back**: the menu `/portfolio`
 
 <p align="center">
@@ -714,7 +713,8 @@ The shares come from the last daily analysis. A target or share that is not know
 
 - **Create my strategy**: six questions to tap. Your answers are saved as you go, and you can skip every question
 - **See an example**: a made-up strategy of a beginner. It is no recommendation
-- **Work it out with an AI app**: the [Strategy Builder](#strategy-builder)
+
+After that the [Strategy Guide](#strategy-guide) can look at it, also when you have answered only some of them.
 
 | The six questions | For example |
 |---|---|
@@ -724,6 +724,8 @@ The shares come from the last daily analysis. A target or share that is not know
 | **Loss I can afford** | Up to 25 % of what I invest |
 | **Savings plan** | Every month |
 | **Time I want to spend** | As little as possible |
+
+A question is not clear? **ℹ️ This question explained** below it opens [a simple explanation with an example](strategy-questions.md).
 
 After the sixth question your basic strategy is ready and you can stop. **Continue with optional questions** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
 
@@ -773,15 +775,15 @@ These are rules for you and the AI. CaSa sells nothing and sets no alarm from th
 **AI access**, always on the first page of `/strategy`, says who gets which part when you start an AI feature:
 
 - 🟢 **All AI features you start**: these answers also go into the Guide and the Screening Guide
-- 🟡 **Only Strategy check and Strategy Builder**: these answers never go into the Guide and the Screening Guide
+- 🟡 **Only the Strategy Guide**: these answers never go into the Guide and the Screening Guide
 - 🔴 **Guide and Screening Guide: none of your rules**: they answer without them
 - 🔒 **No AI**: your own text under **My other rules** that you have not shared. After an update from a version without these questions your old text stands here until you share it
 
 When you have not shared your **My other rules**, CaSa says so again before every Guide and Screening Guide.
 
-**Who gets what** (each only when you start it, or switched on the check once a month)
+**Who gets what** (each only when you start it, or switched on the Strategy Guide once a month)
 
-| | Guide, Screening Guide | Strategy check, Strategy Builder |
+| | Guide, Screening Guide | Strategy Guide |
 |---|:---:|:---:|
 | **My financial situation** | No | Yes |
 | All other answers | Yes | Yes |
@@ -805,7 +807,9 @@ English and German words and can miss one.
 **Risk profile** (under **How I handle risk**) opens three profiles: cautious, balanced, risk-taking, each with an example. Tap one to choose it, **No profile** removes
 it. CaSa never chooses one from your answers. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
-#### Strategy check
+<a id="strategy-check"></a>
+
+#### Strategy Guide
 
 **Does my strategy fit my goals and what I hold?** An AI app such as ChatGPT or Claude compares your rules, your targets and what you hold. It looks for things that are easy to miss, for example a company you own twice: as a share and
 inside a fund.
@@ -814,9 +818,9 @@ inside a fund.
 
 **How it works**
 
-You need an answer, a target or shared **My other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Start with the [Strategy Builder](#strategy-builder).
+You need an answer, a target or shared **My other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Tap **Create my strategy** first and answer at least one question.
 
-1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy check (File, Beta)**
+1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy Guide (File, Beta)**
 2. Read the notice. If you agree, tap **Yes, in English** or **Yes, in German**. The file comes after a few minutes
 3. Tap the short sentence below the file. That copies it
 4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the answer
@@ -830,7 +834,7 @@ You need an answer, a target or shared **My other rules** in `/strategy`, and an
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="dark/figures/strategy_check.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="figures/strategy_check.png">
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/strategy_check.gif">
-    <img src="figures/strategy_check.gif" width="480" alt="Send /strategy, tap Strategy check, read the notice and choose Yes in your language. Copy the short sentence, share the file and send both with the web search on">
+    <img src="figures/strategy_check.gif" width="480" alt="Send /strategy, tap Strategy Guide, read the notice and choose Yes in your language. Copy the short sentence, share the file and send both with the web search on">
   </picture>
 </p>
 
@@ -876,7 +880,7 @@ A strong reason for a change:
 
 - **Check it yourself.** An AI can calculate wrongly, overlook something or advise a change too easily. Compare the figures, open the sources, and ask a second AI before a larger change.
 - **You decide.** This is no investment advice. If you are not convinced, keep your strategy. When much is at stake, ask a licensed adviser.
-- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under **My financial situation**, **My other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under **My financial situation**, which basic questions are open, **My other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
 
 More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
@@ -894,21 +898,19 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
 </details>
 
-#### Strategy Builder
+<a id="strategy-builder"></a>
 
-The **🤖 Strategy Builder (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
-written something already, the AI completes it: it asks only what is missing or contradicts itself. It is asked to keep your answers word for word, to translate nothing, and to name improvements
-separately, so that you can choose each one. CaSa does not rely on that and [asks you about each change](#proposed-changes).
+**When something is still open**
 
-This is no investment advice. Treat the result as a draft: [What to know about AI answers](#what-to-know-about-ai-answers).
+You do not need a finished strategy: one answer is enough. CaSa writes into the file which of the six basic questions are open, where you chose "Not sure yet", and whether you have targets.
 
-1. Send the file to your AI app as above. The AI first asks whether you want to write or to speak. Then it asks a few short questions, one
-   at a time, for example what the money is for, when you need it and how large a fall you can bear. "I don't know" is a good answer. It does not ask
-   for amounts.
-2. Then it makes a simple proposal in two steps: first how the money is divided, why, and what a bad year would cost; then how you buy, sell and look after it.
-   You can agree, change something or ask for more detail.
-3. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
-4. Then send the block `/strategy …`. CaSa first asks about each proposed change, then shows what is new; **✅ Save** saves it, **✖ Cancel** changes nothing.
+1. The AI first checks what is there. Then it names what is open and offers to talk about it. That is voluntary, and the points can stay open
+2. When you say yes, it asks one question at a time and nothing you have answered already. "I don't know" is a good answer. It does not ask for amounts of money
+3. When you want to talk about dividing your money, it shows two or three variants, each with its advantage, its drawback and what would be left after an assumed fall, for example when shares lose half. That is an example and no forecast, and it can get worse.
+   The AI is asked to prefer none of them: you choose, mix them or leave it open
+4. At the end you get the message for CaSa
+
+**Having no targets is no mistake.** When you have answered everything, the file holds nothing about such a talk.
 
 <a id="proposed-changes"></a>
 
@@ -919,16 +921,15 @@ for your targets, your risk profile and shared **My other rules**. Answers the b
 /strategy
 Risk profile: balanced
 Targets: VWCE.DE 90, IBM 5
-Rules:
+Changes:
 == My basic strategy ==
-My goal: Save for retirement
 Time horizon: In over 15 years
 Savings plan: Every month, always into the world ETF.
 END
 ```
 
-The words `Risk profile`, `Targets`, `Rules` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit my strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **My other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
-ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File, Beta)** checks this strategy.
+The words `Risk profile`, `Targets`, `Changes` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit my strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **My other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).
 
@@ -1098,7 +1099,7 @@ CaSa sends a file only to your own chat. When you upload it, the provider of the
 or loss and your strategy. With **Guide (API)**, CaSa sends the request to Anthropic. What each one holds: [Privacy](../PRIVACY.md#the-guide-and-ai-services).
 
 **What does "Yes" do?**<br>
-It starts only this one request. CaSa does not save that you agreed and asks again next time. The strategy check that comes once a month brings the notice in its
+It starts only this one request. CaSa does not save that you agreed and asks again next time. The Strategy Guide that comes once a month brings the notice in its
 message, without a question: nobody taps, and nothing goes to an AI.
 
 ### 🤖 Guide (File)
@@ -1442,7 +1443,7 @@ Two buttons below the status:
 **Configuration**
 
 **Settings**<br>
-Every value of `config.ini` that CaSa reads, with the same rules as at the start: Telegram, privacy, reports, language of the strategy check, dark mode, features in test. A misspelled name of a setting is not noticed: CaSa then uses the default
+Every value of `config.ini` that CaSa reads, with the same rules as at the start: Telegram, privacy, reports, language of the Strategy Guide, dark mode, features in test. A misspelled name of a setting is not noticed: CaSa then uses the default
 
 **Alerts and schedules**<br>
 The alarm limits, the signals in `[alerts]` and every time in `[schedule]`

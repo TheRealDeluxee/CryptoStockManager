@@ -2641,10 +2641,10 @@ def no_screening():
 
 NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
-# the Strategy check without a strategy (the user, 29/12/2026)
-NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Six short questions are enough to begin.'
+# the Strategy Guide without a strategy (the user, 29/12/2026)
+NO_STRATEGY = 'You have no strategy yet, so the Strategy Guide has nothing to look at. Six short questions are enough to begin.'
 NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under My other rules, and only you decide whether an AI may get it. '
-              'So the Strategy check has nothing to check.')
+              'So the Strategy Guide has nothing to look at.')
 NOT_SHARED_BUTTONS = [[('My other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
 STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under My other rules. Please look at it once and decide: '
                       'without your OK the Guide answers without these rules.')
@@ -3455,7 +3455,7 @@ REPORTS = {
     'update_note': ('Update note', 'tells you that a new version of CaSa is out',
                     'update_check', 'CaSa looks for one every day at {time}', 'CaSa looks for one every day',
                     'Off: /update still shows whether there is a newer version.'),
-    'strategy_check': ('Strategy check (File, Beta)', 'one file about your whole list for an AI app, the same as in /strategy',
+    'strategy_check': ('Strategy Guide (File, Beta)', 'one file about your whole list for an AI app, the same as in /strategy',
                        'evening_summary', 'on the first day of a month after {time}', 'on the first day of a month',
                        'Off: the file comes only when you ask for it in /strategy.'),
 }
@@ -3477,7 +3477,7 @@ def reports_section():
 
 def read_reports(path='config.ini', problems=None):
     """config.ini [reports]: {key: 'on', 'silent' or 'off'} for every regular message. A missing section or line
-    is on, as before this setting existed (the strategy check: off, REPORT_DEFAULTS). A value that is none of the three
+    is on, as before this setting existed (the Strategy Guide: off, REPORT_DEFAULTS). A value that is none of the three
     counts as the default too (a message too many is the smaller mistake) and is named in problems (a list, without the value: no line of config.ini is
     quoted): one wrong line never changes the others."""
     config = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=('#', ';'))
@@ -3515,7 +3515,7 @@ def read_review_language(path='config.ini', problems=None):
 
 
 def set_review_language(language, path='config.ini'):
-    """The language of the AI's answer for the monthly strategy check (config.ini [reports])."""
+    """The language of the AI's answer for the monthly Strategy Guide (config.ini [reports])."""
     if language not in REVIEW_LANGUAGES:
         raise ValueError(f"Unknown language '{language}'.")
     _set_line('reports', reports_section(), 'strategy_check_language', language, path)
@@ -3879,7 +3879,7 @@ def check_config(path='config.ini'):
         (settings, 'Telegram', read_telegram, 'Enter token and the id of your private chat in config.ini. Without them CaSa cannot start again.', True),
         (settings, 'Privacy', read_privacy, 'Use yes or no, or tap /settings → Privacy. Until then your amounts are hidden.', False),
         (settings, 'Reports', read_reports, 'Choose it in /notifications → Reports.', False),
-        (settings, 'Strategy check', language, 'Use en or de. Until then it is English.', False),
+        (settings, 'Strategy Guide', language, 'Use en or de. Until then it is English.', False),
         (settings, 'Dark mode', read_picture_mode, 'Tap Dark mode or Light mode in /settings.', False),
         (settings, 'Features in test', read_beta, f'Use yes or no. {_THEN_RESTART}', True),
         (alerts, 'Alarm limits', read_alert_limits, f'Enter a number as in the example. {_THEN_RESTART}', True),

@@ -11,6 +11,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Added
 
+- **Strategy Guide (File, Beta)** in `/strategy` replaces Strategy check and Strategy Builder. An AI app checks your strategy, and keeping it stays the normal case. When something is still open, it offers to talk about it, one question at a time. That is voluntary
+- **Dividing your money:** if you want to talk about it, the AI shows two or three variants with advantage, drawback and what an assumed fall would cost, and is asked to prefer none
+- **Every question of the strategy has a link** to [a simple explanation with an example](docs/strategy-questions.md)
 - **A strategy without writing a sentence:** `/strategy` asks six questions to tap, and after them your basic strategy is ready. More questions are optional and come only when they fit what you invest in
 - **Several answers and your own words:** tick what applies and add a **Custom answer** if you like. Answers that contradict each other cannot be ticked together
 - **Loss budget per purchase** stands within **How I limit losses** and stays a limit of its own beside the loss limit and the largest position
@@ -24,7 +27,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Fixed
 
-- **AI access** said "Strategy not shared with AI" when you had answered only the questions on your reserves and loans, although Strategy check and Strategy Builder get these answers
+- **AI access** said "Strategy not shared with AI" when you had answered only the questions on your reserves and loans, although the AI that checks your strategy gets these answers
 - An answer you have hidden by hand with `#>` in `strategy.txt` stays hidden when you change it
 
 ## [0.1.48b3] – 2027-01-01 (beta)

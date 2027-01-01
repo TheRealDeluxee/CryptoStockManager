@@ -209,7 +209,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
 - Strategy in questions (01/01/2027): `strategy_form.py` holds the 24 places of an answer (`QUESTIONS`: `stored` is the word in the file, the same as in 0.1.48b3, `label` the word for people and AIs) and the 17 pages with one detail that ask for them (`PAGES`: level 1 to 3, options, `one_of` and `clash` for answers that contradict each other, `only` for stocks or crypto), `parse` / `compose` (text of `[strategy]` <-> answers and other rules) and `for_ai` (what an AI gets: no other rules
   the user has not shared, and My financial situation (stored as Financial safety) only with `files=True`, for the two strategy files). `cl.read_own` gives all of it as `sf.Own`; what is kept back stands in lines with `#>`, `cl.protect_strategy` moves unshared text at the start and before a change of the version. `cl.set_answers` writes them, `cl.save_strategy` takes a block with `Rules:` or `Changes:`; answers it does not name stay. Before that `cl.strategy_changes` lists what it would change, the bot asks about each (`_strategy_change_view`, `strat|+block|keep or take|<step>|<number>`) and `cl.strategy_block_for` takes out what was kept.
   Bot: `strat|+p|<page>[|<number of an option, own, noown, only, both, keep, save, del, delete, skip, prev, back>[|<number>]]` (`_cb_strategy_page`, the state in `user_data['strategy']`), `+q|0` (guided path, `_next_page` takes the next open page that fits), `+q|more`, `+g|<topic>`, `+text` (Edit my strategy), `+other`, `+targets`, `+full`, `+example`; the buttons of 0.1.48b3 (`+a`, `+q|n|x`, `+adv`) still open a fitting page.
-  Strategy Builder: `main.develop_task(again=True)` completes a strategy that is there (`DEVELOP_KNOWN`, `DEVELOP_RESULT`). AI access: `sf.access`, shown by `_ai_access` and `_no_rules_note`.
+  Every question ends with `func.question_help(key)`, its part of `docs/strategy-questions.md` (place `q-<key>`). AI access: `sf.access`, shown by `_ai_access` and `_no_rules_note`.
 - Reports (`config.ini [reports]`, 25/12/2026): the four messages that come by the schedule alone, each on, silent
   or off. `cl.REPORTS` (key, name, what it holds, the key of its time), `read_reports` (a missing line or a wrong
   value is on; wrong values go to `problems` without the value), `set_report` (through `_set_line`, which also
@@ -218,10 +218,10 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `send_journal_report(scheduled)`, `send_trading_result`, `check_for_update(manual=False)`. "Silent" is
   `silent=True` in `func.pushover`, `pushover_album` and `pushover_image`, which becomes `disable_notification` in
   the bot (`_send_text`, `_send_album`). The page in the bot: `_reports_view`, `_report_detail`, `_cb_reports`.
-- Strategy check (File) (25/12/2026): `strat|+file` (page), `strat|+file|<language>` -> command `strategy_file` ->
+- Strategy Guide (File) (25/12/2026 as Strategy check; 01/01/2027 joined with the Strategy Builder, whose old button `strat|+define` opens the same page): `strat|+file` (page), `strat|+file|<language>` -> command `strategy_file` ->
   `start_strategy_review` (reads the files, builds the header with `review_header`, keeps the job in `self.review`, in memory only). The main
   loop calls `strategy_review_step` once per turn: one `_daily_analysis` (about 5 seconds) and `review_row` per asset, at the end
-  `review_request` and `func.pushover_file`. The task is `REVIEW_TASK`; it is not part of `ai_prompt.txt`.
+  `review_request` and `func.pushover_file`. The task is `strategy_task(gaps)`: `REVIEW_TASK`, and `OPEN_TASK` only when `open_points` finds something open; it is not part of `ai_prompt.txt`.
   Monthly (`[reports] strategy_check`, default off, `cl.REPORT_DEFAULTS`): the evening run of `send_summary` on the 1st calls
   `monthly_strategy_check`, also when the summary is off; the language is `strategy_check_language` (`rep|strategy_check|<language>`).
 - Assets in the bot (25/12/2026): several symbols go through `_assets_check` (each with `_asset_look`, one that fails is

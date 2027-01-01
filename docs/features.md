@@ -259,9 +259,9 @@ How: `/strategy` → Edit my strategy
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
 How: your rules or targets in `/strategy`
 
-**Strategy check**<br>
-One file about your whole list for an AI app: it checks whether your strategy, your targets and what you hold fit together, and is asked to advise a change only for a strong reason. With the **Strategy Builder (File, Beta)** the AI works one out with you, question by question. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy check (File, Beta). A new strategy: `/strategy` → 🤖 Strategy Builder (File, Beta). The check also once a month by itself: `/notifications` → Reports
+**Strategy Guide**<br>
+One file about your whole list for an AI app: it checks whether your strategy, your targets and what you hold fit together, and is asked to advise a change only for a strong reason. When something is still open, it offers to talk about it, one question at a time. You decide what changes<br>
+How: `/strategy` → 🤖 Strategy Guide (File, Beta). Also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile ([what it means](glossary.md#risk-profile))<br>
