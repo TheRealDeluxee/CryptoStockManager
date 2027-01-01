@@ -1887,8 +1887,9 @@ JOURNAL_PAGE, JOURNAL_LAST = 10, 50   # alarms on one page, alarms behind "Show 
 
 
 def _journal_view(kind, page, start, end, since, until):
-    """Text (HTML) and buttons of the alarm list, the newest first. kind 'new': the rows start to end of the journal, those of one evening
-    message (from since to until); 'all': the last JOURNAL_LAST. Every button carries these numbers, so nothing is kept in memory."""
+    """(entries of the table, its title, its sources, text in HTML, buttons) of the alarm list, the newest first. kind 'new': the rows start to
+    end of the journal, those of one evening message (from since to until); 'all': the last JOURNAL_LAST. Every button carries these
+    numbers, so nothing is kept in memory. Without an alarm there is no table, only the text."""
     rows = cl.read_journal()
     shown = (rows[-JOURNAL_LAST:] if kind == 'all' else rows[start:end])[::-1]
     pages = max(1, -(-len(shown) // JOURNAL_PAGE))
@@ -1899,30 +1900,53 @@ def _journal_view(kind, page, start, end, since, until):
     else:
         about = (count if shown else 'No new alarms') + f' · {datetime.fromtimestamp(since):%d/%m %H:%M} – {datetime.fromtimestamp(until):%d/%m %H:%M}'
     part = shown[page * JOURNAL_PAGE:(page + 1) * JOURNAL_PAGE]
-    head = f'<b>📔 Alarm Journal</b>\n{about}' + (f'\nPage {page + 1} of {pages}' if pages > 1 else '')
-    text = '\n\n'.join([head, *map(cl.journal_entry, part), ds.below(func.ALARM_LIST_HELP, cl.journal_sources(part, 'price'))])
+    sources = cl.journal_sources(part, 'price')
+    head = ('' if part else '<b>📔 Alarm Journal</b>\n') + about + (f'\nPage {page + 1} of {pages}' if pages > 1 else '')
+    text = f'{head}\n{ds.below(func.ALARM_LIST_HELP, sources)}'
+    title = 'Alarm Journal' + (f' · {len(shown)} new' if kind == 'new' else '')
 
     def button(label, kind, page):
         return InlineKeyboardButton(label, callback_data=f'jrn|{kind}|{page}|{start}|{end}|{since}|{until}')
     turn = ([button('Newer', kind, page - 1)] if page else []) + ([button('Older', kind, page + 1)] if page < pages - 1 else [])
-    last = [button('⬅ Back', 'new', 0)] if kind == 'all' else [button('Show all', 'all', 0)] if len(rows) > len(shown) else []
-    return text, InlineKeyboardMarkup([row for row in (turn, last) if row])
+    # Back leads to the new ones; without any there is no table to go back to
+    last = ([button('⬅ Back', 'new', 0)] if end > start else []) if kind == 'all' else [button('Show all', 'all', 0)] if len(rows) > len(shown) else []
+    return [cl.journal_entry(row) for row in part], title, sources, text, InlineKeyboardMarkup([row for row in (turn, last) if row])
 
 
 async def _cb_journal(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # "Alarm Journal" below the evening message: the list comes as a message of its own; its buttons turn the pages in that message
+    # "Alarm Journal" below the evening message: the table comes as a message of its own; its buttons turn the pages in that message
     query = update.callback_query
     await query.answer()
     if not _authorized(update, context.application.bot_data['chat_id']):
         return
     _, kind, *numbers = query.data.split('|')
     try:
-        text, keyboard = _journal_view('new' if kind == 'open' else kind, *map(int, numbers))
+        entries, title, sources, text, keyboard = _journal_view('new' if kind == 'open' else kind, *map(int, numbers))
     except (OSError, ValueError) as error:
         func.log_print(f'Alarm journal not shown: {error}', 'WARN')
-        text, keyboard = f'The alarm journal cannot be shown: {html.escape(_safe(cl.file_error_text(error)))}\nNew alarms still come. What to do: look at /status.', None
-    send = query.message.reply_text if kind == 'open' else query.edit_message_text
-    await send(text, reply_markup=keyboard, **_QUESTION_FORM)
+        entries, keyboard = [], None
+        text = f'The alarm journal cannot be shown: {html.escape(_safe(cl.file_error_text(error)))}\nNew alarms still come. What to do: look at /status.'
+    if not entries:   # a message with a picture cannot become a text: always a new one
+        await query.message.reply_text(text, reply_markup=keyboard, **_QUESTION_FORM)
+        return
+    path = os.path.join(tempfile.gettempdir(), f'casa_journal_{os.getpid()}.png')
+    try:
+        try:
+            cl.use_picture_mode()   # this process draws for itself
+            await asyncio.to_thread(func.create_journal_image, entries, path, title, sources)
+        except Exception as error:   # drawing must not leave the tap without an answer
+            func.log_print(f'Alarm journal not drawn: {_safe(error)}', 'WARN')
+            await query.message.reply_text('The table of the alarm journal could not be drawn. New alarms still come. What to do: tap the button again; '
+                                           'if it stays, send /report.')
+            return
+        with open(path, 'rb') as photo:
+            if kind == 'open':
+                await query.message.reply_photo(photo=photo, caption=text, parse_mode='HTML', reply_markup=keyboard)
+            else:   # also turns a list of 0.1.48b2, a text, into the table
+                await query.edit_message_media(InputMediaPhoto(photo, caption=text, parse_mode='HTML'), reply_markup=keyboard)
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
 
 
 def _screening_file_view():

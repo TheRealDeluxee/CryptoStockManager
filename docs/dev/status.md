@@ -1,9 +1,12 @@
 # Status
 
-Update this file when a task ends or the plan changes. Last update: 30/12/2026.
+Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
 ## New since beta 0.1.48b2 (not released)
 
+- **Alarm Journal as a table with trigger and time** (01/01/2027, the user's wish and "Ja"): `func.create_journal_image`, `cl.journal_entry`, `cl.journal_sent`, `telegram_bot._journal_view`, `_cb_journal` (pages turn with `edit_message_media`, which also turns
+  an old text list into the table). `alarm_journal.csv` keeps its columns, because CaSa up to 0.1.48b2 refuses unknown ones: the trigger stands behind the name in `alarm` ("Loss limit: Total P&L ..."), the day of sending before the time in `time`. What an older version does with
+  such a row: the report and the results work as before; only 0.1.48b2 without its mark of the last evening does not count it as new. Picture on the page: private `draw_journal.py`. Tests: `tests/test_alarm_list.py`. Not seen in the real Telegram.
 - **"Record full sale" behind Sell** (30/12/2026, the user's idea): no longer on the page Transactions and in `/record`, but below the question for the amount (`_amount_keyboard`, `tr|full`), also after Record sell below an alert or a Guide answer. The full sale itself (`_cmd_sellall`), the button below plan alerts and old buttons (`rec|sellall`) are unchanged.
 - **Transactions: "History by asset" instead of "One asset"** (30/12/2026, the user's word): button, the sentence above it and the question after it ("Transactions of which asset?"); only words.
 

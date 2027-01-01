@@ -1472,23 +1472,22 @@ and the button [Alarm Journal](#the-button-alarm-journal). The values come from 
 ### The button Alarm Journal
 
 **📔 Alarm Journal (3 new)** says how many alarms came since the last evening message. Without a new one the number is left out. A tap
-sends the list as a new message, the newest first:
+sends them as a table in a new message, the newest first. An example with invented assets:
 
-```text
-📔 Alarm Journal
-2 new alarms ·
-29/12 19:00 – 30/12 19:00
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark/figures/alarm_journal.png">
+  <img src="figures/alarm_journal.png" width="480" alt="Alarm Journal with three alarms: name and kind of alarm, what triggered it, the price at the alarm, day and time of sending. The oldest one has no trigger and no time">
+</picture>
 
-Example Software · Oversold
-29/12/2026 · 182.30 €
-
-Bitcoin · Cross-EMA Sell
-30/12/2026 · 71,660 € · hourly
-```
-
-- **Each alarm has its own entry**, also when one asset had several. Infos are not in the journal, so they do not count here
-- **The date** is the day of the price. Most alarms look at the last finished trading day, so an alarm of this morning can show the date of yesterday
-- **The price** is the price in euro at the alarm, not the price of now. `hourly`: the alarm came from the hourly analysis
+- **Each alarm has its own line**, also when one asset had several. Infos are not in the journal, so they do not count here
+- **Name:** the asset, below it the kind of alarm. `hourly`: the alarm came from the hourly analysis
+- **Trigger:** what set off the alarm, in the words of its message. For the Loss limit this is your profit or loss in percent at that time and your
+  limit. It also stands there when **Privacy** hides the amounts: it is a percentage, no amount
+- **Price at alarm:** the price in euro at the alarm, not the price of now. Most alarms look at the close of the last finished trading day, so an
+  alarm of this morning shows the close of the day before
+- **Sent:** the day and the time CaSa recorded the alarm, right after handing its message to Telegram
+- **Alarms of version 0.1.48b2 and before** have a `–` as their trigger and no time: CaSa did not store the trigger and the day of sending then. Their
+  day is the day of the price
 - **Show all** shows the last 50 alarms, ten on a page. **Newer** and **Older** turn the pages, **Back** leads to the new ones
 - **What counts as new:** the alarms after the last evening message that reached Telegram. When a message does not arrive, its alarms
   count again the next evening. The first time it is the last 24 hours

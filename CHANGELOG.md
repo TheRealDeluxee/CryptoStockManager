@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ### Changed
 
+- **Alarm Journal:** the list is now a table in the look of the other pictures, with the **trigger** of each alarm and the **day and time** it was sent. Alarms from before this version have no trigger and no time, because CaSa did not store them. For the Loss limit the trigger holds your profit or loss in percent, also in `alarm_journal.csv`
 - **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
 - **Record full sale** now stands behind **Sell**: choose the asset, then type the amount or tap **Record full sale**. Typing `/record sellall` and the button below some plan alerts work as before
 

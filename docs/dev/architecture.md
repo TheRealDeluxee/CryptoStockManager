@@ -125,7 +125,7 @@ Developer notes. File overview for users: [project-structure.md](../project-stru
   `statement_ebitda` and `_change_since`) and builds the rows,
   the sentence and the AI line (with
   `implied_growth` + `base_rate` -> `implied_text`, `lynch_type`).
-- Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, table image.
+- Images: charts, `create_pnl_image`, `create_pnl_chart`, `create_transactions_image`, `create_journal_image`, table image.
 - Claude API: `claude()`, `claude_usage_text`.
 - Risk and mood (20/12/2026): `long_prices` (Yahoo, 10 years requested, the last six kept: daily closes in EUR,
   finished days, no filler rows; crypto only with `YAHOO_CRYPTO`; kept a day), `risk_figures`,

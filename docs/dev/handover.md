@@ -3,7 +3,7 @@
 Read this first; overwrite it at the end of a session. About 80 lines are the aim; an open point leaves only when it is proven done, dropped by the
 user, or in another file that stays (name file and heading). History: `CHANGELOG.md`. Details: [status.md](status.md) (state),
 [decisions.md](decisions.md) (why), [backtesting.md](backtesting.md) (tests), [architecture.md](architecture.md) (where things are). Nothing
-personal here (holdings, names, amounts): the repo is public. Last update: 30/12/2026.
+personal here (holdings, names, amounts): the repo is public. Last update: 01/01/2027.
 
 ## 1. Goal
 
@@ -17,6 +17,8 @@ personal here (holdings, names, amounts): the repo is public. Last update: 30/12
 - **Beta 0.1.48b1** (30/12/2026, the user's "Yes, 0.1.48b1"; status.md, first entries): Strategy check without a strategy, Guide texts (sell zone without holdings, short note and 5-year reason), Privacy page names the missing end-to-end encryption. To see: a real
   Guide answer with the new texts, the message with the button for the Strategy Builder and the Privacy page on the phone.
 - **Button Alarm Journal below the evening message** (30/12/2026, status.md, first entry): in beta 0.1.48b2. To see on the phone: two pictures with one sound, the button, the list, Show all.
+- **Alarm Journal as a table with trigger and time** (01/01/2027, status.md, first entry): pushed, comes with the next beta. To see on the phone: the table, Show all, Older, Back, and the first new alarm with its trigger.
+- **Loss limit comes again after a tiny recovery** (01/01/2027, the user asked "too often?"): proposed is a comparison of today's rule with "again only after a recovery of one point above the limit"; waits for the user's word, nothing built.
 - **Button "History by asset"** below the transactions, **"Record full sale" behind Sell** (30/12/2026, status.md, first entries): pushed, comes with the next beta.
 - **Comparison page** (30/12/2026): short, by task, a part on privacy, grades and functions as a picture (private `draw_comparison.py`). The grades are the old ones, no overall grade.
 - **AI, robots and automation as a risk rule in the AI requests** (30/12/2026): tested on twelve answers, not recommended, nothing changed (`evals/technology_change/plan.md`, local). When an answer misses such a risk: ask on in the chat.

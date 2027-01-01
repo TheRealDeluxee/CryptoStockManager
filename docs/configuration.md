@@ -1206,7 +1206,7 @@ overwritten.
 
 ### alarm_journal.csv (created automatically)
 
-Every sent alarm is recorded with date, asset, alarm, price and Chart Activity, the same alarm of the same asset, period
+Every sent alarm is recorded with date, asset, alarm, trigger, price and Chart Activity, the same alarm of the same asset, period
 and day once. The button [Alarm Journal](alerts.md#the-button-alarm-journal) below the evening message lists them. This shows over time whether the alarms also work on new data and not only in the backtest. On the
 1st of each month the report comes at the time of the evening summary (silent or off: `/notifications` → **Reports**):
 
@@ -1228,6 +1228,10 @@ Average change compared with the market after 0.2 % costs, in percentage points.
 Activity>6 and Oversold recorded by a version before 0.1.42. Their rules were different, so they have a line of their own
 
 Conclusions only from about 30 weeks with a result per alarm. The file is private and not part of the repository.
+
+`date` is the day of the price, `time` the day and the time the alarm was sent. The trigger stands behind the name in the column `alarm`, for the Loss
+limit with your profit or loss in percent. Rows of version 0.1.48b2 and before have only the time and no trigger. An older version of CaSa still reads
+the file.
 
 <details>
 <summary>How the results are filled in</summary>

@@ -53,7 +53,7 @@ Kept until: you delete it
 File: `planalert.ini`, `events.ini`, `strategy.txt`<br>
 Kept until: you delete them
 
-**A record of sent alarms and Guide ratings, with prices, whether you held the asset, the stop of your plan, and the Guide's reason when it suggested no plan**<br>
+**A record of sent alarms and Guide ratings, with prices, the trigger of each alarm (for the Loss limit your profit or loss in percent), whether you held the asset, the stop of your plan, and the Guide's reason when it suggested no plan**<br>
 File: `alarm_journal.csv`, `guide_journal.csv`, `strategy_fit.json` (the last strategy fit per company)<br>
 Kept until: you delete them
 

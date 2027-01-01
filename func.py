@@ -14,6 +14,7 @@ import logging
 import re
 import socket
 import subprocess
+import textwrap
 import traceback
 import urllib.parse
 import uuid
@@ -6099,7 +6100,7 @@ def alarm(df, symbol, watch_list, current_profit_pct, amount_older_than_one_year
         elif kind == 'info':
             create_info(code, title, value, note)
         if code in alarms:   # for the message of several signals (alarm_messages)
-            alarms[code].update(side=buy_sell, note=note, period=data_type)
+            alarms[code].update(side=buy_sell, note=note, period=data_type, reason=title)   # reason: for the journal
 
     # Signals for all assets with 1 in assets.ini, also watched ones you do not own yet (sell: only your own,
     # see emit).
@@ -6768,6 +6769,33 @@ def create_transactions_image(rows, output_path, title='', subtitle=''):
         unit_price = row.get('price') or (row['amount'] / row['qty'] if row['qty'] else 0.0)
         ax.text(col['unit'][0], y, format_euro(unit_price), fontsize=S.small, color=GREY, ha='right', va='center')
 
+    style.save(fig, output_path)
+
+
+def create_journal_image(entries, output_path, title, sources=()):
+    """The Alarm Journal as a table. entries: cl.journal_entry, in the order of the table. Without a time the day stands in the middle."""
+    c, S = style.colours(), style.SIZE
+    at = {'trigger': 0.37, 'price': 0.84}
+    fig, ax, top = style.table(len(entries), title, [(0, 'left', 'Name'), (at['trigger'], 'left', 'Trigger'), (at['price'], 'right', 'Price at alarm'),
+                                                     (1, 'right', 'Sent')], sources=ds.for_picture(sources))
+    edge = ax.transData.transform((at['trigger'], 0))[0] - 14
+
+    def cell(x, y, text, size=S.body, color=c.ink, align='left', weight='normal'):
+        return ax.text(x, y, text, fontsize=size, color=color, fontweight=weight, ha=align, va='center', parse_math=False)
+
+    for i, (name, alarm, trigger, price, day, time) in enumerate(entries):
+        y = top + i + 0.5
+        if i:
+            style.rule(ax, y - 0.5)
+        style.fit(cell(0, y - 0.17, name, S.name, weight='bold'), edge)
+        style.fit(cell(0, y + 0.2, alarm, S.small, c.muted), edge)
+        words = re.sub(r'(?<!\S)-(?=\d)', '\u2212', trigger)   # a minus, not the hyphen of "12-day"
+        words = words.replace(' %', '\u00a0%').replace('< ', '<\u00a0').replace('> ', '>\u00a0')   # a limit stays on one line
+        cell(at['trigger'], y, '\n'.join(textwrap.wrap(words, 30, max_lines=2, placeholder=' …')))
+        cell(at['price'], y, price, align='right')
+        cell(1, y - 0.17 * bool(time), day, align='right')
+        if time:
+            cell(1, y + 0.2, time, S.small, c.muted, 'right')
     style.save(fig, output_path)
 
 

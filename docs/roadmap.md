@@ -230,8 +230,8 @@ Ideas that are only built when a test or a precondition allows it.
   after them.
 - [x] **One message for several signals:** what one analysis finds for the same asset comes in one message, alarms first. The Loss limit
   stays a message of its own.
-- [x] **Alarm Journal below the evening message:** a button says how many alarms are new since the evening before and lists them;
-  **Show all** shows the last 50.
+- [x] **Alarm Journal below the evening message:** a button says how many alarms are new since the evening before and shows them as
+  a table with trigger, price and time; **Show all** shows the last 50.
 - [x] **Delete dates directly in Telegram:** remove entries from `events.ini` via chat.
 
 **Data and risk**

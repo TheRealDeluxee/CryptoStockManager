@@ -4078,9 +4078,20 @@ def _journal_key(row):
     return '|'.join(row.get(column) or '' for column in ('date', 'type', 'symbol', 'code', 'period'))
 
 
+def journal_sent(row):
+    """Day and time an alarm was sent, None for a row of 0.1.48b2 and before: it holds only the time, and its date is the day of the price."""
+    try:
+        return datetime.strptime(row.get('time') or '', '%d/%m/%Y %H:%M')
+    except ValueError:
+        return None
+
+
 def _in_last_day(row, now):
-    """Whether a row was recorded in the last 24 hours. The journal holds the time of the entry, but the day of the price (for most
+    """Whether a row was recorded in the last 24 hours. A row of 0.1.48b2 and before holds the time of the entry, but the day of the price (for most
     alarms the last finished day): so the day may be the one before, for a stock the last weekday before. In doubt yes."""
+    sent = journal_sent(row)
+    if sent:
+        return sent > now - timedelta(days=1)
     try:
         day = datetime.strptime(row['date'] or '', '%d/%m/%Y').date()
         entry = datetime.combine(now.date(), datetime.strptime(row['time'] or '', '%H:%M').time())
@@ -4111,28 +4122,34 @@ def journal_news(mark=None, now=None, path=JOURNAL_PATH):
 
 
 def journal_entry(row):
-    """Two lines (HTML) for one alarm in the list: name and alarm, day and price in euro. Nothing about a position."""
+    """One alarm for the table (func.create_journal_image): (name, alarm, trigger, price, day, time), all as text. A row of 0.1.48b2 and before
+    has no trigger, and only the day of its price without a time. About a position only the percentage in the trigger of the Loss limit."""
     try:
         price = float(row.get('price') or '')
         price = f'{price:,.0f} €' if price >= 10000 else func.format_euro(price) if price >= 1 else f'{price:.4g} €'   # 6 digits are stored
     except ValueError:
         price = '–'
-    name = html.escape(row.get('name') or row.get('symbol') or '–')
+    alarm, _, trigger = (row.get('alarm') or '–').partition(': ')
     hourly = ' · hourly' if (row.get('period') or '').endswith('h') else ''
-    return f"<b>{name}</b> · {html.escape(row.get('alarm') or '–')}\n{html.escape(row.get('date') or '–')} · {price}{hourly}"
+    sent = journal_sent(row)
+    day, time = (f'{sent:%d/%m}', f'{sent:%H:%M}') if sent else ((row.get('date') or '–')[:5], '')
+    return row.get('name') or row.get('symbol') or '–', alarm + hourly, trigger or '–', price, day, time
 
 
-def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH):
+def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH, trigger=''):
     """Record one sent alarm (the market to compare with is looked up with the first result). The same alarm of
-    the same asset, period and day is recorded once (e.g. sent again after a restart). Returns True if recorded."""
+    the same asset, period and day is recorded once (e.g. sent again after a restart). Returns True if recorded.
+    trigger: why it came. It stands behind the name of the alarm, and the day of sending before the time: no new column, because
+    an older CaSa refuses a journal with a column it does not know."""
     rows = read_journal(path)
     day = pd.Timestamp(date).strftime('%d/%m/%Y')
     if any(row['date'] == day and row['type'] == asset_type and row['symbol'] == symbol.lower()
            and row['code'] == str(code) and row['period'] == period for row in rows):
         return False
-    rows.append({'date': day, 'time': datetime.now().strftime('%H:%M'),
+    trigger = ' '.join(str(trigger).replace(';', ',').split())
+    rows.append({'date': day, 'time': datetime.now().strftime('%d/%m/%Y %H:%M'),
                  'type': asset_type, 'symbol': symbol.lower(), 'name': ' '.join(str(name).replace(';', ',').split()),
-                 'code': code, 'alarm': ALARM_NAMES.get(code, code), 'direction': 'none' if code in NO_DIRECTION else 'buy' if code.startswith('1') else 'sell',
+                 'code': code, 'alarm': ALARM_NAMES.get(code, code) + (f': {trigger}' if trigger else ''), 'direction': 'none' if code in NO_DIRECTION else 'buy' if code.startswith('1') else 'sell',
                  'period': period, 'price': f"{float(price):.6g}", 'score': score, 'watched': int(bool(watched))})
     _write_journal(rows, path)
     return True

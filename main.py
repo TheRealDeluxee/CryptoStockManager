@@ -3572,7 +3572,8 @@ class CryptoStockManager:
             try:
                 cl.journal_add(item.type, item.symbol, item.search, code, data_type,
                                live['date'] if live else df['Date'].iloc[-1],
-                               live['price'] if live else df['Price'].iloc[-1], f'{item.state.score}/{func.ACTIVITY_MAX}', item.state.watch_list)
+                               live['price'] if live else df['Price'].iloc[-1], f'{item.state.score}/{func.ACTIVITY_MAX}', item.state.watch_list,
+                               trigger=info.get('reason', '').replace('Intraday: total', 'Total'))
             except (OSError, ValueError) as error:
                 func.log_print(f"Alarm journal: {item.symbol} {code} not recorded: {error}", 'WARN')
 

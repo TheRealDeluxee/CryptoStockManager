@@ -2,6 +2,9 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Alarm Journal: trigger and day of sending without a new column (01/01/2027, the user's "Ja" to the table).** A new column would stop the journal of every older CaSa after "Back to stable" (`read_journal` compares the whole header), and a second file would need its
+  own link to the rows. So the two stand in the columns `alarm` and `time`. Old rows get no trigger and no guessed day: `–` and the day of the price. For the Loss limit the trigger holds the profit or loss in percent, which the alarm message shows too (the user's word; `PRIVACY.md`).
+
 - **Delta Chat as an optional second messenger: an idea on the roadmap, low priority, nothing built (30/12/2026, the user's order).** Reason: Telegram can read chats with a bot. Telegram stays. First a small trial and its gain, no second complete set of
   menus. A layer that does not depend on one messenger comes only when the trial shows a gain and the effort is acceptable.
   - *Read on 30/12/2026:* all messages are end-to-end encrypted, the server still sees size and random addresses; free and open source ([help](https://delta.chat/en/help)). Python: `deltabot-cli`, an account and an invite by QR code or link
