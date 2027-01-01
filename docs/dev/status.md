@@ -2,14 +2,17 @@
 
 Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
-## Not released yet (01/01/2027, the user's order: every question needs a use, CaSa calculates; on GitHub, in no version yet)
+## New in beta 0.1.48b5 (01/01/2027, the user's word: every question needs a use, CaSa calculates)
+
+- **Number of tests:** 2,754. The 2,892 to 2,908 named on 01/01/2027 were wrong: an old result file with 154 tests was added to the sum by the script that starts the parts. GitHub has the same list: 3 run only on Windows, 4 (an old backtest study) needed `scipy`, which its workflow installs now.
+- **Pillow 13.0.0, CVE-2026-137940:** no fixed version yet. The repair is merged and planned for 13.1.0 (milestone 02/01/2027). CaSa uses no `ImageMath`. Raise it in the next beta when 13.1.0 is out.
 
 - **Distance to my targets and Split new money** in `/strategy`: `portfolio_math.py`, `cl.positions_last`, `func.create_targets_image`, `strat|+gap` and `strat|+money`. Same total as the standard; partial sales, limits, missing and old prices, whole shares and the rest are in `tests/test_portfolio_math.py`.
 - **Size of a purchase worked out by CaSa** from the tapped limits, with the risk the position carries already (`main.size_check`); in the Guide request and below "How I limit losses", in percent only. The Strategy Guide file gets `main.rules_checked` with the share of all crypto.
 - **Three questions dropped** (time to spend, reaction to losses, review): five basic ones, 14 pages. Old answers stay readable and can be deleted. The holding period is now a yardstick in the requests.
 - **The amount in Share / Target** counts with the same total (decisions.md, first entry).
 - *Shown with three made-up investors and the same market data* (`evals/strategy_use/plan.md`, local): each of the 14 questions changes something, six of them only a text for the AI. SIMULATED, one model, one run each.
-- *Split new money, the rest after whole shares* (the user's question): against every possible split of 1,500 made-up portfolios no money was left that a fitting share could have taken; 61 % were the best possible one, on average 1.2 % of the new money away from it (with little money and dear shares up to 25 %). Left as it is (`evals/strategy_use/split_check.py`, local).
+- *Split new money, the rest after whole shares* (the user's question): against every possible split of 1,500 made-up portfolios no money was left that a fitting share could have taken; 61 % were the best possible one, on average 1.2 % of the new money away from it (with little money and dear shares up to 25 %). Left as it is, on the roadmap (`evals/strategy_use/split_check.py`, local).
 - *Found on the way and repaired:* a position already below the loss limit counted only the planned loss.
 - **Screening Guide, Worth a closer look with three judgements apart** (the user's "Ja"): quality and situation, my strategy, my entry conditions. `main.entry_lines` checks the tapped conditions and names the next results.
   Four states: met, not met, does not apply, cannot be checked. The detail question `decline` (`sf.DETAILS`, `sf.decline`) gives a significant decline a percentage of one's own, from the highest close of 250 trading days; without one CaSa assumes none.

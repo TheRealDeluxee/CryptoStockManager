@@ -70,6 +70,10 @@ Ideas that are only built when a test or a precondition allows it.
   and 21 % above its low. With "20 % or more" as your [significant decline](strategy-questions.md#q-decline) CaSa says "not met" today, because
   it compares the price of now with the high. It could show the fall that has happened, the distance to the high and the recovery from the low
   apart, and let you choose which one counts. To be settled first: how long a past fall counts, and after how much recovery it no longer does.
+- [ ] **Split new money as close to the targets as possible:** CaSa counts in whole shares, so the last euros cannot always go where they are
+  missing. Compared with every possible split of 1,500 made-up portfolios, 61 % of CaSa's splits were the best possible one. On average they were
+  1.2 % of the new money away from it, in the worst case 25 % (a small amount and expensive shares). To be looked at: whether trying all
+  splits is worth it, above all for small amounts.
 - [ ] **Fair Value Gaps:** price gaps between candles that the price may return to. Popular but unproven, so they
   are tested in the backtest before any alarm is added.
 - [ ] **Insider trades:** purchases and sales by executives from free official sources: SEC EDGAR (Form 4) for US

@@ -9,22 +9,26 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b5] – 2027-01-01 (beta)
+
+**In short:** CaSa now does the arithmetic for your strategy, and the Screening Guide checks what you wait for before you buy.
+
 ### Added
 
-- **Distance to my targets** in `/strategy`: how much is missing or too much for each target, in euros and in shares, while the total stays the same ([how CaSa calculates it](docs/commands.md#distance-to-my-targets))
-- **Split new money:** type an amount, and CaSa splits it over your targets without selling anything
-- **CaSa works out how large a purchase your limits allow.** What you already hold of the asset counts too. The Guide uses this figure instead of letting the AI calculate
-- **Strategy Guide:** the file now holds the share of your crypto and says whether your limits are kept, in percent only
-- **Screening Guide:** CaSa checks for every asset what you wait for before you buy and names the next company results. Each point is met, not met, does not apply or cannot be checked ([how CaSa decides](docs/strategy-questions.md#q-moment))
-- **A significant price decline** can have your own percentage, counted from the highest close of the last 250 trading days. Without one CaSa assumes none
-- **How I limit losses** shows the value of CaSa's own alarm "Loss limit" and says when it differs from yours
+- **Distance to my targets** in `/strategy` shows how many euros and shares are missing or too much for each target, while the total stays the same ([how CaSa calculates it](docs/commands.md#distance-to-my-targets))
+- **Split new money:** type an amount, and CaSa spreads it over your targets. Nothing is sold, and a small rest can remain
+- **How much your limits allow:** CaSa works out the size of a purchase from your loss limit, your loss budget and your largest position. What you already hold counts too. It is a limit, no advice to buy
+- **Your entry conditions, checked by CaSa:** in the Screening Guide each one is met, not met, does not apply or cannot be checked ([what each one means](docs/strategy-questions.md#q-moment))
+- **Your own percentage for a significant price decline**, counted from the highest close of the last 250 trading days. Without one CaSa assumes none
 
 ### Changed
 
-- **Five basic questions instead of six, 14 pages instead of 17.** CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews. Your answers stay until you delete them
-- **Screening Guide, Worth a closer look:** quality and situation, your strategy and your entry conditions are judged apart. The search for new companies is unchanged
-- **Holding period:** the AI is told which time counts for its judgement, years or months
-- **Share / Target in alerts:** the amount is now what is missing while the total stays the same. Before it was the new money needed for this asset alone, which was more
+- **Shorter questionnaire:** five basic questions instead of six, 14 in all instead of 17. Your old answers stay until you delete them
+- **Screening Guide:** it judges the company, your strategy and your entry conditions apart, and answers more briefly. That you do not invest in something is no longer a reason to take it off your Watchlist
+- **Holding period:** the AI is told whether you think in years or in months
+- **Strategy Guide:** the file now says how much of your portfolio is crypto and whether your limits are kept, in percent only
+- **Share / Target in alerts:** the amount now assumes that the total stays the same, so it is smaller than before
+- **How I limit losses** also shows CaSa's own alarm "Loss limit" and says when the two differ
 
 ## [0.1.48b4] – 2027-01-01 (beta)
 
