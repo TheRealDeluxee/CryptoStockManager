@@ -9,6 +9,24 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **A strategy without writing a sentence:** `/strategy` asks six questions to tap, and after them your basic strategy is ready. More questions are optional and come only when they fit what you invest in
+- **Several answers and your own words:** tick what applies and add a **Custom answer** if you like. Answers that contradict each other cannot be ticked together
+- **Loss budget per purchase** stands within **How I limit losses** and stays a limit of its own beside the loss limit and the largest position
+
+### Changed
+
+- **24 questions are now 17 pages:** questions that belong together share one page. All your answers stay word for word, and who gets them stays the same
+- **Edit my strategy:** all topics on one page, with clearer names. Each question says why it matters
+- **Before an answer is replaced** you see the old and the new one side by side
+- **Loss I can afford** and **How I react to losses** are two separate questions: one is about your money, the other about you
+
+### Fixed
+
+- **AI access** said "Strategy not shared with AI" when you had answered only the questions on your reserves and loans, although Strategy check and Strategy Builder get these answers
+- An answer you have hidden by hand with `#>` in `strategy.txt` stays hidden when you change it
+
 ## [0.1.48b3] – 2027-01-01 (beta)
 
 ### Added

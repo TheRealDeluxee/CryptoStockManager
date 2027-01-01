@@ -2,6 +2,14 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Strategy by tapping: three levels, the file keeps its words (01/01/2027, the user's concept and corrections).**
+  - *Words for people and words in the file are kept apart* (`label`, `stored`): the names could become clearer without an older CaSa losing an answer.
+  - *Loss budget, loss limit and largest position are three limits* (the user, against the first proposal): with a changing distance to the limit the budget does not follow from the other two. It is a detail of the loss limit, asked right after it, no main question.
+  - *What one can afford to lose and how one reacts to a loss are two questions.* No risk profile is derived from either.
+  - *A tap that replaces something is shown old and new and needs Save*, the first answer to a single question does not. It costs one or two taps per change and was kept on purpose: an answer must not change in silence.
+  - *Contradictions inside a page are impossible; those between pages are not checked by CaSa* (e.g. money needed in three years and only crypto). Judging them is the matter of the Strategy check.
+  - *"Not sure yet" goes to no Guide*, because it is no rule; the two strategy files hold it.
+
 - **The strategy stays one text in `[strategy]`, with headings (01/01/2027, the user's "Ja").** A section or file of its own per topic would break `[targets]` or be invisible for an older CaSa. Further lines of an answer are indented, so none can look like a question.
   - *Old texts are not sorted in*, neither by CaSa nor by a button: a wrong place changes the meaning. No "1 of 3 answered": nothing has to be filled in. The risk profile is never derived from an answer.
   - *What no AI may get stands in lines with `#>`* (the user, 01/01/2027: recognising words is not enough, and a change of the version must not send anything). Every older CaSa skips and keeps lines with `#`, tried with the program of 0.1.47 itself. So the protection lies in the file, not in the

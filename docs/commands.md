@@ -694,8 +694,9 @@ should be divided.
 ([explained with an example](glossary.md#share-and-target)): one row per stock and ETF with your target, the share now and the
 difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it the buttons:
 
-- **Full strategy**: everything you have written down
-- **Edit strategy**: [change one answer at a time](#edit-strategy)
+- **View my strategy**: everything you have written down
+- **Edit my strategy**: [view or change one answer](#edit-my-strategy)
+- **Continue with optional questions**: goes through what is still open, one question at a time. The button is there as long as a question that fits you has no answer
 - **🤖 Strategy check (File, Beta)**: an AI app checks whether your strategy fits your goals and what you hold ([how it works](#strategy-check))
 - **🤖 Strategy Builder (File, Beta)**: an AI app works one out with you ([how it works](#strategy-builder))
 - **⬅ Back**: the menu `/portfolio`
@@ -711,62 +712,86 @@ The shares come from the last daily analysis. A target or share that is not know
 
 **No strategy yet?** Then the page offers:
 
-- **Create my strategy**: five questions to tap, about your goal, the time, what you want to invest in, a large fall and the effort. Each has **Own answer** and **Skip**. Nothing is saved
-  before you tap **✅ Save** at the end
+- **Create my strategy**: six questions to tap. Your answers are saved as you go, and you can skip every question
 - **See an example**: a made-up strategy of a beginner. It is no recommendation
-- **Write my own**: the page **Edit strategy**
+- **Work it out with an AI app**: the [Strategy Builder](#strategy-builder)
 
-Five answers are a basis, not a worked-out strategy: how you divide your money and when you buy or sell is still open. The [Strategy Builder](#strategy-builder) goes on from there, or you
-answer more questions yourself.
+| The six questions | For example |
+|---|---|
+| **My goal** | Save for retirement |
+| **Time horizon** | In over 15 years |
+| **What I invest in** | ETFs |
+| **Loss I can afford** | Up to 25 % of what I invest |
+| **Savings plan** | Every month |
+| **Time I want to spend** | As little as possible |
 
-#### Edit strategy
+After the sixth question your basic strategy is ready and you can stop. **Continue with optional questions** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
 
-Your strategy has eight topics with a few questions each. Answer only what matters to you.
+- **For everyone**: your financial situation, how you would react to a large loss, when you review your strategy
+- **Only when you invest in single stocks or crypto**: the largest position, and your own rules for choosing, buying and selling
 
-- **My goals**: goal, time, effort
-- **Financial safety**: emergency money, planned expenses and loans, when you pause
-- **My risk**: what you would do after a large fall, the loss you can bear, your risk profile
-- **My portfolio**: what you invest in, savings plan, limits, targets
-- **Advanced rules**: What I invest in, When I buy, When I sell, My review routine. They are for picking single companies. With a savings plan in ETFs you don't need them
+CaSa asks only what fits. With ETFs alone it asks nothing about companies or loss limits.
 
-**Change one answer**
+#### Edit my strategy
 
-1. Tap the topic, then the question. CaSa explains it and shows your answer now
-2. Tap one of the answers, or send your own as a message (at most 1,000 characters). To change only a part, tap your old answer: that copies it
-3. Your own words are shown once more. **✅ Save** saves them, **✖ Cancel** changes nothing. All other answers stay
+All topics stand on one page. Tap a topic and then the question.
 
-**Other rules** holds text that belongs to no question, for example a strategy you wrote before. CaSa keeps it word for word and never sorts it into the questions by itself. You find it under
-**Edit strategy**.
+1. Tap your answer. Where several are possible, tap each one and then **✅ Save**. Answers that contradict each other cannot stand together: a new tap takes the other one out
+2. **Custom answer** takes your own words, at most 1,000 characters. They can stand alone or beside the answers you have ticked
+3. When there is an answer already, CaSa shows **Saved now** and **New, not saved yet**. Only **✅ Save** changes it, **✖ Cancel** leaves everything as it was
 
-**No AI gets Other rules until you share them:**
+**Loss I can afford** is about your money: how much could you lose without having to change your plans? **How I react to losses** is about you: what would you really do after a large fall? CaSa never derives a
+[risk profile](#risk-profile-of-my-strategy) from either.
 
-1. Open **Other rules** and tap **Share with AI …**. CaSa shows the text that would go out, and points to sentences that seem to be about your reserves or debts
+**Three limits that work together** (only for single stocks and crypto):
+
+- **Largest position**: how much of your portfolio one company may make up
+- **How I limit losses**: when you sell to limit a loss, for example 20 % below your buying price
+- **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it under **How I limit losses**, and CaSa asks for it right after you have chosen a loss limit
+
+The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The largest position caps it. An example with a loss budget of 0.75 % and a largest position of 5 %:
+
+| Loss limit below the buying price | Largest purchase by the budget | What you may buy |
+|---:|---:|---:|
+| 10 % | 7.5 % | 5 % |
+| 15 % | 5 % | 5 % |
+| 25 % | 3 % | 3 % |
+
+These are rules for you and the AI. CaSa sells nothing and sets no alarm from them, and a price that jumps can cost more than the limit.
+
+**My other rules** holds text that belongs to no question, for example a strategy you wrote before. CaSa keeps it word for word and never sorts it into the questions by itself. You find it under
+**Edit my strategy**.
+
+**No AI gets My other rules until you share them:**
+
+1. Open **My other rules** and tap **Share with AI …**. CaSa shows the text that would go out, and points to sentences that seem to be about your reserves or debts
 2. **Yes, share this text** releases exactly this text. **Stop sharing** ends it at any time. What was sent before cannot be taken back
 3. When you change the text, CaSa asks again: **Save, only for me** or **Save and share with AI**
 
 <a id="ai-access"></a>
 
-**AI access**, always on the first page of `/strategy`, says whether the Guide gets your rules:
+**AI access**, always on the first page of `/strategy`, says who gets which part when you start an AI feature:
 
-- 🟢 **Strategy available to AI**: the Guide gets everything you have written
-- 🟡 **Some rules are private**: the line below names what the Guide does not get
-- 🔴 **Strategy not shared with AI**: the Guide answers without your rules. After an update from a version without these topics this is the normal state until you share your old text
+- 🟢 **All AI features you start**: these answers also go into the Guide and the Screening Guide
+- 🟡 **Only Strategy check and Strategy Builder**: these answers never go into the Guide and the Screening Guide
+- 🔴 **Guide and Screening Guide: none of your rules**: they answer without them
+- 🔒 **No AI**: your own text under **My other rules** that you have not shared. After an update from a version without these questions your old text stands here until you share it
 
-When your strategy or your **Other rules** are not shared, CaSa says so again before every Guide and Screening Guide. "Available" means: it goes out only when you start one of these functions.
+When you have not shared your **My other rules**, CaSa says so again before every Guide and Screening Guide.
 
 **Who gets what** (each only when you start it, or switched on the check once a month)
 
 | | Guide, Screening Guide | Strategy check, Strategy Builder |
 |---|:---:|:---:|
-| **Financial safety** | No | Yes |
+| **My financial situation** | No | Yes |
 | All other answers | Yes | Yes |
-| **Other rules**, shared | Yes | Yes |
-| **Other rules**, not shared | No | No |
+| **My other rules**, shared | Yes | Yes |
+| **My other rules**, not shared | No | No |
 
-Write about your own reserves, loans and debts only under **Financial safety**. When another answer mentions them, CaSa keeps this answer out of Guide and Screening Guide too and says so below it. It looks for usual
+Write about your own reserves, loans and debts only under **My financial situation**. When another answer mentions them, CaSa keeps this answer out of Guide and Screening Guide too and says so below it. It looks for usual
 English and German words and can miss one.
 
-**Targets** (under **My portfolio**): one button per stock and ETF that has one, with its %, the highest first.
+**Targets** (under **Largest position and targets**): one button per stock and ETF that has one, with its %, the highest first.
 
 1. Tap an asset to change its target, or **➕ Add target** (**Set targets** while there is none) and then one of the assets without a target.
    CaSa asks "How many % for …?" and names what is free. A number above that is rejected.
@@ -775,7 +800,9 @@ English and German words and can miss one.
 3. The page comes back for the next asset. Every change is saved at once. The picture shows the new targets when you go back to `/strategy`,
    messages show them from the next analysis on.
 
-**Risk profile** (under **My risk**) opens three profiles: cautious, balanced, risk-taking, each with an example. Tap one to choose it, **No profile** removes
+<a id="risk-profile-of-my-strategy"></a>
+
+**Risk profile** (under **How I handle risk**) opens three profiles: cautious, balanced, risk-taking, each with an example. Tap one to choose it, **No profile** removes
 it. CaSa never chooses one from your answers. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
 #### Strategy check
@@ -787,7 +814,7 @@ inside a fund.
 
 **How it works**
 
-You need an answer, a target or shared **Other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Start with the [Strategy Builder](#strategy-builder).
+You need an answer, a target or shared **My other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Start with the [Strategy Builder](#strategy-builder).
 
 1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy check (File, Beta)**
 2. Read the notice. If you agree, tap **Yes, in English** or **Yes, in German**. The file comes after a few minutes
@@ -849,7 +876,7 @@ A strong reason for a change:
 
 - **Check it yourself.** An AI can calculate wrongly, overlook something or advise a change too easily. Compare the figures, open the sources, and ask a second AI before a larger change.
 - **You decide.** This is no investment advice. If you are not convinced, keep your strategy. When much is at stake, ask a licensed adviser.
-- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under Financial safety, **Other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under **My financial situation**, **My other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
 
 More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
@@ -862,7 +889,7 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 - **The new message** `/strategy …` holds only the answers that change, below the word `Changes`. CaSa [shows each one beside your old answer](#proposed-changes) and you choose; everything else stays.
 - **The file** also holds your risk profile and CaSa's figures for all your assets, also for those whose alarms are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets. CaSa names the time; alarms and commands go on meanwhile.
 - After a restart of CaSa in these minutes no file comes: tap the button again.
-- The button is there as soon as you have a strategy. When only **Other rules** hold something and you have not shared them, CaSa says so and sends no file.
+- The button is there as soon as you have a strategy. When only **My other rules** hold something and you have not shared them, CaSa says so and sends no file.
 - **Once a month by itself:** `/notifications` → **Reports**. It is off until you switch it on.
 
 </details>
@@ -886,23 +913,21 @@ This is no investment advice. Treat the result as a draft: [What to know about A
 <a id="proposed-changes"></a>
 
 **Proposed changes.** When the block holds other words for an answer you have, CaSa shows yours and the proposed one, one question at a time: **Keep mine** or **Take the new one**. A translation counts as a change too. The same holds
-for your targets, your risk profile and shared **Other rules**. Answers the block does not name always stay.
+for your targets, your risk profile and shared **My other rules**. Answers the block does not name always stay.
 
 ```
 /strategy
 Risk profile: balanced
 Targets: VWCE.DE 90, IBM 5
 Rules:
-== My goals ==
-Goal: Save for retirement
-Time: In over 15 years
-
-== My portfolio ==
+== My basic strategy ==
+My goal: Save for retirement
+Time horizon: In over 15 years
 Savings plan: Every month, always into the world ETF.
 END
 ```
 
-The words `Risk profile`, `Targets`, `Rules` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit strategy**. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. **Other rules** you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+The words `Risk profile`, `Targets`, `Rules` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit my strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **My other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
 ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File, Beta)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).

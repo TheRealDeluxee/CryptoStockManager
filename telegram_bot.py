@@ -1733,10 +1733,10 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                                   reply_markup=keyboard)
 
 
-# ── /strategy: the overview of the strategy, the files for an AI app and "Edit strategy" with its questions (strategy_form.py) ──
+# ── /strategy: the overview of the strategy, the files for an AI app and "Edit my strategy" with its questions (strategy_form.py) ──
 _STRATEGY_CANCEL = [InlineKeyboardButton('✖ Cancel', callback_data='strat|cancel')]
 _STRATEGY_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+back')   # to the first page
-_STRATEGY_EDIT_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+text')   # from its pages to "Edit strategy"
+_STRATEGY_EDIT_BACK = InlineKeyboardButton('⬅ Back', callback_data='strat|+text')   # from its pages to "Edit my strategy"
 
 
 def _strategy_rows():
@@ -1753,42 +1753,53 @@ def _in_short(text, most=70):
     return line if len(line) <= most else line[:most].rsplit(' ', 1)[0].rstrip(' ,;:') + ' …'
 
 
+def _page_short(page, answers, most=70):
+    """The answer to a page in one line, cut at a word; '' without one."""
+    picked, own = sf.page_answer(page, answers)
+    return _in_short('. '.join(part for part in ('; '.join(picked), own) if part), most)
+
+
 def _strategy_short(answers, profile=''):
     """The most important answers in one line each (HTML), for the overview. profile: also the risk profile, None = not chosen."""
-    lines = [f"<b>{label}:</b> {html.escape(_in_short(answers[key]))}" for label, key in
-             (('Goal', 'goal'), ('Time', 'time'), ('I invest in', 'approach'), ('Limits', 'limits')) if key in answers]
+    lines = [f"<b>{sf.PAGES[key].label}:</b> {html.escape(_page_short(sf.PAGES[key], answers))}" for key in ('goal', 'time', 'approach', 'loss', 'limits')
+             if sf.answered(sf.PAGES[key], answers)]
     if profile != '':
-        lines.insert(sum(key in answers for key in ('goal', 'time')), f"<b>Risk profile:</b> {profile or 'not chosen'}")
+        lines.append(f"<b>Risk profile:</b> {profile or 'not chosen'}")
     return '\n'.join(lines)
 
 
 def _ai_access(own):
-    """The lines "AI access" of /strategy, always there (the user, 01/01/2027): does the Guide get my rules? HTML."""
-    state, private = sf.access(own)
-    return '<b>AI access</b>\n' + {
-        'all': '🟢 Strategy available to AI',
-        'part': f"🟡 Some rules are private\nNot in the Guide: {html.escape(', '.join(private))}",
-        'none': '🔴 Strategy not shared with AI\nThe Guide answers without your rules.' + (f' To share them: Edit strategy → {sf.OTHER}.' if own.unshared else ''),
-        '': 'You have no written rules yet, so the Guide answers without them.'}[state]
+    """The lines "AI access" of /strategy, always there (the user, 01/01/2027): who gets which part when I start an AI feature. HTML."""
+    access, lines = sf.access(own), []
+    if not any(access.values()):
+        return '<b>AI access</b>\nYou have no written rules yet, so the Guide answers without them.'
+    shared = ['your other answers' if part == 'answers' and access['files'] else 'your answers' if part == 'answers' else part for part in access['all']]
+    lines.append(f"🟢 All AI features you start: {html.escape(', '.join(shared))}" if shared else '🔴 Guide and Screening Guide: none of your rules')
+    if access['files']:
+        lines.append(f"🟡 Only Strategy check and Strategy Builder: {html.escape(', '.join(access['files']))}")
+    if access['none']:
+        lines.append(f'🔒 No AI: {sf.OTHER}. To share them: Edit my strategy → {sf.OTHER}.')
+    return '<b>AI access</b>\n' + '\n'.join(lines)
 
 
 def _no_rules_note():
-    """Before a Guide or Screening Guide: a short line when it does not get my rules (the user, 01/01/2027). Financial safety alone is no news: it never gets that. HTML."""
+    """Before a Guide or Screening Guide: a short line when it does not get my rules (the user, 01/01/2027). My financial situation alone is no news: it never gets that. HTML."""
     try:
         own = cl.read_own()
     except (OSError, ValueError):   # the start of the Guide names the fault
         return ''
-    state = sf.access(own)[0]
-    way = f'\nTo share them: /strategy → Edit strategy → {sf.OTHER}.' if own.unshared else ''
-    if state == 'none':
-        return f'🔴 <b>Your strategy is not shared with AI.</b> The answer will not know your rules.{way}\n\n'
-    return f'🟡 <b>{sf.OTHER} are private.</b> The answer will not know them.{way}\n\n' if own.unshared else ''
+    if not own.unshared:
+        return ''
+    way = f'\nTo share them: /strategy → Edit my strategy → {sf.OTHER}.'
+    if not sf.access(own)['all']:
+        return f'🔴 <b>Your rules are not shared with AI.</b> The answer will not know them.{way}\n\n'
+    return f'🟡 <b>{sf.OTHER} are private.</b> The answer will not know them.{way}\n\n'
 
 
 def _strategy_view(sources=()):
     """Text (HTML) and buttons of /strategy, below the picture of _strategy_page (the user, 01/01/2027): the strategy in a few lines; all of it
-    behind "Full strategy", every change by hand behind "Edit strategy". Without a strategy _no_strategy_view.
-    sources: those of the picture above it."""
+    behind "View my strategy", every change by hand behind "Edit my strategy", the open questions one after the other behind "Continue with optional
+    questions". Without a strategy _no_strategy_view. sources: those of the picture above it."""
     targets, own = cl.read_targets(), cl.read_own()
     if not cl.strategy_written(targets, sf.everything(own)):
         return _no_strategy_view()
@@ -1796,14 +1807,16 @@ def _strategy_view(sources=()):
     answers, other = own.answers, own.shared or own.unshared
     text = ("<b>Your strategy</b>\n" + _strategy_short(answers, cl.read_risk_profile())
             + (f"\n<b>Targets:</b> {assigned:g} % · free: {100 - assigned:g} %" if targets else '')
-            + ('\n\nYour rules are saved as one text. Under Edit strategy you can answer single questions; the text stays.' if other and not answers else '')
+            + ('\n\nYour rules are saved as one text. You can also answer single questions; the text stays.' if other and not answers else '')
             + f'\n\n{_ai_access(own)}\n\n{ds.below(func.STRATEGY_HELP, sources)}')
-    first = [InlineKeyboardButton('Edit strategy', callback_data='strat|+text')]
+    rows = [[InlineKeyboardButton('Edit my strategy', callback_data='strat|+text')]]
     if answers or other:
-        first.insert(0, InlineKeyboardButton('Full strategy', callback_data='strat|+full'))
-    return text, InlineKeyboardMarkup([first, [InlineKeyboardButton('🤖 Strategy check (File, Beta)', callback_data='strat|+file')],
-                                       [InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
-                                       [_BACK_PORTFOLIO]])
+        rows[0].insert(0, InlineKeyboardButton('View my strategy', callback_data='strat|+full'))
+    if sf.open_pages(answers):
+        rows.append([InlineKeyboardButton('Continue with optional questions', callback_data='strat|+q|0')])
+    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('🤖 Strategy check (File, Beta)', callback_data='strat|+file')],
+                                              [InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
+                                              [_BACK_PORTFOLIO]])
 
 
 async def _strategy_page(message, user_data):
@@ -1834,57 +1847,170 @@ async def _strategy_page(message, user_data):
 
 
 def _no_strategy_view():
-    """/strategy without a strategy (the user, 01/01/2027): five questions to tap, an example, or by hand."""
+    """/strategy without a strategy (the user, 01/01/2027): six questions to tap, an example, or the conversation with an AI app."""
     text = ("<b>Your strategy</b>\n"
-            "You have no strategy yet. It says what your money is for and by which rules you invest. CaSa's AI functions then look at assets with your "
-            "goals in mind.\n\n"
-            "You need no experience. Five short questions are enough to begin, and you can change every answer later.")
+            "You have no strategy yet. It says what your money is for and how you want to invest it. CaSa's AI features then look at assets with your goals in mind.\n\n"
+            f"{_COUNT_WORDS[len(sf.BASIC)]} short questions are enough. You only tap answers and need no experience. You can skip a question and change every answer later.\n\n"
+            "<i>Your answers are saved as you go. An AI gets your answers only when you start an AI feature.</i>")
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('Create my strategy', callback_data='strat|+q|0')],
                                        [InlineKeyboardButton('See an example', callback_data='strat|+example')],
-                                       [InlineKeyboardButton('Write my own', callback_data='strat|+text')], [_BACK_PORTFOLIO]])
+                                       [InlineKeyboardButton('Work it out with an AI app', callback_data='strat|+define')], [_BACK_PORTFOLIO]])
 
 
 def _strategy_example_view():
     """The page "See an example": a made-up strategy of a beginner."""
     text = ("<b>An example</b>\n<i>Made up, to show what you can decide. No recommendation.</i>\n\n"
-            + '\n\n'.join(f"<b>{html.escape(sf.QUESTIONS[key].ask if key != 'fall' else 'What would I do if it loses half its value?')}</b>\n{html.escape(answer)}"
-                          for key, answer in sf.EXAMPLE.items())
-            + "\n\nThat is enough to begin. More rules are only needed when you want to pick single companies.")
+            + '\n'.join(f"<b>{html.escape(sf.PAGES[key].label)}:</b> {html.escape(answer)}" for key, answer in sf.EXAMPLE.items())
+            + "\n\nMore rules are only useful if you want to choose single stocks or crypto yourself.")
     return text, InlineKeyboardMarkup([[InlineKeyboardButton('Create my strategy', callback_data='strat|+q|0')], [_STRATEGY_BACK]])
 
 
-def _strategy_quick_view(number):
-    """Question number (from 0) of "Create my strategy"."""
-    question = sf.QUESTIONS[sf.QUICK[number]]
-    rows = [[InlineKeyboardButton(option, callback_data=f'strat|+q|{number}|{index}')] for index, option in enumerate(question.options)]
-    rows.append([InlineKeyboardButton('Own answer', callback_data=f'strat|+q|{number}|own'), InlineKeyboardButton('Skip', callback_data=f'strat|+q|{number}|skip')])
-    rows.append([InlineKeyboardButton('⬅ Back', callback_data=f'strat|+q|{number - 1}' if number else 'strat|+back')])
-    return (f"Create my strategy · {number + 1} of {len(sf.QUICK)}\n\n<b>{html.escape(question.ask)}</b>\n\n<i>{html.escape(question.help)}</i>",
-            InlineKeyboardMarkup(rows))
+_COUNT_WORDS = {5: 'Five', 6: 'Six', 7: 'Seven'}
+# the pages of "Edit my strategy": key -> (title, questions). My financial situation and the review are one question each and need none
+_SECTIONS = {'basic': ('My basic strategy', sf.BASIC), 'risk': ('How I handle risk', ('fall',)), 'portfolio': ('Largest position and targets', ('limits',)),
+             'rules': ('Rules for stocks and crypto', sf.RULES)}
 
 
-def _strategy_quick_end(strategy):
-    """After the last of the five questions: the answers, saved only after a tap. Everything skipped: nothing to save."""
-    answers = {key: answer for key, answer in strategy['answers'].items() if answer}
-    back = [InlineKeyboardButton('⬅ Back', callback_data=f'strat|+q|{len(sf.QUICK) - 1}')]
-    if not answers:
-        return ('You skipped all questions, so there is nothing to save.\nThe Strategy Builder asks them in a conversation with your AI app.',
-                InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')], back]))
-    strategy.update(number=_new_number(), base=_strategy_now())
-    lines = '\n\n'.join(f"<b>{html.escape(sf.QUESTIONS[key].label)}</b>\n{html.escape(answers[key])}" for key in sf.QUICK if key in answers)
-    return (f'<b>Your answers</b>\n\n{lines}\n\nThey go into the requests to an AI that you start.',
-            InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data=f"strat|+q|save|{strategy['number']}")], back, _STRATEGY_CANCEL]))
+def _parent(page):
+    """The button data of the page a question belongs to."""
+    if page.key == 'budget':
+        return 'strat|+p|maxloss'
+    section = next((key for key, (_title, pages) in _SECTIONS.items() if page.key in pages), None)
+    return f'strat|+g|{section}' if section else 'strat|+text'
 
 
-_STRATEGY_NEXT = ("✅ Saved.\n\n<b>Your answers are kept, and you can stop here.</b> They are a good start, not a worked-out strategy yet: how you divide your money and when you buy or sell is still open.\n\n"
-                  "With an AI app such as ChatGPT or Claude, the Strategy Builder goes on from here: the app gets your answers in a file, asks only what is missing and makes a proposal. "
-                  "Or you go on by yourself, one question at a time.")
+def _open_page(user_data, key, trail=None, outer=None):
+    """Opens a question with the saved answer. trail: the questions before it when CaSa asks one after the other. outer: the question whose detail it is."""
+    for other in ('trade', 'event', 'plan'):   # only one guided input at a time
+        user_data.pop(other, None)
+    picked, own = sf.page_answer(sf.PAGES[key], cl.read_own().answers)
+    state = user_data['strategy'] = {'page': key, 'picked': picked, 'own': own, 'base': _strategy_now()}
+    if trail is not None:
+        state['trail'] = trail
+    if outer:
+        state['outer'] = outer
+    return state
 
 
-def _strategy_next_keyboard():
-    return InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')],
-                                 [InlineKeyboardButton('Choose risk profile', callback_data='strat|+risk')],
-                                 [InlineKeyboardButton('Your strategy', callback_data='strat|+back')]])
+def _answer_text(picked, own):
+    return '\n'.join(part for part in ('; '.join(picked), own) if part)
+
+
+def _as_saved(text, most):
+    """An answer as it is saved, for the chat (HTML)."""
+    return f"<pre>{html.escape(text if len(text) <= most else f'{text[:most]} … (cut here)', quote=False)}</pre>"
+
+
+def _page_view(state, said=''):
+    """One question: text (HTML) and buttons, with what is saved and what is not saved yet. said: a line above it."""
+    page, answers = sf.PAGES[state['page']], cl.read_own().answers
+    picked, own, guided = state['picked'], state['own'], 'trail' in state
+    saved = sf.page_answer(page, answers)
+    changed = (picked, own) != saved
+    state['number'] = _new_number()
+    head = f'<b>{html.escape(page.label)}</b>'
+    if guided and page.level == 1:
+        head += f' · {sf.BASIC.index(page.key) + 1} of {len(sf.BASIC)}'
+    elif guided and page.level:
+        later = [key for key in sf.open_pages(answers) if _ORDER.index(key) > _ORDER.index(page.key)]
+        head += f' · {len(later)} more after this' if later else ' · last question'
+    options = sf.options_for(page, answers, picked)
+    single = page.several and sf.one_only(options)   # e.g. only the shares of one company
+    how = ('Choose one answer.' if not page.several else 'Choose one answer, then tap Save.' if single
+           else 'Choose everything that must be true before you buy, then tap Save.' if page.together else 'Choose one or more answers, then tap Save.')
+    if picked and page.several and not single:
+        how += ' Tap a ticked answer again to remove it.'
+    parts = [f'{said}{head}\n<b>{html.escape(sf.question_for(page, answers))}</b>\n{how}', html.escape(page.why)]
+    if any(saved):
+        words = answers[page.places[0]] if [place for place in page.places if place in answers] == [page.places[0]] else _answer_text(*saved)
+        parts.append(f"<b>{'Saved now' if changed else 'Your answer'}</b>\n{_as_saved(words, 900 if changed else 2400)}")
+    if changed:
+        new = _answer_text(picked, own)
+        parts.append('<b>New, not saved yet</b>\n' + (_as_saved(new, 1500) if new else '<i>no answer</i>'))
+    if page.key == 'maxloss' and 'budget' in answers:
+        parts.append(f"<b>{sf.PAGES['budget'].label}:</b> {html.escape(_page_short(sf.PAGES['budget'], answers, 200))}")
+    if own or not (guided and page.level == 1):   # the first page says it for the answers to tap
+        parts.append(f'<i>{_strategy_hint(page)}</i>')
+    places = sf.page_places(page, picked, own, answers) if changed else {place: answers.get(place, '') for place in page.places}
+    text = '\n\n'.join(parts) + next(filter(None, (_strategy_kept_back(place, answer) for place, answer in places.items())), '')
+    data, rows = f'strat|+p|{page.key}|', []
+    for number, option in options:
+        words = option.button or option.text
+        if single and option.button:   # "5 %" is enough when nothing but a company is asked for
+            words = words.split(' ', 1)[1].capitalize()
+        button = InlineKeyboardButton(('✓ ' if option.text in picked else '') + words, callback_data=f'{data}{number}')
+        before = rows[-1] if rows else []   # short answers of which only one is possible stand in pairs
+        if len(before) == 1 and option.one_of not in ('', sf.ALONE) and option.one_of == last.one_of and max(len(one.button or one.text) for one in (last, option)) <= 16:
+            before.append(button)
+        else:
+            rows.append([button])
+        last = option
+    rows.append([InlineKeyboardButton('✓ Custom answer' if own else 'Custom answer', callback_data=f'{data}own')])
+    if not page.several and changed and picked and own:   # one answer only: both together is a choice of its own, or "1 %" stands beside "2 %"
+        rows.append([InlineKeyboardButton('Only my own words', callback_data=f'{data}only')])
+    elif state.get('dropped') and not own:
+        rows.append([InlineKeyboardButton('Keep my own words as well', callback_data=f'{data}both')])
+    if page.key == 'maxloss':
+        rows.append([InlineKeyboardButton(f"{sf.PAGES['budget'].label} …", callback_data='strat|+p|budget')])
+    if changed:
+        rows.append([InlineKeyboardButton('✅ Save', callback_data=f"{data}save|{state['number']}")])
+    elif any(saved) and not guided:
+        rows.append([InlineKeyboardButton('Delete answer', callback_data=f'{data}del')])
+    if guided:
+        rows.append([InlineKeyboardButton('⬅ Back', callback_data=f'{data}prev'), InlineKeyboardButton('Skip' if changed or not any(saved) else 'Next', callback_data=f'{data}skip')])
+        if page.level != 1:
+            rows.append([InlineKeyboardButton('Stop here without saving this one' if changed else 'Stop here, my answers are saved', callback_data='strat|+back')])
+    else:
+        rows.append([InlineKeyboardButton('✖ Cancel' if changed else '⬅ Back', callback_data=f'{data}back')])
+    return text, InlineKeyboardMarkup(rows)
+
+
+_ORDER = [page.key for page in sf.PAGES.values()]   # the loss budget stands right after the loss limit
+
+
+def _custom_view(state):
+    """The page after "Custom answer": a message typed now becomes the own words of this question."""
+    page, own = sf.PAGES[state['page']], state['own']
+    text = (f"<b>{html.escape(page.label)}</b>\nSend your own words as a message."
+            + (' They are added to the answers you have ticked.' if state['picked'] else '') + ' You see the result before you save it.'
+            + (f"\n\nTo change only a part of your words: tap them to copy, paste them here, edit and send.\n{_as_saved(own, 3000)}" if own else '\n\n')
+            + f'<i>{_strategy_hint(page)}</i>')
+    rows = [[InlineKeyboardButton('Delete my own words', callback_data=f'strat|+p|{page.key}|noown')]] if own else []
+    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('✖ Cancel', callback_data=f'strat|+p|{page.key}|keep')]])
+
+
+def _next_page(user_data, state, said=''):
+    """After an answer or "Skip": the next open question that fits, after the sixth one the first strategy, after the last one the end."""
+    page, answers = sf.PAGES[state['page']], cl.read_own().answers
+    key = next((key for key in sf.open_pages(answers) if _ORDER.index(key) > _ORDER.index(page.key)), None)
+    if page.key == 'maxloss' and sf.needs_budget(answers):   # a detail of this question, no question of its own
+        key = 'budget'
+    if key and (page.level != 1 or sf.PAGES[key].level == 1):
+        return _page_view(_open_page(user_data, key, state['trail'] + [page.key]), said)
+    user_data.pop('strategy', None)
+    return _basic_ready_view(answers) if page.level == 1 else _all_asked_view()
+
+
+def _basic_ready_view(answers):
+    """After the first questions: what is saved, and that this is enough."""
+    done = [key for key in sf.BASIC if sf.answered(sf.PAGES[key], answers)]
+    if not done:
+        return ('You skipped all questions, so nothing is saved.\nThe Strategy Builder asks them in a conversation with your AI app.',
+                InlineKeyboardMarkup([[InlineKeyboardButton('🤖 Strategy Builder (File, Beta)', callback_data='strat|+define')], [_STRATEGY_BACK]]))
+    lines = '\n'.join(f"<b>{sf.PAGES[key].label}:</b> {html.escape(_page_short(sf.PAGES[key], answers))}" for key in done)
+    more = [key for key in sf.open_pages(answers) if key not in sf.BASIC]
+    rows = [[InlineKeyboardButton('Continue with optional questions', callback_data='strat|+q|more')]] if more else []
+    return ('✅ <b>Your basic strategy is ready</b>\nIt is saved, and you can stop here.\n\n' + lines
+            + (f"\n\nIf you like, answer {len(more)} optional question{'s' * (len(more) > 1)}. You can stop at any time." if more else ''),
+            InlineKeyboardMarkup(rows + [[InlineKeyboardButton('Go to my strategy', callback_data='strat|+back')]]))
+
+
+def _all_asked_view():
+    """After the last optional question."""
+    rows = [] if cl.read_risk_profile() else [[InlineKeyboardButton('Choose risk profile', callback_data='strat|+risk')]]
+    return ('✅ <b>That was the last question</b>\nYour answers are saved. What you skipped stays open, and you can change everything under Edit my strategy.'
+            + ('\n\nA risk profile tells the Guide which new purchases suit you.' if rows else ''),
+            InlineKeyboardMarkup(rows + [[InlineKeyboardButton('Go to my strategy', callback_data='strat|+back')]]))
 
 
 def _target_buttons(items, targets):
@@ -1951,13 +2077,13 @@ def _strategy_file_view(define=False):
                 + ("The AI completes your strategy: it asks only what is missing. Your answers stay word for word. When it proposes a change, CaSa shows you old and new, and you "
                    "choose each time." if written else "The AI asks a few short questions and then makes a simple proposal. You check it here and save it with a tap."
                    + (' Until then your present strategy stays.' if own.unshared else '')) + "\n\n"
-                f"<b>In the file:</b> {'your present strategy with your answers under Financial safety, ' if written else ''}CaSa's figures for your {count} assets, and for what you hold its share and your profit or loss in percent.\n"
+                f"<b>In the file:</b> {'your present strategy with My financial situation, ' if written else ''}CaSa's figures for your {count} assets, and for what you hold its share and your profit or loss in percent.\n"
                 + kept +
                 "The file takes a few minutes.\n\n"
                 + func.ai_notice()), languages
     text = ("<b>Strategy check (File, Beta)</b>\n"
             "The AI checks whether your strategy, your targets and what you hold fit together. Keeping it is the normal case; it is asked to advise a change only for a strong reason. CaSa changes nothing by itself.\n\n"
-            f"<b>In the file:</b> your strategy word for word, also your answers under Financial safety{f' and your shared {sf.OTHER}' if own.shared else ''}, your risk profile, your targets, CaSa's figures for your {count} assets, and for what you hold "
+            f"<b>In the file:</b> your strategy word for word, also My financial situation{f' and your shared {sf.OTHER}' if own.shared else ''}, your risk profile, your targets, CaSa's figures for your {count} assets, and for what you hold "
             "its share and your profit or loss in percent.\n"
             + kept +
             "The file takes a few minutes.\n\n"
@@ -2050,7 +2176,7 @@ def _screening_file_view():
     return ("<b>Screening Guide (File, Beta)</b>\n"
             "The AI questions what you watch, with your strategy in mind: what belongs on your Watchlist, what can go, and which new assets are worth a look (ten ideas at most, briefly checked). At most five changes to your list, often fewer. You decide on each.\n\n"
             "💡 Another AI can come to other results. It is worth giving the file to two or three of them and comparing the answers.\n\n"
-            f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy (without Financial safety and without other rules you have not shared), your risk profile, your targets, which assets "
+            f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy (without My financial situation and without other rules you have not shared), your risk profile, your targets, which assets "
             "you hold or traded before, and the share of what you hold in percent.\n"
             "<b>Not in it:</b> your profit or loss, quantities and euro amounts of your positions, your plans and dates.\n\n"
             f"Portfolio & Watchlist: {first} · Other Assets: {count - first}\nTotal: {count} assets, the file takes {func.review_time(count)}\n\n"
@@ -2061,81 +2187,64 @@ def _screening_file_view():
 
 
 def _strategy_edit_view():
-    """The page "Edit strategy" (the user, 01/01/2027): the four basic groups of questions, behind "Advanced rules" the others. No count of open
-    answers: nothing has to be filled in."""
+    """The page "Edit my strategy" (the user, 01/01/2027): every topic on one page. No count of open answers: nothing has to be filled in."""
     own = cl.read_own()
-    basic = [InlineKeyboardButton(group.title, callback_data=f'strat|+g|{group.key}') for group in sf.GROUPS if group.basic]
-    rows = [basic[i:i + 2] for i in range(0, len(basic), 2)] + [[InlineKeyboardButton('Advanced rules', callback_data='strat|+adv'), InlineKeyboardButton(sf.OTHER, callback_data='strat|+other')]]
-    return ("<b>Edit strategy</b>\nChoose a topic and answer only what matters to you. Nothing has to be filled in.\n\n"
-            "<b>Advanced rules</b> are for picking single companies yourself. For a savings plan with ETFs you don't need them."
-            f"\n\n<b>{sf.OTHER}</b> is your own text that belongs to no question" + (': 🔒 only for you, goes to no AI.' if own.unshared else ': shared with AI.' if own.shared else '.'),
-            InlineKeyboardMarkup(rows + [[_STRATEGY_BACK]]))
-
-
-def _strategy_advanced_view():
-    """The page "Advanced rules": the four other groups."""
-    groups = [InlineKeyboardButton(group.title, callback_data=f'strat|+g|{group.key}') for group in sf.GROUPS if not group.basic]
-    return ("<b>Advanced rules</b>\nYour own rules for single stocks and crypto: what you buy, when you buy and sell, and how often you check.",
-            InlineKeyboardMarkup([groups[:2], groups[2:], [_STRATEGY_EDIT_BACK]]))
+    rules = bool(sf.invests_in(own.answers)) or any(sf.answered(sf.PAGES[key], own.answers) for key in sf.RULES)
+    topics = [('My basic strategy', '+g|basic'), (sf.PAGES['finances'].label, '+p|finances'), ('How I handle risk', '+g|risk'), ('Largest position and targets', '+g|portfolio'),
+              (sf.PAGES['review'].label, '+p|review')] + [('Rules for stocks and crypto', '+g|rules')] * rules + [(sf.OTHER, '+other')]
+    return ("<b>Edit my strategy</b>\nWhat would you like to view or change?"
+            + ('' if rules else '\n\nDo you want to choose single stocks or crypto yourself? Add them under My basic strategy → What I invest in. Their rules then appear here.'),
+            InlineKeyboardMarkup([[InlineKeyboardButton(title, callback_data=f'strat|{data}')] for title, data in topics] + [[_STRATEGY_BACK]]))
 
 
 def _strategy_group_view(key):
-    """A group of questions with the answers; a button for each. Long answers are cut here, the page of the question shows them whole."""
-    group, answers = sf.BY_KEY[key], cl.read_own().answers
-    parts = [f"<b>{html.escape(question.ask)}</b>\n" + (html.escape(_in_short(answers[question.key], 300)) if question.key in answers else '–')
-             for question in group.questions]
-    buttons = [InlineKeyboardButton(question.label, callback_data=f'strat|+a|{question.key}') for question in group.questions]
+    """A topic: its questions with the answers, a button for each. Long answers are cut here, the page of the question shows them whole."""
+    (title, pages), answers = _SECTIONS[key], cl.read_own().answers
+    pages = [page for page in map(sf.PAGES.get, pages) if sf.fits(page, answers) or sf.answered(page, answers)]
+    parts = [f"<b>{html.escape(page.label)}</b>\n" + (html.escape(_page_short(page, answers, 200)) or '<i>not answered yet</i>')
+             + (f"\n{sf.PAGES['budget'].label}: {html.escape(_page_short(sf.PAGES['budget'], answers))}" if page.key == 'maxloss' and 'budget' in answers else '') for page in pages]
+    buttons = [InlineKeyboardButton(page.label, callback_data=f'strat|+p|{page.key}') for page in pages]
     if key == 'risk':
-        parts.append(f"<b>Risk profile</b>\n{(cl.read_risk_profile() or '–').capitalize()}")
+        parts.append(f"<b>Risk profile</b>\n{(cl.read_risk_profile() or '<i>not chosen yet</i>').capitalize()}")
         buttons.append(InlineKeyboardButton('Risk profile', callback_data='strat|+risk'))
+        if sf.fits(sf.PAGES['maxloss'], answers):   # a signpost: five of six made-up persons looked here first for the loss budget (01/01/2027)
+            parts.append('<i>Loss limit and loss budget for single investments stand under Rules for stocks and crypto.</i>')
+            buttons.append(InlineKeyboardButton('Loss limit and loss budget', callback_data='strat|+p|maxloss'))
     if key == 'portfolio':
         targets = cl.read_targets()
-        parts.append("<b>How much of each stock or ETF do you want to own?</b>\n"
-                     + (f"{len(targets)} {'target' if len(targets) == 1 else 'targets'}, together {round(sum(targets.values()), 2):g} %" if targets else '–'))
+        parts.append("<b>Targets</b>\n"
+                     + (f"{len(targets)} {'target' if len(targets) == 1 else 'targets'}, together {round(sum(targets.values()), 2):g} %" if targets else '<i>none yet</i>'))
         buttons.append(InlineKeyboardButton('Targets', callback_data='strat|+targets'))
-    return (f"<b>{group.title}</b>\n" + (f'<i>{html.escape(group.about)}</i>\n' if group.about else '') + '\n' + '\n\n'.join(parts),
-            InlineKeyboardMarkup([[button] for button in buttons] + [[_STRATEGY_EDIT_BACK if group.basic else InlineKeyboardButton('⬅ Back', callback_data='strat|+adv')]]))
+    about = '<i>Your own rules for choosing, buying and selling. CaSa sells nothing and sets no alarm from them.</i>\n' if key == 'rules' else ''
+    return f"<b>{title}</b>\n{about}\n" + '\n\n'.join(parts), InlineKeyboardMarkup([[button] for button in buttons] + [[_STRATEGY_EDIT_BACK]])
 
 
 _SHARE_WHERE = 'Guide, Screening Guide, Strategy check and Strategy Builder'
 # below every question that can be answered in own words
-_STRATEGY_HINT = 'It goes into {} that you start. Do not write names, account numbers or amounts here.'
-
-
-def _strategy_hint(key):
-    return _STRATEGY_HINT.format('the files of Strategy check and Strategy Builder' if sf.GROUP_OF[key].key == sf.PRIVATE else f'the requests of {_SHARE_WHERE}')
-
-
-def _strategy_question_view(key):
-    """One question: what it means, the answer now to copy, answers to tap. A message typed now is the new answer."""
-    question, answer = sf.QUESTIONS[key], cl.read_own().answers.get(key)
-    text = (f"<b>{html.escape(question.ask)}</b>\n<i>{html.escape(question.help)}</i>\n\n"
-            + (f"Your answer (tap to copy):\n<pre>{html.escape(answer, quote=False)}</pre>\n\n" if answer else '')
-            + ('Tap an answer, or send your own as a message.' if question.options else 'Send your answer as a message.') + f'\n<i>{_strategy_hint(key)}</i>' + _strategy_kept_back(key, answer))
-    rows = [[InlineKeyboardButton(option, callback_data=f'strat|+a|{key}|{index}')] for index, option in enumerate(question.options)]
-    if answer:
-        rows.append([InlineKeyboardButton('Delete answer', callback_data=f'strat|+a|{key}|del')])
-    return text, InlineKeyboardMarkup(rows + [[InlineKeyboardButton('⬅ Back', callback_data=f'strat|+g|{sf.GROUP_OF[key].key}')]])
+def _strategy_hint(page):
+    """Who gets the answer, below a question."""
+    if sf.QUESTIONS[page.places[0]].topic == sf.PRIVATE:
+        return 'Only Strategy check and Strategy Builder get this answer, when you start them. Do not write names, account numbers or amounts here.'
+    return 'The Guide and the other AI features get this answer when you start them. Do not write names, account numbers or amounts here.'
 
 
 def _strategy_kept_back(key, answer):
-    """HTML line below an answer that stays out of Guide and Screening Guide although its group goes there, '' for the others."""
-    if not answer or sf.GROUP_OF[key].key == sf.PRIVATE or not sf.must_hide(key, answer):
+    """HTML line below an answer that stays out of Guide and Screening Guide although its topic goes there, '' for the others."""
+    if not answer or sf.QUESTIONS[key].topic == sf.PRIVATE or not sf.must_hide(key, answer):
         return ''
     return ('\n\n🔒 Only Strategy check and Strategy Builder get this answer, not Guide and Screening Guide, because it seems to be about your own reserves or debts: '
-            f"<i>{html.escape(_in_short(sf.private_sentences(answer)[0], 200))}</i>\nWrite that part under Financial safety, then Guide and Screening Guide get the rest.")
-
+            f"<i>{html.escape(_in_short(sf.private_sentences(answer)[0], 200))}</i>\nWrite that part under {sf.PAGES['finances'].label}, then Guide and Screening Guide get the rest.")
 
 
 def _strategy_other_view():
-    """The page "Other rules": the own text that belongs to no question, and whether an AI may get it. Only the user's tap shares it
+    """The page "My other rules": the own text that belongs to no question, and whether an AI may get it. Only the user's tap shares it
     (the user, 01/01/2027)."""
     own = cl.read_own()
     buttons, text = [], f"<b>{sf.OTHER}</b>\n"
     for part, state in ((own.shared, f'✅ <b>Shared:</b> goes into the requests of {_SHARE_WHERE}.'), (own.unshared, '🔒 <b>Only for you:</b> goes to no AI.')):
         if part:
             short = part if func.telegram_length(html.escape(part, quote=False)) <= 1700 else part[:1000] + ' …'
-            text += f"{state}\n<pre>{html.escape(short, quote=False)}</pre>\n" + ('The beginning only; all of it: Full strategy.\n' if short != part else '')
+            text += f"{state}\n<pre>{html.escape(short, quote=False)}</pre>\n" + ('The beginning only; all of it: View my strategy.\n' if short != part else '')
     other = sf.everything(own._replace(answers={}))
     if not other:
         text += 'Nothing written yet. Here you can write what fits no question. It goes to no AI unless you share it.\n'
@@ -2157,7 +2266,7 @@ def _strategy_private_warning(text):
     found = sf.private_sentences(text)
     return ('\n⚠ <b>Please look at this first.</b> It seems to be about your own reserves or debts:\n'
             + '\n'.join(f'• {html.escape(_in_short(sentence, 150))}' for sentence in found[:5]) + (f'\n• and {len(found) - 5} more' if len(found) > 5 else '')
-            + '\nSuch answers belong to Financial safety; Guide and Screening Guide never get that group.\n' if found else '')
+            + '\nSuch answers belong to My financial situation; Guide and Screening Guide never get that topic.\n' if found else '')
 
 
 def _strategy_share_view(strategy):
@@ -2167,7 +2276,7 @@ def _strategy_share_view(strategy):
     return (f"<b>Share {sf.OTHER} with AI?</b>\nCaSa then adds this text, {len(own.unshared)} characters, to every request of {_SHARE_WHERE} that you start, until you stop it. "
             "What was sent cannot be taken back. A changed text is asked about again.\n"
             f"<pre>{html.escape(own.unshared if func.telegram_length(html.escape(own.unshared, quote=False)) <= 1700 else own.unshared[:1000] + ' …', quote=False)}</pre>\n"
-            + ('The beginning only; please read all of it under Full strategy first.\n' if func.telegram_length(html.escape(own.unshared, quote=False)) > 1700 else '')
+            + ('The beginning only; please read all of it under View my strategy first.\n' if func.telegram_length(html.escape(own.unshared, quote=False)) > 1700 else '')
             + _strategy_private_warning(own.unshared),
             InlineKeyboardMarkup([[InlineKeyboardButton('Yes, share this text', callback_data=f"strat|+share|yes|{strategy['number']}")],
                                   [InlineKeyboardButton('⬅ No, back', callback_data='strat|+other')]]))
@@ -2209,17 +2318,16 @@ def _strategy_full_messages():
     own = cl.read_own()
     answers = own.answers
     parts = [f"<b>Your strategy</b>\nRisk profile: {cl.read_risk_profile() or 'not chosen'}"]
-    for group in sf.GROUPS:
-        lines = [(f'\n<b>{group.title}</b>\n' if first else '') + f"{html.escape(q.label)}: {html.escape(answers[q.key])}"
-                 for first, q in _first_of(q for q in group.questions if q.key in answers)]
-        parts += lines
+    for topic in sf.TOPICS:
+        places = [place for place in sf.QUESTIONS.values() if place.topic == topic.key and place.key in answers]
+        parts += [(f'\n<b>{topic.title}</b>\n' if first else '') + (f'{html.escape(place.label)}: ' if place.label != topic.title else '') + html.escape(answers[place.key])
+                  for first, place in _first_of(places)]
     for other, state in ((own.shared, 'shared with AI'), (own.unshared, '🔒 only for you, goes to no AI')):
         if other:
             parts.append(f'\n<b>{sf.OTHER}</b> ({state})')
             parts += [html.escape(line[i:i + 3000]) for line in other.splitlines() for i in range(0, max(1, len(line)), 3000)]
-    hidden = [sf.QUESTIONS[key].label for key in sf.QUESTIONS if key in own.hidden]
-    if hidden:
-        parts.append(f"\n🔒 Not in Guide and Screening Guide: {html.escape(', '.join(hidden))}.")
+    if own.hidden:
+        parts.append(f"\n🔒 Not in Guide and Screening Guide: {html.escape(', '.join(sf.access(own)['files']))}.")
     parts.append('\n' + func.STRATEGY_HELP)
     messages = ['']
     for part in parts:
@@ -2235,7 +2343,7 @@ def _first_of(items):
 
 
 def _strategy_targets_view():
-    """The page "Targets" of My portfolio: one button per stock or ETF with a target, a tap asks for the new %."""
+    """The page "Targets" of Largest position and targets: one button per stock or ETF with a target, a tap asks for the new %."""
     targets = cl.read_targets()
     stocks = {key: name for key, name in cl.read_assets().items() if key[0] == 'stock'}
     assigned = round(sum(targets.values()), 2)
@@ -2256,116 +2364,148 @@ def _strategy_targets_view():
 
 
 def _strategy_draft(strategy, text, old):
-    """Keeps a typed text and shows it once more: (HTML, buttons). Saved only after a tap, because it replaces the old one."""
+    """Keeps a typed text for the other rules and shows it once more: (HTML, buttons). Saved only after a tap, because it replaces the old one."""
     strategy.update(draft=text, number=_new_number(), base=_strategy_now())
-    key = strategy.get('answer')
-    head = html.escape(sf.QUESTIONS[key].ask) if key else f'Your new text under {sf.OTHER}'
-    shown = (f"<b>{head}</b>\n<pre>{html.escape(text, quote=False)}</pre>\n{len(text)} characters"
-             + (f", before {len(old)}. It replaces the old {'answer' if key else 'text'}." if old else '.'))
-    if key:
-        shown += _strategy_kept_back(key, text)
-        save = [[InlineKeyboardButton('✅ Save', callback_data=f"strat|+a|{key}|save|{strategy['number']}")]]
-    else:   # the release is a choice of its own, never part of a plain "Save"
-        warning = _strategy_private_warning(text)
-        shown += f"\n\nMay an AI get this text?{' The old one was shared; the new one needs your OK again.' if cl.read_own().shared else ''}" + f' Shared, it goes into every request of {_SHARE_WHERE} that you start.' + (warning if func.telegram_length(shown + warning) < 3700 else
-                                                                                                                       '\n⚠ It seems to hold something about your own reserves or debts.')
-        save = [[InlineKeyboardButton('✅ Save, only for me', callback_data=f"strat|+text|save|{strategy['number']}")],
-                [InlineKeyboardButton('Save and share with AI', callback_data=f"strat|+text|saveshare|{strategy['number']}")]]
-    return shown, InlineKeyboardMarkup(save + [_STRATEGY_CANCEL])
+    shown = (f"<b>Your new text under {sf.OTHER}</b>\n<pre>{html.escape(text, quote=False)}</pre>\n{len(text)} characters" + (f", before {len(old)}. It replaces the old text." if old else '.'))
+    # the release is a choice of its own, never part of a plain "Save"
+    warning = _strategy_private_warning(text)
+    shown += (f"\n\nMay an AI get this text?{' The old one was shared; the new one needs your OK again.' if cl.read_own().shared else ''} Shared, it goes into every request of {_SHARE_WHERE} that you start."
+              + (warning if func.telegram_length(shown + warning) < 3700 else '\n⚠ It seems to hold something about your own reserves or debts.'))
+    return shown, InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save, only for me', callback_data=f"strat|+text|save|{strategy['number']}")],
+                                        [InlineKeyboardButton('Save and share with AI', callback_data=f"strat|+text|saveshare|{strategy['number']}")], _STRATEGY_CANCEL])
 
 
 async def _on_strategy_rules(update, context, strategy):
-    """Typed text for the strategy: an answer to one question, or the other rules."""
-    text, key = update.message.text.strip(), strategy.get('answer') or ('quick' in strategy and sf.QUICK[strategy['quick']])
-    error = cl.strategy_text_error(text, sf.ANSWER_MAX if key else cl.STRATEGY_TYPED_MAX, answer=True)
+    """Typed text for the strategy: the own words of the open question, or the other rules."""
+    text, error = update.message.text.strip(), ''
+    if 'page' in strategy:
+        page = sf.PAGES[strategy['page']]
+        places = sf.page_places(page, strategy['picked'], text, cl.read_own().answers)
+        error = next(filter(None, (cl.strategy_text_error(answer, sf.ANSWER_MAX, answer=True) for answer in places.values() if answer)), '')
+    else:
+        error = cl.strategy_text_error(text, cl.STRATEGY_TYPED_MAX, answer=True)
     if error:
-        await update.message.reply_text(f"{_safe(error)}\nPlease send it again.", reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
+        cancel = [InlineKeyboardButton('✖ Cancel', callback_data=f"strat|+p|{strategy['page']}|keep")] if 'page' in strategy else _STRATEGY_CANCEL
+        await update.message.reply_text(f"{_safe(error)}\nPlease send it again.", reply_markup=InlineKeyboardMarkup([cancel]))
         return
-    if 'quick' in strategy:
-        strategy['answers'][key] = text
-        text, keyboard = _strategy_quick_go(strategy, strategy['quick'] + 1)
+    if 'page' in strategy:
+        strategy['own'] = text
+        text, keyboard = _page_view(strategy)
     else:
         own = cl.read_own()
-        text, keyboard = _strategy_draft(strategy, text, own.answers.get(key) if key else sf.join(own.shared, own.unshared))
+        text, keyboard = _strategy_draft(strategy, text, sf.join(own.shared, own.unshared))
     await update.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
 
 
-def _strategy_quick_go(strategy, number):
-    """The question with this number of the five, or the summary after the last one."""
-    strategy['quick'] = min(number, len(sf.QUICK) - 1)
-    return _strategy_quick_view(number) if number < len(sf.QUICK) else _strategy_quick_end(strategy)
+def _save_page(state, picked, own):
+    """Saves the answer of a question; only the places whose text changes are written. A line for the chat: '✅ Saved.' """
+    page, answers = sf.PAGES[state['page']], cl.read_own().answers
+    places = sf.page_places(page, picked, own, answers)
+    cl.set_answers({place: text for place, text in places.items() if text != answers.get(place, '')})
+    now = cl.read_own()
+    if len(own) > 20 and any(own.rstrip('.') in part for part in (now.shared, now.unshared)):   # moved by hand out of an old text
+        return f'✅ Saved. The same words still stand under {sf.OTHER}; you can take them out there.\n\n'
+    return '✅ Saved.\n\n' if picked or own else 'Answer deleted.\n\n'
 
 
-async def _cb_strategy_quick(query, context, choice):
-    """A tap in "Create my strategy": +q|<number> shows a question, +q|<number>|<answer> keeps an answer, +q|save|<number> saves them."""
-    _, first, *rest = choice.split('|')
-    strategy, show = context.user_data.get('strategy') or {}, {'parse_mode': 'HTML'}
-    if first == 'save':
-        if 'answers' not in strategy or strategy.get('number') != (rest or [''])[0] or strategy['base'] != _strategy_now():
-            await query.edit_message_text('These answers are no longer waiting. Nothing changed.', reply_markup=InlineKeyboardMarkup([[_STRATEGY_BACK]]))
-            return
-        context.user_data.pop('strategy')
-        cl.set_answers({key: answer for key, answer in strategy['answers'].items() if answer})
-        await query.edit_message_text(_STRATEGY_NEXT, reply_markup=_strategy_next_keyboard(), **show)
-        return
-    number = int(first)
-    question = sf.QUESTIONS[sf.QUICK[number]]
-    if not rest and 'answers' not in strategy and cl.read_own().answers:   # an old message: answers that are there are changed one by one
-        text, keyboard = _strategy_edit_view()
-    elif not rest:
-        if 'answers' not in strategy or number == 0:
-            for other in ('trade', 'event', 'plan'):   # only one guided input at a time
-                context.user_data.pop(other, None)
-            strategy = context.user_data['strategy'] = {'answers': strategy.get('answers') or {}}
-            number = number if strategy['answers'] else 0
-        text, keyboard = _strategy_quick_go(strategy, number)
-    elif 'answers' not in strategy or strategy.get('quick') != number:   # after a restart, or a button of an older question
-        await query.edit_message_text('This question is no longer waiting. Nothing changed.',
-                                      reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Start again', callback_data='strat|+q|0')], [_STRATEGY_BACK]]))
-        return
-    elif rest[0] == 'own':
-        await query.message.reply_text(f'{question.ask}\nSend your answer as a message.\n{_strategy_hint(question.key)}', reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
-        return
+def _leave_page(user_data, state, said=''):
+    """Where a question leads when it is answered or left: the question it is a detail of, the next one, or its topic."""
+    if state.get('outer'):
+        outer = user_data['strategy'] = state['outer']
+        if said:   # only the detail has changed since: what is ticked there is still waiting
+            outer['base'] = _strategy_now()
+        return _page_view(outer, said)
+    if 'trail' in state and said:
+        return _next_page(user_data, state)
+    user_data.pop('strategy', None)
+    parent = _parent(sf.PAGES[state['page']]).split('|')[1:]
+    if parent[0] == '+p':
+        text, keyboard = _page_view(_open_page(user_data, parent[1]))
     else:
-        strategy['answers'][question.key] = '' if rest[0] == 'skip' else question.options[int(rest[0])]
-        text, keyboard = _strategy_quick_go(strategy, number + 1)
-    await query.edit_message_text(text, reply_markup=keyboard, **show)
+        text, keyboard = _strategy_group_view(parent[1]) if parent[0] == '+g' else _strategy_edit_view()
+    return said + text, keyboard
 
 
-async def _cb_strategy_answer(query, context, choice):
-    """A tap on the page of one question: +a|<key> shows it, |<index> chooses an answer, |del and |delete remove it, |save|<number> saves a typed one."""
-    _, key, *rest = choice.split('|')
-    question, group = sf.QUESTIONS[key], sf.GROUP_OF[key].key
-    strategy, said = context.user_data.pop('strategy', None) or {}, ''
-    now = cl.read_own().answers.get(key)
-    if not rest:
-        for other in ('trade', 'event', 'plan'):
-            context.user_data.pop(other, None)
-        context.user_data['strategy'] = {'answer': key}
-        text, keyboard = _strategy_question_view(key)
-    elif rest[0] == 'del':
-        text = f"<b>Delete this answer?</b>\n{html.escape(_in_short(now or '–', 300))}"
-        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f'strat|+a|{key}|delete'),
-                                          InlineKeyboardButton('⬅ Back', callback_data=f'strat|+a|{key}')]])
-    elif rest[0].isdigit() and now and now not in question.options:   # a tap must not cost words of one's own
-        strategy = context.user_data['strategy'] = {'answer': key}
-        text, keyboard = _strategy_draft(strategy, question.options[int(rest[0])], now)
+def _page_tap(user_data, key, what, number):
+    """A tap on the page of a question -> (text HTML, buttons), None when nothing changes. what: '' shows the saved answer, a number taps this answer, own, noown, only and both are
+    for the own words, keep shows the page again, save, del, delete, skip, prev, back."""
+    page, state = sf.PAGES[key], user_data.get('strategy') or {}
+    if what.isdigit():
+        page.options[int(what)]   # IndexError, KeyError: a button of another version
+    elif what not in ('', 'own', 'noown', 'only', 'both', 'keep', 'save', 'del', 'delete', 'skip', 'prev', 'back'):
+        raise KeyError(what)
+    if state.get('page') != key:   # after a restart or in an older message: only what leads on works
+        if what in ('skip', 'prev'):
+            state = _open_page(user_data, key, trail=[])
+        elif what not in ('', 'back', 'del', 'delete'):
+            return _page_view(_open_page(user_data, key), 'This question was no longer open, so nothing was changed. Please choose again.\n\n')
+    if what == '':
+        outer = state if key == 'budget' and state.get('page') == 'maxloss' else None
+        return _page_view(_open_page(user_data, key, outer=outer))
+    if what == 'back':
+        return _leave_page(user_data, state if state.get('page') == key else {'page': key})
+    if what == 'skip':
+        return _next_page(user_data, state)
+    if what == 'prev':
+        if not state['trail']:
+            user_data.pop('strategy', None)
+            return _strategy_view(user_data.get('strategy_sources', ()))
+        return _page_view(_open_page(user_data, state['trail'][-1], state['trail'][:-1]))
+    if what in ('del', 'delete'):
+        saved = _page_short(page, cl.read_own().answers, 300)
+        if what == 'del' or not saved or state.get('page') != key or state.get('number') != number:
+            state = _open_page(user_data, key) if state.get('page') != key else state
+            state['number'] = _new_number()
+            return (f"<b>Delete this answer?</b>\n{html.escape(saved or '–')}",
+                    InlineKeyboardMarkup([[InlineKeyboardButton('Yes, delete', callback_data=f"strat|+p|{key}|delete|{state['number']}"),
+                                           InlineKeyboardButton('⬅ Back', callback_data=f'strat|+p|{key}|keep')]]))
+        state.update(picked=[], own='')
+        what, number = 'save', state['number']
+    if what == 'own':
+        return _custom_view(state)
+    if what == 'noown':
+        state['own'] = ''
+    elif what == 'only':
+        state['picked'] = []
+    elif what == 'both':
+        state['own'] = state.pop('dropped', state['own'])
+    elif what == 'save':
+        if state.get('number') != number:   # the button stands below an older version of the answer
+            return _page_view(state, 'The answer was changed after that button. Please look at it again.\n\n')
+        if state['base'] != _strategy_now():
+            return _page_view(_open_page(user_data, key, state.get('trail')), 'Your strategy was changed in the meantime. Nothing was saved.\n\n')
+        try:
+            return _leave_page(user_data, state, _save_page(state, state['picked'], state['own']))
+        except ValueError as error:   # too long: the answer is still waiting
+            return _page_view(state, f'{html.escape(_safe(error))}\nNothing was saved.\n\n')
+    elif what != 'keep':
+        text, saved = page.options[int(what)].text, sf.page_answer(page, cl.read_own().answers)
+        if not page.several and state['picked'] == [text]:
+            return _next_page(user_data, state) if 'trail' in state and (state['picked'], state['own']) == saved else None
+        state['picked'] = sf.tapped(page, state['picked'], text)
+        if not page.several and state['own']:   # another answer takes the place of the own words; shown old and new, saved only with Save
+            state['dropped'], state['own'] = state['own'], ''
+        elif not page.several and not any(saved) and state['base'] == _strategy_now():   # the first answer, and one tap says it all
+            return _leave_page(user_data, state, _save_page(state, state['picked'], ''))
+    return _page_view(state)
+
+
+async def _cb_strategy_page(query, context, choice):
+    """+p|<question>[|<tap>[|<number>]], +q|0 and +q|more: the open questions one after the other. +a|<place> is the button of a beta before."""
+    kind, key, *rest = choice.split('|')
+    if kind == '+a':
+        shown = _page_tap(context.user_data, sf.PAGE_OF[key].key, '', '')
+    elif kind == '+q':
+        if rest or key not in ('0', 'more'):   # an answer in a message of the beta before: its numbers meant other answers
+            raise KeyError(choice)
+        pages = sf.open_pages(cl.read_own().answers)
+        first = next((page for page in pages if key == '0' or page not in sf.BASIC), None)
+        shown = _page_view(_open_page(context.user_data, first, trail=[])) if first else _all_asked_view()
     else:
-        if rest[0] == 'save':
-            if strategy.get('answer') != key or strategy.get('number') != (rest + [''])[1] or strategy['base'] != _strategy_now():
-                await query.edit_message_text('This answer is no longer waiting. Nothing changed.',
-                                              reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('⬅ Back', callback_data=f'strat|+a|{key}')]]))
-                return
-            answer = strategy['draft']
-        else:
-            answer = '' if rest[0] == 'delete' else question.options[int(rest[0])]
-        cl.set_answers({key: answer})
-        said = '✅ Saved.\n\n' if answer else 'Answer deleted.\n\n'
-        own = cl.read_own()
-        if len(answer) > 20 and any(answer.rstrip('.') in part for part in (own.shared, own.unshared)):   # moved by hand out of an old text
-            said = f'✅ Saved. The same words still stand under {sf.OTHER}; you can take them out there.\n\n'
-        text, keyboard = _strategy_group_view(group)
-    await query.edit_message_text(said + text, parse_mode='HTML', reply_markup=keyboard)
+        what, number = (rest + ['', ''])[:2]
+        shown = _page_tap(context.user_data, key, what, number)
+    if shown:
+        await query.edit_message_text(shown[0], parse_mode='HTML', reply_markup=shown[1], link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 
 def _strategy_free(symbol):
@@ -2399,7 +2539,7 @@ def _strategy_block_view(block, number='', kept=()):
     if own.unshared:
         lines.append(f'🔒 Your text under {sf.OTHER} that no AI got stays as it is.')
     if sf.parse(block['text'])[1] and not cl.no_answer(sf.parse(block['text'])[1]):
-        lines.append(f'🔒 New text below {sf.OTHER} goes to no AI until you share it under Edit strategy → {sf.OTHER}.')
+        lines.append(f'🔒 New text below {sf.OTHER} goes to no AI until you share it under Edit my strategy → {sf.OTHER}.')
     if block.get('below'):
         lines.append('The text below END is left out.')
     return '\n'.join(lines), InlineKeyboardMarkup([[InlineKeyboardButton('✅ Save', callback_data=f'strat|+block|save|{number}')], _STRATEGY_CANCEL])
@@ -2430,7 +2570,7 @@ def _strategy_change_view(strategy):
         body = '\n'.join(f'• {html.escape(name)}: {percent(now)} → <b>{percent(then)}</b>' for name, now, then in rows)
     else:
         now, then = {'other': (own.shared, other), 'profile': (profile, block['profile'])}.get(key) or (own.answers[key], answers[key])
-        cut = lambda text, most: html.escape(text if len(text) <= most else f'{text[:most]} … (the whole text stands {"in your message" if most > 1500 else "under Full strategy"})', quote=False)
+        cut = lambda text, most: html.escape(text if len(text) <= most else f'{text[:most]} … (the whole text stands {"in your message" if most > 1500 else "under View my strategy"})', quote=False)
         body = f"Yours now:\n<pre>{cut(now, 1500)}</pre>\nProposed:\n" + ('<i>no answer any more</i>' if cl.no_answer(then) else f'<pre>{cut(then, 2000)}</pre>')
     number = f"{step}|{strategy['number']}"
     return (f"<b>Proposed change {step + 1} of {step + len(strategy['open'])}: {html.escape(_change_name(key))}</b>\n\n{body}\n\nNothing is saved yet.",
@@ -2594,9 +2734,9 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}\nNothing changed.')
         return
-    if choice.startswith(('+q|', '+a|')):   # the five first questions, or one question
+    if choice.startswith(('+p|', '+q|', '+a|')):   # a question, or the open ones one after the other
         try:
-            await (_cb_strategy_quick if choice.startswith('+q|') else _cb_strategy_answer)(query, context, choice)
+            await _cb_strategy_page(query, context, choice)
         except (KeyError, IndexError):   # button data is checked: no such question or answer
             await query.edit_message_text('This button is from another version of CaSa. Nothing changed.', reply_markup=InlineKeyboardMarkup([[_STRATEGY_BACK]]))
         except (OSError, ValueError, configparser.Error) as error:
@@ -2610,8 +2750,10 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         for message in messages:
             await query.message.reply_text(message, **_QUESTION_FORM)
         return
-    pages = {'+text': _strategy_edit_view, '+adv': _strategy_advanced_view, '+other': _strategy_other_view, '+targets': _strategy_targets_view,
-             '+example': _strategy_example_view, **{f'+g|{key}': functools.partial(_strategy_group_view, key) for key in sf.BY_KEY}}
+    section = {'+adv': 'rules', '+g|goals': 'basic', '+g|what': 'rules', '+g|buy': 'rules', '+g|sell': 'rules'}   # buttons of the beta before
+    choice = {'+g|safety': '+text', '+g|review': '+text'}.get(choice) or (f'+g|{section[choice]}' if choice in section else choice)
+    pages = {'+text': _strategy_edit_view, '+other': _strategy_other_view, '+targets': _strategy_targets_view,
+             '+example': _strategy_example_view, **{f'+g|{key}': functools.partial(_strategy_group_view, key) for key in _SECTIONS}}
     if choice in pages:
         context.user_data.pop('strategy', None)
         try:
@@ -2699,8 +2841,8 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 
 async def _on_strategy_text(update, context, strategy):
-    """Typed % in /strategy: checked against the free %, saved, then the page "Targets" again. Or an answer, or the other rules."""
-    if strategy.get('rules') or strategy.get('answer') or 'quick' in strategy:
+    """Typed % in /strategy: checked against the free %, saved, then the page "Targets" again. Or own words for a question, or the other rules."""
+    if strategy.get('rules') or 'page' in strategy:
         await _on_strategy_rules(update, context, strategy)
         return
     if strategy.get('block'):   # nothing to type here

@@ -1,110 +1,274 @@
-"""The questions of the user's investment strategy (the user, 01/01/2027): eight groups, the same in strategy.txt, in Telegram ("Edit strategy")
-and in the answers of the Strategy Builder. Only texts and plain functions: reading and writing the file is in classes.py.
+"""The questions of the user's investment strategy (the user, 01/01/2027): 17 pages to tap, six of them for a first strategy, and one detail (the loss budget).
+Only texts and plain functions: reading and writing the file is in classes.py.
 
-In the file, section [strategy]:
+Behind the pages stand 24 places (QUESTIONS), those of 0.1.48b3: a page shows up to three of them together, and who gets an answer is decided for each place.
+strategy.txt keeps the words of 0.1.48b3 (stored), so that this beta reads the file after a step back; files for an AI and its answers use the clearer names
+(label). Both are read everywhere. In the file, section [strategy]:
     == My goals ==
-    Goal: Build wealth
+    Goal: Build wealth; Extra income
+      Own words of the user.
     == Other rules ==
     Free text the user has shared with an AI.
     #> == Financial safety ==
-    #> Reserve: Yes, for several months
+    #> Reserve: Emergency savings for 3+ months
     #> == Other rules ==
     #> Free text that is not shared.
-A further line of an answer is indented by two spaces. What no AI or not every AI may get stands in lines with #>. For every CaSa, also one from before
-these questions, a line with # is a comment: it is never sent and never deleted. So "Back to stable" cannot send it either (the user, 01/01/2027)."""
+The first line of an answer holds the tapped answers, joined by "; "; own words stand below it or alone. A further line of an answer is indented by two
+spaces. What no AI or not every AI may get stands in lines with #>. For every CaSa, also one from before these questions, a line with # is a comment: it is
+never sent and never deleted. So "Back to stable" cannot send it either (the user, 01/01/2027)."""
 import re
 from collections import namedtuple
 
-# key: button data; label: the word in the file; ask, help: the page of the question; options: answers to tap (saved as they stand there)
-Question = namedtuple('Question', 'key label ask help options')
-Group = namedtuple('Group', 'key title basic about questions')
-
-ANSWER_MAX = 1000   # characters of one answer
-OTHER = 'Other rules'
+ANSWER_MAX = 1000   # characters of one place
+OTHER = 'My other rules'
+OTHER_STORED = 'Other rules'
 HIDDEN_LINE = '#>'   # a comment for an older CaSa
 HIDDEN_HEAD = '#> Kept from Guide and Screening Guide. Other rules in these lines: kept from every AI.'
-# the whole strategy of the user. hidden: the questions whose answers only Strategy check and Strategy Builder get; unshared: other rules no AI gets
+# the whole strategy of the user. hidden: the places whose answers only Strategy check and Strategy Builder get; unshared: other rules no AI gets
 Own = namedtuple('Own', 'answers hidden shared unshared')
-PRIVATE = 'safety'   # the group that is always hidden
 
-GROUPS = (
-    Group('goals', 'My goals', True, '', (
-        Question('goal', 'Goal', 'What do you want to achieve?', 'Several goals? Write them in your own words, the most important one first.',
-                 ('Build wealth', 'Save for retirement', 'Extra income', 'A larger purchase')),
-        Question('time', 'Time', 'When will you need the money?',
-                 'The sooner you need it, the less it should depend on prices that go up and down.',
-                 ('In under 3 years', 'In 3 to 7 years', 'In 7 to 15 years', 'In over 15 years', 'At several times')),
-        Question('effort', 'Effort', 'How much do you want to look after your investments?', 'Little effort is a good choice too. It keeps the strategy simple.',
-                 ('As little as possible', 'Now and then', 'Regularly', 'Very actively')))),
-    Group('safety', 'Financial safety', True,
-          'These answers go only into the files of Strategy check and Strategy Builder that you start. Guide (one asset) and Screening Guide (your list) never get them. Words are enough, please no amounts.', (
-              Question('reserve', 'Reserve', 'Do you have money set aside for emergencies?',
-                       'For example for a broken washing machine or some months without income. It keeps you from having to sell at a bad moment.',
-                       ('Yes, for several months', 'I am building it up', 'Not yet')),
-              Question('plans', 'Planned expenses and loans', 'Should your strategy take planned expenses or loans into account?',
-                       'For example a car in two years or a loan you pay back. You can leave this out.', ('Nothing to consider',)),
-              Question('pause', 'When I pause saving', 'When would you stop saving or buying for a while?', 'For example: "While my emergency money is used up."',
-                       ('While my reserve is used up',)))),
-    Group('risk', 'My risk', True, '', (
-        Question('fall', 'If it loses half its value',
-                 'Imagine your investment falls from €10,000 to €5,000 and needs years to recover. What would you most likely do?',
-                 'There is no right or wrong answer. Choose what you would really do. Shares have fallen this far before.',
-                 ('Sell everything', 'Sell some', 'Wait and hold', 'Invest more', 'Not sure')),
-        Question('loss', 'Loss I can bear', 'How much could you lose without having to change your life?',
-                 'This is not about courage, but about what you can afford. Of €10,000, a loss of 10 % is €1,000.',
-                 ('Up to 10 %', 'Up to 25 %', 'Up to 50 %', 'Not sure')))),
-    Group('portfolio', 'My portfolio', True, '', (
-        Question('approach', 'How I invest', 'What would you like to invest in?',
-                 'An ETF is a fund that holds many companies at once. A single stock is a part of one company. Crypto means digital coins such as Bitcoin; '
-                 'their prices move very much.', ('ETFs', 'Single stocks', 'Crypto', 'A mix', 'Not sure yet')),
-        Question('saving', 'Savings plan', 'Do you invest regularly?', 'For example: "Every month, only into my world ETF." Please no amounts.',
-                 ('Every month', 'Now and then', 'No')),
-        Question('limits', 'Limits', 'What should never become too large?',
-                 'For example: "One company at most 10 %, crypto at most 5 %." So a single mistake cannot cost you too much.', ()))),
-    Group('what', 'What I invest in', False, '', (
-        Question('quality', 'Quality', 'What must a company offer before you buy it?', 'For example: "It earns money and has little debt as a company."', ()),
-        Question('price', 'Price', 'When is the price right for you?',
-                 'For example: "Not much more expensive than similar companies." A price that has fallen is not cheap for that reason alone.', ()),
-        Question('never', 'Not for me', 'What do you not want to do or own?', 'For example: "No weapons, no borrowed money, no buying and selling within a day."', ()))),
-    Group('buy', 'When I buy', False, '', (
-        Question('purpose', 'Purpose', 'Do you buy to keep, or only for some time?',
-                 'Decide it before you buy. Otherwise a failed short idea easily becomes "I will just keep it".',
-                 ('To keep for many years', 'For some months', 'Both, kept apart')),
-        Question('steps', 'Steps', 'Do you buy at once or in parts, and what are you waiting for?',
-                 'For example: "A first part when the price stops falling, the rest when it rises again."', ('All at once', 'In two or three parts')),
-        Question('more', 'Buying more', 'When do you buy more of something you already own?', 'For example: "Only when my reason for buying still holds."', ()))),
-    Group('sell', 'When I sell', False, 'These are rules for you and the AI. CaSa sells nothing and sets no alarm from them.', (
-        Question('maxloss', 'Largest loss', 'At what loss do you sell?', 'For example: "At 20 % below what I paid." The loss can be larger when a price jumps.', ()),
-        Question('budget', 'Risk of one purchase', 'How much of all your investments may one purchase cost you at most?',
-                 'For example 1 %: if it goes wrong, of €10,000 you lose €100. The further away your selling price, the smaller the purchase.', ()),
-        Question('stop', 'Stop', 'How do you choose the price at which you get out?',
-                 'This price is called a stop. For example: "A little below the last low."', ()),
-        Question('profit', 'Profits', 'What do you do when the price has risen a lot?', 'For example: "I let it run and sell a part when it gets too expensive."', ()))),
-    Group('review', 'My review routine', False, '', (
-        Question('often', 'Review', 'How often do you look at your strategy?', 'Once or twice a year is enough for many people.',
-                 ('Once a year', 'Twice a year', 'Every quarter', 'Every month')),
-        Question('results', 'Company results', 'What do you do before a company reports its results?',
-                 'Companies report four times a year as a rule. Prices can jump on that day.', ('I wait for the results', 'Nothing special')),
-        Question('changes', 'Changes', 'When may you change your rules?', 'For example: "Only when my life changes, not because prices fall."', ()))))
+# ── the 24 places ──
+Place = namedtuple('Place', 'key label stored group topic')   # label: the word for people and AIs, stored: the word in the file
+Group = namedtuple('Group', 'key title')
+PRIVATE = 'finances'   # the topic that never goes to Guide and Screening Guide
+TOPICS = (Group('basic', 'My basic strategy'), Group(PRIVATE, 'My financial situation'), Group('portfolio', 'My portfolio and reviews'), Group('rules', 'Rules for stocks and crypto'))
+_STORED_GROUPS = (Group('goals', 'My goals'), Group('safety', 'Financial safety'), Group('risk', 'My risk'), Group('portfolio', 'My portfolio'), Group('what', 'What I invest in'),
+                  Group('buy', 'When I buy'), Group('sell', 'When I sell'), Group('review', 'My review routine'))
+QUESTIONS = {place.key: place for place in (
+    Place('goal', 'My goal', 'Goal', 'goals', 'basic'),
+    Place('time', 'Time horizon', 'Time', 'goals', 'basic'),
+    Place('approach', 'What I invest in', 'How I invest', 'portfolio', 'basic'),
+    Place('loss', 'Loss I can afford', 'Loss I can bear', 'risk', 'basic'),
+    Place('saving', 'Savings plan', 'Savings plan', 'portfolio', 'basic'),
+    Place('effort', 'Time I want to spend', 'Effort', 'goals', 'basic'),
+    Place('reserve', 'My financial situation', 'Reserve', 'safety', PRIVATE),
+    Place('plans', 'Planned expenses and loans', 'Planned expenses and loans', 'safety', PRIVATE),
+    Place('pause', 'When I pause saving', 'When I pause saving', 'safety', PRIVATE),
+    Place('fall', 'How I react to losses', 'If it loses half its value', 'risk', 'portfolio'),
+    Place('limits', 'Largest position', 'Limits', 'portfolio', 'portfolio'),
+    Place('often', 'When I review my strategy', 'Review', 'review', 'portfolio'),
+    Place('changes', 'When I change my rules', 'Changes', 'review', 'portfolio'),
+    Place('purpose', 'Holding period', 'Purpose', 'buy', 'rules'),
+    Place('quality', 'What a company must offer', 'Quality', 'what', 'rules'),
+    Place('price', 'Fair price', 'Price', 'what', 'rules'),
+    Place('never', 'What I avoid', 'Not for me', 'what', 'rules'),
+    Place('steps', 'What I wait for before I buy', 'Steps', 'buy', 'rules'),
+    Place('results', 'Before company results', 'Company results', 'review', 'rules'),
+    Place('more', 'Buying in parts', 'Buying more', 'buy', 'rules'),
+    Place('maxloss', 'How I limit losses', 'Largest loss', 'sell', 'rules'),
+    Place('stop', 'Stop price', 'Stop', 'sell', 'rules'),
+    Place('budget', 'Loss budget per purchase', 'Risk of one purchase', 'sell', 'rules'),
+    Place('profit', 'Other reasons to sell', 'Profits', 'sell', 'rules'))}
 
-BY_KEY = {group.key: group for group in GROUPS}
-QUESTIONS = {question.key: question for group in GROUPS for question in group.questions}
-GROUP_OF = {question.key: group for group in GROUPS for question in group.questions}
-QUICK = ('goal', 'time', 'approach', 'fall', 'effort')   # "Create my strategy": five questions, each can be skipped
+# ── the pages ──
+# text: what is saved, word for word what the button says or a longer form of the same statement; button: only when the text is too long for it.
+# one_of: of these only one at a time, ALONE: no other answer beside it; only: shown to those who invest in this ('stocks', 'crypto')
+Option = namedtuple('Option', 'text button one_of only', defaults=('', '', ''))
+# places: the first one holds the tapped answers; level: 1 first strategy, 2 and 3 optional, 0 a detail of another page; only: as above, 'either' = stocks or crypto;
+# clash: pairs of answers that contradict each other without being in one one_of; ask_for: another question when only 'stocks' or only 'crypto' are meant;
+# together: several answers all have to be true (an AI reads it from the label, e.g. "What a company must offer")
+Page = namedtuple('Page', 'key level label ask why options places several only clash ask_for together', defaults=(False, '', (), {}, False))
+ALONE = 'alone'
+NOT_SURE = Option('Not sure yet', one_of=ALONE)
+
+
+def _plain(*texts, **more):
+    return tuple(Option(text, **more) for text in texts)
+
+
+_SIGNALS = ('A significant price decline', 'The price has stopped falling', 'The price starts to rise again', 'The price passes an earlier high')
+PAGES = {page.key: page for page in (
+    Page('goal', 1, 'My goal', 'What do you want to achieve by investing?', 'Your goal decides how much risk makes sense.',
+         _plain('Build wealth', 'Save for retirement', 'Extra income', 'A larger purchase', 'Keep the value of my money'), ('goal',), True),
+    Page('time', 1, 'Time horizon', 'When will you need most of this money?', 'Money you need soon should not depend on prices that go up and down.',
+         _plain('In under 3 years', 'In 3 to 7 years', 'In 7 to 15 years', 'In over 15 years', 'At several times') + (NOT_SURE,), ('time',)),
+    Page('approach', 1, 'What I invest in', 'What do you want to invest in?', 'An ETF holds many companies at once, a single stock is one company. Crypto prices move the most.',
+         _plain('ETFs', 'Single stocks', 'Crypto', 'Bonds or savings accounts') + (NOT_SURE,), ('approach',), True),
+    Page('loss', 1, 'Loss I can afford', 'How much could your investments lose without affecting your daily life or your plans?',
+         'This is about your finances, not your nerves. Even broad stock funds have lost about half their value before.',
+         (Option('No loss at all'), Option('Up to 10 % of what I invest', 'Up to 10 % (€1,000 of €10,000)'), Option('Up to 25 % of what I invest', 'Up to 25 % (€2,500 of €10,000)'),
+          Option('Up to 50 % of what I invest', 'Up to 50 % (€5,000 of €10,000)'), Option('More than 50 % of what I invest', 'More than 50 %'), NOT_SURE), ('loss',)),
+    Page('saving', 1, 'Savings plan', 'Do you invest regularly?', 'With a fixed plan, you do not have to decide anew every time.',
+         _plain('Every month', 'Every quarter', 'Whenever I have money left', 'Not regularly'), ('saving',)),
+    Page('effort', 1, 'Time I want to spend', 'How much time do you want to spend on your investments?', 'Choosing single stocks takes far more time than a savings plan with an ETF.',
+         _plain('As little as possible', 'About an hour a month', 'About an hour a week', 'More than an hour a week'), ('effort',)),
+    Page('finances', 2, 'My financial situation', 'What should your strategy take into account?', 'Money set aside keeps you from having to sell when prices are low.',
+         _plain('Emergency savings for 3+ months', 'Emergency savings are still growing', 'No emergency savings yet', one_of='savings')
+         + _plain('I am paying back a loan', 'A large expense is coming up', 'I stop buying when money is tight'), ('reserve', 'plans', 'pause'), True),
+    Page('fall', 2, 'How I react to losses', 'Your investments fall by half and take years to recover. What would you most likely do?',
+         'There is no right answer. An honest one shows how much up and down suits you.',
+         _plain('Sell everything', 'Sell some', 'Wait and hold', 'Invest more') + (NOT_SURE,), ('fall',)),
+    Page('limits', 2, 'Largest position', 'How much of your portfolio may one company make up at most, and how much all your crypto?',
+         'If one of them falls sharply, a smaller share limits the damage.',
+         tuple(Option(f'One company at most {share} %', f'Company {share} %', 'company', 'stocks') for share in (2, 5, 10, 15))
+         + (Option('No fixed limit for one company', 'Company: no limit', 'company', 'stocks'),)
+         + tuple(Option(f'Crypto at most {share} %', f'Crypto {share} %', 'crypto', 'crypto') for share in (2, 5, 10, 20))
+         + (Option('No fixed limit for crypto', 'Crypto: no limit', 'crypto', 'crypto'), NOT_SURE), ('limits',), True, 'either', (),
+         {'stocks': 'How much of your portfolio may one company make up at most?', 'crypto': 'How much of your portfolio may all your crypto make up at most?'}),
+    Page('review', 2, 'When I review my strategy', 'How often do you check your strategy, and what could change it?', 'A fixed date helps you avoid rushed decisions.',
+         _plain('Every month', 'Every quarter', 'Twice a year', 'Once a year', one_of='often')
+         + _plain('If my life or my goals change', 'If laws or taxes change', 'No change just because prices fall'), ('often', 'changes'), True),
+    Page('purpose', 3, 'Holding period', 'How long do you want to hold single investments?', 'If you decide this before you buy, a failed short-term idea does not quietly become a long-term one.',
+         _plain('To keep for many years', 'For some months', 'Some for years, some for months') + (NOT_SURE,), ('purpose',), False, 'either'),
+    Page('criteria', 3, 'What a company must offer', 'What must a company offer before you buy it?', 'Clear conditions keep you from buying only because a price has fallen.',
+         _plain('It is profitable', 'It has little debt', 'Its sales are growing', 'It is stronger than its competitors', 'It pays a dividend', 'Its price looks fair'),
+         ('quality', 'price'), True, 'stocks', together=True),
+    Page('never', 3, 'What I avoid', 'What do you not want to do or own?', 'What you rule out now needs no decision later.',
+         _plain('Investing with borrowed money', 'Buying and selling within a day') + _plain('Weapons', 'Tobacco and gambling', 'Coal, oil and gas', only='stocks')
+         + _plain('I rule nothing out', one_of=ALONE), ('never',), True, 'either'),
+    Page('moment', 3, 'What I wait for before I buy', 'What do you wait for before you buy?', 'A rule helps you not to buy in a rush. No signal can promise a gain.',
+         _plain(*_SIGNALS) + _plain('Not shortly before company results', only='stocks') + (Option('I wait for no price signal'), NOT_SURE), ('steps', 'results'), True, 'either',
+         tuple((signal, 'I wait for no price signal') for signal in _SIGNALS), together=True),
+    Page('more', 3, 'Buying in parts', 'Do you buy all at once or in parts, and when do you buy more?',
+         'In parts, you depend less on one moment. All at once, you do not have to decide again.',
+         _plain('All at once', 'In two or three parts', one_of='way') + _plain('More if my reason still holds', 'More when the price rises', 'More when the price falls', 'I never buy more'),
+         ('more',), True, 'either', tuple((text, 'I never buy more') for text in
+                                          ('In two or three parts', 'More if my reason still holds', 'More when the price rises', 'More when the price falls'))),
+    Page('maxloss', 3, 'How I limit losses', 'When do you sell to limit a loss?', 'A limit keeps a small loss from growing. If the price drops suddenly, you can still lose more.',
+         _plain('10 % below my buying price', '20 % below my buying price', '30 % below my buying price', one_of='percent') + (Option('Below the last low'), Option('No fixed limit', one_of=ALONE), NOT_SURE),
+         ('maxloss', 'stop'), True, 'either'),
+    Page('budget', 0, 'Loss budget per purchase', 'How much of your whole portfolio may one purchase lose at most?',
+         'It decides how much you buy. With a budget of 1 % and a loss limit 20 % below your buying price, you invest at most 5 % of your portfolio. '
+         'Your largest position is a limit of its own.',
+         _plain('At most 0.5 % of my portfolio', 'At most 1 % of my portfolio', 'At most 2 % of my portfolio', 'No fixed budget') + (NOT_SURE,), ('budget',), False, 'either'),
+    Page('profit', 3, 'Other reasons to sell', 'When do you sell, apart from your loss limit?', 'Without a plan, it is easy to sell too early or too late.',
+         _plain('My reason for buying is gone') + _plain('It has become too expensive', only='stocks') + _plain('Its share has grown too large', 'After a strong rise, I sell a part')
+         + _plain('The dividend is cut', only='stocks') + _plain('Only when I need the money', one_of=ALONE), ('profit',), True, 'either'))}
+PAGE_OF = {place: page for page in PAGES.values() for place in page.places}
+BASIC = tuple(page.key for page in PAGES.values() if page.level == 1)
+RULES = tuple(page.key for page in PAGES.values() if page.level == 3)
+
+
+_OLD_TEXTS = {'Not sure': NOT_SURE.text, 'Both, kept apart': 'Some for years, some for months'}   # buttons of 0.1.48b3 with the same meaning
+
+
+def chosen(page, answer):
+    """(tapped answers, own words) of the text in the first place of a page. What is not exactly an answer to tap is own words."""
+    first, _, rest = (answer or '').partition('\n')
+    texts = {**{old: new for old, new in _OLD_TEXTS.items() if new in [option.text for option in page.options]}, **{option.text: option.text for option in page.options}}
+    for parts in (first.split('; '), first.rstrip('.').split('. ')):   # also typed as sentences: "One company at most 10 %. Crypto at most 5 %."
+        found = [texts.get(part) for part in parts]
+        if all(found) and not any(clash(page, one, two) for one in found for two in found):
+            return found, rest
+    return [], answer or ''
+
+
+def page_answer(page, answers):
+    """(tapped answers, own words) of a page, over all its places. Own words of a further place begin with its name."""
+    picked, own = chosen(page, answers.get(page.places[0]))
+    return picked, '\n'.join([own] * bool(own) + [f'{QUESTIONS[place].label}: {answers[place]}' for place in page.places[1:] if place in answers])
+
+
+def page_places(page, picked, own, answers):
+    """{place: text} to save for a page, '' = no answer. Own words the user has not changed stay in their places, word for word."""
+    before = chosen(page, answers.get(page.places[0]))[1]
+    parts = {page.places[0]: [before] if before else []}
+    if own != page_answer(page, answers)[1]:
+        names, place = {f'{QUESTIONS[place].label}:': place for place in page.places[1:]}, page.places[0]
+        parts = {place: []}
+        for line in own.splitlines():
+            name = next((name for name, other in names.items() if line.startswith(name) and other not in parts), None)
+            if name:
+                place = names[name]
+                line = line[len(name):].strip()
+            parts.setdefault(place, []).append(line)
+        parts = {**{place: [] for place in page.places}, **parts}
+    texts = {place: '\n'.join(lines).strip('\n') for place, lines in parts.items()}
+    first = page.places[0]
+    texts[first] = '\n'.join(part for part in ('; '.join(picked), texts[first]) if part)
+    return texts
+
+
+def tapped(page, picked, text):
+    """The tapped answers after a tap on one more, or on one that was tapped already: what contradicts the new one is taken out. In the order of the page."""
+    if text in picked:
+        left = {other for other in picked if other != text}
+    elif not page.several:
+        left = {text}
+    else:
+        left = {other for other in picked if not clash(page, other, text)} | {text}
+    return [option.text for option in page.options if option.text in left]
+
+
+def clash(page, one, two):
+    """Do two answers of a page exclude each other?"""
+    a, b = ({option.text: option.one_of for option in page.options}[text] for text in (one, two))
+    return one != two and (not page.several or ALONE in (a, b) or bool(a and a == b) or (one, two) in page.clash or (two, one) in page.clash)
+
+
+def invests_in(answers):
+    """{'stocks', 'crypto'}: what the questions for single investments are for. Unanswered, not sure or in own words: both, nothing is held back."""
+    picked, own = page_answer(PAGES['approach'], answers)
+    if own or not picked or NOT_SURE.text in picked:
+        return {'stocks', 'crypto'}
+    return {kind for kind, text in (('stocks', 'Single stocks'), ('crypto', 'Crypto')) if text in picked}
+
+
+def fits(page, answers):
+    """Is this page of use for what the user invests in?"""
+    kinds = invests_in(answers)
+    return not page.only or bool(kinds) if page.only in ('', 'either') else page.only in kinds
+
+
+def options_for(page, answers, picked=()):
+    """[(number, Option)] to show: those that fit what the user invests in, and always the ones that are tapped. Opened without stocks and crypto: all."""
+    kinds = invests_in(answers) or {'stocks', 'crypto'}
+    return [(number, option) for number, option in enumerate(page.options) if not option.only or option.only in kinds or option.text in picked]
+
+
+def one_only(options):
+    """Do all these options exclude each other, e.g. the shares of one company without those of crypto?"""
+    groups = {option.one_of for _number, option in options} - {ALONE}
+    return len(groups) == 1 and groups != {''}
+
+
+def needs_budget(answers):
+    """Right after a loss limit the loss budget is asked for: together they say how much to buy. Without a limit it would say nothing."""
+    picked, own = page_answer(PAGES['maxloss'], answers)
+    return not answered(PAGES['budget'], answers) and (bool(own) or any(text not in ('No fixed limit', NOT_SURE.text) for text in picked))
+
+
+def question_for(page, answers):
+    kinds = invests_in(answers)
+    return page.ask_for.get(next(iter(kinds)), page.ask) if len(kinds) == 1 else page.ask
+
+
+def answered(page, answers):
+    return any(place in answers for place in page.places)
+
+
+def open_pages(answers):
+    """The keys of the pages without an answer that fit, those of the first strategy first."""
+    return [page.key for page in PAGES.values() if page.level and fits(page, answers) and not answered(page, answers)]
+
+
+# ── the text ──
+def _topics(stored):
+    """[(heading, [(word, key)])]: how the answers are written, for people and AIs or for the file."""
+    if stored:
+        return [(group.title, [(place.stored, place.key) for place in QUESTIONS.values() if place.group == group.key]) for group in _STORED_GROUPS]
+    return [(topic.title, [(place.label, place.key) for place in QUESTIONS.values() if place.topic == topic.key]) for topic in TOPICS]
+
 
 _HEADING = re.compile(r'\s*==\s*(.+?)\s*==\s*')
-_GROUP_TITLES = {group.title.lower(): group for group in GROUPS}
+# heading -> {word: key}: both sets of names are read, also in a block an AI wrote from a file of an older CaSa
+_WORDS = {}
+for _stored in (False, True):
+    for _title, _places in _topics(_stored):
+        _words = _WORDS.setdefault(_title.lower(), {})
+        for _key in (key for _word, key in _places):
+            _words.update({QUESTIONS[_key].label.lower(): _key, QUESTIONS[_key].stored.lower(): _key})
 
 
 def heading(line):
-    """The Group of a line '== My goals ==', OTHER for '== Other rules ==', None for any other line."""
+    """'my goals' for a line '== My goals ==', also with a title for people and AIs; OTHER for '== My other rules =='; None for any other line."""
     match = _HEADING.fullmatch(line)
-    title = match.group(1).lower() if match else None
-    return OTHER if title == OTHER.lower() else _GROUP_TITLES.get(title)
+    title = match.group(1).lower().replace('&amp;', 'and').replace('&', 'and') if match else None
+    return OTHER if title in (OTHER.lower(), OTHER_STORED.lower()) else title if title in _WORDS else None
 
 
 def _parts(text):
-    """(answers, text below "Other rules", text below no heading and no question) of lines without #>."""
+    """(answers, text below "My other rules", text below no heading and no question) of lines without #>."""
     answers, other, loose, group, key = {}, [], [], None, None
     for line in (text or '').splitlines():
         found = heading(line)
@@ -116,9 +280,9 @@ def _parts(text):
             continue
         if group:
             label, colon, rest = line.partition(':')
-            question = next((q for q in group.questions if colon and label.rstrip().lower() == q.label.lower()), None)
-            if question and question.key not in answers:
-                key = question.key
+            named = _WORDS[group].get(label.rstrip().lower()) if colon else None
+            if named and named not in answers:
+                key = named
                 answers[key] = [rest.strip()]
                 continue
             if key:
@@ -134,7 +298,7 @@ def join(*texts):
 
 
 def parse(text):
-    """({question key: answer}, other rules) of a text. Nothing is lost: what belongs to no question is in the other rules."""
+    """({place: answer}, other rules) of a text. Nothing is lost: what belongs to no question is in the other rules."""
     answers, other, loose = _parts(text)
     return answers, join(loose, other)
 
@@ -149,22 +313,22 @@ def read(plain, hidden=''):
 
 
 def write(own):
-    """(plain, hidden) of Own, the other way of read."""
-    return (compose({key: answer for key, answer in own.answers.items() if key not in own.hidden}, own.shared, always=True),
-            compose({key: answer for key, answer in own.answers.items() if key in own.hidden}, own.unshared, always=True))
+    """(plain, hidden) of Own for the file, the other way of read."""
+    return (compose({key: answer for key, answer in own.answers.items() if key not in own.hidden}, own.shared, always=True, stored=True),
+            compose({key: answer for key, answer in own.answers.items() if key in own.hidden}, own.unshared, always=True, stored=True))
 
 
 def for_ai(own, files=False):
-    """The text an AI gets: Guide and Screening Guide without the hidden answers; files: Strategy check and Strategy Builder with them. Never the
-    unshared text."""
-    return compose({key: answer for key, answer in own.answers.items() if files or key not in own.hidden}, own.shared)
+    """The text an AI gets: Guide and Screening Guide without the hidden answers and without "Not sure yet", which is no rule; files: Strategy check and
+    Strategy Builder with them. Never the unshared text."""
+    return compose({key: answer for key, answer in own.answers.items() if files or (key not in own.hidden and answer not in ('Not sure', NOT_SURE.text))}, own.shared)
 
 
 def access(own):
-    """(what Guide and Screening Guide get of the strategy: 'all', 'part', 'none' or '' without own words, [what they do not get])."""
-    private = list(dict.fromkeys(GROUP_OF[key].title if GROUP_OF[key].key == PRIVATE else question.label for key, question in QUESTIONS.items() if key in own.hidden))
-    private += [OTHER] if own.unshared else []
-    return ('' if not everything(own) else 'none' if not for_ai(own) else 'part' if private else 'all'), private
+    """Who gets what of the strategy, as names for the user: {'all': every AI feature, 'files': only Strategy check and Strategy Builder, 'none': no AI}.
+    'answers' stands for the answers that go everywhere."""
+    files = list(dict.fromkeys(TOPICS[1].title if place.topic == PRIVATE else place.label for key, place in QUESTIONS.items() if key in own.hidden))
+    return {'all': (['answers'] if set(own.answers) - own.hidden else []) + ([OTHER] if own.shared else []), 'files': files, 'none': [OTHER] if own.unshared else []}
 
 
 def everything(own):
@@ -172,20 +336,21 @@ def everything(own):
     return compose(own.answers, join(own.unshared, own.shared))
 
 
-def compose(answers, other='', always=False):
-    """The answers in the order of the groups, below them the other rules. always: these with their heading also when there is no answer (the file)."""
+def compose(answers, other='', always=False, stored=False):
+    """The answers in the order of the topics, below them the other rules. always: these with their heading also when there is no answer (the file).
+    stored: with the words of the file."""
     parts = []
-    for group in GROUPS:
-        lines = [f"{q.label}: " + '\n'.join(('  ' + line) if number and line.strip() else line for number, line in enumerate(answers[q.key].strip().splitlines()))
-                 for q in group.questions if (answers.get(q.key) or '').strip()]
+    for title, places in _topics(stored):
+        lines = [f"{word}: " + '\n'.join(('  ' + line) if number and line.strip() else line for number, line in enumerate(answers[key].strip().splitlines()))
+                 for word, key in places if (answers.get(key) or '').strip()]
         if lines:
-            parts.append(f'== {group.title} ==\n' + '\n'.join(lines))
+            parts.append(f'== {title} ==\n' + '\n'.join(lines))
     if other.strip():
-        parts.append((f'== {OTHER} ==\n' if parts or always else '') + other.strip())
+        parts.append((f'== {OTHER_STORED if stored else OTHER} ==\n' if parts or always else '') + other.strip())
     return '\n\n'.join(parts)
 
 
-# A second net below the group Financial safety and the release of the other rules: an answer to another question that speaks of own reserves or debts is
+# A second net below the topic My financial situation and the release of the other rules: an answer to another question that speaks of own reserves or debts is
 # hidden as well, and the page warns before such a text is shared. A list of words finds the usual wordings, not every one. The debts of a company are no secret.
 _RESERVE = re.compile(r'\b(emergency (?:money|funds?|reserves?|savings)|rainy[- ]day|(?<!federal )reserven?|reserves|notgroschen|rücklagen?|notfall\w*|liquiditätsreserve|'
                       r'monats(?:ausgaben|gehälter|gehältern)|months? of (?:expenses|income)|overdrawn|overdraft|überzogen|dispo|dispokredit)\b', re.IGNORECASE)
@@ -205,15 +370,14 @@ def private_sentences(text):
 
 def must_hide(key, answer):
     """Does this answer stay out of Guide and Screening Guide?"""
-    return GROUP_OF[key].key == PRIVATE or bool(private_sentences(answer))
+    return QUESTIONS[key].topic == PRIVATE or bool(private_sentences(answer))
 
 
 def form():
-    """The groups and questions as the Strategy Builder has to write them."""
-    return '\n'.join(f'== {group.title} ==\n' + '\n'.join(f'{question.label}: ...' for question in group.questions) for group in GROUPS)
+    """The headings and words as the Strategy Builder has to write them."""
+    return '\n'.join(f'== {title} ==\n' + '\n'.join(f'{word}: ...' for word, _key in places) for title, places in _topics(False))
 
 
 # made up, no recommendation: what a beginner can decide without any figures of a company
-EXAMPLE = {'goal': 'Save for retirement', 'time': 'In over 15 years', 'effort': 'As little as possible', 'reserve': 'Yes, for several months',
-           'fall': 'Wait and hold', 'approach': 'One ETF with companies from all over the world. Later perhaps one or two single stocks.',
-           'saving': 'Every month, always into the ETF.', 'limits': 'Single stocks together at most 10 %.', 'often': 'Once a year'}
+EXAMPLE = {'goal': 'Save for retirement', 'time': 'In over 15 years', 'approach': 'ETFs', 'loss': 'Up to 25 % of what I invest', 'saving': 'Every month', 'effort': 'As little as possible',
+           'finances': 'Emergency savings for 3+ months; I stop buying when money is tight', 'review': 'Once a year; No change just because prices fall'}

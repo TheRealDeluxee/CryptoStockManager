@@ -804,7 +804,7 @@ STRATEGY_TEMPLATE = """# My strategy for CaSa (private file).
 # [strategy]: my own rules in plain words, e.g. how I like to buy, my holding period, a loss budget per position.
 #   CaSa adds this text to every AI prompt (/ai_prompt and Guide). Empty = nothing is added.
 #   A line "Risk profile: cautious", "balanced" or "risk-taking" there sets your risk profile (or /strategy).
-#   Headings such as == My goals == belong to the questions of /strategy -> Edit strategy. Only text below == Other rules == goes to an AI
+#   Headings such as == My goals == belong to the questions of /strategy -> Edit my strategy. Only text below == Other rules == goes to an AI
 #   besides the answers; CaSa moves text without a heading into lines with #>, which no AI gets until you share it in /strategy.
 
 [targets]
@@ -955,7 +955,7 @@ def strategy_text_error(text, most=STRATEGY_TEXT_MAX, answer=False):
             if sf.heading(line):
                 return f"A line must not be '{line.strip()}': that starts a group of questions."
             if _risk_profile_of(line):
-                return 'The risk profile has its own button under My risk. Please leave this line out.'
+                return 'The risk profile has its own button under How I handle risk. Please leave this line out.'
     for line in text.splitlines():
         if line.strip().lower() in ('[targets]', '[strategy]'):
             return f"A line must not be '{line.strip()}': that starts a section of the file."
@@ -997,6 +997,11 @@ def _write_own(own, path=STRATEGY_FILE):
     _write_lines(path, kept)
 
 
+def _stays_hidden(key, answer, own):
+    """Does the new answer stay out of Guide and Screening Guide? Also when the user has hidden the old one by hand, with #> in the file."""
+    return sf.must_hide(key, answer) or (key in own.hidden and not sf.must_hide(key, own.answers.get(key, '')))
+
+
 def set_answers(answers=None, other=None, share=False, path=STRATEGY_FILE):
     """Saves answers to questions of the strategy ({key of strategy_form.QUESTIONS: text, '' removes it}) and, when given, the other rules in place of
     the old ones. share: an AI may get them, only on the user's tap. Everything else stays word for word."""
@@ -1012,7 +1017,7 @@ def set_answers(answers=None, other=None, share=False, path=STRATEGY_FILE):
             if error:
                 raise ValueError(error)
             now[key] = answer.strip()
-            if sf.must_hide(key, answer):
+            if _stays_hidden(key, answer, own):
                 hidden.add(key)
     own = own._replace(answers=now, hidden=hidden)
     if other is not None:
@@ -1217,7 +1222,7 @@ def parse_strategy_block(text):
         raise ValueError(f"{'Changes' if result['changes'] else 'Rules'}: {error}")
     if result['changes'] and sf.parse(result['text'])[1] and not any(sf.heading(line) == sf.OTHER for line in rules):
         raise ValueError(f"Changes: '{sf.parse(result['text'])[1].splitlines()[0][:60]}' belongs to no question. Each answer stands below the heading of its "
-                         f"group, for example == My goals ==, and begins with the word of its question, for example Goal:")
+                         f"group, for example == {sf.TOPICS[0].title} ==, and begins with the word of its question, for example {sf.QUESTIONS['goal'].label}:")
     if result['changes']:
         answers, other = sf.parse(result['text'])
         for key, answer in answers.items():
@@ -1320,7 +1325,7 @@ def save_strategy(block, path=STRATEGY_FILE):
         answers = {key: answer for key, answer in answers.items() if not no_answer(answer) or own.answers.get(key) == answer}
         shared, unshared = _other_rules(own, other)
         own = own._replace(shared=shared, unshared=unshared)
-        _write_own(own._replace(answers=answers, hidden={key for key, answer in answers.items() if sf.must_hide(key, answer) or (key in own.hidden and own.answers.get(key) == answer)}), work)
+        _write_own(own._replace(answers=answers, hidden={key for key, answer in answers.items() if _stays_hidden(key, answer, own) or (key in own.hidden and own.answers.get(key) == answer)}), work)
         read_strategy(work)   # what CaSa cannot read must not become the file
         shutil.copy(path, path + '.bak')
         os.replace(work, path)
@@ -2637,11 +2642,11 @@ def no_screening():
 NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchlist.'
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
 # the Strategy check without a strategy (the user, 29/12/2026)
-NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Five short questions are enough to begin.'
-NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under Other rules and only you decide whether an AI may get it. '
+NO_STRATEGY = 'You have no strategy yet, so the Strategy check has nothing to check. Six short questions are enough to begin.'
+NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under My other rules, and only you decide whether an AI may get it. '
               'So the Strategy check has nothing to check.')
-NOT_SHARED_BUTTONS = [[('Other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
-STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under Other rules. Please look at it once and decide: '
+NOT_SHARED_BUTTONS = [[('My other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
+STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under My other rules. Please look at it once and decide: '
                       'without your OK the Guide answers without these rules.')
 NO_STRATEGY_BUTTONS = [[('Create my strategy', 'strat|+q|0')], [('⬅ Back', 'strat|+back')]]
 NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'

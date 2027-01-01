@@ -678,6 +678,7 @@ RULES
 - My list has two kinds of assets: "alarms on" are analysed every night, "alarms off" only when I ask. That is no rating.
 - Shares and targets are percent of all my stocks and ETFs; crypto is not counted there. You do not know any amounts: do not ask for them and do not estimate them.
 - Keeping my strategy is the normal case. I already own these assets, and every change costs effort, taxes and fees. When it makes sense, say clearly that I should keep it. Advise only changes with a strong reason that holds for years and a concrete benefit: a goal or money I need soon is at risk, my rules or targets contradict each other, or a risk is far larger than I describe. Sort them by importance, each as small as possible and with its drawback. No reason: price moves, news, a missing or imprecise rule that does no harm, a somewhat better idea, more positions or more spread. Avoid complexity without a clear benefit. In doubt: keep.
+- Loss budget per purchase, loss limit and largest position are three rules of their own. The budget divided by the distance from the buying price to the loss limit is the largest purchase the budget allows (1 % and 20 % below: 5 % of my portfolio); the largest position caps it. They do not contradict each other because the results differ.
 - Shares off their targets are no reason either: say in one sentence how my own rules bring them back.
 - Give no buy or sell signal, no entry price and no price for me to watch. For a single asset I ask CaSa's Guide, which can set a plan alert that watches the price for me.
 - No promise of a return and no probability without a source.
@@ -701,13 +702,13 @@ When I want a change: first ask what you need to know, one to three questions pe
 Risk profile: balanced
 Targets: SYMBOL1 80, SYMBOL2 10
 Changes:
-== My goals ==
-Time: (the whole new answer)
+== My basic strategy ==
+Time horizon: (the whole new answer)
 END
 - It holds only what changes; CaSa keeps everything else. Change no other word on the way, and translate nothing. Leave out the line "Risk profile:" (cautious, balanced or risk-taking) and the line "Targets:" when they stay. "Targets:" replaces all my targets: when one changes, name all of them in one line, also the unchanged ones, together at most 100.
 - Below "Changes:" each changed answer stands whole, in the language of my text, below the heading of its group and behind its word, both from this list and always in English:
 {form}
-- Text of mine that belongs to none of these questions stands under "== Other rules ==" or without any heading. When a rule in it changes, write the heading == Other rules == and below it this whole text, with every rule we did not talk about word for word.
+- Text of mine that belongs to none of these questions stands under "== My other rules ==" or without any heading. When a rule in it changes, write the heading == My other rules == and below it this whole text, with every rule we did not talk about word for word.
 - An answer has at most 1,000 characters, no line starts with # or ;, and the whole message has less than 4,000 characters. The words /strategy, Risk profile, Targets, Changes and END stay in English.
 - A target that is not in my list yet: before the block one line /new_asset SYMBOL in a code block of its own; I send it first.
 - CaSa shows me each change beside my old answer and saves only what I confirm there and with Save."""
@@ -873,6 +874,7 @@ Say what a percentage is a part of. I think of all my investment money; CaSa cou
 
 RULES
 - You do not know my goals. My assets show what I hold or watch, not what I want.
+- Loss budget per purchase, loss limit and largest position are three rules of their own. The budget divided by the distance from the buying price to the loss limit is the largest purchase the budget allows (1 % and 20 % below: 5 % of my portfolio); the largest position caps it. They do not contradict each other because the results differ.
 - Do not ask for amounts of money, income or wealth: use percent, years and "months of expenses". When I name an amount, leave it out of the result.
 - {evidence} So do not build the strategy on the signals of my program: they are a reason to look, not a reason to buy.
 - Figures of my assets come from the data below; everything else from a web search, with source and date. Say "not verifiable" instead of guessing.
@@ -897,7 +899,7 @@ END
 - Targets: the Yahoo Finance symbol and the percent of my stocks and ETFs without a sign, at most two decimals, all in one line, together at most 100. Each is below 100: for a single ETF write 99. "Targets: none" when I want none. A target is a weight I want to reach: below it my program shows BELOW. An upper limit gets no target and stands in the rules. The targets replace all old ones.
 - Rules: the headings and words of this list, always in English, each with my answer behind it; leave out every question we did not need:
 {form}
-  A new answer is running text in the first person, one to three whole sentences, understandable without this conversation. What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 2,000. No line starts with # or ;. No amount of money.
+  A new answer is running text in the first person, one to three whole sentences, understandable without this conversation. What fits no question stands at the end below == My other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 2,000. No line starts with # or ;. No amount of money.
 Below the blocks one sentence: CaSa shows me the strategy and saves it only after I tap the button "Save" (it has this English name in every language).
 
 CHECK BEFORE YOU SEND THE PROPOSAL AND THE RESULT (silently, without telling me)
@@ -909,7 +911,7 @@ DEVELOP_AGAIN = ('I have one already (MY STRATEGY below), finished or not, and w
 DEVELOP_LENGTH = 1400   # characters of the rules in the block, an aim: short enough to be read again (the task allows 2,000)
 DEVELOP_KNOWN = ('MY STRATEGY holds, and it stays word for word. You complete it, you do not write a new one:\n'
                  '- Say in one or two sentences what you know from it, so that I can correct it, and ask nothing that is answered there. Ask only what is missing and would '
-                 'change your proposal. Often one to three questions are enough, sometimes none. "Not sure" counts as missing: make a proposal for it.\n'
+                 'change your proposal. Often one to three questions are enough, sometimes none. "Not sure yet" counts as missing: make a proposal for it.\n'
                  '- Where two of my rules or targets contradict each other, name both and ask which one holds.\n'
                  '- The proposal (2.) is only about what I have no answer for yet. Where I have one, build on it as it stands. When nothing that matters is missing, say so and '
                  'leave the proposal out.\n'
@@ -918,7 +920,7 @@ DEVELOP_KNOWN = ('MY STRATEGY holds, and it stays word for word. You complete it
                  'I choose each one on its own. A yes to the additions or a general yes is no yes to these, and without a clear yes to its number my words stay. Keeping them is the normal case.\n'
                  '- Never translate, shorten, join, correct or reword an answer I have. Each of these is a change, also when the meaning stays the same.\n')
 # the parts of the result that differ: (for a first strategy, for one that is completed)
-DEVELOP_RESULT = (('Rules:\n(the text)\nEND', 'Changes:\n== My portfolio ==\nLimits: (the whole answer)\nEND'),
+DEVELOP_RESULT = (('Rules:\n(the text)\nEND', 'Changes:\n== My portfolio and reviews ==\nLargest position: (the whole answer)\nEND'),
                   ('The words /strategy, Risk profile, Targets, Rules and END are never translated, nothing else stands above "Rules:", nothing below END.',
                    'The words /strategy, Risk profile, Targets, Changes and END are never translated, nothing else stands above "Changes:", nothing below END.'),
                   ('leave the line out when I want none.', 'leave the line out when I want none or when mine stays.'),
@@ -927,9 +929,9 @@ DEVELOP_RESULT = (('Rules:\n(the text)\nEND', 'Changes:\n== My portfolio ==\nLim
                    '- Changes: only answers that are new, and the improvements I chose one by one. An answer that stays does not stand here: CaSa keeps it. The headings and words of this '
                    'list, always in English, each with the whole answer behind it:'),
                   ('  A new answer is running text', '  An answer is running text'),
-                  ('What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, '
+                  ('What fits no question stands at the end below == My other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, '
                    'when I buy and sell, my limits, how often I look. Only what I agreed to.',
-                   'What fits no question stands at the end below == Other rules ==: first my text there word for word, then the new sentences; leave it out when nothing is added. Only what I agreed to.'),
+                   'What fits no question stands at the end below == My other rules ==: first my text there word for word, then the new sentences; leave it out when nothing is added. Only what I agreed to.'),
                   ('Is every rule we agreed on in the text?', 'Is every rule we agreed on in the text, and no answer of mine that stays or that I did not choose by its number?'),
                   ('CaSa shows me the strategy and saves it only after I tap', 'CaSa shows me each change beside my old answer and saves only what I confirm there and with'))
 
@@ -4411,7 +4413,7 @@ class CryptoStockManager:
             return
         try:
             targets, own = cl.read_targets(), cl.read_own()
-            text, more = sf.for_ai(own, files=not screening), bool(own.unshared)   # Financial safety is for the two strategy files only
+            text, more = sf.for_ai(own, files=not screening), bool(own.unshared)   # My financial situation is for the two strategy files only
             names, on = cl.read_assets(), cl.read_assets(alarm_only=True)
             transactions = cl.read_transactions()
             held = cl.held_assets(transactions)
@@ -5587,7 +5589,7 @@ class CryptoStockManager:
                      f' · <a href="{IDEA_URL}">Suggest an idea</a>')
         self._send_with_logo('\n'.join(lines))
         if self.strategy_protected:
-            func.pushover(cl.STRATEGY_PROTECTED, buttons=[[('Other rules', 'strat|+other')]], durable=True)
+            func.pushover(cl.STRATEGY_PROTECTED, buttons=[[('My other rules', 'strat|+other')]], durable=True)
 
     def handle_command(self, command):
         """True means: the main loop should perform a clean restart."""
