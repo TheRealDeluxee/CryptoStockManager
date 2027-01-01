@@ -21,7 +21,9 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 - **Reserves and debts:** the topic Financial safety goes only into the files of Strategy check and Strategy Builder, never into Guide or Screening Guide
 - **Back to stable:** an older CaSa does not send Financial safety or rules you have not shared, and it deletes nothing of them
 - **Strategy page:** goal, time, risk profile and limits in a few lines, all of it behind **Full strategy**. The risk profiles have an example each
-- **Strategy Builder** is asked not to ask again what you have answered. **Strategy check** gives back only the answers that change
+- **Strategy Builder completes your strategy** instead of starting afresh: it asks only what is missing, and your answers stay word for word
+- **You decide on each change an AI proposes:** CaSa shows your answer and the new one and asks **Keep mine** or **Take the new one**. Without your tap yours stays. A mere translation is a change too
+- **AI access:** `/strategy` always shows whether the Guide gets your rules (🟢 all, 🟡 a part, 🔴 none). When your own rules are not shared, CaSa also says so before a Guide
 - **Alarm Journal:** the list is now a table in the look of the other pictures, with the **trigger** of each alarm and the **day and time** it was sent. Alarms from before this version have no trigger and no time, because CaSa did not store them. For the Loss limit the trigger holds your profit or loss in percent, also in `alarm_journal.csv`
 - **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
 - **Record full sale** now stands behind **Sell**: choose the asset, then type the amount or tap **Record full sale**. Typing `/record sellall` and the button below some plan alerts work as before

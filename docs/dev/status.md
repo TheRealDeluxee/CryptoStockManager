@@ -4,8 +4,14 @@ Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
 ## New since beta 0.1.48b2 (not released)
 
+- **Strategy Builder completes, each change is confirmed, AI access** (01/01/2027, the user's order before the next beta; pushed on the user's word, no new version).
+  - `main.DEVELOP_AGAIN`, `DEVELOP_KNOWN`, `DEVELOP_RESULT`: an existing strategy is completed, answers stay word for word. `cl.strategy_changes` and `cl.strategy_block_for`, in the bot `_strategy_change_view` and `_cb_strategy_change`: "Keep mine" or "Take the new one" for every answer, the
+    targets, the risk profile and shared Other rules. A block drops nothing any more. `sf.access`, `_ai_access`, `_no_rules_note`: status on `/strategy`, a note before Guide and Screening Guide.
+  - *Checked:* four real AI answers to made-up data (agents): 0 answers changed without a yes, 1 with one; a block translated on purpose changes nothing when the user keeps theirs. Eight built-in faults found by the tests. Sent and changed in the real chat of the bot with harmless buttons ("Test:").
+  - *Open:* real taps in the real bot (the PC must not run with the bot of the Pi), ChatGPT, people who do not know CaSa.
+  - *Repaired on the way:* a block with only targets or a risk profile was refused when the AI left out the empty line `Changes:`.
 - **Strategy in eight topics with single questions** (01/01/2027, the user's order and release; pushed, no new version): new `strategy_form.py`; `cl.set_answers`, `cl.parse_strategy_block` (`Changes:`), the pages `_strategy_*` and `_cb_strategy_quick` / `_cb_strategy_answer` of the bot,
-  `main.about_me`, `REVIEW_TASK`, `DEVELOP_TASK`. Five first questions, example, short overview, Edit strategy. Old texts stay word for word as Other rules.
+  `REVIEW_TASK`, `DEVELOP_TASK`. Five first questions, example, short overview, Edit strategy. Old texts stay word for word as Other rules.
   - *Privacy:* Financial safety goes only into the files of Strategy check and Strategy Builder. Other rules go to no AI until the user shares exactly the shown text (`_cb_strategy_share`); every change of the text ends that. What is kept back stands in lines with `#>`, which every older CaSa
     takes for comments: tried there and back with the real program of 0.1.47. It sends only what is shared and loses nothing. `cl.protect_strategy` runs at the start and before a change of the version. Seven faults built into the code on purpose were all found by the tests.
   - *Measured:* to change one rule of a strategy of 3,430 characters the whole text had to be sent, now only the answer (28 to 437, in the middle 134); four or five taps instead of three. A new user: seven taps without typing.

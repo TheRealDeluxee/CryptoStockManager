@@ -91,7 +91,6 @@ BY_KEY = {group.key: group for group in GROUPS}
 QUESTIONS = {question.key: question for group in GROUPS for question in group.questions}
 GROUP_OF = {question.key: group for group in GROUPS for question in group.questions}
 QUICK = ('goal', 'time', 'approach', 'fall', 'effort')   # "Create my strategy": five questions, each can be skipped
-ABOUT_ME = {question.key for group in GROUPS if group.key in ('goals', 'safety', 'risk') for question in group.questions} | {'approach'}
 
 _HEADING = re.compile(r'\s*==\s*(.+?)\s*==\s*')
 _GROUP_TITLES = {group.title.lower(): group for group in GROUPS}
@@ -159,6 +158,13 @@ def for_ai(own, files=False):
     """The text an AI gets: Guide and Screening Guide without the hidden answers; files: Strategy check and Strategy Builder with them. Never the
     unshared text."""
     return compose({key: answer for key, answer in own.answers.items() if files or key not in own.hidden}, own.shared)
+
+
+def access(own):
+    """(what Guide and Screening Guide get of the strategy: 'all', 'part', 'none' or '' without own words, [what they do not get])."""
+    private = list(dict.fromkeys(GROUP_OF[key].title if GROUP_OF[key].key == PRIVATE else question.label for key, question in QUESTIONS.items() if key in own.hidden))
+    private += [OTHER] if own.unshared else []
+    return ('' if not everything(own) else 'none' if not for_ai(own) else 'part' if private else 'all'), private
 
 
 def everything(own):

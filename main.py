@@ -695,7 +695,7 @@ First the result, to be understood alone: in two sentences how well strategy, ta
 Then the reasons: one short section for each of these points, with the calculation, what speaks against your view, and the change if you advise one. Then briefly what fits well, what can leave the list and what you could not check. At the end the sources.
 
 HOW WE GO ON
-If you advise to keep it, end with: nothing needs to be done. Otherwise end with one question: do I want to change this? Only when the foundation of my strategy no longer fits, say so and name the button "Strategy Builder (File, Beta)" in CaSa, which starts afresh. No strategy block yet.
+If you advise to keep it, end with: nothing needs to be done. Otherwise end with one question: do I want to change this? Only when the foundation of my strategy no longer fits, say so and name the button "Strategy Builder (File, Beta)" in CaSa, which goes through all of it with me. No strategy block yet.
 When I want a change: first ask what you need to know, one to three questions per message, and never answer for me. Then propose the change with its reason and its drawback, old and new side by side, and ask whether I agree. Only after my yes give me the message for CaSa, in one code block:
 /strategy
 Risk profile: balanced
@@ -704,13 +704,13 @@ Changes:
 == My goals ==
 Time: (the whole new answer)
 END
-- It holds only what changes; CaSa keeps everything else. Leave out the line "Risk profile:" (cautious, balanced or risk-taking) and the line "Targets:" when they stay. "Targets:" replaces all my targets: when one changes, name all of them in one line, also the unchanged ones, together at most 100.
+- It holds only what changes; CaSa keeps everything else. Change no other word on the way, and translate nothing. Leave out the line "Risk profile:" (cautious, balanced or risk-taking) and the line "Targets:" when they stay. "Targets:" replaces all my targets: when one changes, name all of them in one line, also the unchanged ones, together at most 100.
 - Below "Changes:" each changed answer stands whole, in the language of my text, below the heading of its group and behind its word, both from this list and always in English:
 {form}
 - Text of mine that belongs to none of these questions stands under "== Other rules ==" or without any heading. When a rule in it changes, write the heading == Other rules == and below it this whole text, with every rule we did not talk about word for word.
 - An answer has at most 1,000 characters, no line starts with # or ;, and the whole message has less than 4,000 characters. The words /strategy, Risk profile, Targets, Changes and END stay in English.
 - A target that is not in my list yet: before the block one line /new_asset SYMBOL in a code block of its own; I send it first.
-- CaSa shows me the strategy and saves it only after I tap Save."""
+- CaSa shows me each change beside my old answer and saves only what I confirm there and with Save."""
 
 
 # Screening Guide (File, Beta) below /screening (the user, 25 and 27/12/2026): no strategy check. Its goal is a better look at the market: what
@@ -851,7 +851,7 @@ HOW WE TALK
 - Once before the proposal say where we are, for example: "I know your goal and your reserve now. Two short questions, then I make a proposal."
 
 1. BEFORE THE PROPOSAL
-{answered}Five questions are the aim, seven the limit, writing or speaking included. What you need: what the money is for and when; a reserve for several months; debts; a scene instead of a risk class: my investment loses half its value and takes years to recover, what would that mean for my plans, and would I keep calm (one question); simple, or single companies as well.
+{known}Five questions are the aim, seven the limit, writing or speaking included. What you need: what the money is for and when; a reserve for several months; debts; a scene instead of a risk class: my investment loses half its value and takes years to recover, what would that mean for my plans, and would I keep calm (one question); simple, or single companies as well.
 Beyond that ask only for my safety: the interest rate when I have debts, or a contradiction that changes the proposal.
 When the money is for several goals, do not divide it between them silently: say what speaks for which goal first and ask which one matters more to me.
 Say it plainly when something does not fit: money that is needed in a few years does not belong in stocks; a loan clearly dearer than what stocks can be expected to bring is paid back first; no reserve, first build one; a high return without the risk of loss does not exist. Then offer a way that works.
@@ -897,36 +897,52 @@ END
 - Targets: the Yahoo Finance symbol and the percent of my stocks and ETFs without a sign, at most two decimals, all in one line, together at most 100. Each is below 100: for a single ETF write 99. "Targets: none" when I want none. A target is a weight I want to reach: below it my program shows BELOW. An upper limit gets no target and stands in the rules. The targets replace all old ones.
 - Rules: the headings and words of this list, always in English, each with my answer behind it; leave out every question we did not need:
 {form}
-  What I have answered already in MY ANSWERS stays word for word unless we changed it. A new answer is running text in the first person, one to three whole sentences, understandable without this conversation. What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 2,000. No line starts with # or ;. No amount of money.
+  A new answer is running text in the first person, one to three whole sentences, understandable without this conversation. What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, when I buy and sell, my limits, how often I look. Only what I agreed to. An alarm is written as what I do when it comes, never as something CaSa does by itself. About {length} characters; a little more only when an agreed rule would be lost otherwise, never more than 2,000. No line starts with # or ;. No amount of money.
 Below the blocks one sentence: CaSa shows me the strategy and saves it only after I tap the button "Save" (it has this English name in every language).
 
 CHECK BEFORE YOU SEND THE PROPOSAL AND THE RESULT (silently, without telling me)
 Would a beginner understand it? Is every rule clear, without contradiction? Does the risk fit my time, my reserve, my debts and what I said about a fall? Does each part beyond the simplest have a named benefit? Are the weights right, and is it said what they are a part of? Is the form for CaSa exact? Is only promised what CaSa really does? Is every rule we agreed on in the text? Correct it first."""
-# the same conversation when a strategy is saved already (the button "Strategy Builder", until 26/12/2026 "Develop new strategy", the user, 25/12/2026)
+# the same conversation when a strategy is there already (the button "Strategy Builder"): it is completed, never written anew (the user, 01/01/2027: in the
+# first trial the AI had changed 8 of 17 answers, because the task asked it to start afresh). CaSa asks about each change as well, classes.strategy_changes.
 DEVELOP_FIRST = 'I have not written one down yet, and I may know nothing about investing.'
-DEVELOP_AGAIN = ('I have one already (MY STRATEGY below) and want to start afresh; I may still know nothing about investing. Leave the old one and my '
-                 'targets aside while we talk: do not mention them and do not ask what I want to keep, so that they do not lead my answers. First '
-                 'make both messages of the proposal, without a word about the old one. Only after my yes to them, and before the result, '
-                 'compare the new strategy with the old one and with what I hold: the main '
-                 'differences, what each one means for me in simple words, what I would have to change, and what speaks for keeping the old one. '
-                 'Then ask whether I want the new one. The old one stays in force until I save the new one.')
+DEVELOP_AGAIN = ('I have one already (MY STRATEGY below), finished or not, and want to complete it; I may still know nothing about investing.')
 DEVELOP_LENGTH = 1400   # characters of the rules in the block, an aim: short enough to be read again (the task allows 2,000)
-# only when questions about me are answered already (the user, 01/01/2027: "Bereits beantwortete Fragen nicht erneut stellen")
-DEVELOP_ANSWERED = ('MY ANSWERS below hold. Say in one sentence what you know from them, so that I can correct it, and do not ask them again. Ask only what is missing and would '
-                    'change your proposal, or where two answers contradict each other: then name both and ask which one holds. "Not sure" is an answer: make a proposal for it instead of '
-                    'asking the same again. Often one to three questions are enough.\n')
-DEVELOP_KNOWN = ('What MY STRATEGY says about me and not about investing (what the money is for and when, reserve, debts, how I react to a loss) still holds: say it in one sentence so '
-                 'that I can correct it, and do not ask it again.\n')
+DEVELOP_KNOWN = ('MY STRATEGY holds, and it stays word for word. You complete it, you do not write a new one:\n'
+                 '- Say in one or two sentences what you know from it, so that I can correct it, and ask nothing that is answered there. Ask only what is missing and would '
+                 'change your proposal. Often one to three questions are enough, sometimes none. "Not sure" counts as missing: make a proposal for it.\n'
+                 '- Where two of my rules or targets contradict each other, name both and ask which one holds.\n'
+                 '- The proposal (2.) is only about what I have no answer for yet. Where I have one, build on it as it stands. When nothing that matters is missing, say so and '
+                 'leave the proposal out.\n'
+                 '- Only after my yes to what is added, and only with a strong reason (a goal or money I need soon is at risk, a contradiction, a risk far larger than I describe): '
+                 'name at most three improvements of answers I have, in a message of their own, numbered, each with my words now, the new words, the reason and the drawback. '
+                 'I choose each one on its own. A yes to the additions or a general yes is no yes to these, and without a clear yes to its number my words stay. Keeping them is the normal case.\n'
+                 '- Never translate, shorten, join, correct or reword an answer I have. Each of these is a change, also when the meaning stays the same.\n')
+# the parts of the result that differ: (for a first strategy, for one that is completed)
+DEVELOP_RESULT = (('Rules:\n(the text)\nEND', 'Changes:\n== My portfolio ==\nLimits: (the whole answer)\nEND'),
+                  ('The words /strategy, Risk profile, Targets, Rules and END are never translated, nothing else stands above "Rules:", nothing below END.',
+                   'The words /strategy, Risk profile, Targets, Changes and END are never translated, nothing else stands above "Changes:", nothing below END.'),
+                  ('leave the line out when I want none.', 'leave the line out when I want none or when mine stays.'),
+                  ('The targets replace all old ones.', 'The targets replace all old ones: leave the line out when mine stay; when one is added, name all in one line, mine with their old percent.'),
+                  ('- Rules: the headings and words of this list, always in English, each with my answer behind it; leave out every question we did not need:',
+                   '- Changes: only answers that are new, and the improvements I chose one by one. An answer that stays does not stand here: CaSa keeps it. The headings and words of this '
+                   'list, always in English, each with the whole answer behind it:'),
+                  ('  A new answer is running text', '  An answer is running text'),
+                  ('What fits no question stands at the end below == Other rules ==. All answers together hold: goal and time, how my money is divided and what each percentage is a part of, '
+                   'when I buy and sell, my limits, how often I look. Only what I agreed to.',
+                   'What fits no question stands at the end below == Other rules ==: first my text there word for word, then the new sentences; leave it out when nothing is added. Only what I agreed to.'),
+                  ('Is every rule we agreed on in the text?', 'Is every rule we agreed on in the text, and no answer of mine that stays or that I did not choose by its number?'),
+                  ('CaSa shows me the strategy and saves it only after I tap', 'CaSa shows me each change beside my old answer and saves only what I confirm there and with'))
 
 
-def develop_task(again=False, answered=False):
-    """DEVELOP_TASK with the profiles as the program has them. again: there is a strategy already, and a new one is wanted. answered: questions about me
-    are answered already."""
+def develop_task(again=False):
+    """DEVELOP_TASK with the profiles as the program has them. again: there is a strategy already, which is completed."""
     profiles = '; '.join(f"{name} = full purchases up to investment risk class {rules['risk_class']} of 7"
                          + (', above it only a small first part' if rules['small_class'] > rules['risk_class'] else '')
                          + f", potential at least {rules['ratio']:g} times the risk" for name, rules in cl.RISK_PROFILES.items())
-    task = DEVELOP_TASK.replace(DEVELOP_FIRST, DEVELOP_AGAIN) if again else DEVELOP_TASK
-    return task.format(evidence=AI_EVIDENCE['stock'], profiles=profiles, length=f'{DEVELOP_LENGTH:,}', form=sf.form(), answered=(DEVELOP_ANSWERED if answered else '') + (DEVELOP_KNOWN if again else ''))
+    task = DEVELOP_TASK
+    for first, other in ((DEVELOP_FIRST, DEVELOP_AGAIN), *DEVELOP_RESULT) if again else ():
+        task = task.replace(first, other)
+    return task.format(evidence=AI_EVIDENCE['stock'], profiles=profiles, length=f'{DEVELOP_LENGTH:,}', form=sf.form(), known=DEVELOP_KNOWN if again else '')
 
 
 # what the figures of the file are, as func.fetch_quality and func.quality work them out
@@ -948,18 +964,9 @@ def my_strategy(files=False):
     return '\n\n'.join(part for part in (sf.for_ai(own, files), NOT_SHARED_NOTE if own.unshared else '') if part)
 
 
-def about_me(targets, text):
-    """(the answers about me as text, the rest of the strategy text, is there more than these answers?) for the Strategy Builder."""
-    answers, other = sf.parse(text)
-    rest = sf.compose({key: answer for key, answer in answers.items() if key not in sf.ABOUT_ME}, other)
-    return sf.compose({key: answer for key, answer in answers.items() if key in sf.ABOUT_ME}), rest, cl.strategy_written(targets, rest)
-
-
-def review_header(targets, text, profile, shares, names, develop=False):
-    """My strategy, my risk profile and the sums for the file of the strategy check; percentages only. develop: the answers about me stand apart, because
-    the Strategy Builder keeps them and leaves the other rules aside."""
-    about, rest, _ = about_me(targets, text) if develop else ('', text, None)
-    lines = (['MY ANSWERS (they hold)', about, ''] if about else []) + ['MY STRATEGY (my own words)', rest or 'I have written down no rules yet.']
+def review_header(targets, text, profile, shares, names):
+    """My strategy, my risk profile and the sums for the file of the strategy check; percentages only."""
+    lines = ['MY STRATEGY (my own words)', text or 'I have written down no rules yet.']
     if profile:
         lines += ['', profile_text(profile)]
     total = sum(targets.values())
@@ -1070,11 +1077,11 @@ SCREENING_LANGUAGE = {
            '(Portfolio, Watchlist, Other Assets, Save: off, Guide) stay')}
 
 
-def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False, sources='', answered=False):
+def review_request(header, rows, missing, language='en', develop=False, screening=False, again=False, sources=''):
     """The whole text of the file: the task, my strategy, the assets. develop: the AI works out a strategy with me, again: a new one.
     screening: Screening Guide (File, Beta) below /screening."""
     task = screening_task() if screening else REVIEW_TASK.format(evidence=AI_EVIDENCE['stock'], form=sf.form())
-    parts = [language_head(language) + (develop_task(again, answered) if develop else task), header, REVIEW_FIGURES,
+    parts = [language_head(language) + (develop_task(again) if develop else task), header, REVIEW_FIGURES,
              f"MY ASSETS ({len(rows)}, figures of {time.strftime('%d/%m/%Y')}; {'' if screening else 'profit or loss with dividends, '}price changes in the currency "
              f"of the exchange, {'by group' if screening else 'largest targets and holdings first'})", *rows]
     if sources:   # review_sources
@@ -4458,12 +4465,12 @@ class CryptoStockManager:
                            **({'traded': key in review['traded']} if screening else {})) for key in order]
         sources = review_sources([(info[2], figures[2]) for info, figures in review['found'].values()])
         # known: a held asset or one with a target that is switched off is in my list, so it is no "not in my list"
-        header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'], develop=review['define'])
+        header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'])
         if review['more']:
             header += '\n\n' + NOT_SHARED_NOTE
         if screening:
             header += '\n\n' + list_sizes(review['names'], review['on'], review['held'])
-        answers, _, written = about_me(review['targets'], review['text'])
+        written = cl.strategy_written(review['targets'], review['text'])
         develop = review['define']   # a conversation needs no figures
         if not rows and not develop:
             func.pushover(f"{review['title']}: no asset could be analysed, so there is no file.\n"
@@ -4474,8 +4481,8 @@ class CryptoStockManager:
         notice = f"\n\n{func.ai_notice(question=False)}" if review.get('monthly') else ''
         if develop:
             func.pushover_file(time.strftime('CaSa_my_strategy_%Y-%m-%d.txt'),
-                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources, answered=bool(answers)),
-                               f"<b>🤖 Strategy Builder (File, Beta)</b> – the AI works out {'a new' if written else 'your'} strategy with you, no API costs"
+                               review_request(header, rows, review['missing'], review['language'], develop=True, again=written, sources=sources),
+                               f"<b>🤖 Strategy Builder (File, Beta)</b> – the AI {'completes' if written else 'works out'} your strategy with you, no API costs"
                                f"{missing}\n"
                                "1. Share the file with your AI app, e.g. Claude or ChatGPT\n"
                                "2. Choose a strong model and switch on the web search\n"

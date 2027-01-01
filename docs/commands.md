@@ -744,6 +744,16 @@ Your strategy has eight topics with a few questions each. Answer only what matte
 2. **Yes, share this text** releases exactly this text. **Stop sharing** ends it at any time. What was sent before cannot be taken back
 3. When you change the text, CaSa asks again: **Save, only for me** or **Save and share with AI**
 
+<a id="ai-access"></a>
+
+**AI access**, always on the first page of `/strategy`, says whether the Guide gets your rules:
+
+- 🟢 **Strategy available to AI**: the Guide gets everything you have written
+- 🟡 **Some rules are private**: the line below names what the Guide does not get
+- 🔴 **Strategy not shared with AI**: the Guide answers without your rules. After an update from a version without these topics this is the normal state until you share your old text
+
+When your strategy or your **Other rules** are not shared, CaSa says so again before every Guide and Screening Guide. "Available" means: it goes out only when you start one of these functions.
+
 **Who gets what** (each only when you start it, or switched on the check once a month)
 
 | | Guide, Screening Guide | Strategy check, Strategy Builder |
@@ -849,7 +859,7 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 - **Strong reasons** hold for years: money you need soon is at risk, your rules contradict each other, or a risk is far larger than you describe.
 - **No new companies:** for that there is the [Screening Guide](#screening-guide).
 - **The answer** begins with the result and the advice; the reasons, calculations and sources stand below.
-- **The new message** `/strategy …` holds only the answers that change, below the word `Changes`. CaSa shows them with the old ones; everything else stays.
+- **The new message** `/strategy …` holds only the answers that change, below the word `Changes`. CaSa [shows each one beside your old answer](#proposed-changes) and you choose; everything else stays.
 - **The file** also holds your risk profile and CaSa's figures for all your assets, also for those whose alarms are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets. CaSa names the time; alarms and commands go on meanwhile.
 - After a restart of CaSa in these minutes no file comes: tap the button again.
 - The button is there as soon as you have a strategy. When only **Other rules** hold something and you have not shared them, CaSa says so and sends no file.
@@ -859,10 +869,9 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
 #### Strategy Builder
 
-The **🤖 Strategy Builder (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. What you have answered under My goals,
-Financial safety, My risk and How I invest holds: the AI is asked not to ask it again, only what is missing or contradicts itself. When you have
-rules already, the AI starts afresh with them and leaves your present ones aside while you
-talk. At the end it compares the two, and the new one with what you hold. Your present strategy stays until you save the new one.
+The **🤖 Strategy Builder (File, Beta)** makes a file with which the AI works out a strategy with you, also when you are new to investing. When you have
+written something already, the AI completes it: it asks only what is missing or contradicts itself. It is asked to keep your answers word for word, to translate nothing, and to name improvements
+separately, so that you can choose each one. CaSa does not rely on that and [asks you about each change](#proposed-changes).
 
 This is no investment advice. Treat the result as a draft: [What to know about AI answers](#what-to-know-about-ai-answers).
 
@@ -872,7 +881,12 @@ This is no investment advice. Treat the result as a draft: [What to know about A
 2. Then it makes a simple proposal in two steps: first how the money is divided, why, and what a bad year would cost; then how you buy, sell and look after it.
    You can agree, change something or ask for more detail.
 3. When you agree, the answer ends with one or two blocks for CaSa. Send the line `/new_asset …` first, if there is one.
-4. Then send the block `/strategy …`. CaSa shows risk profile, targets and text; **✅ Save** saves them, **✖ Cancel** changes nothing.
+4. Then send the block `/strategy …`. CaSa first asks about each proposed change, then shows what is new; **✅ Save** saves it, **✖ Cancel** changes nothing.
+
+<a id="proposed-changes"></a>
+
+**Proposed changes.** When the block holds other words for an answer you have, CaSa shows yours and the proposed one, one question at a time: **Keep mine** or **Take the new one**. A translation counts as a change too. The same holds
+for your targets, your risk profile and shared **Other rules**. Answers the block does not name always stay.
 
 ```
 /strategy
@@ -888,7 +902,7 @@ Savings plan: Every month, always into the world ETF.
 END
 ```
 
-The words `Risk profile`, `Targets`, `Rules` and `END`, the headings and the words before the colons stay in English. CaSa names the answers that the new strategy no longer has. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. **Other rules** you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+The words `Risk profile`, `Targets`, `Rules` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit strategy**. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. **Other rules** you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
 ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else. From then on **Strategy check (File, Beta)** checks this strategy.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).

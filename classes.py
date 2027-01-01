@@ -1179,7 +1179,7 @@ def is_strategy_block(text):
 def parse_strategy_block(text):
     """{'profile': key or None, 'targets': {('stock', symbol lower case): %} or None, 'text': own rules}. None: the line is
     missing, so the old value stays. below: there was text below END, it is left out. changes: the text is below "Changes:" and holds only
-    the answers that change; below "Rules:" it replaces the whole text. ValueError with a text for the user."""
+    the answers that change; below "Rules:" it may be free text as well. ValueError with a text for the user."""
     lines = [line.rstrip() for line in (text or '').replace('\u00a0', ' ').splitlines() if line.strip().strip('`') or not line.strip()]
     ends = [number for number, line in enumerate(lines) if line.strip().strip('`').strip() == STRATEGY_BLOCK_END]
     below = bool(ends) and any(line.strip() for line in lines[ends[-1] + 1:])   # a sentence of the AI below the block
@@ -1206,6 +1206,8 @@ def parse_strategy_block(text):
         found[key] = value
         if key in ('rules', 'changes'):
             rules = [value] if value else []
+    if rules is None and (found.get('targets') or found.get('risk profile')):   # only these change: an AI leaves out the empty line "Changes:"
+        found['changes'] = ''
     # a profile line among the rules counts as well (set_strategy_text): what is shown before the tap is what is saved
     inside = {profile for profile in map(_risk_profile_of, rules or []) if profile}
     rules = [line for line in rules or [] if _risk_profile_of(line) is None]
@@ -1249,9 +1251,58 @@ def parse_strategy_block(text):
     return result
 
 
+def _same_words(one, two):
+    """Word for word the same, also when a copy on the phone breaks the lines in another place."""
+    return one.split() == two.split()
+
+
+def added_rules(old, new):
+    """The lines of new that are not in old, when every line of old still stands in it; None when one is missing or changed."""
+    have = {line.strip() for line in old.splitlines() if line.strip()}
+    if not have <= {line.strip() for line in new.splitlines()}:
+        return None
+    return '\n'.join(line for line in new.splitlines() if not line.strip() or line.strip() not in have).strip()
+
+
+def _other_rules(own, other):
+    """(shared, unshared) after a block with these other rules. No AI ever saw the unshared text, so it stays; new text is shared only by a tap of
+    its own. The shared text stays when all of it stands in the block."""
+    if not other:
+        return own.shared, own.unshared
+    added = None if no_answer(other) else added_rules(own.shared, other)
+    shared, new = ('', '' if no_answer(other) else other) if added is None else (own.shared, added)
+    have = {line.strip() for line in own.unshared.splitlines() if line.strip()}   # the same block sent twice
+    return shared, sf.join(own.unshared, '\n'.join(line for line in new.splitlines() if line.strip() not in have))
+
+
+def strategy_changes(block, targets, own, profile):
+    """What a block of parse_strategy_block would change of the strategy there is: keys of strategy_form.QUESTIONS, 'other', 'targets', 'profile'.
+    What was empty before is no change. The user decides on each one (the user, 01/01/2027): an AI also changes what it only translates."""
+    answers, other = sf.parse(block['text'])
+    changes = [key for key in sf.QUESTIONS if key in answers and key in own.answers and not _same_words(answers[key], own.answers[key])]
+    if other and own.shared and added_rules(own.shared, other) is None:
+        changes.append('other')
+    if block['targets'] is not None and any(block['targets'].get(key) != weight for key, weight in targets.items()):
+        changes.append('targets')
+    if block['profile'] and profile and block['profile'] != profile:
+        changes.append('profile')
+    return changes
+
+
+def strategy_block_for(block, targets, own, profile, keep=()):
+    """The block without what is there already and without the changes the user did not take (keep: keys of strategy_changes)."""
+    answers, other = sf.parse(block['text'])
+    answers = {key: answer for key, answer in answers.items()
+               if key not in keep and not _same_words(answer, own.answers.get(key, '')) and (key in own.answers or not no_answer(answer))}
+    if 'other' in keep or _other_rules(own, other) == (own.shared, own.unshared):
+        other = ''
+    return {**block, 'text': sf.compose(answers, other, always=True), 'targets': None if 'targets' in keep or block['targets'] == targets else block['targets'],
+            'profile': None if 'profile' in keep or block['profile'] == profile else block['profile']}
+
+
 def save_strategy(block, path=STRATEGY_FILE):
-    """Writes a strategy of parse_strategy_block in one step: worked out in a copy, which then takes the place of the file. The
-    targets replace all old ones; comments stay, the file before it is kept as .bak."""
+    """Writes a strategy of parse_strategy_block in one step: worked out in a copy, which then takes the place of the file. Answers the block does not
+    name stay word for word; the targets replace all old ones; comments stay, the file before it is kept as .bak."""
     ensure_strategy_file(path)
     work = path + '.new'
     shutil.copy(path, work)
@@ -1265,11 +1316,10 @@ def save_strategy(block, path=STRATEGY_FILE):
             set_risk_profile(block['profile'], work)
         answers, other = sf.parse(block['text'])
         own = read_own(work)
-        if block.get('changes'):
-            answers = {**own.answers, **answers}
-            answers = {key: answer for key, answer in answers.items() if not no_answer(answer)}
-        if other or not block.get('changes'):   # no AI ever saw the unshared text, so it stays; new free text is shared only by a tap of its own
-            own = own._replace(shared='', unshared=sf.join(own.unshared, '' if no_answer(other) else other))
+        answers = {**own.answers, **{key: answer for key, answer in answers.items() if not _same_words(answer, own.answers.get(key, ''))}}
+        answers = {key: answer for key, answer in answers.items() if not no_answer(answer) or own.answers.get(key) == answer}
+        shared, unshared = _other_rules(own, other)
+        own = own._replace(shared=shared, unshared=unshared)
         _write_own(own._replace(answers=answers, hidden={key for key, answer in answers.items() if sf.must_hide(key, answer) or (key in own.hidden and own.answers.get(key) == answer)}), work)
         read_strategy(work)   # what CaSa cannot read must not become the file
         shutil.copy(path, path + '.bak')

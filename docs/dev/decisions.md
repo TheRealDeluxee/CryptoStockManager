@@ -10,7 +10,10 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   - *A pasted whole strategy never replaces unshared rules:* the AI did not know them. They stay until the user deletes them.
   - *The list of words stays only as a second net* for answers outside Financial safety and as a hint before sharing. It misses wordings; the docs say so.
   - *The AI is told that there are rules it does not get* (`main.NOT_SHARED_NOTE`), or it would call them missing.
-  - *Strategy check answers with `Changes:`* instead of the whole text, because a whole text can lose a rule without a word. `Rules:` still works.
+  - *Strategy check answers with `Changes:`* instead of the whole text, because a whole text can lose a rule without a word. `Rules:` still works, but it drops nothing any more.
+  - *Strategy Builder completes, it does not start afresh* (the user, 01/01/2027, after a trial in which it changed 8 of 17 answers; the task had asked for a fresh start since 25/12/2026). No choice between "new" and "complete": what is there decides. Who wants a new one changes the answers one by one.
+  - *The program holds the promise, not the AI:* `cl.strategy_changes` finds every answer a block would change, also a translated one, and the bot asks about each. Only line breaks and spaces are no change. No button "take all": it would be tapped without reading.
+  - *AI access has three states for what the Guide gets.* Financial safety alone makes it yellow on the page, because it is true, but brings no note before a Guide, because it never goes there.
 
 - **Alarm Journal: trigger and day of sending without a new column (01/01/2027, the user's "Ja" to the table).** A new column would stop the journal of every older CaSa after "Back to stable" (`read_journal` compares the whole header), and a second file would need its
   own link to the rows. So the two stand in the columns `alarm` and `time`. Old rows get no trigger and no guessed day: `–` and the day of the price. For the Loss limit the trigger holds the profit or loss in percent, which the alarm message shows too (the user's word; `PRIVACY.md`).
