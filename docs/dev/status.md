@@ -2,6 +2,21 @@
 
 Update this file when a task ends or the plan changes. Last update: 01/01/2027.
 
+## New in beta 0.1.48b4 (01/01/2027, "Yes, 0.1.48b4")
+
+- **Strategy Guide (File, Beta)** (the user's order): one button, `main.OPEN_TASK`, `open_points`, `strategy_task`, `strategy_form.open_points`; `DEVELOP_TASK` and its parts are gone. File `CaSa_strategy_guide_<date>.txt`. Help pages, privacy page and animation (private `rename_strategy_gif.py`) changed.
+  - *Compared with SIMULATED persons and one model* (`evals/strategy_guide/plan.md`, local): five made-up strategies old and new, a beginner's talk old and new, one beginner only new. Three sound strategies: kept in all eight runs of the new one, two of them with the final text, no change and no talk offered. The planted faults were found by both alike. Answers 6 % shorter on average.
+  - *Repaired after the first trial:* with a change advised, the answer ended with the offer of a talk; a nearly empty strategy got a long check and the advice to keep it. Tried once more: both right.
+  - *Not checked:* real people, ChatGPT and other apps, the message on a real phone; one or two runs per case leave room for chance.
+- **Every question with an explanation** (the user's wish): `docs/strategy-questions.md`, `func.question_help`, a test that each question has its place. The links work only after the page is on GitHub.
+- **Strategy by tapping** (the user's concept with seven corrections): `strategy_form.PAGES` (17 pages and the detail Loss budget), six questions for everyone, the others optional and only when they fit what the user invests in. Ticks and own words side by side, old and new before a change.
+  - *Files unchanged:* the words in `strategy.txt` are those of 0.1.48b3. Checked there and back with the real program of 0.1.48b3, also with a long strategy of 18 answers on a copy: same answers, same rest, nothing private in the Guide text.
+  - *Contradictions:* every combination that can be tapped was worked out by a script; none holds two answers that exclude each other.
+  - *Repaired:* `/strategy` said "Strategy not shared with AI" when only the questions on reserves and loans were answered; an answer hidden by hand with `#>` stays hidden when it is changed.
+  - *Tried with SIMULATED persons (agents, one run each), no real ones:* six tasks old against new, five made-up investors create a strategy. Tasks done 18 of 18 in both. **The new pages need more taps (99 against 82 for five tasks, three persons), the aim was not more: missed.** The reason: every replacement is shown old
+    and new and needs Save. Typed: 119 characters against 645. Who gets what: 9 of 9 facts. The loss budget was missed by two of two in round 1; since CaSa asks for it right after the loss limit, two of two have it. All three looked for it under How I handle risk in round 2: a signpost stands there now, not tried again.
+  - *Not checked:* real people, a real phone, the quality of real AI answers with these texts.
+
 ## New in beta 0.1.48b3 (01/01/2027, "Yes, 0.1.48b3")
 
 - **Strategy Builder completes, each change is confirmed, AI access** (01/01/2027, the user's order before this beta).

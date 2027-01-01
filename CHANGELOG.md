@@ -9,6 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b4] – 2027-01-01 (beta)
+
 ### Added
 
 - **Strategy Guide (File, Beta)** in `/strategy` replaces Strategy check and Strategy Builder. An AI app checks your strategy, and keeping it stays the normal case. When something is still open, it offers to talk about it, one question at a time. That is voluntary
