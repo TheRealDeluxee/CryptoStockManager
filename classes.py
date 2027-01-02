@@ -805,7 +805,7 @@ STRATEGY_TEMPLATE = """# My strategy for CaSa (private file).
 # [strategy]: my own rules in plain words, e.g. how I like to buy, my holding period, a loss budget per position.
 #   CaSa adds this text to every AI prompt (/ai_prompt and Guide). Empty = nothing is added.
 #   A line "Risk profile: cautious", "balanced" or "risk-taking" there sets your risk profile (or /strategy).
-#   Headings such as == My goals == belong to the questions of /strategy -> Edit my strategy. Only text below == Other rules == goes to an AI
+#   Headings such as == My goals == belong to the questions of /strategy -> Edit strategy. Only text below == Other rules == goes to an AI
 #   besides the answers; CaSa moves text without a heading into lines with #>, which no AI gets until you share it in /strategy.
 
 [targets]
@@ -956,7 +956,7 @@ def strategy_text_error(text, most=STRATEGY_TEXT_MAX, answer=False):
             if sf.heading(line):
                 return f"A line must not be '{line.strip()}': that starts a group of questions."
             if _risk_profile_of(line):
-                return 'The risk profile has its own button under How I handle risk. Please leave this line out.'
+                return 'The risk profile has its own button under Edit strategy → Basics. Please leave this line out.'
     for line in text.splitlines():
         if line.strip().lower() in ('[targets]', '[strategy]'):
             return f"A line must not be '{line.strip()}': that starts a section of the file."
@@ -1438,7 +1438,7 @@ position_values = {}
 
 def target_status(key, targets, values, held):
     """(target %, now %, gap in €) of an asset with a target weight, None without one. Gap: above 0 = € missing to
-    the target, below 0 = € above it, both when the total stays the same (portfolio_math.gap, as in "Distance to my targets").
+    the target, below 0 = € above it, both when the total stays the same (portfolio_math.gap).
     now and gap are None while not every stock you hold has been analysed yet (e.g. just after the start).
     The base is the value of all stocks and ETFs you hold (crypto not counted)."""
     if key not in targets:
@@ -2686,10 +2686,10 @@ NOT_WATCHED = 'No assets are watched. Switch some on: /notifications → Watchli
 NOT_WATCHED_BUTTONS = [[('Watchlist', 'alrt|assets')]]
 # the Strategy Guide without a strategy (the user, 29/12/2026)
 NO_STRATEGY = 'You have no strategy yet, so the Strategy Guide has nothing to look at. Six short questions are enough to begin.'
-NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under My other rules, and only you decide whether an AI may get it. '
+NOT_SHARED = ('Nothing of your strategy is shared with an AI: your text stands under Other rules, and only you decide whether an AI may get it. '
               'So the Strategy Guide has nothing to look at.')
-NOT_SHARED_BUTTONS = [[('My other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
-STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under My other rules. Please look at it once and decide: '
+NOT_SHARED_BUTTONS = [[('Other rules', 'strat|+other')], [('⬅ Back', 'strat|+back')]]
+STRATEGY_PROTECTED = ('🔒 Your own strategy text no longer goes to an AI by itself. All of it is still there, under Other rules. Please look at it once and decide: '
                       'without your OK the Guide answers without these rules.')
 NO_STRATEGY_BUTTONS = [[('Create my strategy', 'strat|+q|0')], [('⬅ Back', 'strat|+back')]]
 NO_TRANSACTIONS = 'No transactions yet\n\nRecord your first purchase to start tracking your profit and loss.'

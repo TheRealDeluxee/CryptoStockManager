@@ -2,6 +2,14 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
+## Not released yet (02/01/2027)
+
+- **Savings plan: a new question, a rule for the AI** (the user's order; decisions.md, third entry): `strategy_form.PAGES['saving']`, `sf.savings_rule` in the Guide request and both files. Not tried with a real answer yet.
+- **`/strategy` shorter and for beginners** (the user's sketch; decisions.md, first entry): new first page (`_strategy_view`, `_overview_lines`), "Edit strategy" with numbers and ✓ (`_answered_of`), short question pages, six basic questions with the risk profile (`_next_page`, `_risk_profile_view(first=True)`).
+- **Different by asset class** for six questions and two details: `sf.BY_CLASS`, `sf.by_class`, `sf.valid_for`; bot `_classes_view`, `_one_class_view`, `_class_tap`. Tests: `test_strategy_classes.py`. Not tried with a real answer yet.
+- **Portfolio balance with the column Missing** (`pm.to_buy`); the table "Distance to my targets" is gone (`pm.distances`, `target_distance.png`). Old button `strat|+gap` opens the first page.
+- *Not checked:* a real phone (width of the buttons, scrolling), real people, a real AI answer.
+
 ## New in beta 0.1.48b6 (02/01/2027, the user's first look at beta 0.1.48b5 on the phone)
 
 - **Released before the test with real AI answers** (the user's "Yes, 0.1.48b6"): the new texts for the AI are in this version only, so the Pi can write the files only after the update. Both guides are tested right after it, and no stable version before that.

@@ -271,7 +271,7 @@ Ideas that are only built when a test or a precondition allows it.
   below `/screening` an AI app questions what you watch and proposes at most five changes. For new ideas it is asked to look
   across the whole economy, for developments first and companies afterwards, and to name ten companies at most.
 - [x] **Target weights:** say how much of each stock or ETF you want to own; the daily P&L, the alerts and a picture in
-  `/strategy` show the difference. CaSa works out how much is missing or too much, and splits new money over your targets ([how](commands.md#distance-to-my-targets)).
+  `/strategy` show the difference. CaSa works out how many shares are missing, and splits new money over your targets ([how](commands.md#split-new-money)).
 - [x] **Stock splits:** after a split CaSa converts the prices of your plan to the new shares and tells you.
 
 **Reliability**

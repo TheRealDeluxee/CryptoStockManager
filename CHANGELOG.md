@@ -9,6 +9,20 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- **Different by asset class:** a savings plan for ETFs only, or another loss limit for crypto than for stocks. The answer is there for six questions when you invest in several kinds. The AI gets the answer that holds for the asset ([how it works](docs/strategy-questions.md#different-by-asset-class))
+
+### Changed
+
+- **`/strategy` is shorter and easier:** the first page shows your six basic answers in short lines. Below it stand **Edit strategy**, **Targets**, **Strategy Guide** and **Help** ([what is where](docs/commands.md#strategy))
+- **Six questions are enough:** the risk profile is now the sixth basic question. With an ETF savings plan you need none of the rules for buying and selling
+- **Shorter question pages:** one question, its answers and **ℹ️ Explain** for the rest. Topics and questions have shorter names, for example **Assets** instead of **What I invest in**. Your answers stay word for word
+- **Edit strategy** shows what is answered: **Basics · 4/6**, and ✓ for a single question
+- **Savings plan:** the question is now about a plan that runs by itself, with **No savings plan** and **Every week** as new answers. If you answered "Every month" but buy by hand, please change it ([explained](docs/strategy-questions.md#q-saving))
+- **Portfolio balance** has a new column **Missing**: how many shares are missing to your target. The table **Distance to my targets** is gone, and **Split new money** now stands under **Targets**
+- **Guide, Screening Guide and Strategy Guide** judge a savings plan apart from your own purchases: a missing entry signal is no breach of your strategy by the plan
+
 ## [0.1.48b6] – 2027-01-02 (beta)
 
 **In short:** both guides now give you commands to copy, and CaSa asks before it switches off or removes an asset.

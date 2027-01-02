@@ -253,7 +253,7 @@ How: `config.ini`
 
 **Your own rules**<br>
 How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
-How: `/strategy` → Edit my strategy
+How: `/strategy` → Edit strategy
 
 **Strategy fit**<br>
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
@@ -261,11 +261,11 @@ How: your rules or targets in `/strategy`
 
 **Strategy Guide**<br>
 One file about your whole list for an AI app: it checks whether your strategy, your targets and what you hold fit together, and is asked to advise a change only for a strong reason. When something is still open, it offers to talk about it, one question at a time. You decide what changes<br>
-How: `/strategy` → 🤖 Strategy Guide (File, Beta). Also once a month by itself: `/notifications` → Reports
+How: `/strategy` → 🤖 Strategy Guide. Also once a month by itself: `/notifications` → Reports
 
 **Risk profile**<br>
 Cautious, balanced or risk-taking. The Guide rates an asset the same for everyone; a second line says whether a purchase fits your profile ([what it means](glossary.md#risk-profile))<br>
-How: `/strategy` → Edit my strategy → How I handle risk → Risk profile
+How: `/strategy` → Edit strategy → Basics → Risk profile
 
 A stop in CaSa is a message after the daily close, **not an order** at your broker.
 

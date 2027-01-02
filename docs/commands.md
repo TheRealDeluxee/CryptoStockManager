@@ -706,104 +706,94 @@ should be divided.
 /strategy
 ```
 
-**What you get back:** your goal, time, risk profile, what you invest in and your limits, one line each. With targets or holdings the picture **Portfolio balance** stands above it
-([explained with an example](glossary.md#share-and-target)): one row per stock and ETF with your target, the share now and the
-difference in percentage points. The bar is the share now, the upright line your target; plus means you hold more than planned, minus less. Below it the buttons:
+**What you get back:** your risk profile, goal, time horizon, assets, savings plan and loss tolerance, one short line each. Only what you have answered stands there. CaSa shortens your answers only on this page;
+**In my own words** means that you have typed the answer. With targets or holdings the picture **Portfolio balance** stands above it. Below it the buttons:
 
-- **View my strategy**: everything you have written down
-- **Edit my strategy**: [view or change one answer](#edit-my-strategy)
-- **Distance to my targets**: how much is missing or too much, in euros and in shares ([how CaSa calculates it](#distance-to-my-targets)). Only with targets
-- **Continue with optional questions**: goes through what is still open, one question at a time. The button is there as long as a question that fits you has no answer
-- **🤖 Strategy Guide (File, Beta)**: an AI app checks your strategy and talks with you about what is still open, if you want ([how it works](#strategy-guide))
+- **✏️ Edit strategy**: [view or change your answers](#edit-my-strategy)
+- **🎯 Targets**: how much of each stock and ETF you want to own ([Targets](#targets-of-my-strategy)), and [Split new money](#split-new-money)
+- **🤖 Strategy Guide**: an AI app checks your strategy and talks with you about what is still open, if you want ([how it works](#strategy-guide))
+- **ℹ️ Help**: this page
 - **⬅ Back**: the menu `/portfolio`
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dark/figures/portfolio_balance.png">
-    <img src="figures/portfolio_balance.png" width="480" alt="Portfolio balance: four assets with target, share now and difference. World ETF 5 points below its target, Example Software 3 points above, Example Pharma on target, Example Energy without a target (sample figures)">
+    <img src="figures/portfolio_balance.png" width="480" alt="Portfolio balance: four assets with target, share now and difference and missing shares. World ETF 5 points below its target with 33 shares missing, Example Software 3 points above, Example Pharma on target, Example Energy without a target (sample figures)">
   </picture>
 </p>
 
-The shares come from the last daily analysis. A target or share that is not known is `–`.
+**How to read the picture:** one row for each stock and ETF. The bar is the share now, the upright line your target ([explained with an example](glossary.md#share-and-target)).
+
+- **Diff**: the difference in percentage points. Plus means you hold more than planned, minus less
+- **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. **0** means you are on or above it
+- **`–`**: not known, for example without a target or before the first price
+
+**Example:** your stocks and ETFs are worth €100,000 and the World ETF at €150 a share has a target of 70 %. You hold 65 %, so €5,000 are missing. That is 33 whole shares.
+
+**A distance to a target is no reason to buy.** It does not say whether the price is good or the company is healthy.
+
+The figures come from the last daily analysis. When the price of something you hold is missing, the column **Missing** is left out, because all numbers in it would be wrong. It is also left out with hidden amounts (`/settings` → **Privacy**).
 
 **No strategy yet?** Then the page offers:
 
-- **Create my strategy**: five questions to tap. Your answers are saved as you go, and you can skip every question
+- **Create my strategy**: six questions to tap. Your answers are saved as you go, and you can skip every question
 - **See an example**: a made-up strategy of a beginner. It is no recommendation
 
 After that the [Strategy Guide](#strategy-guide) can look at it, also when you have answered only some of them.
 
-| The five questions | For example |
+| The six questions | For example |
 |---|---|
-| **My goal** | Save for retirement |
+| **Goal** | Save for retirement |
 | **Time horizon** | In over 15 years |
-| **What I invest in** | ETFs |
-| **Loss I can afford** | Up to 25 % of what I invest |
+| **Assets** | ETFs |
+| **Loss tolerance** | Up to 25 % |
 | **Savings plan** | Every month |
+| **Risk profile** | Balanced |
 
-A question is not clear? **ℹ️ This question explained** below it opens [a simple explanation with an example](strategy-questions.md).
+A question is not clear? **ℹ️ Explain** below it opens [a simple explanation with an example](strategy-questions.md).
 
-After the fifth question your basic strategy is ready and you can stop. **Continue with optional questions** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
+**After the sixth question your strategy is ready.** With an ETF savings plan you need nothing more. **More questions (optional)** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
 
 - **For everyone**: your financial situation
-- **Only when you invest in single stocks or crypto**: the largest position, and your own rules for choosing, buying and selling
+- **Only when you invest in single stocks or crypto**: your limits, and your own rules for buying and selling
 
 CaSa asks only what fits. With ETFs alone it asks nothing about companies or loss limits.
 
-<a id="distance-to-my-targets"></a>
+<a id="edit-my-strategy"></a>
 
-#### Distance to my targets
-
-*How much would I have to shift to meet my targets? And where could new money go?*
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="dark/figures/target_distance.png">
-    <img src="figures/target_distance.png" width="480" alt="Distance to my targets: World ETF 3,000 euros below its target, from 480 to 500 shares. Example Software 2,000 euros above, from 70 to 60 shares. Example Pharma is on target (sample figures)">
-  </picture>
-</p>
-
-**How to read it, with the World ETF:** your stocks and ETFs are worth €100,000. The target is 75 %, that is €75,000. You have €72,000. So €3,000 are missing, 20 shares at €150 each. The total stays at €100,000: what one asset gets has to come from another.
-
-- **Amount**: plus is missing, minus is too much. **`–`**: on target, that is at most half a percentage point away
-- **Shares**: what you hold now and what it would be. Whole shares only, unless you hold parts of a share already. So a small rest remains
-- **Limit for one company** below a name: your [largest position](strategy-questions.md#q-limits) allows less than your target, so CaSa stops there
-- **Price of …** below a name: the last price is from an earlier day
-- **Without a target**: when your targets add up to less than 100 %, CaSa says nothing about the rest
-
-**Split new money:** tap it and send an amount, for example 500. CaSa sells nothing. It gives each asset below its target a part of what it misses and shows how many shares that is and what is left over. Nothing is saved.
-
-**A distance to a target is no reason to buy or sell.** It does not say whether the price is good or the company is healthy. Fees and taxes are not included, and a sale can cost both.
-
-<details>
-<summary>Details: two bases, missing prices, privacy</summary>
-
-- Targets are percent of your **stocks and ETFs**, without crypto. Commodities you hold through exchange-traded products count with them. Your largest position and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
-- The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
-- When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong.
-- With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
-
-</details>
-
-#### Edit my strategy
+#### Edit strategy
 
 All topics stand on one page. Tap a topic and then the question.
 
+| Topic | What it is about |
+|---|---|
+| **Basics** | The six questions above. They are enough |
+| **Financial situation** | Emergency savings, loans, larger expenses |
+| **Portfolio limits** | How much one company and all your crypto may make up |
+| **Risk limits** | When you sell to limit a loss |
+| **Buying & selling** | Holding period, company quality, what you avoid, entry conditions, buying in parts, selling conditions |
+| **Other rules** | Your own text that fits no question |
+
+**Portfolio limits**, **Risk limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**. An answer that is there never disappears.
+
+✓ means answered. **Basics · 4/6** means four of six questions. Everything except **Basics** is optional, and a full count does not make a strategy better.
+
 1. Tap your answer. Where several are possible, tap each one and then **✅ Save**. Answers that contradict each other cannot stand together: a new tap takes the other one out
-2. **Custom answer** takes your own words, at most 1,000 characters. They can stand alone or beside the answers you have ticked
-3. When there is an answer already, CaSa shows **Saved now** and **New, not saved yet**. Only **✅ Save** changes it, **✖ Cancel** leaves everything as it was
+2. **Custom** takes your own words, at most 1,000 characters. They can stand alone or beside the answers you have ticked
+3. **Different by asset class** is there for some questions when you have several kinds of investments, for example a savings plan for ETFs only ([how it works](strategy-questions.md#different-by-asset-class))
+4. When there is an answer already, the new one stands there as **Not saved yet**. Only **✅ Save** or **✅ Done** changes it, **✖ Cancel** leaves everything as it was
 
-**Loss I can afford** is about your money: how much could you lose without having to change your plans? CaSa never derives a [risk profile](#risk-profile-of-my-strategy) from it.
+**Loss tolerance** is about your money: how much could you lose without having to change your plans? CaSa never derives a [risk profile](#risk-profile-of-my-strategy) from it.
 
-CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews, because nothing in CaSa depended on them. What you answered earlier stays as it is. You find it under its old topic and can delete it there.
+CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews, because nothing in CaSa depended on them. What you answered earlier stays as it is. You find it under **Basics** or on the page **Edit strategy** and can delete it there.
 
 **Three limits that work together** (only for single stocks and crypto):
 
-- **Largest position**: how much of your portfolio one company may make up
-- **How I limit losses**: when you sell to limit a loss, for example 20 % below your buying price
-- **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it under **How I limit losses**, and CaSa asks for it right after you have chosen a loss limit
+- **Portfolio limits**: how much of your portfolio one company may make up
+- **Risk limits**: when you sell to limit a loss, for example 20 % below your buying price
+- **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it under **Risk limits**, and CaSa asks for it right after you have chosen a loss limit
 
-The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The largest position caps it. **CaSa calculates this itself** from the answers you have tapped, and what you already hold of the same asset counts too ([example](strategy-questions.md#q-budget)). An example for a first purchase with a loss budget of 0.75 % and a largest position of 5 %:
+The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The limit for one company caps it. **CaSa calculates this itself** from the answers you have tapped, and what you already hold of the same asset counts too ([example](strategy-questions.md#q-budget)). An example for a first purchase with a loss budget of 0.75 % and a limit of 5 % for one company:
 
 | Loss limit below the buying price | Largest purchase by the budget | What you may buy |
 |---:|---:|---:|
@@ -813,39 +803,42 @@ The loss budget divided by the distance to your loss limit is the largest purcha
 
 These are rules for you and the AI. CaSa sells nothing and sets no alarm from them, and a price that jumps can cost more than the limit.
 
-**My other rules** holds text that belongs to no question, for example a strategy you wrote before. CaSa keeps it word for word and never sorts it into the questions by itself. You find it under
-**Edit my strategy**.
+**Other rules** holds text that belongs to no question, for example a strategy you wrote before. CaSa keeps it word for word and never sorts it into the questions by itself. **Show my whole strategy** on this page shows everything you have written down.
 
-**No AI gets My other rules until you share them:**
+**No AI gets your Other rules until you share them:**
 
-1. Open **My other rules** and tap **Share with AI …**. CaSa shows the text that would go out, and points to sentences that seem to be about your reserves or debts
+1. Open **Other rules** and tap **Share with AI …**. CaSa shows the text that would go out, and points to sentences that seem to be about your reserves or debts
 2. **Yes, share this text** releases exactly this text. **Stop sharing** ends it at any time. What was sent before cannot be taken back
 3. When you change the text, CaSa asks again: **Save, only for me** or **Save and share with AI**
 
 <a id="ai-access"></a>
 
-**AI access**, always on the first page of `/strategy`, says who gets which part when you start an AI feature:
+**AI access**, at the end of **Other rules** → **Show my whole strategy**, says who gets which part when you start an AI feature:
 
 - 🟢 **All AI features you start**: these answers also go into the Guide and the Screening Guide
 - 🟡 **Only the Strategy Guide**: these answers never go into the Guide and the Screening Guide
 - 🔴 **Guide and Screening Guide: none of your rules**: they answer without them
-- 🔒 **No AI**: your own text under **My other rules** that you have not shared. After an update from a version without these questions your old text stands here until you share it
+- 🔒 **No AI**: your own text under **Other rules** that you have not shared. After an update from a version without these questions your old text stands here until you share it
 
-When you have not shared your **My other rules**, CaSa says so again before every Guide and Screening Guide.
+When you have not shared your **Other rules**, CaSa says so again before every Guide and Screening Guide.
 
 **Who gets what** (each only when you start it, or switched on the Strategy Guide once a month)
 
 | | Guide, Screening Guide | Strategy Guide |
 |---|:---:|:---:|
-| **My financial situation** | No | Yes |
+| **Financial situation** | No | Yes |
 | All other answers | Yes | Yes |
-| **My other rules**, shared | Yes | Yes |
-| **My other rules**, not shared | No | No |
+| **Other rules**, shared | Yes | Yes |
+| **Other rules**, not shared | No | No |
 
-Write about your own reserves, loans and debts only under **My financial situation**. When another answer mentions them, CaSa keeps this answer out of Guide and Screening Guide too and says so below it. It looks for usual
+Write about your own reserves, loans and debts only under **Financial situation**. When another answer mentions them, CaSa keeps this answer out of Guide and Screening Guide too and says so below it. It looks for usual
 English and German words and can miss one.
 
-**Targets** (under **Largest position and targets**): one button per stock and ETF that has one, with its %, the highest first.
+<a id="targets-of-my-strategy"></a>
+
+#### Targets
+
+**Targets** opens one button per stock and ETF that has one, with its %, the highest first.
 
 1. Tap an asset to change its target, or **➕ Add target** (**Set targets** while there is none) and then one of the assets without a target.
    CaSa asks "How many % for …?" and names what is free. A number above that is rejected.
@@ -854,9 +847,28 @@ English and German words and can miss one.
 3. The page comes back for the next asset. Every change is saved at once. The picture shows the new targets when you go back to `/strategy`,
    messages show them from the next analysis on.
 
+<a id="split-new-money"></a>
+
+**Split new money:** *I have €500. How could I put them into my targets?* Tap it on the page **Targets** and send an amount, for example `500`. CaSa shows how many shares that is for each asset and what is left over. Nothing is sold, bought or saved.
+
+- Each asset below its target gets a part of what it misses. Whole shares only, unless you hold parts of a share already
+- **Limit for one company** below a name: your [portfolio limit](strategy-questions.md#q-limits) allows less than your target, so CaSa stops there
+- **Price of …** below a name: the last price is from an earlier day
+- Fees and taxes are not included
+
+<details>
+<summary>Details: two bases, missing prices, privacy</summary>
+
+- Targets are percent of your **stocks and ETFs**, without crypto. Commodities you hold through exchange-traded products count with them. Your limit for one company and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
+- The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
+- When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong.
+- With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
+
+</details>
+
 <a id="risk-profile-of-my-strategy"></a>
 
-**Risk profile** (under **How I handle risk**) opens three profiles: cautious, balanced, risk-taking, each with an example. Tap one to choose it, **No profile** removes
+**Risk profile** (under **Edit strategy** → **Basics**) opens three profiles: cautious, balanced, risk-taking. Tap one to choose it, **No profile** removes
 it. CaSa never chooses one from your answers. What they mean: [in simple words](glossary.md#risk-profile) and [all rules](configuration.md#risk-profile).
 
 <a id="strategy-check"></a>
@@ -870,9 +882,9 @@ inside a fund.
 
 **How it works**
 
-You need an answer, a target or shared **My other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Tap **Create my strategy** first and answer at least one question.
+You need an answer, a target or shared **Other rules** in `/strategy`, and an AI app that can read a file and search the web. No strategy yet? Tap **Create my strategy** first and answer at least one question.
 
-1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy Guide (File, Beta)**
+1. In the chat with your bot, tap **Menu** next to the text field, choose `/portfolio` and tap **Strategy** (or type `/strategy`). Then tap **🤖 Strategy Guide**
 2. Read the notice. If you agree, tap **Yes, in English** or **Yes, in German**. The file comes after a few minutes
 3. Tap the short sentence below the file. That copies it
 4. Share the file with your AI app, or save it and attach it there. Best in a new, temporary chat: earlier chats can influence the answer
@@ -934,7 +946,7 @@ A strong reason for a change:
 
 - **Check it yourself.** An AI can calculate wrongly, overlook something or advise a change too easily. Compare the figures, open the sources, and ask a second AI before a larger change.
 - **You decide.** This is no investment advice. If you are not convinced, keep your strategy. When much is at stake, ask a licensed adviser.
-- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under **My financial situation**, which basic questions are open, **My other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your answers word for word, also those under **Financial situation**, which basic questions are open, **Other rules** only if you shared them, your targets, all your assets, and for what you hold its share and your profit or loss in percent. Not in it are quantities and euro amounts of your positions, your plans and dates.
 
 More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
@@ -947,7 +959,7 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 - **The new message** `/strategy …` holds only the answers that change, below the word `Changes`. CaSa [shows each one beside your old answer](#proposed-changes) and you choose; everything else stays.
 - **The file** also holds your risk profile and CaSa's figures for all your assets, also for those whose alarms are off. That takes about 4 seconds per asset, so about 4 minutes for 50 assets. CaSa names the time; alarms and commands go on meanwhile.
 - After a restart of CaSa in these minutes no file comes: tap the button again.
-- The button is there as soon as you have a strategy. When only **My other rules** hold something and you have not shared them, CaSa says so and sends no file.
+- The button is there as soon as you have a strategy. When only **Other rules** hold something and you have not shared them, CaSa says so and sends no file.
 - **Once a month by itself:** `/notifications` → **Reports**. It is off until you switch it on.
 
 </details>
@@ -956,7 +968,7 @@ More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
 **When something is still open**
 
-You do not need a finished strategy: one answer is enough. CaSa writes into the file which of the five basic questions are open, where you chose "Not sure yet", and whether you have targets.
+You do not need a finished strategy: one answer is enough. CaSa writes into the file which of the basic questions are open, where you chose "Not sure yet", and whether you have targets.
 
 1. The AI first checks what is there. Then it names what is open and offers to talk about it. That is voluntary, and the points can stay open
 2. When you say yes, it asks one question at a time and nothing you have answered already. "I don't know" is a good answer. It does not ask for amounts of money
@@ -969,7 +981,7 @@ You do not need a finished strategy: one answer is enough. CaSa writes into the 
 <a id="proposed-changes"></a>
 
 **Proposed changes.** When the block holds other words for an answer you have, CaSa shows yours and the proposed one, one question at a time: **Keep mine** or **Take the new one**. A translation counts as a change too. The same holds
-for your targets, your risk profile and shared **My other rules**. Answers the block does not name always stay.
+for your targets, your risk profile and shared **Other rules**. Answers the block does not name always stay.
 
 ```
 /strategy
@@ -982,7 +994,7 @@ Savings plan: Every month, always into the world ETF.
 END
 ```
 
-The words `Risk profile`, `Targets`, `Changes` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit my strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **My other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+The words `Risk profile`, `Targets`, `Changes` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
 ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).

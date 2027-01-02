@@ -1646,8 +1646,8 @@ The difference is **+3**: you hold more than you planned.
 company doubles, the rest stays. Now it is €2,000 of €11,000: about 18%. It also works the other way: when the others fall, the share
 grows too.
 
-**How much money is that?** You shift it, the total stays the same: 3% of €10,000 are €300. CaSa works it out for all targets, in euros and shares
-([Distance to my targets](commands.md#distance-to-my-targets)).
+**How much money is that?** You shift it, the total stays the same: 3% of €10,000 are €300. For an asset below its target CaSa shows how many shares are missing
+(column **Missing** in [Portfolio balance](commands.md#strategy)), and it can [split new money](commands.md#split-new-money) over your targets.
 
 **How to read the difference**
 
@@ -1725,6 +1725,8 @@ describes you: how much of that you want to accept.
 Each profile also says what the chart should show first and what to do shortly before quarterly results:
 [all rules](configuration.md#risk-profile).
 
+**In simple words.** A purchase could cost you €100. With "cautious" at least €250 of possible gain should stand against it, with "balanced" €200, with "risk-taking" €150.
+
 **An example.** A stock has risk class 6. The ratio of the plan is 2.2:1. With "balanced" the ratio is enough, but class 6 is above 5: at
 most a small first part fits. With "cautious" the purchase does not fit.
 
@@ -1739,7 +1741,7 @@ profile.
   <img src="figures/knobit_mistake.gif" align="left" width="64" alt="">
 </picture>
 
-**Typical mistake.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? The
+**Typical mistake.** Choosing "risk-taking" because prices are rising just now. Ask instead: what if half of this money were gone for some years? Choose what you can afford to lose, not only what you dare. The
 limits are rules of thumb. CaSa has not tested whether they lead to better results.
 
 ### Strategy fit

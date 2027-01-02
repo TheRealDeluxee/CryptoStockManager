@@ -5420,10 +5420,15 @@ def lynch_line(quality_info):
 GLOSSARY_URL = 'https://github.com/GreenKnobit/CaSa/blob/main/docs/glossary.md'
 
 
+def doc_url(page, anchor):
+    """The address of a place in docs/, for a button that opens it."""
+    return f'{GLOSSARY_URL.replace("glossary.md", page)}#{anchor}'
+
+
 def doc_link(text, page, anchor):
     """A text of the messages as a link to a heading or a named place of a page in docs/ (Telegram HTML). tests/test_links.py
     checks that every place exists."""
-    return f'<a href="{GLOSSARY_URL.replace("glossary.md", page)}#{anchor}">{html.escape(text, quote=False)}</a>'
+    return f'<a href="{doc_url(page, anchor)}">{html.escape(text, quote=False)}</a>'
 
 
 def help_link(text, page, anchor):
@@ -5443,14 +5448,8 @@ PNL_HELP = help_link('How to read this table', 'alerts.md', 'your-daily-pl')
 DAILY_SCREENING_HELP = help_link('How to read this table', 'alerts.md', 'daily-watchlist-screening')
 SCREENING_HELP = help_link('How to read this table', 'commands.md', 'screening')
 TRADING_RESULT_HELP = help_link('How to read this chart', 'alerts.md', 'trading-result-of-the-last-13-weeks')
-PROFILE_HELP = help_link('What the profiles mean', 'glossary.md', 'risk-profile')
 STRATEGY_HELP = help_link('How to read this page', 'commands.md', 'strategy')
-TARGETS_HELP = help_link('How CaSa calculates this', 'commands.md', 'distance-to-my-targets')
-
-
-def question_help(key):
-    """Below a question of /strategy (the user, 01/01/2027): its part of the page for beginners. key: of strategy_form.PAGES."""
-    return help_link('This question explained', 'strategy-questions.md', f'q-{key}')
+TARGETS_HELP = help_link('How CaSa calculates this', 'commands.md', 'split-new-money')
 
 
 TRANSACTIONS_HELP = help_link('How to read this table', 'commands.md', 'transactions')
@@ -6722,18 +6721,19 @@ def create_pnl_chart(weekly, output_path, title='', sources=()):
 
 
 def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
-    """The own targets beside the shares of today (/strategy). rows: (name, target % or None, share now % or None), in the order to
-    show. No green or red: a share above or below the target is no order to trade."""
+    """The own targets beside the shares of today (/strategy). rows: (name, target % or None, share now % or None, shares missing to the target in words or None),
+    in the order to show. The last column is there when one of them is known. No green or red: a share above or below the target is no order to trade."""
     c, S = style.colours(), style.SIZE
-    LEFT, RIGHT, TARGET, NOW, DIFF = 0.36, 0.66, 0.77, 0.88, 1.0
+    counted = any(row[3] is not None for row in rows)
+    LEFT, RIGHT, TARGET, NOW, DIFF = (0.33, 0.53, 0.64, 0.75, 0.86) if counted else (0.36, 0.66, 0.77, 0.88, 1.0)
     fig, ax, top = style.table(len(rows), title, [(0, 'left', 'Name'), (TARGET, 'right', 'Target'),
-                                                  (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')], subtitle,
+                                                  (NOW, 'right', 'Now'), (DIFF, 'right', 'Diff')] + [(1.0, 'right', 'Missing')] * counted, subtitle,
                               sources=ds.for_picture(sources), key=True)
     style.share_key(ax, LEFT, top - 0.29)
-    style.join_foot(fig, ax.text(0, style.key_place(top, len(rows)), 'Diff: + more than your target, − less', fontsize=S.small, color=c.muted, va='center'))
+    style.join_foot(fig, ax.text(0, style.key_place(top, len(rows)), 'Diff: + more than your target, − less' + ' · Missing: shares up to your target' * counted, fontsize=S.small, color=c.muted, va='center'))
     limit = ax.transData.transform((LEFT - 0.02, 0))[0]
-    most = max([value for row in rows for value in row[1:] if value] + [1])
-    for i, (name, target, now) in enumerate(rows):
+    most = max([value for row in rows for value in row[1:3] if value] + [1])
+    for i, (name, target, now, missing) in enumerate(rows):
         y = top + 0.5 + i
         if i:
             style.rule(ax, y - 0.5)
@@ -6741,13 +6741,13 @@ def create_strategy_image(rows, output_path, title='', subtitle='', sources=()):
         style.share_bar(ax, LEFT, RIGHT, y, now, target, most)
         diff = None if None in (target, now) else 0.0 if single_reached(now, target) else round(now, 1) - round(target, 1)
         for x, text in ((TARGET, '–' if target is None else f'{target:.1f} %'), (NOW, '–' if now is None else f'{now:.1f} %'),
-                        (DIFF, '–' if diff is None else '0.0' if abs(diff) < 0.05 else f'{diff:+.1f}'.replace('-', '−'))):
+                        (DIFF, '–' if diff is None else '0.0' if abs(diff) < 0.05 else f'{diff:+.1f}'.replace('-', '−')), *([(1.0, missing or '–')] * counted)):
             ax.text(x, y, text, fontsize=S.body, color=c.muted if text == '–' else c.ink, ha='right', va='center')
     style.save(fig, output_path)
 
 
 def create_targets_image(rows, output_path, title, subtitle, head, note, sources=()):
-    """What is missing to the own targets, or a split of new money, as a table (/strategy). rows: (name, small words below it or '', target %, share %, € or None,
+    """A split of new money over the own targets as a table (/strategy). rows: (name, small words below it or '', target %, share %, € or None,
     shares in words). head: the column of the share; note: the line of the key. No green or red: no amount here is an order to trade."""
     c, S = style.colours(), style.SIZE
     TARGET, SHARE, EURO, PIECES = 0.43, 0.54, 0.74, 1.0

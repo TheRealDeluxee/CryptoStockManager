@@ -2,6 +2,23 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **Six basic questions, short pages, answers per asset class (02/01/2027, the user's sketch: a beginner with an ETF savings plan is finished after six questions).**
+  - *The risk profile is the sixth basic question* and no answer of `strategy_form`: it stays its own line in `strategy.txt`, never derived.
+  - *"Different by asset class"* replaces an earlier idea with a general answer and exceptions ("Different for …"), which the user found too complicated. One tap is enough for everybody else, and the button is there only with two kinds of investments.
+    Not for goal, time and loss tolerance (they are about the money as a whole), not for company quality and the limits (they name their kind already).
+  - *Stored as own words* (`Different by asset class`, then one line for each kind): a CaSa from before keeps them word for word and sends them to the AI as they are.
+  - *The Guide for one asset gets only the answer for its kind* (`sf.valid_for`), the two files all of them with the names. CaSa's own calculation uses the same answer.
+  - *No cut answers on the pages:* long own words are "In my own words" on the first page; the whole text stands on the page of the question. The text below a question moved to the help page behind "Explain".
+- **No table "Distance to my targets" any more, a column "Missing" in Portfolio balance (02/01/2027, the user's word).** The table repeated share and target. Called "Missing" and not "To buy": a distance to a target is no reason to buy. Nothing is shown for what is above the target.
+  The column is left out when a price of a holding is missing or amounts are hidden. "Split new money" moved to Targets.
+- **The savings plan is the automatic one, and the AI judges it apart (02/01/2027, the user's order).** "Do you invest regularly?" mixed up a plan that runs by itself with purchases after an alert. Both can stand side by side.
+  - *The rule goes to all three guides* (`strategy_form.savings_rule`), not only to the Strategy Guide: entry conditions are checked above all in the Screening Guide and the Guide. Without a plan the line is missing.
+  - *Left out:* "Whenever I have money left" and "Not regularly". Saved, they stay as own words; for own words alone the rule holds only if they describe a plan.
+  - *"Every month" from before* now counts as an automatic plan. That was the meaning of the help page, but CaSa cannot know it: the changelog says so.
+  - *Which assets the plan covers, by tapping:* "Different by asset class" (entry above).
+- **Numbers on the topics of "Edit my strategy" (02/01/2027, the user's wish after looking at beta 0.1.48b6).** "Basics · 4/6" (first "My basic strategy · 3/5") shows at a glance what is open. Before, a count was left out because nothing has to be filled in; one sentence above the buttons now says that the rest is optional.
+  - *Counted* is what stands behind the button and fits what the user invests in; the risk profile as one point (the targets no longer, they have a button of their own). Topics with a single question have a ✓. "Not sure yet" is an answer. Details (loss budget, significant decline), questions no longer asked and My other rules do not count.
+  - *No total over all topics:* it would make the optional questions look like a duty.
 - **No "Historical Valuation" (02/01/2027, a proposal from outside, checked; the user agrees).** Nothing is built: no new figure, no new line in a message.
   - *Mostly there already:* the line "Company" names the valuation, its details compare it with the sector and with the company's own past year-ends, and the Guide gets these values with the growth and the analysts' estimates.
   - *The data do not carry more:* Yahoo gives about four years of accounts. A longer series of profit per share mixes adjusted and accounting profit, is in the wrong currency for some companies and is missing for others.
@@ -50,7 +67,7 @@ Why things are the way they are. Newest first; add an entry when a choice is not
   - *"Not sure yet" goes to no Guide*, because it is no rule; the two strategy files hold it.
 
 - **The strategy stays one text in `[strategy]`, with headings (01/01/2027, the user's "Ja").** A section or file of its own per topic would break `[targets]` or be invisible for an older CaSa. Further lines of an answer are indented, so none can look like a question.
-  - *Old texts are not sorted in*, neither by CaSa nor by a button: a wrong place changes the meaning. No "1 of 3 answered": nothing has to be filled in. The risk profile is never derived from an answer.
+  - *Old texts are not sorted in*, neither by CaSa nor by a button: a wrong place changes the meaning. No "1 of 3 answered": nothing has to be filled in (changed 02/01/2027 on the user's wish, see "Numbers on the topics"). The risk profile is never derived from an answer.
   - *What no AI may get stands in lines with `#>`* (the user, 01/01/2027: recognising words is not enough, and a change of the version must not send anything). Every older CaSa skips and keeps lines with `#`, tried with the program of 0.1.47 itself. So the protection lies in the file, not in the
     version that reads it. Rejected: a second file (an older CaSa would not save it with a backup, and two files can part), and a switch in `config.ini` (an older CaSa does not know it).
   - *Other rules need a release by tap for exactly the text that was shown;* any change of the text by typing or by a pasted block ends it. Text without a heading was never released, so it is moved at the start and the user is told once. The price: until this tap the Guide answers without the old rules.

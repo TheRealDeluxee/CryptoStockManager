@@ -183,7 +183,7 @@ to you:
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
 - the plan before the current one, the last alerts of the plan, the last Guide rating and your saved dates for this asset;
 - for crypto also how much of it you have held for more than a year;
-- your answers and your risk profile from `strategy.txt`, without the topic **My financial situation**, and your **My other rules** only if you shared them with a tap. From your tapped limits CaSa adds how large a purchase they allow and how much of your loss budget the position uses already, in percent. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
+- your answers and your risk profile from `strategy.txt`, without the topic **Financial situation**, and your **Other rules** only if you shared them with a tap. From your tapped limits CaSa adds how large a purchase they allow and how much of your loss budget the position uses already, in percent. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
 - for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
   [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
@@ -193,8 +193,8 @@ CaSa adds no name, no address and no account number. What you wrote yourself, in
 **The file of the Strategy Guide** (`/strategy` → 🤖 Strategy Guide (File, Beta)) is a file of its own about your whole list. It
 holds:
 
-- your answers, also those under **My financial situation**, your risk profile and all your targets from `strategy.txt`, and your **My other rules** only if you shared them;
-- which of the five basic questions have no answer, where you chose "Not sure yet", and whether you have no targets;
+- your answers, also those under **Financial situation**, your risk profile and all your targets from `strategy.txt`, and your **Other rules** only if you shared them;
+- which of the basic questions have no answer, where you chose "Not sure yet", and whether you have no targets;
 - the names of all your assets, stocks, ETFs, commodities and crypto, with CaSa's figures and whether their alarms are on;
 - for each asset whether you hold it, and your profit or loss in percent; for stocks and ETFs also the share now in percent;
 - the share of all your crypto together in percent of everything you hold, whether your tapped limits are kept, and which companies are above your largest position.
@@ -239,8 +239,8 @@ only when you tap the button below it.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
-- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **My financial situation** in `/strategy`: that goes only into the Strategy Guide. **My other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
-- **Going back to an older CaSa:** it does not send what you have not shared, and not **My financial situation** either. But it knows no release: a text you write there goes into every Guide request.
+- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **Financial situation** in `/strategy`: that goes only into the Strategy Guide. **Other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
+- **Going back to an older CaSa:** it does not send what you have not shared, and not **Financial situation** either. But it knows no release: a text you write there goes into every Guide request.
 - **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:
   alarms can show amounts.

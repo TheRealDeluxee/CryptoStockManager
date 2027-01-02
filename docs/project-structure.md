@@ -17,7 +17,7 @@ Main program: loads the files, schedules analyses, handles commands from the bot
 The questions of your strategy, how their answers stand in `strategy.txt`, and what of it stays out of the Guide
 
 **`portfolio_math.py`**<br>
-The calculations for your targets: distance, split of new money, size of a purchase
+The calculations for your targets: missing shares, split of new money, size of a purchase
 
 **`func.py`**<br>
 Data retrieval, indicators, support/resistance, bottom/top formation, market phase, alarms, charts, summary image

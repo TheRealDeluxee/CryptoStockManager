@@ -12,7 +12,7 @@
 | Choose alarms, silent messages or reports | `/notifications` → **Signals** or **Reports** |
 | Set price zones, a stop or a date | `/notifications` → **Buy and sell plans** or **Dates** |
 | Record a purchase or sale | `/portfolio` → **Transactions** |
-| Edit targets, risk profile or rules | `/portfolio` → **Strategy** → **Edit my strategy** |
+| Edit targets, risk profile or rules | `/portfolio` → **Strategy** → **Edit strategy** or **Targets** |
 | Hide amounts or change chart colours | `/settings` → **Privacy** or **Dark mode** |
 
 **File settings** · [Analysis times](#schedule-times) and [loss limit](#configini) in `config.ini` · [Comparison index](#assetsini) in `assets.ini` · [API keys](setup-help.md#optional-keys) via setup
@@ -656,9 +656,10 @@ Values: `symbol = number`, above 0 and below 100, for stocks and ETFs only. All 
 Your own rules in plain words. Empty = "none given"<br>
 Values: answers below the headings of the [questions](commands.md#edit-my-strategy), or free text, at most 10,000 characters; a line starting with `#` is a comment
 
-- A heading `== My goals ==` and the word of a question with a colon belong to the page **Edit my strategy**. The file keeps shorter words than the page, for example `Goal` for **My goal** and `Limits` for **Largest position**; CaSa reads both. Easiest in Telegram; by hand, indent the further lines of an answer by two spaces
+- A heading `== My goals ==` and the word of a question with a colon belong to the page **Edit strategy**. The file keeps its own words, for example `Limits` for **Portfolio limits**; CaSa reads both. Easiest in Telegram; by hand, indent the further lines of an answer by two spaces
+- `Different by asset class` as an answer has one line for each kind below it, for example `  ETFs: Every month` ([explained](strategy-questions.md#different-by-asset-class))
 - Text below `== Other rules ==` is free, and **an AI gets it**. Write there by hand only what you want to share
-- Lines with `#>` are yours too, but kept back: `== Financial safety ==` (on the page: **My financial situation**) goes only into the file of the Strategy Guide, `== Other rules ==` (**My other rules**) in such lines to no AI. CaSa writes these lines itself
+- Lines with `#>` are yours too, but kept back: `== Financial safety ==` (on the page: **Financial situation**) goes only into the file of the Strategy Guide, `== Other rules ==` in such lines to no AI. CaSa writes these lines itself
 - At every start CaSa moves text without a heading and answers under `== Financial safety ==` into lines with `#>`. Nothing is lost
 - **Back to stable:** an older CaSa takes every line with `#` for a comment. It neither sends nor deletes the lines with `#>`; its pages do not show them. What you write in the older CaSa goes to the AI there, as it always did
 
@@ -669,7 +670,7 @@ that is 20 shares for €1,000. Without a loss budget it gives no euro amount. C
 
 #### Risk profile
 
-One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit my strategy** → **How I handle risk** → **Risk profile**.
+One line in `[strategy]`: `Risk profile: cautious`, `balanced` or `risk-taking`. Easiest with `/strategy` → **Edit strategy** → **Basics** → **Risk profile**.
 Without the line the Guide answers without a profile. In simple words, with an example: [Risk profile](glossary.md#risk-profile) and
 [Potential/risk ratio](glossary.md#potentialrisk-ratio).
 
@@ -726,14 +727,14 @@ Comparison ETF: VWCE.DE
 **[targets]**: for a buying strategy such as "World ETF 60 %, Microsoft 5 %, …". Targets and alarms are
 independent: a target does not switch the alarms on or off. Each alarm and info of the asset ends with the line
 `Share / Target: 3.0 % / 5 % (about 420 € below the target)`, or without the amount when the target is reached
-(the amount is what is missing while the total of your stocks and ETFs stays the same; all of them together, in euros and shares: [Distance to my targets](commands.md#distance-to-my-targets)). It is not a buy or sell
+(the amount is what is missing while the total of your stocks and ETFs stays the same; the missing shares of all of them stand in [`/strategy`](commands.md#strategy)). It is not a buy or sell
 signal: whether it is a good moment is up to you.
 
-**In Telegram:** the target weights are easiest to set with `/strategy` → **Edit my strategy** → **Largest position and targets** → **Targets** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
+**In Telegram:** the target weights are easiest to set with `/strategy` → **🎯 Targets** (your targets as buttons, the other stocks and ETFs behind **➕ Add target**; it shows
 how much of the 100 % is still free and rejects more). A single one also works with
 `/smart_alert <symbol or name> target <%>`, e.g. `/smart_alert nike target 3`; `target 0` removes it. Both write
 `strategy.txt` and keep its comments and your strategy text. Your own rules in `[strategy]` are
-read and changed with `/strategy` → **Edit my strategy**; the file before the change is kept as `strategy.txt.bak`. The first time CaSa moves
+read and changed with `/strategy` → **Edit strategy**; the file before the change is kept as `strategy.txt.bak`. The first time CaSa moves
 your text into lines with `#>`, it keeps the file as it was once as `strategy.txt.old`. A
 strategy worked out with an AI app is sent as one [`/strategy` message](commands.md#strategy).
 

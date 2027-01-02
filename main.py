@@ -448,11 +448,11 @@ def portfolio_share(key, value):
 SIZE_CHECK = 'Size check by CaSa'
 
 
-def size_check(key, state, price, plan=None, prices=None):
+def size_check(key, state, price, plan=None, prices=None, group=None):
     """How large a purchase of this asset my own rules allow (portfolio_math.purchase), in percent of everything held in CaSa, with the words for where the
-    figures come from. key: (type, symbol lower case); prices: the daily prices, for a limit at the last low. {} when no rule of mine gives a figure or my holdings are not known."""
+    figures come from. key: (type, symbol lower case); prices: the daily prices, for a limit at the last low; group: its asset class (asset_class). {} when no rule of mine gives a figure or my holdings are not known."""
     try:
-        own = cl.read_own()
+        own = my_own(group)
         limits, targets = sf.limits({place: answer for place, answer in own.answers.items() if place not in own.hidden}), cl.read_targets()
         held = cl.held_assets(cl.read_transactions())
         low = func.confirmed_low(prices) if limits.low and prices is not None else None
@@ -989,9 +989,20 @@ FROZEN_CLOSES = 10   # so many equal closes in a row: named in the file, the pri
 NOT_SHARED_NOTE = 'I have more rules of my own that are not part of this request: do not conclude that a rule is missing.'
 
 
-def my_strategy(files=False):
-    """My strategy text for an AI (strategy_form.for_ai), with a note when I keep a part of it to myself."""
+def asset_class(asset_type, symbol):
+    """The name of its asset class in my strategy (strategy_form.classes)."""
+    return 'Crypto' if asset_type == 'crypto' else 'Commodities' if func.is_commodity(symbol) else 'ETFs' if func.is_etf(symbol) else 'Stocks'
+
+
+def my_own(name=None):
+    """My strategy with the answers that count for this asset class; None: all of them."""
     own = cl.read_own()
+    return own._replace(answers=sf.valid_for(own.answers, name))
+
+
+def my_strategy(files=False, name=None):
+    """My strategy text for an AI (strategy_form.for_ai), with a note when I keep a part of it to myself. name: for an asset of this class."""
+    own = my_own(name)
     return '\n\n'.join(part for part in (sf.for_ai(own, files), NOT_SHARED_NOTE if own.unshared else '') if part)
 
 
@@ -1011,9 +1022,13 @@ def rules_checked(answers, values, held, names):
                         and not (func.is_etf(key[1]) or func.is_commodity(key[1]))), reverse=True)
         lines.append(f"One company at most {limits.company:g} %: " + (f"above it {', '.join(f'{names.get(key, key[1].upper())} {value:.1f} %' for value, key in above)}"
                                                                       if above else 'kept') + '.')
-    if limits.budget and limits.loss:
-        size = pm.purchase(limits.budget, limits.loss, most=limits.company)
-        lines.append(f"Loss budget {limits.budget:g} % and loss limit {limits.loss:g} %: one purchase at most {size['alone']:.1f} %"
+    differs = any(sf.by_class(sf.PAGES[key], answers)[0] for key in ('maxloss', 'budget'))
+    for name in sf.classes(answers) if differs else [None]:
+        limits = sf.limits(sf.valid_for(answers, name))
+        if not (limits.budget and limits.loss):
+            continue
+        size = pm.purchase(limits.budget, limits.loss, most=None if name == 'Crypto' else limits.company)
+        lines.append((f'{name}: loss' if name else 'Loss') + f" budget {limits.budget:g} % and loss limit {limits.loss:g} %: one purchase at most {size['alone']:.1f} %"
                      + (f", with my largest position {size['allowed']:g} %" if size['allowed'] < size['alone'] else '') + '; what I already hold of it counts too.')
     return '\n'.join(lines)
 
@@ -4147,7 +4162,7 @@ class CryptoStockManager:
             raise dq.Blocked(f"Guide for {name}: no AI request - {item.quality.note()}")
         question = update_ai_prompt()
         try:
-            strategy, profile = my_strategy(), cl.read_risk_profile()   # your own rules for the AI, only what you share
+            strategy, profile = my_strategy(name=asset_class(asset_type, symbol)), cl.read_risk_profile()   # your own rules for the AI, only what you share
         except (OSError, ValueError) as error:   # extra information: must not stop /ai
             func.log_print(f"{cl.STRATEGY_FILE} not read: {error}", 'WARN')
             strategy, profile = '', None
@@ -4321,9 +4336,10 @@ class CryptoStockManager:
                 func.log_print(f"{name}: entry check not computed: {type(error).__name__}: {error}", 'WARN')
                 entry_check = f'{ENTRY_CHECK}: not available'
             strategy = f"{strategy}\n{entry_check}"
-        size = size_check((asset_type, symbol.lower()), state, price, current, full)
-        rule = sf.holding_rule(cl.read_own()) if strategy else ''
-        strategy = '\n'.join(part for part in (strategy, rule, size_prompt_text(size)) if part)
+        size = size_check((asset_type, symbol.lower()), state, price, current, full, asset_class(asset_type, symbol))
+        own = my_own(asset_class(asset_type, symbol))
+        rules = (sf.holding_rule(own), sf.savings_rule(own)) if strategy else ()
+        strategy = '\n'.join(part for part in (strategy, *rules, size_prompt_text(size)) if part)
         plan_check = (f"Price condition: {condition[0]} ({condition[1]}); {potential_prompt_text(found)}; "
                       f"checks: {plan_check}")
         # CaSa's own risk figures (AI evaluation, 20/12/2026): five years of the asset, the position in euro, the market
@@ -4538,7 +4554,7 @@ class CryptoStockManager:
         first = [key for key, _, _ in shares if key in names]   # largest target first, then what is held, then the others by name
         rest = sorted((key for key in names if key not in by_key), key=lambda key: (key not in held, names[key].lower()))
         # the shares are worked out at the end from the values of this run: after a restart they are not known at the start
-        self.review = {'title': title, 'screening': screening, 'gaps': [] if screening else open_points(own, targets), 'answers': {key: answer for key, answer in own.answers.items() if not screening or key not in own.hidden}, 'language': language, 'silent': silent, 'monthly': monthly, 'targets': targets, 'text': text, 'more': more, 'profile': profile, 'held': held,
+        self.review = {'title': title, 'screening': screening, 'saving': sf.savings_rule(own, files=not screening), 'gaps': [] if screening else open_points(own, targets), 'answers': {key: answer for key, answer in own.answers.items() if not screening or key not in own.hidden}, 'language': language, 'silent': silent, 'monthly': monthly, 'targets': targets, 'text': text, 'more': more, 'profile': profile, 'held': held,
                        'traded': {(row['type'], row['symbol'].lower()) for row in transactions},
                        'open': first + rest, 'names': names, 'known': known, 'on': set(on), 'values': dict(cl.position_values), 'found': {}, 'missing': []}
 
@@ -4556,7 +4572,7 @@ class CryptoStockManager:
                 review_row(name, symbol, key[0], key in review['on'], None, item, full, details)   # an asset that fails, fails here
                 more = []
                 if review['screening']:
-                    more = entry_lines(key[0], symbol, full, getattr(item, 'phase_history', None), review['answers'],
+                    more = entry_lines(key[0], symbol, full, getattr(item, 'phase_history', None), sf.valid_for(review['answers'], asset_class(key[0], symbol)),
                                        func.next_earnings_date(symbol) if key[0] == 'stock' else None)
                 review['found'][key] = (name, symbol, key[0], key in review['on']), (item, full, details), more
                 if key in review['held']:
@@ -4578,6 +4594,8 @@ class CryptoStockManager:
         sources = review_sources([(info[2], figures[2]) for info, figures, _more in review['found'].values()])
         # known: a held asset or one with a target that is switched off is in my list, so it is no "not in my list"
         header = review_header(review['targets'], review['text'], review['profile'], shares, review['known'])
+        if review['saving']:
+            header += '\n\n' + review['saving']
         checked = '' if screening else rules_checked(review['answers'], review['values'], review['held'], review['known'])
         if checked:
             header += '\n\n' + checked
@@ -5688,7 +5706,7 @@ class CryptoStockManager:
                      f' · <a href="{IDEA_URL}">Suggest an idea</a>')
         self._send_with_logo('\n'.join(lines))
         if self.strategy_protected:
-            func.pushover(cl.STRATEGY_PROTECTED, buttons=[[('My other rules', 'strat|+other')]], durable=True)
+            func.pushover(cl.STRATEGY_PROTECTED, buttons=[[('Other rules', 'strat|+other')]], durable=True)
 
     def handle_command(self, command):
         """True means: the main loop should perform a clean restart."""

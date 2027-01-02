@@ -42,35 +42,20 @@ def _most(position, whole, company):
     return company / 100 * whole if company is not None and position.company else math.inf
 
 
-def distances(positions, whole, company=None):
-    """Each target beside what is held, with the same total as today. None when the price of a holding is not known: then no share is known.
-    {'base', 'rows': [{'position', 'value', 'now', 'points', 'euro', 'pieces', 'limited'}], 'buy', 'sell': € of the shares, 'assigned': % with a target,
-    'free': % held without a target}. limited: the largest position allows less than the target."""
+def to_buy(positions):
+    """{key: number of shares missing to its target, with the same total as today}: 0 on or above the target, None without a price. {} when the price of
+    a holding is not known or nothing is held: then no share is known."""
     values = [value_of(position) for position in positions]
     if None in values or sum(values) <= 0:
-        return None
-    base, rows = sum(values), []
-    for position, value in zip(positions, values):
-        if position.target is None:
-            continue
-        now, most = value / base * 100, _most(position, whole, company)
-        euro = gap(position.target, value, base)
-        limited = value + euro > most + 1e-9
-        if limited:
-            euro = most - value
-        elif on_target(now, position.target):
-            euro = 0.0
-        rows.append({'position': position, 'value': value, 'now': now, 'points': now - position.target, 'euro': euro, 'pieces': pieces(euro, position),
-                     'limited': limited})
-    paid = [row['euro'] if row['pieces'] is None else row['pieces'] * row['position'].price for row in rows]
-    return {'base': base, 'rows': rows, 'buy': sum(euro for euro in paid if euro > 0), 'sell': -sum(euro for euro in paid if euro < 0),
-            'assigned': sum(row['position'].target for row in rows),
-            'free': sum(value for position, value in zip(positions, values) if position.target is None) / base * 100}
+        return {}
+    base = sum(values)
+    return {position.key: 0.0 if on_target(value / base * 100, position.target) else pieces(max(0.0, gap(position.target, value, base)), position)
+            for position, value in zip(positions, values) if position.target is not None}
 
 
 def split(positions, money, whole, company=None):
     """New money on the positions below their target, nothing is sold. Each gets the same part of what it misses at the new total; what is too little for
-    a whole share goes, share by share, to the one that misses most. None as in distances, also with nothing held: then the targets are the split.
+    a whole share goes, share by share, to the one that misses most. None without the price of a holding. Also with nothing held: then the targets are the split.
     {'rows': [{'position', 'euro', 'pieces', 'after', 'limited'}] only with a part of the money, 'left': € that stay}."""
     values = [value_of(position) for position in positions]
     if None in values or money <= 0:
