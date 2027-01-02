@@ -206,9 +206,10 @@ def clash(page, one, two):
 
 
 def invests_in(answers):
-    """{'stocks', 'crypto'}: what the questions for single investments are for. Unanswered, not sure or in own words: both, nothing is held back."""
-    picked, own = page_answer(PAGES['approach'], answers)
-    if own or not picked or NOT_SURE.text in picked:
+    """{'stocks', 'crypto'}: what the questions for single investments are for. Unanswered, not sure or only in own words: both, nothing is held back.
+    Own words beside a tapped answer explain it and bring no further questions (the user, 02/01/2027)."""
+    picked, _own = page_answer(PAGES['approach'], answers)
+    if not picked or NOT_SURE.text in picked:
         return {'stocks', 'crypto'}
     return {kind for kind, text in (('stocks', 'Single stocks'), ('crypto', 'Crypto')) if text in picked}
 
@@ -347,6 +348,15 @@ def limits(answers):
             elif text == 'Below the last low':
                 found['low'] = True
     return Limits(found.get('company'), found.get('crypto'), found.get('loss'), found.get('budget'), found.get('low', False), tuple(own))
+
+
+NOT_COUNTED = 'ℹ️ CaSa uses selected limits for calculations. Custom rules are only considered by the Guides.'   # the user's words, 02/01/2027
+
+
+def not_counted(key, answers):
+    """Does this limit hold own words, for one asset class or for all, which CaSa passes over in its calculations?"""
+    differs = key in PAGES and by_class(PAGES[key], answers)[0] is not None
+    return any(key in limits(valid_for(answers, name)).own for name in (CLASS_NAMES if differs else (None,)))
 
 
 # How long I hold decides which judgement counts (the user, 01/01/2027: a stock can be interesting for years and a poor fit for some months). One line in the

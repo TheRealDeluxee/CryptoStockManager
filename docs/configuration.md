@@ -282,7 +282,7 @@ Oversold: after a strong sell-off (Chart Activity above 6 with falling prices) t
 Default: alarm; off; all
 
 **`cross_ema_sell`**<br>
-Cross-EMA Sell: the 12-day average falls below the 26-day average (the trend turns down). Only for positions you hold<br>
+Short-term trend down: the 12-day average falls below the 26-day average (EMA 12 and EMA 26). Only for positions you hold<br>
 Default: alarm; alarm; portfolio_only
 
 **`loss_limit`**<br>
@@ -290,7 +290,7 @@ Loss limit: the total P&L of a position you hold falls below `total_loss_limit` 
 Default: alarm; alarm; portfolio_only
 
 **`cross_ema_buy`**<br>
-Cross-EMA Buy: the 12-day average rises above the 26-day average (the trend turns up)<br>
+Short-term trend up: the 12-day average rises above the 26-day average (EMA 12 and EMA 26)<br>
 Default: info; info; all
 
 **`negative5`**<br>
@@ -560,8 +560,8 @@ Hides the entry completely
 Target weights and your own strategy for the AI are in [strategy.txt](#strategytxt).
 
 **Assets you hold are always analysed:** everything you hold according to `transactions.csv` (bought minus sold
-above zero) is part of the analysis even with `off`. So it is in the daily P&L, gets the Loss limit and Cross-EMA
-Sell (the fast average of the price falls below the slow one). The symbol in `transactions.csv` must be the same
+above zero) is part of the analysis even with `off`. So it is in the daily P&L, gets the Loss limit and Short-term trend down
+(the fast average of the price falls below the slow one). The symbol in `transactions.csv` must be the same
 as in `assets.ini` (e.g. `TSM`, not `TSFA.F`). If a held asset is missing in `assets.ini`, CaSa sends one Telegram
 message "Positions without prices" with the symbols.
 
@@ -1236,7 +1236,10 @@ Number of alarms
 Weeks with a 60-day result / weeks with alarms. Alarms of one calendar week count once, as their mean: they often come from the same market move
 
 **`20d` / `60d`**<br>
-Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for sell alarms + = fell more than the market. Activity>6 has no direction, so a rise or a fall after it is neither right nor wrong: `–`
+Average change compared with the market after 0.2 % costs, in percentage points. + = better than the market; for alarms on falling prices + = fell more than the market. Activity>6 has no direction, so a rise or a fall after it is neither right nor wrong: `–`
+
+**`Trend up` / `Trend down`**<br>
+Short-term trend up and Short-term trend down, shortened for the phone
 
 **`(old)`**<br>
 Activity>6 and Oversold recorded by a version before 0.1.42. Their rules were different, so they have a line of their own

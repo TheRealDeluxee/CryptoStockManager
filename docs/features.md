@@ -20,7 +20,7 @@ Choose `/notifications` → **Watchlist** to select assets. Under **Signals**, c
 <details>
 <summary>The ten signals and their rules</summary>
 
-- The signals: Positive-5, Activity>6, Oversold, Cross-EMA Buy, Cross-EMA Sell, Negative-5, 100-day high, 100-day
+- The signals: Positive-5, Activity>6, Oversold, Short-term trend up, Short-term trend down, Negative-5, 100-day high, 100-day
   low, pattern breakout and Loss limit. What each one means and how it did in the backtest:
   [Alarms and infos](alerts.md#alarms-and-infos).
 - Each signal is set separately for stocks and for crypto, in `/smart_alert_config` or in `config.ini`

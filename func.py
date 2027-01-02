@@ -5925,7 +5925,7 @@ def analysis_details(df, pattern=None, unit='days', sr_zones=None, market=None, 
 
 
 # Alarm and info switches (config.ini [alerts], see classes.read_alert_settings)
-# Alarms: messages marked as possible buy/sell; infos: short messages. In the backtest of 12/2026 no signal had
+# Alarms: detailed messages that ring; infos: short silent ones. In the backtest of 12/2026 no signal had
 # a proven edge: both describe what happened, they do not forecast it.
 # Per line in config.ini: name = <stocks>; <crypto>, each one of alarm | info | off
 ALERTS = {
@@ -5938,14 +5938,14 @@ ALERTS = {
     'oversold':       (('151',), 'Oversold', 'alarm', 'off',
                        'after a strong sell-off (Chart Activity above 6, downwards) the 12-day average turns up',
                        'after a strong fall the price turns up again'),
-    'cross_ema_sell': (('201',), 'Cross-EMA Sell', 'alarm', 'alarm',
+    'cross_ema_sell': (('201',), 'Short-term trend down', 'alarm', 'alarm',
                        'the 12-day average falls below the 26-day average (only own positions)',
-                       'the short-term trend turns down'),
+                       'the average price of the last days falls below the one of the last weeks'),
     'loss_limit':     (('211',), 'Loss limit', 'alarm', 'alarm',
                        'total P&L of an own position falls below total_loss_limit in [alertsconfig]',
                        'your position fell below your loss limit'),
-    'cross_ema_buy':  (('301',), 'Cross-EMA Buy', 'info', 'info', 'the 12-day average rises above the 26-day average',
-                       'the short-term trend turns up'),
+    'cross_ema_buy':  (('301',), 'Short-term trend up', 'info', 'info', 'the 12-day average rises above the 26-day average',
+                       'the average price of the last days rises above the one of the last weeks'),
     'negative5':      (('321',), 'Negative-5', 'info', 'info', '5-day trend line -10 %',
                        'the trend line of the last 5 days fell more than 10 %'),
     'high100':        (('361',), '100-day high', 'info', 'alarm',
@@ -5964,7 +5964,7 @@ ALERTS = {
 }
 # Who gets a signal (third value in config.ini [alerts]): all = every asset of the analysis, portfolio_only =
 # only assets you hold. Default: buy-relevant signals for all, sell-relevant ones only for your portfolio.
-# Cross-EMA Sell and Loss limit need your position: they only come for assets you hold anyway.
+# Short-term trend down and Loss limit need your position: they only come for assets you hold anyway.
 ALERT_SCOPES = ('all', 'portfolio_only')
 ALERT_SCOPE_DEFAULTS = {'positive5': 'all', 'score8': 'all', 'oversold': 'all', 'cross_ema_sell': 'portfolio_only',
                         'loss_limit': 'portfolio_only', 'cross_ema_buy': 'all', 'negative5': 'portfolio_only',

@@ -3133,7 +3133,7 @@ class CryptoStockManager:
         all_entries = cl.read_assets()
         entries = cl.read_assets(alarm_only=True)   # only assets with on are part of the alarm analysis
         rows = cl.read_transactions()
-        # Assets you hold are always analysed (P&L, loss limit, Cross-EMA Sell), even without 1.
+        # Assets you hold are always analysed (P&L, loss limit, Short-term trend down), even without 1.
         held = cl.held_assets(rows)
         added = [key for key in all_entries if key in held and key not in entries]
         entries.update({key: all_entries[key] for key in added})

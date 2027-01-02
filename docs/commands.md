@@ -291,7 +291,7 @@ now, for example **Watchlist: 24 of 32 on**.
 ```
 
 **Watchlist**<br>
-The assets CaSa watches: tap one to switch its alarms on or off. Below the list: **➕ New asset** and **🗑 Remove asset**<br>
+The assets CaSa watches: tap one to switch its alarms on or off. What you hold is checked even when it is off ([why](configuration.md#assetsini)). Above the list: **➕ New asset** and **🗑 Remove asset**<br>
 Same as typing: `/smart_alert`
 
 **Signals**<br>
@@ -336,7 +336,7 @@ Adds an asset to `assets.ini`, so that you do not have to open the file.
 **⬅ Back** in steps 2 to 4 lets you choose the kind again, **✖ Cancel** ends without saving.
 
 CaSa writes one line into the fitting section of the file, keeps the file from before as `assets.ini.bak` and
-reloads. In the menu you find it as the button **➕ New asset** below the list of assets: `/notifications` → **Watchlist**.
+reloads. In the menu you find it as the button **➕ New asset** above the list of assets: `/notifications` → **Watchlist**.
 
 **Several at once.** Send the symbols in one line, at most 10:
 
@@ -406,8 +406,8 @@ Switches an asset on or off for the automatic analysis that sends alarms.
 /smart_alert
 ```
 
-**What you get back:** "Alarm analysis: … assets on. Tap to toggle." and one button per asset, in alphabetical order, with **on** or
-**off**, and below them **➕ New asset** ([`/new_asset`](#new_asset)). A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
+**What you get back:** the page **Watchlist** with the number of assets that are on, and one button per asset, in alphabetical order, with **on** or
+**off**, and above them **➕ New asset** ([`/new_asset`](#new_asset)). A tap switches it; the buttons stay for the next change. The buttons show only on and off. Target weights
 are set in [`/strategy`](#strategy).
 
 <details>
@@ -549,7 +549,7 @@ Your buys and sales: view them or record a new one<br>
 Same as typing: `/transactions`
 
 **Strategy**<br>
-Set your target weights: how much of each stock or ETF do you want to own?<br>
+Your rules and targets: how you invest, and how much of each stock or ETF you want to own<br>
 Same as typing: `/strategy`
 
 A tap shows the same as the command. **⬅ Back** below Transactions and Strategy shows this menu again; Profit and loss
@@ -722,7 +722,7 @@ should be divided.
   </picture>
 </p>
 
-**How to read the picture:** one row for each stock and ETF. The bar is the share now, the upright line your target ([explained with an example](glossary.md#share-and-target)).
+**How to read the picture:** one row for each stock and ETF, with the holdings of now and the prices of the last daily analysis. **(1 older)** at the top means that one of the prices is from an earlier day. The bar is the share now, the upright line your target ([explained with an example](glossary.md#share-and-target)).
 
 - **Diff**: the difference in percentage points. Plus means you hold more than planned, minus less
 - **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. Only whole shares are counted, unless you hold parts of a share already. **<1** means that less than one share is missing, **0** that you are on your target (up to half a percentage point below it counts as on target) or above it
@@ -773,7 +773,7 @@ All topics stand on one page. Tap a topic and then the question.
 | **Buying & selling** | Holding period, company quality, what you avoid, entry conditions, buying in parts, selling conditions |
 | **Other rules** | Your own text that fits no question |
 
-**Limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**, and also as long as that answer is open, **Not sure yet** or in your own words. An answer that is there never disappears.
+**Limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**, and also as long as that answer is open, **Not sure yet** or only in your own words. Own words beside a tapped answer bring no further questions. An answer that is there never disappears.
 
 **Basics · 4/6** means that four of six questions are answered. Inside a topic, ✓ marks the answered ones. 🔒 at **Other rules** means that no AI gets this text. Everything except **Basics** is optional, and a full count does not make a strategy better.
 
@@ -851,7 +851,7 @@ English and German words and can miss one.
 **Split new money:** *I have €500. How could I put them into my targets?* Tap it on the page **Targets** and send an amount, for example `500`. CaSa shows how many shares that is for each asset and what is left over. Nothing is sold, bought or saved.
 
 - Each asset below its target gets a part of what it misses. Whole shares only, unless you hold parts of a share already
-- **Limit for one company** below a name: your [portfolio limit](strategy-questions.md#q-limits) allows less than your target, so CaSa stops there
+- **Limit for one company** below a name: your [portfolio limit](strategy-questions.md#q-limits) allows less than your target, so CaSa stops there. Only a limit you have tapped counts; CaSa does not calculate with one in your own words and says so below the table
 - **Price of …** below a name: the last price is from an earlier day
 - Fees and taxes are not included
 
@@ -861,7 +861,7 @@ English and German words and can miss one.
 - Targets are percent of your **stocks and ETFs**, without crypto. Commodities you hold through exchange-traded products count with them. Your limit for one company and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
 - The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
 - When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong. A missing price of a cryptocurrency stops it only when you have set a limit for one company, because that limit counts on everything you hold.
-- With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
+- With hidden amounts (`/settings` → **Privacy**) the button is not there, because amounts and numbers of shares are all the table holds.
 
 </details>
 

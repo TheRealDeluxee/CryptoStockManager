@@ -192,7 +192,7 @@ It is never advice to buy or sell. Which signals exist and what each one checks:
 [Alarms and infos](#alarms-and-infos).
 
 **In the example.** "12 > 26-day average": the average price of the last 12 days has risen above the one of the last 26
-days, the trigger of the signal Cross-EMA Buy. "Worth a look" is all it asks.
+days, the trigger of the signal Short-term trend up. "Worth a look" is all it asks.
 
 **When it can mislead.** A trigger reports one event of one day, mostly the first day a limit was crossed. It
 says nothing about the days after it: in the backtest no trigger had a proven advantage over an ordinary day
@@ -221,13 +221,13 @@ analysis, the hourly analysis of crypto, a plan alert and a date reminder are me
 **Oversold**<br>
 `Trigger: Strong sell-off, the 12-day average turns up (100d) – worth a look`
 
-**Cross-EMA Sell**<br>
+**Short-term trend down**<br>
 `Trigger: 12 < 26-day average (100d) – review your position`
 
 **Loss limit**<br>
 `Trigger: Total P&L -8.8 % < -5 % (100d) – review your position`
 
-**Cross-EMA Buy**<br>
+**Short-term trend up**<br>
 `Trigger: 12 > 26-day average (100d)`
 
 **Negative-5**<br>
@@ -1291,7 +1291,7 @@ Default: info; alarm; all
 After a strong sell-off the 12-day average turns up. Daily only<br>
 Default: alarm; off; all
 
-**Trend turns down** – Cross-EMA Sell (`cross_ema_sell`)<br>
+**Short-term trend down** (`cross_ema_sell`)<br>
 The fast average of 12 days crosses the slow one of 26 days downwards. Daily only, only for assets you hold<br>
 Default: alarm; alarm; portfolio_only
 
@@ -1299,7 +1299,7 @@ Default: alarm; alarm; portfolio_only
 The total P&L (profit and loss) of a position you hold falls below your limit `total_loss_limit`, e.g. −5 %. A risk alarm for your own limit, not a forecast<br>
 Default: alarm; alarm; portfolio_only
 
-**Trend turns up** – Cross-EMA Buy (`cross_ema_buy`)<br>
+**Short-term trend up** (`cross_ema_buy`)<br>
 The fast average (12) crosses the slow one (26) upwards. Daily only<br>
 Default: info; info; all
 
@@ -1333,7 +1333,7 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
 - **Oversold, turning up:** a strong sell-off is a day with Chart Activity above 6 whose figures (RSI, 7-day average, 5-day
   move) point down, within the last 10 days; then the 12-day average turns up. Daily only, no SMA200 filter, never marked
   as important.
-- **Trend turns down / up:** the averages are EMAs: averages that weight recent days more.
+- **Short-term trend down / up:** the averages are EMAs (EMA 12 and EMA 26): averages that weight recent days more.
 - **Loss limit:** the total P&L is the value of the position against its buy price with the oldest buy sold
   first (FIFO), dividends included. `total_loss_limit` is in `[alertsconfig]` of `config.ini`. The alarm uses
   the current price and comes on the day the P&L crosses the limit, and again after a recovery above it. Daily
@@ -1354,7 +1354,7 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
   beyond the shoulders, a trend before the pattern. Crypto and hourly charts are not searched (in blind checks
   their patterns were mostly unclear), so the crypto setting has no effect.
 - **Marked as important:** an alarm is marked as important when the chart figures point clearly the same way:
-  Chart Activity above 6, and the figures point up for a rise signal or down for a fall signal. Activity>6, Oversold, Cross-EMA Buy, Negative-5,
+  Chart Activity above 6, and the figures point up for a rise signal or down for a fall signal. Activity>6, Oversold, Short-term trend up, Negative-5,
   100-day high, 100-day low and pattern breakouts are never marked.
 
 </details>
@@ -1362,7 +1362,7 @@ EMA of the chart) turns, not on the day of the extreme while the price may still
 **Who gets a signal.** By default CaSa sends rise signals for every asset with `on` in `assets.ini`, also for
 assets you only watch (marked in the message), and most fall signals only for assets you hold. You can change
 this per signal: the third value in `config.ini` `[alerts]` is `all` or `portfolio_only` (the line "Default"
-above; `/smart_alert_config`). Cross-EMA Sell and the Loss limit need your position and always come only for
+above; `/smart_alert_config`). Short-term trend down and the Loss limit need your position and always come only for
 assets you hold. The trigger line of an info stays neutral (no buy or sell).
 
 **Finished trading days.** Signals, Chart Activity and figures are calculated from the closes of finished trading days.
@@ -1432,8 +1432,8 @@ The figures per signal, 60 trading days after it:
 | Activity>6 (rise) | −1.5 (−1.7) | +1.8 (1.3) |
 | Oversold (rise) | −0.2 (−0.2) | −1.0 (−0.8) |
 | 100-day low (rise) | +1.4 (1.4) | +0.8 (0.6) |
-| Cross-EMA Buy (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
-| Cross-EMA Sell (fall) | −0.3 (−0.4) | +1.1 (1.0) |
+| Short-term trend up (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
+| Short-term trend down (fall) | −0.3 (−0.4) | +1.1 (1.0) |
 | Negative-5 (fall) | −1.2 (−0.9) | +2.0 (1.1) |
 | 100-day high (fall) | +0.7 (0.9) | +0.2 (0.1) |
 
@@ -1445,7 +1445,7 @@ more because many signals were tried.
 
 How to read it:
 
-- **No signal is told from chance.** The largest value, Cross-EMA Buy, points the wrong way: after it the price
+- **No signal is told from chance.** The largest value, Short-term trend up, points the wrong way: after it the price
   did slightly worse than on an average day.
 - **Activity>6 was tested in its earlier form:** upward days above the 200-day average only. Today it comes on days up
   and down. It names no direction, so there is no expected rise or fall to test.

@@ -170,7 +170,7 @@ Together **10/15 (very unusual)**. If low counted as minus and high as plus, the
 
 - The signal [Activity > 6](#activity--6) comes when the number rises above 6, on days up and down. It asks for nothing else.
 - The signal [Oversold](#oversold) needs a day above 6 with figures that point down, and within ten days a turn upwards.
-- Positive-5, Cross-EMA Sell and the Loss limit are marked as important when the number is above 6 and the figures point the same way as the signal.
+- Positive-5, Short-term trend down and the Loss limit are marked as important when the number is above 6 and the figures point the same way as the signal.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="figures/knobit_mistake.png">
@@ -1271,8 +1271,8 @@ up; a cross from above as a sign that it has turned down.
 
 | What happens | Signal in CaSa |
 |---|---|
-| the 12-day average crosses the 26-day average upwards | Cross-EMA Buy ("Trend turns up") |
-| the 12-day average crosses it downwards | Cross-EMA Sell ("Trend turns down"), only for assets you hold |
+| the 12-day average crosses the 26-day average upwards | Short-term trend up |
+| the 12-day average crosses it downwards | Short-term trend down, only for assets you hold |
 | the 12-day average turns up after a strong sell-off | [Oversold](#oversold) |
 | the 12-day average turns up after a 100-day low, or down after a 100-day high | 100-day low, 100-day high |
 | the 12-day average rises when the price closes above your buy zone again | "Turn up" of a plan ([buy zone](#buy-zone-sell-zone-stop)) |
@@ -1291,7 +1291,7 @@ before it was below.
 
 **When it can mislead.** An average follows the price with a delay, so a crossover comes after a part of the
 move. In the [backtest](#backtest) neither crossover had a proven [edge](#edge); after
-Cross-EMA Buy the price did slightly worse than on an average day. A general "good" or "bad" is not possible.
+the signal Short-term trend up the price did slightly worse than on an average day. A general "good" or "bad" is not possible.
 
 **A turn is different from a crossover.** If the fast average rises from €96 to €97 while the slow average stays near €100, the fast line has turned up but remains below the slow one. In a sideways market the lines can cross repeatedly as the price moves back and forth. This is called a *whipsaw*.
 
@@ -1495,7 +1495,7 @@ stretch is only named after the fact. Hourly charts have no band.
 
 **How should you read the band?** As a description of the past weeks. CaSa's test on past prices (209 stocks and ETFs, 2018 to 2026) counted two things. The phase shown for the newest day changed about 12 times a year per stock, on average. And when "Sideways" turned into "Rising", the price already stood about 12 % above the first day of the new phase (the median: in half of the cases more, in half less). So "Rising" says that the price has risen, not that it will rise. These are results of the past, not a forecast: [the test of the phases](backtest.md#what-else-was-tried).
 
-**Why can an alert and the phase disagree?** Because an alert can react faster to a change of the price than the band. An alert comes on the day its rule is met. The band names a new phase only once a move has stayed: a short way out and back is no phase. In the same test, ten trading days after a [Cross-EMA Sell](#ema-12-and-26) in a rising phase the band showed another phase in 87 of 100 cases (after an ordinary day of a rising phase: 34 of 100). No reliable statement on where the price goes next follows from this: the test found no reliable improvement of the alerts from the phase. This is a result of the past as well, not a forecast.
+**Why can an alert and the phase disagree?** Because an alert can react faster to a change of the price than the band. An alert comes on the day its rule is met. The band names a new phase only once a move has stayed: a short way out and back is no phase. In the same test, ten trading days after a [Short-term trend down](#ema-12-and-26) in a rising phase the band showed another phase in 87 of 100 cases (after an ordinary day of a rising phase: 34 of 100). No reliable statement on where the price goes next follows from this: the test found no reliable improvement of the alerts from the phase. This is a result of the past as well, not a forecast.
 
 **How good is it?** On 40 real charts whose phases a person had judged, CaSa found the whole order on 24. On the others at least one phase was missing, too many or different. A short, very high peak is easily missed.
 

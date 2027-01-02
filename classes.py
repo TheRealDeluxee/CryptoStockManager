@@ -1138,21 +1138,6 @@ def comparison_etf_line(text):
     return match.group(1).rstrip('.').upper() if match else ''
 
 
-def last_values(path='daily_results.pkl'):
-    """({('stock', symbol lower case): € of your position}, 'dd/mm/yyyy hh:mm') of the last daily analysis, for the bot process, which
-    analyses nothing itself; ({}, '') without one. The table knows names only: a name that stands there twice is left out."""
-    try:
-        saved = pd.read_pickle(path)   # CaSa's own file (main.save_daily_results)
-        rows = saved['stocks'].drop_duplicates('Name', keep=False)
-        by_name = dict(zip(rows['Name'], rows['Value [€]']))
-        when = str((saved.get('runs') or {}).get('stocks') or saved.get('updated') or '')
-        return {key: float(by_name[name]) for key, name in read_assets().items() if key[0] == 'stock' and name in by_name}, when
-    except Exception as error:   # none yet, damaged, of another version: the page shows a dash
-        if os.path.exists(path):
-            func.log_print(f"Shares for /strategy not read: {error}", 'WARN')
-        return {}, ''
-
-
 def held_quantities(rows):
     """{(type, symbol lower case): quantity held now} after partial sales, in the shares of today (split_adjusted)."""
     quantity = {}
@@ -4223,10 +4208,12 @@ JOURNAL_HORIZONS = (20, 60)   # trading days (crypto: days), as in the backtest;
 JOURNAL_COSTS = 0.2           # % for buying and selling together, as in the backtest (backtests/common.COSTS)
 JOURNAL_MIN_WEEKS = 30        # independent weeks with a result before drawing conclusions (backtest rule 6)
 NO_INDEX = '-'                # Bitcoin: no market to compare with, its own change counts
-ALARM_NAMES = {'121': 'Positive-5', '141': 'Activity>6', '151': 'Oversold', '201': 'Cross-EMA Sell', '211': 'Loss limit',
+ALARM_NAMES = {'121': 'Positive-5', '141': 'Activity>6', '151': 'Oversold', '201': 'Short-term trend down', '211': 'Loss limit',
                # infos can also be set to 'alarm' in config.ini [alerts]
-               '301': 'Cross-EMA Buy', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
+               '301': 'Short-term trend up', '321': 'Negative-5', '361': '100-day high', '362': '100-day low',
                '331': 'Pattern up', '332': 'Pattern down'}
+RENAMED = {'Cross-EMA Sell': ALARM_NAMES['201'], 'Cross-EMA Buy': ALARM_NAMES['301']}   # rows of 0.1.48 and before keep the old name in the file
+REPORT_NAMES = {'201': 'Trend down', '301': 'Trend up'}   # the monthly report has 14 characters for a name
 NO_DIRECTION = {'141'}   # Activity>6 comes on days up and down (since 0.1.42b4): no result, neither up nor down is right
 OLD_RULE = ' (old)'      # Activity>6 and Oversold had other rules before 0.1.42: a line of their own (_journal_line)
 
@@ -4325,7 +4312,7 @@ def journal_entry(row):
     hourly = ' · hourly' if (row.get('period') or '').endswith('h') else ''
     sent = journal_sent(row)
     day, time = (f'{sent:%d/%m}', f'{sent:%H:%M}') if sent else ((row.get('date') or '–')[:5], '')
-    return row.get('name') or row.get('symbol') or '–', alarm + hourly, trigger or '–', price, day, time
+    return row.get('name') or row.get('symbol') or '–', RENAMED.get(alarm, alarm) + hourly, trigger or '–', price, day, time
 
 
 def journal_add(asset_type, symbol, name, code, period, date, price, score, watched, path=JOURNAL_PATH, trigger=''):
@@ -4490,7 +4477,7 @@ def journal_report(path=JOURNAL_PATH):
     for code in order:
         e = stats[code]
         weeks = f"{e[f'done_{final}']}/{e['weeks']}"
-        lines.append(f"{e['alarm'][:14]:<14}{e['count']:>4} {weeks:>5}{number(e['excess_20']):>6}"
+        lines.append(f"{REPORT_NAMES.get(code, e['alarm'])[:14]:<14}{e['count']:>4} {weeks:>5}{number(e['excess_20']):>6}"
                      f"{number(e['excess_60']):>6}")
     waiting = sum(e['waiting'] for e in stats.values())
     text = (f"<b>Alarm journal</b> since {first:%d/%m/%Y}\n<pre>" + '\n'.join(lines) + "</pre>\n"

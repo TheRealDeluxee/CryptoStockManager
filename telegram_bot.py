@@ -1336,9 +1336,8 @@ def _alarm_keyboard():
     buttons = [InlineKeyboardButton(_half_button(name, ': on' if key in active else ': off'),
                                     callback_data=f'alarm|{key[0]}|{key[1]}')
                for key, name in _by_name(entries).items()]
-    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new'),
-                 InlineKeyboardButton('🗑 Remove asset', callback_data='ast|rm')])
+    rows = [[InlineKeyboardButton('➕ New asset', callback_data='ast|new'), InlineKeyboardButton('🗑 Remove asset', callback_data='ast|rm')]]   # first: in reach with many assets
+    rows += [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append([_BACK_ALERTS])
     return InlineKeyboardMarkup(rows), len(active)
 
@@ -1632,11 +1631,11 @@ async def _cb_new_asset(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await _cb_switch_asset(query, context, parts)
     elif action == 'list':   # from Remove asset back to the list of assets
         try:
-            keyboard, count = _alarm_keyboard()
+            text, keyboard = _watchlist_view()
         except (OSError, ValueError, configparser.Error) as error:
             await query.edit_message_text(f'Error: {_safe(error)}')
             return
-        await query.edit_message_text(f'Alarm analysis: {count} assets on. Tap to toggle.', reply_markup=keyboard)
+        await query.edit_message_text(text, parse_mode='HTML', reply_markup=keyboard)
     elif action == 'all' and len(parts) > 2 and parts[2] in ('on', 'off'):
         if not asset or asset.get('step') != 'several':
             await query.edit_message_text('This question is no longer active. Start again with /new_asset.')
@@ -1682,9 +1681,8 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     try:
         if not context.args:
-            keyboard, count = _alarm_keyboard()
-            await update.message.reply_text(f'Alarm analysis: {count} assets on. Tap to toggle. '
-                                            f'A new one: ➕ New asset.', reply_markup=keyboard)
+            text, keyboard = _watchlist_view()
+            await update.message.reply_text(text, parse_mode='HTML', reply_markup=keyboard)
             return
         if len(context.args) >= 3 and context.args[-2].lower() in ('target', 'ziel'):
             await _set_target(update, app, context.args)
@@ -1697,9 +1695,8 @@ async def _cmd_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             asset_type, symbol, name, _ = _find_asset(*_split_type(list(context.args[:-1])))
         except ValueError as error:
             # wrong input: show the buttons to toggle instead
-            keyboard, count = _alarm_keyboard()
-            await update.message.reply_text(f'{_safe(error)}\nAlarm analysis: {count} assets on. Tap to toggle.',
-                                            reply_markup=keyboard)
+            text, keyboard = _watchlist_view()
+            await update.message.reply_text(f'{html.escape(_safe(error))}\n\n{text}', parse_mode='HTML', reply_markup=keyboard)
             return
         text, keyboard = _switch_question(asset_type, symbol, active)   # a typed or copied command never changes anything by itself
     except (OSError, ValueError, configparser.Error) as error:
@@ -1792,14 +1789,12 @@ async def _cb_alarm(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         name = _asset_name(symbol, asset_type)
         active = (asset_type, symbol) not in cl.read_assets(alarm_only=True)   # toggle
         cl.set_alarm(symbol, asset_type, active)
-        keyboard, count = _alarm_keyboard()
+        text, keyboard = _watchlist_view()
     except (OSError, ValueError, configparser.Error) as error:
         await query.edit_message_text(f'Error: {_safe(error)}\nNot changed.')
         return
     _cmdq(app).put({'cmd': 'reload_assets'})
-    await query.edit_message_text(f"{name}: alarm {'on' if active else 'off'}.\n"
-                                  f"Alarm analysis: {count} assets on. Tap to toggle.",
-                                  reply_markup=keyboard)
+    await query.edit_message_text(f"{html.escape(name)}: alarm {'on' if active else 'off'}.\n\n{text}", parse_mode='HTML', reply_markup=keyboard)
 
 
 # ── /strategy: the overview of the strategy, its targets, the file for an AI app and "Edit strategy" with its questions (strategy_form.py) ──
@@ -1816,14 +1811,26 @@ def _help_button(text, page, anchor):
 
 
 def _strategy_rows():
-    """([(name, target %, share now %, shares missing to the target or None)], time of the shares): every stock or ETF with a target or held, for the picture of
-    /strategy. The missing shares are left out when the privacy setting hides amounts."""
-    targets, names = cl.read_targets(), cl.read_assets()
-    values, when = cl.last_values()
-    rows = cl.stock_shares(targets, values, cl.held_assets(cl.read_transactions(_TRANSACTIONS_PATH)))
-    missing = {} if cl.read_privacy()['telegram'] else pm.to_buy(cl.positions_last(transactions=_TRANSACTIONS_PATH)['stocks'])
+    """([(name, target %, share now %, shares missing to the target or None)], time of the prices, number of older prices): every stock or ETF with a target or
+    held, for the picture of /strategy. Share and missing shares from the same data: the holdings of now with the prices of the last daily analysis. The missing
+    shares are left out when the privacy setting hides amounts."""
+    found, names = cl.positions_last(transactions=_TRANSACTIONS_PATH), cl.read_assets()
+    stocks, when = found['stocks'], found['when']
+    held = {item.key for item in stocks if item.qty > 0}
+    rows = cl.stock_shares(cl.read_targets(), {item.key: pm.value_of(item) for item in stocks if item.key in held and item.price is not None}, held)
+    missing = {} if cl.read_privacy()['telegram'] else pm.to_buy(stocks)
+    older = len({name for name, _day in found['old']} & {item.name for item in stocks})
     words = lambda count: None if count is None else '<1' if count == pm.PART else _shares_text(count, False) if count else '0'
-    return [(names.get(key, key[1].upper()), target, now, words(missing.get(key))) for key, target, now in rows], when if any(now is not None for *_, now in rows) else ''
+    return [(names.get(key, key[1].upper()), target, now, words(missing.get(key))) for key, target, now in rows], when if any(now is not None for *_, now in rows) else '', older
+
+
+def _balance_rows():
+    """_strategy_rows for the page; nothing to show when it fails, the page comes all the same."""
+    try:
+        return _strategy_rows()
+    except Exception as error:
+        func.log_print(f'Portfolio balance not read: {_safe(error)}', 'WARN')
+        return [], '', 0
 
 
 def _in_short(text, most=70):
@@ -1913,13 +1920,13 @@ def _strategy_view(sources=()):
 async def _strategy_page(message, user_data):
     """The first page of /strategy as new messages: the picture with targets, shares now and differences, below it the text with the
     buttons (as Transactions). A picture that fails is logged and the page comes without it."""
-    sources, targets = (), cl.read_targets()
+    sources, balance = (), _balance_rows()
     path = os.path.join(tempfile.gettempdir(), f'casa_strategy_{os.getpid()}.png')
     try:
-        rows, when = _strategy_rows() if cl.strategy_written(targets, sf.everything(cl.read_own())) else ([], '')
+        rows, when, older = balance if cl.strategy_written(cl.read_targets(), sf.everything(cl.read_own())) else ([], '', 0)
         if any(target is not None or now for _name, target, now, _missing in rows):
             cl.use_picture_mode()   # this process draws for itself
-            subtitle = f'Share of your stocks and ETFs · {when[:16]}' if when else 'Now: after the next daily analysis'
+            subtitle = f'Share of your stocks and ETFs · prices of {when[:16]}' + f' ({older} older)' * bool(older) if when else 'Now: after the next daily analysis'
             for start in range(0, len(rows), _TABLE_ROWS_PER_IMAGE):
                 await asyncio.to_thread(func.create_strategy_image, rows[start:start + _TABLE_ROWS_PER_IMAGE], path, 'Portfolio balance', subtitle,
                                         ['yahoo'] if when else ())
@@ -1933,13 +1940,22 @@ async def _strategy_page(message, user_data):
             os.remove(path)
     text, keyboard = _strategy_view(sources)
     user_data['strategy_sources'] = sources   # the way back keeps this picture above the text
-    user_data['strategy_shown'] = targets   # the way back draws again only when a target has changed since
+    user_data['strategy_shown'] = balance   # the way back draws again only when something in the table has changed since
     await message.reply_text(text, parse_mode='HTML', reply_markup=keyboard, link_preview_options=LinkPreviewOptions(is_disabled=True))
 
 
 # ── /strategy → Targets → Split new money: CaSa's own calculation (portfolio_math), no AI and no order ──
 _TARGETS_BUTTONS = InlineKeyboardMarkup([[InlineKeyboardButton('Split new money', callback_data='strat|+money')], [_STRATEGY_BACK]])
 _NO_ORDER = 'A distance to a target is no reason to buy.'
+_SPLIT_HIDDEN = 'Your privacy setting hides amounts and numbers of shares, so there is nothing to show here. /settings → Privacy changes it. The picture of /strategy shows the percentages.'
+
+
+def _amounts_hidden():
+    """[privacy] telegram of config.ini; a word other than yes or no hides them too, as everywhere."""
+    try:
+        return cl.read_privacy()['telegram']
+    except (ValueError, configparser.Error):
+        return True
 
 
 def _typed_euro(text):
@@ -1959,7 +1975,7 @@ def _shares_text(count, signed=True):
 def _targets_result(money):
     """(rows for func.create_targets_image, subtitle, head, note) of the split of new money; ValueError with the words for the user when CaSa cannot calculate it."""
     if cl.read_privacy()['telegram']:
-        raise ValueError('Your privacy setting hides amounts and numbers of shares, so there is nothing to show here. /settings → Privacy changes it. The picture of /strategy shows the percentages.')
+        raise ValueError(_SPLIT_HIDDEN)
     found, limits = cl.positions_last(transactions=_TRANSACTIONS_PATH), sf.limits(cl.read_own().answers)
     stocks, old = found['stocks'], dict(found['old'])
     unknown = [item.name for item in stocks if item.qty > 0 and item.price is None]
@@ -1993,12 +2009,12 @@ async def _targets_picture(message, money):
     try:
         rows, subtitle, head, note = await asyncio.to_thread(_targets_result, money)
         cl.use_picture_mode()   # this process draws for itself
-        title = f'Split of {func.format_euro(money)}'
+        title, note_limits = f'Split of {func.format_euro(money)}', f'{sf.NOT_COUNTED}\n\n' * sf.not_counted('limits', cl.read_own().answers)
         for start in range(0, len(rows), _TABLE_ROWS_PER_IMAGE):
             await asyncio.to_thread(func.create_targets_image, rows[start:start + _TABLE_ROWS_PER_IMAGE], path, title, subtitle, head, note, ['yahoo'])
             last = start + _TABLE_ROWS_PER_IMAGE >= len(rows)
             with open(path, 'rb') as photo:
-                await message.reply_photo(photo=photo, caption=f'{_NO_ORDER}\n\n{ds.below(func.TARGETS_HELP, ["yahoo"])}' if last else None, parse_mode='HTML',
+                await message.reply_photo(photo=photo, caption=f'{note_limits}{_NO_ORDER}\n\n{ds.below(func.TARGETS_HELP, ["yahoo"])}' if last else None, parse_mode='HTML',
                                           reply_markup=_TARGETS_BUTTONS if last else None)
     except (OSError, ValueError, configparser.Error) as error:
         await message.reply_text(_safe(error), reply_markup=_TARGETS_BUTTONS)
@@ -2116,6 +2132,8 @@ def _page_view(state, said=''):
         parts.append('<i>Not saved yet.</i>')
     elif own:
         parts.append(f'<b>Your answer</b>\n{_as_saved(_answer_text(picked, own), 2400)}')
+    if own and page.key in ('limits', 'maxloss', 'budget'):
+        parts.append(sf.NOT_COUNTED)
     detail = sf.detail_for(page.key, picked, own) or ('budget' if page.key == 'maxloss' else None)
     if page.key in ('maxloss', 'budget') and not changed:
         parts += _loss_notes(answers)
@@ -2191,6 +2209,8 @@ def _classes_view(state, page, answers, data, head):
         shown.append(f'<b>For all of them</b>\n{_as_saved(extra, 900)}')
     if page.key in ('maxloss', 'budget') and not changed:
         shown += _loss_notes(answers)
+    if page.key in ('maxloss', 'budget') and sf.not_counted(page.key, {**answers, page.places[0]: sf.for_classes(parts, extra)}):
+        shown.append(sf.NOT_COUNTED)
     if changed and parts:
         shown.append('<i>Not saved yet. Done saves it.</i>')
     text = '\n\n'.join(shown) + _strategy_kept_back(page.places[0], sf.for_classes(parts, extra))
@@ -2629,7 +2649,7 @@ def _strategy_targets_view():
         rows.append([InlineKeyboardButton('➕ Add target' if targets else 'Set targets', callback_data='strat|+add')])
     if not stocks:
         rows.append([InlineKeyboardButton('➕ New asset', callback_data='ast|new')])
-    if targets:
+    if targets and not _amounts_hidden():   # its table holds only amounts and numbers of shares
         rows.append([InlineKeyboardButton('Split new money', callback_data='strat|+money')])
     return text, InlineKeyboardMarkup(rows + [_help_button('Explain', 'commands.md', 'targets-of-my-strategy'), [_STRATEGY_BACK]])
 
@@ -2960,7 +2980,7 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if choice in ('+add', '+back'):   # the assets without a target, or the first page again (a symbol has no +)
         context.user_data.pop('strategy', None)
         try:
-            if choice == '+back' and (getattr(query.message, 'photo', None) or context.user_data.get('strategy_shown') != cl.read_targets()):
+            if choice == '+back' and (getattr(query.message, 'photo', None) or context.user_data.get('strategy_shown') != _balance_rows()):
                 # below a picture there is no text to change; or the picture above is outdated
                 await query.edit_message_reply_markup(reply_markup=None)
                 await _strategy_page(query.message, context.user_data)
@@ -3039,6 +3059,10 @@ async def _cb_strategy(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     if choice == '+money':
         for other in ('trade', 'event', 'plan'):   # only one guided input at a time
             context.user_data.pop(other, None)
+        if _amounts_hidden():   # a button from before the setting
+            context.user_data.pop('strategy', None)
+            await query.message.reply_text(_SPLIT_HIDDEN)
+            return
         context.user_data['strategy'] = {'money': True}
         await query.message.reply_text('How much new money in €? Send the amount as a message, e.g. 500. CaSa splits it over your targets and sells nothing. It saves nothing.',
                                        reply_markup=InlineKeyboardMarkup([_STRATEGY_CANCEL]))
@@ -3212,7 +3236,7 @@ def _alert_config_keyboard():
 def _alert_detail(key):
     """Text and buttons of one signal: all choices at once, the current one with ✓. The first button of the
     stock and crypto rows only names the row (a tap does nothing)."""
-    codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
+    _codes, label, _ds, _dc, _rule, plain = cl.ALERTS[key]
     stock, crypto = cl.read_alert_settings()[key]
     scope = cl.read_alert_settings(scopes=True)[key]
 
@@ -3221,10 +3245,8 @@ def _alert_detail(key):
         return [name] + [InlineKeyboardButton(f"{_KIND_NAME[kind]}{' ✓' if kind == current else ''}",
                                               callback_data=f"acfg|{key}|{asset_type}|{kind}")
                          for kind in cl.ALERT_KINDS]
-    alarm = 'message that rings, without a direction' if cl.NO_DIRECTION.issuperset(codes) else \
-        'message marked as possible buy or sell'
     text = (f"<b>{html.escape(label)}</b> – {html.escape(plain)}.\n\n"
-            f"Alarm = {alarm} · Info = short message only · Off = no message.\n"
+            "Alarm = detailed notification · Info = short notification · Off = no notification\n"
             "Last row: for all assets or only the ones you hold.")
     rows = [kind_row('stock', stock), kind_row('crypto', crypto),
             [InlineKeyboardButton(f"All assets{' ✓' if scope == 'all' else ''}",
@@ -4036,7 +4058,7 @@ _BACK_PORTFOLIO = InlineKeyboardButton('⬅ Back', callback_data='nav|pf')
 PORTFOLIO_MENU_TITLE = '💼 Portfolio'
 _PORTFOLIO_MENU = {'overview': ('Profit and loss', 'Today & last 13 weeks', '_cmd_overview'),
                    'transactions': ('Transactions', 'View or record trades', '_cmd_transactions'),
-                   'strategy': ('Strategy', 'Set your target weights', '_cmd_strategy')}
+                   'strategy': ('Strategy', 'Your rules and targets', '_cmd_strategy')}
 _CLOSE_ROW = [InlineKeyboardButton('✖ Cancel', callback_data='nav|close')]
 # the keys are the button data: the buttons of older messages keep working
 _ALERT_MENU = {'assets': 'Watchlist', 'signals': 'Signals', 'plans': 'Buy and sell plans', 'dates': 'Dates', 'reports': 'Reports'}
@@ -4172,7 +4194,7 @@ def _entry_view(kind, key):
 def _watchlist_view():
     keyboard, count = _alarm_keyboard()
     return (f'<b>Watchlist</b>\nCaSa watches the assets that are on and sends their alarms: {count} of {len(cl.read_assets())}.\n'
-            f'Tap an asset to switch it on or off. /analyse works for all of them.'), keyboard
+            'Tap an asset to switch it on or off. What you hold is checked even when it is off.\n/analyse works for all of them.'), keyboard
 
 
 def _signals_view():

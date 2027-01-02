@@ -37,7 +37,7 @@ A backtest tries a signal on past prices. Here it covers ten years of daily pric
 **No alert passed.** Averaged over the eight alerts, the price was +0.4 points (one group of stocks) and −0.3 points (the other group) away from an ordinary day after 60 trading days<br>
 After an alert the price did about what it does after any ordinary day. An alert is a reason to look, not a reason to buy or sell
 
-**The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an ordinary day<br>
+**The largest value points the wrong way.** After the signal Short-term trend up the price did slightly worse than on an ordinary day<br>
 The word "Buy" in the name of a signal is not a recommendation
 
 **The best-looking signal dissolves.** The 100-day low shows +1.4 points; compared with the other stocks bought on the same day, +0.3 is left<br>
@@ -103,7 +103,7 @@ A list of companies that are large today holds only the ones that survived and m
 
 ## The question
 
-An alert like "100-day low, turning up" sounds like an opportunity. A "Cross-EMA Sell" (the fast average of the
+An alert like "100-day low, turning up" sounds like an opportunity. A "Short-term trend down" (the fast average of the
 price falls below the slow one) sounds like a warning. A backtest tries a signal on past prices. The honest question
 is: **after such a signal, does the price really do better (or worse) than on any ordinary day?**
 
@@ -148,8 +148,8 @@ because so many ideas were tried, CaSa's rule asks for more than 4.
 | Activity>6 (rise) | −1.5 (−1.7) | +1.8 (1.3) |
 | Oversold (rise) | −0.2 (−0.2) | −1.0 (−0.8) |
 | 100-day low (rise) | +1.4 (1.4) | +0.8 (0.6) |
-| Cross-EMA Buy (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
-| Cross-EMA Sell (fall) | −0.3 (−0.4) | +1.1 (1.0) |
+| Short-term trend up (rise) | −1.5 (−1.8) | −2.1 (−1.9) |
+| Short-term trend down (fall) | −0.3 (−0.4) | +1.1 (1.0) |
 | Negative-5 (fall) | −1.2 (−0.9) | +2.0 (1.1) |
 | 100-day high (fall) | +0.7 (0.9) | +0.2 (0.1) |
 
@@ -163,7 +163,7 @@ which is a mark you set yourself and not a forecast.
 ### What the table shows
 
 - **No signal passed.** On average the eight alerts are near zero: +0.4 points in one group, −0.3 in the other.
-- **The largest value points the wrong way.** After a Cross-EMA Buy the price did slightly worse than on an
+- **The largest value points the wrong way.** After the signal Short-term trend up the price did slightly worse than on an
   ordinary day.
 - **The best-looking signal dissolves.** The 100-day low shows +1.4 points. Compared with the other stocks bought
   on the same day, +0.3 is left. It marks days after the whole market fell, in a list of companies that are large
@@ -203,7 +203,7 @@ Too few cases in the first half, nothing in the second, as in Martineau (2022)
 **Crypto Fear & Greed index below 20**<br>
 Too few cases; the few there are point the wrong way
 
-**A filter that removes Cross-EMA signals in sideways markets**<br>
+**A filter that removes the signals Short-term trend up and down in sideways markets**<br>
 Removes most signals, the rest are no better
 
 **The phase of the price (rising, sideways, falling) with the alerts, chart patterns and situations: as a filter, with other limits or as a weight (209 stocks and ETFs, 2018 to 2026; twelve rules fixed on the years to 2021, then checked once on the later years and on other stocks)**<br>

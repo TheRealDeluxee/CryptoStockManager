@@ -12,10 +12,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Changed
 
 - **Screening Guide:** the page before the file has a tip to repeat it regularly, once a month is often enough
+- **Watchlist:** **New asset** and **Remove asset** stand above the list, and the page says that CaSa checks what you hold even when it is off
+- **New names for two signals:** **Short-term trend up** (was Cross-EMA Buy) and **Short-term trend down** (was Cross-EMA Sell). Rules, settings and the keys in `config.ini` are the same. Alarms recorded before show the new name too
+- **Alarm settings:** the page of a signal says what alarm, info and off mean in neutral words, without buy or sell
+- **Limits in your own words:** CaSa says at the question and at Split new money that it calculates only with limits you have tapped
+- **Own words beside ETFs** under Assets bring no more questions on single stocks and crypto
+- **Split new money** has no button while your privacy setting hides amounts
 - **Help pages and privacy page:** several sentences made exact, for example that deleted text of `/strategy` can still stand in `strategy.txt.bak` and `strategy.txt.old`
 
 ### Fixed
 
+- **Portfolio balance after a purchase or sale:** **Now** and **Missing** use the same holdings. Before, **Now** waited for the next daily analysis
 - **Split new money with one ETF (target 99 %):** all of the new money is used. Before, CaSa proposed too few shares or none
 - **Split new money with commodities:** the limit for one company no longer holds for a commodity, or for an ETF that was analysed for the first time after the start
 - **A faulty line in `strategy.txt`** no longer stops the Guide: it answers without these rules, as before 0.1.48

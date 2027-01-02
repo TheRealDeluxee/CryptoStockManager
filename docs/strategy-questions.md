@@ -145,6 +145,8 @@ CaSa asks these only when they fit what you invest in.
 
 **Good to know:** a position can grow above its limit by itself when its price rises. The limit says when you want to look at it. CaSa sells nothing, but it calculates with this limit: when you [split new money](commands.md#split-new-money) and for the [size of a purchase](#q-budget).
 
+**Your own words:** CaSa calculates only with limits you have tapped, here and for your loss limit and loss budget. What you write under **Custom** is only considered by the Guides, for example "5 %, with the shares in my ETFs".
+
 <a id="q-purpose"></a>
 
 ### Holding period
