@@ -2,6 +2,9 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
+- **Stable version 0.1.48** (02/01/2027, the user's "Yes, 0.1.48", then "release now, small risk"): the program is beta 0.1.48b8 with another number. Checked before: whole suite, packages, keys. **Not done before the tag, on the user's word:** the user's look at
+  b8 on the Pi, a real AI answer of either guide, the files of the Pi; the review of the code and of the pages against the program was still running. What it finds goes into the next beta.
+
 ## New in beta 0.1.48b8 (02/01/2027, the user's first look at beta 0.1.48b7 on the phone)
 
 - **Edit strategy, five topics with a count each** (the user asked why some had a number and some a tick): `Limits` joins two questions, the three old questions stand under Basics and are not counted (`_SECTIONS`, `_section_pages`).

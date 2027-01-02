@@ -9,142 +9,45 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
-## [0.1.48b8] – 2027-01-02 (beta)
+## [0.1.48] – 2027-01-02
 
-**In short:** fewer buttons when you edit your strategy, and the portfolio balance no longer shows 0 while less than one share is missing.
+The test versions 0.1.48b1 to 0.1.48b8 as one stable version. **Please do two things once:**
 
-### Changed
-
-- **Edit strategy** has fewer buttons, each with its count: **Portfolio limits** and **Risk limits** now stand under **Limits**, and the old question **When I review my strategy** under **Basics**
-- **Guide (API):** the reply after your tap says that several requests are answered one after the other
-
-### Fixed
-
-- **Portfolio balance:** the column **Missing** showed 0 when less than one whole share was missing, as if the target were reached. Now it shows **<1**
-- **Several pictures in a row** (`/screening` with a long list, the evening tables): `[]` stood below a picture that has no text
-
-## [0.1.48b7] – 2027-01-02 (beta)
-
-**In short:** your strategy is ready after six short questions, and the pages are much shorter.
+- **Decide whether an AI may get your strategy.** Your present text stays word for word under `/strategy` → **Edit strategy** → **Other rules**, but it goes to no AI until you tap **Share with AI …** there. Without it the Guide answers without these rules
+- **Update on Windows from 0.1.46 or older:** use the new `install_casa.bat` and delete older copies of it
 
 ### Added
 
-- **Different by asset class:** a savings plan for ETFs only, or another loss limit for crypto than for stocks. The answer is there for six questions when you invest in several kinds. The AI gets the answer that holds for the asset ([how it works](docs/strategy-questions.md#different-by-asset-class))
-
-### Changed
-
-- **`/strategy` is shorter and easier:** the first page shows your six basic answers in short lines. Below it stand **Edit strategy**, **Targets**, **Strategy Guide** and **Help** ([what is where](docs/commands.md#strategy))
-- **Six questions are enough:** the risk profile is now the sixth basic question. With an ETF savings plan you need none of the rules for buying and selling
-- **Shorter question pages:** one question, its answers and **ℹ️ Explain** for the rest. Topics and questions have shorter names, for example **Assets** instead of **What I invest in**. Your answers stay word for word
-- **Edit strategy** shows what is answered: **Basics · 4/6**, and ✓ for a single question
-- **Savings plan:** the question is now about a plan that runs by itself, with **No savings plan** and **Every week** as new answers. If you answered "Every month" but buy by hand, please change it ([explained](docs/strategy-questions.md#q-saving))
-- **Portfolio balance** has a new column **Missing**: how many shares are missing to your target. The table **Distance to my targets** is gone, and **Split new money** now stands under **Targets**
-- **Guide, Screening Guide and Strategy Guide** judge a savings plan apart from your own purchases: a missing entry signal is no breach of your strategy by the plan
-
-## [0.1.48b6] – 2027-01-02 (beta)
-
-**In short:** both guides now give you commands to copy, and CaSa asks before it switches off or removes an asset.
-
-### Added
-
-- **`/remove_asset`** takes an asset out of your list, for example `/remove_asset SAP.DE`. CaSa asks first, and your transactions and results stay ([how it works](docs/commands.md#remove-an-asset))
-- **Strategy, "What I invest in":** **Commodities** is now an answer to tap. Before, you had to type it, and CaSa then also asked about single stocks and crypto
-
-### Changed
-
-- **`/smart_alert … on` or `off`** now asks before it changes anything
-- **Both guides keep watching and buying apart:** a high risk class alone is no reason to take an asset off your list, and switching off comes before removing. Each proposal has its own line to copy
-- **Edit my strategy:** each topic shows only the beginning of a long answer, so the page is much shorter. The button of the question shows all of it
-- **Screening Guide:** each new idea comes with its own line to copy, with the symbol and the name. Before, you had to ask for a closer look first
-
-### Fixed
-
-- **Risk profile** showed a large GitHub card below its link. Now only the link stands there
-- **Strategy Guide:** the file now says that commodities count for your targets, as they always did in CaSa
-
-## [0.1.48b5] – 2027-01-01 (beta)
-
-**In short:** CaSa now does the arithmetic for your strategy, and the Screening Guide checks what you wait for before you buy.
-
-### Added
-
-- **Distance to my targets** in `/strategy` shows how many euros and shares are missing or too much for each target, while the total stays the same ([how CaSa calculates it](docs/commands.md#distance-to-my-targets))
-- **Split new money:** type an amount, and CaSa spreads it over your targets. Nothing is sold, and a small rest can remain
-- **How much your limits allow:** CaSa works out the size of a purchase from your loss limit, your loss budget and your largest position. What you already hold counts too. It is a limit, no advice to buy
+- **A strategy in six short questions:** tap your answers under `/strategy`, and your basic strategy is ready. More questions are optional and come only when they fit what you invest in. You can add your own words, and every question has [a simple explanation with an example](docs/strategy-questions.md)
+- **Different by asset class:** a savings plan for ETFs only, or another loss limit for crypto than for stocks ([how it works](docs/strategy-questions.md#different-by-asset-class))
+- **Strategy Guide (File, Beta)** replaces Strategy check. An AI app checks your strategy, and keeping it is the normal case. When something is still open, it offers to talk about it ([how it works](docs/commands.md#strategy))
+- **You decide on each change an AI proposes:** CaSa shows your answer and the new one. Without your tap yours stays
+- **Portfolio balance** has a new column **Missing**: how many shares are missing to your target. `<1` means less than one share
+- **Split new money** under `/strategy` → **Targets**: type an amount, and CaSa spreads it over your targets. Nothing is sold
+- **How much your limits allow:** CaSa works out the size of a purchase from your loss limit, your loss budget and your limit for one company. It is a limit, no advice to buy
 - **Your entry conditions, checked by CaSa:** in the Screening Guide each one is met, not met, does not apply or cannot be checked ([what each one means](docs/strategy-questions.md#q-moment))
-- **Your own percentage for a significant price decline**, counted from the highest close of the last 250 trading days. Without one CaSa assumes none
+- **`/remove_asset`** takes an asset out of your list. CaSa asks first, and your transactions and results stay ([how it works](docs/commands.md#remove-an-asset))
+- **Button Alarm Journal below the evening message:** it says how many alarms are new since the evening before and lists them
 
 ### Changed
 
-- **Shorter questionnaire:** five basic questions instead of six, 14 in all instead of 17. Your old answers stay until you delete them
-- **Screening Guide:** it judges the company, your strategy and your entry conditions apart, and answers more briefly. That you do not invest in something is no longer a reason to take it off your Watchlist
-- **Holding period:** the AI is told whether you think in years or in months
-- **Strategy Guide:** the file now says how much of your portfolio is crypto and whether your limits are kept, in percent only
+- **`/strategy`** is shorter: your basic answers in short lines, below them **Edit strategy**, **Targets**, **Strategy Guide** and **Help** ([what is where](docs/commands.md#strategy)). Up to 1,000 characters per answer and 10,000 in total, before 3,500
+- **AI access:** `/strategy` shows whether the Guide gets your rules (🟢 all, 🟡 a part, 🔴 none). Your financial situation goes only into the file of the Strategy Guide
+- **Screening Guide:** it judges the company, your strategy and your entry conditions apart and answers more briefly. That you do not invest in something is no reason to take it off your Watchlist. Each new idea comes with its own line to copy
+- **Guide, Screening Guide and Strategy Guide** judge a savings plan that runs by itself apart from your own purchases
+- **Guide:** short sentences without technical terms in the note and the 5-year reason of a plan. For an asset you do not hold, the sell zone is explained as the next upper price level, not as a sale
+- **Guide (API):** the reply after your tap says that several requests are answered one after the other
+- **`/smart_alert … on` or `off`** now asks before it changes anything
+- **Alarm Journal:** the list is now a table with the trigger of each alarm and the day and time it was sent. Older alarms have no trigger and no time
+- **Evening message:** the two pictures come one after the other instead of as an album. Only the second one makes a sound
 - **Share / Target in alerts:** the amount now assumes that the total stays the same, so it is smaller than before
-- **How I limit losses** also shows CaSa's own alarm "Loss limit" and says when the two differ
-
-## [0.1.48b4] – 2027-01-01 (beta)
-
-### Added
-
-- **Strategy Guide (File, Beta)** in `/strategy` replaces Strategy check and Strategy Builder. An AI app checks your strategy, and keeping it stays the normal case. When something is still open, it offers to talk about it, one question at a time. That is voluntary
-- **Dividing your money:** if you want to talk about it, the AI shows two or three variants with advantage, drawback and what an assumed fall would cost, and is asked to prefer none
-- **Every question of the strategy has a link** to [a simple explanation with an example](docs/strategy-questions.md)
-- **A strategy without writing a sentence:** `/strategy` asks six questions to tap, and after them your basic strategy is ready. More questions are optional and come only when they fit what you invest in
-- **Several answers and your own words:** tick what applies and add a **Custom answer** if you like. Answers that contradict each other cannot be ticked together
-- **Loss budget per purchase** stands within **How I limit losses** and stays a limit of its own beside the loss limit and the largest position
-
-### Changed
-
-- **24 questions are now 17 pages:** questions that belong together share one page. All your answers stay word for word, and who gets them stays the same
-- **Edit my strategy:** all topics on one page, with clearer names. Each question says why it matters
-- **Before an answer is replaced** you see the old and the new one side by side
-- **Loss I can afford** and **How I react to losses** are two separate questions: one is about your money, the other about you
+- **Transactions:** **One asset** is now called **History by asset**, and **Record full sale** stands behind **Sell**
+- **`/settings` → Privacy:** the page now says that the chat is not end-to-end encrypted and that Telegram can read it
+- **Back to stable:** an older CaSa does not send your financial situation or rules you have not shared, and it deletes nothing of them
 
 ### Fixed
 
-- **AI access** said "Strategy not shared with AI" when you had answered only the questions on your reserves and loans, although the AI that checks your strategy gets these answers
-- An answer you have hidden by hand with `#>` in `strategy.txt` stays hidden when you change it
-
-## [0.1.48b3] – 2027-01-01 (beta)
-
-### Added
-
-- **Create my strategy:** without a strategy, `/strategy` begins with five questions to tap, or shows a made-up example. Each question can be skipped
-- **Edit strategy:** your strategy has eight topics with single questions. You change one answer and everything else stays. At most 1,000 characters per answer and 10,000 in total, before 3,500
-
-### Changed
-
-- **Your present strategy stays word for word** under **Other rules**; CaSa sorts nothing by itself. It keeps the file as it was once as `strategy.txt.old`
-- **Please do once: decide whether an AI may get your text.** After the update your present text goes to no AI until you tap **Share with AI …** under **Other rules**. Without it the Guide answers without these rules. CaSa tells you at the first start
-- **Reserves and debts:** the topic Financial safety goes only into the files of Strategy check and Strategy Builder, never into Guide or Screening Guide
-- **Back to stable:** an older CaSa does not send Financial safety or rules you have not shared, and it deletes nothing of them
-- **Strategy page:** goal, time, risk profile and limits in a few lines, all of it behind **Full strategy**. The risk profiles have an example each
-- **Strategy Builder completes your strategy** instead of starting afresh: it asks only what is missing, and your answers stay word for word
-- **You decide on each change an AI proposes:** CaSa shows your answer and the new one and asks **Keep mine** or **Take the new one**. Without your tap yours stays. A mere translation is a change too
-- **AI access:** `/strategy` always shows whether the Guide gets your rules (🟢 all, 🟡 a part, 🔴 none). When your own rules are not shared, CaSa also says so before a Guide
-- **Alarm Journal:** the list is now a table in the look of the other pictures, with the **trigger** of each alarm and the **day and time** it was sent. Alarms from before this version have no trigger and no time, because CaSa did not store them. For the Loss limit the trigger holds your profit or loss in percent, also in `alarm_journal.csv`
-- **Transactions:** the button **One asset** is now called **History by asset**, because it shows the buys and sales of one asset
-- **Record full sale** now stands behind **Sell**: choose the asset, then type the amount or tap **Record full sale**. Typing `/record sellall` and the button below some plan alerts work as before
-
-## [0.1.48b2] – 2026-12-30 (beta)
-
-### Added
-
-- **Button Alarm Journal below the evening message:** it says how many alarms are new since the evening before and lists them, the newest first. **Show all** shows the last 50
-
-### Changed
-
-- **Evening message:** the two pictures come one after the other instead of as an album, because Telegram allows no button below an album. Only the second one makes a sound
-
-## [0.1.48b1] – 2026-12-30 (beta)
-
-### Changed
-
-- **Strategy check without a strategy:** CaSa now says that the Strategy Builder comes first, with a button for it. Before, the file of the Strategy Builder came without a word, also once a month
-- **Guide, a plan for an asset you do not hold:** the AI is asked to explain the sell zone as the next upper price level for the potential/risk ratio, not as a sale
-- **Guide, the note and the 5-year reason of a plan:** the AI is asked for short sentences without technical terms
-- **`/settings` → Privacy:** the page now says that the chat is not end-to-end encrypted and that Telegram can read it
+- **Several pictures in a row** (`/screening` with a long list, the evening tables): `[]` stood below a picture that has no text
 
 ## [0.1.47] – 2026-12-29
 

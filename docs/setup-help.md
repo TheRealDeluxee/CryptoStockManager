@@ -151,7 +151,7 @@ More questions: [FAQ](faq.md).
 
 ## Updates: stable versions and beta versions
 
-Stop the desktop app before updating. For the move to **0.1.47** on Windows, use the [new installer](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and select your existing CaSa folder. Keep only the new installer.
+Stop the desktop app before updating. On Windows, if you come from **0.1.46 or older**, use the [new installer](https://github.com/GreenKnobit/CaSa/raw/main/install_casa.bat) and select your existing CaSa folder. Keep only the new installer.
 
 CaSa has two kinds of versions:
 

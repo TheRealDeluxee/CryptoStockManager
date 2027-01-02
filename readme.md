@@ -100,15 +100,16 @@ CaSa is free. Your AI app may charge fees. Anthropic bills each Guide (API) requ
 
 ## Latest Version
 
-Stable **0.1.47** · [What changed](CHANGELOG.md) · [Update instructions](docs/setup-help.md#updates-stable-versions-and-beta-versions)
+Stable **0.1.48** · [What changed](CHANGELOG.md) · [Update instructions](docs/setup-help.md#updates-stable-versions-and-beta-versions)
 
-- Alarms of your Loss limit go before all other messages.
-- `/screening` first shows what you hold and watch. A button shows all other assets.
-- **Screening Guide** and **Strategy check** (both still being tested) help you use your own AI app. [See how](docs/commands.md#screening-guide).
-- The setup now works on Mac and Linux too. On Windows it no longer needs Python.
-- From the next update on, a version that cannot start is taken back by itself.
+- Your strategy is ready after six short questions. [See how](docs/commands.md#strategy).
+- CaSa shows how many shares are missing to your targets and spreads new money over them.
+- **Screening Guide** and **Strategy Guide** (both still being tested) help you use your own AI app. [See how](docs/commands.md#screening-guide).
+- A button below the evening message shows the new alarms of the day.
 
-On Windows, use the new installer for this update and choose your existing CaSa folder.
+**Once after the update:** if you already had a strategy, decide under `/strategy` whether an AI may get your text.
+
+On Windows, if you come from 0.1.46 or older, use the new installer and choose your existing CaSa folder.
 
 ## Why I built CaSa
 
