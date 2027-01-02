@@ -52,6 +52,7 @@ For beginners: what each question in `/strategy` means, with an example. In Tele
 - **ETFs**: a fund that is traded like a stock and usually follows an index. An ETF on a world index holds many hundred companies. When one of them fails, you hardly notice it
 - **Single stocks**: you own a small part of one company. It can do much better than the others, or lose everything
 - **Crypto**: digital currencies such as Bitcoin. No company with profits stands behind them, and their prices move the most
+- **Commodities**: raw materials such as gold, silver or oil. You can invest in them through exchange-traded products. Prices can fluctuate significantly, and the product's return may differ from the actual commodity price
 - **Bonds or savings accounts**: you lend money and get interest. That is calmer, but rising prices in the shops can eat up the interest. Bonds can lose value too
 
 **Easy to mix up:** an ETF is only the wrapping. An ETF on the whole world and an ETF on one industry carry very different risks.

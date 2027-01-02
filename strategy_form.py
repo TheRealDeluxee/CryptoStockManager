@@ -86,7 +86,7 @@ PAGES = {page.key: page for page in (
     Page('time', 1, 'Time horizon', 'When will you need most of this money?', 'Money you need soon should not depend on prices that go up and down.',
          _plain('In under 3 years', 'In 3 to 7 years', 'In 7 to 15 years', 'In over 15 years', 'At several times') + (NOT_SURE,), ('time',)),
     Page('approach', 1, 'What I invest in', 'What do you want to invest in?', 'An ETF holds many companies at once, a single stock is one company. Crypto prices move the most.',
-         _plain('ETFs', 'Single stocks', 'Crypto', 'Bonds or savings accounts') + (NOT_SURE,), ('approach',), True),
+         _plain('ETFs', 'Single stocks', 'Crypto', 'Commodities', 'Bonds or savings accounts') + (NOT_SURE,), ('approach',), True),
     Page('loss', 1, 'Loss I can afford', 'How much could your investments lose without affecting your daily life or your plans?',
          'This is about your finances, not your nerves. Even broad stock funds have lost about half their value before.',
          (Option('No loss at all'), Option('Up to 10 % of what I invest', 'Up to 10 % (€1,000 of €10,000)'), Option('Up to 25 % of what I invest', 'Up to 25 % (€2,500 of €10,000)'),

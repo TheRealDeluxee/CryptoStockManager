@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Added
 
 - **`/remove_asset`** takes an asset out of your list, for example `/remove_asset SAP.DE`. CaSa asks first, and your transactions and results stay ([how it works](docs/commands.md#remove-an-asset))
+- **Strategy, "What I invest in":** **Commodities** is now an answer to tap. Before, you had to type it, and CaSa then also asked about single stocks and crypto
 
 ### Changed
 
@@ -23,6 +24,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 ### Fixed
 
 - **Risk profile** showed a large GitHub card below its link. Now only the link stands there
+- **Strategy Guide:** the file now says that commodities count for your targets, as they always did in CaSa
 
 ## [0.1.48b5] – 2027-01-01 (beta)
 

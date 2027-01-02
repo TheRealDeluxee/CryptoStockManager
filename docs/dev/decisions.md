@@ -2,6 +2,15 @@
 
 Why things are the way they are. Newest first; add an entry when a choice is not obvious from the code.
 
+- **No "Historical Valuation" (02/01/2027, a proposal from outside, checked; the user agrees).** Nothing is built: no new figure, no new line in a message.
+  - *Mostly there already:* the line "Company" names the valuation, its details compare it with the sector and with the company's own past year-ends, and the Guide gets these values with the growth and the analysts' estimates.
+  - *The data do not carry more:* Yahoo gives about four years of accounts. A longer series of profit per share mixes adjusted and accounting profit, is in the wrong currency for some companies and is missing for others.
+  - *Little use, easy to misread:* in a rough rebuild for a few companies, "cheaper than on nearly all days of the last years" stood on healthy companies and on one with falling estimates alike. A beginner would read it as a bargain.
+  - *Instead:* the test of real Guide answers before the next beta looks at whether the Guide explains, for a fallen stock, if the valuation has come down or the business is getting weaker. Only if it does not, its text is changed.
+- **Commodities as an answer to "What I invest in" (02/01/2027, the user asked why they were missing).** An oversight of the concept, no decision. Gold in own words brought eight questions on single stocks and crypto, because CaSa does not guess what own words mean.
+  - *No limit of its own, unlike crypto* (the user: not needed for now). Commodities alone or with ETFs bring no further question.
+  - *Own words stay own words:* "Commodities such as gold" typed before is not turned into the new answer. CaSa 0.1.47 to 0.1.48b5 keep the new answer as text and lose nothing (tried with five versions).
+  - *Help text:* the product can move differently from the raw material (futures), so no "you only gain if the price rises" (the user's correction).
 - **CaSa calculates, the AI explains (01/01/2027, the user's order).** `portfolio_math.py` holds the only formulas for the distance to the targets, the split of new money and the size of a purchase; alerts, `/strategy` and the Guide use the same ones.
   - *Same total instead of new money for one asset:* the old amount (share · base − value) / (1 − share) was right only when new money goes into this one asset. The amounts of several assets could not be added (made-up portfolio of 100,000 €, world ETF 72 % with the target 75 %: 12,000 € before, 3,000 € now).
   - *Two bases stay apart:* targets are percent of stocks and ETFs, limits and the loss budget percent of everything held. One base would change the meaning of targets users have set.

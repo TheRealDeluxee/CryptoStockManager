@@ -778,7 +778,7 @@ CaSa asks only what fits. With ETFs alone it asks nothing about companies or los
 <details>
 <summary>Details: two bases, missing prices, privacy</summary>
 
-- Targets are percent of your **stocks and ETFs**, without crypto. Your largest position and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
+- Targets are percent of your **stocks and ETFs**, without crypto. Commodities you hold through exchange-traded products count with them. Your largest position and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
 - The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
 - When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong.
 - With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
@@ -992,7 +992,7 @@ To get the file once a month by itself, switch it on under `/notifications` → 
 
 - The targets are saved in `strategy.txt`. In the same file, section `[strategy]`, are your own rules
   for the AI Guide ([Configuration](configuration.md)).
-- Target weights exist for stocks and ETFs only, not for crypto.
+- Target weights exist for stocks, ETFs and exchange-traded commodities, not for crypto.
 - `/strategie` does the same as `/strategy`.
 - A target can also be set in one line: `/smart_alert <symbol or name> target <%>`, for example
   `/smart_alert nike target 3`. `0` removes the target.
