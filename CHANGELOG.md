@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b7] – 2027-01-02 (beta)
+
+**In short:** your strategy is ready after six short questions, and the pages are much shorter.
+
 ### Added
 
 - **Different by asset class:** a savings plan for ETFs only, or another loss limit for crypto than for stocks. The answer is there for six questions when you invest in several kinds. The AI gets the answer that holds for the asset ([how it works](docs/strategy-questions.md#different-by-asset-class))

@@ -2,7 +2,10 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
-## Not released yet (02/01/2027)
+## New in beta 0.1.48b7 (02/01/2027, the user's first look at beta 0.1.48b6 on the phone)
+
+- **Pillow** stays 13.0.0: 13.1.0 was still not out (PyPI, 02/01/2027, 10:25).
+- **The animation of the Strategy Guide** showed the old first page of `/strategy` (step 1): new words and buttons, `_archiv/docs_tools/menu_strategy_gif.py`.
 
 - **Savings plan: a new question, a rule for the AI** (the user's order; decisions.md, third entry): `strategy_form.PAGES['saving']`, `sf.savings_rule` in the Guide request and both files. Not tried with a real answer yet.
 - **`/strategy` shorter and for beginners** (the user's sketch; decisions.md, first entry): new first page (`_strategy_view`, `_overview_lines`), "Edit strategy" with numbers and ✓ (`_answered_of`), short question pages, six basic questions with the risk profile (`_next_page`, `_risk_profile_view(first=True)`).
