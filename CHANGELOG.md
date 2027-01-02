@@ -9,6 +9,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b6] – 2027-01-02 (beta)
+
+**In short:** both guides now give you commands to copy, and CaSa asks before it switches off or removes an asset.
+
 ### Added
 
 - **`/remove_asset`** takes an asset out of your list, for example `/remove_asset SAP.DE`. CaSa asks first, and your transactions and results stay ([how it works](docs/commands.md#remove-an-asset))

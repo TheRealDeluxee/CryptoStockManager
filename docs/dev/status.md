@@ -2,8 +2,10 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
-## Not released yet (01/01/2027, the user's first look at beta 0.1.48b5 on the phone)
+## New in beta 0.1.48b6 (02/01/2027, the user's first look at beta 0.1.48b5 on the phone)
 
+- **Released before the test with real AI answers** (the user's "Yes, 0.1.48b6"): the new texts for the AI are in this version only, so the Pi can write the files only after the update. Both guides are tested right after it, and no stable version before that.
+- **Pillow** stays 13.0.0: 13.1.0 was not out on 02/01/2027 (PyPI). Raise it in the next beta.
 - **No card below a link:** the page "Risk profile" was sent without the switch for the preview. It is now set once for the whole bot (`Defaults` in `_run_bot`), so no new page can miss it. Of 19 strategy pages tapped in a test only this one showed the card.
 - **Screening Guide, a command line for every new idea** (the user, after a real answer with six ideas), one for each, with its name: `/new_asset stock SYMBOL Name`. The word for the kind has to stand there: without it the bot takes the name for a second symbol. `SCREENING_TASK`, the step 4 below the file, commands.md. Before, only the company looked at closely had one. Not tried with a real answer yet.
 - **Commands for saved assets, always with a question** (the user, 01/01/2027: "Immer eine Frage stellen, nie direkt ausführen"): new `/remove_asset SYMBOL` (`_cmd_remove_asset`, the question of the button), `/smart_alert SYMBOL on|off` asks too (`_switch_question`, `ast|sw|…`). Not changed: a tap in the list Watchlist and `/smart_alert … target` act at once. Transactions, journals and results stay (test); only open results of the alarm journal are no longer filled in, and the question says so when there are any (`cl.journal_waiting`). Both guides hold the same words, `main.WATCH_RULES` and `main.WATCH_COMMANDS`. One difference: only the Screening Guide knows "traded before", the file of the Strategy Guide does not hold it. Not tried with a real answer yet.
