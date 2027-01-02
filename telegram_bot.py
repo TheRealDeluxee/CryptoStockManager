@@ -348,7 +348,7 @@ async def _send_album(app, chat_id, item, text, silent=False, parse_mode=None):
     async def send(text=text, parse_mode=parse_mode):   # the files are opened again for each try
         files = [open(path, 'rb') for path in existing]
         try:
-            media = [InputMediaPhoto(file, caption=text if number == 0 and caption_fits else None,
+            media = [InputMediaPhoto(file, caption=(text or None) if number == 0 and caption_fits else None,
                                      parse_mode=parse_mode if number == 0 and caption_fits else None)
                      for number, file in enumerate(files)]
             return await app.bot.send_media_group(chat_id=chat_id, media=media, disable_notification=silent)
@@ -379,7 +379,7 @@ async def _send_document(app, chat_id, item, text, parse_mode):
         await _send_text(app, chat_id, text, parse_mode, silent=silent)
         return
     try:
-        await _with_retry(lambda: app.bot.send_document(caption=text, parse_mode=parse_mode, **options))
+        await _with_retry(lambda: app.bot.send_document(caption=text or None, parse_mode=parse_mode, **options))
     except BadRequest as error:
         if parse_mode != 'HTML':
             raise
@@ -534,9 +534,9 @@ async def _deliver(app, chat_id, item, written=None):
         # an info without a sound on the phone, as freqtrade's "silent" messages: a signal without a
         # proven edge (docs/alerts.md) need not interrupt; alarms and everything else ring as before
         silent = bool(item.get('silent'))
-        try:
+        try:   # without a text no caption at all: an empty one stood as "[]" below the picture (02/01/2027)
             await _with_retry(lambda: _send_photo(
-                app, path, chat_id=chat_id, caption=whole if caption_fits else chart_help, parse_mode=parse_mode,
+                app, path, chat_id=chat_id, caption=(whole or None) if caption_fits else chart_help, parse_mode=parse_mode,
                 reply_markup=markup if caption_fits else None, disable_notification=silent))
         except BadRequest as error:
             if not ((caption_fits or chart_help) and parse_mode == 'HTML'):
@@ -1040,11 +1040,12 @@ async def _reply_asset_buttons(update, cmd, question):
 
 
 # the time: 1.4 to 9.3 seconds on a PC (27/12/2026, four assets, twice); the Strategy Guide needs about 4 seconds per asset on a Raspberry Pi 5
+_ONE_BY_ONE = '\nSeveral requests are answered one after the other: the next one starts when the one before is done.'
 _BUTTON_REPLIES = {'check': 'Daily analysis for {name} queued (without alarm). It takes a few seconds, longer while an analysis is running.',
                    'ai': 'Creating the Guide file for {name} … (a few seconds, longer while an analysis is running)',
                    'ai_decision': '🤖 Guide for {name}: Claude checks news, market and trend and suggests a plan '
-                                  'when there is a sensible level to watch … (about 1 minute)',
-                   'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)'}
+                                  'when there is a sensible level to watch … (about 1 minute)' + _ONE_BY_ONE,
+                   'ai_plan': '🤖 Plan for {name}: Claude checks news, market and trend … (about 1 minute)' + _ONE_BY_ONE}
 
 
 def _queued_reply(cmd, name, asset_type, symbol):

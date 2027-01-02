@@ -9,13 +9,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.1.48b8] – 2027-01-02 (beta)
+
+**In short:** fewer buttons when you edit your strategy, and the portfolio balance no longer shows 0 while less than one share is missing.
+
 ### Changed
 
 - **Edit strategy** has fewer buttons, each with its count: **Portfolio limits** and **Risk limits** now stand under **Limits**, and the old question **When I review my strategy** under **Basics**
+- **Guide (API):** the reply after your tap says that several requests are answered one after the other
 
 ### Fixed
 
 - **Portfolio balance:** the column **Missing** showed 0 when less than one whole share was missing, as if the target were reached. Now it shows **<1**
+- **Several pictures in a row** (`/screening` with a long list, the evening tables): `[]` stood below a picture that has no text
 
 ## [0.1.48b7] – 2027-01-02 (beta)
 

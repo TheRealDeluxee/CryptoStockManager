@@ -2,11 +2,16 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
-## Not released yet (02/01/2027, the user's first look at beta 0.1.48b7 on the phone)
+## New in beta 0.1.48b8 (02/01/2027, the user's first look at beta 0.1.48b7 on the phone)
 
 - **Edit strategy, five topics with a count each** (the user asked why some had a number and some a tick): `Limits` joins two questions, the three old questions stand under Basics and are not counted (`_SECTIONS`, `_section_pages`).
   Financial situation stays apart: only the Strategy Guide gets it, and an ETF saver has no limits.
 - **Missing: "<1" instead of 0** when less than a whole share is missing (`pm.PART`). The help page had called 0 "on or above the target".
+- **Guide (API), several requests:** the reply says that the next one starts when the one before is done (`_ONE_BY_ONE`); the order of work is unchanged. The user had the feeling that a second Guide is not
+  carried out. In the code nothing is dropped because of time: a second request for the same asset during the first one, a second Guide file while one is collected and an error of the provider each get a message. Not checked:
+  the log of the Pi (share not reachable on 02/01/2027).
+- **"[]" below a picture without text** (the user's picture of `/screening`, 02/01/2027): CaSa sent an empty field `caption` with the first of several pictures; now no field (`_deliver`, `_send_album`, `_send_document`).
+  CaSa itself writes "[]" nowhere (looked at what goes over the line, against a local stand-in server), so Telegram seems to make it of the empty field: a conclusion, to be seen after the update.
 
 ## New in beta 0.1.48b7 (02/01/2027, the user's first look at beta 0.1.48b6 on the phone)
 

@@ -1329,6 +1329,8 @@ The two Record buttons stay after saving.
 - **Notes and sources.** Below the answer a note appears when it was cut off at its length limit or a web search
   failed. The sites Claude cited follow as links ("Sources: reuters.com, …"). Without citations CaSa lists the
   pages of the web search whose publisher the answer names ("Sources named in the answer: …").
+- **Several assets.** Requests for several assets are answered one after the other: the next one starts when the
+  one before is done, so the second answer takes longer.
 - **No double costs.** A second request for the same asset made while the answer is still coming is not sent,
   because each answer costs money.
 
