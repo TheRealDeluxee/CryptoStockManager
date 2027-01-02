@@ -725,7 +725,7 @@ should be divided.
 **How to read the picture:** one row for each stock and ETF. The bar is the share now, the upright line your target ([explained with an example](glossary.md#share-and-target)).
 
 - **Diff**: the difference in percentage points. Plus means you hold more than planned, minus less
-- **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. **0** means you are on or above it
+- **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. Only whole shares are counted, unless you hold parts of a share already. **<1** means that less than one share is missing, **0** that you are on or above your target
 - **`–`**: not known, for example without a target or before the first price
 
 **Example:** your stocks and ETFs are worth €100,000 and the World ETF at €150 a share has a target of 70 %. You hold 65 %, so €5,000 are missing. That is 33 whole shares.
@@ -769,14 +769,13 @@ All topics stand on one page. Tap a topic and then the question.
 |---|---|
 | **Basics** | The six questions above. They are enough |
 | **Financial situation** | Emergency savings, loans, larger expenses |
-| **Portfolio limits** | How much one company and all your crypto may make up |
-| **Risk limits** | When you sell to limit a loss |
+| **Limits** | **Portfolio limits**: how much one company and all your crypto may make up. **Risk limits**: when you sell to limit a loss |
 | **Buying & selling** | Holding period, company quality, what you avoid, entry conditions, buying in parts, selling conditions |
 | **Other rules** | Your own text that fits no question |
 
-**Portfolio limits**, **Risk limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**. An answer that is there never disappears.
+**Limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**. An answer that is there never disappears.
 
-✓ means answered. **Basics · 4/6** means four of six questions. Everything except **Basics** is optional, and a full count does not make a strategy better.
+**Basics · 4/6** means that four of six questions are answered. Inside a topic, ✓ marks the answered ones. 🔒 at **Other rules** means that no AI gets this text. Everything except **Basics** is optional, and a full count does not make a strategy better.
 
 1. Tap your answer. Where several are possible, tap each one and then **✅ Save**. Answers that contradict each other cannot stand together: a new tap takes the other one out
 2. **Custom** takes your own words, at most 1,000 characters. They can stand alone or beside the answers you have ticked
@@ -785,7 +784,7 @@ All topics stand on one page. Tap a topic and then the question.
 
 **Loss tolerance** is about your money: how much could you lose without having to change your plans? CaSa never derives a [risk profile](#risk-profile-of-my-strategy) from it.
 
-CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews, because nothing in CaSa depended on them. What you answered earlier stays as it is. You find it under **Basics** or on the page **Edit strategy** and can delete it there.
+CaSa no longer asks for the time you want to spend, your reaction to losses and your reviews, because nothing in CaSa depended on them. What you answered earlier stays as it is. You find it under **Basics**, where it is not counted, and can delete it there.
 
 **Three limits that work together** (only for single stocks and crypto):
 

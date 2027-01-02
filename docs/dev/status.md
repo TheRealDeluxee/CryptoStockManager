@@ -2,6 +2,12 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
+## Not released yet (02/01/2027, the user's first look at beta 0.1.48b7 on the phone)
+
+- **Edit strategy, five topics with a count each** (the user asked why some had a number and some a tick): `Limits` joins two questions, the three old questions stand under Basics and are not counted (`_SECTIONS`, `_section_pages`).
+  Financial situation stays apart: only the Strategy Guide gets it, and an ETF saver has no limits.
+- **Missing: "<1" instead of 0** when less than a whole share is missing (`pm.PART`). The help page had called 0 "on or above the target".
+
 ## New in beta 0.1.48b7 (02/01/2027, the user's first look at beta 0.1.48b6 on the phone)
 
 - **Pillow** stays 13.0.0: 13.1.0 was still not out (PyPI, 02/01/2027, 10:25).

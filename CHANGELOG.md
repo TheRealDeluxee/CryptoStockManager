@@ -9,6 +9,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Edit strategy** has fewer buttons, each with its count: **Portfolio limits** and **Risk limits** now stand under **Limits**, and the old question **When I review my strategy** under **Basics**
+
+### Fixed
+
+- **Portfolio balance:** the column **Missing** showed 0 when less than one whole share was missing, as if the target were reached. Now it shows **<1**
+
 ## [0.1.48b7] – 2027-01-02 (beta)
 
 **In short:** your strategy is ready after six short questions, and the pages are much shorter.

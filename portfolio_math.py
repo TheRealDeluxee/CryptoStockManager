@@ -8,6 +8,7 @@ import math
 from collections import namedtuple
 
 BAND = 0.5   # percentage points around a target that count as "on target", as in the daily P&L (func.TARGET_BAND)
+PART = 'part'   # of to_buy: something is missing, but less than one whole share
 SINGLE = 99   # a target has to be below 100: from here on it means "only this one" (func.SINGLE_TARGET)
 
 # target: % of base or None; qty: what is held now (after partial sales, in the shares of today); price: € or None = not known; company: a single
@@ -43,14 +44,19 @@ def _most(position, whole, company):
 
 
 def to_buy(positions):
-    """{key: number of shares missing to its target, with the same total as today}: 0 on or above the target, None without a price. {} when the price of
-    a holding is not known or nothing is held: then no share is known."""
+    """{key: number of shares missing to its target, with the same total as today}: 0 on or above the target, PART when it is less than a whole share, None
+    without a price. {} when the price of a holding is not known or nothing is held: then no share is known."""
     values = [value_of(position) for position in positions]
     if None in values or sum(values) <= 0:
         return {}
     base = sum(values)
-    return {position.key: 0.0 if on_target(value / base * 100, position.target) else pieces(max(0.0, gap(position.target, value, base)), position)
-            for position, value in zip(positions, values) if position.target is not None}
+    found = {}
+    for position, value in zip(positions, values):
+        if position.target is not None:
+            euro = 0.0 if on_target(value / base * 100, position.target) else max(0.0, gap(position.target, value, base))
+            count = pieces(euro, position)
+            found[position.key] = PART if euro and count == 0 else count if euro else 0.0
+    return found
 
 
 def split(positions, money, whole, company=None):

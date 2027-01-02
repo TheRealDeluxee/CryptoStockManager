@@ -1821,7 +1821,7 @@ def _strategy_rows():
     values, when = cl.last_values()
     rows = cl.stock_shares(targets, values, cl.held_assets(cl.read_transactions(_TRANSACTIONS_PATH)))
     missing = {} if cl.read_privacy()['telegram'] else pm.to_buy(cl.positions_last(transactions=_TRANSACTIONS_PATH)['stocks'])
-    words = lambda count: None if count is None else _shares_text(count, False) if count else '0'
+    words = lambda count: None if count is None else '<1' if count == pm.PART else _shares_text(count, False) if count else '0'
     return [(names.get(key, key[1].upper()), target, now, words(missing.get(key))) for key, target, now in rows], when if any(now is not None for *_, now in rows) else ''
 
 
@@ -2025,7 +2025,8 @@ def _strategy_example_view():
 
 
 # the pages of "Edit strategy" with several questions: key -> (title, a line below it, questions). The other topics are one question each
-_SECTIONS = {'basic': ('Basics', 'These six answers are enough.', (*sf.BASIC, 'effort', 'fall')),
+_SECTIONS = {'basic': ('Basics', 'These six answers are enough.', (*sf.BASIC, *sf.OLD)),
+             'limits': ('Limits', 'Optional. CaSa sells nothing and sets no alarm from these limits.', ('limits', 'maxloss')),
              'rules': ('Buying & selling', 'Optional. CaSa sells nothing and sets no alarm from these rules.', tuple(key for key in sf.RULES if key != 'maxloss'))}
 
 
@@ -2453,8 +2454,9 @@ def _screening_file_view():
 
 
 def _section_pages(key, answers):
-    """The questions a topic shows: those that fit, and always the ones with an answer."""
-    return [page for page in map(sf.PAGES.get, _SECTIONS[key][2]) if sf.answered(page, answers) or (page.level != sf.EARLIER and sf.fits(page, answers))]
+    """The questions a topic shows: those that fit, and always the ones with an answer, their own or that of their detail."""
+    there = lambda page: page.key in sf.DETAILS and sf.answered(sf.PAGES[sf.DETAILS[page.key]], answers)
+    return [page for page in map(sf.PAGES.get, _SECTIONS[key][2]) if sf.answered(page, answers) or there(page) or (page.level != sf.EARLIER and sf.fits(page, answers))]
 
 
 def _answered_of(key, answers):
@@ -2466,11 +2468,10 @@ def _answered_of(key, answers):
 def _strategy_edit_view():
     """The page "Edit strategy" (the user, 02/01/2027): every topic on one page. The rules for single investments are there for those who have some."""
     own = cl.read_own()
-    done = lambda *keys: any(sf.answered(sf.PAGES[key], own.answers) for key in keys)
-    rules = bool(sf.invests_in(own.answers)) or done('limits', 'budget', 'decline', *sf.RULES)
-    topics = [('Basics' + _answered_of('basic', own.answers), '+g|basic')]
-    topics += [('✓ ' * done(key) + sf.PAGES[key].label, f'+p|{key}') for key in ('finances', *(('limits', 'maxloss') if rules else ()), *(['review'] if done('review') else ()))]
-    topics += [(_SECTIONS['rules'][0] + _answered_of('rules', own.answers), '+g|rules')] * rules + [(sf.OTHER_STORED + ' 🔒' * bool(own.unshared), '+other')]
+    topics = {key: (_SECTIONS[key][0] + _answered_of(key, own.answers), f'+g|{key}') for key in _SECTIONS if _section_pages(key, own.answers)}
+    rules = len(topics) > 1
+    topics = [topics.pop('basic'), (f"{sf.PAGES['finances'].label} · {int(sf.answered(sf.PAGES['finances'], own.answers))}/1", '+p|finances'), *topics.values(),
+              (sf.OTHER_STORED + ' 🔒' * bool(own.unshared), '+other')]
     return ('<b>Edit strategy</b>\nThe basics are enough. Everything else is optional.'
             + ('' if rules else '\n\n<i>Rules for single stocks and crypto appear here when you choose them under Basics → Assets.</i>'),
             InlineKeyboardMarkup([[InlineKeyboardButton(title, callback_data=f'strat|{data}')] for title, data in topics] + [[_STRATEGY_BACK]]))
