@@ -255,6 +255,18 @@ How: `config.ini`
 How you buy, how long you hold, how much you may lose. Every Guide answer takes into account what it may see ([who gets what](commands.md#ai-access))<br>
 How: `/strategy` → Edit strategy
 
+**Different by asset class**<br>
+One answer for ETFs, another for stocks, crypto or commodities, for example a savings plan only for ETFs ([how it works](strategy-questions.md#different-by-asset-class))<br>
+How: the button at a question in `/strategy` → Edit strategy
+
+**How much your limits allow**<br>
+From your loss limit, your loss budget and your limit for one company CaSa works out how large a purchase may be. It is a limit, no advice to buy ([example](strategy-questions.md#q-budget))<br>
+How: answer the questions under `/strategy` → Edit strategy → Limits
+
+**Entry conditions**<br>
+You say what you wait for before you buy. CaSa checks it for each asset in the file of the Screening Guide: met, not met, does not apply or cannot be checked ([what each one means](strategy-questions.md#q-moment))<br>
+How: `/strategy` → Edit strategy → Buying & selling
+
 **Strategy fit**<br>
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
 How: targets in `/strategy`, or answers there that the Guide may see

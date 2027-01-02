@@ -130,7 +130,7 @@ Ideas that are only built when a test or a precondition allows it.
 ## Done
 
 <details>
-<summary>What is already part of CaSa (58 entries)</summary>
+<summary>What is already part of CaSa (60 entries)</summary>
 
 **Usability**
 
@@ -184,6 +184,10 @@ Ideas that are only built when a test or a precondition allows it.
 - [x] **Strategy fit:** for a single company the Guide also says whether it belongs into your portfolio at all, compared with your
   stocks and ETFs and your world ETF. Guide (File) adds a short review of your portfolio and your targets.
 - [x] **Your own rules in Telegram:** answer the questions of `/strategy` by tapping or in your own words; each has [an explanation for beginners](strategy-questions.md).
+  An answer can differ by asset class, for example a savings plan only for ETFs.
+- [x] **Your entry conditions, checked by CaSa:** in the file of the Screening Guide each one is met, not met, does not apply or cannot be
+  checked ([what each one means](strategy-questions.md#q-moment)).
+- [x] **You decide on each change an AI proposes:** CaSa shows your answer and the new one; without your tap yours stays.
 - [x] **Strategy Guide (File, Beta):** one file about your whole list for an AI app, which checks whether your strategy, your targets and what you hold
   fit together. Keeping it is the normal case. When something is still open, or you want a change, the AI app talks about it with you, and it comes back to CaSa in one message.
 - [x] **Journals:** CaSa checks later what became of its alarms and of the Guide's ratings, compared with the

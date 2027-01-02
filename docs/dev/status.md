@@ -7,6 +7,7 @@ Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 - **Screening Guide, tip to repeat it regularly** (the user's wish): on the page before the file, with the time `docs/commands.md` named already (once a month).
 - **Four faults found by the review after the tag of 0.1.48, repaired, each with a test that failed before:** `portfolio_math.split` took a single target of 99 as 99 % and not as "only this one"; `cl.positions_last` runs in the bot process, which never had `func.commodities` and read the company figures only once (both are read anew there now); `main._ai_question` read `strategy.txt` a second time outside its `try`; a typed text at the questions "Share with AI" and "Delete text" ended in a `KeyError`.
 - **Help pages:** the places the review named, each compared with the code (`commands.md`, `configuration.md`, `strategy-questions.md`, `features.md`, `faq.md`, `glossary.md`, `PRIVACY.md`).
+- **Help pages checked against the program (02/01/2027, the user's question):** all 35 commands stand in `commands.md`; `features.md` and the roadmap ("Done") lacked functions of 0.1.48 (by asset class, size of a purchase, entry conditions, your word on each change), added; `figures/transactions.png` still had the look before 28/12/2026, drawn anew.
 
 ## Stable version 0.1.48
 
