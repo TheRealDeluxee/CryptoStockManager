@@ -57,6 +57,16 @@ So you can use CaSa on your phone without a separate app. [BotFather](https://t.
 bot and gives you a token that connects it to CaSa. BotFather is not involved in your chats with your bot, and CaSa never needs your
 Telegram password or login code.
 
+**Why Telegram and not WhatsApp?**
+Telegram lets you create your own bot for free. CaSa can send you alerts at any time, even if you haven't used it for weeks. Your computer
+does not need to be accessible from the internet.
+
+WhatsApp's [official API](https://developers.facebook.com/documentation/business-messaging/whatsapp/about-the-platform/) is designed for
+businesses. It requires a business account and a web server. After 24 hours without a message from you, only approved message templates
+can be sent, which may incur fees.
+
+**Privacy:** Unlike personal WhatsApp chats, Telegram bot chats are [not end-to-end encrypted](../PRIVACY.md).
+
 **Can CaSa read my other Telegram chats?**
 No. Your bot receives what you send to it, along with public details such as your name and username. It cannot see your chats with
 other people.
