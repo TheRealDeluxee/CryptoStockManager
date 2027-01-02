@@ -666,7 +666,7 @@ Values: answers below the headings of the [questions](commands.md#edit-my-strate
 **[strategy]**: CaSa adds your answers and the other rules you share to every AI prompt (`/ai_prompt`, Guide) under "My strategy" ([who gets what](commands.md#ai-access)); the AI uses them
 for the decision and says when a buy would break it. With a loss budget, the Guide works out the size of a first
 buy: loss budget / (entry − stop) is the number of shares, times the entry the amount. With €100, an entry at €50 and a stop at €45
-that is 20 shares for €1,000. Without a loss budget it gives no euro amount. Comment lines and lines with `#>` are not sent with it.
+that is 20 shares for €1,000. Without a loss budget the AI gives no euro amount. With a portfolio limit, CaSa's own line "Your limits allow at most" in the answer of Guide (API) can still name one. Comment lines and lines with `#>` are not sent with it.
 
 #### Risk profile
 

@@ -35,7 +35,7 @@ private use: then the duties of the law are yours.
 
 ## What CaSa keeps on your computer
 
-All of it is in the folder `data` of your CaSa folder ([the files one by one](docs/configuration.md)). The pictures of `/strategy` and `/transactions` are drawn in the temporary folder of your system and deleted after sending.
+All of it is in the folder `data` of your CaSa folder ([the files one by one](docs/configuration.md)). The pictures of `/strategy`, `/transactions` and the Alarm Journal are drawn in the temporary folder of your system and deleted after sending.
 
 **Your keys: bot token, chat id, optional CoinGecko and Claude keys**<br>
 File: `config.ini`<br>
@@ -50,8 +50,8 @@ File: `transactions.csv`<br>
 Kept until: you delete it
 
 **Your plans, dates, target weights and own rules**<br>
-File: `planalert.ini`, `events.ini`, `strategy.txt`<br>
-Kept until: you delete them
+File: `planalert.ini`, `events.ini`, `strategy.txt`, and its copies `strategy.txt.bak` (the file before the last change of your answers or other rules) and `strategy.txt.old` (written once, when CaSa moved text you had not shared)<br>
+Kept until: you delete them. Text you delete in `/strategy` can still stand in the two copies: `strategy.txt.bak` is overwritten by the next such change, `strategy.txt.old` stays until you delete it
 
 **A record of sent alarms and Guide ratings, with prices, the trigger of each alarm (for the Loss limit your profit or loss in percent), whether you held the asset, the stop of your plan, and the Guide's reason when it suggested no plan**<br>
 File: `alarm_journal.csv`, `guide_journal.csv`, `strategy_fit.json` (the last strategy fit per company)<br>
@@ -91,7 +91,7 @@ Kept until: you change or delete it
 File: cache files<br>
 Kept until: replaced by newer ones
 
-CaSa keeps a copy with the ending `.bak` of a file before it converts it. A `config.ini.bak` holds your keys too.
+CaSa keeps a copy with the ending `.bak` of a file before it converts it, of `assets.ini` also before it adds or removes an asset, and of `strategy.txt` before it changes your answers. A `config.ini.bak` holds your keys too.
 
 ## What leaves your computer
 
@@ -99,7 +99,7 @@ Every request goes directly from your computer to the service. So every service 
 time and technical details of the request, as any website does. The list names what CaSa sends on top of that.
 
 **Telegram** (Telegram Messenger Inc., British Virgin Islands)<br>
-Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it and confirm. Your commands come back the same way<br>
+Every message, chart and file for you: alarms, your positions with value and profit or loss, your transactions when you ask for them, the log when you ask for it and confirm. What you answer and read in `/strategy` passes through Telegram too, also your **Financial situation**. Your commands come back the same way<br>
 When: Always<br>
 Privacy policy: [telegram.org/privacy/eu](https://telegram.org/privacy/eu)
 
@@ -183,8 +183,8 @@ to you:
 - your target weight, your plan with buy zone, sell zone and stop, and your stored notes;
 - the plan before the current one, the last alerts of the plan, the last Guide rating and your saved dates for this asset;
 - for crypto also how much of it you have held for more than a year;
-- your answers and your risk profile from `strategy.txt`, without the topic **Financial situation**, and your **Other rules** only if you shared them with a tap. From your tapped limits CaSa adds how large a purchase they allow and how much of your loss budget the position uses already, in percent. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
-- for a single company, when you have written down rules or targets: the list of your stocks and ETFs, each with its target and its
+- your answers and your risk profile from `strategy.txt`, without the topic **Financial situation**, and your **Other rules** only if you shared them with a tap. From your tapped limits CaSa adds how large a purchase they allow and how much of your loss budget the position uses already, in percent, for a cryptocurrency also the share of all your crypto when you have set a limit for it. An answer to another topic that mentions your own reserves or debts is kept back too, as far as CaSa recognises it: it knows the usual English and German words, not every wording;
+- for a single company, when you have set targets or given answers the Guide may see: the list of your stocks and ETFs, each with its target and its
   share now in percent, and the last strategy fit of this company. The Guide needs it to judge whether the company
   [fits your strategy](docs/glossary.md#strategy-fit). No amounts, no quantities and no crypto stand in this list.
 
@@ -205,7 +205,7 @@ average cost can be worked out. CaSa sends the file to your chat only; you uploa
 The file of **🤖 Screening Guide (File, Beta)** below `/screening` holds the same part of your rules as the Guide request, whether your tapped entry conditions are met for each asset, your risk profile and targets, all assets of your list with CaSa's figures,
 which of them you hold, watch, have only saved or traded before, and the share of what you hold in percent. It holds no profit or loss.
 When something in your strategy is still open, the Strategy Guide offers a talk about it. If you want it, the AI app asks for example about your goals, your time, your reserve in months, your debts and the losses you can
-afford, and it is told not to ask for amounts. This conversation stays between you and the AI app; CaSa gets only the `/strategy` message you send to the bot.
+afford, and it is told not to ask for amounts. This conversation stays between you and the AI app; CaSa gets only the messages you send to the bot yourself, such as `/strategy`, `/new_asset`, `/smart_alert` or `/remove_asset`.
 It comes when you ask for it. Under `/notifications` → **Reports** you can switch on that it also comes once a month; at first
 this is off.
 
@@ -239,7 +239,7 @@ only when you tap the button below it.
 - **Do not record your buys.** CaSa then works as an alert tool: no positions, no profit or loss in any message.
 - **Use Guide (File)** and read the file before you upload it. Remove what you do not want to share.
 - **Leave out the Claude key.** Then nothing can go to Anthropic.
-- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **Financial situation** in `/strategy`: that goes only into the Strategy Guide. **Other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
+- **Keep `strategy.txt` free of personal details.** What you wrote about reserves and debts belongs under **Financial situation** in `/strategy`: of the files and requests for an AI, only the file of the Strategy Guide holds it. The chat with the bot runs through Telegram all the same. **Other rules** go to no AI until you share them; **Stop sharing** ends that. What was sent before cannot be taken back. [Who gets what](docs/commands.md#ai-access)
 - **Going back to an older CaSa:** it does not send what you have not shared, and not **Financial situation** either. But it knows no release: a text you write there goes into every Guide request.
 - **Only a private chat:** CaSa does not start with the chat id of a group or a channel.
 - **Switch on a passcode for Telegram** on your phone and computer, and hide message previews on the lock screen:

@@ -256,7 +256,7 @@ A rise is only seen after some days. Cryptocurrencies and new listings have no p
 - **A wide limit**, for example 30 %, leaves room, but costs more when it is reached
 - **No fixed limit** is an answer too, for example when you want to keep a company for many years
 
-**Good to know:** the price can jump past your limit overnight, and then the loss is larger. CaSa sells nothing and sets no alarm from this answer. CaSa's own alarm [Loss limit](glossary.md#loss-limit) is a setting of its own; the question shows its value, so that you notice when the two differ. A stop that CaSa watches stands in [`/plan_alert`](commands.md#plan_alert).
+**Good to know:** the price can jump past your limit overnight, and then the loss is larger. CaSa sells nothing and sets no alarm from this answer. CaSa's own alarm [Loss limit](glossary.md#loss-limit) is a setting of its own; the question shows its value when it differs from your answer. A stop that CaSa watches stands in [`/plan_alert`](commands.md#plan_alert).
 
 <a id="q-budget"></a>
 

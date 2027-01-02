@@ -4162,10 +4162,11 @@ class CryptoStockManager:
             raise dq.Blocked(f"Guide for {name}: no AI request - {item.quality.note()}")
         question = update_ai_prompt()
         try:
-            strategy, profile = my_strategy(name=asset_class(asset_type, symbol)), cl.read_risk_profile()   # your own rules for the AI, only what you share
+            group = asset_class(asset_type, symbol)
+            own, strategy, profile = my_own(group), my_strategy(name=group), cl.read_risk_profile()   # your own rules for the AI, only what you share
         except (OSError, ValueError) as error:   # extra information: must not stop /ai
             func.log_print(f"{cl.STRATEGY_FILE} not read: {error}", 'WARN')
-            strategy, profile = '', None
+            own, strategy, profile = None, '', None
         if profile:
             strategy = f"{strategy}\n{profile_text(profile)}".strip()
         # a single company: does it fit my strategy? Only then my other stocks and ETFs are part of the request (in percent)
@@ -4337,8 +4338,7 @@ class CryptoStockManager:
                 entry_check = f'{ENTRY_CHECK}: not available'
             strategy = f"{strategy}\n{entry_check}"
         size = size_check((asset_type, symbol.lower()), state, price, current, full, asset_class(asset_type, symbol))
-        own = my_own(asset_class(asset_type, symbol))
-        rules = (sf.holding_rule(own), sf.savings_rule(own)) if strategy else ()
+        rules = (sf.holding_rule(own), sf.savings_rule(own)) if own and strategy else ()
         strategy = '\n'.join(part for part in (strategy, *rules, size_prompt_text(size)) if part)
         plan_check = (f"Price condition: {condition[0]} ({condition[1]}); {potential_prompt_text(found)}; "
                       f"checks: {plan_check}")

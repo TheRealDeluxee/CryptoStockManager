@@ -1176,6 +1176,7 @@ def positions_last(path='daily_results.pkl', transactions='transactions.csv'):
             func.log_print(f"Prices for the targets not read: {error}", 'WARN')
         last, runs, stale, when = {}, {}, {}, ''
     names, targets, held = read_assets(), read_targets(), held_quantities(read_transactions(transactions))
+    func.commodities, func._quality = read_commodities(), None   # the bot is a process of its own: what is a company is read anew from the files
 
     def price(key):
         row = (last.get(key) or {}).get('row') or {}

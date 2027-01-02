@@ -9,6 +9,18 @@ Versions follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Changed
+
+- **Screening Guide:** the page before the file has a tip to repeat it regularly, once a month is often enough
+- **Help pages and privacy page:** several sentences made exact, for example that deleted text of `/strategy` can still stand in `strategy.txt.bak` and `strategy.txt.old`
+
+### Fixed
+
+- **Split new money with one ETF (target 99 %):** all of the new money is used. Before, CaSa proposed too few shares or none
+- **Split new money with commodities:** the limit for one company no longer holds for a commodity, or for an ETF that was analysed for the first time after the start
+- **A faulty line in `strategy.txt`** no longer stops the Guide: it answers without these rules, as before 0.1.48
+- **A number typed at "Share with AI" or "Delete text"** gets a plain answer instead of an error
+
 ## [0.1.48] – 2027-01-02
 
 The test versions 0.1.48b1 to 0.1.48b8 as one stable version. **Please do two things once:**

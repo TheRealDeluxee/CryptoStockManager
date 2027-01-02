@@ -2,6 +2,14 @@
 
 Update this file when a task ends or the plan changes. Last update: 02/01/2027.
 
+## Not released yet (02/01/2027)
+
+- **Screening Guide, tip to repeat it regularly** (the user's wish): on the page before the file, with the time `docs/commands.md` named already (once a month).
+- **Four faults found by the review after the tag of 0.1.48, repaired, each with a test that failed before:** `portfolio_math.split` took a single target of 99 as 99 % and not as "only this one"; `cl.positions_last` runs in the bot process, which never had `func.commodities` and read the company figures only once (both are read anew there now); `main._ai_question` read `strategy.txt` a second time outside its `try`; a typed text at the questions "Share with AI" and "Delete text" ended in a `KeyError`.
+- **Help pages:** the places the review named, each compared with the code (`commands.md`, `configuration.md`, `strategy-questions.md`, `features.md`, `faq.md`, `glossary.md`, `PRIVACY.md`).
+
+## Stable version 0.1.48
+
 - **Stable version 0.1.48** (02/01/2027, the user's "Yes, 0.1.48", then "release now, small risk"): the program is beta 0.1.48b8 with another number. Checked before: whole suite, packages, keys. **Not done before the tag, on the user's word:** the user's look at
   b8 on the Pi, a real AI answer of either guide, the files of the Pi; the review of the code and of the pages against the program was still running. What it finds goes into the next beta.
 

@@ -1781,7 +1781,7 @@ and gives it to the next request. A change needs a reason, and the line then als
 </picture>
 
 **Typical mistake.** Reading `Good` as "buy now". It says nothing about today's price. And it is the opinion of an AI: how reliable it is
-has not been tested. The line comes only when you have written down rules or targets (`/strategy`).
+has not been tested. The line comes only when you have set targets or given answers the Guide may see (`/strategy`).
 
 **Read more:** [Diversification](https://en.wikipedia.org/wiki/Diversification_%28finance%29) (Wikipedia): why several different assets can lower the risk, and where that ends.
 

@@ -2443,7 +2443,8 @@ def _screening_file_view():
     first = len(set(assets) & (set(cl.read_assets(alarm_only=True)) | cl.held_assets(cl.read_transactions())))   # the first table of /screening
     return ("<b>Screening Guide (File, Beta)</b>\n"
             "The AI questions what you watch, with your strategy in mind: what belongs on your Watchlist, what can go, and which new assets are worth a look (ten ideas at most, briefly checked). At most five changes to your list, often fewer. You decide on each.\n\n"
-            "💡 Another AI can come to other results. It is worth giving the file to two or three of them and comparing the answers.\n\n"
+            "💡 Another AI can come to other results. It is worth giving the file to two or three of them and comparing the answers.\n"
+            "💡 Repeat it regularly with a fresh file. Once a month is often enough.\n\n"
             f"<b>In the file:</b> fresh figures for all {count} assets of your list, which of them are on your Watchlist, your strategy (without your Financial situation and without other rules you have not shared), your risk profile, your targets, which assets "
             "you hold or traded before, and the share of what you hold in percent.\n"
             "<b>Not in it:</b> your profit or loss, quantities and euro amounts of your positions, your plans and dates.\n\n"
@@ -3154,6 +3155,9 @@ async def _on_strategy_text(update, context, strategy):
         return
     if strategy.get('block'):   # nothing to type here
         await update.message.reply_text('The strategy from your message is not saved yet: please tap a button above.')
+        return
+    if 'symbol' not in strategy:   # "Share with AI" or "Delete text": a question for a tap
+        await update.message.reply_text('Nothing changed: please tap a button above.')
         return
     text = update.message.text.strip().lower().replace(',', '.').rstrip('%').strip()
     keyboard = InlineKeyboardMarkup([_STRATEGY_CANCEL])

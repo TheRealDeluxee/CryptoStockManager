@@ -67,9 +67,10 @@ def split(positions, money, whole, company=None):
     if None in values or money <= 0:
         return None
     base, missing, limited = sum(values) + money, {}, {}
+    alone = sum(1 for position in positions if position.target) == 1   # one target of 99 means "only this one": all of the money
     for number, (position, value) in enumerate(zip(positions, values)):
         if position.target is not None:
-            goal, most = position.target / 100 * base, _most(position, whole + money, company)
+            goal, most = (100 if alone and position.target >= SINGLE else position.target) / 100 * base, _most(position, whole + money, company)
             missing[number], limited[number] = max(0.0, min(goal, most) - value), goal > most
     total = sum(missing.values())
     part = min(1.0, money / total) if total > 0 else 0.0

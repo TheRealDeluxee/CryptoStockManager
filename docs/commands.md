@@ -232,7 +232,7 @@ A proposal for an asset you have saved comes with a line too: `/smart_alert … 
 
 - **Check it yourself.** An AI can be wrong or invent something, even with a source. Open the most important source before you save a new asset.
 - **Interesting does not mean "buy".** The ideas are a snapshot, not the best of the whole market. Another AI can find others, so comparing two or three answers is worthwhile. Each provider then gets your file.
-- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your list, your strategy text as you wrote it, your targets and how many percent each holding makes up. Not in it are your profit or loss, quantities and euro amounts of your positions.
+- **Your data:** the company behind the AI app receives the file. Look through it first. In it are your list, your strategy as you wrote it (without **Financial situation** and without **Other rules** you have not shared), your targets and how many percent each holding makes up. Not in it are your profit or loss, quantities and euro amounts of your positions.
 
 More: [What to know about AI answers](#what-to-know-about-ai-answers)
 
@@ -269,7 +269,7 @@ At most five changes to your saved assets, each with why, what speaks against it
 
 **Good to know**
 
-- Once a month is often enough. The AI does not remember its last answer; ask on in the same chat.
+- Repeat it regularly with a fresh file. Once a month is often enough. The AI does not remember its last answer; ask on in the same chat.
 - The same company can come back: an AI often thinks of names it already knows.
 - An AI app that cannot open web pages is asked to say so.
 - "Temporary chat" has a different name in each app. A sentence in the file alone cannot rule out that earlier chats play a part.
@@ -725,7 +725,7 @@ should be divided.
 **How to read the picture:** one row for each stock and ETF. The bar is the share now, the upright line your target ([explained with an example](glossary.md#share-and-target)).
 
 - **Diff**: the difference in percentage points. Plus means you hold more than planned, minus less
-- **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. Only whole shares are counted, unless you hold parts of a share already. **<1** means that less than one share is missing, **0** that you are on or above your target
+- **Missing**: how many shares are missing to your target, when the total of your stocks and ETFs stays the same. Only whole shares are counted, unless you hold parts of a share already. **<1** means that less than one share is missing, **0** that you are on your target (up to half a percentage point below it counts as on target) or above it
 - **`–`**: not known, for example without a target or before the first price
 
 **Example:** your stocks and ETFs are worth €100,000 and the World ETF at €150 a share has a target of 70 %. You hold 65 %, so €5,000 are missing. That is 33 whole shares.
@@ -755,7 +755,7 @@ A question is not clear? **ℹ️ Explain** below it opens [a simple explanation
 **After the sixth question your strategy is ready.** With an ETF savings plan you need nothing more. **More questions (optional)** goes on with what is still open, one question at a time. **Stop here** ends it at any point, and your answers stay:
 
 - **For everyone**: your financial situation
-- **Only when you invest in single stocks or crypto**: your limits, and your own rules for buying and selling
+- **Only when you invest in single stocks or crypto, or your answer to Assets leaves that open**: your limits, and your own rules for buying and selling
 
 CaSa asks only what fits. With ETFs alone it asks nothing about companies or loss limits.
 
@@ -773,7 +773,7 @@ All topics stand on one page. Tap a topic and then the question.
 | **Buying & selling** | Holding period, company quality, what you avoid, entry conditions, buying in parts, selling conditions |
 | **Other rules** | Your own text that fits no question |
 
-**Limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**. An answer that is there never disappears.
+**Limits** and **Buying & selling** appear when you have chosen single stocks or crypto under **Basics** → **Assets**, and also as long as that answer is open, **Not sure yet** or in your own words. An answer that is there never disappears.
 
 **Basics · 4/6** means that four of six questions are answered. Inside a topic, ✓ marks the answered ones. 🔒 at **Other rules** means that no AI gets this text. Everything except **Basics** is optional, and a full count does not make a strategy better.
 
@@ -790,7 +790,7 @@ CaSa no longer asks for the time you want to spend, your reaction to losses and 
 
 - **Portfolio limits**: how much of your portfolio one company may make up
 - **Risk limits**: when you sell to limit a loss, for example 20 % below your buying price
-- **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it under **Risk limits**, and CaSa asks for it right after you have chosen a loss limit
+- **Loss budget per purchase**: how much of your whole portfolio one purchase may lose. You find it as a button under **Risk limits**. When CaSa leads you from question to question, it asks for it right after the loss limit
 
 The loss budget divided by the distance to your loss limit is the largest purchase the budget allows. The limit for one company caps it. **CaSa calculates this itself** from the answers you have tapped, and what you already hold of the same asset counts too ([example](strategy-questions.md#q-budget)). An example for a first purchase with a loss budget of 0.75 % and a limit of 5 % for one company:
 
@@ -860,7 +860,7 @@ English and German words and can miss one.
 
 - Targets are percent of your **stocks and ETFs**, without crypto. Commodities you hold through exchange-traded products count with them. Your limit for one company and your loss budget are percent of **everything you hold in CaSa**, with crypto. CaSa does not know your cash.
 - The numbers of shares are those of now, after sales and share splits. The prices are those of the last daily analysis.
-- When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong.
+- When the price of something you hold is missing, CaSa calculates nothing and names it: all other shares would be wrong. A missing price of a cryptocurrency stops it only when you have set a limit for one company, because that limit counts on everything you hold.
 - With hidden amounts (`/settings` → **Privacy**) there is no table, because amounts and numbers of shares are all it holds.
 
 </details>
@@ -975,7 +975,7 @@ You do not need a finished strategy: one answer is enough. CaSa writes into the 
    The AI is asked to prefer none of them: you choose, mix them or leave it open
 4. At the end you get the message for CaSa
 
-**Having no targets is no mistake.** When you have answered everything, the file holds nothing about such a talk.
+**Having no targets is no mistake.** The file only offers to talk about them, and you can say no. When you have answered everything and set targets, it holds nothing about such a talk.
 
 <a id="proposed-changes"></a>
 
@@ -993,7 +993,7 @@ Savings plan: Every month, always into the world ETF.
 END
 ```
 
-The words `Risk profile`, `Targets`, `Changes` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
+The words `Risk profile`, `Targets`, `Changes` and `END`, the headings and the words before the colons stay in English. To delete an answer, tap **Delete answer** below it in **Edit strategy**. The headings of older versions, such as `== My goals ==`, still work. Text without headings is fine too: it then stands under **Other rules** and goes to no AI until you share it. Only below `Changes:` each answer needs its heading, or CaSa refuses the message; what fits no question stands there below `== My other rules ==`. Rules there you have not shared always stay: the AI did not know them. `END` shows CaSa that nothing was cut off; text below it is left out. `Targets:` replaces all old targets; without this line, or without the risk profile, the old
 ones stay. A single target must be below 100 %: for a strategy with one ETF write 99. CaSa then shows `ON TARGET` also when you hold nothing else.
 
 To get the file once a month by itself, switch it on under `/notifications` → [**Reports**](#reports).

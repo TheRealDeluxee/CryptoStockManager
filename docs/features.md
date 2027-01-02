@@ -252,12 +252,12 @@ One message when a position you hold has lost more than the percentage you set<b
 How: `config.ini`
 
 **Your own rules**<br>
-How you buy, how long you hold, how much you may lose. Every Guide answer takes them into account<br>
+How you buy, how long you hold, how much you may lose. Every Guide answer takes into account what it may see ([who gets what](commands.md#ai-access))<br>
 How: `/strategy` → Edit strategy
 
 **Strategy fit**<br>
 For a single company the Guide also says whether it belongs into your portfolio at all: Good, Limited or Poor. It compares the company with your stocks and ETFs and your world ETF ([what it means](glossary.md#strategy-fit))<br>
-How: your rules or targets in `/strategy`
+How: targets in `/strategy`, or answers there that the Guide may see
 
 **Strategy Guide**<br>
 One file about your whole list for an AI app: it checks whether your strategy, your targets and what you hold fit together, and is asked to advise a change only for a strong reason. When something is still open, it offers to talk about it, one question at a time. You decide what changes<br>
@@ -323,7 +323,7 @@ A plan or a date the AI proposes is saved only when you tap the button below the
 
 - **Short verdict:** a headline with the main finding and three or four sentences: how attractive the situation
   is, why, what your plan foresees and when to check again (a condition and a date at the latest).
-- **At a glance:** CaSa's own figures below the verdict: the rating, the risk and the price levels of your plan.
+- **At a glance:** CaSa's own figures below the verdict: the rating, the risk and the price levels of your plan, and how much your own limits still allow.
 - **Why:** for a stock its [Lynch type](glossary.md#lynch-type), the long-term trend, the news, and whether a move
   comes from a changed business or only from a changed risk. Notable moves of big investors and insiders in the
   last four weeks, weighed by how much they say.
@@ -350,7 +350,7 @@ move and the typical daily range (ATR14), rates and dollar (US yields, dollar in
 EUR/USD), the investment risk, for stocks, ETFs and commodities the market stress, for stocks the company figures with the analysts' profit
 estimates, free cash flow against net income and the next results date, for cryptos the Bitcoin dominance and
 for altcoins the change against Bitcoin over 30 and 100 days, for Bitcoin Fear & Greed, your position,
-your plan with a plan check, your risk in euro, your saved dates, the last Guide rating, your rules from `strategy.txt` and common investment rules.
+your plan with a plan check, your risk in euro, your saved dates, the last Guide rating, your risk profile, your rules from `strategy.txt` that the Guide may see, how large a purchase they allow, and common investment rules.
 CaSa gives the figures; the AI judges them.
 
 Every AI analysis gets your current plan. The AI keeps it unless something changed, and gives every change as old

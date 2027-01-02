@@ -18,7 +18,7 @@ Only while it runs can it watch and send messages. It works on a Windows PC, a L
 A Raspberry Pi is the easy way to let it run day and night, but you do not need one.
 
 **Can I use CaSa without sharing my portfolio?**
-Yes. Alerts and charts work without any recorded trades. Only profit and loss, the loss limit and the sell zone of a plan need them.
+Yes. Alerts and charts work without any recorded trades. Profit and loss, the loss limit, the sell zone of a plan, your shares against your targets and some signals for falling prices need them ([who gets a signal](alerts.md)).
 To try CaSa after the setup, send `/demo` and tap **10 s**.
 
 **Is CaSa designed for day trading?**
